@@ -3255,6 +3255,49 @@ private struct DSNeedsYouSeeableKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+extension FeedScreen {
+    /// What is still moving, as Transactions lists it under Under way.
+    var homeUnderWayMoves: [KeyedThing] {
+        walletFeedRows.compactMap { thing in
+            guard thing.isLive, thing.transferDirection == "sent" || thing.transferDirection == "received",
+                  Self.walletIsUnderWay(thing) else { return nil }
+            return KeyedThing(thing)
+        }
+    }
+
+    var homeUnderWayShown: Bool { MoveUnderWayRow.shown || !homeUnderWayMoves.isEmpty }
+
+    /// **WHAT IS STILL MOVING STANDS UNDER YOUR MONEY (owner, 2026-12-17,
+    /// canvas "Home as a chat", 3: "we have the same thing in the
+    /// transactions page so it could literally be the same bubble").**
+    /// Transactions' Under way bubble, the same rows in the same thread,
+    /// under the money card while a move runs or a send waits; the card's
+    /// grey "After your send" line gives way to it. Gone when it lands.
+    @ViewBuilder
+    func homeUnderWay() -> some View {
+        let moves = homeUnderWayMoves
+        let moving = MoveUnderWayRow.shown
+        if moving || !moves.isEmpty {
+            Group {
+                if moving {
+                    MoveUnderWayRow()
+                        .padding(.leading, HomeSlipPaper.margin - DSRoomChassis.rowInset)
+                        .walletListRow()
+                }
+                ForEach(Array(moves.prefix(3).enumerated()), id: \.element.id) { i, row in
+                    if let thing = row.live { walletMoveRow(thing, index: i, told: true) }
+                }
+                Color.clear.frame(height: HomeSlipPaper.gap - DS.Space.s1)
+                    .listRowInsets(EdgeInsets())
+                    .feedRowBackground()
+                    .listRowSeparator(.hidden)
+                    .accessibilityHidden(true)
+            }
+            .modifier(UnderWayThread(on: true))
+        }
+    }
+}
+
 /// Under way's rows as a thread (`DSThreadBubble`), in the panels' grey as
 /// Risks' are: a `DSFeedRow` in it (a move running behind its sheet) draws
 /// its line inside its bubble. Off, the environment is left as it was.

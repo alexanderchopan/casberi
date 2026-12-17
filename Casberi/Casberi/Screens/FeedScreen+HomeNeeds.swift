@@ -16,6 +16,9 @@ struct HomeAsk: Identifiable {
     var thing: Thing? = nil
     /// The Wallet's own: it can be marked as seen.
     var seeable = false
+    /// What you would answer, on your side under the card, where it is the
+    /// card's one ask: its line says it otherwise.
+    var reply: String? = nil
     let open: () -> Void
 }
 
@@ -31,29 +34,53 @@ extension FeedScreen {
             // A fold hides at least two, or its own line is the row it hid.
             let folds = asks.count > Self.homeAsksShown + 1
             let shown = folds && !fold.asksOpen ? Array(asks.prefix(Self.homeAsksShown)) : asks
-            VStack(alignment: .leading, spacing: 0) {
+            // **ONE ASK IS ANSWERED ON YOUR SIDE (owner, 2026-12-17, canvas
+            // "Home as a chat", 2):** "Open Wise" under the card, grey, as a
+            // page's verbs are (`DSReplyActs`); its line goes, the reply says it.
+            let answer = asks.count == 1 ? asks[0].reply.map { (asks[0], $0) } : nil
+            // **EACH ASK IS A BUBBLE THAT HUGS ITS WORDS (owner, 2026-12-17:
+            // "needs you items should come in like chat bubbles spanning
+            // length of content not width of screen"; retires 2026-12-16's
+            // one full-width card).** The amber label over them, the asks a
+            // run (`DSThreadRun`: tucked corners, the point on the last), each
+            // at most the told side's width, and your reply under them.
+            let n = shown.count + (folds ? 1 : 0)
+            VStack(alignment: .leading, spacing: 2 * DSThreadRun.tight) {
                 Text(verbatim: WalletSection.needsYou.label)
                     .dsText(.label15).foregroundStyle(DS.attentionInk)
+                    .padding(.leading, DS.Space.s4)
                     .padding(.bottom, DS.Space.s1)
                     .accessibilityAddTraits(.isHeader)
-                ForEach(shown) { ask in
-                    homeAskRow(ask).transition(.opacity)
+                ForEach(Array(shown.enumerated()), id: \.element.id) { i, ask in
+                    homeAskRow(ask, line: answer == nil)
+                        .padding(.horizontal, DS.Space.s4)
+                        .padding(.vertical, DS.Space.s1)
+                        .background(HomeSlipPaper.fill, in: DSBubble.told(DSThreadBubble.radius, run: .at(i, of: n)))
+                        .clipShape(DSBubble.told(DSThreadBubble.radius, run: .at(i, of: n)))
+                        .padding(.trailing, HomeSlipPaper.short)
+                        .bubbleArrives(2 + i, from: DSBubble.dealt)
+                        .transition(.opacity)
                 }
                 if folds {
-                    HomeHoldingLine(name: fold.asksOpen ? String(localized: "Less")
-                                        : String(localized: "\(asks.count - Self.homeAsksShown) more"),
-                                    nameInk: DS.textSecondary, quiet: true,
-                                    act: { withAnimation(DS.Motion.standard) { fold.toggleAsks() } })
+                    Button {
+                        DSHaptic.selection()
+                        withAnimation(DS.Motion.standard) { fold.toggleAsks() }
+                    } label: {
+                        Text(fold.asksOpen ? String(localized: "Less")
+                                 : String(localized: "\(asks.count - Self.homeAsksShown) more"))
+                            .dsText(.body20).foregroundStyle(DS.textSecondary)
+                            .padding(.horizontal, DS.Space.s4)
+                            .padding(.vertical, DS.Space.s3)
+                            .background(HomeSlipPaper.fill, in: DSBubble.told(DSThreadBubble.radius, run: .at(n - 1, of: n)))
+                    }
+                    .buttonStyle(RowPress())
+                }
+                if let answer {
+                    DSReplyActs(acts: [.init(answer.1, act: answer.0.open)], largest: 1)
+                        .padding(.top, DS.Space.s1)
                 }
             }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.top, HomeSlipPaper.pad)
-            // Its last row has air of its own.
-            .padding(.bottom, HomeSlipPaper.pad - DS.Space.s2)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
-            .clipShape(DSBubble.told(HomeSlipPaper.corner))
-            .bubbleArrives(2, from: DSBubble.dealt)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .environment(\.rowPressGlows, true)
             .id(Self.scrollAnchor(WalletSection.needsYou.label))
             .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: HomeSlipPaper.gap,
@@ -63,7 +90,7 @@ extension FeedScreen {
         }
     }
 
-    private func homeAskRow(_ ask: HomeAsk) -> some View {
+    private func homeAskRow(_ ask: HomeAsk, line: Bool = true) -> some View {
         Button {
             DSHaptic.selection()
             ask.open()
@@ -79,11 +106,13 @@ extension FeedScreen {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: ask.title).dsText(.heading20).fontWeight(.medium)
                         .foregroundStyle(DS.textPrimary).lineLimit(2)
-                    Text(verbatim: ask.line).dsText(.label15)
-                        .foregroundStyle(DS.textSecondary).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    if line {
+                        Text(verbatim: ask.line).dsText(.label15)
+                            .foregroundStyle(DS.textSecondary).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    }
                 }
                 .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, DS.Space.s2)
             .contentShape(Rectangle())
@@ -185,7 +214,8 @@ extension FeedScreen {
                            : String(localized: "\(app) is holding \($0)") } ?? parts.name,
                        line: held != nil ? String(localized: "Open \(app) to finish")
                            : [app, when].compactMap { $0 }.joined(separator: " · "),
-                       thing: thing, seeable: true) { openThing(thing) }
+                       thing: thing, seeable: true,
+                       reply: held != nil ? String(localized: "Open \(app)") : nil) { openThing(thing) }
     }
 
     /// An app's: the thing, over the app and what it asks of you.

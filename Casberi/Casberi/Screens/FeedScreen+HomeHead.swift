@@ -105,6 +105,7 @@ extension FeedScreen {
             // still needs its own section so it's clear its different than
             // private").** Its doors left the feed's panel: the panel is
             // what is new, the head is your money.
+            if !homeBare, merged { homeUnderWay() }
             if !homeBare {
                 // **THE FIVE PLACES LEFT THE SLIP (owner, 2026-12-14, canvas
                 // "Home as a collage", 1: "lets ship 1 … but make the values
@@ -686,18 +687,24 @@ extension FeedScreen {
         // **RISKS IS ALWAYS HERE (prd §1847)**, a widget since the doors
         // left the balance (2026-12-17), between what you spent and watch.
         if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.append(.threats) }
-        out.append(.watchlist)
         if !FollowedNews.followed.isEmpty { out.append(.following) }
+        // **WATCHLIST IS LAST, SO ONLY IT TAKES A WHOLE ROW (owner,
+        // 2026-12-17: "following should never stretch as a widget … only
+        // watchlist should", "user has many tokens there and so it will
+        // evoke a ticker").** An odd one out stands alone across the row
+        // (`HomeWidgetShape.rows`); that one is always the Watchlist.
+        out.append(.watchlist)
         return out
     }
 
     @ViewBuilder
     private func homeWidget(_ place: WalletSection) -> some View {
         switch place {
-        case .roundUps: homeRoundUpsLine
-        case .spending: homeStatementLine
+        // What you did or chose points to your side.
+        case .roundUps: homeRoundUpsLine.environment(\.homeWidgetYours, true)
+        case .spending: homeStatementLine.environment(\.homeWidgetYours, true)
         case .watchlist: homeWatchLine
-        case .following: homeFollowingLine
+        case .following: homeFollowingLine.environment(\.homeWidgetYours, true)
         case .threats: homeRisksLine
         default: EmptyView()
         }
@@ -711,21 +718,27 @@ extension FeedScreen {
     /// figure where the widget has the whole row, as many as fit.
     private func homeActivityLine(_ name: String, flies: (figure: String, words: String)? = nil, figure: Text?,
                                   short: Text? = nil, of: String? = nil, more: [String] = [],
-                                  circled: String?? = nil, action: @escaping () -> Void) -> some View {
+                                  circled: String?? = nil, mark: AnyView? = nil, marked: Text? = nil,
+                                  inline: [(mark: String, words: String)?] = [],
+                                  action: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
             ActivitySeen.shared.leavingForPage()
             if let flies { FigureFlight.shared.leave("home." + name, words: flies.words) }
             action()
         } label: {
-            HomeWidgetWords(extras: more.count) {
+            HomeWidgetWords(extras: more.count, mark: mark) {
                 Text(verbatim: name).dsText(.label15).foregroundStyle(DS.textSecondary)
                     .lineLimit(1).minimumScaleFactor(0.8)
-            } figure: { extras in
+            } figure: { extras, withMark in
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
                     // The size of every amount on the card over it (owner,
                     // 2026-12-16: "need to be bigger somehow").
-                    (short ?? figure ?? Text(verbatim: " "))
+                    // Across a row the first wears its mark inline, as the
+                    // rest do (`inline`); stacked, the mark stands apart.
+                    let lead = withMark ? nil : inline.first ?? nil
+                    if let lead { AssetMark(name: lead.mark, size: DS.Face.badge).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 } }
+                    ((withMark ? marked : nil) ?? lead.map { Text(verbatim: $0.words) } ?? short ?? figure ?? Text(verbatim: " "))
                         .dsText(.price20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
                         .contentTransition(.numericText())
                         .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textPrimary)
@@ -733,9 +746,17 @@ extension FeedScreen {
                     if let of {
                         Text(verbatim: of).dsText(.label15).foregroundStyle(DS.textSecondary)
                     }
-                    ForEach(Array(more.prefix(extras).enumerated()), id: \.offset) { _, words in
-                        Text(verbatim: words).dsText(.price20).fontWeight(.medium).monospacedDigit()
-                            .foregroundStyle(DS.textPrimary).padding(.leading, DS.Space.s4)
+                    ForEach(Array(more.prefix(extras).enumerated()), id: \.offset) { i, words in
+                        let marked = i + 1 < inline.count ? inline[i + 1] : nil
+                        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
+                            if let marked {
+                                AssetMark(name: marked.mark, size: DS.Face.badge)
+                                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
+                            }
+                            Text(verbatim: marked?.words ?? words).dsText(.price20).fontWeight(.medium).monospacedDigit()
+                                .foregroundStyle(DS.textPrimary)
+                        }
+                        .padding(.leading, DS.Space.s4)
                     }
                 }
                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -1029,7 +1050,27 @@ extension FeedScreen {
                              : WatchlistRules.byMove(tokens, quotes: quotes).filter { $0.symbol != item?.name }.prefix(3).map { token in
                                  [token.symbol, (quotes[token.id]?.change).map { WatchlistRules.change($0).words }]
                                      .compactMap { $0 }.joined(separator: " ")
-                             }) {
+                             },
+                         // **THE TOKEN IT NAMES WEARS ITS MARK, AND THE MARK
+                         // IS ITS NAME (owner, 2026-12-17: "do we want to
+                         // remove the name of the token since we are showing
+                         // the symbol").** "+2.1%" beside ETH's mark. A token
+                         // with no logo of its own keeps its name and no mark:
+                         // a letter in a disc would only say it again. Across
+                         // a whole row it names several, and none wears one.
+                         mark: item.flatMap { AssetMark.hasAsset($0.name)
+                             ? AnyView(AssetMark(name: $0.name, size: DS.Face.row)) : nil },
+                         marked: item.flatMap { $0.change.map { Text(verbatim: $0) } },
+                         // **ACROSS A WHOLE ROW, EACH MOVER BY ITS MARK (owner,
+                         // 2026-12-17: "when the widget spans the width we want
+                         // the watchlist to show more than one token").** The
+                         // same rule: a logo in place of its name, a token
+                         // with none says its name.
+                         inline: tokens.count == 1 ? [Self.homeWatchInline(item?.name, item?.change)]
+                             : [Self.homeWatchInline(item?.name, item?.change)]
+                                 + WatchlistRules.byMove(tokens, quotes: quotes).filter { $0.symbol != item?.name }.prefix(3).map { token in
+                                     Self.homeWatchInline(token.symbol, (quotes[token.id]?.change).map { WatchlistRules.change($0).words })
+                                 }) {
             if tokens.isEmpty { feedSheet = .watchToken } else { homeOpen(.watchlist) }
         }
         .task(id: tokens.map(\.id)) { await walletWatchlistRefresh(tokens) }
@@ -1157,7 +1198,15 @@ extension FeedScreen {
             let held = followed.compactMap { wallet.valueSamples(forAddress: $0).last?.usd }
             let words = held.isEmpty ? nil
                 : BalancePrivacy.shared.withheld ? BalancePrivacy.mask : WalletValue.exactMoney(held.reduce(0, +))
-            homeActivityLine(WalletSection.following.label, figure: words.map { Text(verbatim: $0) }) {
+            // **WHO YOU FOLLOW, BY FACE (owner, 2026-12-17, canvas "Home as
+            // a chat"):** the first two wallets' faces, as the Following
+            // page draws them; a third cut the name to "Follo…".
+            homeActivityLine(WalletSection.following.label, figure: words.map { Text(verbatim: $0) },
+                             mark: AnyView(HStack(spacing: DS.Space.s1) {
+                                 ForEach(Array(followed.prefix(2)), id: \.self) {
+                                     WalletFace(address: $0, size: DS.Face.row, circular: true)
+                                 }
+                             }.accessibilityHidden(true))) {
                 homeOpen(.following)
             }
             .task { FollowedNews.shared.refresh(modelContext) }
@@ -1215,6 +1264,13 @@ extension FeedScreen {
     /// A place's figure on Home: none is "$0", as a token's is.
     static func homeSmallMoney(_ usd: Double) -> String {
         abs(usd) < 0.005 ? "$0" : statementMoney(usd)
+    }
+
+    /// A mover drawn by its logo and its change; nil where it has no logo
+    /// or no change, so it says its name.
+    static func homeWatchInline(_ symbol: String?, _ change: String?) -> (mark: String, words: String)? {
+        guard let symbol, let change, AssetMark.hasAsset(symbol) else { return nil }
+        return (symbol, change)
     }
 
     /// The one token the row names: the day's biggest mover, else the first
@@ -1593,6 +1649,13 @@ private struct HomeLeadFigure: View {
 extension EnvironmentValues {
     /// A widget that takes the whole row: its name and figure stand across.
     @Entry var homeWidgetWide = false
+    /// **THE POINT SAYS WHOSE IT IS (owner, 2026-12-17: "the point could be
+    /// on the right side on one or two of them").** Round-ups, Statement and
+    /// Following are what you did or chose, so they point right, as your
+    /// words do; Transactions, Risks and Watchlist are told to you. By what
+    /// it is, never by its column: a widget keeps its point as others come
+    /// and go.
+    @Entry var homeWidgetYours = false
 }
 
 /// **HOME'S PLACES ARE WIDGETS (owner, 2026-12-16, canvas "Casberi, pushed
@@ -1617,11 +1680,12 @@ enum HomeWidgetShape {
 
 extension View {
     /// A place's card, filling the room it is given.
-    func homeWidget(_ corner: CGFloat = HomeWidgetShape.corner) -> some View {
-        padding(.horizontal, HomeWidgetShape.side)
+    func homeWidget(_ corner: CGFloat = HomeWidgetShape.corner, yours: Bool = false) -> some View {
+        let shape = yours ? DSBubble.reply(corner) : DSBubble.told(corner)
+        return padding(.horizontal, HomeWidgetShape.side)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .background(HomeSlipPaper.fill, in: DSBubble.told(corner))
-            .contentShape(DSBubble.told(corner))
+            .background(HomeSlipPaper.fill, in: shape)
+            .contentShape(shape)
     }
 }
 
@@ -1629,40 +1693,51 @@ extension View {
 /// it has the whole row and they fit.
 private struct HomeWidgetWords<Name: View, Figure: View>: View {
     @Environment(\.homeWidgetWide) private var wide
+    @Environment(\.homeWidgetYours) private var yours
     /// What else the figure can say across a whole row.
     var extras = 0
+    /// What it is about, by its mark, at the trailing edge: where it names
+    /// one thing. Across a whole row naming several, none.
+    var mark: AnyView? = nil
     @ViewBuilder let name: Name
-    @ViewBuilder let figure: (Int) -> Figure
+    /// What it can say across a whole row, and whether its mark stands.
+    @ViewBuilder let figure: (Int, Bool) -> Figure
 
     var body: some View {
         Group {
-            if wide {
+            if wide && (mark == nil || extras > 0) {
                 ViewThatFits(in: .horizontal) {
                     // Spelled out: a `ForEach` here is one candidate.
                     if extras > 2 { across(3) }
                     if extras > 1 { across(2) }
                     if extras > 0 { across(1) }
                     across(0)
-                    stacked
+                    stacked(false)
                 }
                 .padding(.vertical, DS.Space.s2)
                 .frame(minHeight: HomeWidgetShape.wide)
+            } else if let mark {
+                HStack(spacing: DS.Space.s2) {
+                    stacked(true).frame(maxWidth: .infinity, alignment: .leading)
+                    mark.fixedSize()
+                }
+                .padding(.vertical, DS.Space.s3)
             } else {
-                stacked.padding(.vertical, DS.Space.s3)
+                stacked(false).padding(.vertical, DS.Space.s3)
             }
         }
-        .homeWidget()
+        .homeWidget(yours: yours)
     }
 
     private func across(_ extras: Int) -> some View {
         HStack(spacing: 0) {
             name.fixedSize()
             Spacer(minLength: DS.Space.s3)
-            figure(extras).fixedSize()
+            figure(extras, false).fixedSize()
         }
     }
 
-    private var stacked: some View {
-        VStack(alignment: .leading, spacing: 2) { name; figure(0) }
+    private func stacked(_ marked: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) { name; figure(0, marked) }
     }
 }

@@ -100,7 +100,8 @@ extension FeedScreen {
         let lens: HoldingsLens = walletHoldingsLensOn ? HoldingsFold.shared.lens : .all
         VStack(alignment: .leading, spacing: 0) {
             homeMoneyStack
-            if let sending = homeSendLine {
+            // Under way's bubble says it, under the card (`homeUnderWay`).
+            if let sending = homeSendLine, !homeUnderWayShown {
                 homeSendText(sending)
                     .transition(reduceMotion ? .opacity : .push(from: .bottom))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -147,6 +148,13 @@ extension FeedScreen {
     /// target keeps its width past the card's column. Apps stays here, not
     /// at the head of the feed's chips: those draw only while an app has
     /// something new, so someone with a wallet alone would lose the door.
+    /// **A PLUS AND A GEAR (owner, 2026-12-17, canvas "Apps and Settings
+    /// marks": "ya that is better … i think gear is better tho").** Beside
+    /// All · Private · Public a grid read as "show this list another way"
+    /// and sliders as "filter it". Apps' work from here is adding one, and
+    /// what you add lands in Linked under it; Settings wears the gear. Not
+    /// your face: Move wears it, and one mark is one meaning. Not Casberi's
+    /// mark: Home is Casberi.
     private var homeCornerDoors: some View {
         let yours = YourAccountDemo.shownAddress
         let pending = homeSetupPending
@@ -156,7 +164,7 @@ extension FeedScreen {
                 ActivitySeen.shared.leavingForPage()
                 route.present(.apps)
             } label: {
-                homeCornerGlyph(ScopeTileGlyph.apps, ink: DS.textPrimary)
+                homeCornerGlyph("plus", ink: DS.textPrimary)
             }
             .buttonStyle(PressSpring())
             .accessibilityLabel(Text(verbatim: PlaceTab.library.label))
@@ -172,7 +180,7 @@ extension FeedScreen {
                     homeOpen(.yourAccount)
                 }
             } label: {
-                homeCornerGlyph("slider.horizontal.3", ink: pending ? DS.attention : DS.textPrimary)
+                homeCornerGlyph("gearshape", ink: pending ? DS.attention : DS.textPrimary)
             }
             .buttonStyle(PressSpring())
             .accessibilityLabel(Text(verbatim: WalletSection.yourAccount.label))

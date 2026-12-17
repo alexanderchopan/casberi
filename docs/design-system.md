@@ -705,6 +705,38 @@ amounts, and the declined "one card for balance and holdings".
   (12pt over it, 20pt under it to the chips). **One app says its name:**
   Linked held by one app is that app's name over its mark; two or more keep
   "Linked" and the marks two by two.
+- **Home as a chat (2026-12-17, owner, canvas "Home as a chat", 3: "ok
+  that's fine").** The widgets keep their pointed corner, each one ("the
+  widgets look better w/ the pointy corner"); fully round ones were drawn and
+  declined. **A widget about one thing wears its mark:** Watchlist the token
+  it names, the mark in place of its name ("+2.1%"; a token with no logo
+  keeps its name and no mark), Following the faces of the first two wallets you follow (a third cut its name).
+  Round-ups wears none: it is a habit, not a token, and a USDC mark there
+  reads as a second USDC balance. **Only the Watchlist takes a whole row**
+  ("following should never stretch … only watchlist should", "it will evoke a
+  ticker"): it stands last, so an odd one out is always it, and across a row
+  it names several movers and wears no mark. **One ask is answered on your
+  side:** with one thing in Needs you and a verb for it ("Open Wise"), the
+  verb stands under the card as a grey reply (`DSReplyActs`) and the row's
+  line goes; two or more keep their lines. **What is still moving stands
+  under your money:** Transactions' own Under way bubble, the same rows in
+  the same thread (`homeUnderWay`), while a move runs or a send waits; the
+  card's grey "After your send" line gives way to it.
+- **A widget's point says whose it is (2026-12-17, owner: "the point could be
+  on the right side on one or two of them").** Round-ups, Statement and
+  Following are what you did or chose and point right, as your words do;
+  Transactions, Risks and Watchlist are told to you and point left. By what it
+  is, never by its column (`homeWidgetYours`).
+- **Needs you is a run of bubbles (2026-12-17, owner: "needs you items
+  should come in like chat bubbles spanning length of content not width of
+  screen"; retires 2026-12-16's one full-width card).** The amber label, then
+  each ask its own bubble hugging its words, a run with the point on the last,
+  "N more" the last bubble when it folds, your reply under them.
+- **Apps is a plus, Settings a gear (2026-12-17, owner, canvas "Apps and
+  Settings marks").** Beside the chips a grid read as a view switch and
+  sliders as a filter for the list under them. The plus adds an app, and what
+  you add lands in Linked. Declined: your face for Settings (Move wears it;
+  one mark, one meaning) and Casberi's mark (Home is Casberi).
 
 **Home is three cards, and Needs you when something waits (2026-12-16, owner: "these are just superb!"; "i don't
 think we want to put holdings on home and then also on a second page, that just
@@ -724,7 +756,7 @@ Needs you starting under them. Accounts, Risks and Apps stay above.
   it in pairs, an odd one across the whole row (`HomeWidgetShape.rows`), so two,
   three or four places leave no hole. 12pt apart; each presses whole
   (`PressSpring`). Watchlist with the whole row names the next movers too, as
-  many as fit; a lone token says its price. Round-ups, Statement, Watchlist, Following, in that order;
+  many as fit; a lone token says its price. Round-ups, Statement, Risks, Following, Watchlist, in that order (Watchlist last since 2026-12-17);
   large text gives each the row. Needs you is a list under them, never a square.
 - **More air between two things than inside one (owner, same day: "i want more
   space between elements on the screen so it doesn't feel jammed").** Cards stand
@@ -785,7 +817,7 @@ Needs you starting under them. Accounts, Risks and Apps stay above.
   aside and when it goes private is one line on its page, with no bar (owner,
   same day: "is it clear that 1252$ is in
   Dec"). Never "/Dec", which reads as a rate.
-- **Needs you is a card of yours, under Transactions (owner, same day: "in a
+- **(Retired 2026-12-17: now a run of bubbles, above.) Needs you was a card of yours, under Transactions (owner, same day: "in a
   way its odd that needs you looks like feed but isnt part of the feed";
   `homeNeedsCard`).** A small amber label, then a row an ask: the app's mark, a
   `heading20` medium title saying what waits ("Wise is holding £200"), a grey
