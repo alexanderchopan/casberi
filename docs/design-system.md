@@ -751,7 +751,9 @@ amounts, and the declined "one card for balance and holdings".
   (`HomeColumns`, the wide one 58%): Transactions leads the wide one, tall
   with today's money (`price40`, 118pt) and slim with an earlier day's
   (`price20`), the day's logos riding its top corner as a tapback does
-  (`homeTapback`, overlapping, ringed in the page's ground). "Rounded up
+  (`homeTapback`, 40pt, a third larger than a row's face, overlapping,
+  ringed in the page's ground; owner: "we should also build the tap backs
+  bigger … we have room for it"). "Rounded up
   $6.20 ›" is a line under it. Following leads the narrow one, its faces on
   its corner too; without Following the Watchlist takes that place, otherwise
   it stands under Round-ups (`HomeWidgetShape.columns`). Risks ends the narrow

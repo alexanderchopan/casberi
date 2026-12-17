@@ -665,7 +665,8 @@ extension FeedScreen {
         // Today's money is news and stands tall; an earlier day, slim.
         let tall = net.map { $0.words == String(localized: "\($0.money) today") } ?? false
         let columns = HomeWidgetShape.columns(homeWidgets)
-        VStack(spacing: DS.Space.s3) {
+        // The air under the statement line holds the corner marks' top half.
+        VStack(spacing: DS.Space.s4) {
             if homeWidgetShown(.spending) {
                 homeStatementLine.frame(maxWidth: .infinity)
             }
@@ -1281,7 +1282,7 @@ extension FeedScreen {
             .homeTapback {
                 HStack(spacing: HomeWidgetShape.tapbackOverlap) {
                     ForEach(Array(followed.prefix(2)), id: \.self) {
-                        WalletFace(address: $0, size: DS.Face.row, circular: true)
+                        WalletFace(address: $0, size: HomeWidgetShape.tapback, circular: true)
                             .clipShape(Circle())
                             .homeTapbackRing()
                     }
@@ -1759,8 +1760,11 @@ enum HomeWidgetShape {
     static let stagger: CGFloat = 24
     /// The wide column's share of the row.
     static let lead: CGFloat = 0.58
+    /// A corner mark: a row's face and a third (owner, 2026-12-17: "we
+    /// should also build the tap backs bigger … we have room for it").
+    static let tapback: CGFloat = DS.Face.ledger
     /// Corner marks overlap as a tapback's do.
-    static let tapbackOverlap: CGFloat = -10
+    static let tapbackOverlap: CGFloat = -13
     /// From this many unseen, Risks' count stands a rung larger.
     static let manyRisks = 5
 

@@ -103,13 +103,14 @@ struct HomeDayFaces: View {
 
     @ViewBuilder
     private func face(_ face: HomeDayFace) -> some View {
+        let size = tapback ? HomeWidgetShape.tapback : DS.Face.row
         switch face.mark {
-        case .shop(let name): SubscriptionFace(name: name)
-        case .place(let name): AssetMark(name: name, size: DS.Face.row)
+        case .shop(let name): SubscriptionFace(name: name, size: size)
+        case .place(let name): AssetMark(name: name, size: size)
         case .person(let address, let initials):
-            WalletFace(address: address, size: DS.Face.row, circular: true, monogram: initials)
-        case .app(let name): BridgeIcon(name: name, size: DS.Face.row, circular: true)
-        case .token(let symbol): AssetMark(name: symbol, size: DS.Face.row)
+            WalletFace(address: address, size: size, circular: true, monogram: initials)
+        case .app(let name): BridgeIcon(name: name, size: size, circular: true)
+        case .token(let symbol): AssetMark(name: symbol, size: size)
         }
     }
 }
