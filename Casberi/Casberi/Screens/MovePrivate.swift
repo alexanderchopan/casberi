@@ -1101,7 +1101,16 @@ struct MovePrivateSentence<Head: View>: View {
             }
             // Yours: deposited by your accounts, or the deposits your notes came from.
             let txs = Set(notes.map { $0.tx.lowercased() })
-            let own = all.filter { PrivateMove.isYours($0.depositor) || txs.contains($0.tx) }
+            var own = all.filter { PrivateMove.isYours($0.depositor) || txs.contains($0.tx) }
+            #if DEBUG
+            // `-poolCoverMine "USDC:16.5"`: a deposit of yours three days old,
+            // so a leak shows on a simulator, which has none (2026-12-17).
+            if let raw = UserDefaults.standard.string(forKey: "poolCoverMine"),
+               let colon = raw.firstIndex(of: ":"), let mine = Double(raw[raw.index(after: colon)...]) {
+                own.append(.init(symbol: String(raw[..<colon]), amount: mine, time: now.addingTimeInterval(-3 * 86_400),
+                                 depositor: "0xsample", tx: "0xsample", id: "sample"))
+            }
+            #endif
             let most = move.most.flatMap(Double.init).map { $0 / pow(10, Double(move.decimals)) }
             let isAll = most.map { amount >= $0 * 0.999 } ?? false
             let read = PoolCover.send(amount: amount, symbol: move.symbol, all: isAll,

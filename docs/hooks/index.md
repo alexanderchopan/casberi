@@ -260,6 +260,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-poolsSwapOpen ETH|USDC|USDT` `-poolsSwapDraft "USDC:0.1"` — the swap inside Privacy Pools (`PoolsSwap`), raised on a token, its To and Amount filled; on the demo its figures are made up and Hold is off
 - `-privacyEngineProbe load|keys|deposit|discover|bench|spend|all|forget` — Privacy Pools v2 engine, Sepolia only (`privacyEngine|`); `discover` also checks the balance against Ethereum through Kohaku's provider (`privacyEngine| check`) → docs/hooks/wallet.md · prd §1540 · §1569a
 - `-moveToPrivate YES` `-movePrivateSend YES` `-privateMoneySample YES|mainnet|clear` — Send, privately (Sepolia, DEBUG): Holdings' Private section; `-moveHiddenPreview soon|<n>`: How hidden, in the foot (§1738) → docs/hooks/wallet.md · prd §1554
+- `-poolCoverMine "<SYMBOL>:<amount>"` — a deposit of yours, three days old, in Send's count, so a leak line and its fix show (`PoolCover`)
 - `-privateCoverSample go|back|stay` — with `-openMove YES -moveToPrivate YES`, walk the amount's scramble (review, proof, proven, every 11s) with nothing sent (NSLogs `privateCover:`)
 - `-homeStampSample <hours>[|reading]` — Home's balance read that long ago, so "as of 4h ago" stands across from the change
 - `-homeOneAsk YES` — Home's Needs you with one thing waiting, as most people have it
