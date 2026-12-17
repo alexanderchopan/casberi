@@ -25,18 +25,16 @@ final class HomeDayFacesTests: XCTestCase {
 
 /// Which column each of Home's places stands in (2b, 2026-12-17).
 final class HomeWidgetShapeTests: XCTestCase {
-    func testFollowingLeadsTheNarrowColumnAndTheWatchlistTakesTheRow() {
+    func testFollowingLeadsTheNarrowColumnAndTheWatchlistStandsShort() {
         let c = HomeWidgetShape.columns([.roundUps, .spending, .threats, .following, .watchlist])
-        XCTAssertEqual(c.lead, [.activity, .roundUps])
+        XCTAssertEqual(c.lead, [.activity, .roundUps, .watchlist])
         XCTAssertEqual(c.side, [.following, .threats])
-        XCTAssertEqual(c.across, [.watchlist])
     }
 
     func testWithoutFollowingTheWatchlistTakesItsPlace() {
         let c = HomeWidgetShape.columns([.spending, .threats, .watchlist])
         XCTAssertEqual(c.lead, [.activity])
         XCTAssertEqual(c.side, [.watchlist, .threats])
-        XCTAssertTrue(c.across.isEmpty)
     }
 
     func testStatementIsNeverAColumn() {

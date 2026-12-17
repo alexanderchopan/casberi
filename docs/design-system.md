@@ -719,10 +719,10 @@ amounts, and the declined "one card for balance and holdings".
   it names, the mark in place of its name ("+2.1%"; a token with no logo
   keeps its name and no mark), Following the faces of the first two wallets you follow (a third cut its name).
   Round-ups wears none: it is a habit, not a token, and a USDC mark there
-  reads as a second USDC balance. **Only the Watchlist takes a whole row**
-  ("following should never stretch … only watchlist should", "it will evoke a
-  ticker"): it stands last, so an odd one out is always it, and across a row
-  it names several movers and wears no mark. **One ask is answered on your
+  reads as a second USDC balance. **Nothing takes a whole row** (2026-12-17,
+  over the same day's ticker: the short one is "more appealing"; a full-width
+  bar is the least bubble-like shape and ended the thread on a slab): the
+  Watchlist stands short, its biggest mover alone. **One ask is answered on your
   side:** with one thing in Needs you and a verb for it ("Open Wise"), the
   verb stands under the card as a grey reply (`DSReplyActs`) and the row's
   line goes; two or more keep their lines. **What is still moving stands
@@ -763,8 +763,8 @@ amounts, and the declined "one card for balance and holdings".
   bigger … we have room for it"). "Rounded up
   $6.20 ›" is a line under it. Following leads the narrow one, its faces on
   its corner too; without Following the Watchlist takes that place, otherwise
-  it takes the whole row under both columns and names several movers
-  (`HomeWidgetShape.columns`; owner: "3 is good"). Risks ends the narrow
+  it stands short under Round-ups (`HomeWidgetShape.columns`; owner chose the
+  short one as "more appealing" over the full-width ticker). Risks ends the narrow
   one: amber "N new" in a bubble while something is unseen, a rung larger from
   five, and "Risks ›" at rest. The narrow column starts 24pt lower beside a
   tall Transactions, so no two tops line up. Plus and gear stay in the card,

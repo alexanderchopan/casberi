@@ -680,12 +680,9 @@ extension FeedScreen {
                     }
                     .padding(.top, tall ? HomeWidgetShape.stagger : 0)
                 }
-                ForEach(columns.across, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
-                    .environment(\.homeWidgetWide, true)
-                    .padding(.top, HomeWidgetShape.gap - DS.Space.s4 - DS.Space.s2)
             } else {
                 VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
-                    ForEach(columns.lead + columns.side + columns.across, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
+                    ForEach(columns.lead + columns.side, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
                 }
                 .environment(\.homeWidgetWide, true)
             }
@@ -1806,24 +1803,24 @@ enum HomeWidgetShape {
     /// From this many unseen, Risks' count stands a rung larger.
     static let manyRisks = 5
 
-    /// Pure: which places stand in the wide column, which in the narrow
-    /// one, and which across both under them. Transactions leads the wide
-    /// one, Round-ups under it; Following leads the narrow one, and without
-    /// it the Watchlist takes its place; Risks ends the narrow one. **With
-    /// Following the Watchlist takes the whole row under them (owner,
-    /// 2026-12-17: "3 is good"),** where it names several movers, a ticker,
-    /// and leaves no hole beside it.
-    static func columns(_ shown: [WalletSection]) -> (lead: [WalletSection], side: [WalletSection], across: [WalletSection]) {
+    /// Pure: which places stand in the wide column and which in the narrow
+    /// one. Transactions leads the wide one, Round-ups under it; Following
+    /// leads the narrow one, and without it the Watchlist takes its place;
+    /// Risks ends the narrow one. **Nothing takes the whole row (owner,
+    /// 2026-12-17, over the same day's "3 is good": the short one is "more
+    /// appealing"):** a full-width bar is the least bubble-like shape and
+    /// ended the thread on a slab, so with Following the Watchlist stands
+    /// under Round-ups, short, its biggest mover alone.
+    static func columns(_ shown: [WalletSection]) -> (lead: [WalletSection], side: [WalletSection]) {
         let has = Set(shown)
         let follows = has.contains(.following)
         var lead: [WalletSection] = [.activity]
         var side: [WalletSection] = []
-        var across: [WalletSection] = []
         if has.contains(.roundUps) { lead.append(.roundUps) }
         if follows { side.append(.following) }
-        if has.contains(.watchlist) { if follows { across.append(.watchlist) } else { side.append(.watchlist) } }
+        if has.contains(.watchlist) { if follows { lead.append(.watchlist) } else { side.append(.watchlist) } }
         if has.contains(.threats) { side.append(.threats) }
-        return (lead, side, across)
+        return (lead, side)
     }
 }
 
