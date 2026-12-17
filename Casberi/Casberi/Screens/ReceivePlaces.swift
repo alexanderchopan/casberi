@@ -271,7 +271,7 @@ struct ReceivePlaces: View {
             pocketIn = move.usd
         }
         DSHaptic.success()
-        AccessibilityNotification.Announcement(String(localized: "\(MoneyArrival.plus(move.usd)) moved to Private")).post()
+        AccessibilityNotification.Announcement(String(localized: "\(MoneyArrival.plus(move.usd)) now private")).post()
         try? await Task.sleep(for: .seconds(8))
         withAnimation(DS.Motion.standard) { pocketSettled = true }
     }
