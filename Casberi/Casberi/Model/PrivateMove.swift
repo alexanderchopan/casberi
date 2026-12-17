@@ -661,7 +661,13 @@ final class PrivateMove {
         if options.isEmpty {
             stage = .needsFunds(account)
         } else {
-            if !options.contains(where: { $0.symbol == symbol && $0.amount == amount }) { pick(options[0].amount, of: options[0].symbol) }
+            // **THE TOKEN YOU PICKED STAYS, AND NO AMOUNT IS FILLED IN
+            // (2026-12-17, as a send's since 12-12).** Moving in took the
+            // first of a list that starts with ETH's, so USDC picked in Send
+            // opened Privacy Pools on ETH, with an amount nobody typed.
+            if !options.contains(where: { $0.symbol == symbol }), let first = options.first {
+                pick("", of: first.symbol)
+            }
             stage = .ready
         }
         NSLog("privateMove| ethereum read | %@ | balance %@ | reserve %@ | minimum %@ | %d choices",

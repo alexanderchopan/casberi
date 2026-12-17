@@ -213,6 +213,12 @@ struct MoveSentence: View, Equatable {
         } else {
             privateMove.pay(tag: nil, address: mode == .send ? resolved?.address : nil)
         }
+        // Moving in, the token picked in Send is the one Privacy Pools takes
+        // (2026-12-17: USDC picked opened on ETH).
+        if mode == .deposit, let picked = with?.token.symbol.uppercased(),
+           picked == "ETH" || PrivateMove.isDollar(picked), picked != privateMove.symbol {
+            privateMove.pick("", of: picked)
+        }
         withAnimation(DS.Motion.standard) { open = nil; privateMode = mode }
         DSHaptic.selection()
     }
@@ -6902,8 +6908,11 @@ struct MoveSentence: View, Equatable {
                                                                        chainId: network.chainId)
             } ?? false
             // Both take ETH, USDC and USDT: both are offered, you pick (2026-11-27).
+            // A picked token only on the pool's own network (2026-12-17):
+            // USDC on Base offered Privacy Pools, whose page reads Ethereum.
             let poolsHere = PrivateMove.available
-                && (picked == nil || picked == "ETH" || picked == "USDC" || (network == Op.ethereum && picked == "USDT"))
+                && (picked == nil || (network.chainId == privateMove.network.chainId
+                    && (picked == "ETH" || picked == "USDC" || picked == "USDT")))
                 && (searched("Privacy Pools") || privateNet.lowercased().contains(q))
             let railgunHere = RailgunPocket.available && (with == nil || toRailgun) && searched("Railgun")
             let aztecHere = (YourAccountKey.address != nil || DemoMode.isActive) && AztecProver.isAvailable
