@@ -11,6 +11,7 @@
 // against Ethereum and asks for Face ID.
 import { configureV2Wallet, v2WalletFactory } from '../vendor/dapp/starfish/wallet/starfish-v2-wallet.js';
 import { V2_ASSETS } from '../vendor/dapp/starfish/wallet/starfish-v2.js';
+import { keccak_256 } from '../vendor/dapp/vendor/tacit-deps.min.js';
 
 // The block the beta's landing contract was deployed in (Tacit's
 // `dapp/starfish/wallet/page.js`), and the span one node answers for logs.
@@ -65,6 +66,9 @@ function configure(nodes, extra = {}) {
       }
       return (await Promise.all(asks)).flat();
     },
+    // Tacit's wallet checks an exit's address against Starfish's own
+    // contracts and writes it EIP-55, both by keccak.
+    keccak: keccak_256,
     owner: undefined,
     sendTx: undefined,
     ...extra,
@@ -151,8 +155,49 @@ export async function starfishDepositSent({ hash, error }) {
 }
 
 export async function starfishDepositCancel() {
-  if (flow) { flow.go(false); flow.sent.no(Object.assign(new Error('cancelled'), { code: 4001 })); flow = null; }
+  if (flow) { flow.go(false); flow.sent?.no(Object.assign(new Error('cancelled'), { code: 4001 })); flow = null; }
   return {};
+}
+
+// Take out: an exit to your own Ethereum account (2026-12-16). Tacit's
+// wallet proves it and hands it to Starfish's leader; the block that takes
+// it pays the address. No transaction is sent from this phone, so the
+// wallet is handed no `sendTx` and no `owner`. Only to a 0x address: a
+// `tacit2:` or name would be a private send, which this does not offer.
+const EXIT_ASSETS = new Set([1, 2, 3, 4]);
+export async function starfishExitStart({ root, nodes, asset, units, to }) {
+  if (flow) flow.go(false);
+  if (!/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw Object.assign(new Error('not an Ethereum address'), { name: 'BadAddress' });
+  if (!EXIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
+  const [quoted, quote] = gate(), [decided, go] = gate();
+  configure(nodes);
+  const wallet = wallets.forRoot(rootOf(root));
+  const run = wallet.send(Number(asset), BigInt(units), String(to).toLowerCase(), {
+    confirm: async (info) => { quote(info); return decided; },
+  });
+  run.catch(() => {});
+  flow = { go, run };
+  const info = await first(quoted, run);
+  if (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase()) {
+    flow.go(false); flow = null;
+    throw Object.assign(new Error('the exit is not to your account'), { name: 'BadAddress' });
+  }
+  return {
+    amount: '0x' + BigInt(info.amount).toString(16),
+    fee: '0x' + BigInt(info.fee).toString(16),
+    arrives: '0x' + BigInt(info.exitProceeds ?? info.amount).toString(16),
+  };
+}
+
+// Go: proved and handed to the leader. Its id, once Starfish took it.
+export async function starfishExitGo() {
+  if (!flow || flow.sent) throw new Error('no exit is waiting');
+  const f = flow;
+  f.go(true);
+  try {
+    const posted = await f.run;
+    return { id: String(posted?.pending?.id ?? posted?.id ?? '') };
+  } finally { if (flow === f) flow = null; }
 }
 
 // What Starfish holds and the account's own address, for Receive.

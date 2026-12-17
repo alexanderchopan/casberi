@@ -258,6 +258,10 @@ Make private and Bridge live inside those pages.
   it to Starfish's leader, and your account sends the one transaction after
   Face ID, held to Starfish's landing contract and the amount quoted. ETH
   only: TAC and DAI need a permit a Safe cannot sign.
+  Take out (user: "so we have a full loop") is on every Starfish token's
+  page: an exit to your public account, proved here and handed to
+  Starfish's leader; the block that takes it pays your account, so nothing
+  is signed with Face ID. Tacit's fee leaves on top of the amount.
 - **Tacit sends:** a send back to public or to another Tacit account
   merges your notes first when the amount needs more than two of them, as
   Tacit's own app does (2026-12-10): each merge is a pay to yourself, its

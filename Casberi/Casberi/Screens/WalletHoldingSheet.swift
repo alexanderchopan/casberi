@@ -45,6 +45,8 @@ struct WalletHolding: Identifiable, Equatable {
         case tacitFarmWithdraw(lpAsset: String)
         /// Add ETH to Starfish from your account (2026-12-16).
         case starfishAdd
+        /// Take a Starfish token out to your account (2026-12-16).
+        case starfishTakeOut(symbol: String)
 
         var id: Self { self }
 
@@ -54,6 +56,7 @@ struct WalletHolding: Identifiable, Equatable {
             case .lendWithdraw, .tacitFarmWithdraw: String(localized: "Withdraw")
             case .lendDeposit: String(localized: "Deposit")
             case .starfishAdd: String(localized: "Add")
+            case .starfishTakeOut: String(localized: "Take out")
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: String(localized: "Send")
             case .railgunSwap, .poolsSwap: String(localized: "Swap")
             }
@@ -64,6 +67,7 @@ struct WalletHolding: Identifiable, Equatable {
             case .lendWithdraw, .tacitFarmWithdraw: String(localized: "Withdraw \(symbol)")
             case .lendDeposit: String(localized: "Deposit \(symbol)")
             case .starfishAdd: String(localized: "Add \(symbol)")
+            case .starfishTakeOut: String(localized: "Take out \(symbol)")
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: String(localized: "Send \(symbol)")
             case .railgunSwap, .poolsSwap: String(localized: "Swap \(symbol)")
             }
@@ -72,7 +76,7 @@ struct WalletHolding: Identifiable, Equatable {
         /// The glyphs the token page wears for the same verbs (§1684).
         var icon: String {
             switch self {
-            case .lendWithdraw, .tacitFarmWithdraw: "arrow.down"
+            case .lendWithdraw, .tacitFarmWithdraw, .starfishTakeOut: "arrow.down"
             case .lendDeposit, .starfishAdd: "plus"
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: "arrow.up.right"
             case .railgunSwap, .poolsSwap: "arrow.left.arrow.right"
@@ -156,6 +160,10 @@ extension FeedScreen {
         case .starfishAdd:
             DSHaptic.selection()
             chrome.moveStarfish = true
+            chrome.moveTray = true
+        case .starfishTakeOut(let symbol):
+            DSHaptic.selection()
+            chrome.moveStarfishOut = symbol
             chrome.moveTray = true
         }
     }

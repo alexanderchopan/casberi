@@ -300,6 +300,10 @@ extension FeedScreen {
                     walletTacitWaitingRow(OnItsWay.tacitIn(id: "starfish", title: "\(TacitAccountRows.amount(sent.eth)) ETH", usd: nil),
                                           line: String(localized: "On its way to Starfish"), figure: nil)
                 }
+                if let out = starfish.leaving {
+                    walletTacitWaitingRow(OnItsWay.tacitIn(id: "starfish-out", title: "\(TacitAccountRows.amount(out.amount)) \(out.symbol)", usd: nil),
+                                          line: String(localized: "On its way to your account"), figure: nil)
+                }
                 walletStarfishReadRow(coSigner: reading.coSigner)
                 // Add ETH from your account, once Starfish has been read.
                 if starfish.reading != nil, YourAccountKey.address != nil || starfish.shows {
@@ -369,7 +373,9 @@ extension FeedScreen {
         return WalletHolding(id: "tacit:starfish:" + coin.symbol, symbol: coin.symbol,
                              figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? held,
                              usd: mask == nil ? usd : nil, amount: held, line: "Starfish · Tacit",
-                             verbs: coin.symbol == "ETH" && (YourAccountKey.address != nil || TacitStarfish.shared.shows) ? [.starfishAdd] : [])
+                             verbs: YourAccountKey.address != nil || TacitStarfish.shared.shows
+                                 ? (coin.symbol == "ETH" ? [.starfishAdd] : []) + (TacitStarfish.assets[coin.symbol] != nil ? [.starfishTakeOut(symbol: coin.symbol)] : [])
+                                 : [])
     }
 
     /// "Earned 2.1 TAC": what the chain's fees added to your private TAC

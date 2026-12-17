@@ -141,6 +141,7 @@ final class TacitStarfish {
             keep(Reading(coSigner: me, held: held.filter { $0.amount > 0 }, asOf: .now, address: address?.address ?? kept?.address))
             // A read after the deposit's few minutes shows it, or says why not.
             if let s = sent, Date.now.timeIntervalSince(s.at) > 4 * 60 { sent = nil }
+            if let l = leaving, Date.now.timeIntervalSince(l.at) > 4 * 60 { leaving = nil }
             NSLog("tacitEngine| starfish | read in %d ms", read.ms)
             phase = .idle
             await TacitAccount.shared.readPriceIfStale()
@@ -280,6 +281,88 @@ final class TacitStarfish {
         depositUnits = 0
     }
 
+    // MARK: - Take out (2026-12-16; user: "so we have a full loop")
+
+    /// Starfish's asset numbers, as Tacit's wallet counts them.
+    static let assets: [String: Int] = ["ETH": 1, "TAC": 2, "DAI": 3, "wstETH": 4]
+
+    /// The token being taken out, and what that page stands at.
+    private(set) var takeOut: Deposit = .idle
+    private(set) var leaving: (amount: Double, symbol: String, at: Date)?
+    @ObservationIgnored private var takeRoot: [UInt8] = []
+
+    var takeOutBusy: Bool {
+        switch takeOut {
+        case .signing, .quoting, .proving, .sending: true
+        default: false
+        }
+    }
+
+    /// Your co-signer opens the account (once per page), then Tacit's wallet
+    /// states the fee and what reaches your account. Nothing is proved.
+    func quoteTakeOut(symbol: String, amount: Double, coSigner: String) async {
+        guard !DemoMode.isActive, !takeOutBusy, let to = YourAccountKey.address, let asset = Self.assets[symbol],
+              amount > 0, let units = UInt64(exactly: (amount * 1e8).rounded(.down)), units > 0 else { return }
+        await TacitEngine.shared.starfishDepositCancel()
+        do {
+            if takeRoot.isEmpty {
+                takeOut = .signing
+                guard await Self.torReady() else { throw TacitEngineWire.Failure(name: "Tor", message: "Tor could not connect") }
+                takeRoot = try await TacitPocket.signInStarfish(coSigner: coSigner)
+            }
+            takeOut = .quoting
+            let q = try await TacitEngine.shared.starfishExitStart(root: takeRoot, asset: asset, units: units, to: to)
+            guard let fee = TacitEngineWire.tac(q.fee), let arrives = TacitEngineWire.tac(q.arrives) else {
+                throw TacitEngineWire.Failure(name: "BadReply", message: "the quote could not be read")
+            }
+            let feeAmount = NSDecimalNumber(decimal: fee).doubleValue
+            // Tacit's fee leaves on top of the amount (measured 2026-12-16:
+            // 0.01 ETH out quoted 0.00999 arriving and 0.00016 ETH fee).
+            let held = reading?.held.first { $0.symbol == symbol }?.amount ?? 0
+            guard Double(units) / 1e8 + feeAmount <= held + 1e-9 else {
+                takeOut = .failed(String(localized: "Leave room for the \(Self.amountText(feeAmount, symbol)) fee"))
+                return
+            }
+            takeOut = .quoted(arrives: NSDecimalNumber(decimal: arrives).doubleValue, fee: feeAmount)
+        } catch is CancellationError {
+            takeOut = .idle
+        } catch {
+            takeOut = .failed(Self.depositWords(error))
+        }
+    }
+
+    /// Hold to take out: proved here and handed to Starfish's leader; the
+    /// block that takes it pays your account. Nothing to sign with Face ID.
+    func sendTakeOut(symbol: String) async {
+        guard case .quoted(let arrives, _) = takeOut else { return }
+        takeOut = .proving
+        do {
+            _ = try await TacitEngine.shared.starfishExitGo()
+            leaving = (arrives, symbol, .now)
+            zeroTakeRoot()
+            takeOut = .sent
+        } catch {
+            await TacitEngine.shared.starfishDepositCancel()
+            takeOut = error is CancellationError ? .idle : .failed(Self.depositWords(error))
+        }
+    }
+
+    static func amountText(_ v: Double, _ symbol: String) -> String {
+        "\(v.formatted(.number.precision(.significantDigits(1...4)))) \(symbol)"
+    }
+
+    func endTakeOut() {
+        zeroTakeRoot()
+        if takeOutBusy { return }
+        takeOut = .idle
+        Task { await TacitEngine.shared.starfishDepositCancel() }
+    }
+
+    private func zeroTakeRoot() {
+        for i in takeRoot.indices { takeRoot[i] = 0 }
+        takeRoot = []
+    }
+
     /// A deposit's failure in plain words, as Tacit's own.
     static func depositWords(_ error: Error) -> String {
         if let f = error as? TacitEngineWire.Failure {
@@ -296,6 +379,7 @@ final class TacitStarfish {
 
     func forget() {
         sent = nil
+        leaving = nil
         kept = nil
         phase = .idle
         UserDefaults.standard.removeObject(forKey: Self.key)

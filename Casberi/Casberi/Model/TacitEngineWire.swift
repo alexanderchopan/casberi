@@ -23,6 +23,7 @@ enum TacitEngineWire {
         case payQuote, payProve, payCheck
         case starfishRead, starfishTime, starfishAddress
         case starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel
+        case starfishExitStart, starfishExitGo
     }
 
     typealias Failure = PrivacyEngineWire.Failure
@@ -73,6 +74,25 @@ enum TacitEngineWire {
 
     /// A Starfish deposit of ETH from your account: `units` in 1e-8 of a
     /// token, 0x-hex; `owner` pays and takes a refund.
+    /// Take out: an exit to your own account (`starfishExitStart`).
+    struct StarfishExit: Encodable {
+        let root: String
+        let nodes: [String]
+        let asset: Int
+        let units: String
+        let to: String
+    }
+
+    struct StarfishExitQuote: Decodable, Equatable {
+        let amount: String
+        let fee: String
+        let arrives: String
+    }
+
+    struct StarfishPosted: Decodable, Equatable {
+        let id: String
+    }
+
     struct StarfishDeposit: Encodable {
         let root: String
         let nodes: [String]

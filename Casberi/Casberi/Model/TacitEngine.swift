@@ -377,6 +377,21 @@ final class TacitEngine: NSObject {
         _ = try? await call(.starfishDepositSent, Wire.StarfishSent(hash: hash, error: error), as: Wire.Empty.self)
     }
 
+    /// Take out to your account: Tacit's wallet reads the account and states
+    /// its fee and what arrives. Nothing is proved or sent.
+    func starfishExitStart(root: [UInt8], asset: Int, units: UInt64, to: String) async throws -> Wire.StarfishExitQuote {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishExitStart, Wire.StarfishExit(root: ask.root, nodes: ask.nodes, asset: asset,
+                                                                    units: "0x" + String(units, radix: 16), to: to),
+                              as: Wire.StarfishExitQuote.self)
+    }
+
+    /// Go: proved and handed to Starfish's leader, which pays your account
+    /// when its block lands. No transaction leaves this phone.
+    func starfishExitGo() async throws -> Wire.StarfishPosted {
+        try await call(.starfishExitGo, Wire.Empty(), as: Wire.StarfishPosted.self)
+    }
+
     func starfishDepositCancel() async {
         _ = try? await call(.starfishDepositCancel, Wire.Empty(), as: Wire.Empty.self)
     }
