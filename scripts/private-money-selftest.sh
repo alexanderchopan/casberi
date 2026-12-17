@@ -186,8 +186,8 @@ use "$SENT" '}) { verbWord(title(.send)) }' "the private sentence no longer lead
 # Privacy Pools (or Railgun, for a token that goes there) is a recipient at
 # the top of To, named as Home names it (prd §1923, §1929).
 # Its own mark since prd §1984, under Private since §1985.
-# Make private is a thread of its own (2026-12-17): Send's row names its network.
-use "$SENT" 'toRow("Privacy Pools", sub: privateNet, trailing: placeFigure(totals["pools"]), image: "brand-privacy-pools") {' "Privacy Pools is no longer a recipient at the top of To (prd §1923, §1929, §1984)"
+# Send's row names its network, then what it earns, as Make private's card does (2026-12-17).
+use "$SENT" 'toRow("Privacy Pools", sub: [privateNet, earns].compactMap { $0 }.joined(separator: " · "), trailing: placeFigure(totals["pools"]), image: "brand-privacy-pools") {' "Privacy Pools is no longer a recipient at the top of To (prd §1923, §1929, §1984)"
 use "$SENT" 'toRow("Railgun", sub: String(localized: "Ethereum"), trailing: placeFigure(totals["railgun"]), image: "brand-railgun") {' "Railgun is no longer a recipient for the tokens that go there (prd §1929)"
 # Named by its chain alone, as every place, since prd §1985; no subtitle
 # repeating the name (2026-12-05 walk: "Aztec / Aztec").
