@@ -40,6 +40,8 @@ final class TacitStarfish {
 
     private(set) var phase: Phase = .idle
     private var kept: Reading?
+    /// Off on the demo, unless `-tacitSample starfish` drew one there.
+    private(set) var shows = false
     private static let key = "tacit.starfish.v1"
 
     private init() {
@@ -50,8 +52,8 @@ final class TacitStarfish {
 
     /// The last reading, while it belongs to the Tacit account shown.
     var reading: Reading? {
-        guard !DemoMode.isActive, let kept, TacitAccount.shared.isMine,
-              TacitAccount.shared.reading?.coSigner == kept.coSigner else { return nil }
+        guard shows || !DemoMode.isActive, let kept, TacitAccount.shared.isMine,
+              TacitAccount.shared.reading?.coSigner.lowercased() == kept.coSigner else { return nil }
         return kept
     }
 
@@ -83,6 +85,21 @@ final class TacitStarfish {
     var fact: String {
         guard let reading, !isCurrent else { return "Starfish" }
         return String(localized: "Starfish · read \(reading.asOf.formatted(.dateTime.month(.abbreviated).day()))")
+    }
+
+    /// The row at the end of Tacit's list: what a tap does, or where the
+    /// read is, and whether it stopped short.
+    var row: (name: String, fact: String?, warns: Bool) {
+        switch phase {
+        case .connecting: return ("Starfish", String(localized: "Connecting privately…"), false)
+        case .signing: return ("Starfish", String(localized: "Waiting on your co-signer"), false)
+        case .reading: return ("Starfish", String(localized: "Reading…"), false)
+        case .failed(let why): return (why, String(localized: "Read again"), true)
+        case .idle: break
+        }
+        guard let reading else { return (String(localized: "Read Starfish"), String(localized: "Your co-signer signs once"), false) }
+        return ("Starfish", [reading.held.isEmpty ? String(localized: "Nothing there") : nil, String(localized: "Read again")]
+            .compactMap { $0 }.joined(separator: " · "), false)
     }
 
     var isBusy: Bool {
@@ -154,6 +171,7 @@ final class TacitStarfish {
     #if DEBUG
     /// `-tacitSample starfish`: sample coins beside the TAC-only sample.
     func sample(coSigner: String) {
+        shows = true
         kept = Reading(coSigner: coSigner, held: [Coin(symbol: "ETH", amount: 0.05), Coin(symbol: "TAC", amount: 12.5),
                                                  Coin(symbol: "DAI", amount: 40)], asOf: .now)
     }

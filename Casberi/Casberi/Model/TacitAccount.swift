@@ -1014,7 +1014,7 @@ final class TacitAccount {
         if raw == "starfish" {
             sample("tac")
             sampleIsMine = true
-            if let me = liveReading?.coSigner { TacitStarfish.shared.sample(coSigner: me) }
+            if let me = reading?.coSigner { TacitStarfish.shared.sample(coSigner: me.lowercased()) }
             return
         }
         if ["dated", "stale", "missed", "paid", "reconnecting"].contains(raw) { sampleStates(raw); return }

@@ -294,7 +294,42 @@ extension FeedScreen {
                                 figure: starfish.usd(coin).map { mask ?? WalletValue.exactMoney($0) },
                                 holding: walletStarfishHolding(coin, mask: mask))
             }
+            if !DemoMode.isActive || TacitStarfish.shared.shows {
+                walletStarfishReadRow(coSigner: reading.coSigner)
+            }
         }
+    }
+
+    /// Starfish has a key of its own, so its signature is asked for here
+    /// alone, by a tap at the end of Tacit's list (user, 2026-12-16: Tacit
+    /// has no page). Grey, as Tacit's own status row; amber when it stopped.
+    func walletStarfishReadRow(coSigner: String) -> some View {
+        let starfish = TacitStarfish.shared
+        let row = starfish.row
+        let busy = starfish.isBusy || TacitAccount.shared.isBusy
+        return Button {
+            DSHaptic.tap()
+            Task { await starfish.read(coSigner: coSigner) }
+        } label: {
+            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+                Image(systemName: starfish.isBusy ? "clock" : "arrow.clockwise")
+                    .dsGlyph(.body, weight: .regular)
+                    .foregroundStyle(row.warns ? DS.attentionInk : DS.textSecondary)
+                    .frame(width: DSRoomChassis.headGlyph)
+                    .accessibilityHidden(true)
+                walletLedgerWords(row.name, fact: row.fact, nameInk: row.warns ? DS.attentionInk : DS.textSecondary)
+                Spacer(minLength: DS.Space.s2)
+            }
+            .frame(minHeight: WalletCardStyle.ledgerHead)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .dsHover()
+        .disabled(busy)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(verbatim: [row.name, row.fact].compactMap { $0 }.joined(separator: ". ")))
+        .walletListRow()
     }
 
     /// A Starfish coin's page: what is held; nothing moves it here yet.
