@@ -73,6 +73,17 @@ struct TacitScreen: View {
                     DSHaptic.tap()
                     if let coSigner { Task { await TacitAccount.shared.open(coSigner: coSigner) } }
                 }
+                // Starfish has a key of its own: its signature is asked for
+                // here alone, once Tacit has been read.
+                if let coSigner, TacitAccount.shared.isMine {
+                    DSSlabButton(tile: TacitStarfish.shared.isBusy ? .reading : .readAgain,
+                                 title: TacitStarfish.shared.isBusy ? String(localized: "Reading…") : String(localized: "Read Starfish"),
+                                 detail: starfishLine, systemImage: "arrow.clockwise",
+                                 enabled: !reading && !TacitStarfish.shared.isBusy && !DemoMode.isActive) {
+                        DSHaptic.tap()
+                        Task { await TacitStarfish.shared.read(coSigner: coSigner) }
+                    }
+                }
             } else {
                 DSSlabButton(tile: .connect, title: String(localized: "Connect with your co-signer"),
                              detail: coSigner.map { AddressTail.short($0) } ?? String(localized: "Your account needs a co-signer first"),
@@ -80,6 +91,21 @@ struct TacitScreen: View {
                              enabled: coSigner != nil || DemoMode.isActive, action: signIn)
             }
         }
+    }
+
+    /// What Read Starfish says under its name: where the read is, why it
+    /// stopped, what was found, or what the tap asks for.
+    private var starfishLine: String {
+        switch TacitStarfish.shared.phase {
+        case .connecting: return String(localized: "Connecting privately…")
+        case .signing: return String(localized: "Waiting on your co-signer")
+        case .reading: return String(localized: "Tacit's second chain")
+        case .failed(let why): return why
+        case .idle: break
+        }
+        guard let read = TacitStarfish.shared.reading else { return String(localized: "Your co-signer signs once") }
+        let coins = read.held.map { "\(TacitAccountRows.amount($0.amount)) \($0.symbol)" }
+        return coins.isEmpty ? String(localized: "Nothing there") : coins.joined(separator: " · ")
     }
 
     /// **OPEN LEAVES THIS PAGE (user, 2026-12-02: "there is also an 'open'

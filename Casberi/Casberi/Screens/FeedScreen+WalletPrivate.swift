@@ -286,7 +286,24 @@ extension FeedScreen {
                 walletTacitLine(TacitFarms.name(position.pair), held: nil, fact: Self.tacitFarmFact(position), figure: figure,
                                 holding: walletTacitFarmHolding(position, mask: mask))
             }
+            // Starfish, Tacit's second chain: read when you ask, its name the
+            // fact, dated once it no longer counts (2026-12-16).
+            let starfish = TacitStarfish.shared
+            ForEach(starfish.held) { coin in
+                walletTacitLine(coin.symbol, held: WalletValue.held(coin.amount), fact: starfish.fact,
+                                figure: starfish.usd(coin).map { mask ?? WalletValue.exactMoney($0) },
+                                holding: walletStarfishHolding(coin, mask: mask))
+            }
         }
+    }
+
+    /// A Starfish coin's page: what is held; nothing moves it here yet.
+    func walletStarfishHolding(_ coin: TacitStarfish.Coin, mask: String?) -> WalletHolding {
+        let usd = TacitStarfish.shared.usd(coin)
+        let held = "\(TacitAccountRows.amount(coin.amount)) \(coin.symbol)"
+        return WalletHolding(id: "tacit:starfish:" + coin.symbol, symbol: coin.symbol,
+                             figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? held,
+                             usd: mask == nil ? usd : nil, amount: held, line: "Starfish · Tacit", verbs: [])
     }
 
     /// "Earned 2.1 TAC": what the chain's fees added to your private TAC

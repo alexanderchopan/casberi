@@ -47,7 +47,7 @@ const glueStatic = {
 const siteRoot = {
   name: 'tacit-site-root',
   setup(b) {
-    b.onResolve({ filter: /^\/[a-z0-9-]+\.js\?cb=[0-9a-f]+$/ }, (args) => ({ path: join(here, 'vendor/dapp', args.path.slice(1).split('?')[0]) }));
+    b.onResolve({ filter: /^\/(starfish\/wallet\/)?[a-z0-9-]+\.js\?cb=[0-9a-f]+$/ }, (args) => ({ path: join(here, 'vendor/dapp', args.path.slice(1).split('?')[0]) }));
   },
 };
 
@@ -76,6 +76,8 @@ const prover = [
   ['vendor/dapp/btc-pool/btc_pool_halo2_bg.wasm', 'tacit-halo2.wasm'],
   ['vendor/dapp/btc-pool/params-k13.bin', 'tacit-halo2-params.bin'],
   ['vendor/dapp/btc-pool/vk.bin', 'tacit-halo2-vk.bin'],
+  // Starfish's wallet: its keys, its scan and its prover in one file.
+  ['vendor/dapp/starfish/wallet/tacit_wallet_v2_bg.wasm', 'tacit-starfish.wasm'],
 ];
 const res = join(here, '../../Casberi/Casberi/Resources');
 for (const [from, to] of prover) {

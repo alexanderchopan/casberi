@@ -75,6 +75,14 @@ check(T.scalar([UInt8](repeating: 0, count: 32)) != [UInt8](repeating: 0, count:
 check(T.scalar(n) != n && T.scalar([UInt8](repeating: 0xff, count: 32)) != [UInt8](repeating: 0xff, count: 32),
       "a value at or past the curve's order stands as a key")
 
+// Starfish, Tacit's second chain: its own message, and the root Tacit's own
+// code makes of the same test wallet's signature (2026-12-16).
+check(T.starfishMessage.utf8.count == 414 && T.starfishMessage != T.message, "Starfish's message is not Tacit's")
+check(hex(T.starfishDigest) == "99a8a360b1372c4565da27ca064f9002b4eee525539d1376a1578d46ea046475", "Starfish's digest is not its message's")
+let starfish = bytes("15eb764878d12f3b7b91853defb70d863eb2572445e77974ac0d94e549fd0123006088edece30d6dbfbdd2fc07c7ff57a0ec58a73edf757815eadcee932ef88f1c")
+check((try? T.starfishRoot(fromSignature: starfish)).map(hex) == "81980de7b361dfadeb61bc26ee69d233bde67902af5e56949cf2361479dccf5c", "the test wallet's signature does not make its Starfish root")
+check((try? T.starfishRoot(fromSignature: high)) == nil && (try? T.starfishRoot(fromSignature: badV)) == nil, "a bad signature makes a Starfish root")
+
 // Wei, 0x-hex, as ETH.
 typealias W = TacitEngineWire
 check(W.eth("0xde0b6b3a7640000") == 1 && W.eth("0x0") == 0 && W.eth("0x2386f26fc10000") == Decimal(string: "0.01"), "wei is misread")
@@ -112,6 +120,8 @@ mutate "the network line moves"            's/"network: mainnet"/"network: signe
 mutate "a bare v is taken"                 's/signature\[64\] == 27 \|\| signature\[64\] == 28 else/signature[64] <= 28 else/'
 mutate "the signature is hashed in part"   's/SHA256\.hash\(data: signature\)/SHA256.hash(data: signature.dropLast())/'
 mutate "the order stands as a key"         's/\|\| !greater\(order, bytes\)//'
+mutate "Starfish's message loses a word"   's/a page that asks for that one has no use/a page asking for that one has no use/'
+mutate "Starfish's root is under another label" 's/"tacit-v2-identity-root"/"tacit-v2-seed"/'
 mutate "the digest drops the length"       's/Signed Message:\\n\\\(body\.count\)/Signed Message:\\n/'
 
 # ── The engine cannot send, and its page reaches no host itself ──────────────
@@ -190,6 +200,18 @@ has "$M/TacitPocket.swift" "IngestSupport.sendRequest(request, service: TacitEng
 has "$M/TacitEngine.swift" "guard let own = OwnNodeStore.settings.address(for: chainId) else { return self }" "Tacit no longer reads your own node"
 hasnt "$M/TacitAccount.swift" "kSecClass" "the account keeps something in the Keychain: the key is never stored"
 
+# Starfish is read only (2026-12-16): Tacit's wallet for it is handed no owner,
+# no signer and no way to send, and is asked for its balances and one proof
+# that is thrown away, nothing else.
+SF="tools/tacit-engine/src/starfish.js"
+has "$SF" ".balances()" "Starfish is no longer read by its balances"
+for verb in "sendTx:" "owner:" "signTypedData" "signErc2612" "signDigest" "registerAtStart" ".deposit(" ".send(" ".force(" ".register(" ".exodus(" ".newBox(" ".completeBox(" ".reclaim" ".exitAndCall(" ".freeze(" "'/spend'"; do
+  hasnt "$SF" "$verb" "Starfish is handed $verb: it reads only"
+done
+[[ "$(grep -o "forRoot(rootOf(root))\.[a-zA-Z]*(" "$SF" | sort -u | tr -d '\n')" == "forRoot(rootOf(root)).balances(forRoot(rootOf(root)).benchmark(" ]] || fail "Starfish's wallet is asked for something new"
+has "$M/TacitPocket.swift" "digest: TacitIdentity.starfishDigest, signer: coSigner," "the co-signer's Starfish answer is not checked against its message"
+hasnt "$M/TacitStarfish.swift" "TokenVault" "Starfish keeps its root"
+
 # ── The wallet file is the pinned one, and the bundle is built from it ───────
 python3 - <<'PY' || fail "a vendored file is not the pinned file"
 import hashlib, json, sys
@@ -206,4 +228,4 @@ if [[ -d tools/tacit-engine/node_modules/esbuild ]]; then
   (cd tools/tacit-engine && node build.mjs --check >/dev/null) || fail "tacit-engine.js is not what tools/tacit-engine builds"
   print "  ok   the bundle reproduces from the pinned wallet"
 fi
-print "✓ tacit engine: Tacit's own key rule, a view-only wallet, a farm left only through Tacit's relay, no host but the declared ones (7 mutations)"
+print "✓ tacit engine: Tacit's own key rule, a view-only wallet, a farm left only through Tacit's relay, no host but the declared ones (9 mutations)"

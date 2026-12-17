@@ -43,6 +43,21 @@ enum TacitPocket {
         return try TacitIdentity.key(fromSignature: signature)
     }
 
+    /// The root of the Starfish account `coSigner` opens, as `signIn` makes
+    /// Tacit's key: one signature of Starfish's own message, checked against
+    /// the co-signer, never stored.
+    static func signInStarfish(coSigner: String) async throws -> [UInt8] {
+        let signature = try await SignerRequestSheet.asking(
+            signer: coSigner, title: String(localized: "Your co-signer opens your Starfish account")) { ask in
+            try await YourAccountSignerLink.signForApp(
+                method: "personal_sign", params: [TacitIdentity.starfishMessageHex, coSigner],
+                digest: TacitIdentity.starfishDigest, signer: coSigner,
+                resend: ask.resends, sent: { ask.ask(kept: $0) },
+                show: { ask.pair($0); ShieldBridge.openCoSignerWallet(coSigner, onto: $0) })
+        }
+        return try TacitIdentity.starfishRoot(fromSignature: signature)
+    }
+
     /// Opens the account `key` belongs to on every network.
     static func open(key: [UInt8], networks: [TacitNetwork] = TacitNetwork.all) async throws -> TacitEngineWire.Opened {
         let opened = try await TacitEngine.shared.open(key: key, networks: networks)

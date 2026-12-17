@@ -36,8 +36,10 @@ enum TacitIdentity {
 
     /// What the wallet signs (EIP-191): the digest a signature must recover
     /// the wallet's address from.
-    static var digest: [UInt8] {
-        let body = Array(message.utf8)
+    static var digest: [UInt8] { digest(of: message) }
+
+    static func digest(of words: String) -> [UInt8] {
+        let body = Array(words.utf8)
         return Keccak256.hash(Array("\u{19}Ethereum Signed Message:\n\(body.count)".utf8) + body)
     }
 
@@ -71,6 +73,38 @@ enum TacitIdentity {
         guard signature.count == 65, signature[64] == 27 || signature[64] == 28 else { throw Failure.malformed }
         guard !greater(Array(signature[32..<64]), halfOrder) else { throw Failure.notCanonical }
         return scalar(Array(SHA256.hash(data: signature)))
+    }
+
+    // MARK: - Starfish, Tacit's second chain
+
+    /// What a wallet signs to open its Starfish account (`v2IdentityMessage`,
+    /// `dapp/identity-message.js`), byte for byte: its own text, so the Tacit
+    /// signature never opens Starfish and this one never opens Tacit.
+    static let starfishMessage = [
+        "Tacit v2 wallet",
+        "",
+        "Signing this creates the key of your Tacit v2 wallet, which holds your v2 funds. Anyone who has this signature controls all of your v2 funds.",
+        "",
+        "Sign it only on the Tacit v2 wallet page of a Tacit app you trust, when you are opening your v2 wallet. It is not the Tacit sign-in message: a page that asks for that one has no use for this one.",
+        "",
+        "network: mainnet",
+        "purpose: tacit-v2-wallet-seed",
+        "version: 1",
+    ].joined(separator: "\n")
+
+    static var starfishMessageHex: String {
+        "0x" + Array(starfishMessage.utf8).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static var starfishDigest: [UInt8] { digest(of: starfishMessage) }
+
+    /// The Starfish account's 32-byte root (`signV2Root`, `dapp/evm-wallet.js`):
+    /// HMAC-SHA256 of its label, keyed with the signature. The same two
+    /// refusals as Tacit's own key.
+    static func starfishRoot(fromSignature signature: [UInt8]) throws -> [UInt8] {
+        guard signature.count == 65, signature[64] == 27 || signature[64] == 28 else { throw Failure.malformed }
+        guard !greater(Array(signature[32..<64]), halfOrder) else { throw Failure.notCanonical }
+        return Array(HMAC<SHA256>.authenticationCode(for: Array("tacit-v2-identity-root".utf8), using: SymmetricKey(data: signature)))
     }
 
     /// Tacit's `prfBytesToScalar`: the bytes themselves when they are a

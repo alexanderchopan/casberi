@@ -21,6 +21,7 @@ enum TacitEngineWire {
         case shieldQuote, shieldProve, shieldHand, shieldOffer, shieldStatus, shieldAgain
         case outQuote, outProve, outHand, owed
         case payQuote, payProve, payCheck
+        case starfishRead, starfishTime
     }
 
     typealias Failure = PrivacyEngineWire.Failure
@@ -62,7 +63,28 @@ enum TacitEngineWire {
         let leaf: String
     }
 
+    /// Starfish, Tacit's second chain: the root its account is made from, and
+    /// the Ethereum nodes to read (two must agree; your own is read alone).
+    struct Starfish: Encodable {
+        let root: String
+        let nodes: [String]
+    }
+
     // MARK: - Answers
+
+    /// What a Starfish account holds, each asset in 1e-8 of a token.
+    struct StarfishReading: Decodable, Equatable {
+        struct Coin: Decodable, Equatable { let symbol: String; let units: String }
+        let held: [Coin]
+        let ms: Int
+    }
+
+    /// One Starfish proof, made and thrown away: how long, and the memory.
+    struct StarfishTime: Decodable, Equatable {
+        let proveMs: Int
+        let memory: Int
+        let bytes: Int
+    }
 
     struct Info: Decodable, Equatable {
         let pool: String

@@ -475,11 +475,12 @@ final class TacitAccount {
     }
 
     /// The account's PRIVATE money in dollars, what the Wallet's Private
-    /// total counts: private ETH and private TAC. Public TAC is left out: it
+    /// total counts: private ETH and private TAC, and what Starfish holds. Public TAC is left out: it
     /// is in your co-signer's own wallet. nil when nothing held has a price.
     var privateUSD: Double? {
-        guard reading != nil, usd != nil || privateTacUSD != nil || farmUSD != nil else { return nil }
-        return (usd ?? 0) + (privateTacUSD ?? 0) + (farmUSD ?? 0) + (reading?.defiOthers.compactMap { usd(coin: $0.name, $0.amount) }.reduce(0, +) ?? 0)
+        let starfish = TacitStarfish.shared.countedUSD
+        guard reading != nil, usd != nil || privateTacUSD != nil || farmUSD != nil || starfish != nil else { return nil }
+        return (starfish ?? 0) + (usd ?? 0) + (privateTacUSD ?? 0) + (farmUSD ?? 0) + (reading?.defiOthers.compactMap { usd(coin: $0.name, $0.amount) }.reduce(0, +) ?? 0)
     }
 
     /// A DeFi pool coin in dollars: Tacit's USD, USDC and USDT at a dollar,
@@ -488,7 +489,7 @@ final class TacitAccount {
     /// other coin stand as amounts, never a guess (prd §2006, §2031).
     func usd(coin: String, _ amount: Double) -> Double? {
         switch coin {
-        case "USD", "USDC", "USDT": amount
+        case "USD", "USDC", "USDT", "DAI": amount
         case "wTAC": tacPrice.map { amount * $0 }
         case "BTC", "wstETH": coinPrice(coin.lowercased()).map { amount * $0 }
         default: nil
@@ -888,6 +889,7 @@ final class TacitAccount {
     func forget() {
         close()
         if let coSigner = liveReading?.coSigner { TacitChainScan.forget(coSigner) }
+        TacitStarfish.shared.forget()
         liveReading = nil
         missed = []
         UserDefaults.standard.removeObject(forKey: Self.readingKey)
@@ -1009,6 +1011,12 @@ final class TacitAccount {
     /// Nothing is read and nothing is kept past `clear`.
     func sample(_ raw: String) {
         guard raw != "clear" else { forget(); return }
+        if raw == "starfish" {
+            sample("tac")
+            sampleIsMine = true
+            if let me = liveReading?.coSigner { TacitStarfish.shared.sample(coSigner: me) }
+            return
+        }
         if ["dated", "stale", "missed", "paid", "reconnecting"].contains(raw) { sampleStates(raw); return }
         liveReading = Reading(coSigner: "0x2c7536e3605d9c16a7a3d7b1898e529396a65c23",
                           address: "bp1qff6cr0pdghsamplesamplesamplesamplesamplex9k2",

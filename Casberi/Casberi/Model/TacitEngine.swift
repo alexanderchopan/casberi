@@ -343,6 +343,24 @@ final class TacitEngine: NSObject {
         try await call(.shieldStatus, Wire.ShieldStatusAsk(leader: TacitChain.leader, id: id), as: Wire.ShieldStatus.self)
     }
 
+    // MARK: Starfish, read only
+
+    private func starfishAsk(_ root: [UInt8]) throws -> Wire.Starfish {
+        guard root.count == 32 else { throw Wire.Failure(name: "BadKey", message: "the root must be 32 bytes") }
+        let own = OwnNodeStore.settings.address(for: 1)
+        return Wire.Starfish(root: "0x" + root.map { String(format: "%02x", $0) }.joined(),
+                             nodes: own.map { [$0] } ?? [TacitNetwork.ethereum.rpcUrl, "https://ethereum-rpc.publicnode.com"])
+    }
+
+    func starfishRead(root: [UInt8]) async throws -> Wire.StarfishReading {
+        try await call(.starfishRead, starfishAsk(root), as: Wire.StarfishReading.self)
+    }
+
+    /// How long this phone takes to prove a Starfish spend; nothing is sent.
+    func starfishTime(root: [UInt8]) async throws -> Wire.StarfishTime {
+        try await call(.starfishTime, starfishAsk(root), as: Wire.StarfishTime.self)
+    }
+
     func close() async {
         _ = try? await call(.close, Wire.Empty(), as: Wire.Empty.self)
         isOpen = false
@@ -552,6 +570,14 @@ final class TacitEngineScheme: NSObject, WKURLSchemeHandler {
                 return
             }
             answer(task, 200, data, type: name.1 == "wasm" ? "application/wasm" : "application/octet-stream")
+        // Starfish's wallet, in its own file beside the script.
+        case "tacit_wallet_v2_bg.wasm":
+            guard let url = Bundle.main.url(forResource: "tacit-starfish", withExtension: "wasm"),
+                  let data = try? Data(contentsOf: url) else {
+                answer(task, 404, Data("no starfish".utf8), type: "text/plain")
+                return
+            }
+            answer(task, 200, data, type: "application/wasm")
         case "tacit-engine.js":
             guard let url = Bundle.main.url(forResource: "tacit-engine", withExtension: "js"),
                   let data = try? Data(contentsOf: url) else {

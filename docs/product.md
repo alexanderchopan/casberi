@@ -248,6 +248,10 @@ Make private and Bridge live inside those pages.
   co-signer's wallet, and never makes one (2026-12-11: its users are on
   desktop). "How your accounts work" lists Tacit with a door to tacit.finance
   (2026-12-12).
+- **Starfish:** Tacit's second chain is read first, and moving money there
+  comes later (2026-12-16): Read Starfish on Tacit's app page asks your
+  co-signer for Starfish's own signature, and its ETH, TAC, DAI and wstETH
+  stand under Tacit named "Starfish". Opening Tacit never asks for it.
 - **Tacit sends:** a send back to public or to another Tacit account
   merges your notes first when the amount needs more than two of them, as
   Tacit's own app does (2026-12-10): each merge is a pay to yourself, its
