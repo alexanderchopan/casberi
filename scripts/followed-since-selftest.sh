@@ -57,18 +57,12 @@ check(FollowedSince.phrase("Minted CryptoPunks #402") == "Minted CryptoPunks #40
       "a word after the verb that is not a number stays")
 check(FollowedSince.phrase("") == nil, "an empty title says nothing")
 
-// The line: newest first, each phrase once, three then "N more".
+// The line: the one thing said, else how many.
 check(FollowedSince.line([]) == nil, "nothing since: no line")
-check(FollowedSince.line([m("Sent 1 ETH", 1), m("Swapped 1 ETH → 3,000 USDC", 2)])
-      == "Swapped ETH for USDC · Sent ETH", "newest first")
 check(FollowedSince.line([m("Sent 1 ETH", 1), m("Sent 2 ETH", 2), m("Sent 3 ETH", 3)]) == "Sent ETH",
       "one phrase said once")
-check(FollowedSince.line([m("Sent 1 ETH", 1), m("Received 2 USDC", 2), m("Minted Foo #1", 3),
-                          m("Claimed 4 CRV from Curve", 4), m("Withdrew 5 DAI from Aave", 5)])
-      == "Withdrew DAI from Aave · Claimed CRV from Curve · Minted Foo #1 · 2 more moves",
-      "three, then how many more")
-check(FollowedSince.line([m("Sent 1 ETH", 1), m("Swapped 1 ETH → 3,000 USDC", 2)], naming: 1)
-      == "Swapped ETH for USDC · 1 more move", "Following's row names the newest alone, then how many more")
+check(FollowedSince.line([m("Sent 1 ETH", 1), m("Sent 2 ETH", 2), m("Swapped 1 ETH → 3,000 USDC", 3)]) == "3 moves",
+      "different moves: how many, every one counted")
 
 // Since when, in words.
 var cal = Calendar(identifier: .gregorian)
@@ -107,9 +101,8 @@ PY
 }
 mutate "the amount stays in the phrase" 'words.remove(at: 1)' '_ = words'
 mutate "a money figure dropped (\"Settled of card spending\")" 'CharacterSet(charactersIn: "~≈<>")' 'CharacterSet(charactersIn: "$~≈<>")'
-mutate "a phrase said twice" '!said.contains(phrase)' 'true'
-mutate "the fourth move lost" 'if extra > 0 {' 'if false {'
-mutate "oldest first" 'sorted(by: { $0.at > $1.at })' 'sorted(by: { $0.at < $1.at })'
+mutate "one thing done three times said as a count" 'Set(said).count == 1' 'said.count == 1'
+mutate "repeated moves left out of the count" '\(said.count) moves' '\(Set(said).count) moves'
 mutate "the change read off the first sample" 'last(where: { $0.at <= date })' 'first(where: { $0.at <= date })'
 
 # The rule the screens keep (prd §1969): All is your money, no switch.

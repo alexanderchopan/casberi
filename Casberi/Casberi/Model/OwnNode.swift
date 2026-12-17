@@ -61,7 +61,7 @@ enum OwnNode {
     /// "Casberi's list" (there is no list of ours, only each network's two
     /// public nodes); the field says what to paste.
     static var publicWord: String { String(localized: "Public") }
-    static var fieldPrompt: String { String(localized: "Your node's address, https://…") }
+    static var fieldPrompt: String { String(localized: "Address") }
     static var usePublic: String { String(localized: "Use public nodes") }
 
     /// A paste, not a keystroke: the text grew or changed by more than one
@@ -92,12 +92,12 @@ enum OwnNode {
         return .answers(chainId: got, block: height)
     }
 
-    /// The row's words, and whether they are the green ones: "Chain 8453 ·
-    /// block 31,882,104", or the refusal.
+    /// The row's words, and whether they are the green ones: "Connected",
+    /// or the refusal.
     static func words(_ v: Verdict, network: String, expected: Int) -> (text: String, ok: Bool) {
         switch v {
-        case .answers(let chain, let block):
-            return (String(localized: "Chain \(String(chain)) · block \(block.formatted(.number.grouping(.automatic)))"), true)
+        case .answers:
+            return (String(localized: "Connected"), true)
         case .wrongChain(let got):
             return (String(localized: "Answers for chain \(String(got)), not \(network)'s \(String(expected))"), false)
         case .noAnswer:

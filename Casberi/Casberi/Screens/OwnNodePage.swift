@@ -192,8 +192,10 @@ struct OwnNodeRows: View {
             } else if let v = model.verdicts[key] {
                 let said = words?(v) ?? OwnNode.words(v, network: name, expected: key)
                 HStack(alignment: .firstTextBaseline) {
-                    Text(said.ok ? "Answers" : "Not used").dsText(.body17).foregroundStyle(DS.textSecondary)
-                    Spacer(minLength: DS.Space.s2)
+                    if !said.ok {
+                        Text("Not used").dsText(.body17).foregroundStyle(DS.textSecondary)
+                        Spacer(minLength: DS.Space.s2)
+                    }
                     Text(verbatim: said.text).dsText(.body17).foregroundStyle(said.ok ? DS.confirmInk : DS.destructiveInk)
                         .multilineTextAlignment(.trailing)
                 }

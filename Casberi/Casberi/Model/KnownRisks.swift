@@ -17,8 +17,7 @@ import Foundation
 ///   item 18).** Shield (human.tech) signs every move into and out of
 ///   Aztec, so without it your money stays in Aztec; Tacit's servers
 ///   (`*.onrender.com`, `NetworkReach`) read your private TAC and relay a
-///   farm's steps. Each name says what the company does, each line what
-///   happens if it stops. Shown with the place each touches.
+///   farm's steps. Shown with the place each touches.
 ///
 /// **THE RULE (owner, 2026-12-10): a risk can cost you money or expose you,
 /// and there is no way around it.** So these are NOT here:
@@ -50,7 +49,7 @@ enum KnownRisks {
             }
         }
 
-        /// Where the row opens: a page read in place.
+        /// The page its sheet opens, read in place.
         var page: URL {
             switch self {
             case .curve: URL(string: "https://blog.ethereum.org/2026/12/06/bn254-security-warning")!
@@ -64,7 +63,10 @@ enum KnownRisks {
     struct Risk: Equatable {
         let kind: Kind
         let name: String
+        /// A few words on the row (owner, 2026-12-16: every word earns its place).
         let line: String
+        /// The whole fact, behind a tap (`KnownRiskSheet`).
+        let detail: String
     }
 
     /// Home's place ids the curve covers (`FeedScreen.homeAztecPlace` and siblings).
@@ -91,22 +93,23 @@ enum KnownRisks {
         let curve = curvePlaces(places)
         if !curve.isEmpty {
             out.append(Risk(kind: .curve, name: ListFormatter.localizedString(byJoining: curve),
-                            line: String(localized: "Their proofs' curve is now called unsafe")))
+                            line: String(localized: "Proof curve unsafe"),
+                            detail: String(localized: "The Ethereum Foundation now calls BN254, the curve behind their proofs, unsafe.")))
         }
         if places.contains(where: { $0.id == "aztec" }) {
             out.append(Risk(kind: .passport, name: "Human Passport",
-                            line: String(localized: "Refuses Tor, so it would see your IP address")))
+                            line: String(localized: "Would see your IP"),
+                            detail: String(localized: "Its page refuses Tor, so opening it would show it your IP address.")))
         }
         if places.contains(where: { $0.id == "aztec" }) {
-            // Each name says what the company does; each line, what happens
-            // if it stops (owner, 2026-12-10: "i don't understand what these
-            // alerts mean").
-            out.append(Risk(kind: .shield, name: String(localized: "Shield signs every move into and out of Aztec"),
-                            line: String(localized: "If it stops, your money stays in Aztec until it's back")))
+            out.append(Risk(kind: .shield, name: "Shield",
+                            line: String(localized: "Can block Aztec moves"),
+                            detail: String(localized: "Shield signs every move into and out of Aztec. If it stops, your money stays in Aztec until it's back.")))
         }
         if places.contains(where: { $0.id == "tacit" }) {
-            out.append(Risk(kind: .tacitServers, name: String(localized: "Tacit's servers read your private TAC"),
-                            line: String(localized: "If they stop, Casberi can't show or move it; money in Tacit's Ethereum pool stays there")))
+            out.append(Risk(kind: .tacitServers, name: "Tacit",
+                            line: String(localized: "Reads your private TAC"),
+                            detail: String(localized: "Tacit's servers read your private TAC. If they stop, Casberi can't show or move it. Money in Tacit's Ethereum pool stays there.")))
         }
         return out
     }

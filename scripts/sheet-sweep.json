@@ -993,6 +993,28 @@
    "anchor": "text:=Contract"
   },
   {
+   "id": "wallet-known-risk",
+   "covers": [
+    "Screens/FeedScreen+Sheets.swift:feedSheet#knownRisk"
+   ],
+   "launch": [
+    "demo",
+    "-openRoom",
+    "Wallet",
+    "-openSection",
+    "threats"
+   ],
+   "steps": [
+    {
+     "wait": 8
+    },
+    {
+     "tap": "button:^Shield"
+    }
+   ],
+   "anchor": "text:^Shield signs every move"
+  },
+  {
    "id": "wallet-nymis-reading",
    "covers": [
     "Screens/FeedScreen+Sheets.swift:feedSheet#nymisReading"
@@ -1829,9 +1851,9 @@
   },
   {
    "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#web"
+    "Screens/KnownRiskSheet.swift:reading"
    ],
-   "why": "NOT WALKED YET: a known risk's page on Wallet › Risks (`FeedScreen+KnownRisks.swift`), a remote site in Safari's own sheet (`DSWebSheet`); it landed 2026-12-09 without a sweep row, and whether the demo draws a known-risk row to tap is not measured"
+   "why": "a known risk's page, a remote site in Safari's own sheet (`DSWebSheet`), from the sheet wallet-known-risk opens"
   },
   {
    "covers": [

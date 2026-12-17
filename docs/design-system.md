@@ -520,6 +520,12 @@ critique's fourteen: "do all").**
 - **Notes opens as the rest do:** the newest note, Record and New note as your
   replies, All · Folders · Voice as chips.
 
+**Every word earns its place (2026-12-16, owner: "supremely minimal").** The
+cut-down Watchlist is the bar. A line goes when the title, the chart or the
+row's name already says it ("On Aztec" under Aztec), and a full sentence
+waits behind a tap. Money, signing and privacy facts are shortened, never
+dropped.
+
 **No walls (2026-12-10, owner: "we don't want cards or pages to look like a
 wall. the mix of bubbles and no bubbles is good").** A page never stacks
 three full-width bubbles. Its own main list runs on the page

@@ -1065,7 +1065,7 @@ extension FeedScreen {
         let oldest = walletLive.exposure.oldestWorthReviewing
         let acts: [DSReplyActs.Act] =
             (oldest.map { grant in
-                [.init(String(localized: "Review the oldest grant"),
+                [.init(String(localized: "Review"),
                        // Second to the other act; alone, it is the act.
                        quiet: revocable.count > 1) { walletOpenGrant(grant) }]
             } ?? [])

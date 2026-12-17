@@ -69,7 +69,7 @@ struct RecoveryCheckNudge: View {
             chrome.walletSection = .recoveryKey
         } label: {
             DSFeedRow(name: String(localized: "Check your recovery key"),
-                      line: Text("A month since it was last checked. No fee, nothing sent.")) {
+                      line: Text("Not checked in a month")) {
                 if let address = YourAccountDemo.shownAddress {
                     WalletFace(address: address, size: DS.Face.seat, circular: true)
                 }

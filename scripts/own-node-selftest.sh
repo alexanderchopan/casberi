@@ -39,7 +39,7 @@ check(N.quantity("0x") == nil && N.quantity("12") == nil && N.quantity("0xzz") =
 
 // The words.
 let ok = N.words(.answers(chainId: 8453, block: 31_882_104), network: "Base", expected: 8453)
-check(ok.ok && ok.text.hasPrefix("Chain 8453 · block 31") && ok.text.hasSuffix("882,104"), "the green line drifted from the canvas")
+check(ok.ok && ok.text == "Connected", "the green line drifted from the canvas")
 let wrong = N.words(.wrongChain(1), network: "Base", expected: 8453)
 check(!wrong.ok && wrong.text == "Answers for chain 1, not Base's 8453", "a wrong chain is not said")
 

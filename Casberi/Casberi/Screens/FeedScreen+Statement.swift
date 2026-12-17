@@ -42,12 +42,13 @@ extension FeedScreen {
         VStack(alignment: .leading, spacing: DSBubble.gap) {
             // **THE MONTHS STAND IN THE ANSWER (owner, 2026-12-15):** the bars
             // were the one Wallet chart loose on the page, under a title.
-            // They wear their sums and names, so they need no title.
+            // They wear their sums and names, so they need no title, and
+            // no line comparing them (owner, 2026-12-16).
             let months = reading.months
             let charted = months.count > 1 && reading.month == nil && !typeSize.isAccessibilitySize
             DSOpening(wide: charted) {
                 DSTypedHead(caption: words.month.map { String(localized: "Spent in \($0)") } ?? String(localized: "Spent"),
-                            figure: mask ?? Self.statementMoney(spent), line: words.against)
+                            figure: mask ?? Self.statementMoney(spent), line: charted ? nil : words.against)
                 if reading.cameIn > 0 {
                     Text(verbatim: String(localized: "Came in") + " " + (mask ?? Self.statementMoney(reading.cameIn)))
                         .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary)
@@ -107,9 +108,8 @@ extension FeedScreen {
         usd.formatted(.currency(code: "USD").precision(.fractionLength(abs(usd) < 10 ? 2 : 0)))
     }
 
-    /// Subscriptions on the slip is what charged in the window; the page's
-    /// head is a month's worth, so the line says which it is.
-    static var statementSubscriptionsLabel: String { String(localized: "Subscriptions charged") }
+    /// What charged in the window.
+    static var statementSubscriptionsLabel: String { String(localized: "Subscriptions") }
 
     /// **BY MONTH, AS LINES (was Earlier), at accessibility sizes only:** there
     /// a sum cannot fit over a bar, so each past month is a line, newest

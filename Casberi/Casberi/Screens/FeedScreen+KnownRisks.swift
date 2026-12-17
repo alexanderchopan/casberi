@@ -17,21 +17,16 @@ extension FeedScreen {
     }
 
     /// **RISKS OPENS ON ITS ANSWER (owner, 2026-12-15):** Home said "Risks 7"
-    /// and the page began with a blank band. How many you have not seen, and
-    /// where they are. With none left it draws nothing: the page's own rows
+    /// and the page began with a blank band. How many you have not seen; the
+    /// sections under it say where (owner, 2026-12-16). With none left it draws nothing: the page's own rows
     /// say All seen, and a zero here would claim nothing was found.
     @ViewBuilder
     var walletRisksOpening: some View {
         let fresh = risksUnseen
         if fresh > 0 {
-            let relied = knownRisksUnseen
-            let found = fresh - relied
-            let parts = [found > 0 ? String(localized: "\(found) in your wallet") : nil,
-                         relied > 0 ? String(localized: "\(relied) in what you rely on") : nil].compactMap { $0 }
             Section {
                 DSOpening(spacing: DS.Space.s1) {
-                    DSTypedHead(caption: String(localized: "Risks to look at"), figure: fresh.formatted(),
-                                line: parts.joined(separator: " · "))
+                    DSTypedHead(caption: String(localized: "To look at"), figure: fresh.formatted())
                 }
                 .walletOpeningRow()
             }
@@ -79,7 +74,7 @@ extension FeedScreen {
         let seen = ThreatsSeen.shared.contains(risk.kind.id)
         Button {
             DSHaptic.selection()
-            feedSheet = .web(risk.kind.page)
+            feedSheet = .knownRisk(risk)
         } label: {
             DSFeedRow(name: risk.name,
                       line: Text(verbatim: risk.line).foregroundStyle(seen ? DS.textSecondary : DS.attentionInk)) {

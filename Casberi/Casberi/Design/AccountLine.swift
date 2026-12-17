@@ -295,7 +295,8 @@ struct AccountOnOff: View {
 /// act, and "How your accounts work" over the accounts is the door.
 struct AccountCopyRow: View {
     let name: String
-    let line: String
+    /// Its networks; nil where the name is the network (owner, 2026-12-16).
+    var line: String? = nil
     /// Aztec's whole line wears its ink (prd §1779).
     var ink: Color = DS.textPrimary
     /// **ITS RECEIVE MARK (design pass D34, owner, 2026-12-10):** Receive
@@ -317,11 +318,13 @@ struct AccountCopyRow: View {
                         .foregroundStyle(ink)
                         .lineLimit(1)
                 }
-                Text(verbatim: line)
-                    .dsText(.fact15)
-                    .foregroundStyle(ink == DS.textPrimary ? DS.textSecondary : ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, mark == nil ? 0 : ReceiveMark.side + DS.Space.s2)
+                if let line {
+                    Text(verbatim: line)
+                        .dsText(.fact15)
+                        .foregroundStyle(ink == DS.textPrimary ? DS.textSecondary : ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, mark == nil ? 0 : ReceiveMark.side + DS.Space.s2)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)

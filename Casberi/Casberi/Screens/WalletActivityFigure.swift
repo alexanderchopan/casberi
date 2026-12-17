@@ -118,24 +118,16 @@ struct WalletActivityFigure: View {
                     flowOut(reading, mask: mask, style: .price28)
                 }
             }
-            // **THE COMPARISON IS A LINE AGAIN (owner, 2026-12-11, retiring
-            // 2026-12-09's "the caption went"):** off the paper the head is
-            // Fees' anatomy, and Fees says its comparison under the figure,
-            // green when less went out. Only once there is a last window (§83).
-            if mask == nil, let earlier = reading.earlierOut {
-                Text(verbatim: compareLine(reading))
-                    .dsText(.fact15).fontWeight(.semibold)
-                    .foregroundStyle(reading.flow.outUSD.rounded() < earlier.rounded() ? DS.confirmInk : DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             // Drawn only once there is a last window to draw against (§83).
             if reading.earlierOut != nil, let pace = Self.pace(reading), mask == nil {
-                // The line above says it in words, so VoiceOver skips the drawing.
+                // **THE CHART IS THE COMPARISON (owner, 2026-12-16):** the line
+                // of words over it said it twice. VoiceOver hears the words.
                 WalletPaceLines(now: pace.now, before: pace.before,
                                 beforeName: window == .week ? String(localized: "Last week")
                                     : FeedScreen.spendingLastWindow(.month))
                     .frame(height: WalletPaceLines.height)
-                    .accessibilityHidden(true)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: compareLine(reading)))
             }
         }
             HStack(spacing: DS.Space.s4) {
@@ -217,17 +209,9 @@ struct WalletActivityFigure: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "27 transactions", on the paper under the two figures.
-    private func countLine(_ reading: Reading) -> String {
-        let n = reading.total
-        return n == 1 ? String(localized: "1 transaction") : String(localized: "\(n) transactions")
-    }
-
-    /// "$58 less out than this time in November", under the paper; the count while
-    /// there is nothing to compare.
+    /// "$58 less out than this time in November": the pace chart, spoken.
     private func compareLine(_ reading: Reading) -> String {
-        let count = countLine(reading)
-        guard let earlier = reading.earlierOut else { return count }
+        guard let earlier = reading.earlierOut else { return "" }
         // The last window by name, as Statement and Places say it.
         let last = window == .week ? String(localized: "last week")
             : String(localized: "in \(FeedScreen.spendingLastWindow(.month))")
@@ -246,7 +230,7 @@ struct WalletActivityFigure: View {
 /// **THE PACE, DRAWN (2026-12-07).** Money out so far in this window, a white
 /// line ending at today, over the last window's whole run, grey and dotted.
 /// Both start at the box's foot and share one scale, so where the white line
-/// stands over the dotted one is the "$994 more than this time" the head says.
+/// stands over the dotted one is how much more went out than by this time.
 struct WalletPaceLines: View {
     /// Running totals as shares of the taller line's end, a value a day.
     let now: [Double]

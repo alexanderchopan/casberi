@@ -321,10 +321,9 @@ Pages behind Home, each with a way back by swiping right.
   ever may, so its sheet offers Cancel send, which takes the money back
   out of Peer's escrow (2026-12-08). The head is
   on the page, as Fees' is (2026-12-11; a straight slip from 2026-12-07):
-  In and Out side by side in whole dollars, the comparison under them
-  ("$58 less out than this time in November", green when less went out; back
-  2026-12-11 after 2026-12-09 took it out), then money out so far
-  drawn solid over the last window's, dotted, drawing itself once a day;
+  In and Out side by side in whole dollars, then money out so far
+  drawn solid over the last window's, dotted, drawing itself once a day: the chart is
+  the comparison, and no line repeats it (2026-12-16);
   Week · Month trails under it. The days are plain rows
   under it, each with its total; no day stands on paper.
   A row opens its sheet: who it was with, the amount on its paper with
@@ -340,9 +339,8 @@ Pages behind Home, each with a way back by swiping right.
   balance leaves out stand under "Not in your total". A row opens its
   app's page: its figure in whole dollars and its accounts, no map.
 - **Statement (2026-12-06, was Spending):** the month as a statement. It
-  opens on Spent, whole dollars, in one bubble with the comparison ("$X more
-  than this time in November") and what came in to your wallets; Places,
-  Subscriptions charged and Fees (only when there are some) answer it on
+  opens on Spent, whole dollars, in one bubble with what came in to your wallets; Places,
+  Subscriptions and Fees (only when there are some) answer it on
   your side, each a door to its page (2026-12-15, the torn slip until then).
   Spent is never green (green is money in or up). The same bubble
   holds up to six months as bars, each with its sum, and a past month's bar opens it (2026-12-15; rows only at accessibility sizes); a month opens as its own Statement,
@@ -392,14 +390,15 @@ Pages behind Home, each with a way back by swiping right.
   it has checked) and Where your
   money sits (ETHBEAT: the networks your public money is on and your private
   places). **What you rely on (2026-12-09):** known risks in the services
-  your money depends on, each shown only where it touches you, each opening
-  where it is said and counted in Risks until marked seen: Aztec, Railgun and
+  your money depends on, each shown only where it touches you, each
+  counted in Risks until marked seen: Aztec, Railgun and
   Privacy Pools prove on BN254, which the Ethereum Foundation calls unsafe
   (named where they hold money; Tacit's chain proves on Pasta, so not
   Tacit); Human Passport refuses Tor (with an Aztec account); Shield signs
   every move into and out of Aztec, so without it money stays in Aztec;
-  Tacit's servers read private TAC. Each name says what the company does,
-  each line what happens if it stops. None tells anyone to move money. **The
+  Tacit's servers read private TAC. A row is a name and a few words
+  ("Shield", "Can block Aztec moves"); a tap opens the whole fact and its
+  page (2026-12-16). None tells anyone to move money. **The
   rule (2026-12-10): a risk can cost you money or expose you, with no way
   around it.** So these are not listed: 0xBow's approval (a feature: a no
   sends the deposit back, which reveals nothing new; the deposit says
@@ -431,7 +430,7 @@ Pages behind Home, each with a way back by swiping right.
   it made). Then what it did since then as rows under "New" with a door to
   the rest ("21 more since Nov 30"; "Activity" when nothing is new), its
   three biggest holdings, and Send to it and its address last.
-  A row names its first move and counts the rest ("1 more move").
+  A row says its one move, or how many ("29 moves", 2026-12-16).
 - **A card paid off is your own money moved (2026-12-14):** an Apple Card
   payment, or a bank transfer to a card you linked, is never money in, money
   out, a refund or spending; with both ends read it is one row ("Checking →

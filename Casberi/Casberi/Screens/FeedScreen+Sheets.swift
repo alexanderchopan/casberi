@@ -90,8 +90,8 @@ extension FeedScreen {
         case nymisReading(address: String, name: String)
         /// What Walletbeat or ETHBEAT read, from Risks' Ratings (`BeatScan`).
         case beatReading(BeatScan.Kind)
-        /// A page read in place: the curve warning's post on Risks.
-        case web(URL)
+        /// One thing you rely on, its whole fact, from Risks.
+        case knownRisk(KnownRisks.Risk)
 
         var id: String {
             switch self {
@@ -126,7 +126,7 @@ extension FeedScreen {
             case .delegation(let d): "delegation:\(d.delegate)"
             case .nymisReading(let address, _): "nymis:\(address)"
             case .beatReading(let kind): "beat:\(kind.rawValue)"
-            case .web(let url): "web:\(url.absoluteString)"
+            case .knownRisk(let risk): "knownRisk:\(risk.kind.rawValue)"
             }
         }
     }
@@ -382,8 +382,8 @@ extension FeedScreen {
             NymisReadingSheet(address: address, name: name)
         case .beatReading(let kind):
             BeatReadingSheet(kind: kind, amounts: kind == .ethbeat ? walletBeatAmounts : [:]) { walletBeatScan(kind) }
-        case .web(let url):
-            DSWebSheet(url: url) { feedSheet = nil }
+        case .knownRisk(let risk):
+            KnownRiskSheet(risk: risk)
         case .nftPicks(let address, let label):
             WalletNFTPickerSheet(wallet: address, label: label)
         case .person(let source, let handle):

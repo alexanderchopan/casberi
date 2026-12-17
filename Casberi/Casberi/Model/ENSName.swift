@@ -310,7 +310,7 @@ enum ENSName {
             return String(localized: "\(name) expires \(dateWord(expiry, from: now))")
         case .grace:
             guard let expiry, let end = graceEnd(expiry: expiry, migrated: migrated) else { return name }
-            return String(localized: "\(name) expired \(dateWord(expiry, from: now)) — it can still be renewed until \(dateWord(end, from: now))")
+            return String(localized: "\(name) expired \(dateWord(expiry, from: now)) — Renew by \(dateWord(end, from: now))")
         case .premium:
             guard let expiry, let end = graceEnd(expiry: expiry, migrated: migrated) else { return name }
             return String(localized: "\(name) was released \(dateWord(end, from: now)) — anyone can register it")

@@ -98,7 +98,7 @@ check(C.beaconVerdict(genesis: holesky, update: update) == .wrongChain(0), "anot
 check(C.beaconVerdict(genesis: genesis, update: nil) == .noAnswer, "a beacon node with no light-client routes was taken")
 check(C.beaconVerdict(genesis: nil, update: update) == .noAnswer, "a node with no genesis was taken")
 let w = C.beaconWords(.answers(chainId: 1, block: 13_201_664))
-check(w.ok && w.text.hasPrefix("Ethereum · slot 13") && w.text.hasSuffix("664"), "the beacon line drifted")
+check(w.ok && w.text == "Connected", "the beacon line drifted")
 check(!C.beaconWords(.wrongChain(0)).ok && !C.beaconWords(.noAnswer).ok, "a refused beacon node reads green")
 
 // The words, and a revert apart from a failure.

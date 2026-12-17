@@ -356,7 +356,7 @@ extension FeedScreen {
         // Grey like every place: colour is a move or a warning, never a
         // place (prd §1973 item 3, retiring §1779's ink here too).
         if store.isShown {
-            AccountCopyRow(name: "Aztec", line: AccountNetworks.on(["Aztec"]), mark: "brand-aztec",
+            AccountCopyRow(name: "Aztec", mark: "brand-aztec",
                            copy: aztec.map { address -> () -> Void in {
                                if DemoMode.isActive { chrome.flash(YourAccountDemo.actsLater); return }
                                DSPasteboard.copy(address)
@@ -390,7 +390,7 @@ extension FeedScreen {
         // Tacit chain address, the one a Tacit account pays.
         if TacitAccount.shared.shownInHoldings {
             let address = TacitAccount.shared.reading?.chainAddress
-            AccountCopyRow(name: TacitAccount.name, line: AccountNetworks.on([TacitAccount.name]), mark: "brand-tacit",
+            AccountCopyRow(name: TacitAccount.name, mark: "brand-tacit",
                            copy: address.map { address -> () -> Void in {
                                if DemoMode.isActive { chrome.flash(YourAccountDemo.actsLater); return }
                                DSPasteboard.copy(address)

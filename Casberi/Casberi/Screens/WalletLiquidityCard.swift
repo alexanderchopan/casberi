@@ -72,7 +72,7 @@ struct WalletLiquidityCard: View {
     private func positionRow(_ position: UniswapLiquidity.Position) -> some View {
         WalletRow(mark: .pair(position.token0Symbol, position.token1Symbol),
                   title: "\(position.token0Symbol)/\(position.token1Symbol)",
-                  subtitle: Self.line(position)) {
+                  subtitle: line(position)) {
             if let value = position.valueUSD, value > 0 {
                 WalletRowValue(value: WalletValue.exactMoney(value))
             }
@@ -96,12 +96,14 @@ struct WalletLiquidityCard: View {
     }
 
     /// **ONE SENTENCE A ROW (prd §1338).** What the pool is doing and where:
-    /// "Out of range on Base", "Earning $193 on Ethereum". The chain stays
-    /// because two pools of one pair differ by nothing else; the fee tier
+    /// "Out of range on Base", "Earning $193 on Ethereum". The chain is
+    /// said only when two pools share a pair and differ by nothing else; the fee tier
     /// is not a row's fact.
-    private static func line(_ position: UniswapLiquidity.Position) -> String {
-        let what = state(position)
-        guard let chain = WalletIngest.displayName(forNetwork: position.network) else { return what }
+    private func line(_ position: UniswapLiquidity.Position) -> String {
+        let what = Self.state(position)
+        let pair = { (p: UniswapLiquidity.Position) in [p.token0Symbol, p.token1Symbol] }
+        guard book.positions.filter({ pair($0) == pair(position) }).count > 1,
+              let chain = WalletIngest.displayName(forNetwork: position.network) else { return what }
         return String(localized: "\(what) on \(chain)")
     }
 

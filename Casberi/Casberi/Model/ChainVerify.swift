@@ -192,8 +192,8 @@ enum ChainVerify {
     /// The beacon block's words: "Ethereum · slot 13,201,664", or the refusal.
     static func beaconWords(_ v: OwnNode.Verdict) -> (text: String, ok: Bool) {
         switch v {
-        case .answers(_, let slot):
-            return (String(localized: "Ethereum · slot \(slot.formatted(.number.grouping(.automatic)))"), true)
+        case .answers:
+            return (String(localized: "Connected"), true)
         case .wrongChain:
             return (String(localized: "Not Ethereum's beacon chain"), false)
         case .noAnswer:
@@ -218,7 +218,7 @@ enum ChainVerify {
 
     static var title: String { String(localized: "Checked against Ethereum") }
     static var beaconTitle: String { String(localized: "Beacon chain") }
-    static var beaconPrompt: String { String(localized: "Your beacon node's address, https://…") }
+    static var beaconPrompt: String { String(localized: "Address") }
 
     /// The line under Ethereum's block, and whether it is the green one.
     static func words(_ s: State) -> (label: String, text: String, ok: Bool)? {

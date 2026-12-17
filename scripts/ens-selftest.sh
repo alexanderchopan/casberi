@@ -299,8 +299,8 @@ check("active reads 'expires', future tense",
 let graceExpiry = ref.addingTimeInterval(-5 * day)
 check("grace reads 'expired', past tense — it already happened",
       ENSName.title(name: "vitalik.eth", expiry: graceExpiry, now: ref).contains("expired"))
-check("grace says it can still be renewed",
-      ENSName.title(name: "vitalik.eth", expiry: graceExpiry, now: ref).lowercased().contains("still be renewed"))
+check("grace says renew by",
+      ENSName.title(name: "vitalik.eth", expiry: graceExpiry, now: ref).contains("— Renew by "))
 // §540. MEASURED 2026-08-31 by reading the deployed controller: `renew` has NO
 // owner check — anyone can renew any name. So a grace title must NOT say the
 // owner is the only one who can act, which is what this file said until §540.

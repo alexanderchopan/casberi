@@ -522,8 +522,10 @@ guard FeedScreen.swift "walletComingUpDays(upcoming)" \
 # of the slip and Round-ups Home's own line, never part of Spent.
 guard FeedScreen.swift 'statementDoor(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal)' \
   "Statement's Fees line no longer leads with its sum, through Hide balances (prd §1480)"
-guard FeedScreen.swift "spendingRoundUpWaiting(waiting, mask: mask)" \
-  "Home's Round-ups line no longer says what waits, through Hide balances (prd §1690)"
+guard FeedScreen.swift "let month = SpendingReading.shared.roundUpsMonth" \
+  "Home's Round-ups line no longer says what this month rounded up"
+guard FeedScreen.swift ": mask ?? figure)," \
+  "Home's Round-ups line no longer goes through Hide balances (prd §1690)"
 deny FeedScreen.swift "SpendingReading.shared.latest" \
   "a Spending door is one purchase again — the same row and figure as Activity's (prd §1246)"
 # Home is the overview, no list (prd §1480): the stream is Activity's.

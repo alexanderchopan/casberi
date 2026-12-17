@@ -1,9 +1,8 @@
 import Foundation
 
 /// **WHAT A WALLET YOU FOLLOW DID SINCE YOU LAST LOOKED (prd §1969).**
-/// Following's rows and a followed wallet's page say one line of news, never
-/// its balance first: "Swapped ETH for USDC · Deposited USDC into Morpho",
-/// or "Nothing new since Tuesday".
+/// Following's rows say one line of news, never a balance first: "Swapped ETH
+/// for USDC", "29 moves", or "Nothing new since Tuesday".
 ///
 /// Foundation-only: `scripts/followed-since-selftest.sh` compiles it whole
 /// with `WalletRowWords` and `TitleSeam`.
@@ -14,23 +13,13 @@ enum FollowedSince {
         let at: Date
     }
 
-    /// How many phrases the line names before "N more".
-    static let phrases = 3
-
-    /// The line, newest first; nil when nothing happened since. `naming`
-    /// caps the phrases before "N more": Following's row names one, so its
-    /// line ends whole (polish sweep 2026-12-07: "Swapped USDC…"), and the
-    /// wallet's own page, with the room, names `phrases`.
-    static func line(_ moves: [Move], naming: Int = phrases) -> String? {
-        var said: [String] = []
-        var extra = 0
-        for move in moves.sorted(by: { $0.at > $1.at }) {
-            guard let phrase = phrase(move.title), !said.contains(phrase) else { continue }
-            if said.count < naming { said.append(phrase) } else { extra += 1 }
-        }
-        guard !said.isEmpty else { return nil }
-        if extra > 0 { said.append(extra == 1 ? String(localized: "1 more move") : String(localized: "\(extra) more moves")) }
-        return said.joined(separator: " · ")
+    /// What happened: the phrase when there is one to say, else how many
+    /// moves ("29 moves": one named and the rest counted wrapped to two
+    /// lines, owner 2026-12-16). Nil when nothing happened since.
+    static func line(_ moves: [Move]) -> String? {
+        let said = moves.compactMap { phrase($0.title) }
+        guard let first = said.first else { return nil }
+        return Set(said).count == 1 ? first : String(localized: "\(said.count) moves")
     }
 
     /// One move in a few words, its amount left to its row: "Swapped ETH for

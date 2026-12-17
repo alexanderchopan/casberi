@@ -80,7 +80,7 @@ extension FeedScreen {
         let address = slot.id
         let moves = FollowedNews.shared.moves[address] ?? []
         let seen = FollowedNews.seenAt(address)
-        let news = FollowedSince.line(moves, naming: 1)
+        let news = FollowedSince.line(moves)
         let line = news ?? FollowedSince.nothingNew(seen, now: .now)
         let figure = walletFollowedFigureWords(address, since: seen, moved: !moves.isEmpty)
         Button {
@@ -93,8 +93,7 @@ extension FeedScreen {
             // and the head says since when (Fable's pass, 2026-12-09).
             DSFeedRow(name: slot.name,
                       line: news.map { Text(verbatim: $0.tailBound).foregroundStyle(DS.textPrimary) },
-                      // News is why you follow: it may take two lines, where
-                      // "Settled $246.31 of card spendi…" was cut mid-word.
+                      // One phrase alone may still be long; never cut mid-word.
                       lineLines: 2) {
                 WalletFace(address: address, size: DS.Face.row, circular: true)
             } trailing: {
