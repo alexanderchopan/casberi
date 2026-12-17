@@ -114,10 +114,11 @@ struct MovePrivateSentence<Head: View>: View {
             if !tall, open != nil { withAnimation(DS.Motion.standard) { open = nil } }
         }
         // How hidden the money is, read off the main body (prd §628, §1738).
-        .task(id: move.symbol) {
-            await PrivacyPoolsCrowd.refresh()
+        .task {
+            await PoolHistory.refresh()
             hidden = hiddenWords()
         }
+        .task(id: hiddenKey) { hidden = hiddenWords() }
         #if DEBUG
         .task {
             guard let raw = UserDefaults.standard.string(forKey: "privateCoverSample"), !raw.isEmpty else { return }
@@ -620,6 +621,7 @@ struct MovePrivateSentence<Head: View>: View {
                 if let hidden { hiddenLine(hidden) }
             } else {
                 line
+                if let hidden { hiddenLine(hidden) }
             }
             // "Through Privacy Pools" is the sentence's own word now (prd §1929).
         }
@@ -1047,44 +1049,82 @@ struct MovePrivateSentence<Head: View>: View {
         }
     }
 
-    /// **HOW HIDDEN, WHERE YOU SEND (prd §1738; was a section on the Privacy
-    /// Pools pick, §1614).** The depositing addresses this money sits among, or "Wait a
-    /// day" while its newest deposit is under a day old and a send from it is
-    /// easy to tie back. It advises and never blocks. Nothing where 0xBow
-    /// publishes no count (off Ethereum) and nothing was just deposited.
+    /// **HOW HIDDEN, WHERE YOU SEND OR MOVE IN (prd §1738; counted on the
+    /// phone since 2026-12-17, `PoolCover`).** One line: the worst thing the
+    /// move gives away, in amber, with what to do when one amount mends it;
+    /// else the deposits a send hides among. It advises and never blocks.
+    /// Nothing before the pool's deposits are read, or off Ethereum.
     struct HiddenWords: Equatable {
         let text: String
         let soon: Bool
+        var why: String? = nil
+        /// The fix: its words, and the amount it sets (nil: send it all).
+        var fix: String? = nil
+        var sets: String? = nil
+    }
+
+    /// What `hiddenWords` reads changes with these.
+    private var hiddenKey: String {
+        "\(move.mode)|\(move.symbol)|\(move.amount)|\(move.recipient ?? "")|\(move.network.chainId)"
     }
 
     private func hiddenWords() -> HiddenWords? {
-        guard move.mode == .send else { return nil }
         #if DEBUG
         // `-moveHiddenPreview soon|<count>`: the line drawn with no private
         // money to read, which a simulator never has (NSLogs `moveHidden:`).
-        if let raw = UserDefaults.standard.string(forKey: "moveHiddenPreview"), !raw.isEmpty {
+        if move.mode == .send, let raw = UserDefaults.standard.string(forKey: "moveHiddenPreview"), !raw.isEmpty {
             hiddenPreview = true
             NSLog("[Casberi] moveHidden: preview %@", raw)
             if let count = Int(raw) {
-                return HiddenWords(text: String(localized: "Hidden among \(count.formatted()) addresses"), soon: false)
+                return HiddenWords(text: String(localized: "Hidden among \(count.formatted()) deposits"), soon: false)
             }
-            return HiddenWords(text: String(localized: "Wait a day"), soon: true)
+            return HiddenWords(text: String(localized: "Wait a day"), soon: true,
+                               why: String(localized: "Your newest deposit is under a day old, so a send is easy to tie to it."))
         }
         #endif
-        let chain = move.network.chainId
-        let notes = store.shownNotes.filter {
-            $0.symbol == move.symbol && $0.chainId == chain && PrivateMoney.kind($0.status) != .refused
+        guard move.onEthereum, let amount = Double(move.amount), amount > 0 else { return nil }
+        let now = Date.now
+        let all = PoolHistory.deposits(now: now)
+        let others = all.filter { !PrivateMove.isYours($0.depositor) }
+        let figure = { (a: Double) in String(format: "%g", a) }
+        switch move.mode {
+        case .deposit:
+            let fits = move.options.filter { $0.symbol == move.symbol }.compactMap { Double($0.amount) }
+            guard case .unusualDeposit(let fix)? = PoolCover.deposit(amount: amount, symbol: move.symbol, others: others, fits: fits, now: now).first
+            else { return nil }
+            return HiddenWords(text: String(localized: "No one else deposited about this much"), soon: true,
+                               why: String(localized: "Sending all of it later would be easy to tie back."),
+                               fix: fix.map { String(localized: "Use \(figure($0)) \(move.symbol)") }, sets: fix.map(figure))
+        case .send:
+            let notes = store.shownNotes.filter {
+                $0.symbol == move.symbol && $0.chainId == move.network.chainId && PrivateMoney.kind($0.status) != .refused
+            }
+            // Yours: deposited by your accounts, or the deposits your notes came from.
+            let txs = Set(notes.map { $0.tx.lowercased() })
+            let own = all.filter { PrivateMove.isYours($0.depositor) || txs.contains($0.tx) }
+            let most = move.most.flatMap(Double.init).map { $0 / pow(10, Double(move.decimals)) }
+            let isAll = most.map { amount >= $0 * 0.999 } ?? false
+            let read = PoolCover.send(amount: amount, symbol: move.symbol, all: isAll,
+                                      recipient: move.tag == nil ? move.recipient : nil,
+                                      own: own, others: others, newest: notes.map(\.at).max(), now: now)
+            switch read.leaks.first {
+            case .uniqueAmount(let fix)?:
+                return HiddenWords(text: String(localized: "Easy to match to your deposit"), soon: true,
+                                   why: String(localized: "No one else deposited about this much."),
+                                   fix: fix.map { String(localized: "Send \(figure($0)) \(move.symbol) instead") }, sets: fix.map(figure))
+            case .toDepositor?:
+                return HiddenWords(text: String(localized: "This address made the deposit"), soon: true,
+                                   why: String(localized: "Sending part back makes the rest easier to trace."),
+                                   fix: String(localized: "Send all of it"), sets: nil)
+            case .fresh?:
+                return HiddenWords(text: String(localized: "Wait a day"), soon: true,
+                                   why: String(localized: "Your newest deposit is under a day old, so a send is easy to tie to it."))
+            case .thin(let n)?:
+                return HiddenWords(text: String(localized: "Hidden among only \(n.formatted()) deposits"), soon: true)
+            default:
+                return read.cover.map { HiddenWords(text: String(localized: "Hidden among \($0.formatted()) deposits"), soon: false) }
+            }
         }
-        if PrivacyPoolsCrowd.tooSoon(newest: notes.map(\.at).max()) {
-            return HiddenWords(text: String(localized: "Wait a day"), soon: true)
-        }
-        let counts = PrivacyPoolsCrowd.counts()
-        // The smallest crowd any of its notes is in: the honest one.
-        guard let crowd = notes.compactMap({
-            PrivacyPoolsCrowd.crowd(symbol: move.symbol, chainId: chain, share: $0.share,
-                                    plain: $0.share == nil, counts: counts)
-        }).min() else { return nil }
-        return HiddenWords(text: String(localized: "Hidden among \(crowd.formatted()) addresses"), soon: false)
     }
 
     private func hiddenLine(_ hidden: HiddenWords) -> some View {
@@ -1092,15 +1132,29 @@ struct MovePrivateSentence<Head: View>: View {
             Text(verbatim: hidden.text)
                 .dsText(.body20)
                 .foregroundStyle(hidden.soon ? DS.attentionInk : DS.textSecondary)
-            if hidden.soon {
-                Text("Your newest deposit is under a day old, so a send is easy to tie to it.")
+            if let why = hidden.why {
+                Text(verbatim: why)
                     .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
+            }
+            if let fix = hidden.fix {
+                Button {
+                    inDollars = false
+                    if let sets = hidden.sets {
+                        move.amount = sets
+                    } else if let top = move.most, let all = plainAmount(top) {
+                        move.amount = all
+                    }
+                    DSHaptic.selection()
+                } label: {
+                    Text(verbatim: fix).dsText(.body20).foregroundStyle(DS.pickInk)
+                }
+                .buttonStyle(RowPress())
+                .padding(.top, DS.Space.s1)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, DS.Space.s2)
-        .accessibilityElement(children: .combine)
     }
 
     /// Each stage in the foot's own words, as Move's verb says its own.

@@ -528,6 +528,19 @@ signed by this phone's key with a recovery key and an optional co-signer.
   and that the swapped money waits for 0xBow's approval again, as any new
   deposit. What the exchange does not use goes to the relayer, so the engine
   asks for little more than the swap needs (0.3%, 0.1% between dollars).
+- How hidden a Privacy Pools move is, is counted on the phone (2026-12-17,
+  after Ambire's reference app): every public v2 deposit is read from
+  Blockscout through Tor and kept, and 0xBow is never asked, since asking
+  would tell it which pool you look at. Send says "Hidden among N deposits":
+  other people's deposits of at least that much in 90 days, never your own.
+  One amber line, worst first, says what a send gives away, with its fix
+  when an amount mends it: an amount only you deposited ("Send 0.01 ETH
+  instead"), part of it back to the address that deposited ("Send all of
+  it"), a deposit under a day old, fewer than five deposits covering it.
+  Move in offers the three round amounts others put in most, and says when
+  nobody else deposited about as much ("Use 0.1 ETH"). It advises, never
+  blocks. A deposit still being checked can already be taken back (On its
+  way).
 - A Railgun send to 0zk addresses pays up to three people in one proof
   (2026-12-11), as Aztec's Add another does: each kept payment stands as
   its own To in Send's well, with its ×, and "You have" counts what is

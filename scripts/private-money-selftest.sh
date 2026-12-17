@@ -112,32 +112,60 @@ use "Casberi/Casberi/Info.plist" '<string>com.casberi.app.privatewatch</string>'
 use "Casberi/Casberi/Info.plist" '<string>com.casberi.app.privatewatchlong</string>' "the long watch's identifier is not permitted, so registering it is a crash at launch"
 use "$WATCH" 'if PrivateMoney.anyWaiting(PrivateMoneyStore.shared.notes) {' "the long watch is asked for with nothing waiting"
 awk '/static let longBudget: TimeInterval = /{b=$6} /static let torShare = /{t=$5} END{exit (b*t>97)?0:1}' "$WATCH" || { echo "✗ the long watch gives Tor less than its slowest measured start"; exit 1; }
-# How many it hides among: the field 0xBow answers, and never an old count.
-CROWD="Casberi/Casberi/Model/PrivacyPoolsCrowd.swift"
-crowd_run() {
-  local d=$(mktemp -d /tmp/pp-crowd.XXXXXX)
-  { echo 'import Foundation'; echo 'enum C {'
-    grep -E 'static let keepsFor|static func isFresh' "$1"
-    awk '/static func parse\(/,/^    }$/' "$1"; echo '}'
-    cat <<'SWIFT'
-let body = #"{"assets":[{"asset":"0xAA","chainId":"1","uniqueDepositors":175,"totalDepositsCount":366},{"asset":"0xBB","chainId":"1","totalDepositsCount":9},{"asset":"0xCC","chainId":"11155111","uniqueDepositors":4}]}"#
-let read = C.parse(try? JSONSerialization.jsonObject(with: Data(body.utf8)))
+# How hidden a move is, counted on the phone from the pool's public deposits
+# (PoolCover, 2026-12-17): never 0xBow's count, your own deposits never cover
+# you, and each leak fires on its case alone.
+COVER="Casberi/Casberi/Model/PoolCover.swift"
+! grep -rq '"[^"]*assets-stats' Casberi/Casberi/Model Casberi/Casberi/Screens || { echo "✗ the app asks 0xBow how many deposits there are again"; exit 1; }
+cover_run() {
+  local d=$(mktemp -d /tmp/pp-cover.XXXXXX)
+  cp "$1" "$d/PoolCover.swift"
+  cat > "$d/main.swift" <<'SWIFT'
+import Foundation
 let now = Date(timeIntervalSince1970: 1_800_000_000)
-let ok = read == ["0xaa": 175] && C.parse(nil).isEmpty && C.isFresh(read: now.addingTimeInterval(-6 * 86400), now: now) && !C.isFresh(read: now.addingTimeInterval(-8 * 86400), now: now)
+func dep(_ a: Double, _ who: String, days: Double = 10, sym: String = "ETH", tx: String? = nil) -> PoolCover.Deposit {
+    let t = tx ?? "\(who):\(a):\(days)"
+    return .init(symbol: sym, amount: a, time: now.addingTimeInterval(-days * 86400), depositor: who, tx: t, id: t)
+}
+var others: [PoolCover.Deposit] = []
+for i in 0..<6 { others.append(dep(0.1, "0xo\(i)")); others.append(dep(0.01, "0xp\(i)")) }
+others += [dep(0.5, "0xq1"), dep(0.5, "0xq2"), dep(3, "0xold", days: 200)]
+let mine = [dep(0.0234, "0xme")]
+var ok = true
+func check(_ c: Bool, _ what: String) { if !c { print("fail:", what); ok = false } }
+check(PoolCover.hexDecimal("ff") == "255" && PoolCover.hexDecimal("00") == "0", "hex")
+let body = #"{"result":[{"topics":["0x8b","0x00000000000000000000000098addcc75931795eb66c52ca954541c18535e3c0","0x000000000000000000000000c246afb23482ff9596e9cee5f1f678efe0eb1ad6",null],"data":"0x000000000000000000000000000000000000000000000002b264151a188416000000000000000000000000000000000000000000000000000000000005f5e108000000000000000000000000000000000000000000000002b264151a18841600","transactionHash":"0xAB","timeStamp":"0x6a3c6d40","logIndex":"0x1f","blockNumber":"0x18b"}]}"#
+let p = PoolCover.parse(try? JSONSerialization.jsonObject(with: Data(body.utf8)), symbol: "USDC", decimals: 6)
+check(p.count == 1 && abs(p[0].amount - 100.000008) < 1e-9 && p[0].depositor == "0x98addcc75931795eb66c52ca954541c18535e3c0" && p[0].id == "0xab:31", "parse")
+check(PoolCover.common(symbol: "ETH", others: others, now: now) == [0.01, 0.1], "common")
+check(PoolCover.cover(amount: 0.05, symbol: "ETH", others: others, now: now) == 8, "cover")
+let u = PoolCover.send(amount: 0.0234, symbol: "ETH", all: true, recipient: "0xfriend", own: mine, others: others, newest: now.addingTimeInterval(-5 * 86400), now: now)
+check(u.leaks.first == .uniqueAmount(fix: 0.01), "unique amount and its fix")
+let fine = PoolCover.send(amount: 0.1, symbol: "ETH", all: false, recipient: "0xfriend", own: mine, others: others, newest: now.addingTimeInterval(-5 * 86400), now: now)
+check(fine.leaks.isEmpty && fine.cover == 8, "a common send leaks nothing")
+let back = PoolCover.send(amount: 0.01, symbol: "ETH", all: false, recipient: "0xME", own: mine, others: others, newest: nil, now: now)
+check(back.leaks == [.toDepositor], "part back to the depositor")
+check(PoolCover.send(amount: 0.01, symbol: "ETH", all: true, recipient: "0xme", own: mine, others: others, newest: nil, now: now).leaks.isEmpty, "all of it back")
+check(PoolCover.send(amount: 0.1, symbol: "ETH", all: false, recipient: nil, own: [], others: others, newest: now.addingTimeInterval(-3600), now: now).leaks == [.fresh], "fresh")
+check(PoolCover.send(amount: 0.4, symbol: "ETH", all: false, recipient: nil, own: [], others: others, newest: nil, now: now).leaks == [.thin(2)], "thin, the old deposit out of the window")
+check(PoolCover.send(amount: 0.4, symbol: "ETH", all: false, recipient: nil, own: [], others: [], newest: nil, now: now).cover == nil, "nothing read, nothing said")
+check(PoolCover.deposit(amount: 0.0234, symbol: "ETH", others: others, fits: [0.01, 0.1], now: now) == [.unusualDeposit(fix: 0.01)], "unusual deposit")
+check(PoolCover.deposit(amount: 0.1, symbol: "ETH", others: others, fits: [0.01, 0.1], now: now).isEmpty, "a common deposit")
 exit(ok ? 0 : 1)
 SWIFT
-  } > "$d/main.swift"
-  swiftc -Onone "$d/main.swift" -o "$d/run" 2>/dev/null && "$d/run"; local r=$?
+  swiftc -Onone "$d/PoolCover.swift" "$d/main.swift" -o "$d/run" 2>"$d/err" || { cat "$d/err"; rm -rf "$d"; return 2; }
+  "$d/run"; local r=$?
   rm -rf "$d"; return $r
 }
-crowd_run "$CROWD" || { echo "✗ the crowd is read from the wrong field, or said after a week"; exit 1; }
-for m in 's/uniqueDepositors"\] as/totalDepositsCount"] as/' 's/keepsFor: TimeInterval = 7/keepsFor: TimeInterval = 70/'; do
-  perl -0pe "$m" "$CROWD" > /tmp/pp-crowd-mut.$$; cmp -s "$CROWD" /tmp/pp-crowd-mut.$$ && { echo "✗ mutation did not apply: $m"; exit 1; }
-  crowd_run /tmp/pp-crowd-mut.$$ && { echo "✗ SURVIVED  $m"; exit 1; }
+cover_run "$COVER" || { echo "✗ the cover counts or the leaks are wrong"; exit 1; }
+for m in 's/\$0\.amount >= amount && now/\$0.amount <= amount \&\& now/' 's/if n >= reassuring \{/if n >= 1 {/' 's/if !all, let to/if true, let to/' 's/topics\[1\] as\? String/topics[2] as? String/' 's/filter \{ \$0 < amount \* \(1 - matchBand\) \}/filter { \$0 > amount }/' 's/now\.timeIntervalSince\(newest\) < settleTime/now.timeIntervalSince(newest) > settleTime/'; do
+  perl -0pe "$m" "$COVER" > /tmp/pp-cover-mut.$$.swift; cmp -s "$COVER" /tmp/pp-cover-mut.$$.swift && { echo "✗ mutation did not apply: $m"; exit 1; }
+  cover_run /tmp/pp-cover-mut.$$.swift >/dev/null && { echo "✗ SURVIVED  $m"; exit 1; }
 done
-rm -f /tmp/pp-crowd-mut.$$
-use "$CROWD" 'isFresh(read: read, now: now) else { return [:] }' "a count over a week old is still said"
-echo "  ok   the crowd: unique depositors on Ethereum, dropped after a week, 2 mutations; a longer watch while a deposit waits"
+rm -f /tmp/pp-cover-mut.$$.swift
+use "Casberi/Casberi/Screens/MovePrivate.swift" 'let others = all.filter { !PrivateMove.isYours($0.depositor) }' "your own deposits count as cover"
+use "Casberi/Casberi/Model/PoolHistory.swift" 'service: "Privacy Pools")' "the pool's deposits are read outside Privacy Pools' declared, Tor-routed hosts"
+echo "  ok   how hidden: counted on the phone, your own deposits excluded, five leaks, 6 mutations; a longer watch while a deposit waits"
 use "Casberi/Casberi/CasberiApp.swift" 'PrivateWatchTask.register()' "the watch is not registered at launch"
 use "Casberi/Casberi/Shell/RootShell.swift" 'PrivateWatchTask.schedule()' "the watch is never scheduled"
 use "Casberi/Casberi/Shell/ProbeHooks.swift" 'Hook(key: "backgroundRefreshProbe")' "the watch has no probe"
@@ -390,7 +418,8 @@ use "$FRESHV" 'needs a little private ETH to move' "the line no longer says a US
 # USDC in Move's sentence; balance to balance; round-ups riding a Face ID
 # operation, simulated whole before signing; the watch in every build; the
 # restoring line.
-use "$MOVE" 'return PrivateMoney.choices(balance: held, reserve: "0", decimals: 6, ladder: dollarLadder(dollar), minimum: floor)' "a dollar's amounts do not start at its pool's minimum"
+use "$MOVE" 'return suggested(symbol: dollar, ladder: dollarLadder(dollar)) {' "a dollar's amounts no longer offer what others deposit, or lost the ladder"
+use "$MOVE" 'PrivateMoney.choices(balance: held, reserve: "0", decimals: 6, ladder: $0, minimum: floor)' "a dollar's amounts do not start at its pool's minimum"
 use "$MOVE" 'PrivateMoney.ladder(PrivateMoney.usdcLadder, from: dollars[dollar]?.minimum ?? "0", decimals: 6, places: 2)' "a dollar's first step is a round number over the pool's minimum, not the minimum (prd §1694)"
 use "$MOVE" 'let hash = try await PrivateOnEthereum.send(token: token, amount: value, to: to,' "a private send on Ethereum ignores the token or the recipient"
 use "$MOVE" 'balanceToBalance: tag == nil && balanceToBalance == true' "a private send on Ethereum ignores the recipient's private account (a zk.money tag is paid as an address, §1874)"

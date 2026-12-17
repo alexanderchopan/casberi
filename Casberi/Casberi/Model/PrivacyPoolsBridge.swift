@@ -365,7 +365,7 @@ enum PrivacyPoolsBridge {
     ///
     /// The once-a-day cover refresh and its store (`PrivacyPoolsCover`, prd
     /// §397) are deleted with the head that read them (prd §1738): the set
-    /// size is said where you send, off `PrivacyPoolsCrowd`.
+    /// size is said where you send, off `PoolCover` (counted on the phone).
     private static func roundedSet(_ n: Int) -> String {
         PrivacyPoolsRoom.roundedSet(n)
     }

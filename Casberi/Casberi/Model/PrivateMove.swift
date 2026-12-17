@@ -192,7 +192,9 @@ final class PrivateMove {
         case .deposit:
             guard let held = d.balance, let floor = d.minimum, let balance, let reserve,
                   (Decimal(string: balance) ?? 0) >= (Decimal(string: reserve) ?? 1) else { return [] }
-            return PrivateMoney.choices(balance: held, reserve: "0", decimals: 6, ladder: dollarLadder(dollar), minimum: floor)
+            return suggested(symbol: dollar, ladder: dollarLadder(dollar)) {
+                PrivateMoney.choices(balance: held, reserve: "0", decimals: 6, ladder: $0, minimum: floor)
+            }
         case .send:
             guard let fee = d.fee else { return [] }
             return PrivateMoney.choices(balance: PrivateMoney.plain(PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: dollar,
@@ -238,6 +240,18 @@ final class PrivateMove {
     }
 
     /// A dollar's steps moving in: from its pool's minimum, to the cent (prd §1694).
+    /// **MOVE IN OFFERS WHAT OTHERS PUT IN (2026-12-17).** The round figures
+    /// other people deposited most over 90 days (`PoolCover.common`), three
+    /// at most, smallest first: one of them hides among many. The ladder
+    /// until the pool's deposits are read, or when none of them fits.
+    private func suggested(symbol: String, ladder: [String], fits: ([String]) -> [String]) -> [String] {
+        let others = PoolHistory.deposits().filter { !Self.isYours($0.depositor) }
+        let common = PoolCover.common(symbol: symbol, others: others, now: .now).map { String(format: "%g", $0) }
+        let picked = Array(fits(common).prefix(3))
+        guard !picked.isEmpty else { return fits(ladder) }
+        return picked.sorted { (Decimal(string: $0) ?? 0) < (Decimal(string: $1) ?? 0) }
+    }
+
     private func dollarLadder(_ dollar: String) -> [String] {
         PrivateMoney.ladder(PrivateMoney.usdcLadder, from: dollars[dollar]?.minimum ?? "0", decimals: 6, places: 2)
     }
@@ -435,7 +449,9 @@ final class PrivateMove {
         case .deposit:
             guard let balance, let reserve else { return [] }
             if onEthereum {
-                return PrivateMoney.choices(balance: balance, reserve: reserve, ladder: PrivateMoney.mainnetLadder, minimum: minimum ?? "0")
+                return suggested(symbol: "ETH", ladder: PrivateMoney.mainnetLadder) {
+                    PrivateMoney.choices(balance: balance, reserve: reserve, ladder: $0, minimum: minimum ?? "0")
+                }
             }
             return PrivateMoney.choices(balance: balance, reserve: reserve)
         case .send:

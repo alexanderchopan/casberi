@@ -131,11 +131,12 @@ http_ping "Dexscreener"    "https://api.dexscreener.com/latest/dex/tokens/0x912C
 http_ping "GeckoTerminal"  "https://api.geckoterminal.com/api/v2/networks/eth/trending_pools"
 http_ping "Jupiter"        "https://lite-api.jup.ag/tokens/v2/search?query=SOL"
 http_ping "Bluesky public" "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=bsky.app"
-# Privacy Pools' crowd (2026-12-14): the field behind "Hidden among N
-# addresses". Its predecessor was dropped without notice and the line went quiet.
-ppstats=$(curl -s --max-time "$TIMEOUT" "https://api-v2.0xbow.io/1/public/assets-stats" 2>/dev/null)
-if [[ "$ppstats" == *'"uniqueDepositors"'* ]]; then pass "Privacy Pools — unique depositors still published"
-else warn "Privacy Pools — assets-stats no longer answers uniqueDepositors: Move stops saying how hidden a send is (PrivacyPoolsCrowd.parse)"; fi
+# Privacy Pools' deposits (2026-12-17): every v2 deposit, read from
+# Blockscout, behind "Hidden among N deposits" and Move in's amounts
+# (PoolHistory). The ETH router has had deposits every day since October.
+pplogs=$(curl -s --max-time "$TIMEOUT" "https://eth.blockscout.com/api?module=logs&action=getLogs&fromBlock=26600000&toBlock=latest&address=0x77613d670bb9fd48a9898d0eac8ebf21b566f960&topic0=0x8bab6aed5a508937051a144e61d6e61336834a66aaee250a00613ae6f744c422" 2>/dev/null)
+if [[ "$pplogs" == *'"transactionHash"'* && "$pplogs" == *'"timeStamp"'* ]]; then pass "Privacy Pools — Blockscout still lists the pool's deposits"
+else warn "Privacy Pools — Blockscout no longer lists router deposits: Move stops saying how hidden a send is (PoolHistory, PoolCover.parse)"; fi
 # NEAR Intents' 1Click (2026-12-09): a round-up on another network asks it
 # for a deposit address, keyless. Its token list must still name the
 # account's three networks, or every such round-up waits.
