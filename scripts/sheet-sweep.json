@@ -587,9 +587,13 @@
     },
     {
      "tap": "button:=Move"
+    },
+    {
+     "tap": "button:=Send"
     }
    ],
-   "anchor": "button:=Send"
+   "anchor": "button:=Sheet Grabber",
+   "afterSwipe": "button:=Move"
   },
   {
    "id": "person-by-link",
