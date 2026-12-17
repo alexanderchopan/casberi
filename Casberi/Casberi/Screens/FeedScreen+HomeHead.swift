@@ -35,10 +35,6 @@ extension FeedScreen {
     /// The head's rows, first on the page.
     @ViewBuilder
     func homeHeadSection(_ visible: [Thing], panel: Bool) -> some View {
-        // Nothing to say at the card's foot: the card is one row, whole.
-        let quietFoot = homeSendLine == nil
-        // The chips stand as close over the card as under it.
-        let air = walletHoldingsLensOn && homePlated ? HomeSlipPaper.near : HomeSlipPaper.gap
         Section {
             // **THE PLACES STAND WHERE A PAGE'S TITLE DOES (2026-12-07, user:
             // "i think home looks cleaner now").** Account, Risks and Apps
@@ -47,21 +43,18 @@ extension FeedScreen {
             // its copy left Home: Receive has them.
             if !homeBare || !panel {
                 homeAccountLine(apps: homePlated || !panel, bare: homeBare)
-                    .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset,
-                                         // With the words' own air, the cards' gap.
-                                         bottom: homeBare ? 0 : DS.Space.s1, trailing: DSRoomChassis.rowInset))
+                    // The cards' edge, so their words stand in the rows' column.
+                    .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
+                                         bottom: DS.Space.s2, trailing: HomeSlipPaper.margin))
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
             }
             homeMoneyCard
-                // The card's words stand in the rows' column (§763): its
-                // edge is the column less its own padding. The lines under
-                // it stand a group's gap below the balance.
-                .listRowInsets(.init(top: homeBare ? DS.Space.s2 : DS.Space.s4 - DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
-                                     bottom: homeBare ? DS.Space.s2 : quietFoot ? air + DS.Space.s4 : Self.homeGroupGap,
-                                     trailing: (homeBare ? DSRoomChassis.rowInset : HomeSlipPaper.lineTrailing) - DS.Space.s3))
-                // The head of the slip; a first run has no lines to print.
-                .modifier(HomeCardGround(bare: homeBare, whole: quietFoot, air: air, green: homeOnGreen))
+                // In the rows' column (§763), the page's own black behind it.
+                .listRowInsets(.init(top: homeBare ? DS.Space.s2 : 0, leading: DSRoomChassis.rowInset - DS.Space.s3,
+                                     bottom: homeBare ? DS.Space.s2 : homeSendLine == nil ? HomeSlipPaper.gap : 0,
+                                     trailing: DSRoomChassis.rowInset - DS.Space.s3))
+                .feedRowBackground()
                 .listRowSeparator(.hidden)
                 // What the Wallet's own Home asked for as it stood (§1526,
                 // §1561): the launch's scope, the recovery check, the ASP.
@@ -100,30 +93,19 @@ extension FeedScreen {
             // private").** Its doors left the feed's panel: the panel is
             // what is new, the head is your money.
             if !homeBare {
-                // The lines stand clear of the feed's panel (prd §1868), and
-                // that air carries the send being checked, then the card's
-                // rounded foot. A reading that is behind says so beside the
-                // change (`HomeArrivalBalance.stamp`).
-                if !quietFoot {
-                VStack(alignment: .leading, spacing: DS.Space.s1) {
-                    if let sending = homeSendLine {
-                        homeSendText(sending)
-                            .transition(reduceMotion ? .opacity : .push(from: .bottom))
-                    }
-                }
-                    .clipped()
-                    .animation(DS.Motion.slip, value: homeSendLine?.at)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.bottom, DS.Space.s2)
-                    // At least the corner's own height, or the line above
-                    // ends in a step where the curve was cut.
-                    .frame(minHeight: HomeSlipPaper.corner, alignment: .top)
-                    .padding(.bottom, air)
-                    .padding(.leading, DSRoomChassis.rowInset)
-                    .padding(.trailing, HomeSlipPaper.lineTrailing)
-                    .listRowInsets(EdgeInsets())
-                    .homeSlipRow(.foot, air: air, ground: homeOnGreen ? DS.balanceCard : HomeSlipPaper.fill)
-                    .listRowSeparator(.hidden)
+                // Your own send being checked, under the balance's line. A
+                // reading that is behind says so beside the change
+                // (`HomeArrivalBalance.stamp`).
+                if let sending = homeSendLine {
+                    homeSendText(sending)
+                        .transition(reduceMotion ? .opacity : .push(from: .bottom))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .clipped()
+                        .animation(DS.Motion.slip, value: sending.at)
+                        .listRowInsets(.init(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
+                                             bottom: HomeSlipPaper.gap, trailing: DSRoomChassis.rowInset))
+                        .feedRowBackground()
+                        .listRowSeparator(.hidden)
                 }
                 // **WHAT YOU HOLD IS ON HOME (2026-12-16), second, between
                 // the balance it adds up to and the places that do not.**
@@ -160,18 +142,11 @@ extension FeedScreen {
                 Text("After your send of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
             }
         }
-        .dsText(.subhead12).foregroundStyle(homeQuietInk)
+        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
         .lineLimit(2)
     }
 
     // MARK: - The card
-
-    /// The balance stands on its green card: with a figure to show, at $0,
-    /// and while it reads, so the card never changes colour as money lands.
-    /// The start (no account yet) keeps the grey one, a first run the page.
-    var homeOnGreen: Bool { !homeBare && (homePlated || homeReadingHead || homeEmptyZero) }
-    /// Words about the balance, on the ground it stands on.
-    var homeQuietInk: Color { homeOnGreen ? DS.onBalanceQuiet : DS.textSecondary }
 
     /// Your money on one card: the balance (Holdings' door, §1838), the day
     /// and whose it is, Public · Private, and the band.
@@ -200,11 +175,8 @@ extension FeedScreen {
             // own line height is the gap.
             homeMoneyStack
                 .padding(.horizontal, DS.Space.s3)
-                // The figure's own air at its card's top, as at its foot.
-                .padding(.top, homeBare ? 0 : DS.Space.s1 + 2)
+                .padding(.top, homeBare ? 0 : DS.Space.s1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // A press dims on the green: the grey light is a list's.
-                .environment(\.rowPressGlows, !homeOnGreen)
         } else {
             homeMoneyStack
                 .padding(DS.Space.s3)
@@ -277,7 +249,6 @@ extension FeedScreen {
                 let side = homeSideUSD
                 let lens: HoldingsLens = side == nil ? .all : HoldingsFold.shared.lens
                 HomeArrivalBalance(balanceUSD: balance, side: side, lens: lens, mask: mask, sendAt: sending?.at,
-                                   onGreen: homeOnGreen,
                                    line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance),
                                    stamp: homeStatus.map { homeStamp($0.asOf, readingNow: $0.reading) },
                                    change: homeChangeWords(shown, side: side, lens: lens, whole: balance, masked: mask != nil))
@@ -290,15 +261,15 @@ extension FeedScreen {
                 // Each opens the card under it, where those rows are.
                 let check = HoldingsCheckStore.shared
                 if shown.positions.contains(where: { check.mismatched($0) }) {
-                    homeBalanceNote(Text("Some of it doesn't match Ethereum"), ink: homeOnGreen ? DS.onBalance : DS.attentionInk)
+                    homeBalanceNote(Text("Some of it doesn't match Ethereum"), ink: DS.attentionInk)
                 } else if shown.positions.contains(where: { check.unchecked($0) }) {
-                    homeBalanceNote(Text("Some of it not checked against Ethereum"), ink: homeQuietInk)
+                    homeBalanceNote(Text("Some of it not checked against Ethereum"), ink: DS.textSecondary)
                 }
                 // With your own node, say whose amounts these are: the token
                 // list is still Zerion's and Alchemy's (`OwnNodeAmounts`).
                 if let names = OwnNodeAmounts.namesFromNode {
                     Text("Amounts on \(names) from your node")
-                        .dsText(.subhead12).foregroundStyle(homeQuietInk).lineLimit(2)
+                        .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
                 }
             } else if homeZero {
                 homeZeroBalance(mask: mask)
@@ -326,10 +297,10 @@ extension FeedScreen {
                 .hidden()
                 .overlay {
                     HStack(spacing: DS.Space.s2) {
-                        HomeHeadShape.bar(width: 150, height: 30, ink: homeOnGreen ? DS.onBalance.opacity(0.16) : DSSkeleton.shape)
+                        HomeHeadShape.bar(width: 150, height: 30)
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: words)
-                            .dsText(.subhead12).foregroundStyle(homeQuietInk)
+                            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
                             .lineLimit(2).multilineTextAlignment(.trailing)
                     }
                 }
@@ -357,7 +328,7 @@ extension FeedScreen {
         return Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
             .dsText(.price104)
             .monospacedDigit()
-            .foregroundStyle(homeOnGreen ? DS.onBalance : DS.textPrimary)
+            .foregroundStyle(DS.textPrimary)
             .lineLimit(1)
             .minimumScaleFactor(0.35)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -433,7 +404,7 @@ extension FeedScreen {
     var homeUncountedLine: some View {
         let names = homeShownPrivatePlaces.filter { $0.usd == nil }.map(\.name)
         if !names.isEmpty {
-            homeBalanceNote(Text("Not counted: \(names.formatted(.list(type: .and)))"), ink: homeQuietInk, opens: .privately)
+            homeBalanceNote(Text("Not counted: \(names.formatted(.list(type: .and)))"), ink: DS.textSecondary, opens: .privately)
         }
     }
 
@@ -618,7 +589,7 @@ extension FeedScreen {
                     Text(verbatim: lit.label).dsText(.body17)
                     Image(systemName: "chevron.down").dsGlyph(.tick, weight: .bold).accessibilityHidden(true)
                 }
-                .foregroundStyle(homeQuietInk)
+                .foregroundStyle(DS.textSecondary)
                 // Drawn at the line's height, targeted at the floor (§717).
                 .dsTapTarget()
             }
@@ -642,8 +613,6 @@ extension FeedScreen {
     /// reaches the foot of the screen under a three-token head.
     static let homeFeedlessMoves = 3
 
-    /// The air under the balance's line, over the card's foot.
-    static let homeGroupGap: CGFloat = DS.Space.s1
 
     // MARK: - Activity, the head's third group
 
@@ -1106,11 +1075,8 @@ extension FeedScreen {
             chrome.openWalletActivity(fromActivity: Self.homeWalletName)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: DS.Space.s1) {
-                    Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
-                        .minimumScaleFactor(0.8).foregroundStyle(DS.textSecondary)
-                    homeHistoryChevron
-                }
+                Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
+                    .minimumScaleFactor(0.8).foregroundStyle(DS.textSecondary)
                 if let net, !net.faces.isEmpty {
                     HomeLeadFigure(words: net.words, money: net.money)
                         .padding(.top, DS.Space.s1)
@@ -1135,16 +1101,6 @@ extension FeedScreen {
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: ([WalletSection.activity.label, net?.words ?? String(localized: "No money moved this week")]
             + (net?.faces.map(\.name) ?? [])).joined(separator: ", ")))
-    }
-
-    /// Home's one chevron (owner, 2026-12-16): the card shows a day, and
-    /// nothing else said every move is behind it. It stands by the name, as
-    /// a section's "see all" does, never at the card's edge.
-    private var homeHistoryChevron: some View {
-        Image(systemName: "chevron.right")
-            .dsGlyph(.tick, weight: .bold)
-            .foregroundStyle(DS.textSecondary)
-            .accessibilityHidden(true)
     }
 
     /// "−$477 today", else the newest day in the last week that came to
@@ -1251,8 +1207,8 @@ extension FeedScreen {
         return [DSHomeFactRow.Item(id: first.id, name: first.symbol, change: day?.words)]
     }
 
-    /// **HOME'S DOORS, ONE ROW OF WORDS (prd §1850, over §1849's round
-    /// buttons):** Account (or the verb that makes or finishes it), Risks and
+    /// **HOME'S DOORS, ONE ROW (prd §1850; in bubbles since 2026-12-16):**
+    /// Account (or the verb that makes or finishes it), Risks and
     /// Apps, each a word (`DSHomeDoor`) at the page title's
     /// rung, leading the page. Risks takes the attention ink and a count
     /// while a finding is unseen. No address (2026-12-07, over §1868).
@@ -1262,13 +1218,10 @@ extension FeedScreen {
     @ViewBuilder
     func homeAccountLine(apps: Bool, bare: Bool) -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: DS.Space.s6) { homeDoors(apps: apps, bare: bare) }
-            HStack(alignment: .center, spacing: DS.Space.s4) { homeDoors(apps: apps, bare: bare) }
-            VStack(alignment: .leading, spacing: 0) { homeDoors(apps: apps, bare: bare) }
+            HStack(spacing: DS.Space.s2) { homeDoors(apps: apps, bare: bare) }
+            VStack(alignment: .leading, spacing: DS.Space.s2) { homeDoors(apps: apps, bare: bare) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The light is centred on the word, clear of the card under it.
-        .environment(\.rowPressTrim, DS.Space.s2 - 2)
     }
 
     /// Account (or its verb), Risks and Apps: the doors alone, laid out by
@@ -1292,9 +1245,9 @@ extension FeedScreen {
             } label: {
                 DSHomeDoor(name: yours == nil ? String(localized: "Create account")
                               : pending ? String(localized: "Finish setup") : WalletSection.yourAccount.label,
-                           tone: pending ? .attention : .rest, title: true)
+                           tone: pending ? .attention : .rest)
             }
-            .buttonStyle(RowPress())
+            .buttonStyle(PressSpring())
             // **RISKS IS ALWAYS HERE (prd §1847, user: "if i dismiss all
             // the 'needs you' items then i can no longer see my privacy
             // score").** Its ask in Needs you leaves once seen; the door
@@ -1305,9 +1258,9 @@ extension FeedScreen {
                     homeOpen(.threats)
                 } label: {
                     DSHomeDoor(name: WalletSection.threats.label,
-                               tone: risks > 0 ? .attention : .rest, count: risks > 0 ? risks : nil, title: true)
+                               tone: risks > 0 ? .attention : .rest, count: risks > 0 ? risks : nil)
                 }
-                .buttonStyle(RowPress())
+                .buttonStyle(PressSpring())
             }
         }
         // **APPS IS A DOOR AT THE HEAD (prd §1848).** Its panel stood at
@@ -1318,9 +1271,9 @@ extension FeedScreen {
                 ActivitySeen.shared.leavingForPage()
                 route.present(.apps)
             } label: {
-                DSHomeDoor(name: PlaceTab.library.label, title: true)
+                DSHomeDoor(name: PlaceTab.library.label, shares: !bare)
             }
-            .buttonStyle(RowPress())
+            .buttonStyle(PressSpring())
         }
     }
 
@@ -1381,9 +1334,9 @@ enum HomeHeadShape {
         guard shape != self.figure else { return }
         DefaultsWrite.set(Data(shape.utf8), forKey: figureKey)
     }
-    static func bar(width: CGFloat, height: CGFloat, ink: Color = DSSkeleton.shape) -> some View {
+    static func bar(width: CGFloat, height: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: height / 2, style: .continuous)
-            .fill(ink)
+            .fill(DSSkeleton.shape)
             .frame(width: width, height: height)
     }
 }
@@ -1396,10 +1349,6 @@ struct HomeArrivalBalance: View {
     let mask: String?
     /// The send being checked, when one stands: a new one prints.
     var sendAt: Date? = nil
-    /// It stands on its green card, so every word on it is black; on a
-    /// first run's page it is green itself.
-    var onGreen = false
-    private var quiet: Color { onGreen ? DS.onBalanceQuiet : DS.textSecondary }
     /// The balance over its window, oldest first; none draws no line.
     var line: [WalletStore.ValueSample] = []
     /// When it was read, while it is not live.
@@ -1432,7 +1381,7 @@ struct HomeArrivalBalance: View {
                         .overlay(alignment: .leading) {
                             Self.sized(mask ?? WalletValue.exactMoney(scrubbed?.usd ?? side ?? figure))
                                 .monospacedDigit()
-                                .foregroundStyle(onGreen ? DS.onBalance : DS.balanceInk)
+                                .foregroundStyle(DS.balanceInk)
                                 .contentTransition(.numericText())
                         }
                         // A new print: the old figure leaves upward as this
@@ -1449,23 +1398,21 @@ struct HomeArrivalBalance: View {
                 .animation(DS.Motion.slip, value: sendAt)
                 Spacer(minLength: 0)
             }
-            // Under the figure, where a message's second line stands: the
-            // bubble stops short of the page's edge (`HomeSlipPaper.short`).
             if let plus {
                 Text(verbatim: plus)
                     .dsText(.body17)
                     .fontWeight(.medium)
                     .monospacedDigit()
-                    .foregroundStyle(onGreen ? DS.onBalance : DS.confirmInk)
+                    .foregroundStyle(DS.confirmInk)
                     .transition(.opacity.combined(with: .offset(y: 6)))
             } else if let scrubbed {
                 // The day under the finger, in the change's own place.
                 Text(verbatim: scrubbed.at.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
-                    .dsText(.fact15).foregroundStyle(quiet).lineLimit(1)
+                    .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
             } else if let change {
                 stamped {
                     Text(verbatim: change)
-                        .dsText(.fact15).monospacedDigit().foregroundStyle(quiet).lineLimit(2)
+                        .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(2)
                         .contentTransition(.numericText())
                 }
             } else {
@@ -1474,8 +1421,7 @@ struct HomeArrivalBalance: View {
             if line.count > 1 {
                 // Each side's own line: one fades as the next comes, never a
                 // morph between two records.
-                HomeBalanceLine(points: line, scrub: $scrub, touchable: mask == nil,
-                                ink: onGreen ? DS.onBalance : DS.textPrimary)
+                HomeBalanceLine(points: line, scrub: $scrub, touchable: mask == nil)
                     .padding(.top, DS.Space.s1)
                     .id(lens)
                     .transition(.homeHoldingRows)
@@ -1488,7 +1434,7 @@ struct HomeArrivalBalance: View {
                     AssetMark(name: first.symbol, size: 20)
                     Text(verbatim: Self.firstWords(first))
                         .dsText(.body17)
-                        .foregroundStyle(quiet)
+                        .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
                 .transition(.opacity.combined(with: .offset(y: 8)))
@@ -1542,7 +1488,7 @@ struct HomeArrivalBalance: View {
     @ViewBuilder
     private var stampWords: some View {
         if let stamp {
-            stamp.dsText(.fact15).foregroundStyle(quiet).lineLimit(2).transition(.opacity)
+            stamp.dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(2).transition(.opacity)
         }
     }
 
@@ -1613,18 +1559,6 @@ private struct HomeLeadFigure: View {
                 Text(verbatim: day).dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
             }
         }
-    }
-}
-
-/// The card's ground: the slip's head, or the page on a first run.
-private struct HomeCardGround: ViewModifier {
-    let bare: Bool
-    var whole = false
-    var air: CGFloat = HomeSlipPaper.gap
-    var green = false
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if bare { content.feedRowBackground() } else { content.homeSlipRow(whole ? .whole : .head, air: air, ground: green ? DS.balanceCard : HomeSlipPaper.fill) }
     }
 }
 

@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// **HOME'S DOORS ARE WORDS (prd §1850, user, of the bar of buttons: "the
-/// glass is probably totally all wrong bc those are actual pages someone
-/// goes to").** Account, Risks and Apps are places, each a word alone: the
-/// chevrons went with all of Home's (owner, 2026-12-16: "take all chevrons
-/// off"). No disc, no bar, no glyph.
+/// **HOME'S DOORS ARE BUBBLES (owner, 2026-12-16: "i just worry that they
+/// seem like things to read. or they need to be in bubbles"; retires the bare
+/// words of prd §1850).** Accounts, Risks and Apps are places, each in the
+/// widgets' own card, its dark grey and its told corner: on Home a dark card
+/// opens something, and the lighter chips only filter what is under them.
 ///
 /// A door changes only to say something: Risks takes the attention ink and
-/// a count while a finding is unseen, and Account takes it while its setup
+/// a count while a finding is unseen, and Accounts takes it while its setup
 /// waits (§1004).
 struct DSHomeDoor: View {
     enum Tone: Equatable {
@@ -21,11 +21,9 @@ struct DSHomeDoor: View {
     var tone: Tone = .rest
     /// How many wait behind it, after the word; nil draws none.
     var count: Int? = nil
-    /// Home's own: the doors lead the page, quiet (2026-12-09, user: the
-    /// balance "doesn't feel special. everything around it is white and
-    /// bold"): grey, medium, `body17`, so the green balance is the one
-    /// loud thing. Elsewhere a door is a white `body17`, bold.
-    var title = false
+    /// The doors share the row between them, as the widgets do; one that
+    /// stands alone (a first run's Apps) is as wide as its word.
+    var shares = true
 
     var body: some View {
         HStack(spacing: DS.Space.s1) {
@@ -35,20 +33,18 @@ struct DSHomeDoor: View {
             }
         }
         .dsText(.body17)
-        .fontWeight(title ? .medium : .bold)
-        .foregroundStyle(tone == .attention ? DS.attentionInk : title ? DS.textSecondary : DS.textPrimary)
+        .fontWeight(.medium)
+        .foregroundStyle(tone == .attention ? DS.attentionInk : DS.textPrimary)
         .lineLimit(1)
         // **A DOOR IS NEVER SHRUNK OR CUT (2026-11-28, #563).** At the largest
         // text sizes the doors shrank by different amounts and then cut
         // ("Accou…"); the row wraps instead (`homeAccountLine`).
         .fixedSize()
-        // A short word ("Apps") is still a whole target. The word stands high
-        // in it, so the page starts close under the clock (2026-12-16).
-        .padding(.top, DS.Space.s2)
-        // At the largest text it outgrows the target and keeps its air.
-        .padding(.bottom, DS.Space.s2 - 2)
-        .frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min, alignment: .top)
-        .contentShape(Rectangle())
+        .padding(.horizontal, HomeWidgetShape.side)
+        .padding(.vertical, DS.Space.s2)
+        .frame(maxWidth: shares ? .infinity : nil, minHeight: DS.Hit.min, alignment: .leading)
+        .background(HomeSlipPaper.fill, in: DSBubble.told())
+        .contentShape(DSBubble.told())
         .animation(DS.Motion.standard, value: tone)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: name))

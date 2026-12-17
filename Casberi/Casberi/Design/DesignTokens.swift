@@ -556,17 +556,6 @@ enum DS {
     /// loud thing on Home. Nothing beside it may wear green (the Watchlist
     /// row's change is grey there), or the two read as one fact.
     static var balanceInk: Color { confirmInk }
-    /// **HOME'S BALANCE IS A GREEN CARD (owner, 2026-12-16, canvas "Casberi,
-    /// pushed further", 8: "i want my screen to look like that").** The one
-    /// filled colour on Home, the same in both themes, its words black:
-    /// white on it is 2:1, black 10:1.
-    static let balanceCard = Color.adaptive(dark: "#30d158", light: "#30d158")
-    static let onBalance = Color.adaptive(dark: "#000000", light: "#000000")
-    /// What stands under the figure: 6:1 on the card, full black under
-    /// Increase Contrast.
-    static var onBalanceQuiet: Color {
-        moreContrast ? onBalance : Color.adaptive(dark: "#000000b8", light: "#000000b8")
-    }
 
     // MARK: - Glass & overlays  — liquid glass, brief §8 / shell spec
 
@@ -1184,7 +1173,6 @@ private struct RowPressBody<Label: View>: View {
     @Environment(\.feedSectionPanelFilled) private var filled
     @Environment(\.rowPressReach) private var reach
     @Environment(\.rowPressGlows) private var glows
-    @Environment(\.rowPressTrim) private var trim
     /// Lit from the touch, and for a moment after a quick tap lifts.
     @State private var lit = false
 
@@ -1202,7 +1190,6 @@ private struct RowPressBody<Label: View>: View {
                 RoundedRectangle(cornerRadius: DS.Space.s4, style: .continuous)
                     .fill(DSBubble.lifted)
                     .padding(.horizontal, -DS.Space.s2)
-                    .padding(.bottom, trim)
                     .opacity(lit ? 1 : 0)
             }
             .onChange(of: pressed) { _, down in
@@ -1239,7 +1226,4 @@ extension EnvironmentValues {
     @Entry var rowPressReach: CGFloat = 0
     /// A press lights the whole of what it is on (Home's cards and doors).
     @Entry var rowPressGlows = false
-    /// How far the light stops short of the target's foot, where the words
-    /// stand high in it (Home's doors).
-    @Entry var rowPressTrim: CGFloat = 0
 }
