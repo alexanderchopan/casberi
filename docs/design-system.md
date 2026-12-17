@@ -751,16 +751,21 @@ amounts, and the declined "one card for balance and holdings".
   (`HomeColumns`, the wide one 58%): Transactions leads the wide one, tall
   with today's money (`price40`, 118pt) and slim with an earlier day's
   (`price20`), the day's logos riding its top corner as a tapback does
-  (`homeTapback`, 40pt, a third larger than a row's face, overlapping,
+  (`homeTapback`, 40pt, a third larger than a row's face, two thirds of it
+  above the edge so the name under it stays clear, overlapping,
   ringed in the page's ground; owner: "we should also build the tap backs
   bigger … we have room for it"). "Rounded up
   $6.20 ›" is a line under it. Following leads the narrow one, its faces on
   its corner too; without Following the Watchlist takes that place, otherwise
-  it stands under Round-ups (`HomeWidgetShape.columns`). Risks ends the narrow
+  it takes the whole row under both columns and names several movers
+  (`HomeWidgetShape.columns`; owner: "3 is good"). Risks ends the narrow
   one: amber "N new" in a bubble while something is unseen, a rung larger from
   five, and "Risks ›" at rest. The narrow column starts 24pt lower beside a
   tall Transactions, so no two tops line up. Plus and gear stay in the card,
   never tapbacks: a tapback says whom a bubble is about, those two are verbs.
+  A send of yours still under way stands on your side, pointing right.
+  The day stays under Transactions' figure ("today"): without it the figure
+  reads as the newest transaction (owner, declining its removal).
   Large text stacks it all in one column. Supersedes Transactions' square,
   its logos at the foot, the widgets in pairs, the Watchlist across a whole
   row and Statement and Round-ups as widgets.

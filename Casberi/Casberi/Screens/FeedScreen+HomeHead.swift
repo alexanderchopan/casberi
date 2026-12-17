@@ -666,7 +666,7 @@ extension FeedScreen {
         let tall = net.map { $0.words == String(localized: "\($0.money) today") } ?? false
         let columns = HomeWidgetShape.columns(homeWidgets)
         // The air under the statement line holds the corner marks' top half.
-        VStack(spacing: DS.Space.s4) {
+        VStack(spacing: DS.Space.s4 + DS.Space.s2) {
             if homeWidgetShown(.spending) {
                 homeStatementLine.frame(maxWidth: .infinity)
             }
@@ -680,9 +680,12 @@ extension FeedScreen {
                     }
                     .padding(.top, tall ? HomeWidgetShape.stagger : 0)
                 }
+                ForEach(columns.across, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
+                    .environment(\.homeWidgetWide, true)
+                    .padding(.top, HomeWidgetShape.gap - DS.Space.s4 - DS.Space.s2)
             } else {
                 VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
-                    ForEach(columns.lead + columns.side, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
+                    ForEach(columns.lead + columns.side + columns.across, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
                 }
                 .environment(\.homeWidgetWide, true)
             }
@@ -745,7 +748,7 @@ extension FeedScreen {
             if let flies { FigureFlight.shared.leave("home." + name, words: flies.words) }
             action()
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            HStack(alignment: .center, spacing: DS.Space.s2) {
                 Text(verbatim: name).foregroundStyle(DS.textSecondary)
                 if let figure {
                     Text(verbatim: figure).fontWeight(.medium).monospacedDigit()
@@ -1757,7 +1760,7 @@ enum HomeWidgetShape {
     static let tall: CGFloat = 118
     static let wide: CGFloat = 56
     /// How much lower the narrow column starts beside a tall Transactions.
-    static let stagger: CGFloat = 24
+    static let stagger: CGFloat = 30
     /// The wide column's share of the row.
     static let lead: CGFloat = 0.58
     /// A corner mark: a row's face and a third (owner, 2026-12-17: "we
@@ -1765,23 +1768,29 @@ enum HomeWidgetShape {
     static let tapback: CGFloat = DS.Face.ledger
     /// Corner marks overlap as a tapback's do.
     static let tapbackOverlap: CGFloat = -13
+    /// How much of a corner mark stands above its bubble.
+    static let tapbackRise: CGFloat = 0.68
     /// From this many unseen, Risks' count stands a rung larger.
     static let manyRisks = 5
 
-    /// Pure: which places stand in the wide column and which in the narrow
-    /// one. Transactions leads the wide one, Round-ups under it; Following
-    /// leads the narrow one, and without it the Watchlist takes its place,
-    /// so neither column stands alone; Risks ends the narrow one.
-    static func columns(_ shown: [WalletSection]) -> (lead: [WalletSection], side: [WalletSection]) {
+    /// Pure: which places stand in the wide column, which in the narrow
+    /// one, and which across both under them. Transactions leads the wide
+    /// one, Round-ups under it; Following leads the narrow one, and without
+    /// it the Watchlist takes its place; Risks ends the narrow one. **With
+    /// Following the Watchlist takes the whole row under them (owner,
+    /// 2026-12-17: "3 is good"),** where it names several movers, a ticker,
+    /// and leaves no hole beside it.
+    static func columns(_ shown: [WalletSection]) -> (lead: [WalletSection], side: [WalletSection], across: [WalletSection]) {
         let has = Set(shown)
         let follows = has.contains(.following)
         var lead: [WalletSection] = [.activity]
         var side: [WalletSection] = []
+        var across: [WalletSection] = []
         if has.contains(.roundUps) { lead.append(.roundUps) }
         if follows { side.append(.following) }
-        if has.contains(.watchlist) { if follows { lead.append(.watchlist) } else { side.append(.watchlist) } }
+        if has.contains(.watchlist) { if follows { across.append(.watchlist) } else { side.append(.watchlist) } }
         if has.contains(.threats) { side.append(.threats) }
-        return (lead, side)
+        return (lead, side, across)
     }
 }
 
@@ -1821,7 +1830,8 @@ extension View {
         overlay(alignment: .topTrailing) {
             marks()
                 .padding(.trailing, HomeWidgetShape.side)
-                .alignmentGuide(.top) { $0.height / 2 }
+                // Two thirds above the edge, so the name under it stays clear.
+                .alignmentGuide(.top) { $0.height * HomeWidgetShape.tapbackRise }
         }
     }
 

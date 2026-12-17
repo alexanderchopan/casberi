@@ -2783,7 +2783,13 @@ extension FeedScreen {
                 // name over its state line in one bubble that hugs them
                 // (`DSThreadBubble`), only the state word amber, its money
                 // inside with it: one thing under way, not two (2026-12-15).
+                // **WHAT YOU SENT STANDS ON YOUR SIDE (owner, 2026-12-17: "fix
+                // them").** A send of yours still moving is your words, so it
+                // points right as your replies do; money coming to you stays
+                // on the left, told to you.
+                let mine = !received
                 HStack(alignment: .center, spacing: DS.Space.s2) {
+                    if mine { Spacer(minLength: 0) }
                     // Its mark inside, the bubble at Home's edge (2026-12-14).
                     HStack(alignment: .center, spacing: DS.Space.s3) {
                         mark
@@ -2809,8 +2815,9 @@ extension FeedScreen {
                     }
                     }
                     .modifier(DSThreadBubble())
-                    .padding(.leading, HomeSlipPaper.margin - DSRoomChassis.rowInset)
-                    Spacer(minLength: 0)
+                    .environment(\.dsThreadTrailing, mine)
+                    .padding(mine ? .trailing : .leading, HomeSlipPaper.margin - DSRoomChassis.rowInset)
+                    if !mine { Spacer(minLength: 0) }
                 }
                 .frame(minHeight: DSFeed.headHeight)
                 .contentShape(Rectangle())
