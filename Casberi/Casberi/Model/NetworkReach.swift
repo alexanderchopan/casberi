@@ -306,16 +306,11 @@ enum NetworkReach {
         // network needs an entry written by hand, exactly like this one.
         Endpoint(service: "Connect a wallet",
                  reach: .whenConnected(bridge: "Wallet"),
-                 // Said truthfully 2026-12-10 (spec item 10): the relay saw
-                 // this phone's IP, and AppKit sent the connected address to
-                 // rpc.walletconnect.com outside Tor. The socket rides Tor
-                 // now (`WalletConnectSocket`), and the lookup is answered on
-                 // the phone (`WalletConnectIdentityOff`); the host stays
-                 // declared because the SDK still names it.
-                 purpose: "When you tap “Connect a wallet”, and at launch once this phone holds a co-signer key, so a paired app can reach it. Casberi asks WalletConnect for the list of wallets and their icons, and its verify service for the asking app's origin; those carry Casberi's project id, never an address. The connection goes over WalletConnect's relay, through Tor on iPhone and iPad (directly on the Mac): the relay sees Casberi's project id, an id this install's relay client keeps, and an encrypted handshake it can't read. The request asks for your address and NOTHING else: no signing, no transactions. WalletConnect's software would then look that address up for a name and picture; Casberi answers that lookup on the phone, so the address is never sent. Nothing is sent when you type or paste an address instead.",
-                 hosts: ["relay.walletconnect.org", "api.web3modal.com",
-                         "explorer-api.walletconnect.com", "verify.walletconnect.org",
-                         "rpc.walletconnect.com"]),
+                 // WalletConnect's kit left 2026-12-16, and its wallet list,
+                 // icons and address lookup with it. The socket rides Tor
+                 // (`WalletConnectSocket`).
+                 purpose: "When you tap “Connect a wallet”, and at launch once this phone holds a co-signer key, so a paired app can reach it. WalletConnect's verify service is asked for the asking app's origin; that carries Casberi's project id, never an address. The connection goes over WalletConnect's relay, through Tor on iPhone and iPad (directly on the Mac): the relay sees Casberi's project id, an id this install's relay client keeps, and an encrypted handshake it can't read. The request asks for your address and NOTHING else: no signing, no transactions. Nothing is sent when you type or paste an address instead.",
+                 hosts: ["relay.walletconnect.org", "verify.walletconnect.org"]),
         Endpoint(service: "Wallet names",
                  reach: .whenConnected(bridge: "Wallet"),
                  // Widened 2026-09-04 (prd §597) and the widening is real: this

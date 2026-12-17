@@ -10,7 +10,6 @@
 		CB000000000000000000001B /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CB0000000000000000000012 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		CC000000000000000000002B /* CasberiWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CC0000000000000000000022 /* CasberiWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		CE0000000000000000000001 /* WalletConnect in Frameworks */ = {isa = PBXBuildFile; productRef = CE0000000000000000000002 /* WalletConnect */; };
-		CE0000000000000000000005 /* ReownAppKit in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = CE0000000000000000000004 /* ReownAppKit */; };
 		CE0000000000000000000007 /* P256K in Frameworks */ = {isa = PBXBuildFile; productRef = CE0000000000000000000006 /* P256K */; };
 		CE000000000000000000000B /* TorShim in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = CE000000000000000000000A /* TorShim */; };
 		CE000000000000000000000E /* HeliosShim in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = CE000000000000000000000D /* HeliosShim */; };
@@ -171,7 +170,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				CE0000000000000000000001 /* WalletConnect in Frameworks */,
-				CE0000000000000000000005 /* ReownAppKit in Frameworks */,
 				CE0000000000000000000007 /* P256K in Frameworks */,
 				D30000000000000000000002 /* TDJSON.xcframework in Frameworks */,
 				CE000000000000000000000B /* TorShim in Frameworks */,
@@ -272,7 +270,6 @@
 			name = Casberi;
 			packageProductDependencies = (
 				CE0000000000000000000002 /* WalletConnect */,
-				CE0000000000000000000004 /* ReownAppKit */,
 				CE000000000000000000000A /* TorShim */,
 				CE000000000000000000000D /* HeliosShim */,
 			);
@@ -1154,11 +1151,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CE0000000000000000000003 /* XCRemoteSwiftPackageReference "reown-swift" */;
 			productName = WalletConnect;
-		};
-		CE0000000000000000000004 /* ReownAppKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = CE0000000000000000000003 /* XCRemoteSwiftPackageReference "reown-swift" */;
-			productName = ReownAppKit;
 		};
 		CE0000000000000000000006 /* P256K */ = {
 			isa = XCSwiftPackageProductDependency;

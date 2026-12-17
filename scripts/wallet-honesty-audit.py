@@ -73,8 +73,7 @@ RULES = [
      "Move's receipt no longer says Bitrefill is reached outside Tor"),
     (REACH, ['refusesTor: ["api.bitrefill.com"]'], [],
      "Bitrefill is no longer declared as refusing Tor, so nothing says it goes direct"),
-    (WC, ['UserDefaults.standard.set(false, forKey: "com.walletconnect.sdk.telemetryEnabled")',
-          'UserDefaults.standard.set(false, forKey: "com.walletconnect.w3m.analyticsEnabled")'], [],
+    (WC, ['UserDefaults.standard.set(false, forKey: "com.walletconnect.sdk.telemetryEnabled")'], [],
      "WalletConnect's telemetry is no longer switched off before it is configured"),
 ]
 

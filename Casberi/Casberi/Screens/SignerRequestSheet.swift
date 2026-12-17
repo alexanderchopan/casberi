@@ -19,6 +19,8 @@ struct SignerRequestSheet: View {
     let ask: SignerAsk
     private var signer: String? { ask.signer }
     @State private var copiedInstead = false
+    /// A wallet was opened from here, so an answer is on its way.
+    @State private var opened = false
     /// The wallets on this phone with their own link (prd §1644), asked once.
     @State private var installed: [SignerSwitch.Wallet] = []
     /// A phone cannot scan its own screen (user: "it's only relevant if you
@@ -35,7 +37,9 @@ struct SignerRequestSheet: View {
                 } else if let url = ask.link {
                     pairing(url)
                 }
-                waiting
+                // Connecting only reads, so nothing is being waited on until
+                // a wallet has been opened.
+                if !ask.reads || ask.link == nil || opened { waiting }
                 // No answer yet: the same question again, and the wallet
                 // reopened onto it (prd §1609).
                 if ask.canAskAgain {
@@ -47,7 +51,9 @@ struct SignerRequestSheet: View {
                     DSDoorRow(icon: "arrow.triangle.swap", label: "Use another wallet") { ask.useAnother() }
                     DSFootnote("It must hold \(AddressTail.short(signer, wholeUpTo: 4))'s key.")
                 }
-                DSDoorRow(icon: "xmark", label: "Cancel") { ask.cancel() }
+                if !ask.reads {
+                    DSDoorRow(icon: "xmark", label: "Cancel") { ask.cancel() }
+                }
             }
         }
         .onAppear { installed = Self.installedWallets() }
@@ -84,7 +90,7 @@ struct SignerRequestSheet: View {
     }
 
     @ViewBuilder private func pairing(_ url: URL) -> some View {
-                Text(onPhone
+                Text(ask.reads ? String(localized: "Pick the wallet to follow. Casberi sees its address and can't move anything.") : onPhone
                      ? (signer.map { String(localized: "Approve in the wallet holding \(AddressTail.short($0, wholeUpTo: 4)).") }
                         ?? String(localized: "Approve twice in the wallet you want: connect, then sign."))
                      : (signer.map { String(localized: "Scan with \(AddressTail.short($0, wholeUpTo: 4)) in its wallet, then approve.") }
@@ -131,7 +137,8 @@ struct SignerRequestSheet: View {
     private var waiting: some View {
         HStack(spacing: DS.Space.s2) {
             DSSpinner()
-            Text(signer == nil ? String(localized: "Waiting for your wallet") : String(localized: "Waiting for your Signer"))
+            Text(ask.reads && ask.link == nil ? String(localized: "Getting a link")
+                 : signer == nil ? String(localized: "Waiting for your wallet") : String(localized: "Waiting for your Signer"))
                 .dsText(.body17)
                 .foregroundStyle(DS.textSecondary)
         }
@@ -143,8 +150,9 @@ struct SignerRequestSheet: View {
     @ViewBuilder private func doors(_ url: URL) -> some View {
         ForEach(SignerSwitch.doors(pairing: url, installed: { installed.contains($0) }), id: \.url) { door in
             if let wallet = door.wallet {
-                DSDoorRow(icon: "arrow.up.forward.app", title: Text("Open \(wallet.name)")) {
+                walletRow(wallet) {
                     UIApplication.shared.open(door.url)
+                    withAnimation(DS.Motion.standard) { opened = true }
                 }
             } else {
                 DSDoorRow(icon: "arrow.up.forward.app", label: "Open wallet") {
@@ -152,6 +160,7 @@ struct SignerRequestSheet: View {
                     // Trust, Zerion…); none here, the link is copied instead.
                     if UIApplication.shared.canOpenURL(door.url) {
                         UIApplication.shared.open(door.url)
+                        withAnimation(DS.Motion.standard) { opened = true }
                     } else {
                         DSPasteboard.copySensitive(door.url.absoluteString)
                         withAnimation(DS.Motion.standard) { copiedInstead = true }
@@ -165,6 +174,27 @@ struct SignerRequestSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         DSCopyRow(value: url.absoluteString, label: "Copy link", sensitive: true)
+    }
+
+    /// A wallet on this phone by its own icon and name, as every app is drawn.
+    private func walletRow(_ wallet: SignerSwitch.Wallet, _ act: @escaping () -> Void) -> some View {
+        Button {
+            DSHaptic.tap()
+            act()
+        } label: {
+            HStack(spacing: DS.Space.s3) {
+                Image(wallet.mark).resizable().scaledToFill()
+                    .frame(width: DS.Mark.row, height: DS.Mark.row)
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(DS.Mark.row), style: .continuous))
+                    .accessibilityHidden(true)
+                Text(verbatim: wallet.name).dsText(.heading17).foregroundStyle(DS.textPrimary)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: DS.Hit.min)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .accessibilityLabel(Text("Open \(wallet.name)"))
     }
 
     /// The link as a QR code, one pixel a module (scaled without smoothing).
@@ -212,9 +242,11 @@ struct SignerRequestSheet: View {
     /// `work` with the sheet it raises (`SignerAsk`): Cancel or pulling the
     /// sheet down cancels `work` and throws `CancellationError`; the sheet
     /// comes down however `work` ends (prd §1601).
-    static func asking<T: Sendable>(signer: String?, title: String? = nil,
+    static func asking<T: Sendable>(signer: String?, title: String? = nil, reads: Bool = false,
                                     _ work: @escaping @Sendable (SignerAsk) async throws -> T) async throws -> T {
-        let ask = await MainActor.run { SignerAsk(signer: signer, title: title) }
+        let ask = await MainActor.run { SignerAsk(signer: signer, title: title, reads: reads) }
+        // A connect answers the tap at once; its link follows.
+        if reads { await ask.raise() }
         let task = Task { try await work(ask) }
         await MainActor.run {
             ask.stop = { task.cancel() }
@@ -290,6 +322,14 @@ struct SignerRequestSheet: View {
         func finish() {
             if let pairing { YourAccountSignerLink.close(pairing) }
             pairing = nil
+        }
+    }
+
+    /// A wallet's addresses, read to follow them and nothing else: the
+    /// session grants no methods and is closed before they are handed over.
+    static func follow() async throws -> WalletConnectBridge.ConnectOutcome {
+        try await asking(signer: nil, title: String(localized: "Connect a wallet"), reads: true) { ask in
+            try await WalletConnectBridge.connect(open: { ask.pair($0); return true })
         }
     }
 
@@ -379,9 +419,13 @@ final class SignerAsk {
     @ObservationIgnored private var close: (@MainActor () -> Void)?
     @ObservationIgnored private var closing = false
 
-    init(signer: String?, title: String? = nil) {
+    /// Connecting to follow: an address is read and nothing is signed.
+    let reads: Bool
+
+    init(signer: String?, title: String? = nil, reads: Bool = false) {
         self.signer = signer
         self.title = title
+        self.reads = reads
     }
 
     /// The ask listens for Use another wallet (prd §1644).
@@ -440,7 +484,7 @@ final class SignerAsk {
         }
     }
 
-    private func raise() {
+    func raise() {
         guard close == nil, !closing else { return }
         close = SignerRequestSheet.present(self)
     }

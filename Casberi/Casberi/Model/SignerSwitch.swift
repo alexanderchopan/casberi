@@ -14,14 +14,16 @@ enum SignerSwitch {
         let name: String
         let scheme: String
         var path: String = ""
+        /// Its bundled icon, Walletbeat's set.
+        var mark: String { "brand-wb-" + (name == "Base" ? "base-app" : name.lowercased()) }
     }
 
     /// The user's seven, in the user's order (2026-11-03: "doesn't give
     /// option to open walletconnect and pick. so i get stuck"; "Base, Ambire,
     /// MetaMask, Rabby, Zerion, Rainbow, OKX"). The links are each wallet's
     /// `mobile_link` in WalletConnect's own registry (api.web3modal.org
-    /// `getWallets`, read 2026-11-03) with `wc?uri=` after it, as AppKit's
-    /// modal opens them. Two are not in that form there: Base (formerly
+    /// `getWallets`, read 2026-11-03) with `wc?uri=` after it.
+    /// Two are not in that form there: Base (formerly
     /// Coinbase Wallet) lists no link, and opens over Coinbase's documented
     /// `cbwallet://wc?uri=`; OKX lists `okex://main` (the OKX app) and
     /// `okxwallet://main` (OKX Wallet), one row whichever is installed.

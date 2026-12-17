@@ -3692,8 +3692,11 @@ enum ProbeHooks {
                     return
                 }
                 let signer = raw.hasPrefix("0x") ? raw : nil
+                // `connect`: the sheet Connect a wallet raises, same link.
+                let reads = raw == "connect"
                 let url = URL(string: "wc:8a5e5bdc0bb7d5b3c3e9d1c4f2a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4@2?relay-protocol=irn&symKey=" + String(repeating: "7", count: 64))!
-                _ = SignerRequestSheet.present(url: url, signer: signer)
+                let ask = SignerAsk(signer: signer, title: reads ? String(localized: "Connect a wallet") : nil, reads: reads)
+                ask.pair(url)
                 NSLog("signerSheetPreview: shown signer=%@", signer ?? "-")
             }
         },

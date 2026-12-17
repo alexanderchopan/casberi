@@ -5,37 +5,6 @@ import WalletConnectSign
 import WalletConnectPairing
 import WalletConnectNetworking
 import WalletConnectSigner
-// WalletConnect's own wallet chooser — iPhone only, and the `#if` is a LINK
-// fact, not a taste one (2026-08-01). ReownAppKit declares `public class
-// AppKit`, which shadows Apple's framework inside the asset symbols Xcode
-// generates for that package, so the SDK cannot compile for Mac Catalyst:
-//
-//     error: 'NSColor' is not a member type of class 'ReownAppKit.AppKit'
-//
-// The product is therefore linked for iOS alone (`platformFilters = (ios, )`
-// on its Frameworks entry in the pbxproj), which drops the whole package —
-// ReownAppKit, ReownAppKitUI, ReownAppKitBackport, QRCode, CoinbaseWalletSDK —
-// out of the Catalyst build GRAPH, not merely out of the link. That is what
-// makes this guard sufficient: on Catalyst the module does not exist to
-// import, so every reference to it must sit behind the same condition.
-//
-// Do not reach for the asset-symbol build settings instead. Two were tried and
-// they are different settings with different answers, which is worth stating
-// because the first one's failure was recorded as the second's:
-// `..._GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO` does NOT fix it (it is
-// already NO for that package target, and the colliding extensions come from
-// the generated file's backwards-deployment block, which that flag doesn't
-// gate), while `..._GENERATE_ASSET_SYMBOLS = NO` DOES — but only as an
-// `xcodebuild` command-line override, since package targets are built as a
-// separate synthesized project and inherit nothing from ours. An override no
-// Xcode GUI build passes is not a fix.
-//
-// Mac keeps `connect(open:offerManualPairing:)`, which is the honest path
-// there anyway: the modal's job is deep-linking into phone wallet apps.
-#if !targetEnvironment(macCatalyst)
-import ReownAppKit
-#endif
-
 /// Connect a wallet instead of typing its address (prd 84, 2026-07-16).
 ///
 /// The whole design is one sentence: **we ask for nothing and keep only the
@@ -94,47 +63,6 @@ enum WalletConnectBridge {
 
     // MARK: - Configuration
 
-    /// The four wallets the modal leads with (user, 2026-08-03). Reown explorer
-    /// ids, each resolved by name against `api.web3modal.com/getWallets` that
-    /// day — they are opaque hashes, so a guessed id fails as a silently missing
-    /// row rather than an error, and a rename upstream never invalidates one.
-    ///
-    /// RECOMMEND, not restrict: the SDK feeds this list to the featured fetch as
-    /// its `include` filter AND sorts the result by it, so the first screen is
-    /// exactly these four in this order — while every other wallet stays
-    /// reachable behind "All wallets". `includedWalletIds` would have been the
-    /// restricting form, and it makes a wallet we didn't list unconnectable.
-    ///
-    /// FOUR IS THE CEILING, not a preference: `W3MAPIInteractor`'s featured
-    /// fetch hardcodes `entries: 4`, and the API fills those four by its OWN
-    /// `order` field before the SDK re-sorts them. Measured with a fifth id
-    /// (OKX, order 60) in the list: the API returned MetaMask/OKX/Safe/Rainbow
-    /// and dropped **Rabby** (order 1190) off the screen entirely. So a fifth
-    /// entry doesn't append, it evicts — and it evicts whichever wallet the
-    /// explorer ranks worst, not the one we put last.
-    ///
-    /// Three names the user asked for are deliberately absent because they
-    /// cannot be expressed here (measured 2026-08-03, re-measure before
-    /// re-litigating): **Ambire** and **Nunchuk** are in no registry at all —
-    /// searched every case variant, then swept all three lists to completion
-    /// (496 iOS / 598 unfiltered on `api.web3modal.com`, 629 on the legacy
-    /// `explorer-api.walletconnect.com`) and grepped the raw payloads, with a
-    /// `search=rainbow` control proving search itself worked. **Phantom** IS
-    /// listed but carries `supports_wc: false` and no `mobile_link`, so it is
-    /// filtered out of every iOS result and this list has nothing to point at.
-    /// The only route for any of them is `customWallets` (a hand-authored name,
-    /// image and deep-link scheme), which needs a verified WC-capable iOS app.
-    private static let recommendedWalletIDs = [
-        // MetaMask
-        "c57ca95b47569778a828d19178114f4db188b89b763c899ba0be274e97267d96",
-        // Rainbow
-        "1ae92b26df02f0abca6304df07debccd18262fdf5fe82daa81593582dac9a369",
-        // Rabby
-        "18388be9ac2d02726dbac9777c96efaac06d744b2f6d580fccdd4127a6d01fd1",
-        // Safe — safe.global's, NOT the explorer's SafePal/SafeWallet/SafeMoon.
-        "225affb176778569276e484e1b92637ad061b01e13a048b35a9d280c3b58970f",
-    ]
-
     /// The app group the SDK stores its pairing keys under — the same group
     /// the SwiftData store shares with the extensions. Named once: the
     /// keychain preflight below must probe EXACTLY the group the SDK will
@@ -153,21 +81,12 @@ enum WalletConnectBridge {
         guard let redirect = try? AppMetadata.Redirect(native: "casberi://",
                                                        universal: nil) else { return }
 
-        // **The SDK's telemetry is OFF (2026-12-08).** Both of its senders
-        // default ON: the Events client posts to pulse.walletconnect.com and
-        // AppKit's clickstream posts which wallet you picked, each gated on
-        // one `UserDefaults.standard` key that the SDK seeds `true` only when
-        // it is absent. Written `false` before anything is configured, so
-        // neither ever sends; `wallet-honesty-audit.py` holds both keys.
+        // **The SDK's telemetry is OFF (2026-12-08).** Its Events
+        // client posts to pulse.walletconnect.com by default, gated on one
+        // `UserDefaults.standard` key that the SDK seeds `true` only when it
+        // is absent. Written `false` before anything is configured, so it
+        // never sends; `wallet-honesty-audit.py` holds the key.
         UserDefaults.standard.set(false, forKey: "com.walletconnect.sdk.telemetryEnabled")
-        UserDefaults.standard.set(false, forKey: "com.walletconnect.w3m.analyticsEnabled")
-        // **AND ITS IDENTITY LOOKUP IS ANSWERED HERE (spec 2026-12-10 item
-        // 10).** AppKit asks rpc.walletconnect.com for a connected address's
-        // name and picture (`/v1/identity/<address>`, with the chain, the
-        // project id and this install's relay client id) on every new
-        // session, from `URLSession.shared` outside Tor, and offers no switch.
-        // Casberi draws neither, so the ask is answered empty on the phone.
-        URLProtocol.registerClass(WalletConnectIdentityOff.self)
 
         Networking.configure(groupIdentifier: appGroup,
                              projectId: projectID,
@@ -186,38 +105,15 @@ enum WalletConnectBridge {
             redirect: redirect
         )
 
-        // AppKit does `Pair.configure` and `Sign.configure` ITSELF, so this
-        // replaces both rather than sitting beside them — calling ours too
-        // would configure the same singletons twice.
-        //
-        // `sessionParams` is the load-bearing argument. AppKit's `.default`
-        // asks for the full `eth_*` method set; ours asks for NOTHING, from the
-        // same `readOnlyNamespaces()` the probe path uses — so there is one
-        // definition of what Casberi proposes and the modal cannot quietly
-        // propose more than the screen promises. `scripts/wc-handshake.sh`
-        // still asserts `methods=0 events=0` from the WALLET's side.
-        //
-        // `authRequestParams: nil` — no SIWE, which is why the crypto provider
-        // stays the unused one: `recoverPubKey` is reached only by an auth
-        // request we never make.
-        //
-        // Mac Catalyst has no AppKit (see the import), so it configures the two
-        // singletons directly — the shape this file carried before the modal
-        // landed. Both arms must end with the same two configured, or
-        // `Sign.instance` fatalErrors on a config that was never set.
-        #if targetEnvironment(macCatalyst)
+        // **WALLETCONNECT'S KIT IS OUT (owner, 2026-12-16, of its sheet:
+        // "hideous").** AppKit drew its own sheet, blue and in another font,
+        // and could open on "Select network", a question a read of one
+        // address never needs. The wallets are ours now (`SignerRequestSheet`), so the two singletons are
+        // configured here and the kit, its wallet directory and its address
+        // lookup are no longer in the app. What is proposed is still
+        // `readOnlyNamespaces()`, and nothing more.
         Pair.configure(metadata: metadata)
         Sign.configure(crypto: UnusedCryptoProvider())
-        #else
-        AppKit.configure(
-            projectId: projectID,
-            metadata: metadata,
-            crypto: UnusedCryptoProvider(),
-            sessionParams: SessionParams(namespaces: readOnlyNamespaces()),
-            authRequestParams: nil,
-            recommendedWalletIds: recommendedWalletIDs
-        )
-        #endif
 
         // Last, not first: an early return above must leave this false, or
         // every later call short-circuits on the guard while `Sign.instance`
@@ -414,7 +310,9 @@ enum WalletConnectBridge {
         }
         configureIfNeeded()
 
-        let uri = try await Sign.instance.connect(namespaces: readOnlyNamespaces())
+        // Asked once more on a fresh socket if the first stalls: through Tor
+        // a proposal has waited minutes.
+        guard let uri = await YourAccountSignerLink.propose(readOnlyNamespaces()) else { throw ConnectError.unavailable }
         guard let url = URL(string: uri.absoluteString) else {
             throw ConnectError.malformedURI(uri.absoluteString)
         }
@@ -467,61 +365,6 @@ enum WalletConnectBridge {
         }
         return .connected(found)
     }
-
-    #if !targetEnvironment(macCatalyst)
-    /// The screen's route: present WalletConnect's OWN modal and wait for a
-    /// session (2026-08-01).
-    ///
-    /// Modern wallets no longer claim the bare `wc:` scheme, so `open(uri)`
-    /// silently did nothing on a phone with MetaMask on its home screen. There
-    /// is no system chooser to fall back on — the familiar WalletConnect picker
-    /// is a WEB component — so either this app maintains a wallet directory by
-    /// hand, or it uses the one the protocol already ships. AppKit brings the
-    /// full directory (496+), each wallet's real icon and its correct deep
-    /// link, current without a release.
-    ///
-    /// What does NOT change: the proposal is still `readOnlyNamespaces()`, the
-    /// session is still read and then torn down before any address reaches the
-    /// caller, and the teardown still runs detached.
-    ///
-    /// The sibling `connect(open:)` stays exactly as it was — it is what
-    /// `-wcConnectProbe` and `scripts/wc-handshake.sh` drive, because proving
-    /// the promise needs a URI in hand and AppKit mints its own internally.
-    ///
-    /// iPhone only — see the import. Mac Catalyst cannot link the SDK, and
-    /// calls `connect(open:)` instead, which is the right verb there anyway:
-    /// every wallet in this directory is a phone app opened by deep link.
-    static func connectViaModal(timeout: Duration = .seconds(300)) async throws -> ConnectOutcome {
-        guard isAvailable else { throw ConnectError.unavailable }
-        if let refusal = keychainRefusal() {
-            NSLog("WalletConnect: keychain refused the app-group write (OSStatus %d)", refusal)
-            throw ConnectError.keychainUnavailable(refusal)
-        }
-        configureIfNeeded()
-        // Re-stated per attempt: the watched chain set is a live setting, and a
-        // proposal built at first-configure would name yesterday's chains.
-        AppKit.set(sessionParams: SessionParams(namespaces: readOnlyNamespaces()))
-
-        // Subscribe BEFORE presenting, for the reason the other path documents
-        // at length: a wallet with a remembered pairing can settle inside the
-        // window between presenting and subscribing.
-        async let settled = firstSettledSession(timeout: timeout)
-        await MainActor.run { AppKit.present() }
-
-        guard let session = await settled else { return .timedOut }
-        // WHICH APP, not just which addresses (prd §430). The peer names itself
-        // and the session is about to be destroyed, so this is the only moment
-        // the fact exists — it feeds Walletbeat's seat, which otherwise asks
-        // people to type a wallet name the handshake already knew. Recorded
-        // BEFORE the teardown for that reason, and it reaches nothing.
-        WalletConnectApps.record(appNamed: session.peer.name)
-        let found = accounts(from: session)
-        if let failure = await tearDownShielded(topic: session.topic) {
-            throw ConnectError.tearDownFailed(topic: session.topic, underlying: failure)
-        }
-        return .connected(found)
-    }
-    #endif
 
     /// The status the keychain answers the SDK's write with, asked FIRST —
     /// nil means writes work and the handshake may proceed. This mirrors the
@@ -720,36 +563,4 @@ private struct UnusedCryptoProvider: CryptoProvider {
                             + "if this fires, the proposal grew an authentication flow "
                             + "and needs a real CryptoProvider.")
     }
-}
-
-/// Answers AppKit's identity lookup on the phone with no name and no picture,
-/// so the address never leaves for `rpc.walletconnect.com` (spec 2026-12-10
-/// item 10). Registered for `URLSession.shared`, which is the session AppKit's
-/// `HTTPNetworkClient` defaults to; it claims that one path on that one host
-/// and nothing else. `image-route-audit.py` holds the registration in place.
-final class WalletConnectIdentityOff: URLProtocol {
-    static let host = "rpc.walletconnect.com"
-    static let path = "/v1/identity"
-
-    static func claims(_ url: URL?) -> Bool {
-        guard let url, url.host()?.lowercased() == host else { return false }
-        return url.path().hasPrefix(path)
-    }
-
-    override class func canInit(with request: URLRequest) -> Bool { claims(request.url) }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-
-    override func startLoading() {
-        guard let url = request.url,
-              let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
-                                             headerFields: ["Content-Type": "application/json"]) else {
-            client?.urlProtocol(self, didFailWithError: URLError(.cancelled))
-            return
-        }
-        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: Data(#"{"name":null,"avatar":null}"#.utf8))
-        client?.urlProtocolDidFinishLoading(self)
-    }
-
-    override func stopLoading() {}
 }

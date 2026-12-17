@@ -270,12 +270,10 @@ strip_comments "$APPS" > "$TMP/apps.nc"
 strip_comments "$CARD" > "$TMP/card.nc"
 strip_comments "$SHEETVIEWS" > "$TMP/sheetviews.nc"
 
-# BOTH connect paths, counted rather than merely present: `connect(open:)` and
-# `connectViaModal` are two doors to the same handshake, and a person on a phone takes the
-# modal one — a guard satisfied by the other door would prove nothing about them.
+# The ONE connect path, counted: `connect(open:)` (the kit's modal left 2026-12-16).
 wc_records=$(grep -cF 'WalletConnectApps.record(appNamed: session.peer.name)' "$TMP/wc.nc" || true)
-if [[ "$wc_records" != "2" ]]; then
-  echo "✗ the peer name is recorded on $wc_records of the 2 connect paths — the modal path is the one a phone takes"
+if [[ "$wc_records" != "1" ]]; then
+  echo "✗ the peer name is recorded $wc_records times on the 1 connect path"
   exit 1
 fi
 # POSITIONALLY, because both orders compile and which comes first is the entire feature
@@ -286,7 +284,7 @@ import sys
 lines = open(sys.argv[1]).read().split("\n")
 rec = [i for i, l in enumerate(lines) if "WalletConnectApps.record(appNamed:" in l]
 tear = [i for i, l in enumerate(lines) if "tearDownShielded(topic:" in l]
-sys.exit(0 if len(rec) == 2 and len(tear) >= 2 and all(r < t for r, t in zip(rec, sorted(tear))) else 1)
+sys.exit(0 if len(rec) == 1 and len(tear) >= 1 and all(r < t for r, t in zip(rec, sorted(tear))) else 1)
 PYW
 then
   echo "✗ the peer name is recorded AFTER the session is torn down — there is nothing left to read"

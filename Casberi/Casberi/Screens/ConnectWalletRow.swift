@@ -44,18 +44,15 @@ struct ConnectWalletRow: View {
                 DSHaptic.tap()
                 if connecting { cancelConnect() } else { connectWallet() }
             } label: {
-                // WalletConnect's relay is the SDK's own connection, never
-                // Tor's: said where it starts, as Relay and Bitrefill are
-                // (best-wallet spec A, 2026-12-09).
-                DSPushRowLabel(title: Text(connecting ? "Waiting — tap to cancel" : "Connect a wallet"),
-                               subtitle: TorRoute.available ? Text("WalletConnect, not through Tor") : nil,
+                // As the rows under it: a round lead at their size. The relay
+                // rides Tor (`WalletConnectSocket`), so there is no note.
+                DSPushRowLabel(title: Text(connecting ? "Waiting for your wallet" : "Connect a wallet"),
                                busy: connecting) {
                     Image(systemName: "wallet.pass.fill")
-                        .dsGlyph(.subhead, weight: .medium)
-                        .foregroundStyle(DS.brandInk)
-                        .frame(width: 34, height: 34)
-                        .background(DS.tintDim, in: RoundedRectangle(
-                            cornerRadius: DS.Radius.appIcon(34), style: .continuous))
+                        .dsGlyph(.caption, weight: .medium)
+                        .foregroundStyle(DS.textPrimary)
+                        .frame(width: DS.Face.list, height: DS.Face.list)
+                        .background(DS.fillFaint, in: Circle())
                 }
                 .frame(minHeight: DSFeed.headHeight)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -66,7 +63,6 @@ struct ConnectWalletRow: View {
             .buttonStyle(PressSpring())
             .accessibilityLabel(Text(connecting ? "Waiting for your wallet, tap to cancel"
                                                 : "Connect a wallet"))
-            .accessibilityHint(TorRoute.available ? Text("WalletConnect, not through Tor") : Text(""))
             // No app claimed `wc:` — the URI, to paste into the wallet
             // directly. The handshake is still listening while this shows.
             if let uri = pairingURI {
@@ -113,15 +109,8 @@ struct ConnectWalletRow: View {
 
             let outcome: Result<WalletConnectBridge.ConnectOutcome, Error>
             do {
-                // WalletConnect's own modal (2026-08-01) — the full wallet
-                // directory with real icons and correct deep links.
-                //
-                // Mac Catalyst can't link the SDK (see the import in
-                // `WalletConnectBridge`), so it keeps the open-then-paste
-                // route. That is not a lesser fallback there: the directory is
-                // 496 PHONE apps opened by deep link, none of which a Mac has,
-                // and pasting the URI into a phone's wallet is what a desktop
-                // dapp asks for too.
+                // Our own sheet over the wallets on this phone. The Mac keeps
+                // the open-then-paste route.
                 #if targetEnvironment(macCatalyst)
                 outcome = .success(try await WalletConnectBridge.connect(
                     open: openWalletApp,
@@ -132,7 +121,9 @@ struct ConnectWalletRow: View {
                         pairingURI = url
                     }))
                 #else
-                outcome = .success(try await WalletConnectBridge.connectViaModal())
+                outcome = .success(try await SignerRequestSheet.follow())
+                // The picker rises once the sheet has left.
+                try? await Task.sleep(for: .milliseconds(500))
                 #endif
             } catch {
                 outcome = .failure(error)

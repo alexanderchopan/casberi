@@ -251,6 +251,28 @@ enum YourAccountSignerLink {
         let chainIds: Set<Int>
     }
 
+    /// A proposal's pairing link, or nil when the relay never took it.
+    static func propose(_ namespaces: [String: ProposalNamespace]) async -> WalletConnectURI? {
+        // The proposal waits on the relay socket; a socket the SDK left
+        // closed (measured: a proposal stalled for minutes) is opened here,
+        // and a stalled proposal is asked once more on a fresh socket.
+        var uri: WalletConnectURI?
+        for attempt in 1...2 {
+            trace("proposing, attempt \(attempt)")
+            if !(await socketUp(within: .seconds(10))) {
+                trace("socket down: connecting")
+                try? Networking.instance.connect()
+                _ = await socketUp(within: .seconds(10))
+            }
+            uri = await within(.seconds(25)) { try? await Sign.instance.connect(namespaces: namespaces) } ?? nil
+            if uri != nil { break }
+            trace("the proposal stalled: a fresh socket")
+            try? Networking.instance.disconnect(closeCode: .normalClosure)
+            try? Networking.instance.connect()
+        }
+        return uri
+    }
+
     /// **ONE SCAN FOR EVERY NETWORK (prd §1456).** One proposal naming every
     /// network the batch will ask on, one method; the settled session must
     /// name the Signer. Several requests then ride it, one per network.
@@ -265,23 +287,7 @@ enum YourAccountSignerLink {
         guard WalletConnectBridge.isAvailable, !chains.isEmpty else { throw Failure.unavailable }
         WalletConnectBridge.configureIfNeeded()
         let namespaces = [WalletConnectBridge.evmNamespace: ProposalNamespace(chains: chains, methods: [method], events: [])]
-        // The proposal waits on the relay socket; a socket the SDK left
-        // closed (measured: a proposal stalled for minutes) is opened here,
-        // and a stalled proposal is asked once more on a fresh socket.
-        var uri: WalletConnectURI?
-        for attempt in 1...2 {
-            trace("proposing on \(chains.map(\.absoluteString).joined(separator: ",")), attempt \(attempt)")
-            if !(await socketUp(within: .seconds(10))) {
-                trace("socket down: connecting")
-                try? Networking.instance.connect()
-                _ = await socketUp(within: .seconds(10))
-            }
-            uri = await within(.seconds(25)) { try? await Sign.instance.connect(namespaces: namespaces) } ?? nil
-            if uri != nil { break }
-            trace("the proposal stalled: a fresh socket")
-            try? Networking.instance.disconnect(closeCode: .normalClosure)
-            try? Networking.instance.connect()
-        }
+        let uri = await propose(namespaces)
         guard let uri else { throw Failure.unavailable }
         trace("proposed")
         guard let url = URL(string: uri.absoluteString) else { throw Failure.malformedURI }

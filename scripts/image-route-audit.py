@@ -21,8 +21,8 @@ Checks, on the source with comments stripped:
      `AddressNames.shared.avatar`, `TokenIconBook` or `AssetMark(`) calls
      `AsyncImage(` or `URLSession.shared`, unless ALLOW says why; an ALLOW
      entry nothing needs any more fails.
-  D. `WalletConnectSocket` sets the Tor proxy before it opens, and
-     `WalletConnectBridge` registers `WalletConnectIdentityOff`.
+  D. `WalletConnectSocket` sets the Tor proxy before it opens, and nothing
+     imports WalletConnect's kit, which looks an address up outside Tor.
 
     python3 scripts/image-route-audit.py [--self-test]
 """
@@ -114,9 +114,8 @@ def audit(files: dict[str, str], allow: dict[str, str] = ALLOW) -> list[str]:
         problems.append("WalletConnect's relay socket no longer rides Tor")
     if re.search(r"guard let proxy else \{[^}]*open\(", socket):
         problems.append("WalletConnect's relay socket opens directly when Tor has no circuit")
-    bridge = code.get("Model/WalletConnectBridge.swift", "")
-    if "URLProtocol.registerClass(WalletConnectIdentityOff.self)" not in bridge:
-        problems.append("AppKit's identity lookup is no longer answered on the phone: the address goes to rpc.walletconnect.com")
+    if any("ReownAppKit" in src for src in code.values()):
+        problems.append("WalletConnect's kit is back: it looks an address up at rpc.walletconnect.com outside Tor")
     return problems
 
 
@@ -174,8 +173,8 @@ def self_test(files: dict[str, str]) -> bool:
                 "guard let proxy else { self.onDisconnect?(TorUnavailable()); return }",
                 "guard let proxy else { self.open(proxy: nil, generation: generation); return }")
     expect("WalletConnect's socket opening directly without Tor is caught", audit(m) != [])
-    m = mutated("Model/WalletConnectBridge.swift", "URLProtocol.registerClass(WalletConnectIdentityOff.self)", "")
-    expect("AppKit's identity lookup let out again is caught", audit(m) != [])
+    m = mutated("Model/WalletConnectBridge.swift", "import WalletConnectSign\n", "import WalletConnectSign\nimport ReownAppKit\n")
+    expect("WalletConnect's kit let back in is caught", audit(m) != [])
     return ok
 
 
