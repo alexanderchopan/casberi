@@ -153,7 +153,6 @@ struct MoveMenuDim: View {
 /// opens upward; a taller one scrolls behind it.
 struct MoveMenuDeck: View {
     @Environment(ShellChrome.self) private var chrome
-    @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
     @State private var front: String?
     @State private var reach: [YourAccountOp.Network]?
 
@@ -165,7 +164,11 @@ struct MoveMenuDeck: View {
     var body: some View {
         if let account = YourAccountDemo.shownAddress {
             GeometryReader { screen in
-            VStack(spacing: -max(scaledOverlap, ReceiveDeck.minOverlap)) {
+            // **MOVE STANDS APART (owner, 2026-12-17, "Labels: Move apart"):**
+            // tucked behind it, Safe read as Move's own; a gap says the
+            // card in front is the verbs, not one more place.
+            // A stack too tall for the page runs on behind Move as it scrolls,
+            // never cut off at the gap.
                 GeometryReader { page in
                     ReceiveDeckScroll(front: front, seat: page.size.height, ground: { MoveMenu.close(chrome) }) {
                         VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -173,23 +176,33 @@ struct MoveMenuDeck: View {
                                 .dsText(.heading24)
                                 .foregroundStyle(DS.textPrimary)
                                 .accessibilityAddTraits(.isHeader)
-                                .padding(.horizontal, DS.Space.s4)
-                                .padding(.top, DS.Space.s2)
-                            ReceivePlaces(account: account, networks: networks, front: $front, behindMove: true, payGas: payGas)
+                                // One edge with Private's, Public's and Move's words.
+                                .padding(.horizontal, DS.Space.s4 + ReceivePocketShape.lip)
+                            ReceivePlaces(account: account, networks: networks, front: $front, behindMove: true, payGas: payGas,
+                                          makePrivate: makePrivate)
                         }
                     }
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollIndicators(.hidden)
                 }
-                // A short phone: lower verbs, so Safe is not lost behind them.
-                MoveMenuCard(verbHeight: screen.size.height < 640 ? 60 : 84)
-            }
+                .safeAreaInset(edge: .bottom, spacing: DS.Space.s3) {
+                    // A short phone: lower verbs, so Safe is not lost behind them.
+                    MoveMenuCard(verbHeight: screen.size.height < 640 ? 60 : 84)
+                }
             }
             .padding(.horizontal, DS.Space.s4)
             // Clear of the button, whose size and seat are the dock's.
             .padding(.bottom, DSDock.agentBottomInset(fold: chrome.fold) + DSDock.agentSize(fold: chrome.fold) + DS.Space.s3)
             .task { reach = await YourAccountReach.usable(account) }
         }
+    }
+
+    /// **MAKE SOMETHING PRIVATE (owner, 2026-12-17):** on Public's pocket,
+    /// the money it acts on, never a fifth verb. It opens the comparison
+    /// (`MakePrivateChat`).
+    private func makePrivate() {
+        chrome.moveDraft = MoveSentence.makePrivateDraft()
+        MoveMenu.pick(.send, chrome)
     }
 
     /// **PAY THE GAS (prd §1779).** Send, filled: a little ETH from your
@@ -200,8 +213,10 @@ struct MoveMenuDeck: View {
     }
 }
 
-/// **THE CARD IN FRONT (owner, 2026-12-15).** The same black card as Private
-/// and Public behind it, so black is yours and a colour is a place. Linked
+/// **THE VERBS IN FRONT (owner, 2026-12-15; on the page's black since
+/// 2026-12-17: grey, it read as a third pocket).** The pockets hold your
+/// money and the verbs act on it. No total: it added Private's and Public's
+/// above it. Linked
 /// banks and exchanges are left out: Casberi reads them and moves nothing
 /// there.
 ///
@@ -222,9 +237,9 @@ struct MoveMenuCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // The same head as Private and Public behind it: the two add up here.
-            ReceiveTitleLine(title: String(localized: "Move"),
-                             figure: BalancePrivacy.shared.hidden ? nil : MoveMenuFigures.shared.home.flatMap(Self.movable))
+            ReceiveTitleLine(title: String(localized: "Move"))
+                // One edge with the pockets' words; the verbs span as their cards.
+                .padding(.horizontal, DS.Space.s4)
             ViewThatFits(in: .horizontal) {
                 verbs(Array(MoveMenu.offered.prefix(4)))
                 // The largest type: two rows of two.
@@ -234,33 +249,14 @@ struct MoveMenuCard: View {
                 }
             }
             .padding(.top, DS.Space.s3)
-            // The bubbles reach nearer the card's edge than its words.
-            .padding(.horizontal, -DS.Space.s2)
-            // **NOT A FIFTH VERB (owner, 2026-12-17):** a way to say "make my
-            // USDC private" where people go to move money; it is Send, on
-            // the private places alone (`MoveSentence.makePrivateDraft`).
-            Button {
-                chrome.moveDraft = MoveSentence.makePrivateDraft()
-                MoveMenu.pick(.send, chrome)
-            } label: {
-                Text("Make something private")
-                    .dsText(.body20).fontWeight(.semibold)
-                    .foregroundStyle(DS.moveInk)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(RowPress())
-            .padding(.top, DS.Space.s2)
         }
-        .padding(.horizontal, DS.Space.s4)
+        // The verbs span as the place cards do, inside the pockets' lip.
+        .padding(.horizontal, ReceivePocketShape.lip)
         .padding(.top, DS.Space.s3)
-        .padding(.bottom, DS.Space.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ReceiveCardTint.title, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
-        // The same black as Private and Public (owner, 2026-12-16: a step
-        // lighter, it read "washed gray"). A gap of the page keeps it off a
-        // card scrolled against it: without one the two are one slab.
-        .background(DS.page, in: RoundedRectangle(cornerRadius: DS.Radius.widget + DS.Space.s1, style: .continuous).inset(by: -DS.Space.s1))
+        // The page's own black: a card scrolled behind it is hidden, never
+        // a slab against it.
+        .background(DS.page)
         .environment(\.colorScheme, .dark)
         .contentShape(Rectangle())
         // A pull down on it puts the screen away, as it would a sheet.
@@ -288,9 +284,4 @@ struct MoveMenuCard: View {
         }
     }
 
-    /// Public and private together; nothing said where neither is known.
-    static func movable(_ home: WidgetWalletHome) -> Double? {
-        let sides = [home.publicUSD, home.privateUSD].compactMap { $0 }
-        return sides.isEmpty ? nil : sides.reduce(0, +)
-    }
 }

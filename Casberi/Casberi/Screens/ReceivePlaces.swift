@@ -23,6 +23,9 @@ struct ReceivePlaces: View {
     /// safe can't be some little sliver").
     var behindMove = false
     let payGas: (_ address: String, _ eth: String) -> Void
+    /// Make private, on Public's pocket: the money it acts on (Move's
+    /// screen, owner 2026-12-17). Nil draws none.
+    var makePrivate: (() -> Void)? = nil
 
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.modelContext) private var context
@@ -59,18 +62,17 @@ struct ReceivePlaces: View {
             let news: (String) -> ReceiveCardNews? = { id in landed?.place == id ? landed?.news : nil }
             // **ONE DECK (owner, 2026-12-10, "A · Titles are cards").** Dealt
             // once a launch, never under Reduce Motion (spec item 11).
-            let deck = (privateShown ? ["private"] : []) + stack + ["publicTitle", "public"]
+            // Each group's name is the card in front of its places (2026-12-17).
+            let deck = stack + (privateShown ? ["private"] : []) + ["public", "publicTitle"]
             let deals = dealing && !reduceMotion
             let deal: (String) -> Int? = { id in deals ? deck.firstIndex(of: id) : nil }
             let home = BalancePrivacy.shared.hidden ? nil : MoveMenuFigures.shared.home
-            if privateShown {
-                ReceiveTitleCard(String(localized: "Private"), figure: home?.privateUSD, first: true, deal: deal("private"))
-            }
             // A–Z under Private, as every Move list (prd §1985).
+            if privateShown { ReceivePocket {
             if let aztec {
                 ReceiveCard(id: "aztec", name: ReceiveWords.name(.aztec), mark: "brand-aztec",
                             line: ReceiveWords.line(.aztec), tail: AddressTail.short(aztec),
-                            tint: ReceiveCardTint.aztec, light: true, front: shared, first: false,
+                            tint: ReceiveCardTint.aztec, light: true, front: shared, first: stack.first == "aztec",
                             position: at("aztec"), arrival: news("aztec"),
                             address: DemoMode.isActive ? nil : aztec, copy: { copyAztec(aztec) },
                             copied: copied == "aztec", deal: deal("aztec")) {
@@ -84,7 +86,7 @@ struct ReceivePlaces: View {
                 ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
                             line: ReceiveWords.line(.pools), tint: ReceiveCardTint.pools,
                             lightPageTint: ReceiveCardTint.poolsOnLight, light: true,
-                            front: shared, first: false, position: at("pools"),
+                            front: shared, first: stack.first == "pools", position: at("pools"),
                             news: ReceivePoolsPlace.news(FreshReceive.shared), arrival: news("pools"),
                             copy: { if ReceivePoolsPlace.copyNew(chrome) { markCopied("pools") } },
                             copied: copied == "pools", deal: deal("pools")) {
@@ -98,7 +100,7 @@ struct ReceivePlaces: View {
                 ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",
                             line: ReceiveWords.line(.railgun), tail: railgunAddress.map { AddressTail.short($0) },
                             tint: ReceiveCardTint.railgun,
-                            front: shared, first: false, position: at("railgun"),
+                            front: shared, first: stack.first == "railgun", position: at("railgun"),
                             arrival: news("railgun"), copy: copyRailgun, copied: copied == "railgun",
                             deal: deal("railgun")) {
                     ReceivePlace(facts: facts(.railgun))
@@ -129,14 +131,16 @@ struct ReceivePlaces: View {
                             line: paid == nil ? "TAC, ETH" : ReceiveWords.line(.tacitDeposit, tacitNetwork: tacit.receiveNetwork),
                             tail: paid.map { AddressTail.short($0.address) },
                             tint: ReceiveCardTint.tacit, light: true,
-                            front: shared, first: false, position: at("tacit"),
+                            front: shared, first: stack.first == "tacit", position: at("tacit"),
                             arrival: news("tacit"), copy: paid.map { item in { copyTacit(item) } },
                             copied: copied == ReceiveWords.Place.tacitDeposit.rawValue, deal: deal("tacit")) {
                     ReceiveTacitPlace(addresses: lines, copiedPlace: copied, copy: copyTacit)
                 }
             }
-            ReceiveTitleCard(String(localized: "Public"), figure: home?.publicUSD, first: !privateShown, deal: deal("publicTitle"))
+            ReceiveTitleCard(String(localized: "Private"), figure: home?.privateUSD, deal: deal("private"))
+            } }
             let nowhere = networks.isEmpty
+            ReceivePocket {
             ReceiveCard(id: "public", name: "Safe", mark: "brand-safe",
                         // Never an address the account cannot follow (§1442k),
                         // and never one without its networks (§1486).
@@ -144,12 +148,17 @@ struct ReceivePlaces: View {
                             : networkNames,
                         tail: nowhere ? nil : AddressTail.short(account),
                         tint: ReceiveCardTint.account, light: true, front: behindMove ? shared : nil,
-                        first: false, covered: behindMove, position: at("public"), arrival: news("public"),
+                        // A pocket of its own under Private's, Public's name in front of it.
+                        first: true, position: at("public"), arrival: news("public"),
                         address: nowhere || YourAccountDemo.isDemo(account) ? nil : account,
                         copy: nowhere ? nil : copyPublic, copied: copied == "public", deal: deal("public"),
                         cardShaped: !behindMove) {
                 if !nowhere { ReceivePlace(facts: facts(.public)) }
             }
+            ReceiveTitleCard(String(localized: "Public"), figure: home?.publicUSD, deal: deal("publicTitle"),
+                             act: makePrivate.map { (String(localized: "Make private"), $0) })
+            }
+            .padding(.top, privateShown ? DS.Space.s3 : 0)
         }
         .environment(\.receiveDealRise, behindMove ? ReceiveDeck.dealFromBehind : ReceiveDeck.dealRise)
         .onAppear {

@@ -61,9 +61,10 @@ check(P.answer(.soon, .aztec, symbol: "USDC", read: read) == "5 to 15 minutes", 
 check(P.answer(.limits, .pools, symbol: "ETH", read: read) == "At least $11 or 0.005 ETH", "the minimum as read")
 check(P.answer(.pays, .aztec, symbol: "USDC", read: read)?.contains("Ethereum") == true, "Aztec also pays Ethereum addresses")
 
-// The lead line.
-check(P.lead(nil, symbol: "USDC", count: 3) == "3 places take USDC. What each earns:", "the first answer's lead")
-check(P.lead(nil, symbol: "LINK", count: 1) == "One place takes LINK. What it earns:", "one place, said as one")
+// The pocket before a token: every place this phone has, A–Z.
+check(P.offered(P.Open(aztec: true, pools: true, railgun: true, tacit: true)).map(\.rawValue)
+      == ["aztec", "pools", "railgun", "starfish", "tacit"], "the pocket holds every place, A–Z")
+check(P.offered(P.Open(pools: true)).map(\.rawValue) == ["pools"], "a place this phone cannot move into is not in the pocket")
 
 // Nothing ranks.
 for place in P.Place.allCases {
@@ -100,6 +101,7 @@ mutate "Starfish leads, not A–Z"            's/(        if open\.aztec, aztecT
 [[ -f "$CHAT" ]] || fail "the thread ($CHAT) is gone"
 grep -q 'PrivatePlaces\.takes(' "$CHAT" || fail "the thread does not ask which places take the token"
 grep -q 'PrivatePlaces\.answer(' "$CHAT" || fail "the thread does not ask the places' answers"
+grep -q 'PrivatePlaces\.offered(' "$CHAT" || fail "the pocket does not hold the places this phone has"
 grep -q 'ReceiveWords\.facts' "$CHAT" && fail "the thread reads Receive's facts, which describe being paid"
 grep -qi '"[^"]*\bbest\b' "$CHAT" && fail "the thread says best"
 print "  ok   the thread reads this model, never Receive's facts"

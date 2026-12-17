@@ -99,6 +99,22 @@ Most public money is there, so the first question lists it too.
 - A place's back returns to the thread, its answers as they stood.
 - No foot act: a place is chosen by tapping its row.
 
+## The pocket (2026-12-17, same day)
+
+The thread's answers became the Private pocket (owner: "the pocket is the
+comparison"). The page leads with the pocket, every place this phone has;
+a token answered leaves only the places that take it, each card saying
+under its name what it earns. Earns, How soon, Cost, Limits and Who you can
+pay are one choice (`Chip`) under the thread: a pick changes the cards'
+lines in place instead of adding an answer. The lead lines went with the
+answers. Make private moved from Move's card to Public's pocket, and Move's
+card lost its grey and its total. Starfish has no colour of its own: its
+card is a step deeper than Tacit's orange.
+
+Not built yet: showing a move land (the token leaving Public and arriving in
+its place). Receive's arrivals watch money paid to you, not your own moves,
+so each place's move needs to say when it finished.
+
 ## Done when
 
 - USDC, ETH, LINK and a Base token each walk through on the simulator.

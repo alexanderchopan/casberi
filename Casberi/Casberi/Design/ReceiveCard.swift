@@ -342,45 +342,65 @@ struct ReceiveTitleLine: View {
     }
 }
 
-/// **A SECTION'S NAME IS A CARD (owner, 2026-12-10, "A · Titles are
-/// cards").** Private and Public stand in the deck as slim cards, under the
-/// same overlap as the places, so the page is one stack and nothing moves
-/// apart from it. A quiet grey that reads as a card on the black page next
-/// to the coloured ones; the word in the section rung (`heading24`).
+/// **A SECTION'S NAME IS ITS POCKET'S FRONT (owner, 2026-12-17: "pocket
+/// holds the whole group … very clear").** Over 2026-12-10's title cards,
+/// which headed each group: as words the last place lay uncovered and read
+/// as a capsule, and as a card in front Private read as Tacit's alone. The
+/// places stand up out of one grey pocket (`ReceivePocket`), and its front,
+/// the group's name and total, lies over the last place's foot, so every
+/// place keeps its card's shape. The word in the section rung (`heading24`).
 struct ReceiveTitleCard: View {
     let title: String
     /// What you have there, as Home heads it (owner, 2026-12-15). Nil where
     /// nothing is read, or balances are hidden.
     var figure: Double? = nil
-    var first = false
     var deal: Int? = nil
+    /// A verb on the pocket's front, under its name, pink as Move's own.
+    var act: (word: String, run: () -> Void)? = nil
     @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
     private var overlap: CGFloat { max(scaledOverlap, ReceiveDeck.minOverlap) }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.receiveDealRise) private var dealRise
     @State private var dealt: Bool
 
-    init(_ title: String, figure: Double? = nil, first: Bool = false, deal: Int? = nil) {
-        self.title = title; self.figure = figure; self.first = first; self.deal = deal
+    init(_ title: String, figure: Double? = nil, deal: Int? = nil, act: (word: String, run: () -> Void)? = nil) {
+        self.title = title; self.figure = figure; self.deal = deal; self.act = act
         _dealt = State(initialValue: deal == nil)
     }
 
     var body: some View {
-        ReceiveTitleLine(title: title, figure: figure)
+        VStack(alignment: .leading, spacing: 0) {
+            ReceiveTitleLine(title: title, figure: figure)
+            if let act {
+                Button(action: act.run) {
+                    Text(verbatim: act.word)
+                        .dsText(.body20).fontWeight(.semibold)
+                        .foregroundStyle(DS.moveInk)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(RowPress())
+            }
+        }
             .padding(.horizontal, DS.Space.s4)
             .padding(.top, DS.Space.s3)
-            .padding(.bottom, DS.Space.s2 + overlap)
+            .padding(.bottom, DS.Space.s3)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // The pocket's own front: its width, its grey, its foot's corners.
+            .padding(.horizontal, ReceivePocketShape.lip)
             .background {
-                RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous).fill(ReceiveCardTint.title)
+                UnevenRoundedRectangle(cornerRadii: .init(bottomLeading: ReceivePocketShape.radius, bottomTrailing: ReceivePocketShape.radius),
+                                       style: .continuous).fill(ReceiveCardTint.title)
             }
+            .padding(.horizontal, -ReceivePocketShape.lip)
             .environment(\.colorScheme, .dark)
-            // Its own taps stop here: the open card it lies over runs on
-            // beneath it, and would have shut.
+            // Its own taps stop here: the card it lies over runs on beneath
+            // it, and would have shut.
             .contentShape(Rectangle())
             .gesture(TapGesture())
             .accessibilityRemoveTraits(.isButton)
-            .padding(.top, first ? 0 : -overlap)
+            // In front of its last place, over that card's foot.
+            .padding(.top, -overlap)
             .offset(y: dealt ? 0 : dealRise)
             .opacity(dealt || dealRise > ReceiveDeck.dealRise ? 1 : 0)
             .onAppear {
@@ -388,6 +408,27 @@ struct ReceiveTitleCard: View {
                 // Never dealt under Reduce Motion (spec item 11): it lies at its overlap.
                 if reduceMotion { dealt = true; return }
                 withAnimation(ReceiveDeck.open.delay(Double(deal) * 0.05)) { dealt = true }
+            }
+    }
+}
+
+enum ReceivePocketShape {
+    /// The grey showing either side of the cards and above the first.
+    static var lip: CGFloat { DS.Space.s2 }
+    static var radius: CGFloat { DS.Radius.widget + lip }
+}
+
+/// The grey pocket a group's places stand in, its front the group's
+/// `ReceiveTitleCard` (owner, 2026-12-17).
+struct ReceivePocket<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { content }
+            .padding(.horizontal, ReceivePocketShape.lip)
+            .padding(.top, ReceivePocketShape.lip)
+            .background {
+                RoundedRectangle(cornerRadius: ReceivePocketShape.radius, style: .continuous).fill(ReceiveCardTint.title)
             }
     }
 }

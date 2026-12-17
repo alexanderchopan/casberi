@@ -376,16 +376,18 @@ struct ReceiveWithoutAccount: View {
                     .foregroundStyle(DS.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, DS.Space.s2)
-                // One deck, as Receive's (owner, 2026-12-10): Private is a card.
-                ReceiveTitleCard(String(localized: "Private"), first: true)
-                    .padding(.top, DS.Space.s2)
                 let facts = ReceiveWords.facts(.pools, networks: "", poolsNetworks: ReceivePools.networks, pools: .current)
-                ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
-                            line: ReceiveWords.line(.pools), tint: ReceiveCardTint.pools,
-                            lightPageTint: ReceiveCardTint.poolsOnLight, light: true, first: false, covered: false,
-                            copy: copy, copied: copied) {
-                    ReceivePoolsPlace(facts: facts)
+                // One deck, as Receive's: the place in Private's pocket (2026-12-17).
+                ReceivePocket {
+                    ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
+                                line: ReceiveWords.line(.pools), tint: ReceiveCardTint.pools,
+                                lightPageTint: ReceiveCardTint.poolsOnLight, light: true, first: true,
+                                copy: copy, copied: copied) {
+                        ReceivePoolsPlace(facts: facts)
+                    }
+                    ReceiveTitleCard(String(localized: "Private"))
                 }
+                .padding(.top, DS.Space.s2)
             }
             .padding(.horizontal, MoveSentence.sideInset(inTray))
             .padding(.top, inTray ? DS.Space.s2 : DS.Space.s6)

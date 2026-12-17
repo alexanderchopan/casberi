@@ -45,12 +45,13 @@ enum PrivatePlaces {
         var id: String { rawValue }
 
         /// The question, as your bubble says it.
+        /// Its word as a choice beside Earns.
         var words: String {
             switch self {
-            case .soon: String(localized: "How soon?")
-            case .cost: String(localized: "What does it cost?")
-            case .limits: String(localized: "Any limits?")
-            case .pays: String(localized: "Who can I pay?")
+            case .soon: String(localized: "How soon")
+            case .cost: String(localized: "Cost")
+            case .limits: String(localized: "Limits")
+            case .pays: String(localized: "Who you can pay")
             }
         }
     }
@@ -80,6 +81,18 @@ enum PrivatePlaces {
     static let aztecTokens: Set<String> = ["ETH", "USDC", "WETH"]
     /// Starfish's own list (`TacitStarfish.assets`); wstETH is Earn's.
     static let starfishTokens: Set<String> = ["ETH", "TAC", "DAI"]
+
+    /// Every place this phone can move into, whatever the token, A–Z.
+    static func offered(_ open: Open) -> [Place] {
+        Place.allCases.filter { p in
+            switch p {
+            case .aztec: open.aztec
+            case .pools: open.pools
+            case .railgun: open.railgun
+            case .starfish, .tacit: open.tacit
+            }
+        }
+    }
 
     /// The places that take `symbol` from your public account on Ethereum,
     /// A–Z. Railgun takes any Ethereum token.
@@ -142,19 +155,6 @@ enum PrivatePlaces {
         case (.pays, .railgun): return String(localized: "Anyone on Ethereum")
         case (.pays, .starfish): return String(localized: "Starfish accounts, or back to your account")
         case (.pays, .tacit): return String(localized: "Tacit accounts, or any Ethereum address")
-        }
-    }
-
-    /// Casberi's line over the places' answers to `q`.
-    static func lead(_ q: Question?, symbol: String, count: Int) -> String {
-        switch q {
-        case nil:
-            return count == 1 ? String(localized: "One place takes \(symbol). What it earns:")
-                : String(localized: "\(count) places take \(symbol). What each earns:")
-        case .soon?: return String(localized: "Private after:")
-        case .cost?: return String(localized: "To move in:")
-        case .limits?: return String(localized: "Limits:")
-        case .pays?: return String(localized: "From there, you can pay:")
         }
     }
 }

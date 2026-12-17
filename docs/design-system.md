@@ -1208,7 +1208,12 @@ draw through `DSStepRow`/`DSStepMark`.
    own. Several arrivals play as one; dust, flagged and unpriced money never
    play (the notifier's own rule). The first money an account ever gets
    leaves "Your first money, $120 from ana.eth" under the balance.
-   Receive reads as Home's balances: groups as title cards in the deck, each place's
+   Receive reads as Home's balances: Private and Public are grey pockets the
+   places stand up out of, the pocket's front its name and total over the
+   last place's foot (`ReceivePocket`, 2026-12-17, over 12-10's title cards
+   that headed them: as words the last place read as a capsule, as a front
+   card Private read as Tacit's), a gap between the two pockets,
+   and on Move's screen the Move card stands apart from Public's. Each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `label15`,
    the word grey at the leading edge and its value at the trailing.
    **Receive is a wallet of cards (user, 2026-12-09: "A! i LOVE IT"):** each

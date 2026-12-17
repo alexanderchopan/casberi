@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// **MAKE SOMETHING PRIVATE, AS A THREAD (owner, 2026-12-17: "in move if you
-/// click make something private its like a question of what you want to make
-/// private"; spec `docs/specs/make-private-chat-spec.md`).** Casberi asks what
-/// you want to make private; your tap on a public token is your answer; the
-/// places that take it answer what each earns, side by side; each question
-/// you tap after (How soon? What does it cost?) is answered the same way, one
-/// figure per place. A tap on a place opens its own page, the token in hand.
+/// **MAKE SOMETHING PRIVATE: THE PRIVATE POCKET OPENS (owner, 2026-12-17:
+/// "the pocket is the comparison"; spec `docs/specs/make-private-chat-spec.md`).**
+/// The page leads with your Private pocket, its places as Move draws them.
+/// Under it Casberi asks what you want to make private; your tap on a public
+/// token is your answer. The places that do not take it leave the pocket, and
+/// each one left says, under its name, what it earns. The choices under the
+/// thread (Earns, How soon, Cost, Limits, Who you can pay) change those lines
+/// in place, so the thread never grows. A tap on a place opens its own page,
+/// the token in hand.
 ///
 /// No model writes these lines: they are `PrivatePlaces`' facts and the rates
 /// read live. Nothing is picked or called best; places stand A–Z.
@@ -37,22 +39,34 @@ struct MakePrivateChat: View {
     /// The rates are still being asked for.
     var ratesReading = false
 
-    @State private var asked: [PrivatePlaces.Question] = []
+    /// What each card's line answers: nil is Earns.
+    @State private var topic: PrivatePlaces.Question?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }
+
+    /// The places in the pocket: every one you have before a token is
+    /// answered, then those that take it. A token off Ethereum, or one no
+    /// place takes, leaves every place standing, none to tap.
+    private var shown: (places: [PrivatePlaces.Place], takes: Bool) {
+        guard let token, token.onEthereum else { return (PrivatePlaces.offered(open), false) }
+        let takes = PrivatePlaces.takes(token.symbol, open: open)
+        return takes.isEmpty ? (PrivatePlaces.offered(open), false) : (takes, true)
+    }
 
     var body: some View {
         MoveReceiptDeck(title: String(localized: "Make private"), inTray: true, back: leave, lines: { EmptyView() }, content: {
             ScrollViewReader { reader in
                 MoveDeckScroll(spacing: DSBubble.gap) {
+                    pocket
+                        .padding(.bottom, DS.Space.s3)
                     told(String(localized: "What do you want to make private?"))
                     if let token {
                         yours(token.onEthereum ? token.symbol : String(localized: "\(token.symbol) on \(token.network)")) {
-                            withAnimation(DS.Motion.standard) { chosen = nil; asked = [] }
+                            withAnimation(DS.Motion.standard) { chosen = nil; topic = nil }
                         }
                         .accessibilityHint(Text("Choose another token"))
-                        answers(for: token)
+                        after(token)
                     } else if reading && tokens.isEmpty {
                         DSTypingBubble()
                     } else if tokens.isEmpty {
@@ -62,16 +76,38 @@ struct MakePrivateChat: View {
                     }
                     Color.clear.frame(height: 1).id("end")
                 }
-                .onChange(of: asked.count) { _, _ in
-                    withAnimation(reduceMotion ? nil : DS.Motion.standard) { reader.scrollTo("end", anchor: .bottom) }
-                }
                 .onChange(of: chosen) { _, _ in
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { reader.scrollTo("end", anchor: .bottom) }
                 }
             }
         }, word: { EmptyView() })
-        .animation(reduceMotion ? nil : DS.Motion.standard, value: chosen)
-        .animation(reduceMotion ? nil : DS.Motion.standard, value: asked)
+        .animation(reduceMotion ? nil : ReceiveDeck.open, value: chosen)
+        .animation(reduceMotion ? nil : DS.Motion.standard, value: topic)
+    }
+
+    // MARK: - The pocket
+
+    /// Your Private pocket, its front your private total, as Move draws it.
+    private var pocket: some View {
+        let (places, takes) = shown
+        let home = BalancePrivacy.shared.hidden ? nil : MoveMenuFigures.shared.home
+        return ReceivePocket {
+            ForEach(Array(places.enumerated()), id: \.element) { i, place in
+                let figure = takes ? line(place) : nil
+                PrivatePlaceCard(place: place,
+                                 line: takes ? (figure ?? (ratesReading ? String(localized: "Reading") : String(localized: "Not read"))) : nil,
+                                 unread: takes && figure == nil, first: i == 0,
+                                 tap: takes ? { if let token { go(place, token) } } : nil)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .bottom)))
+            }
+            ReceiveTitleCard(String(localized: "Private"), figure: home?.privateUSD)
+        }
+    }
+
+    private func line(_ place: PrivatePlaces.Place) -> String? {
+        guard let token else { return nil }
+        return topic.map { PrivatePlaces.answer($0, place, symbol: token.symbol, read: read) }
+            ?? PrivatePlaces.earns(place, symbol: token.symbol, read: read)
     }
 
     // MARK: - The thread
@@ -83,7 +119,7 @@ struct MakePrivateChat: View {
                 DSBubbleChip(words: t.onEthereum ? t.symbol : String(localized: "\(t.symbol) on \(t.network)"),
                              figure: t.figure, on: false) {
                     chosen = t.id
-                    asked = []
+                    topic = nil
                     pick(t)
                 }
             }
@@ -92,73 +128,35 @@ struct MakePrivateChat: View {
         .transition(arrives)
     }
 
-    @ViewBuilder private func answers(for token: Token) -> some View {
-        let places = PrivatePlaces.takes(token.symbol, open: open)
+    @ViewBuilder private func after(_ token: Token) -> some View {
         if !token.onEthereum {
             told(String(localized: "That \(token.symbol) is on \(token.network). Private places take it on Ethereum."))
             reply(String(localized: "Swap it to Ethereum")) { swap(token) }
-        } else if places.isEmpty {
+        } else if PrivatePlaces.takes(token.symbol, open: open).isEmpty {
             told(String(localized: "No private place takes \(token.symbol)."))
             reply(String(localized: "Swap it")) { swap(token) }
         } else {
-            placesBubble(PrivatePlaces.lead(nil, symbol: token.symbol, count: places.count), places: places, token: token) {
-                PrivatePlaces.earns($0, symbol: token.symbol, read: read)
-            }
-            ForEach(asked) { q in
-                yours(q.words, act: nil)
-                placesBubble(PrivatePlaces.lead(q, symbol: token.symbol, count: places.count), places: places, token: token) {
-                    PrivatePlaces.answer(q, $0, symbol: token.symbol, read: read)
-                }
-            }
-            let left = PrivatePlaces.Question.allCases.filter { !asked.contains($0) }
-            if !left.isEmpty {
-                VStack(alignment: .trailing, spacing: DS.Space.s2) {
-                    ForEach(left) { q in
-                        DSBubbleChip(words: q.words, on: false) { asked.append(q) }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .transition(arrives)
-            }
+            topics
         }
     }
 
-    /// Casberi's bubble: a lead line, then one row per place, its figure.
-    /// A row opens the place's page.
-    private func placesBubble(_ lead: String, places: [PrivatePlaces.Place], token: Token,
-                              figure: @escaping (PrivatePlaces.Place) -> String?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: lead)
-                .dsText(.body20)
-                .foregroundStyle(DS.textSecondary)
-                .padding(.bottom, DS.Space.s1)
-            // One layout for the whole answer: every figure at the edge, or,
-            // where one does not fit, every figure under its name.
-            ViewThatFits(in: .horizontal) {
-                rows(places, token: token, stacked: false, figure: figure)
-                rows(places, token: token, stacked: true, figure: figure)
-            }
+    /// What the cards' lines answer: one choice, Earns first.
+    private var topics: some View {
+        FlowLayout(spacing: DS.Space.s2) {
+            topicChip(nil, String(localized: "Earns"))
+            ForEach(PrivatePlaces.Question.allCases) { q in topicChip(q, q.words) }
         }
-        .padding(.horizontal, DSThreadBubble.padH)
-        .padding(.vertical, DSThreadBubble.padV + 2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(DSBubble.quiet, in: DSBubble.told(DSThreadBubble.radius))
-        .accessibilityElement(children: .contain)
+        .frame(maxWidth: .infinity, alignment: .trailing)
         .transition(arrives)
     }
 
-    private func rows(_ places: [PrivatePlaces.Place], token: Token, stacked: Bool,
-                      figure: @escaping (PrivatePlaces.Place) -> String?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(places) { place in
-                Button { go(place, token) } label: {
-                    PlaceAnswer(place: place, figure: figure(place) ?? (ratesReading ? String(localized: "Reading") : String(localized: "Not read")),
-                                unread: figure(place) == nil, stacked: stacked)
-                }
-                .buttonStyle(RowPress())
-                .accessibilityHint(Text("Opens \(place.name)"))
-            }
-        }
+    private func topicChip(_ q: PrivatePlaces.Question?, _ words: String) -> some View {
+        Button {
+            DSHaptic.selection()
+            topic = q
+        } label: { Chip(text: words, selected: topic == q) }
+        .buttonStyle(PressSpring())
+        .accessibilityAddTraits(topic == q ? [.isSelected] : [])
     }
 
     private func told(_ words: String) -> some View {
@@ -174,21 +172,17 @@ struct MakePrivateChat: View {
     }
 
     /// What you said, on your side. A tap on your token takes it back.
-    @ViewBuilder private func yours(_ words: String, act: (() -> Void)?) -> some View {
-        let bubble = Text(verbatim: words)
-            .dsText(.body20)
-            .foregroundStyle(DS.textPrimary)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.lifted, in: DSBubble.reply(DSThreadBubble.radius))
-        Group {
-            if let act {
-                Button(action: act) { bubble }.buttonStyle(PressSpring())
-            } else {
-                bubble
-            }
+    private func yours(_ words: String, act: @escaping () -> Void) -> some View {
+        Button(action: act) {
+            Text(verbatim: words)
+                .dsText(.body20)
+                .foregroundStyle(DS.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, DSThreadBubble.padH)
+                .padding(.vertical, DSThreadBubble.padV)
+                .background(DSBubble.lifted, in: DSBubble.reply(DSThreadBubble.radius))
         }
+        .buttonStyle(PressSpring())
         .frame(maxWidth: .infinity, alignment: .trailing)
         .transition(arrives)
     }
@@ -210,47 +204,76 @@ struct MakePrivateChat: View {
     }
 }
 
-/// One place's row in an answer: its mark and name, its figure at the
-/// trailing edge, as Move's lists draw a place; `stacked`, the figure under
-/// the name, whole (the answer's rows did not all fit one line).
-private struct PlaceAnswer: View {
+/// One place in the Private pocket, as Move's Receive draws it shut: its
+/// colour, mark and name, and under the name the line the topic asks for.
+/// No Copy: here a tap opens the place's page. Its foot lies under the next
+/// card, the last under the pocket's front.
+private struct PrivatePlaceCard: View {
     let place: PrivatePlaces.Place
-    let figure: String
+    let line: String?
     let unread: Bool
-    let stacked: Bool
+    let first: Bool
+    let tap: (() -> Void)?
+    @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
+    @ScaledMetric(relativeTo: .body) private var headHeight: CGFloat = 40
+    private var overlap: CGFloat { max(scaledOverlap, ReceiveDeck.minOverlap) }
+
+    private var tint: Color {
+        switch place {
+        case .aztec: ReceiveCardTint.aztec
+        case .pools: ReceiveCardTint.pools
+        case .railgun: ReceiveCardTint.railgun
+        case .tacit: ReceiveCardTint.tacit
+        // Tacit's second chain has no colour of its own: a step deeper than
+        // Tacit's, so the two cards never read as one where they meet.
+        case .starfish: Color(hex: "#d97a0c")
+        }
+    }
 
     var body: some View {
         Group {
-            if stacked {
-                VStack(alignment: .leading, spacing: 2) { name; value }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, DS.Space.s1)
+            if let tap {
+                Button(action: tap) { card }
+                    .buttonStyle(PressSpring())
+                    .accessibilityHint(Text("Opens \(place.name)"))
             } else {
-                HStack(spacing: DS.Space.s2) {
-                    name
-                    Spacer(minLength: DS.Space.s3)
-                    value.lineLimit(1).fixedSize()
-                }
+                card
             }
         }
-        .frame(minHeight: DS.Hit.min)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(place.name), \(figure)"))
-        .accessibilityAddTraits(.isButton)
+        .padding(.top, first ? 0 : -overlap)
     }
 
-    private var name: some View {
-        HStack(spacing: DS.Space.s2) {
-            DSPlaceMark(mark: place.mark)
-            Text(verbatim: place.name).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
+    private var card: some View {
+        HStack(spacing: DS.Space.s3) {
+            ReceiveMark(image: place.mark, side: ReceiveMark.cardSide)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: place.name)
+                    .dsText(ReceivePlace<EmptyView>.nameRung)
+                    .foregroundStyle(DS.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if let line {
+                    Text(verbatim: line)
+                        .dsText(.label15).monospacedDigit()
+                        .foregroundStyle(unread ? DS.textTertiary : DS.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .contentTransition(.opacity)
+                        .id(line)
+                        .transition(.opacity)
+                }
+            }
+            Spacer(minLength: 0)
         }
-    }
-
-    private var value: some View {
-        Text(verbatim: figure)
-            .dsText(.body20)
-            .foregroundStyle(unread ? DS.textTertiary : DS.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
+        .frame(minHeight: headHeight)
+        .padding(.horizontal, DS.Space.s4)
+        .padding(.top, DS.Space.s2)
+        .padding(.bottom, DS.Space.s2 + overlap)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .contentShape(Rectangle())
+        .environment(\.colorScheme, place == .railgun ? .dark : .light)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: [place.name, line].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityAddTraits(tap == nil ? [] : .isButton)
     }
 }
