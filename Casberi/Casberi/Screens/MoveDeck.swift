@@ -663,6 +663,7 @@ struct MoveDeckKinds: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
+                .moveGrowTitle()
             HStack(spacing: DS.Space.s4) {
                 ForEach(kinds) { k in
                     Button {

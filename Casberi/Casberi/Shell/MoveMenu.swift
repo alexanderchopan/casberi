@@ -92,6 +92,8 @@ private struct MoveMenuScreen: View {
                 .compositingGroup()
                 .opacity(up ? 1 : 0)
                 .offset(y: up || reduceMotion ? 0 : 56)
+            // A verb's bubble growing into its page, or its page shrinking back.
+            MoveGrowLayer()
         }
         .allowsHitTesting(chrome.moveMenu)
         .accessibilityHidden(!chrome.moveMenu)
@@ -100,12 +102,18 @@ private struct MoveMenuScreen: View {
             if now { rise(); return }
             withAnimation(DS.Motion.glide.speed(1.6)) { up = false }
             withAnimation(DS.Motion.glide.delay(0.12)) { ground = false } completion: {
-                if !chrome.moveMenu { gone() }
+                if !chrome.moveMenu { MoveGrow.shared.end(); gone() }
             }
         }
     }
 
     private func rise() {
+        // Back from a page: the cards are already up under the shrinking black.
+        if MoveGrow.shared.phase == .shrinking {
+            ground = true
+            up = true
+            return
+        }
         withAnimation(DS.Motion.glide.speed(1.8)) { ground = true }
         withAnimation(DS.Motion.glide.delay(0.07)) { up = true }
     }
@@ -232,6 +240,7 @@ struct MoveMenuDeck: View {
 /// the receive cards").** The verbs and Copy are bubbles, here alone.
 struct MoveMenuCard: View {
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Tall as a card in a hand, so the verbs lead the screen.
     var verbHeight: CGFloat = 84
 
@@ -268,7 +277,7 @@ struct MoveMenuCard: View {
     private func verbs(_ row: [MoveMenu.Verb]) -> some View {
         HStack(spacing: DS.Space.s2) {
             ForEach(row, id: \.self) { verb in
-                Button { MoveMenu.pick(verb, chrome) } label: {
+                Button { MoveGrow.shared.open(verb, chrome, reduceMotion: reduceMotion) } label: {
                     Text(verbatim: verb.label)
                         .dsText(.heading24)
                         .foregroundStyle(DS.textPrimary)
@@ -280,6 +289,8 @@ struct MoveMenuCard: View {
                         .contentShape(DSBubble.reply())
                 }
                 .buttonStyle(PressSpring())
+                // Left standing under the growth: its own corner where it starts and ends.
+                .moveGrowBubble(verb)
             }
         }
     }

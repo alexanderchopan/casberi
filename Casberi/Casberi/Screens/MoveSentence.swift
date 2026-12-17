@@ -3911,10 +3911,13 @@ struct MoveSentence: View, Equatable {
         // Sweep opens from Swap's From, so its back is Swap (2026-12-09).
         if verb == .sweep, stage == nil, receipt == nil { pickVerb(.swap); return }
         if inTray, MoveMenu.rises {
-            chrome.moveTray = false
             // Receive's own page rises from a door on Home or Holdings, so
             // its way back is the page it rose over (2026-12-08).
-            guard verb != .receive else { return }
+            guard verb != .receive else { chrome.moveTray = false; return }
+            // The page shrinks back into its bubble (2026-12-17).
+            if let v = MoveGrow.menuVerb("\(Self.page(verb))"),
+               MoveGrow.shared.close(v, chrome, reduceMotion: reduceMotion) { return }
+            chrome.moveTray = false
             withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
         } else {
             open = .verb
@@ -8236,6 +8239,7 @@ struct MoveSentence: View, Equatable {
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
+                    .moveGrowTitle()
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             VStack(alignment: .leading, spacing: 0) {

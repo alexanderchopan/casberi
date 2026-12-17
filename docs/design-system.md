@@ -1215,7 +1215,14 @@ draw through `DSStepRow`/`DSStepMark`.
    card Private read as Tacit's), a gap between the two pockets,
    and on Move's screen the Move card stands apart from Public's. A move
    from Public into Private rolls both totals once, Private saying "+$120 ·
-   just now" in the confirm ink, grey after 8 s (`PocketMove`). Each place's
+   just now" in the confirm ink, grey after 8 s (`PocketMove`). A verb's
+   bubble on Move's screen GROWS INTO ITS PAGE (owner, 2026-12-17): it fills
+   the screen in 0.36 s, its grey going to the page's black and its word
+   rising to the title, and the page is put in under it with no slide;
+   Back shrinks it into the bubble (`MoveGrow`). Core Animation, never
+   SwiftUI: the page's first frame holds the main thread ~0.3 s. Never
+   Apple's zoom transition on a sheet (prd §232). Reduce Motion, a short
+   sheet or a door off Move's screen open and close as before. Each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `label15`,
    the word grey at the leading edge and its value at the trailing.
    **Receive is a wallet of cards (user, 2026-12-09: "A! i LOVE IT"):** each
