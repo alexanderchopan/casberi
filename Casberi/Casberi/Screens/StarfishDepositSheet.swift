@@ -188,9 +188,7 @@ struct StarfishDepositSheet: View {
     @ViewBuilder private var foot: some View {
         switch starfish.deposit {
         case .idle:
-            if DemoMode.isActive {
-                MoveFootWord(word: String(localized: "Not in the demo"), ink: DS.textSecondary)
-            } else if starfish.isFull(symbol) {
+            if starfish.isFull(symbol) {
                 // **FULL: TOLD WHEN IT OPENS (2026-12-17).** One notification
                 // when a later wallet pass reads room again.
                 if starfish.roomWanted.contains(symbol) {
@@ -201,6 +199,8 @@ struct StarfishDepositSheet: View {
                         starfish.wantRoom(symbol)
                     }
                 }
+            } else if DemoMode.isActive {
+                MoveFootWord(word: String(localized: "Not in the demo"), ink: DS.textSecondary)
             } else if let typed, typed > 0, let stop = starfish.roomStop(symbol, amount: typed) {
                 MoveFootWord(word: stop, ink: DS.attentionInk)
             } else if tooMuch, paysETH {

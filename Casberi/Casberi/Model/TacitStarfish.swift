@@ -273,7 +273,9 @@ final class TacitStarfish {
         if DemoMode.isActive {
             #if DEBUG
             if shows, terms == nil {
-                terms = Terms(room: ["ETH": 5, "TAC": 300_000, "DAI": 20_000, "wstETH": 5],
+                // `-starfishFull ETH`: that token's pool full on the demo, for "Tell me when there's room".
+                let full = UserDefaults.standard.string(forKey: "starfishFull")
+                terms = Terms(room: ["ETH": 5, "TAC": 300_000, "DAI": 20_000, "wstETH": 5].mapValues { $0 }.merging(full.map { [$0: 0] } ?? [:]) { _, b in b },
                               fee: ["ETH": 0.0002, "TAC": 4, "DAI": 6, "wstETH": 0.0002], seconds: 300, at: .now)
             }
             #endif
@@ -320,6 +322,9 @@ final class TacitStarfish {
 
     /// A year's rise at the pace measured, or nil under a day of marks.
     func rate(_ symbol: String) -> Double? {
+        #if DEBUG
+        if DemoMode.isActive, shows { return ["ETH": 0.021, "TAC": 0.064, "DAI": 0.038, "wstETH": 0.012][symbol] }
+        #endif
         guard let list = marks[symbol], let a = list.first, let b = list.last,
               b.at.timeIntervalSince(a.at) >= 86_400, a.price > 0 else { return nil }
         return Self.yearly(from: a.price, to: b.price, days: b.at.timeIntervalSince(a.at) / 86_400)
@@ -332,10 +337,7 @@ final class TacitStarfish {
 
     /// "2.1%", as Earn writes a rate; nil with none measured.
     func rateWords(_ symbol: String) -> String? {
-        #if DEBUG
-        if DemoMode.isActive, shows { return AaveLend.rateOnly(["ETH": 0.021, "TAC": 0.064, "DAI": 0.038, "wstETH": 0.012][symbol]) }
-        #endif
-        return AaveLend.rateOnly(rate(symbol))
+        AaveLend.rateOnly(rate(symbol))
     }
 
     // MARK: - Told when there is room (2026-12-17)
