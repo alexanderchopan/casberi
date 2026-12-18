@@ -304,9 +304,7 @@ private struct PrivatePlaceCard: View {
         case .pools: ReceiveCardTint.pools
         case .railgun: ReceiveCardTint.railgun
         case .tacit: ReceiveCardTint.tacit
-        // Tacit's second chain has no colour of its own: a step deeper than
-        // Tacit's, so the two cards never read as one where they meet.
-        case .starfish: Color(hex: "#d97a0c")
+        case .starfish: ReceiveCardTint.starfish
         }
     }
 

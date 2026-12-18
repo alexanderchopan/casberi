@@ -674,6 +674,9 @@ enum ReceiveCardTint {
     static let poolsOnLight = Color(hex: "#e6e3d8")
     static let railgun = Color(hex: "#2c2c2e")
     static let tacit = Color(hex: "#f7931a")
+    /// Tacit's second chain (Starfish) has no colour of its own: a step
+    /// deeper than Tacit's, so the two cards never read as one where they meet.
+    static let starfish = Color(hex: "#d97a0c")
     static let account = Color(hex: "#12ff80")
     /// Private's, Public's and Move's cards: the quiet bubble's grey
     /// (`DSBubble.quiet`, `#1c1c1e`), a card on the black page and apart from

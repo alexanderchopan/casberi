@@ -3459,25 +3459,10 @@ struct GitHubStarContent: View {
         }
     }
 
-    /// GitHub Linguist's canonical language colors; a neutral dot for the rest.
+    /// GitHub Linguist's colour for a language (`DataInk.language`).
     static func languageColor(_ language: String) -> Color {
-        colors[language] ?? DS.textTertiary
+        DataInk.language(language)
     }
-    private static let colors: [String: Color] = [
-        "Swift": Color(hex: "#F05138"),       "JavaScript": Color(hex: "#F1E05A"),
-        "TypeScript": Color(hex: "#3178C6"),  "Python": Color(hex: "#3572A5"),
-        "Rust": Color(hex: "#DEA584"),        "Go": Color(hex: "#00ADD8"),
-        "Ruby": Color(hex: "#701516"),        "Java": Color(hex: "#B07219"),
-        "Kotlin": Color(hex: "#A97BFF"),      "C": Color(hex: "#555555"),
-        "C++": Color(hex: "#F34B7D"),         "C#": Color(hex: "#178600"),
-        "Objective-C": Color(hex: "#438EFF"), "Shell": Color(hex: "#89E051"),
-        "HTML": Color(hex: "#E34C26"),        "CSS": Color(hex: "#563D7C"),
-        "PHP": Color(hex: "#4F5D95"),         "Dart": Color(hex: "#00B4AB"),
-        "Scala": Color(hex: "#C22D40"),       "Elixir": Color(hex: "#6E4A7E"),
-        "Haskell": Color(hex: "#5E5086"),     "Lua": Color(hex: "#000080"),
-        "Vue": Color(hex: "#41B883"),         "Zig": Color(hex: "#EC915C"),
-        "Solidity": Color(hex: "#AA6746"),    "Nix": Color(hex: "#7E7EFF"),
-    ]
 }
 
 /// A release: its link preview, then its own notes — read fresh when the

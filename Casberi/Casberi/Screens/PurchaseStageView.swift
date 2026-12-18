@@ -180,17 +180,9 @@ struct PurchaseStageView: View {
         }
     }
 
-    /// The scale's own published colours. Fixed hex rather than a DS semantic
-    /// hue: this is somebody else's five-step scale and re-tinting it to our
-    /// green/amber/red would be re-grading the food.
+    /// The scale's own published colours (`DataInk.nutriScore`).
     private func nutriColor(_ letter: Character) -> Color {
-        switch letter {
-        case "A": Color(hex: "#038141")
-        case "B": Color(hex: "#85bb2f")
-        case "C": Color(hex: "#fecb02")
-        case "D": Color(hex: "#ee8100")
-        default:  Color(hex: "#e63e11")
-        }
+        DataInk.nutriScore(letter)
     }
 
     // MARK: - Shared parts

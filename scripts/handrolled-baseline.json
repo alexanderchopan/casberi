@@ -1,15 +1,5 @@
 {
- "colour": {
-  "Screens/AddressBookViews.swift": 1,
-  "Screens/FeedScreen+Scroll.swift": 1,
-  "Screens/FeedScreen+WalletRoom.swift": 1,
-  "Screens/MakePrivateChat.swift": 1,
-  "Screens/PurchaseStageView.swift": 5,
-  "Screens/ShapedRows.swift": 5,
-  "Screens/ThingContent.swift": 26,
-  "Screens/WalletHistoryScreen.swift": 1,
-  "Shell/MoveGrow.swift": 1
- },
+ "colour": {},
  "curve": {
   "GenUI/GenRenderer.swift": 12,
   "Screens/AccountScreen.swift": 1,

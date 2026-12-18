@@ -599,6 +599,10 @@ enum DS {
         #endif
         static let s6: CGFloat = 24   // macro — unchanged
         static let s8: CGFloat = 32   // macro — unchanged
+        /// An optical nudge: a line set 2pt off its neighbour so it reads aligned.
+        static let hair: CGFloat = 2
+        /// Room under a tray's list so its last row clears the foot and keyboard.
+        static let trayFoot: CGFloat = 96
     }
 
     // MARK: - Device naming (Mac Catalyst polish, 2026-07-31)
@@ -953,6 +957,10 @@ enum DS {
         /// bubbles do (canvas "The chat look, across the app").
         static let widget: CGFloat = 22
         static let pill: CGFloat = 9999
+        /// A bar, a swatch or a pin drawn inside a figure.
+        static let mark: CGFloat = 3
+        /// A floating glass panel over content (a viewer's controls, a page's foot).
+        static let glass: CGFloat = 26
         /// App-icon squircle ratio — brief §8: 22.37%.
         static let appIconRatio: CGFloat = 0.2237
         static func appIcon(_ size: CGFloat) -> CGFloat { size * appIconRatio }
@@ -1078,6 +1086,18 @@ enum DS {
         static let stamp = Animation.spring(duration: 0.3, bounce: 0.4)
         /// A highlight letting go, once it has been seen.
         static let fade = Animation.easeOut(duration: 0.5)
+        /// A chart's line or a figure drawing itself in (`ChartEntrance.wipe`).
+        static let draw = Animation.easeOut(duration: ChartEntrance.wipe)
+        /// One thing giving way to the next in place: a list swapped under a
+        /// chip, a veil lifting, a row's mark crossing over.
+        static let swap = Animation.easeOut(duration: 0.2)
+        /// Following a finger or a live reading (a chart scrubbed, a level).
+        static let scrub = Animation.snappy(duration: 0.15)
+        /// Something waiting, breathing until it is done. Repeats; stop it
+        /// by animating the value back with `nil`.
+        static let breathe = Animation.easeInOut(duration: 0.85).repeatForever(autoreverses: true)
+        /// A fill that runs at the speed of time (a hold, a level, progress).
+        static func progress(_ duration: Double) -> Animation { .linear(duration: duration) }
         // `tear` WAS HERE and is deleted (prd §583, 2026-09-03). It was the
         // spring the receipt's teeth cut in on when a record settled while
         // somebody was looking at it; §583 removed the paper, so there is no

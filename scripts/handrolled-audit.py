@@ -49,9 +49,11 @@ PATTERNS = {
         r"\.font\(\s*\.system\(\s*size:|\bFont\.system\(\s*size:"
         r"|\bUIFont\.(?:systemFont|boldSystemFont|monospacedSystemFont|monospacedDigitSystemFont)\(\s*ofSize:"
     ),
+    # A literal only: a colour computed from data (a mark's own hex, a pixel
+    # read off a picture) is the data's, not a hand-picked colour.
     "colour": re.compile(
-        r"\bColor\(\s*(?:red:|hex:|white:|hue:|\.sRGB|#colorLiteral)"
-        r"|\bUIColor\(\s*(?:red:|white:|hue:|hex:)"
+        r"\bColor\(\s*(?:(?:red|hex|white|hue):\s*[\"\d.]|\.sRGB\s*,\s*(?:red|white):\s*[\d.]|#colorLiteral)"
+        r"|\bUIColor\(\s*(?:red|white|hue|hex):\s*[\"\d.]"
     ),
     # With arguments it is always a curve; bare (`.easeInOut`, `.spring`) only on a
     # line that animates, since `.linear` is also the Linear bridge's case.
@@ -240,6 +242,8 @@ def self_test():
     check("colour caught", kinds("Color(red: 0.1, green: 0.2, blue: 0.3)") == ["colour"])
     check("hex colour caught", kinds('Color(hex: "#121214")') == ["colour"])
     check("DS ink passes", kinds("Text(x).foregroundStyle(DS.textPrimary)") == [])
+    check("a colour from data passes", kinds("Color(hex: act.hex)") == [])
+    check("a computed UIColor passes", kinds("UIColor(red: r * 0.5, green: g, blue: b, alpha: 1)") == [])
     check("curve caught", kinds("withAnimation(.easeInOut(duration: 0.3)) { }") == ["curve"])
     check("bare spring caught", kinds("withAnimation(.spring) { }") == ["curve"])
     check("DS.Motion passes", kinds("withAnimation(DS.Motion.standard) { }") == [])
