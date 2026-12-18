@@ -841,6 +841,16 @@ step "Design-template audit"
 "$ROOT/scripts/ds-template-audit.py" || fail "a template is drawn by hand outside Design/ — see the output above"
 print -P "%F{green}✓ design-template audit%f"
 
+# Design drawn by hand outside Design/ — raw font sizes, literal colours,
+# curves, radii and paddings, and row views that compose no row component —
+# held to the count each file had on 2026-12-18 (scripts/handrolled-baseline.json).
+# A file over its count fails; a fix that lowers one is taken in with --lower.
+step "Hand-rolled design audit"
+"$ROOT/scripts/handrolled-audit.py" --self-test >/dev/null \
+  || fail "the hand-rolled design audit's own self-test failed — the check is broken, not the code"
+"$ROOT/scripts/handrolled-audit.py" || fail "design drawn by hand outside Design/ grew — see the output above"
+print -P "%F{green}✓ hand-rolled design audit%f"
+
 # A `UserDefaults` write inside a lock is a synchronous notification post
 # inside a lock, and SwiftUI observes that notification: its observer takes
 # the update lock that every view body already holds while waiting for the

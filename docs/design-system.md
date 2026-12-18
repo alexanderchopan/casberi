@@ -4,7 +4,7 @@ What to build with, and the few rules for using it. This is the current state on
 
 A design decision changes this page in the same commit as the code, with the reason in the commit message. Keep it short: a rule goes in only if a screen would break it without being told.
 
-**The one rule.** Build from the components below. If none fits, add one to `Design/` first, then use it. A screen never draws its own row, sheet, pill or button style (`ds-template-audit.py`).
+**The one rule.** Build from the components below. If none fits, add one to `Design/` first, then use it. A screen never draws its own row, sheet, pill or button style (`ds-template-audit.py`). Raw font sizes, literal colours, curves, radii and paddings, and rows that compose no row component, are held to a shrinking count per file (`handrolled-audit.py`).
 
 ## Principles: Crafted, in practice
 
