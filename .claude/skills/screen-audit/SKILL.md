@@ -38,14 +38,14 @@ Recurring sweep that catches regressions between working sessions. Everything ru
    - Dynamic Type XXL: `xcrun simctl ui booted content_size extra-extra-large`, re-sweep, then restore `medium` (note the underscore in `content_size`). **Broken on the iOS 26.5 runtime (verified 2026-07-20):** the setter and read-back report XXL but nothing rescales — not even the system Settings app, after reboot, in any app. XXL shots there come back pixel-identical to medium; that is the override failing, NOT the app ignoring Dynamic Type (the app's ramp demonstrably scaled on the 26.0 runtime, `scripts/output/20260711-010010/xxl-home.png` vs `home.png`). If an XXL shot looks unscaled, screenshot the system Settings app first — if that's unscaled too, mark the Dynamic Type step environment-uncovered and move on; do NOT file a typography bug or "fix" `Typography.swift`. The override works on the iOS 27.0 runtime (verified 2026-11-09: the whole ramp scaled), so an XXL defect shot there is the app's.
 
 4. **Review each screenshot against the law**:
-   - `docs/build-brief.md` §8 + CLAUDE.md "Design law" (no hairlines, zero exceptions; Apps is one bubble per section; no glass on content, tray grammar, no dead controls, no fake status)
+   - `docs/design-system.md` (its principles, surfaces, screens and bans: no hairlines, zero exceptions; Apps is one bubble per section; no glass on content, tray grammar, no dead controls, no fake status)
    - `docs/product.md` and `docs/design-system.md` — flag any screen contradicting them (`docs/prd.md` is frozen history)
    - Empty/denied/unavailable states render honestly (no blank panes, no lying copy)
 
 5. **Doc-drift check** — the docs and this skill can fall out of sync with each other and with the app; drift is a finding like any other:
-   - CLAUDE.md "Design law" digest vs `docs/prd.md` rulings: read both, flag any rule the PRD has superseded but the digest still states (or vice versa).
-   - Walk-list coverage: compare `Casberi/Casberi/Screens/` and the hook list in CLAUDE.md against step 3's walk list — flag any screen or hook the audit never visits.
-   - `git log --oneline -5 -- docs/ CLAUDE.md` — if the law changed recently, say so in the report so findings are read against the right version.
+   - `docs/design-system.md` vs `docs/design-decisions.md`: flag a screen that brings back something the record says was declined, and any rule the system states that the code no longer follows.
+   - Walk-list coverage: compare `Casberi/Casberi/Screens/` and the hook list in `docs/hooks/index.md` against step 3's walk list — flag any screen or hook the audit never visits.
+   - `git log --oneline -5 -- docs/ .claude/CLAUDE.md` — if the law changed recently, say so in the report so findings are read against the right version.
 
 6. **Report**: a short findings list ordered by severity — regressions first, then honesty violations, then polish. Always include the perf pass's three numbers (launch / memory / answer) so the trend is on the record even when nothing flags. Each finding names the screenshot file and the doc/ruling it violates. No findings = say so plainly. Do NOT fix anything during an audit run unless asked; findings go to the user (or the session report) for triage.
 

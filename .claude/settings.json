@@ -68,8 +68,15 @@
       "Bash(scripts/testflight.sh*)",
       "Bash(scripts/testflight-public-beta.sh*)",
       "Bash(xcrun cktool *)",
-      "Bash(gh repo *)",
-      "Bash(gh release *)"
+      "Bash(gh release create *)",
+      "Bash(gh release delete *)",
+      "Bash(gh release edit *)",
+      "Bash(gh release upload *)",
+      "Bash(gh repo edit *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh repo archive *)",
+      "Bash(gh repo rename *)",
+      "Bash(gh repo create *)"
     ]
   }
 }
