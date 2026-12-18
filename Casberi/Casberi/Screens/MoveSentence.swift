@@ -3587,6 +3587,7 @@ struct MoveSentence: View, Equatable {
         if v != .send { privateOnly = false; chatToken = nil }
         if v != .swap { privateAfterSwap = nil }
         PrivateCompare.shared.send = nil
+        if v != .send { PrivateCompare.shared.chat = nil }
         withAnimation(DS.Motion.standard) {
             open = nil
             guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || peerPick != nil else { return }
@@ -3890,6 +3891,7 @@ struct MoveSentence: View, Equatable {
     private func chatLeave() {
         privateOnly = false
         chatToken = nil
+        PrivateCompare.shared.chat = nil
         // It rose from its own door, not from Send's bubble: no shrink.
         backToMenu(shrinks: false)
     }
@@ -3977,6 +3979,14 @@ struct MoveSentence: View, Equatable {
         // its answers as they stood.
         if privateOnly, privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen {
             privateMode = nil; aztecMode = nil; railgunOpen = false; tacitOpen = false
+            open = nil
+            return
+        }
+        // Earn's private Aave row opens Privacy Pools' page over Earn: its
+        // back is Earn, as Tacit's pages from Earn already go back there
+        // (the 2026-12-17 walk landed on the menu).
+        if verb == .lend, privateMode != nil {
+            privateMode = nil
             open = nil
             return
         }
@@ -9018,7 +9028,9 @@ struct MoveSentence: View, Equatable {
         // Who sells it and what you pay from, under the figure; the price in
         // the token is the seller's, said on the receipt once it answers.
         // What you have stands at Pay with's end, as From's does (review item 6).
-        if verb == .buy { return (String(localized: "Sold by") + " Bitrefill", DS.textSecondary) }
+        // Once a figure is typed the receipt under it says who sells it
+        // (the 2026-12-17 walk: "Sold by Bitrefill" twice, one over the other).
+        if verb == .buy { return amount.isEmpty ? (String(localized: "Sold by") + " Bitrefill", DS.textSecondary) : nil }
         // **A FIGURE HELIOS COULD NOT PROVE SAYS SO (ruled 2026-12-08).** It
         // was read from the node as before and shown as any other; only the
         // Nodes page said which was which. Before a digit, where the balance

@@ -81,7 +81,10 @@ final class PoolsSwap {
             let units = have(p.symbol)
             guard units != "0", !units.isEmpty else { return nil }
             let whole = value(units, p)
-            return Held(symbol: p.symbol, figure: PrivateMoney.figure(units, decimals: p.underlyingDecimals, symbol: p.symbol),
+            // The amount alone, as Send's Privacy Pools rows and Swap's
+            // Railgun rows under it say theirs: the symbol leads the row
+            // ("ETH 0.29 ETH" stood in Swap's From, 2026-12-17 walk).
+            return Held(symbol: p.symbol, figure: RailgunHoldings.figure(units, decimals: p.underlyingDecimals),
                         usd: whole.flatMap { w in prices[p.symbol.lowercased()].map { w * $0 } })
         }
     }

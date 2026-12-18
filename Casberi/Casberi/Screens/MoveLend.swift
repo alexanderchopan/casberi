@@ -517,9 +517,11 @@ struct MoveLendSentence<Head: View>: View {
         guard let m = market else { return [] }
         let coin: MoveFactLead = .token(m.symbol)
         var out: [MoveDeckFacts.Fact] = []
-        // Claiming is not earning: the figure is the Amount's own.
-        if hasAny, !move.claims, let have = move.haveFigure {
-            out.append(.init(name: move.mode == .lend ? String(localized: "You have") : String(localized: "Earning"), value: have, lead: coin))
+        // Claiming is not earning: the figure is the Amount's own. Depositing,
+        // what you have is From's already: under "This deposit" it read as
+        // the deposit (the 2026-12-17 walk: $248.40 over a 124.2 USDC one).
+        if hasAny, !move.claims, move.mode != .lend, let have = move.haveFigure {
+            out.append(.init(name: String(localized: "Earning"), value: have, lead: coin))
         }
         if let get = ollaYouGet {
             out.append(.init(name: String(localized: "You get"), value: get, lead: .brand("Olla")))

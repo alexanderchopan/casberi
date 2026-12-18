@@ -48,8 +48,13 @@ struct MakePrivateChat: View {
     /// The rates are still being asked for.
     var ratesReading = false
 
-    /// What each card's line answers: nil is Earns.
-    @State private var topic: PrivatePlaces.Question?
+    /// What each card's line answers: nil is Earns. Kept outside the view,
+    /// so a place's page and its Back find it as it stood (the 2026-12-17
+    /// walk: Cost picked, Railgun opened, Back came back on Earns).
+    private var topic: PrivatePlaces.Question? {
+        get { PrivateCompare.shared.chat }
+        nonmutating set { PrivateCompare.shared.chat = newValue }
+    }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }
 
@@ -150,7 +155,7 @@ struct MakePrivateChat: View {
 
     /// What the cards' lines answer: one choice, Earns first.
     private var topics: some View {
-        PrivatePlaceTopics(topic: $topic)
+        PrivatePlaceTopics(topic: Binding(get: { PrivateCompare.shared.chat }, set: { PrivateCompare.shared.chat = $0 }))
             .transition(arrives)
     }
 
@@ -187,6 +192,8 @@ struct MakePrivateChat: View {
 @MainActor @Observable final class PrivateCompare {
     static let shared = PrivateCompare()
     var send: PrivatePlaces.Question?
+    /// Make private's thread's choice, standing while a place's page opens.
+    var chat: PrivatePlaces.Question?
 }
 
 /// **ONE COMPARISON, WHEREVER YOU START (2026-12-17).** Earns, How soon,
