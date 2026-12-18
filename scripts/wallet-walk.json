@@ -389,5 +389,525 @@
    "Exit demo",
    "Move"
   ]
+ },
+ {
+  "id": "act-send",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-moveSendDraft",
+   "20|0x8ba1f109551bd432803012645ac136ddd64dba72|USDC@Base"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "act-swap",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-moveSwapDraft",
+   "0.05|ETH|USDC"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "act-sweep",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-moveSweepDraft",
+   "5"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "act-buy-card",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-moveDepositDraft",
+   "50|USDC"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "act-gift-card",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-bitrefillSample",
+   "YES",
+   "-moveBuyDraft",
+   "Amazon|25"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "act-receive",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-openMoveVerb",
+   "receive"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "act-earn",
+  "launch": [
+   "demo",
+   "-moveLend",
+   "lend"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "act-earn-olla",
+  "launch": [
+   "demo",
+   "-ollaSample",
+   "YES",
+   "-ollaOpen",
+   "lend"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "private-pools-in",
+  "launch": [
+   "demo",
+   "-moveToPrivate",
+   "YES"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "private-pools-send",
+  "launch": [
+   "demo",
+   "-movePrivateSend",
+   "YES",
+   "-privateMoneySample",
+   "YES",
+   "-movePrivateTo",
+   "0x8ba1f109551bd432803012645ac136ddd64dba72"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "private-railgun-in",
+  "launch": [
+   "demo",
+   "-moveRailgun",
+   "in"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "private-railgun-send",
+  "launch": [
+   "demo",
+   "-moveRailgun",
+   "send"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "private-railgun-swap",
+  "launch": [
+   "demo",
+   "-moveRailgun",
+   "swap"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "private-aztec-in",
+  "launch": [
+   "demo",
+   "-moveToAztec",
+   "YES"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "private-aztec-send",
+  "launch": [
+   "demo",
+   "-moveToAztec",
+   "send"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "tacit-pay",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "open",
+   "-tacitReelSample",
+   "pay"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "tacit-payto",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "open",
+   "-tacitReelSample",
+   "payto"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "tacit-to",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "open",
+   "-tacitReelSample",
+   "to"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "tacit-shield",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "open",
+   "-tacitReelSample",
+   "shield"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "tacit-swap",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "open",
+   "-tacitReelSample",
+   "swap"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "tacit-join",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "open",
+   "-tacitReelSample",
+   "join"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "tacit-receive",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "open",
+   "-tacitReelSample",
+   "receive"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "tacit-earn",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "open",
+   "-tacitReelSample",
+   "earn"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "tacit-out",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "open",
+   "-tacitReelSample",
+   "out"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "tacit-back",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "open",
+   "-tacitReelSample",
+   "back"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "starfish-add",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "starfish",
+   "-starfishOpen",
+   "add"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "starfish-move",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "starfish",
+   "-starfishOpen",
+   "move"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "starfish-out",
+  "launch": [
+   "demo",
+   "-openMove",
+   "YES",
+   "-tacitSample",
+   "starfish",
+   "-starfishOpen",
+   "ETH"
+  ],
+  "wait": 10,
+  "scrolls": 3,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
  }
 ]

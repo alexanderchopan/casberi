@@ -329,6 +329,31 @@ else
   print -r -- "move decks: no report — read /tmp/nightly-move-decks.log"
 fi
 
+# THE ACTION WALK (owner, 2026-12-18: "walk all the move and wallet actions
+# and make private actions in some nightly"; "make sure to run Tacit actions
+# too"). Every button on each Move, make-private, Tacit and Starfish page,
+# pressed by tap over the demo; holds never fire, so nothing is signed or
+# sent. A crash or a page that never opened FILES, keyed
+# `action-walk-<page>`; a button that did nothing is reported only.
+WALK_IDS=($(python3 -c 'import json,sys; print(" ".join(p["id"] for p in json.load(open(sys.argv[1])) if p["id"].split("-")[0] in ("act","private","tacit","starfish")))' "$ROOT/scripts/wallet-walk.json"))
+"$ROOT/scripts/wallet-walk.sh" "${WALK_IDS[@]}" > /tmp/nightly-action-walk.log 2>&1
+WALK_DIR=$(print -l -- "$ROOT"/scripts/output/wallet-walk-*(/om[1]N) 2>/dev/null)
+if [[ -n "$WALK_DIR" && -f "$WALK_DIR/walk.tsv" ]]; then
+  WALKED=$(cut -f1 "$WALK_DIR/walk.tsv" | sort -u | wc -l | tr -d ' ')
+  print -r -- "action walk: $WALKED of ${#WALK_IDS} pages, $(grep -c $'\tNOTHING' "$WALK_DIR/walk.tsv") presses did nothing"
+  typeset -a WFIND
+  while IFS=$'\t' read -r wpage wlabel wverdict wrest; do
+    case "$wverdict" in CRASHED|LEFT-APP) ;; *) [[ "$wlabel" == UNREACHED ]] || continue ;; esac
+    WFIND+=(--finding "action-walk-$wpage" "Action walk \"$wpage\": $wlabel $wverdict" "The action walk on the Mac nightly at $TS on \`$SHA\` pressed \`$wlabel\` on \`$wpage\`: $wverdict.
+
+Its screenshots: \`${WALK_DIR#$ROOT/}/$wpage-*\`. Re-run with \`scripts/wallet-walk.sh $wpage\`.")
+  done < "$WALK_DIR/walk.tsv"
+  WCOMPLETE=(); (( WALKED == ${#WALK_IDS} )) && WCOMPLETE=(--complete)
+  python3 "$ROOT/scripts/file-findings.py" --source action-walk --sha "$SHA" $WCOMPLETE "${WFIND[@]}"
+else
+  print -r -- "action walk: no report — read /tmp/nightly-action-walk.log"
+fi
+
 # Prune: keep the most recent $KEEP mac-* dirs, drop the rest. Journeys keep
 # as many nights: each holds a screenshot per step.
 print -l -- "$ROOT"/scripts/output/mac-*(/om) 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do
@@ -338,6 +363,9 @@ print -l -- "$ROOT"/scripts/output/journeys-*(/omN) 2>/dev/null | tail -n +$((KE
   rm -rf "$old"
 done
 print -l -- "$ROOT"/scripts/output/app-pages-*(/omN) 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do
+  rm -rf "$old"
+done
+print -l -- "$ROOT"/scripts/output/wallet-walk-*(/omN) 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do
   rm -rf "$old"
 done
 
