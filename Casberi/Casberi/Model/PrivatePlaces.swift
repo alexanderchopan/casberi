@@ -63,6 +63,14 @@ enum PrivatePlaces {
         var railgun = false
         /// A Tacit account is open here (Tacit and Starfish).
         var tacit = false
+        /// **TACIT TAKES ETH TOO (owner, 2026-12-18: "it's not offering
+        /// Tacit").** Tacit (V1)'s pool has a deposit address on Ethereum:
+        /// ETH sent to it moves into the pool. True when that address is
+        /// Ethereum's.
+        var tacitETH = false
+        /// A Tacit account was read but this account has no co-signer to
+        /// open it: the thread says so instead of leaving Tacit out unsaid.
+        var tacitNeedsCoSigner = false
     }
 
     /// The figures read live; nil is unread.
@@ -91,7 +99,7 @@ enum PrivatePlaces {
         if open.pools, poolsTokens.contains(s) { out.append(.pools) }
         if open.railgun { out.append(.railgun) }
         if open.tacit, starfishTokens.contains(s) { out.append(.starfish) }
-        if open.tacit, s == "TAC" { out.append(.tacit) }
+        if open.tacit, s == "TAC" || (s == "ETH" && open.tacitETH) { out.append(.tacit) }
         return out
     }
 
@@ -109,6 +117,9 @@ enum PrivatePlaces {
         case .pools: return read.poolsRate.map { String(localized: "Earns \(percent($0)) in Aave") }
         // Starfish publishes no rate for what it holds (TacitStarfish).
         case .starfish: return String(localized: "Earns at no published rate")
+        // ETH in Tacit's pool is hidden, not lent: the fees are the TAC chain's.
+        case .tacit where symbol.uppercased() == "ETH":
+            return String(localized: "Earns nothing")
         case .tacit:
             return read.tacitRate.map { String(localized: "Earns \(percent($0)) of Tacit's fees") }
                 ?? String(localized: "Earns a share of Tacit's fees")
@@ -122,7 +133,9 @@ enum PrivatePlaces {
         case (.soon, .pools): return String(localized: "15 min to hours")
         case (.soon, .railgun): return String(localized: "About an hour")
         case (.soon, .starfish): return String(localized: "About 5 minutes")
-        case (.soon, .tacit): return String(localized: "About a minute")
+        case (.soon, .tacit):
+            // ETH is paid to the pool's address and moved in after (Receive's words).
+            return symbol.uppercased() == "ETH" ? String(localized: "In a few minutes") : String(localized: "About a minute")
 
         case (.cost, .aztec): return String(localized: "0.5%")
         case (.cost, .pools):
@@ -132,6 +145,8 @@ enum PrivatePlaces {
             }
         case (.cost, .railgun): return String(localized: "0.25%")
         // Both quote their fee on their page, from the pool's own figures.
+        // ETH into Tacit is a send to its pool's address: its network fee.
+        case (.cost, .tacit) where symbol.uppercased() == "ETH": return String(localized: "Network fee")
         case (.cost, .starfish), (.cost, .tacit): return String(localized: "Quoted first")
 
         case (.limits, .aztec): return String(localized: "$100 a day, more with a co-signer")

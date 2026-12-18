@@ -45,6 +45,10 @@ struct MakePrivateChat: View {
     /// To Swap, the token in hand: off Ethereum, or a token no place takes.
     let swap: (Token) -> Void
     let leave: () -> Void
+    /// To Swap for TAC, Tacit's token, from a token Tacit does not take.
+    let swapForTAC: (Token) -> Void
+    /// To Security, where a co-signer is added (Tacit opens with one).
+    let addCoSigner: () -> Void
     /// The rates are still being asked for.
     var ratesReading = false
 
@@ -150,6 +154,19 @@ struct MakePrivateChat: View {
         } else if PrivatePlaces.takes(token.symbol, open: open).isEmpty {
             told(String(localized: "No private place takes \(token.symbol)."))
             reply(String(localized: "Swap it")) { swap(token) }
+        }
+        // **TACIT, WHEN IT IS YOURS (owner, 2026-12-18).** A token neither
+        // Tacit nor Starfish takes: Tacit is one swap away, said as what you
+        // would hold. A Tacit account with no co-signer here: said, with the
+        // way to add one, never left out unsaid.
+        let sym = token.symbol.uppercased()
+        if token.onEthereum, open.tacit, !PrivatePlaces.starfishTokens.contains(sym), sym != "ETH" {
+            told(String(localized: "Tacit takes TAC and ETH."))
+            reply(String(localized: "Swap it for TAC")) { swapForTAC(token) }
+        }
+        if token.onEthereum, open.tacitNeedsCoSigner, PrivatePlaces.starfishTokens.contains(sym) || sym == "ETH" {
+            told(String(localized: "Tacit opens with a co-signer on this account."))
+            reply(String(localized: "Add a co-signer")) { addCoSigner() }
         }
     }
 

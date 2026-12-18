@@ -1845,6 +1845,12 @@ struct MoveSentence: View, Equatable {
                 MakePrivateChat(tokens: chatTokens, places: chatPlaces, held: chatHeldFigures, reading: !heldEverywhere, chosen: $chatToken, open: chatOpen,
                                 read: chatRead(chatToken.flatMap { id in chatTokens.first { $0.id == id }?.symbol }),
                                 pick: chatPick, go: chatGo, swap: { t in chatSwap(t) }, leave: { withAnimation(DS.Motion.standard) { chatLeave() } },
+                                swapForTAC: { t in chatSwapForTAC(t) },
+                                addCoSigner: {
+                                    DSHaptic.selection()
+                                    chrome.moveTray = false
+                                    chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
+                                },
                                 ratesReading: chatRatesReading)
                     .transition(.opacity)
                     .task {
@@ -3818,17 +3824,58 @@ struct MoveSentence: View, Equatable {
         case .starfish:
             DSHaptic.selection()
             withAnimation(DS.Motion.standard) { open = nil; chrome.moveStarfish = t.symbol }
+        case .tacit where t.symbol.uppercased() == "ETH":
+            sendToTacitPool()
         case .tacit:
             DSHaptic.selection()
             withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
         }
     }
 
+    /// Tacit (V1)'s pool deposit address on Ethereum, when this account's
+    /// Tacit reading has one: ETH sent there moves into the pool.
+    private var tacitPoolAddress: String? {
+        guard TacitAccount.shared.connected, let r = TacitAccount.shared.reading, !r.receive.isEmpty,
+              r.receiveNetwork == nil || r.receiveNetwork == Op.ethereum.name else { return nil }
+        return r.receive
+    }
+
+    /// **ETH INTO TACIT IS A SEND (2026-12-18).** Tacit's page moves TAC;
+    /// ETH goes to its pool's deposit address, so Send opens with To filled:
+    /// Tacit, that address. The token in hand stays.
+    private func sendToTacitPool() {
+        guard let address = tacitPoolAddress else { return }
+        DSHaptic.selection()
+        withAnimation(DS.Motion.standard) {
+            privateOnly = false
+            chatToken = nil
+            to = "Tacit"
+            resolved = Recipient(address: EIP55.checksum(address), name: "Tacit", imitates: nil)
+            open = nil
+            focus = nil
+        }
+    }
+
+    /// From the thread, a token Tacit does not take: Swap on Ethereum, TAC
+    /// as what you get. Its landing offers Tacit's Make private
+    /// (`TacitAfterSwap`).
+    private func chatSwapForTAC(_ t: MakePrivateChat.Token) {
+        chatPick(t)
+        privateOnly = false
+        chatToken = nil
+        privateAfterSwap = nil
+        pickVerb(.swap)
+        guard let tac = YourAccountTokens.appTokens[1]?.first?.token else { return }
+        buy = Tokens.Listed(token: tac, name: tac.symbol, onList: true)
+        buyOn = nil
+    }
+
     /// The places this phone can move into, as Send offers them.
     private var chatOpen: PrivatePlaces.Open {
         PrivatePlaces.Open(aztec: (YourAccountKey.address != nil || DemoMode.isActive) && AztecProver.isAvailable,
                            pools: PrivateMove.available, railgun: RailgunPocket.available,
-                           tacit: TacitAccount.shared.connected)
+                           tacit: TacitAccount.shared.connected, tacitETH: tacitPoolAddress != nil,
+                           tacitNeedsCoSigner: !DemoMode.isActive && TacitAccount.shared.reading != nil && YourAccountFacts.coSigners.isEmpty)
     }
 
     /// The figures the thread says, read live; the demo's are Receive's.
@@ -7236,8 +7283,11 @@ struct MoveSentence: View, Equatable {
                 && (picked == nil || (network == Op.ethereum && ["ETH", "USDC", "WETH"].contains(picked ?? "")))
                 && searched("Aztec")
             // TAC on Ethereum, sent, with a co-signer to open Tacit (prd §1976).
+            // ETH too, to its pool's deposit address (2026-12-18).
+            let tacitETHHere = picked == "ETH" && network == Op.ethereum && tacitPoolAddress != nil
             let takesTacit = verb == .send && TacitAccount.shared.connected
-                && (with == nil || (network == Op.ethereum && with?.token.contract?.lowercased() == TacitPocket.tacToken.lowercased()))
+                && (with == nil || (network == Op.ethereum && with?.token.contract?.lowercased() == TacitPocket.tacToken.lowercased())
+                    || tacitETHHere)
                 && searched("Tacit")
             // **ONE SCROLL, EVERY SECTION TITLED (prd §1916, user, 2026-11-19:
             // "don't know what 'people' means, are these 'recent'? also they
@@ -7386,6 +7436,7 @@ struct MoveSentence: View, Equatable {
             if takesTacit {
                 toRow("Tacit", sub: privateLine(.tacit, base: nil, picked: picked, comparing: comparing),
                       trailing: placeFigure(totals["tacit"].map { max(0, $0 - starfishUSD) }), image: "brand-tacit") {
+                    if tacitETHHere { sendToTacitPool(); return }
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
                 }

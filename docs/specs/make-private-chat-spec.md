@@ -162,3 +162,15 @@ from the totals, so no card is brought forward.
 - VoiceOver reads each answer as place then figure; the largest type wraps.
 - A harness holds the facts table: every place and token has an answer, and an
   unread figure never prints a number.
+
+## Tacit, when it is yours (2026-12-18)
+
+- Tacit (V1) takes ETH as well as TAC: the card opens Send with To filled as
+  Tacit, its pool's deposit address on Ethereum (`tacitPoolAddress`). Its
+  lines: Earns nothing, In a few minutes, Network fee.
+- A token neither Tacit nor Starfish takes: "Tacit takes TAC and ETH." and
+  Swap it for TAC (Swap on Ethereum, TAC as what you get).
+- A Tacit reading and no co-signer: "Tacit opens with a co-signer on this
+  account." and Add a co-signer (Security). The demo always has one, so this
+  reply is not seen there.
+

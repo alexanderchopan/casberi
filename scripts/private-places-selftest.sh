@@ -31,6 +31,13 @@ check(P.takes("usdt", open: all) == [.pools, .railgun], "USDT, any case: Privacy
 check(P.takes("LINK", open: all) == [.railgun], "LINK: Railgun alone")
 check(P.takes("TAC", open: all) == [.railgun, .starfish, .tacit], "TAC: Railgun, Starfish, Tacit")
 check(P.takes("ETH", open: P.Open(railgun: true)) == [.railgun], "a place not open here is not listed")
+// Tacit takes ETH where its pool's deposit address is on Ethereum (2026-12-18).
+let tacitETH = P.Open(aztec: true, pools: true, railgun: true, tacit: true, tacitETH: true)
+check(P.takes("ETH", open: tacitETH) == [.aztec, .pools, .railgun, .starfish, .tacit], "ETH: Tacit beside Starfish when its pool takes ETH")
+check(!P.takes("ETH", open: all).contains(.tacit), "ETH: no Tacit without its pool's address on Ethereum")
+check(!P.takes("USDC", open: tacitETH).contains(.tacit), "USDC never goes to Tacit")
+check(P.earns(.tacit, symbol: "ETH", read: read) == "Earns nothing", "ETH in Tacit's pool earns nothing: the fees are TAC's")
+check(P.answer(.cost, .tacit, symbol: "ETH", read: read) == "Network fee", "ETH into Tacit costs its send's fee")
 check(P.takes("USDC", open: P.Open()).isEmpty, "nothing open, nothing listed")
 check(!P.takes("WETH", open: all).contains(.pools), "Privacy Pools refuses WETH")
 for s in ["ETH", "USDC", "USDT", "WETH", "TAC", "DAI", "LINK"] {
@@ -90,6 +97,7 @@ mutate() {
   print "  ok   catches  $why"
 }
 mutate "Privacy Pools takes WETH"           's/poolsTokens: Set<String> = \["ETH", "USDC", "USDT"\]/poolsTokens: Set<String> = ["ETH", "USDC", "USDT", "WETH"]/'
+mutate "Tacit takes ETH without its pool"   's/s == "ETH" \&\& open\.tacitETH/s == "ETH"/'
 mutate "a closed place is listed"           's/if open\.railgun \{ out\.append\(\.railgun\) \}/out.append(.railgun)/'
 mutate "an unread rate is guessed"          's/return read\.poolsRate\.map \{ String\(localized: "Earns \\\(percent\(\$0\)\) in Aave"\) \}/return String(localized: "Earns \\(percent(read.poolsRate ?? 0.02)) in Aave")/'
 mutate "Aztec moves in at a send's pace"    's/case \(\.soon, \.aztec\): return String\(localized: "5 to 15 minutes"\)/case (.soon, .aztec): return String(localized: "About 20 seconds")/'

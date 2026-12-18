@@ -212,7 +212,14 @@ Make private and Bridge live inside those pages.
   (Earns, How soon, Cost, Limits, Who you can pay) and change their lines in
   the same words; Earn's private Aave row reads the same rate. A token sent
   across to Ethereum is offered Make private once it arrives there, never
-  when the swap lands on Base.
+  when the swap lands on Base. **Tacit is offered when it is yours
+  (2026-12-18, owner: "it's not offering Tacit"):** Tacit (V1) takes TAC and
+  ETH, ETH as a send to its pool's deposit address on Ethereum (earning
+  nothing: the fees are TAC's); Starfish (V2) takes ETH, TAC and DAI. Any
+  other Ethereum token is answered "Tacit takes TAC and ETH." with Swap it
+  for TAC, whose landing offers Tacit. A Tacit account with no co-signer here
+  is said ("Tacit opens with a co-signer on this account.") with Add a
+  co-signer, never left out unsaid.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or
