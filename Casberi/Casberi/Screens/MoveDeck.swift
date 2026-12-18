@@ -291,7 +291,10 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     @ViewBuilder let content: () -> Content
     @ViewBuilder let word: () -> Word
 
-    @State private var paperEnd: CGFloat = 0
+    /// Each scroll's words' end, by the scroll: two stand at once while
+    /// one fades out, and the paper reaches the lower.
+    @State private var paperEnds: [UUID: CGFloat] = [:]
+    private var paperEnd: CGFloat { paperEnds.values.max() ?? 0 }
     /// How much taller than one line the foot stands (a word wrapped at a
     /// large text size): the body clears it too (review item 4).
     @State private var footExtra: CGFloat = 0
@@ -334,7 +337,11 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
                 .frame(maxHeight: .infinity)
             }
             .environment(\.movePaper, paper)
-            .onPreferenceChange(MovePaperEndKey.self) { paperEnd = $0 }
+            // The scroll reports its words' end straight here: a preference
+            // from inside its ScrollView stopped arriving after the first, so
+            // a line added later (a farm's quoted Fee) hung under the torn
+            // edge (walked 2026-12-17).
+            .environment(\.movePaperEnd, { id, end in if paperEnds[id] != end { paperEnds[id] = end } })
             .background(alignment: .top) {
                 if paper { MoveReadyPaper(end: paperEnd, top: MoveReceipt.gap - DS.Space.s2) }
             }
@@ -448,33 +455,35 @@ struct MoveReadyPaper: View {
 
 /// Where a deck's paper ends: the bottom of its scroll's words, in the
 /// deck's own space (`MoveReceiptDeck.paper`).
-struct MovePaperEndKey: PreferenceKey {
+enum MovePaperEndKey {
     static let space = "moveDeckPaper"
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 struct MoveDeckScroll<Content: View>: View {
     var spacing: CGFloat = 0
     @ViewBuilder let content: () -> Content
     @Environment(\.movePaper) private var paper
+    @Environment(\.movePaperEnd) private var reportEnd
     @State private var end: CGFloat = 0
+    @State private var id = UUID()
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: spacing) { content() }
                 .padding(.horizontal, paper ? DSBubble.outset : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(MovePaperEndKey.space)).maxY } action: { end = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(MovePaperEndKey.space)).maxY } action: { end = $0; reportEnd?(id, $0) }
                 .padding(.vertical, DS.Space.s2)
         }
+        // The paper can turn on after the words settled: say where they end.
+        .onChange(of: paper) { _, on in if on { reportEnd?(id, end) } }
+        .onDisappear { reportEnd?(id, nil) }
         .scrollIndicators(.hidden)
         // **A DECK THAT FITS STANDS STILL (user, 2026-12-09: "it still
         // scrolls up when there is nothing at the bottom of the screen"):**
         // it moves only when its rows run past the foot.
         .scrollBounceBehavior(.basedOnSize)
         .contentMargins(.bottom, MoveDeck.fade, for: .scrollContent)
-        .preference(key: MovePaperEndKey.self, value: paper ? end : 0)
         .transition(.opacity)
     }
 }
@@ -1148,6 +1157,11 @@ struct MoveAddAnotherWord: View {
 }
 
 private struct MoveFootCompactKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// Where a deck's paper ends, told by its scroll (`MoveDeckScroll`).
+    @Entry var movePaperEnd: ((UUID, CGFloat?) -> Void)? = nil
+}
+
 extension EnvironmentValues {
     /// The foot is too narrow for its lead's words (`MoveDeckFoot`).
     var moveFootCompact: Bool {

@@ -167,43 +167,13 @@ struct MovePadSide: View {
             // **THE WORD OVER ITS ANSWER, THE MARK LEADING (user,
             // 2026-12-06, of the canvas's pad D: "D for sure"):** a taller
             // row, read as the lists under it are, mark then words.
-            HStack(spacing: DS.Space.s3) {
-                Group {
-                    if let face {
-                        face.frame(width: MovePad.pillMark, height: MovePad.pillMark)
-                    } else if let mark {
-                        MoveRowMark(token: mark.token, network: placeName == nil ? mark.network : nil,
-                                    brand: mark.brand, size: MovePad.pillMark)
-                    } else {
-                        MovePadLead(glyph: glyph)
-                    }
-                }
-                .frame(width: MovePad.leadColumn, alignment: .leading)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: placeName.map { "\(word) · \($0)" } ?? word)
-                        .dsText(.label15)
-                        .foregroundStyle(tone == .open ? DS.moveInk : DS.textSecondary)
-                        .lineLimit(1)
-                    // **ONE RUNG, OPEN OR SHUT (Fable's Move review,
-                    // 2026-12-09, item 13):** a side still to choose is
-                    // quiet by its ink, never by its size, so opening the
-                    // row never makes its word jump.
-                    Text(verbatim: answer)
-                        .dsText(.heading24)
-                        .foregroundStyle(tone == .empty ? DS.textTertiary : ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    // At the accessibility sizes the fact stands under the
-                    // answer (item 12): beside it, "248.4 USDC" outgrew
-                    // the answer it explains.
-                    if let fact, typeSize.isAccessibilitySize {
-                        Text(verbatim: "\(fact.word) \(fact.value)")
-                            .dsText(.label15).monospacedDigit()
-                            .foregroundStyle(fact.warn ? DS.attentionInk : DS.textSecondary)
-                    }
-                }
-                .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
-                if let fact, !typeSize.isAccessibilitySize { fact.fixedSize() }
+            // **NOTHING IS CUT (owner, 2026-12-16):** where the label and
+            // the fact do not fit one line ("To · Ethere…" beside "You get
+            // ≈ 0.01554 ETH", walked 2026-12-17), the fact stands under the
+            // answer, as at the accessibility sizes.
+            ViewThatFits(in: .horizontal) {
+                content(under: typeSize.isAccessibilitySize)
+                content(under: true)
             }
             .foregroundStyle(ink)
             .padding(.horizontal, MovePad.inset + MovePad.plateOutset)
@@ -220,6 +190,49 @@ struct MovePadSide: View {
         .disabled(disabled)
         .accessibilityLabel(Text(verbatim: ([placeName.map { "\(word), \($0)" } ?? word, text] + (fact.map { [$0.word, $0.value] } ?? [])).joined(separator: ", ")))
         .accessibilityAddTraits(tone == .open ? [.isSelected] : [])
+    }
+
+    /// The mark, the word over its answer, and the fact beside it or, with
+    /// `under`, under the answer.
+    private func content(under: Bool) -> some View {
+        HStack(spacing: DS.Space.s3) {
+            Group {
+                if let face {
+                    face.frame(width: MovePad.pillMark, height: MovePad.pillMark)
+                } else if let mark {
+                    MoveRowMark(token: mark.token, network: placeName == nil ? mark.network : nil,
+                                brand: mark.brand, size: MovePad.pillMark)
+                } else {
+                    MovePadLead(glyph: glyph)
+                }
+            }
+            .frame(width: MovePad.leadColumn, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: placeName.map { "\(word) · \($0)" } ?? word)
+                    .dsText(.label15)
+                    .foregroundStyle(tone == .open ? DS.moveInk : DS.textSecondary)
+                    .lineLimit(1)
+                // **ONE RUNG, OPEN OR SHUT (Fable's Move review,
+                // 2026-12-09, item 13):** a side still to choose is
+                // quiet by its ink, never by its size, so opening the
+                // row never makes its word jump.
+                Text(verbatim: answer)
+                    .dsText(.heading24)
+                    .foregroundStyle(tone == .empty ? DS.textTertiary : ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                // At the accessibility sizes the fact stands under the
+                // answer (item 12): beside it, "248.4 USDC" outgrew
+                // the answer it explains.
+                if let fact, under {
+                    Text(verbatim: "\(fact.word) \(fact.value)")
+                        .dsText(.label15).monospacedDigit()
+                        .foregroundStyle(fact.warn ? DS.attentionInk : DS.textSecondary)
+                }
+            }
+            .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
+            if let fact, !under { fact.fixedSize() }
+        }
     }
 
     /// A side with a fact at its end keeps the page's width, so the fact

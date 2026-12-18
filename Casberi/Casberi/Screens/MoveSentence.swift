@@ -3690,8 +3690,11 @@ struct MoveSentence: View, Equatable {
                 lendMove.home = home
             }
         }
-        return AnyView(MoveKindTitle(kinds: [
-            MoveKindTitle.Kind(id: "home", word: String(localized: "Earn"), on: false) { leave(home: true, mode: .lend) },
+        // **ONE TITLE, ITS KINDS UNDER IT (design pass D22):** "Earn
+        // Deposit Withdraw" wrapped to three title lines here (walked
+        // 2026-12-17); Earn is the title, as on Earn's own pages, and Back
+        // goes home.
+        return AnyView(MoveDeckKinds(title: String(localized: "Earn"), kinds: [
             MoveKindTitle.Kind(id: "lend", word: String(localized: "Deposit"), on: on == .lend) {
                 if on != .lend { leave(home: false, mode: .lend) }
             },
@@ -3702,14 +3705,7 @@ struct MoveSentence: View, Equatable {
     }
 
     private func earnKinds(_ on: LendMove.Mode) -> AnyView {
-        AnyView(MoveKindTitle(kinds: [
-            MoveKindTitle.Kind(id: "home", word: String(localized: "Earn"), on: false) {
-                withAnimation(DS.Motion.standard) {
-                    tacitOpen = false; tacitOutOpen = false; tacitFarm = nil; tacitFarmJoin = nil; tacitPayTo = nil; tacitFromEarn = false
-                    lendMove.mode = .lend
-                    lendMove.home = true
-                }
-            },
+        AnyView(MoveDeckKinds(title: String(localized: "Earn"), kinds: [
             MoveKindTitle.Kind(id: "lend", word: String(localized: "Deposit"), on: on == .lend) {
                 withAnimation(DS.Motion.standard) { tacitOutOpen = false; tacitFarm = nil; tacitPayTo = nil; tacitOpen = true }
             },
@@ -4030,12 +4026,17 @@ struct MoveSentence: View, Equatable {
             open = nil
             return
         }
-        // Earn's private Aave row opens Privacy Pools' page over Earn: its
-        // back is Earn, as Tacit's pages from Earn already go back there
-        // (the 2026-12-17 walk landed on the menu).
+        // Earn's private Aave row opens Privacy Pools' page over Earn, and
+        // Earn's Tacit rows open Tacit's pages: their back is Earn (the
+        // 2026-12-17 walk landed on the menu from both).
         if verb == .lend, privateMode != nil {
             privateMode = nil
             open = nil
+            return
+        }
+        if verb == .lend, tacitFromEarn {
+            tacitOpen = false; tacitOutOpen = false; tacitFarm = nil; tacitFarmJoin = nil
+            tacitPayTo = nil; tacitElse = nil; tacitFromEarn = false
             return
         }
         // Sweep opens from Swap's From, so its back is Swap (2026-12-09).
