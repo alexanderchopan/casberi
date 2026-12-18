@@ -313,10 +313,18 @@ struct MoveStepCapsule: View {
     /// and seconds in Under way, then its day's row once it lands, so no slip
     /// stands over the list. A failure leaves the row and comes back here,
     /// for its tap to try again.
+    ///
+    /// Home too (owner, 2026-12-18, of a swap signing in Home's Under way
+    /// bubble and on the slip at once): Home's Under way bubble is
+    /// Transactions' own rows (2026-12-17), so there the slip stays down.
     private func rowSaysIt(_ run: PrivateSendSteps.Run) -> Bool {
-        guard PhoneHome.isOn, onShell, chrome.walletStanding,
-              chrome.walletSection == .activity, chrome.walletScope == nil else { return false }
-        return run.isRunning || run.ok == true
+        guard PhoneHome.isOn, onShell, chrome.walletScope == nil else { return false }
+        let home = overHome && (chrome.walletSection == nil || chrome.walletSection == .home)
+        let transactions = chrome.walletStanding && chrome.walletSection == .activity
+        // On Home the bubble goes when the move lands, so the slip still
+        // comes up to stamp it (`homeHolds`); Transactions has its day's row.
+        if transactions { return run.isRunning || run.ok == true }
+        return home && run.isRunning
     }
 
     /// The stamp, the tear off its roll, a rest, the fall, then the run goes.
