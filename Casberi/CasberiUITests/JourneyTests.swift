@@ -122,7 +122,8 @@ final class JourneyTests: XCTestCase {
         // Home draws no Day section and no + since categories became words
         // on Activity (prd §1813). Subscriptions stand whole on Spending's
         // page, Track last (f3fbdb83b, "as Cash App does"): Home's Spending
-        // row (§1870), then down the page to Track.
+        // row (§1870), then Track, which leads the page since 2026-12-18
+        // (scrollUntil returns at once when it is already in view).
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")

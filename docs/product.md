@@ -396,7 +396,7 @@ Pages behind Home, each with a way back by swiping right.
   started 2026-12-07) is one coin, the oldest, and one row under Earlier.
 - **The 2026-12-07 batch:** Places, Fees and Subscriptions lead with a typed
   head (caption, figure, one line) and no chart; Fees with no sends says so
-  and draws its empty list; Subscriptions' verb ends its list. Round-ups stamps "Saved"
+  and draws its empty list; Subscriptions' verb ended its list (it leads since 2026-12-18). Round-ups stamps "Saved"
   the first time its page opens after it moved into your private balance. A
   Watchlist price that moves while you look turns only its changed digits.
   A followed wallet you have read glides from New to Quiet. Money that
@@ -474,6 +474,11 @@ Pages behind Home, each with a way back by swiping right.
   category map (2026-12-07, user: it "isn't supposed to be there"; deleted
   with its model). Every add row on the Wallet's pages (Watch a token, Follow an
   account, Track a subscription) is one look: your reply, trailing (2026-12-15).
+  Track a subscription leads its list, under the calendar (owner, 2026-12-18:
+  a long list put it a scroll away). A charge your card made twice at one
+  price, the dearest two, is also an ask in Home's Needs you, last: "Track
+  Netflix" over its price and card. A tap tracks it; its long press says "Not
+  a subscription", and it is never asked again (`SubscriptionAsks`).
 - **Risks:** opens on how many you have not seen, the number on Home's door, and where they are (2026-12-15). Permissions (approvals, including one NFT's, and delegations) and threats (address
   poisoning, fake tokens, fake transfers). Opening a received transfer checks
   its sender again against the addresses you know today, so a lookalike that

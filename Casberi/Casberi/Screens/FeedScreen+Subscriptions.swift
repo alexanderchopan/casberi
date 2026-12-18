@@ -69,8 +69,8 @@ extension FeedScreen {
     }
 
     /// **THE SUBSCRIPTIONS TILE'S LIST (prd §1111).** Every one in the order
-    /// it next charges, then, under its own name, what the monthly total
-    /// leaves out (no price or no cadence, drawn grey), and Track last.
+    /// it next charges under Track, then, under its own name, what the
+    /// monthly total leaves out (no price or no cadence, drawn grey).
     ///
     /// **ONE LIST, NO CARDS (user, 2026-12-14, board A of "Subscriptions —
     /// three options": "it seems odd two things in a card and then the
@@ -89,6 +89,7 @@ extension FeedScreen {
         let counted = Self.subscriptionsByDate(all.filter { $0.monthly != nil || $0.amount == 0 })
         let left = Self.subscriptionsByDate(all.filter { $0.monthly == nil && $0.amount != 0 })
         let soonest = Self.nextRenewalDay(counted)
+        walletSubscriptionTrack
         if !counted.isEmpty {
             // The page names the list, so it draws no name (`walletPageNames`).
             walletCard(WalletSection.subscriptions.label, glyph: WalletSection.subscriptions.glyph) {
@@ -103,13 +104,12 @@ extension FeedScreen {
                 ForEach(left) { item in walletSubscriptionButton(item) }
             }
         }
-        walletSubscriptionTrack
     }
 
-    /// **THE VERB ENDS THE LIST (2026-12-07):** as Watch a token and Follow
-    /// an account do. It led, over the subscriptions it adds to. Your
-    /// reply since 2026-12-15 (`DSReplyActs`); it stands with none tracked, since it is how the
-    /// first one gets here.
+    /// **THE VERB LEADS THE LIST (owner, 2026-12-18, retiring 2026-12-07's
+    /// "the verb ends the list"):** a long list put Track a scroll away.
+    /// Your reply since 2026-12-15 (`DSReplyActs`); it stands with none
+    /// tracked, since it is how the first one gets here.
     private var walletSubscriptionTrack: some View {
         walletReplies([.init(SubscriptionWords.track) { feedSheet = .subscriptionAdd }])
     }
