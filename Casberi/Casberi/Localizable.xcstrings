@@ -309,6 +309,34 @@
         }
       }
     },
+    "Earns %@, measured" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rinde %@, medido"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收益 %@(实测)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利回り %@(実測)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수익 %@ (실측)"
+          }
+        }
+      }
+    },
     "Finish, and a relay adds it" : {
       "localizations" : {
         "es" : {

@@ -36,6 +36,10 @@ let tacitETH = P.Open(aztec: true, pools: true, railgun: true, tacit: true, taci
 check(P.takes("ETH", open: tacitETH) == [.aztec, .pools, .railgun, .starfish, .tacit], "ETH: Tacit beside Starfish when its pool takes ETH")
 check(!P.takes("ETH", open: all).contains(.tacit), "ETH: no Tacit without its pool's address on Ethereum")
 check(!P.takes("USDC", open: tacitETH).contains(.tacit), "USDC never goes to Tacit")
+// Starfish's measured rate, once a day of marks gives one (2026-12-18).
+check(P.earns(.starfish, symbol: "ETH", read: none) == "Earns at no published rate", "Starfish with no marks says so")
+var measured = read; measured.starfishRate = 0.021
+check(P.earns(.starfish, symbol: "ETH", read: measured) == "Earns 2.1%, measured", "Starfish's measured rate stands")
 check(P.earns(.tacit, symbol: "ETH", read: read) == "Earns nothing", "ETH in Tacit's pool earns nothing: the fees are TAC's")
 check(P.answer(.cost, .tacit, symbol: "ETH", read: read) == "Network fee", "ETH into Tacit costs its send's fee")
 check(P.takes("USDC", open: P.Open()).isEmpty, "nothing open, nothing listed")

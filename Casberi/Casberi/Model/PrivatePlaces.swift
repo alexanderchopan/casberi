@@ -83,6 +83,9 @@ enum PrivatePlaces {
         var poolsLeast: String?
         /// What private TAC earned, a fraction a year.
         var tacitRate: Double?
+        /// Starfish's rate on this token, measured from its share's worth
+        /// (`TacitStarfish.rate`); nil under a day of marks.
+        var starfishRate: Double? = nil
     }
 
     static let poolsTokens: Set<String> = ["ETH", "USDC", "USDT"]
@@ -116,7 +119,9 @@ enum PrivatePlaces {
         case .aztec, .railgun: return String(localized: "Earns nothing")
         case .pools: return read.poolsRate.map { String(localized: "Earns \(percent($0)) in Aave") }
         // Starfish publishes no rate for what it holds (TacitStarfish).
-        case .starfish: return String(localized: "Earns at no published rate")
+        case .starfish:
+            return read.starfishRate.map { String(localized: "Earns \(percent($0)), measured") }
+                ?? String(localized: "Earns at no published rate")
         // ETH in Tacit's pool is hidden, not lent: the fees are the TAC chain's.
         case .tacit where symbol.uppercased() == "ETH":
             return String(localized: "Earns nothing")
