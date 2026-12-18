@@ -248,7 +248,7 @@ private struct MoveSlipLine: View {
             Circle().fill(DS.moveInk).frame(width: 8, height: 8)
                 .phaseAnimator([1.0, 0.35]) { dot, phase in
                     dot.opacity(reduceMotion ? 1 : phase)
-                } animation: { _ in .easeInOut(duration: 0.7) }
+                } animation: { _ in DS.Motion.turn }
         case .failed:
             Image(systemName: "exclamationmark")
                 .dsGlyph(.caption, weight: .semibold)

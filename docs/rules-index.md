@@ -8,8 +8,6 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 
 ## Building
 
-- **Mac parity audit (scripts/mac-parity-audit.py)** → docs/verify.md
-- **Account-detail sheet gate (verify-mac.sh step 2d, 2026-09-21) — a Catalyst sheet does NOT inherit the presenter's environment, and the shipped Mac build died on every Accounts → Settings row that raises one** → docs/verify.md · prd §872
 - **Both verify scripts are provably complete** → docs/verify.md
 - **The pure-logic harnesses run at once, and an unchanged one is not re-run (PERF, 2026-08-19)** → docs/verify.md
 - **PERF: the pass ran every harness twice (2026-09-01) — time every step before optimising it** → docs/verify.md · prd §612
@@ -36,7 +34,7 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 - **Clear-signing self-test (scripts/clearsign-selftest.sh) — the registry's OWN test vectors through `ClearSign` (528/530, one reasoned allowance), plus hostile calldata, `mustMatch`, a shared selector and the Safe reader's priority** → docs/verify.md · prd §834
 - **Safe signer §913 self-test (scripts/safe-signer-selftest.sh) — EIP-712 pinned to the spec's vector, the SafeMessage, recovery and WebAuthn preimages, the peer's allowlist; 33 mutations** → docs/verify.md · prd §913
 - **Safe vectors self-test (scripts/safe-vectors-selftest.sh) — Safe Research's sentinel vectors through the sign block's reader** → docs/verify.md
-- **Wallet-total audit (scripts/wallet-total-audit.py, was `chain-filter-audit.py`)** → docs/verify.md · prd §825 · §826
+- **Wallet-total audit (scripts/wallet-total-audit.py)** → docs/verify.md · prd §825 · §826
 - **Address-route audit (scripts/address-route-audit.py) — every Wallet service in `NetworkReach` is `throughTor`, or one of eight written exceptions with its reason** → docs/specs/best-wallet-spec.md
 - **Card-spend audit (scripts/card-spend-audit.py) — the three onchain-card seats, and four failures that compile and look right** → docs/verify.md · prd §857
 - **The demo's mark: on the phone "Exit demo" ends the title row (`demoTagOnTitle()`), none on a pushed page; iPad/Mac keep the top pill** → prd §919 · §1389
@@ -58,7 +56,7 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 - **Demo census — every other surface, one launch (Shell/DemoCensus.swift + verify.sh "Demo census"; `DEMO_SHOTS=1` for room screenshots)** → docs/verify.md · prd §617
 - **Row-window self-test (scripts/row-window-selftest.sh)** → docs/verify.md · prd §657
 - **Every account page is a `List` inside a draggable sheet, and its roster is bounded through `RowWindow` (`row-window-selftest.sh`, `row-cost-audit.py`)** → docs/hooks/system.md · prd §710
-- **RULE: a feature deleted from the surface is deleted from the model**, or it is §83's dead control one layer down where no screen sweep sees it (the ranked board and `roomScoped`) → docs/hooks/system.md · prd §723
+- **RULE: a feature deleted from the surface is deleted from the model**, or it is §83's dead control one layer down where no screen sweep sees it → docs/hooks/system.md · prd §723
 - **RULE: name every column a `propertiesToFetch` read touches** (the RSS page's sync) → docs/hooks/system.md · prd §722
 - **Feed-walk self-test (scripts/feed-walk-selftest.sh) — next/previous follows the list you opened from; `FeedSheetRoute.thing` carries a `WalkScope` value, never a `[Thing]`** → docs/verify.md · prd §645
 - **Mail-location self-test (scripts/mail-location-selftest.sh) — the message door: a `Message-ID` fence, and an unencoded `/` that turns Gmail's one search into a PATH** → docs/hooks/bridges.md · prd §735
@@ -98,9 +96,6 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 - **Billers are addresses (prd §1106): a card series a month apart or longer is `biller:<merchant>` in Addresses (`Billers.compose`, `BillersSource.category(ofMerchant:)`); stopped means stopped (`Subscriptions.hasStopped`); the page never draws money (`billers-selftest.sh`)** → prd §1106 · §1106a · §1106b
 - **Ranking sweep (-rankSweep "q1|q2|…")** (`-rankSweep` `-semanticFloor` `-expandDistance`) → docs/verify.md · prd §318
 - **Perf pass (scripts/perf.sh)** (`-Onone`) → docs/verify.md · prd §257
-- **Mac verify (scripts/verify-mac.sh)** → docs/verify.md
-- **The Mac verify's cleanup is bounded** → docs/verify.md
-- **iCloud sync on the Mac, and the four things no check could see** → docs/verify.md · prd §607
 - **Mac nightly (scripts/nightly-mac.sh), a step of the nightly audit task** → docs/verify.md
 - Test device: **iPhone 17 Pro** sim, BY UDID — `scripts/sim-device.py`, never `name=` → docs/verify.md
 - FoundationModels (on-device LLM) is iOS 26-only at **runtime** — `#if canImport` is not enough, use `if #available(iOS 26.0, *)`. `@Generable` schema types MUST be file-scope (nesting one in a private enum emits broken keypaths → heap corruption crashing on unrelated threads).
@@ -158,7 +153,6 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 - **Every room's lead is `DSRoomChassis.leadHeight`, the wallet head's card, and nothing in it is air it could honestly fill (prd §760).** → docs/hooks/design.md · prd §760
 - **Every room's lead is one well (prd §766): a statement and a body, sitting at the top of the box; no count foot (§914).** → docs/hooks/design.md · prd §766 · §914
 - **A lead's BODY is a ladder (§772), EVERY cover holds the box (§904), the ladder GROWS (§905), and each CATEGORY has a face (§907, §908).** → docs/hooks/design.md · prd §772 · §904 · §905 · §907 · §908
-- **The rooms tray is DELETED (prd §1714), and Search with it (prd §1715): `Shell/LibrarySearch.swift` is Apps' field — recent searches when focused, grouped results when typed; the rail's face goes to the Feed; rooms are Apps' and the Feed's sections** → prd §1714 · §1715 · §1418 · §1741
 - **Notes is a room in You (prd §969): tiles All · Folders · Voice · New, one plain list, `Pinboard.room` is `"Your notes"` never the drawn word (§975); a note of yours deletes from its long press, no swipe (the pager owns horizontal drags)** → docs/hooks/system.md · prd §969 · §978 · §979 · §980 · §981 · §995
 - **The wallet-family visualization pass (prd §920–§929, reviewed §931, §936)** → docs/hooks/design.md · prd §920 · §931 · §936 · §954
 - **Every room opens on the box (prd §911). Instagram, X and TikTok get NO tiles** → docs/hooks/design.md · prd §911 · §821 · §1059
@@ -172,7 +166,6 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 - **Every feed row composes ONE anatomy, `DSFeedRow` (prd §744): a 30pt lead in a 32pt head (§2081), one line; every Wallet list row at that pitch through `walletListRow()`/`walletStackRow()`/`walletRowPitch()` (`wallet-row-audit.py`, §1482)** → docs/hooks/design.md · prd §744 · §1482
 - **No controls at the top of the screen, anywhere (user, prd §752).** A picker, a scope or a back control sits in the content (under the head or figure) or in the bottom band. No exception since §1807. → docs/hooks/design.md · prd §752 · §752b
 - **One wallet (prd §1807, §1843): on the phone Home is one scroll, your money on a card, then what is new; the bar is Move alone; a swipe right goes to the parent; an app is a page, a category a word, a thing always a sheet; Risks holds Permissions; Account holds Following and Settings; iPad and Mac keep Home's cards (`DSHomeCard`) and Activity** → prd §1843 · §1807 · §1808 · §1813
-- **The wallet family has NO BAR (prd §747, supersedes §547); the account is picked from the menu under the tiles (§936), and the acts are tiles on every page (§774, §1039).** → docs/hooks/design.md · prd §747 · §774 · §1039
 - **The dock's face opens APPS (was Accounts) — search, then the one catalogue; a connected row with a room is a status (no chevron) whose tap LANDS IN ITS ROOM (prd §1040, amends §1033/§1036), and a room's own sliders disc beside its name raises its account page (prd §1033; §796, §863).** → docs/hooks/design.md · prd §796 · §933 · §1033
 - **SETTINGS HOLDS NO KEY (prd §871).** → docs/hooks/design.md · prd §871
 - **The dock's leading seat is the back door on every pushed screen, and nothing stands at the top edge (prd §767).** → docs/hooks/design.md · prd §767
@@ -192,8 +185,6 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 - **Becoming the pick is a crossfade on `DS.Motion.standard`, inside the template (prd §966): `DSScopeTiles`, `DSRangeChips`, `FaceScopeRail` and `Chip` animate their own fill and ink, so a room whose pick handler forgets `withAnimation` still slides the tint in** → docs/hooks/design.md · prd §966
 - **Honesty rule: no dead controls, no fake status (prd §83).** A hand-painted button swaps its background when disabled; never quote a price off a stale trade; a change that rounds to zero has no sign or colour. "End-to-end encrypted" requires Advanced Data Protection — don't overclaim → docs/hooks/design.md
 - **A status WORD takes the ink (`DS.attentionInk`/`confirmInk`/`destructiveInk`), a glyph or fill keeps the hue (§1004, `status-ink-audit.py`); the PICK is `DS.pickInk` (the page's ink: state, verb), pink is Move and new (`DS.moveInk`, `DS.newInk`), a door grey, `DS.tint` charts and links (`ds-template-audit.py` E)** → §1385
-- **The Mac takes its own point scale — `DSTextStyle.macScale = 0.76` (§1406, was 0.88), one lever.** `DS.Face`/`DS.Mark` and the `widget*` rungs opt out (`design-ramp-audit.py` check 5) → docs/hooks/design.md · prd §631
-- **A walked row on the Mac can be taken with ⌘C, Space and drag-out, through one resolver (`Shell/MacRowHandoff.swift`)** → docs/hooks/design.md · prd §631
 
 ## Website (casberi.app)
 
@@ -205,6 +196,4 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 
 ## Mac (Catalyst, retired 2026-12-16; how the remaining code works)
 
-- **The pane is the room's second column (prd §1742): Wallet activity under the box (`walletPaneActivity`), a 620pt measure (`PadLayout.paneMeasure`), an 11pt floor (`macFloor`), the start box in the list on a first run; `-firstRunPreview YES`**
 - **The Mac is retired (user, 2026-12-16): no Mac half to design, verify or ship; what follows is how the code that remains works.**
-- **The shell's Mac half (prd §1402).** The rail is the tab bar — Home · Activity · Apps (`.library` in code, §1807), Move wearing your face once you pick one (`Shell/PlaceRail.swift`, `MoveMark`); ⌘1–⌘4 open them, ⌘F focuses Apps' field (§1715); never a sidebar (§875).

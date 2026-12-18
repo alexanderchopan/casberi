@@ -57,7 +57,7 @@ struct WalletSpendingFigure: View {
                 .layoutPriority(-1)
                 .padding(.top, DS.Space.s3)
                 // The end dot's radius, inside the slot's clip (prd §1731).
-                .padding(.trailing, 4)
+                .padding(.trailing, DS.Space.s1)
                 .accessibilityElement()
                 .accessibilityLabel(Text("Spending so far, day by day"))
                 // **THE GREY LINE'S NAME STANDS UNDER THE CHART:** inside it

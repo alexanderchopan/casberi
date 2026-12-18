@@ -592,8 +592,8 @@ extension EnvironmentValues {
 extension AnyTransition {
     /// Out at once, then in.
     static let homeHoldingRows = AnyTransition.asymmetric(
-        insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.07)),
-        removal: .opacity.animation(.easeOut(duration: 0.08)))
+        insertion: .opacity.animation(DS.Motion.swap.delay(0.07)),
+        removal: .opacity.animation(DS.Motion.swap.speed(2.5)))
 }
 
 struct HomeHoldingsCard<Rows: View>: View {

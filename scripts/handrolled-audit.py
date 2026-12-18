@@ -78,6 +78,8 @@ ROW_COMPONENTS = (
     "DSMoreRow", "walletListRow", "walletStackRow", "walletRowPitch", "TokenRowLabel",
     "DSSpecRow", "DSSpecTable", "DSStepRow", "DSLineOrStack", "AccountLine",
     "MoveReceiptRow", "DSReplyDoors", "DSReplyActs",
+    # Screen-side wrappers that are themselves a Design row inside.
+    "SubscriptionRow", "MoveDeckFacts", "DSSlabButton",
 )
 # Whole files that are not the app's design: each with its reason.
 EXEMPT_FILES = {

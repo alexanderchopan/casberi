@@ -322,7 +322,7 @@ struct WalletPaceLines: View {
             Self.drewOn = today
             drawn = 0
             landed = false
-            withAnimation(.easeOut(duration: ChartEntrance.wipe).delay(ChartEntrance.lead)) { drawn = 1 }
+            withAnimation(DS.Motion.draw.delay(ChartEntrance.lead)) { drawn = 1 }
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(ChartEntrance.wipe + ChartEntrance.lead))
                 withAnimation(DS.Motion.stamp) { landed = true }

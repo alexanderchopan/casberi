@@ -33,7 +33,7 @@ struct HomeBalanceLine: View {
                            lineWidth: 2, fillOpacity: 0, endpointDot: true,
                            cursorIndex: scrub,
                            onScrub: touchable ? { at in
-                               withAnimation(reduceMotion ? nil : at == nil ? DS.Motion.standard : .snappy(duration: 0.15)) {
+                               withAnimation(reduceMotion ? nil : at == nil ? DS.Motion.standard : DS.Motion.scrub) {
                                    scrub = at
                                }
                            } : nil)
@@ -50,7 +50,7 @@ struct HomeBalanceLine: View {
                 .onAppear {
                     guard !Self.drew else { return }
                     Self.drew = true
-                    if reduceMotion { drawn = 1 } else { withAnimation(.easeOut(duration: 0.9).delay(0.25)) { drawn = 1 } }
+                    if reduceMotion { drawn = 1 } else { withAnimation(DS.Motion.draw.delay(0.25)) { drawn = 1 } }
                 }
                 .accessibilityHidden(true)
         }

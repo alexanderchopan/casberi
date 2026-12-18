@@ -1145,7 +1145,7 @@ struct LibrarySearch: View {
     @ViewBuilder
     private var searchHome: some View {
         if !yourApps.isEmpty {
-            SourcesQuickRow(title: String(localized: "Your apps"), apps: yourApps, adds: false, named: true,
+            SourcesQuickStrip(title: String(localized: "Your apps"), apps: yourApps, adds: false, named: true,
                             needs: { _ in false }, settings: { _ in nil }) { pick(yourAppSource[$0] ?? $0) }
                 .padding(.top, DS.Space.s3)
                 .padding(.bottom, DS.Space.s4)

@@ -103,7 +103,7 @@ struct SocialReceptionCard: View {
 ///
 /// Two lines, clamped: it is CONTEXT, not the point. The tap walks into it, so
 /// the rest is one gesture away — which is also why this stays a sheet-only
-/// view and the feed row keeps its label (`ReplyingToRow`): a row must not
+/// view and the feed row keeps its label (`ReplyingToLine`): a row must not
 /// carry a presentation of its own, the bug that shipped in the 2026-07-27
 /// pass and took the whole thing sheet down with it.
 ///
@@ -125,7 +125,7 @@ struct ReplyingToCard: View {
                 // A rail, not a hairline: it is a 2pt shape marking a quoted
                 // block — the no-hairlines law is about DIVIDERS, and this
                 // divides nothing.
-                RoundedRectangle(cornerRadius: 1, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.mark, style: .continuous)
                     .fill(DS.fillFaint)
                     .frame(width: 2)
                 VStack(alignment: .leading, spacing: 3) {

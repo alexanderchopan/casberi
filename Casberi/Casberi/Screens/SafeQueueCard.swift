@@ -101,7 +101,7 @@ struct SafeQueueCard: View {
                                 Image(systemName: "checkmark.circle.fill")
                                     .dsGlyph(.tick, weight: .bold)
                                     .foregroundStyle(DS.confirm)
-                                    .background(Circle().fill(DS.page).padding(1))
+                                    .background(Circle().fill(DS.page).padding(DS.Space.hair))
                                     .offset(x: 2, y: 2)
                             }
                         }

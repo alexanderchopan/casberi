@@ -312,7 +312,7 @@ struct AddressMark: View {
                     .frame(width: size, height: size)
                     .overlay {
                         Image(systemName: glyph)
-                            .font(.system(size: size * 0.42, weight: .semibold))
+                            .dsMarkGlyph(size)
                             .foregroundStyle(DS.textSecondary)
                     }
             } else if entry.kind.isMonogram {
@@ -336,7 +336,7 @@ struct AddressMark: View {
                     .frame(width: size, height: size)
                     .overlay {
                         Image(systemName: "person.fill")
-                            .font(.system(size: size * 0.44))
+                            .dsMarkGlyph(size, scale: DSMarkScale.silhouette, weight: .regular)
                             .foregroundStyle(DS.textTertiary)
                     }
                     .overlay {
@@ -485,9 +485,9 @@ struct CopyAddressButton: View {
                         .dsGlyph(.caption)
                         .foregroundStyle(copied ? DS.confirm : DS.textSecondary)
                         .frame(width: 28, height: 28)
-                        .dsWell(cornerRadius: 9)
+                        .dsWell(cornerRadius: DS.Radius.card)
                         // DRAWN 28, TARGETED 44.
-                        .dsTapTarget(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .dsTapTarget(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
                 }
             }
             .contentShape(Rectangle())
@@ -931,7 +931,7 @@ struct AddressCard: View {
             Text(kindLine)
                 .dsText(.label15).foregroundStyle(DS.textTertiary)
                 .multilineTextAlignment(.center)
-                .padding(.top, 2)
+                .padding(.top, DS.Space.hair)
             bitcoinVintageLine
             worldIDLine
                 .animation(DS.Motion.standard, value: worldStatus)

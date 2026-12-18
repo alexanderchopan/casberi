@@ -202,7 +202,7 @@ struct WalletbeatReportCard: View {
 							.fill(thing.tags.contains(WalletbeatNewsParse.openTag)
 								? DS.attention : DS.confirm)
 							.frame(width: 8, height: 8)
-							.padding(.top, 6)
+							.padding(.top, DS.Space.s1)
 						Text(thing.title)
 							.dsText(.subhead15)
 							.foregroundStyle(DS.textSecondary)

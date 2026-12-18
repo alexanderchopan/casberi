@@ -121,7 +121,7 @@ guard "note prose is set in primary ink" \
   'foregroundStyle\(DS\.textPrimary\)' "$VIEWS"
 
 # Tags are DRAWN now (they were stamped by two sources and rendered nowhere).
-guard "the sheet draws the note's own tags" 'NoteTagRow\(tags: tags\)' "$VIEW"
+guard "the sheet draws the note's own tags" 'NoteTagFlow\(tags: tags\)' "$VIEW"
 guard "the kind tag is filtered out of them" 'typeTags\.contains' "$SOURCE"
 
 # The day shelf, and the graph reading.

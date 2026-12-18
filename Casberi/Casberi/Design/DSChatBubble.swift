@@ -46,7 +46,7 @@ struct DSChatBubble: View {
         self.joinsBelow = joinsBelow
     }
 
-    private static let round: CGFloat = 18
+    static let round: CGFloat = 18
     private static let joined: CGFloat = 6
 
     private var shape: UnevenRoundedRectangle {

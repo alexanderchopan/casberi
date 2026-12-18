@@ -1130,7 +1130,7 @@ private struct YouTubeVideoContent: View {
                             .dsGlyph(.title, weight: .semibold)
                             .foregroundStyle(.white)
                             .frame(width: 64, height: 64)
-                            .dsGlass(cornerRadius: 32)
+                            .dsGlass(cornerRadius: DS.Radius.glass)
                             .contentShape(Circle())
                     }
                     .buttonStyle(PressSpring())
@@ -1189,7 +1189,7 @@ private struct TelegramVideoContent: View {
                                 .dsGlyph(.title, weight: .semibold)
                                 .foregroundStyle(.white)
                                 .frame(width: 64, height: 64)
-                                .dsGlass(cornerRadius: 32)
+                                .dsGlass(cornerRadius: DS.Radius.glass)
                                 .contentShape(Circle())
                         }
                         .buttonStyle(PressSpring())

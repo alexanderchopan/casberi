@@ -266,7 +266,7 @@ struct ReceivePlaces: View {
         // Once the deal has laid the pockets down, so the roll is seen.
         try? await Task.sleep(for: .seconds(2))
         guard !Task.isCancelled else { pocketFrom = nil; return }
-        withAnimation(reduceMotion ? nil : .smooth(duration: 0.8)) {
+        withAnimation(reduceMotion ? nil : DS.Motion.slip) {
             pocketFrom = nil
             pocketIn = move.usd
         }

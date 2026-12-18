@@ -194,13 +194,7 @@ struct WalletNFTPickerSheet: View {
                 // pickable — dropping it would make the picker quietly disagree
                 // with the wallet. It gets a neutral mark, never an invented
                 // hue (`AssetMark`'s rule).
-                ZStack {
-                    DS.gray200
-                    Image(systemName: "square.on.square")
-                        .font(.system(size: Self.cell * 0.28, weight: .medium))
-                        .foregroundStyle(DS.textTertiary)
-                        .accessibilityHidden(true)
-                }
+                DSPlaceholderArt(glyph: "square.on.square", size: Self.cell, ground: DS.gray200)
                 .frame(width: Self.cell, height: Self.cell)
                 .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
             }

@@ -842,7 +842,7 @@ struct BandRow: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .dsGlyph(.tick, weight: .regular)
                             .foregroundStyle(DS.destructive)
-                            .padding(3)
+                            .padding(DS.Space.hair)
                             .background(Circle().fill(.black.opacity(0.55)))
                     }
                 }
@@ -1659,13 +1659,7 @@ struct RemoteThumb: View {
             } else if failed || RemoteImageLoader.isDead(urlString), let fallback {
                 BridgeIcon(name: fallback, size: size)
             } else {
-                ZStack {
-                    DS.fillFaint
-                    Image(systemName: "photo")
-                        .accessibilityHidden(true)
-                        .font(.system(size: size * 0.4, weight: .medium))
-                        .foregroundStyle(DS.textTertiary)
-                }
+                DSPlaceholderArt(size: size)
             }
         }
         .frame(width: size, height: size)
@@ -1744,13 +1738,7 @@ struct RemoteArt: View {
                     BridgeIcon(name: fallback, size: min(width, height) * 0.62)
                 }
             } else {
-                ZStack {
-                    DS.fillFaint
-                    Image(systemName: "photo")
-                        .accessibilityHidden(true)
-                        .font(.system(size: min(width, height) * 0.34, weight: .medium))
-                        .foregroundStyle(DS.textTertiary)
-                }
+                DSPlaceholderArt(size: min(width, height))
             }
         }
         .frame(width: width, height: height)
@@ -2183,13 +2171,9 @@ struct PhotoWell: View {
             Image(uiImage: image)
                 .resizable().scaledToFill()
         } else {
-            ZStack {
-                thing.kind.hue.opacity(0.22)
-                Image(systemName: "photo")
-                    .accessibilityHidden(true)
-                    .font(.system(size: (size ?? 100) * 0.34, weight: .medium))
-                    .foregroundStyle(thing.kind.hue)
-            }
+            DSPlaceholderArt(size: size ?? 100,
+                             ground: thing.kind.hue.opacity(0.22),
+                             ink: thing.kind.hue)
         }
     }
 
@@ -2529,7 +2513,7 @@ struct PostCard: View {
             if trails == nil {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 if let parent = thing.parent {
-                    ReplyingToRow(parent: parent)
+                    ReplyingToLine(parent: parent)
                 }
                 if sentence == nil, !wordlessPicture {
                     Text(words)
@@ -2568,7 +2552,7 @@ struct PostCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.top, 2)
+            .padding(.top, DS.Space.hair)
             }
         }
     }
@@ -2596,7 +2580,7 @@ struct PostCard: View {
 /// 2026-07-16) — TAP opens the thing sheet — and walking into the parent
 /// lives in that sheet, where `ThingSheetView.replyingToRow` routes through
 /// the sheet's own single `walkingTo` presentation and works today.
-struct ReplyingToRow: View {
+struct ReplyingToLine: View {
     let parent: SocialCard
 
     var body: some View {
@@ -2722,7 +2706,7 @@ struct SocialThreadCard: View {
         } below: {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 if let parent = head.parent {
-                    ReplyingToRow(parent: parent)
+                    ReplyingToLine(parent: parent)
                 }
                 let headWords = words(head)
                 Text(headWords)
@@ -2744,7 +2728,7 @@ struct SocialThreadCard: View {
                     PostMedia(urlString: media)
                 }
             }
-            .padding(.top, 2)
+            .padding(.top, DS.Space.hair)
         }
     }
 }
@@ -2793,7 +2777,7 @@ enum PosterFrame {
 /// promise a player that does not exist, which is the near-dead affordance this
 /// mark was added to remove, restated one size larger. In the corner it reads as
 /// what it is: this picture is a video's cover. The row keeps ONE gesture — the
-/// mark takes no hits, so the tap under it is still the row's own (`ReplyingToRow`
+/// mark takes no hits, so the tap under it is still the row's own (`ReplyingToLine`
 /// settled this for context inside a row).
 struct VideoMark: View {
     /// The disc's diameter — stated by the caller, never defaulted, because
@@ -2803,7 +2787,7 @@ struct VideoMark: View {
 
     var body: some View {
         Image(systemName: "play.fill")
-            .font(.system(size: size * 0.46, weight: .bold))
+            .dsMarkGlyph(size, scale: DSMarkScale.play, weight: .bold)
             .foregroundStyle(.white)
             // The triangle's own optical center sits left of the glyph box, so
             // a bare centered symbol reads off-center inside a disc.

@@ -299,7 +299,7 @@ struct SubscriptionAddTray: View {
                     }
                 }
             }
-            .padding(.bottom, 96)
+            .padding(.bottom, DS.Space.trayFoot)
         }
         .scrollDismissesKeyboard(.interactively)
         .dsFindField {

@@ -271,7 +271,7 @@ struct SocialQuoteCard: View {
     /// own presentation context — and wrong inside a `List` row, where the
     /// modifier competes with `FeedScreen`'s single `.sheet(item: $feedSheet)`
     /// for the same presenting controller and tears the thing sheet back down
-    /// mid-transition (see `ReplyingToRow` for the whole diagnosis; the same
+    /// mid-transition (see `ReplyingToLine` for the whole diagnosis; the same
     /// 2026-07-27 pass grew both). In a row the quote stays a read: the row's
     /// one tap opens the thing, and the walk is a tap away inside it.
     var walkable = true

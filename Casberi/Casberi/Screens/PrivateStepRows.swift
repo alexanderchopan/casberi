@@ -111,7 +111,7 @@ struct StepRing: View {
         .frame(width: Self.side, height: Self.side)
         .onAppear {
             guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { dim = true }
+            withAnimation(DS.Motion.breathe) { dim = true }
         }
         .accessibilityHidden(true)
     }
@@ -325,7 +325,7 @@ struct MoveStepCapsule: View {
             // The last step's line prints first.
             try? await Task.sleep(for: .milliseconds(450))
             guard steps.away?.started == started else { return }
-            withAnimation(reduceMotion ? .linear(duration: 0.2) : DS.Motion.stamp) { stamped = started }
+            withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.stamp) { stamped = started }
             try? await Task.sleep(for: .milliseconds(120))
             DSHaptic.lift()
             NSLog("moveStepCapsule| stamped")
@@ -334,12 +334,12 @@ struct MoveStepCapsule: View {
             guard steps.away?.started == started, steps.away?.ok == true else { stamped = nil; return }
             if !reduceMotion {
                 DSHaptic.selection()
-                withAnimation(.spring(duration: 0.4, bounce: 0.3)) { torn = started }
+                withAnimation(DS.Motion.folder) { torn = started }
             }
             try? await Task.sleep(for: .seconds(PhoneHome.isOn && overHome ? Self.homeHolds : Self.holds))
             guard steps.away?.started == started, steps.away?.ok == true else { stamped = nil; torn = nil; return }
             if !reduceMotion {
-                withAnimation(.easeIn(duration: 0.45)) { dropped = started }
+                withAnimation(DS.Motion.stamp) { dropped = started }
                 try? await Task.sleep(for: .milliseconds(450))
             }
             guard steps.away?.started == started, steps.away?.ok == true else { return }
@@ -363,7 +363,7 @@ struct MoveStepCapsule: View {
         // A landed slip can be put away early: a pull down drops it.
         .simultaneousGesture(DragGesture(minimumDistance: 16).onEnded { drag in
             guard run.ok == true, stamp != nil, drag.translation.height > 24 else { return }
-            withAnimation(reduceMotion ? nil : .easeIn(duration: 0.3)) { dropped = run.started }
+            withAnimation(reduceMotion ? nil : DS.Motion.stamp) { dropped = run.started }
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(300))
                 if steps.away?.started == run.started { steps.clearAway() }

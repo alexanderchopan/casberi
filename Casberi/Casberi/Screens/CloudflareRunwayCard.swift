@@ -185,7 +185,7 @@ struct CloudflareRunwayCard: View {
                               .foregroundStyle(CloudflareRunway.isQuiet(item) ? DS.textTertiary : DS.textPrimary)
                               .monospacedDigit()
                       },
-                      below: { metaLine(item).padding(.top, 1) })
+                      below: { metaLine(item).padding(.top, DS.Space.hair) })
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -199,9 +199,9 @@ struct CloudflareRunwayCard: View {
                 Text(chip)
                     .dsText(.label15)
                     .foregroundStyle(Color.fixed("#000000"))
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 1)
-                    .background(Self.mark, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
+                    .padding(.horizontal, DS.Space.s1)
+                    .padding(.vertical, DS.Space.hair)
+                    .background(Self.mark, in: RoundedRectangle(cornerRadius: DS.Radius.mark, style: .continuous))
             }
             if let kind = CloudflareRunway.kindLine(item) {
                 Text(kind)

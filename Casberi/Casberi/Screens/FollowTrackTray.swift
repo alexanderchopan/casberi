@@ -107,7 +107,7 @@ struct FollowTrackTray: View {
                             .padding(.horizontal, DS.Space.s4)
                     }
                 }
-                .padding(.bottom, 96)
+                .padding(.bottom, DS.Space.trayFoot)
             }
             .scrollDismissesKeyboard(.interactively)
             .dsFindField {

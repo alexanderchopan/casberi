@@ -67,7 +67,7 @@ struct VoiceListeningBand: View {
             }
         }
         .frame(height: 22)
-        .animation(reduceMotion ? nil : .linear(duration: 0.1), value: voice.levels)
+        .animation(reduceMotion ? nil : DS.Motion.scrub, value: voice.levels)
         .accessibilityHidden(true)
     }
 }

@@ -184,7 +184,7 @@ struct WalletMarkView: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .dsGlyph(.tick, weight: .regular)
                             .foregroundStyle(DS.destructive)
-                            .padding(3)
+                            .padding(DS.Space.hair)
                             .background(Circle().fill(.black.opacity(0.55)))
                     }
                 }
@@ -341,7 +341,7 @@ struct WalletRunwayRail: View {
     /// floating over an undrawn axis is a dot in a card.
     private func dropIn(_ index: Int) -> Animation? {
         reduceMotion ? nil
-            : .spring(response: 0.55, dampingFraction: 0.85)
+            : DS.Motion.slip
                 .delay(ChartEntrance.offset(index: index) + 0.22)
     }
 

@@ -76,7 +76,7 @@ private struct AddressFaceReveal: ViewModifier {
             }
             .onAppear {
                 guard !reduceMotion else { settled = true; return }
-                withAnimation(.spring(duration: 0.52, bounce: 0.2)) { settled = true }
+                withAnimation(DS.Motion.slip) { settled = true }
             }
     }
 }
@@ -109,7 +109,7 @@ private struct AddressEndsFirst: ViewModifier {
                 // Delayed to hand off from the ring rather than run beside it:
                 // two things moving at once in a 76pt-tall header reads as the
                 // screen loading, not as one thing being worked out.
-                withAnimation(.easeOut(duration: 0.42).delay(0.22)) { open = true }
+                withAnimation(DS.Motion.fade.delay(0.22)) { open = true }
             }
     }
 }
@@ -142,7 +142,7 @@ private struct AddressChunkReveal: ViewModifier {
                 // Handed off from the face's ring on the same clock
                 // `AddressEndsFirst` used, so the header still reads as one
                 // moment rather than two.
-                withAnimation(.easeOut(duration: 0.2)
+                withAnimation(DS.Motion.swap
                     .delay(0.22 + Double(rank) * 0.045)) { open = true }
             }
     }
@@ -192,7 +192,7 @@ private struct AddressHeroArrival: ViewModifier {
                 // written and animated in the same runloop turn is coalesced,
                 // and the growth never happens.
                 DispatchQueue.main.async {
-                    withAnimation(.spring(duration: 0.5, bounce: 0.18)) { grown = true }
+                    withAnimation(DS.Motion.slip) { grown = true }
                 }
             }
     }
@@ -244,7 +244,7 @@ private struct AddressCopySweep: ViewModifier {
                 guard !reduceMotion, token > 0 else { return }
                 phase = 0
                 sweeping = true
-                withAnimation(.easeInOut(duration: 0.55)) { phase = 1 }
+                withAnimation(DS.Motion.turn) { phase = 1 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { sweeping = false }
             }
     }

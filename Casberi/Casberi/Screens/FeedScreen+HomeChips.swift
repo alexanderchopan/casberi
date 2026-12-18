@@ -23,7 +23,7 @@ extension FeedScreen {
             // first section, and the mark the pinned copy and a pick measure
             // from, taken as the chips' own height.
             Color.clear
-                .frame(height: HomeChipRow.restAir)
+                .frame(height: HomeChipStrip.restAir)
                 .accessibilityHidden(true)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                     HomeChipsPlace.shared.stands(at: frame.minY, height: HomeChipsPlace.shared.tall)
@@ -149,7 +149,7 @@ private struct HomeChipsSwap: ViewModifier {
 /// what it is: "All" stood over your money too, and two rows led by the same
 /// white chip read as one control twice (owner, 2026-12-16). Where they do not fit, the line
 /// scrolls sideways, never onto a second one the feed would pay for.
-struct HomeChipRow: View {
+struct HomeChipStrip: View {
     let names: [String]
     let picked: String?
     let pick: (String?) -> Void
@@ -216,7 +216,7 @@ final class HomeChipsPlace {
     @ObservationIgnored var tall: CGFloat = 62
     /// How far the pinned chips reach past the air their row leaves: what a
     /// picked category's rows start under.
-    var overRest: CGFloat { max(0, tall - HomeChipRow.restAir) }
+    var overRest: CGFloat { max(0, tall - HomeChipStrip.restAir) }
     @ObservationIgnored private(set) var y: CGFloat = .infinity
     @ObservationIgnored private(set) var height: CGFloat = 0
     @ObservationIgnored private(set) var foot: CGFloat = 0
@@ -250,7 +250,7 @@ final class HomeChipsPlace {
     }
 
     func uncover() {
-        withAnimation(.easeOut(duration: 0.2)) { veiled = false } completion: {
+        withAnimation(DS.Motion.swap) { veiled = false } completion: {
             if !self.veiled { self.picture = nil }
         }
         // The held copy stayed put while its row moved under it.
@@ -347,9 +347,9 @@ private struct HomePinnedChips: View {
     }
 
     private func chips(_ place: HomeChipsPlace) -> some View {
-            HomeChipRow(names: place.names, picked: picked, pick: pick)
+            HomeChipStrip(names: place.names, picked: picked, pick: pick)
                 .padding(.horizontal, HomeSlipPaper.margin)
-                .padding(.vertical, HomeChipRow.air)
+                .padding(.vertical, HomeChipStrip.air)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { place.tall = $0 }
                 .padding(.top, top)
                 .background {

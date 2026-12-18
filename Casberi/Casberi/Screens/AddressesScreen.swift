@@ -858,7 +858,7 @@ struct SeatMarks: View {
         HStack(spacing: -6) {
             ForEach(names, id: \.self) { name in
                 BridgeIcon(name: name, size: DS.Face.badge, circular: true)
-                    .padding(2)
+                    .padding(DS.Space.hair)
                     .background(Circle().fill(AddressesSection.ground))
             }
         }
@@ -879,7 +879,7 @@ private struct PairFace: View {
         ZStack(alignment: .topLeading) {
             ContactFace(contact: a, size: DS.Face.badge)
             ContactFace(contact: b, size: DS.Face.badge)
-                .padding(2)
+                .padding(DS.Space.hair)
                 .background(Circle().fill(AddressesSection.ground))
                 .offset(x: DS.Face.list - DS.Face.badge - 2, y: DS.Face.list - DS.Face.badge - 2)
         }
@@ -1018,7 +1018,7 @@ struct ContactFace: View {
                 .frame(width: size, height: size)
                 .overlay {
                     Text(Self.initials(contact.name))
-                        .font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
+                        .dsMarkGlyph(size, rounded: true)
                         .foregroundStyle(DS.textSecondary)
                 }
         } else {

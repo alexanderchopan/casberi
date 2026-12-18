@@ -123,7 +123,7 @@ struct WalletHistoryScreen: View {
                                 // default row insets for a card's own body, so
                                 // keeping them over a bare row left ~95pt of air
                                 // per transaction and the page read as a list of
-                                // ghosts. `WalletRow`'s own vertical padding is the
+                                // ghosts. The row's own `walletRowPitch` is the
                                 // rhythm now.
                                 .listRowInsets(EdgeInsets(top: 0, leading: DS.Space.s4,
                                                           bottom: 0, trailing: DS.Space.s4))
@@ -158,7 +158,7 @@ struct WalletHistoryScreen: View {
 /// thing's own `KindGlyph` as its mark. Flat by construction: this page is a
 /// long list, so the row stays a single shallow body rather than routing
 /// through the generic widget path (the §gotchas render-depth lesson, applied
-/// by default) — `WalletRow` is itself a plain HStack, so it costs no depth.
+/// by default) — `DSFeedRow` is itself a plain HStack, so it costs no depth.
 ///
 /// The title WRAPS here (unlike the room's label-ish rows): a transaction
 /// title is a sentence — "Received 0.42 ETH from coinbase.eth" — and the tail
@@ -184,13 +184,20 @@ private struct WalletHistoryRow: View {
         // what it may read and what it refuses to guess.
         let act = WalletActionMark.action(direction: thing.transferDirection,
                                           sourceRef: thing.sourceRef)
-        // Who carried it rides the glyph's corner, never leads (prd §1685).
-        WalletRow(mark: .kind(thing.kind, flagged: thing.isFlagged,
-                              symbol: act.symbol, tint: Color(hex: act.hex),
-                              badge: ProtocolMark.mark(counterparty: thing.transferCounterparty,
-                                                       venue: thing.transferVenue,
-                                                       source: thing.source)),
-                  title: titleText, subtitle: walletLabel, titleWraps: true) {
+        // The feed row's anatomy (`DSFeedRow`) at the Wallet's pitch
+        // (`walletRowPitch`), the transaction's own mark in the lead. Who
+        // carried it rides the glyph's corner, never leads (prd §1685).
+        DSFeedRow(name: titleText,
+                  line: walletLabel.map { Text(verbatim: $0) },
+                  lineLines: 1,
+                  trailingBesideLine: true) {
+            WalletMarkView(mark: .kind(thing.kind, flagged: thing.isFlagged,
+                                       symbol: act.symbol, tint: Color(hex: act.hex),
+                                       badge: ProtocolMark.mark(counterparty: thing.transferCounterparty,
+                                                                venue: thing.transferVenue,
+                                                                source: thing.source)),
+                           size: DS.Mark.row)
+        } trailing: {
             VStack(alignment: .trailing, spacing: 1) {
                 // THE AMOUNT IS A FIGURE, NOT PART OF THE SENTENCE (prd §587).
                 // It sat inside the title here — "Received 0.42 ETH from
@@ -209,6 +216,8 @@ private struct WalletHistoryRow: View {
                     .monospacedDigit()
             }
         }
+        .walletRowPitch()
+        .contentShape(Rectangle())
     }
 
     /// The signed amount, when this row really moved a token — `BandRow`'s own

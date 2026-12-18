@@ -3439,13 +3439,13 @@ struct MainSurface: View {
                     let hue = DS.washHue(for: lead.source) ?? DS.neutralBadge
                     bloomGen += 1
                     let gen = bloomGen
-                    withAnimation(.easeOut(duration: 0.45)) { bloomHue = hue }
+                    withAnimation(DS.Motion.fade) { bloomHue = hue }
                     Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(1400))
                         // Only the LATEST bloom clears itself — an older
                         // timer must not cut a newer bloom short.
                         guard gen == bloomGen else { return }
-                        withAnimation(.easeOut(duration: 0.9)) { bloomHue = nil }
+                        withAnimation(DS.Motion.fade) { bloomHue = nil }
                     }
                 }
             }
@@ -3584,7 +3584,7 @@ private struct PageClip: Shape {
             return Path(CGRect(x: rect.minX, y: rect.minY,
                                width: rect.width, height: rect.height + 600))
         }
-        return Path(roundedRect: rect, cornerRadius: 28 * lift, style: .continuous)
+        return Path(roundedRect: rect, cornerRadius: DS.Radius.glass * lift, style: .continuous)
     }
 }
 
@@ -3693,7 +3693,7 @@ private struct PagerDrag<Content: View>: View {
             // against the black card, so the outline is the edge's job, not
             // the shadow's. Still one stroke — the same cost as the even rim.
             .overlay {
-                RoundedRectangle(cornerRadius: 28 * lift, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.glass * lift, style: .continuous)
                     .strokeBorder(
                         LinearGradient(
                             stops: [.init(color: .white.opacity(0.40 * lift), location: 0),

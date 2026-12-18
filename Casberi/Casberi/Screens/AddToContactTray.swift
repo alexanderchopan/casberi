@@ -50,7 +50,7 @@ struct AddToContactTray: View {
                     }
                     ForEach(shown) { person in row(person) }
                 }
-                .padding(.bottom, 96)
+                .padding(.bottom, DS.Space.trayFoot)
             }
             .scrollDismissesKeyboard(.interactively)
             .dsFindField {

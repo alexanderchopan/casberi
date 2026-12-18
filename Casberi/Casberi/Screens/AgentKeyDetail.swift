@@ -171,18 +171,18 @@ struct AgentSpendRow: View {
     var body: some View {
         if let entry = AgentSpend.shared.entry(for: provider), entry.requests > 0 {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
-                HStack(spacing: DS.Space.s2) {
+                // The count over its tokens, as a fact row (`DSPushRowLabel`,
+                // no door). Counted as requests, never "asks" (prd §718).
+                DSPushRowLabel(title: Text(verbatim: entry.requests == 1 ? String(localized: "1 request")
+                                           : String(localized: "\(entry.requests) requests")),
+                               subtitle: entry.tokenLine.map { Text(verbatim: $0) },
+                               subtitleTone: DS.textSecondary,
+                               opens: false) {
                     Image(systemName: "chart.bar.doc.horizontal")
                         .foregroundStyle(DS.textSecondary)
                         .accessibilityHidden(true)
-                    // Counted as requests, never "asks" (prd §718).
-                    Text(entry.requests == 1 ? String(localized: "1 request")
-                         : String(localized: "\(entry.requests) requests"))
-                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                 }
-                if let tokens = entry.tokenLine {
-                    Text(tokens)
-                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
+                if entry.tokenLine != nil {
                     // Only when there is a hit to report. A "0 served from
                     // cache" would read as a thing that went wrong, when for a
                     // short exchange it just means the prompt never reached the

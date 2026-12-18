@@ -1037,7 +1037,7 @@ struct SourceChips: View {
             // person watches bumps its chip once, the flight's landing
             // generalized to bridge arrivals (delight 2026-07-13).
             .modifier(ChipCatchBob(label: label, reduceMotion: reduceMotion))
-            .padding(2.5)
+            .padding(DS.Space.hair)
             .overlay {
                 // One ring, two exclusive states: tint = active (a single ring
                 // that SLIDES from the old chip to the new — selection is an
@@ -1283,7 +1283,7 @@ private struct NotesChipMark: View {
             // chips are app icons that don't scale at all, so a glyph that grew
             // would break the strip's rhythm — the same reason "All" stops at
             // its circle instead of spilling over the door beside it.
-            .font(.system(size: size * 0.42, weight: .semibold))
+            .dsMarkGlyph(size)
             .foregroundStyle(DS.pickInk)
             .frame(width: size, height: size)
             .clipShape(Circle())
@@ -1317,10 +1317,10 @@ private struct ChipCatchBob: ViewModifier {
             .scaleEffect(bob ? 1.12 : 1)
             .onChange(of: chrome.arrivedTick) { _, _ in
                 guard chrome.arrivedChip == label, !reduceMotion else { return }
-                withAnimation(.spring(response: 0.28, dampingFraction: 0.5)) { bob = true }
+                withAnimation(DS.Motion.stamp) { bob = true }
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(220))
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.7)) { bob = false }
+                    withAnimation(DS.Motion.standard) { bob = false }
                 }
             }
     }

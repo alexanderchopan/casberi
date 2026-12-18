@@ -59,7 +59,7 @@ struct WalletbeatIncidentHead: View {
 		.frame(maxWidth: .infinity, alignment: .leading)
 		// ONE presentation on this view, and it lives here rather than on a row: the
 		// head is itself inside a presented sheet, which is the one place this app
-		// allows a nested `.sheet` (`ReplyingToRow`'s ruling). It hangs off `liveBody`
+		// allows a nested `.sheet` (`ReplyingToLine`'s ruling). It hangs off `liveBody`
 		// so a row deleted underneath takes the card down with it.
 		.dsOneSheet(item: $openedWallet, pushes: { _ in inSheetStack }) { walletID in
 			WalletbeatCardScreen(walletID: walletID)

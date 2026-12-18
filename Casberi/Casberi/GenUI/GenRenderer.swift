@@ -332,7 +332,7 @@ struct GenRender: View {
         case "ValueSpark":   GenValueSpark(el: el).mountIn()
         case "Bars":         GenBars(el: el).mountIn()
         case "ChartCard":    GenChartCard(el: el).mountIn()
-        case "StatRow":      GenStatRow(el: el).mountIn()
+        case "StatRow":      GenStatTiles(el: el).mountIn()
         case "AllocBar":     GenAllocBar(el: el).mountIn()
 
         // The Today brief's own modules (2026-07-22, prd §166) went with the
@@ -396,7 +396,7 @@ private struct MountIn: ViewModifier {
             .offset(y: shown ? 0 : 3)
             .onAppear {
                 guard !reduceMotion else { shown = true; return }
-                withAnimation(.timingCurve(0.32, 0.72, 0, 1, duration: 0.18)) {
+                withAnimation(DS.Motion.swap) {
                     shown = true
                 }
             }
@@ -855,7 +855,7 @@ private struct SoloTokenTile: View {
             guard !el.str(1).isEmpty, !el.str(2).isEmpty else { return }
             revealed = false
             chart = await TokenChart.fetch(chain: el.str(1), address: el.str(2))
-            if chart != nil { withAnimation(.easeOut(duration: 0.7)) { revealed = true } }
+            if chart != nil { withAnimation(DS.Motion.draw) { revealed = true } }
         }
         return content.pinnedRowActions(id: el.str(3), openable: el.str(4) == "app",
                                         open: thingOpen, handoff: thingHandoff)
@@ -953,7 +953,7 @@ struct ContributionGraph: View {
                     let rect = CGRect(x: originX + CGFloat(c) * (cell + gap),
                                       y: CGFloat(r) * (cell + gap),
                                       width: cell, height: cell)
-                    ctx.fill(Path(roundedRect: rect, cornerRadius: 2, style: .continuous),
+                    ctx.fill(Path(roundedRect: rect, cornerRadius: DS.Radius.mark, style: .continuous),
                              with: .color(Self.color(for: day)))
                 }
             }
@@ -1321,7 +1321,7 @@ struct CalendarHeatmapHero: View {
             }
             .onAppear {
                 if reduceMotion { drawn = 1 } else {
-                    withAnimation(.easeOut(duration: 0.6)) { drawn = 1 }
+                    withAnimation(DS.Motion.draw) { drawn = 1 }
                 }
             }
     }
@@ -1754,13 +1754,7 @@ private struct GenMediaTile: View {
                 GenFlexThumb(urlString: imageURL)
             }
         } else {
-            ZStack {
-                DS.gray200
-                Image(systemName: "photo")
-                    .accessibilityHidden(true)
-                    .font(.system(size: (size ?? 96) * 0.3, weight: .medium))
-                    .foregroundStyle(DS.textTertiary)
-            }
+            DSPlaceholderArt(size: size ?? 96, ground: DS.gray200)
         }
     }
 
@@ -1949,7 +1943,7 @@ private struct GenRow: View {
             // The glint fades a just-landed row's tint away; under Reduce
             // Motion it simply starts faded (2026-08-04, prd §299).
             guard !reduceMotion else { glinted = true; return }
-            withAnimation(.easeOut(duration: 0.9).delay(0.2)) { glinted = true }
+            withAnimation(DS.Motion.draw.delay(0.2)) { glinted = true }
         }
         .onChange(of: GenEvidenceGlint.shared.tick) {
             // A pressed sentence re-glints its rows (prd §384). Only rows
@@ -1966,7 +1960,7 @@ private struct GenRow: View {
                     glinted = true
                 }
             } else {
-                withAnimation(.easeOut(duration: 0.9).delay(0.15)) { glinted = true }
+                withAnimation(DS.Motion.draw.delay(0.15)) { glinted = true }
             }
         }
         return row.pinnedRowActions(id: el.str(4), openable: el.str(5) == "app",
@@ -2055,7 +2049,7 @@ private struct GenTokenChip: View {
             guard !el.str(1).isEmpty, !el.str(2).isEmpty else { return }
             revealed = false
             chart = await TokenChart.fetch(chain: el.str(1), address: el.str(2))
-            if chart != nil { withAnimation(.easeOut(duration: 0.7)) { revealed = true } }
+            if chart != nil { withAnimation(DS.Motion.draw) { revealed = true } }
         }
         return row.pinnedRowActions(id: el.str(3), openable: el.str(4) == "app",
                                     open: thingOpen, handoff: thingHandoff)
@@ -2532,7 +2526,8 @@ private struct GenTagMap: View {
         .modifier(FillsHeight(on: fillsRoomSlot))
         .onAppear {
             if preview, !error, !reduceMotion {
-                withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) {
+                // `breathe` at a third of its pace: the preview's slow 2.4s swell.
+                withAnimation(DS.Motion.breathe.speed(0.85 / 2.4)) {
                     breathe = true
                 }
             }
@@ -2809,7 +2804,7 @@ private struct GenSkeletonPulse: ViewModifier {
             .opacity(reduceMotion || lit ? 1 : 0.5)
             .onAppear {
                 guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) {
+                withAnimation(DS.Motion.breathe) {
                     lit = true
                 }
             }
@@ -2823,7 +2818,7 @@ private extension View {
 struct GenSkeletonRow: View {
     var body: some View {
         HStack(spacing: DS.Space.s3) {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
+            RoundedRectangle(cornerRadius: DS.Radius.appIcon(24), style: .continuous)
                 .fill(DS.gray100).frame(width: 24, height: 24)
             Capsule().fill(DS.gray100).frame(height: 12)
             Capsule().fill(DS.gray100).frame(width: 40, height: 12)
@@ -3540,7 +3535,7 @@ private struct GenValueSpark: View {
                 .onAppear {
                     guard !revealed else { return }
                     if reduceMotion { revealed = true }
-                    else { withAnimation(.easeOut(duration: 0.7)) { revealed = true } }
+                    else { withAnimation(DS.Motion.draw) { revealed = true } }
                 }
             }
         }
@@ -3608,14 +3603,14 @@ private struct GenBars: View {
                                         .scaleEffect(risen ? 1 : 0.2)
                                         .opacity(risen ? 1 : 0)
                                         .animation(reduceMotion ? nil
-                                                   : .spring(response: 0.4, dampingFraction: 0.7).delay(delay),
+                                                   : DS.Motion.stamp.delay(delay),
                                                    value: risen)
                                 } else {
                                     Capsule(style: .continuous)
                                         .fill(last ? DS.tint : DS.tint.opacity(0.35))
                                         .frame(height: risen ? max(3, 64 * CGFloat(c / peak)) : 0)
                                         .animation(reduceMotion ? nil
-                                                   : .spring(response: 0.46, dampingFraction: 0.68).delay(delay),
+                                                   : DS.Motion.folder.delay(delay),
                                                    value: risen)
                                 }
                                 if i < labels.count {
@@ -3679,7 +3674,7 @@ private struct GenChartCard: View {
 /// stand side by side with air between them (prd §782). Neutral ink by
 /// ruling: a bare count has no up/down direction to color (honesty §83) — any
 /// sign a value carries lives in its own text ("+4.0%").
-private struct GenStatRow: View {
+private struct GenStatTiles: View {
     let el: GenEl
     private var tiles: [(value: String, label: String)] {
         [(value: el.str(0), label: el.str(1)),
@@ -3739,7 +3734,7 @@ private struct GenAllocBar: View {
                     GeometryReader { geo in
                         HStack(spacing: 2) {
                             ForEach(Array(segs.enumerated()), id: \.offset) { i, s in
-                                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                RoundedRectangle(cornerRadius: DS.Radius.mark, style: .continuous)
                                     .fill(DS.tint.opacity(max(0.3, 1 - Double(i) * 0.28)))
                                     .frame(width: max(4, (geo.size.width - CGFloat(segs.count - 1) * 2)
                                                       * CGFloat(s.usd / total)))

@@ -3349,7 +3349,7 @@ private struct UnderWaySettles: ViewModifier {
             .task(id: held) {
                 guard held else { return }
                 try? await Task.sleep(for: .seconds(0.9))
-                withAnimation(.easeInOut(duration: 0.6)) { held = false }
+                withAnimation(DS.Motion.turn) { held = false }
             }
     }
 }

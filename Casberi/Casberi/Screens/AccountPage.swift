@@ -1139,48 +1139,45 @@ struct AccountRosterRow: View {
         }
     }
 
+    /// The feed row's anatomy (`DSFeedRow`): the face in the lead, the name
+    /// over its subline, "You" trailing as a fact (prd §746).
     private var line: some View {
-        HStack(spacing: DS.Space.s3) {
-            Group {
-                if let avatar = row.avatarURL, !avatar.isEmpty {
-                    RemoteThumb(urlString: avatar, size: DS.Face.list,
-                                fallback: fallbackIcon, circular: true)
-                } else if let address = row.faceAddress {
-                    // An address IS a face in this app (§690).
-                    WalletFace(address: address, size: DS.Face.list, circular: true)
-                } else {
-                    BridgeIcon(name: fallbackIcon, size: DS.Face.list, circular: true)
-                }
+        DSFeedRow(name: row.title,
+                  line: subline.isEmpty ? nil : Text(verbatim: subline),
+                  lineLines: 1) {
+            face
+        } trailing: {
+            if row.isYou {
+                // A fact beside a name (prd §746) — the stamp, not an
+                // inert chip.
+                DSStamp(word: String(localized: "You"), weight: .good)
             }
-            .overlay {
-                if row.hasNew {
-                    Circle().strokeBorder(DS.pickInk, lineWidth: 2)
-                        .padding(-2)
-                }
-            }
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: DS.Space.s2) {
-                    Text(row.title)
-                        .dsText(.heading20).foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
-                    if row.isYou {
-                        // A fact beside a name (prd §746) — the stamp, not an
-                        // inert chip.
-                        DSStamp(word: String(localized: "You"), weight: .good)
-                    }
-                }
-                if !subline.isEmpty {
-                    Text(subline)
-                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                        .lineLimit(1)
-                }
-            }
-            Spacer(minLength: 0)
         }
         .frame(minHeight: AccountFactRow.height)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityValue(Text(row.hasNew ? String(localized: "New since you last looked") : ""))
+    }
+
+    private var face: some View {
+        Group {
+            if let avatar = row.avatarURL, !avatar.isEmpty {
+                RemoteThumb(urlString: avatar, size: DS.Face.list,
+                            fallback: fallbackIcon, circular: true)
+            } else if let address = row.faceAddress {
+                // An address IS a face in this app (§690).
+                WalletFace(address: address, size: DS.Face.list, circular: true)
+            } else {
+                BridgeIcon(name: fallbackIcon, size: DS.Face.list, circular: true)
+            }
+        }
+        .overlay {
+            // A ring when it produced things since you last looked.
+            if row.hasNew {
+                Circle().strokeBorder(DS.pickInk, lineWidth: 2)
+                    .padding(-2)
+            }
+        }
     }
 }
 

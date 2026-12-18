@@ -568,7 +568,7 @@ private struct EpisodePlayerView: View {
                 // (`addPeriodicTimeObserver`), so it moves with the sound
                 // rather than stepping.
                 Capsule().fill(DS.textPrimary).frame(width: w * fraction, height: 4)
-                    .animation(reduceMotion ? nil : .linear(duration: 0.5), value: fraction)
+                    .animation(reduceMotion ? nil : DS.Motion.progress(0.5), value: fraction)
                 if player.duration > 0 {
                     ForEach(chapters.filter { $0.seconds > 0 }) { chapter in
                         Capsule()

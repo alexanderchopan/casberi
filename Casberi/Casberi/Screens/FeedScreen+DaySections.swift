@@ -527,7 +527,7 @@ extension FeedScreen {
     /// the phone's Activity, at their own height.
     var activityStartSection: some View {
         Section {
-            FeedStartRow(closes: homeHeadShown) { name in
+            FeedStartCard(closes: homeHeadShown) { name in
                 DSHaptic.selection()
                 route.openSetup(forOffer: name)
             }
@@ -1432,10 +1432,10 @@ extension FeedScreen {
 /// "Set up your feed" under the Wallet (prd §1839, §1847). On the phone's
 /// Home it closes for good (prd §1857, user: "for the set up your feed thing
 /// on new user they can dismiss it"); Apps stays the door at the head.
-private struct FeedStartRow: View {
+private struct FeedStartCard: View {
     let closes: Bool
     let open: (String) -> Void
-    @AppStorage(FeedStartRow.closedKey) private var closed = false
+    @AppStorage(FeedStartCard.closedKey) private var closed = false
 
     static let closedKey = "home.feedStartClosed"
 

@@ -157,7 +157,7 @@ struct NoteProse: View {
             // the no-hairlines law is about DIVIDERS, and this divides nothing
             // (`NotePassageContent`'s rail, one shape over).
             HStack(alignment: .top, spacing: DS.Space.s3) {
-                RoundedRectangle(cornerRadius: 1, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.mark, style: .continuous)
                     .fill(DS.fillFaint)
                     .frame(width: 2)
                 prose(text)
@@ -301,7 +301,7 @@ struct NoteProse: View {
 /// Not chips-as-controls: these are what the note SAYS it is about. Tapping
 /// one is the tag filter's job and the tag filter is the agent's (§269), so
 /// nothing here is a button and nothing here is dead.
-struct NoteTagRow: View {
+struct NoteTagFlow: View {
     let tags: [String]
 
     var body: some View {

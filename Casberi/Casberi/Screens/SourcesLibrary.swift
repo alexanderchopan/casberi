@@ -46,10 +46,10 @@ struct SourcesLibrary: View {
             // opened here; before anything is yours, the same row is the way
             // in, each app wearing the plus.
             if !recents.isEmpty {
-                SourcesQuickRow(title: String(localized: "Recent"), apps: recents, adds: false,
+                SourcesQuickStrip(title: String(localized: "Recent"), apps: recents, adds: false,
                                 needs: needs, settings: settings, open: openApp)
             } else if !starts.isEmpty {
-                SourcesQuickRow(title: String(localized: "Start with any of these"), apps: starts, adds: true,
+                SourcesQuickStrip(title: String(localized: "Start with any of these"), apps: starts, adds: true,
                                 needs: { _ in false }, settings: { _ in nil }, open: openApp)
             }
             // **THE WALLET, THEN THE FEED (prd §1974, retiring §1316's
@@ -203,7 +203,7 @@ private struct SourcesStateMark: ViewModifier {
 /// six apps with their names under them (`named`), so the Feed and Apps offer
 /// one list in one drawing. The way-in row holds every starter; its gaps
 /// give way on a narrow phone before an icon does.
-struct SourcesQuickRow: View {
+struct SourcesQuickStrip: View {
     let title: String
     let apps: [String]
     let adds: Bool
@@ -315,7 +315,7 @@ struct FeedStartBox: View {
                     .accessibilityLabel(Text("Close"))
                 }
             }
-            SourcesQuickRow(title: String(localized: "Start with any of these"),
+            SourcesQuickStrip(title: String(localized: "Start with any of these"),
                             apps: LibraryRecents.starts.filter { name in
                                 BridgeCatalog.offers.contains { $0.name == name }
                             },
@@ -360,55 +360,48 @@ struct SourcesCategoryRow: View {
             DSHaptic.tap()
             action()
         } label: {
-            HStack(spacing: DS.Space.s3) {
-                Text(verbatim: title ?? name ?? folder.category)
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
-                    // At large text sizes the name gives a little rather
-                    // than losing its letters to the icons and count.
-                    .minimumScaleFactor(0.75)
-                    .layoutPriority(1)
-                Spacer(minLength: 0)
-                // **THE NAME KEEPS ITS LETTERS (2026-12-15).** "Photos needs
-                // you" beside three icons left "N" of Notes and "M" of Media.
-                // Where one app asks, its icon alone stands by the words.
-                HStack(spacing: DS.Space.s1 + 2) {
-                    ForEach(marks, id: \.self) { name in
-                        BridgeIcon(name: name, size: Self.mark)
-                            .sourcesState(yours: has(name), needsYou: needs(name), size: 8, ring: DS.page)
+            // The feed row's anatomy (`DSFeedRow`): no lead, the name, and
+            // the apps and the count trailing beside it. No chevron: a row
+            // in a list is its own door (prd §1272).
+            DSFeedRow(name: title ?? name ?? folder.category, trailingBesideLine: true) {
+                EmptyView()
+            } trailing: {
+                HStack(spacing: DS.Space.s3) {
+                    // **THE NAME KEEPS ITS LETTERS (2026-12-15).** "Photos needs
+                    // you" beside three icons left "N" of Notes and "M" of Media.
+                    // Where one app asks, its icon alone stands by the words.
+                    HStack(spacing: DS.Space.s1 + 2) {
+                        ForEach(marks, id: \.self) { name in
+                            BridgeIcon(name: name, size: Self.mark)
+                                .sourcesState(yours: has(name), needsYou: needs(name), size: 8, ring: DS.page)
+                        }
                     }
-                }
-                .accessibilityHidden(true)
-                if title == nil {
-                    // One column for every count, so the icons line up down
-                    // the page; an amber word takes the room it needs.
-                    if fact.needsYou {
-                        Text(verbatim: fact.text)
-                            .dsText(.body20)
-                            .foregroundStyle(DS.attentionInk)
-                            .lineLimit(1)
-                            .fixedSize()
-                    } else {
-                        Text(verbatim: "00 of 00")
-                            .dsText(.body20)
-                            .hidden()
-                            .overlay(alignment: .trailing) {
-                                Text(verbatim: fact.text)
-                                    .dsText(.body20)
-                                    .foregroundStyle(DS.textSecondary)
-                                    .lineLimit(1)
-                                    .fixedSize()
-                            }
-                            .fixedSize()
-                    }
-                }
-                Image(systemName: "chevron.right")
-                    .dsGlyph(.tick, weight: .bold)
-                    .foregroundStyle(DS.textSecondary)
                     .accessibilityHidden(true)
+                    if title == nil {
+                        // One column for every count, so the icons line up down
+                        // the page; an amber word takes the room it needs.
+                        if fact.needsYou {
+                            Text(verbatim: fact.text)
+                                .dsText(.body20)
+                                .foregroundStyle(DS.attentionInk)
+                                .lineLimit(1)
+                                .fixedSize()
+                        } else {
+                            Text(verbatim: "00 of 00")
+                                .dsText(.body20)
+                                .hidden()
+                                .overlay(alignment: .trailing) {
+                                    Text(verbatim: fact.text)
+                                        .dsText(.body20)
+                                        .foregroundStyle(DS.textSecondary)
+                                        .lineLimit(1)
+                                        .fixedSize()
+                                }
+                                .fixedSize()
+                        }
+                    }
+                }
             }
-            .frame(minHeight: DSFeed.headHeight)
             .padding(.vertical, DS.Space.s3)
             .contentShape(Rectangle())
         }

@@ -200,7 +200,7 @@ struct L2beatRiskCard: View {
 							.fill(thing.tags.contains(L2beatNewsParse.incidentTag)
 								? DS.attention : DS.fillStrong)
 							.frame(width: 8, height: 8)
-							.padding(.top, 6)
+							.padding(.top, DS.Space.s1)
 						VStack(alignment: .leading, spacing: 1) {
 							Text(thing.title)
 								.dsText(.subhead15)
@@ -395,7 +395,7 @@ struct L2beatRiskRow: View {
 					Circle()
 						.fill(L2beatCopy.color(second.sentiment))
 						.frame(width: 6, height: 6)
-						.padding(.top, 6)
+						.padding(.top, DS.Space.s1)
 					VStack(alignment: .leading, spacing: 1) {
 						Text(second.value)
 							.dsText(.label15)

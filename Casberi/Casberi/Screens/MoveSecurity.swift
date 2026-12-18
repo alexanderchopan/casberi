@@ -566,7 +566,7 @@ struct MoveSecurity: View {
                 UIRectFill(rect)
                 let words = String(symbol.prefix(2)).uppercased() as NSString
                 let attributes: [NSAttributedString.Key: Any] = [
-                    .font: UIFont.systemFont(ofSize: 10, weight: .semibold),
+                    .font: UIFont.dsMark(side, weight: .semibold),
                     .foregroundColor: UIColor.secondaryLabel,
                 ]
                 let size = words.size(withAttributes: attributes)

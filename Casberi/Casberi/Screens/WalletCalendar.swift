@@ -225,7 +225,7 @@ struct SubscriptionFace: View {
             // `WatchFace` letters a watched token (2026-12-05: a 12pt "G" sat
             // in a 120pt circle).
             Text(verbatim: initial)
-                .font(.system(size: size * 0.42, weight: .semibold))
+                .dsMarkGlyph(size)
                 .foregroundStyle(DS.textSecondary)
                 .frame(width: size, height: size)
                 .background(RoundedRectangle(cornerRadius: circular ? size / 2 : size * 0.225,

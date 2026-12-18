@@ -72,9 +72,7 @@ struct KeepableText: UIViewRepresentable {
     private func attributed() -> NSAttributedString {
         let scaled = UIFontMetrics(forTextStyle: tier.relative).scaledValue(for: tier.platformSize)
         let weight = legibilityWeight == .bold ? DSFont.bolder(tier.weight) : tier.weight
-        let font = tier.monospaced
-            ? UIFont.monospacedSystemFont(ofSize: scaled, weight: .regular)
-            : (UIFont(name: DSFont.name(for: weight), size: scaled) ?? .systemFont(ofSize: scaled))
+        let font = UIFont.dsRung(scaled, weight: weight, monospaced: tier.monospaced)
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = tier.lineSpacing
         return NSAttributedString(string: text, attributes: [

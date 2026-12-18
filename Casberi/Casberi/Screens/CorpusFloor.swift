@@ -33,7 +33,6 @@ struct CorpusFloor: View {
     /// appearing, and this is the one place in the app with nothing waiting
     /// behind it.
     private static let draw: Double = 0.9
-    private static let settle: Double = 0.25
 
     /// `Mark.tile` — the rung for "the mark IS the item's identity, not a
     /// label on it", which is exactly what it is here.
@@ -72,10 +71,10 @@ struct CorpusFloor: View {
         // mark is still there, it simply does not perform.
         guard !reduceMotion else { drawn = true; settled = true; return }
         guard !drawn else { return }
-        withAnimation(.easeOut(duration: Self.draw)) { drawn = true }
+        withAnimation(DS.Motion.draw) { drawn = true }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(Self.draw))
-            withAnimation(.easeIn(duration: Self.settle)) { settled = true }
+            withAnimation(DS.Motion.slip) { settled = true }
         }
     }
 }

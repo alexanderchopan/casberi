@@ -93,7 +93,7 @@ struct EventDaySlice: View {
                         .foregroundStyle(block.isThis ? DS.inkGround : DS.textSecondary)
                         .padding(.horizontal, DS.Space.s2)
                         .frame(height: max(22, bottom - top - 4), alignment: .center)
-                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .background(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
                             .fill(block.isThis ? DS.pickInk : DS.fillFaint))
                         .offset(y: top + 2)
                     }

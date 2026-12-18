@@ -107,7 +107,7 @@ struct MoneyMoveReceipt: View {
             if reduceMotion || !prints {
                 dropped = true
             } else {
-                withAnimation(.spring(duration: 0.55, bounce: 0.3).delay(0.1)) { dropped = true }
+                withAnimation(DS.Motion.stamp.delay(0.1)) { dropped = true }
             }
         }
     }

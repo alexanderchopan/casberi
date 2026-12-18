@@ -240,13 +240,13 @@ struct ReceiptFlowStrip: View {
     }
 
     private func bar(height: CGFloat, fill: Color, last: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 3, style: .continuous)
+        RoundedRectangle(cornerRadius: DS.Radius.mark, style: .continuous)
             .fill(fill)
             .frame(height: drawn ? height : 2)
             .frame(maxHeight: .infinity, alignment: .bottom)
             .overlay {
                 if last {
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    RoundedRectangle(cornerRadius: DS.Radius.mark, style: .continuous)
                         .strokeBorder(fill.opacity(0.35), lineWidth: 3)
                         .frame(height: drawn ? height : 2)
                         .frame(maxHeight: .infinity, alignment: .bottom)
@@ -302,7 +302,7 @@ struct ReceiptBars: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 5) {
             ForEach(Array(shown.enumerated()), id: \.offset) { index, value in
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.mark, style: .continuous)
                     .fill(index == shown.count - 1 ? DS.textPrimary : DS.fillStrong)
                     .frame(height: drawn ? CGFloat(value / peak) * 44 + 4 : 3)
             }
@@ -405,7 +405,7 @@ struct ReceiptLadder: View {
                             .fill(mark == 2 ? DS.confirm
                                   : mark == 1 ? DS.attention : DS.fillStrong)
                             .frame(width: 14, height: 14)
-                            .padding(.top, 5)
+                            .padding(.top, DS.Space.s1)
                         if index < steps.count - 1 {
                             Capsule()
                                 .fill(mark == 2 ? DS.confirm.opacity(0.45) : DS.fillLine)

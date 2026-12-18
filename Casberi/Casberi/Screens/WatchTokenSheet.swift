@@ -49,7 +49,7 @@ struct WatchTokenSheet: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if trimmed.isEmpty { before } else { typed }
                 }
-                .padding(.bottom, 96)
+                .padding(.bottom, DS.Space.trayFoot)
             }
             .scrollDismissesKeyboard(.interactively)
             .dsFindField { field }

@@ -106,7 +106,7 @@ struct AgentDestinationKeys: View {
                     .accessibilityLabel("Set up an agent")
                 }
             }
-            .padding(.horizontal, 1)
+            .padding(.horizontal, DS.Space.hair)
         }
         // THE KEYS TAKE THEIR OWN WIDTH AND NO MORE. A `ScrollView` is
         // greedy and so is a `maxWidth: .infinity` verb beside it, and the
@@ -196,7 +196,7 @@ private struct AgentBreath: ViewModifier {
             .scaleEffect(active && inhaled && !reduceMotion ? 1.08 : 1)
             .opacity(active && inhaled && !reduceMotion ? 0.72 : 1)
             .animation(active && !reduceMotion
-                       ? .easeInOut(duration: 0.9).repeatForever(autoreverses: true)
+                       ? DS.Motion.breathe
                        : DS.Motion.standard,
                        value: inhaled)
             .onChange(of: active, initial: true) { _, now in

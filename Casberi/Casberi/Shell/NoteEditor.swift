@@ -684,7 +684,7 @@ struct NoteEditorStyle {
         }
         font = face(.reading20)
         headingFont = face(.heading24)
-        circleFont = UIFont.systemFont(ofSize: font.pointSize * 1.12)
+        circleFont = UIFont.dsSystem(font.pointSize * 1.12)
         lineSpacing = DSTextStyle.reading20.lineSpacing
     }
 

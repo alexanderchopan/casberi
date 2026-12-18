@@ -77,7 +77,7 @@ struct FigureView: View {
             // failure this design cannot show.
             guard paint == 0 else { return }
             guard !reduceMotion else { paint = 1; return }
-            withAnimation(.easeOut(duration: 1.1)) { paint = 1 }
+            withAnimation(DS.Motion.draw) { paint = 1 }
         }
     }
 }
@@ -125,7 +125,7 @@ private struct DialFigure: View {
                         // it FADES rather than pops, which is the difference
                         // between a sweep and a stutter.
                         .opacity(sweep >= mark.hour / 24 ? 0.42 + mark.recency * 0.5 : 0)
-                        .animation(reduceMotion ? nil : .easeOut(duration: 0.15),
+                        .animation(reduceMotion ? nil : DS.Motion.swap,
                                    value: sweep >= mark.hour / 24)
                         .position(x: cx + cos(a) * r, y: cy + sin(a) * r)
                 }

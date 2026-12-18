@@ -95,7 +95,7 @@ struct PhotoViewer: View {
                 // radius 18 instead of this 36pt circle. Same pixels, bigger
                 // target, on the one screen where the only control is a bare
                 // glyph over a full-bleed photograph.
-                .dsGlass(cornerRadius: 18, variant: .clear)
+                .dsGlass(cornerRadius: DS.Radius.glass, variant: .clear)
                 .dsTapTarget(Circle())
         }
         .buttonStyle(PressSpring())

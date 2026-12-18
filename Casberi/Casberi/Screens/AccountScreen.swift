@@ -687,7 +687,7 @@ private struct AvatarSeat: View {
             guard has else { return }
             DSHaptic.success()
             guard !reduceMotion else { return }
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.72)) { spin += 360 }
+            withAnimation(DS.Motion.turn) { spin += 360 }
         }
     }
 }

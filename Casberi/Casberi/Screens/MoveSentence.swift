@@ -8772,7 +8772,7 @@ struct MoveSentence: View, Equatable {
                         // 2026-12-09):** fading at the list's pace, Amount drew
                         // through Send's opening list ("Pri($)ate").
                         .transition(.asymmetric(insertion: .opacity.animation(DS.Motion.standard.delay(0.1)),
-                                                removal: .opacity.animation(.easeOut(duration: 0.1))))
+                                                removal: .opacity.animation(DS.Motion.swap.speed(2))))
                 }
             }
             .transition(.opacity)
@@ -9569,7 +9569,7 @@ struct MoveSentence: View, Equatable {
             return
         }
         DSHaptic.lift()
-        withAnimation(reduceMotion ? nil : .easeIn(duration: 0.28)) { folding = true }
+        withAnimation(reduceMotion ? nil : DS.Motion.swap) { folding = true }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 260))
             chrome.moveTray = false

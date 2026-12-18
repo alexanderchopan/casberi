@@ -513,7 +513,7 @@ struct StatementMonthBars: View {
                             // **POUR INK, THIS MONTH A STEP BRIGHTER (design
                             // pass D12, owner 2026-12-10):** a white bar
                             // outshouted the statement's figure.
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
                                 // Greys that show on the bubble's, this month
                                 // a step brighter, never white (D12).
                                 .fill(last ? DS.textSecondary : DS.textTertiary.opacity(0.55))
@@ -645,7 +645,7 @@ final class RoundUpsSavedShow {
         saved = moved
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(900))
-            withAnimation(reduceMotion ? .linear(duration: 0.2) : DS.Motion.stamp) { stamped = true }
+            withAnimation(reduceMotion ? DS.Motion.swap : DS.Motion.stamp) { stamped = true }
             DSHaptic.lift()
             try? await Task.sleep(for: .seconds(2.5))
             withAnimation(reduceMotion ? nil : ChartEntrance.roll) { saved = nil }

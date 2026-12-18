@@ -141,7 +141,7 @@ struct DoorSpin: ViewModifier {
         content
             .rotationEffect(.degrees(angle + windUp))
             .onChange(of: trigger) {
-                withAnimation(.spring(response: 0.8, dampingFraction: 0.8)) {
+                withAnimation(DS.Motion.turn) {
                     angle += 360
                 }
             }
@@ -158,10 +158,10 @@ private struct DoorBounce: ViewModifier {
         content
             .scaleEffect(up ? 1.2 : 1)
             .onChange(of: trigger) {
-                withAnimation(.spring(response: 0.18, dampingFraction: 0.45)) { up = true }
+                withAnimation(DS.Motion.press) { up = true }
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(140))
-                    withAnimation(.spring(response: 0.25, dampingFraction: 0.6)) { up = false }
+                    withAnimation(DS.Motion.standard) { up = false }
                 }
             }
     }

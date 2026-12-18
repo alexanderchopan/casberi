@@ -65,7 +65,7 @@ struct PurchaseStageView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .truncationMode(.tail)
-                .padding(.top, 2)
+                .padding(.top, DS.Space.hair)
         }
         if !headDrawn {
             Text(verbatim: reading.subject)

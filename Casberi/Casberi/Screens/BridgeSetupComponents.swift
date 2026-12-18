@@ -293,34 +293,36 @@ struct BridgeSyncStatusRows: View {
 
     var body: some View {
         if syncing {
-            HStack(spacing: DS.Space.s2) {
-                DSSpinner()
-                Text(DSProse.unorphaned(syncingLine))
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textTertiary)
-            }
+            // A read under way is a step under way (`DSStepRow`, `.now`).
+            DSStepRow(mark: .now, title: DSProse.unorphaned(syncingLine),
+                      ink: DS.textTertiary, lineLimit: 4)
             .padding(.leading, accountAct ? actInset : 0)
             .padding(.vertical, accountAct ? DS.Space.s2 : 0)
             .dsListRow()
         } else if let proof {
             let failed = proof.isFailure
-            HStack(spacing: DS.Space.s2) {
-                if !failed, !faces.isEmpty {
-                    FacePile(urls: faces, fallback: faceFallback)
-                        .settleIn()
-                }
-                Group {
-                    if failed {
-                        Text(DSProse.unorphaned(proof.line))
-                            .shake(on: shakes)
-                            .onAppear { shakes += 1; DSHaptic.failure() }
-                            .onChange(of: proof) { if proof.isFailure { shakes += 1; DSHaptic.failure() } }
-                    } else {
+            Group {
+                if failed {
+                    // A failed read is a failed step (`DSStepRow`, `.failed`);
+                    // the whole row knocks sideways once.
+                    DSStepRow(mark: .failed, title: DSProse.unorphaned(proof.line),
+                              ink: DS.attentionInk, lineLimit: 4)
+                        .shake(on: shakes)
+                        .onAppear { shakes += 1; DSHaptic.failure() }
+                        .onChange(of: proof) { if proof.isFailure { shakes += 1; DSHaptic.failure() } }
+                } else {
+                    // The proof keeps its facepile and its count-up: `DSStepRow`
+                    // has no lead slot and takes its title as a `String`.
+                    HStack(spacing: DS.Space.s2) {
+                        if !faces.isEmpty {
+                            FacePile(urls: faces, fallback: faceFallback)
+                                .settleIn()
+                        }
                         CountUpText(text: proof.line)
+                            .dsText(.body20)
+                            .foregroundStyle(DS.confirmInk)
                     }
                 }
-                .dsText(.body20)
-                .foregroundStyle(failed ? DS.attentionInk : DS.confirmInk)
             }
             .padding(.leading, accountAct ? actInset : 0)
             .padding(.vertical, accountAct ? DS.Space.s2 : 0)
@@ -380,19 +382,10 @@ struct BridgeSearchResultRow: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: DS.Space.s3) {
-                BridgeLogo(imageURL: imageURL, fallbackIcon: fallbackIcon)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).dsText(.body20).foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
-                    Text(subtitle).dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                        .lineLimit(1)
-                }
-                Spacer()
-            }
+        DSPushRow(title: Text(verbatim: title), subtitle: Text(verbatim: subtitle),
+                  action: action) {
+            BridgeLogo(imageURL: imageURL, fallbackIcon: fallbackIcon)
         }
-        .buttonStyle(RowPress())
         .dsListRow()
     }
 }

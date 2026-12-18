@@ -96,7 +96,7 @@ struct FlaggedReceiptBox: View {
             Text(verbatim: poisonLine)
                 .dsText(.label15).foregroundStyle(DS.textSecondary)
                 .lineLimit(2)
-                .padding(.top, 2)
+                .padding(.top, DS.Space.hair)
         }
         .accessibilityElement(children: .combine)
     }
@@ -187,7 +187,7 @@ struct FlaggedReceiptBox: View {
                     .dsText(.label15).foregroundStyle(DS.textSecondary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .padding(.top, 2)
+                    .padding(.top, DS.Space.hair)
             }
         }
         .frame(maxWidth: .infinity)
@@ -242,7 +242,7 @@ struct FlaggedReceiptBox: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(verbatim: [FeedScreen.dayWord(landed), network].compactMap { $0 }.joined(separator: " · "))
                 .dsText(.label15).foregroundStyle(DS.textSecondary)
-                .padding(.top, 2)
+                .padding(.top, DS.Space.hair)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

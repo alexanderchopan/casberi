@@ -49,7 +49,7 @@ struct FileverseDocPage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, DSRoomChassis.leadInset)
                 .padding(.top, DS.Space.s4)
-                .padding(.bottom, 120)
+                .padding(.bottom, DS.Space.trayFoot)
             }
     }
 
@@ -67,7 +67,7 @@ struct FileverseDocPage: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressSpring())
-            .dsGlass(cornerRadius: 26)
+            .dsGlass(cornerRadius: DS.Radius.glass)
             Spacer(minLength: 0)
             if thing.isLive, let url = URL(string: thing.externalLink ?? thing.content), url.scheme == "https" {
                 Button {
@@ -82,7 +82,7 @@ struct FileverseDocPage: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressSpring())
-                .dsGlass(cornerRadius: 26)
+                .dsGlass(cornerRadius: DS.Radius.glass)
             }
         }
         .padding(.horizontal, DS.Space.s3)

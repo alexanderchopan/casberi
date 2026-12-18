@@ -2318,7 +2318,7 @@ struct ThingSheetView: View {
                     .padding(.top, DS.Space.s6)
             }
             if !tags.isEmpty {
-                NoteTagRow(tags: tags)
+                NoteTagFlow(tags: tags)
                     .padding(.horizontal, DSRoomChassis.leadInset)
                     .padding(.top, DS.Space.s4)
             }

@@ -920,7 +920,7 @@ struct MoveHoldWord: View {
                     pressing = down
                     if down {
                         DSHaptic.selection()
-                        withAnimation(.linear(duration: MoveDeck.hold)) { fill = 1 }
+                        withAnimation(DS.Motion.progress(MoveDeck.hold)) { fill = 1 }
                         MoveHoldState.shared.held = true
                     } else if !fired {
                         withAnimation(DS.Motion.standard) { fill = 0 }
@@ -1215,7 +1215,7 @@ struct MoveDeckTile<Face: View>: View {
                     // Never clipped here: a token's network badge stands out
                     // past its circle (user, 2026-11-19: "badges don't show").
                     .frame(width: DSHomeCircleMetrics.face, height: DSHomeCircleMetrics.face)
-                    .padding(3)
+                    .padding(DS.Space.hair)
                     // Behind the face, so a network badge stands over the
                     // ring (user, 2026-11-19: "redline should go under badge").
                     .background(Circle().strokeBorder(DS.moveInk, lineWidth: 2).opacity(picked ? 1 : 0))
@@ -1610,7 +1610,7 @@ struct MoveCaret: View {
                 guard !still else { return }
                 while !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(530))
-                    withAnimation(.easeInOut(duration: 0.18)) { on.toggle() }
+                    withAnimation(DS.Motion.swap) { on.toggle() }
                 }
             }
     }
@@ -1644,7 +1644,7 @@ struct MoveHoldFill: ViewModifier {
             }
             .onChange(of: MoveHoldState.shared.held) { _, held in
                 if held {
-                    withAnimation(still ? nil : .linear(duration: MoveDeck.hold)) { fill = 1 }
+                    withAnimation(still ? nil : DS.Motion.progress(MoveDeck.hold)) { fill = 1 }
                 } else {
                     withAnimation(DS.Motion.standard) { fill = 0 }
                 }

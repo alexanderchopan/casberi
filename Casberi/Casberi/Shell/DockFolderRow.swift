@@ -113,7 +113,7 @@ struct DockSpringRow<Content: View>: View {
                 // The tail — a rounded diamond under the row, pointing at the chip.
                 .overlay(alignment: .bottomLeading) {
                     if anchorX != nil {
-                        RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+                        RoundedRectangle(cornerRadius: DS.Radius.mark, style: .continuous)
                             .fill(DS.fillStrong)
                             .frame(width: tail, height: tail)
                             .rotationEffect(.degrees(45))
@@ -236,7 +236,7 @@ struct DockFolderRow<Faces: View>: View {
             faces()
         }
         }
-        .padding(2)
+        .padding(DS.Space.hair)
         // GLASS, not a faint fill (measured 2026-09-05): the row rises above
         // the slab into the band, where the feed's rows pass behind it, and a
         // 16% wash left the marks floating over a headline. It is floating
@@ -273,7 +273,7 @@ struct DockFolderRow<Faces: View>: View {
             onOpenFolder()
         } label: {
             BridgeIcon(name: venue, size: markSize, circular: true)
-                .padding(6)
+                .padding(DS.Space.s1 + DS.Space.hair)
                 .modifier(VenueGlass(on: true, reduceMotion: reduceMotion, ns: selectionNS,
                                      radius: (markSize + 12) / 2))
                 .frame(width: DS.Hit.min, height: DS.Hit.min)
@@ -340,7 +340,7 @@ struct DockFolderRow<Faces: View>: View {
                 // rim a hair wider than the mark and did not read as a
                 // selection against the row; a lens needs glass on either side
                 // of what it frames, the way the rail's slot has.
-                .padding(6)
+                .padding(DS.Space.s1 + DS.Space.hair)
                 // **THE LIT VENUE SITS IN A GLASS LENS (prd §637, user: "that
                 // makes it more cohesive right?").** It wore the same 2.5pt
                 // stroked ring the wallet rail did — the last selection in the

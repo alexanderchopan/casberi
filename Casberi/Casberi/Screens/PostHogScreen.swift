@@ -488,7 +488,7 @@ struct MetricDisc: View {
         guard !reduceMotion else { entered = true; return }
         // The curve strokes over the wipe's own duration; the ring winds up
         // behind it, landing just after — see the `entered` doc.
-        withAnimation(.easeOut(duration: ChartEntrance.wipe)
+        withAnimation(DS.Motion.draw
             .delay(ChartEntrance.lead)) { entered = true }
     }
 

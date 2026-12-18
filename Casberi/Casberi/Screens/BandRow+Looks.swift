@@ -418,7 +418,7 @@ struct FileTypeMark: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
+            RoundedRectangle(cornerRadius: DS.Radius.mark, style: .continuous)
                 .fill(DS.fillStrong)
                 .frame(width: DS.Mark.row * 0.8, height: DS.Mark.row)
             Text(verbatim: type)
@@ -426,7 +426,7 @@ struct FileTypeMark: View {
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .padding(.bottom, 4)
+                .padding(.bottom, DS.Space.s1)
                 .frame(width: DS.Mark.row * 0.8)
         }
         .frame(width: DS.Mark.row, height: DS.Mark.row)

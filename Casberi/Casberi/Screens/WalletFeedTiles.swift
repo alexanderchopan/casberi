@@ -468,7 +468,7 @@ struct WalletBalanceHeadline: View {
                                cursorIndex: scrubIndex,
                                onScrub: { at in
                                    // It settles back; under a finger it keeps up.
-                                   withAnimation(reduceMotion ? nil : at == nil ? DS.Motion.standard : .snappy(duration: 0.15)) {
+                                   withAnimation(reduceMotion ? nil : at == nil ? DS.Motion.standard : DS.Motion.scrub) {
                                        scrubIndex = at
                                    }
                                })
@@ -800,7 +800,7 @@ struct WalletBalanceHeadline: View {
     private func draw(redraw: Bool = false, settled: Bool = false) {
         guard !reduceMotion, !settled else { drawn = 1; return }
         if redraw { drawn = 0 }
-        withAnimation(.easeOut(duration: 0.8).delay(redraw ? 0.05 : 0.25)) { drawn = 1 }
+        withAnimation(DS.Motion.draw.delay(redraw ? 0.05 : 0.25)) { drawn = 1 }
     }
 
     /// The room's headline gets the brief's own arc (prd §297): the line draws,
@@ -945,7 +945,7 @@ struct WalletFaceChips: View {
         // A face sits tight to the leading edge; a word needs the same gutter
         // as the trailing edge or the capsule reads lopsided.
         .padding(.leading, entry.venueLabel == nil ? 4 : DS.Space.s3)
-        .padding(.trailing, DS.Space.s3).padding(.vertical, 4)
+        .padding(.trailing, DS.Space.s3).padding(.vertical, DS.Space.s1)
         .background(Capsule(style: .continuous).fill(DS.fillFaint))
         .contentShape(Capsule(style: .continuous))
     }

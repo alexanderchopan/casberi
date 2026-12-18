@@ -272,7 +272,7 @@ struct ChatPhotoBubble: View {
             }
         }
         .background(DSChatBubble.fill(fromSelf: photo.mine))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: DSChatBubble.round, style: .continuous))
         .frame(maxWidth: .infinity, alignment: photo.mine && !onTextEdge ? .trailing : .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(photo.words.map { String(localized: "Photo: \($0)") }
@@ -299,7 +299,7 @@ struct ChatReplyPill: View {
             .foregroundStyle(DS.textPrimary)
             .padding(.horizontal, DS.Space.s6)
             .frame(minHeight: 48)
-            .dsGlass(cornerRadius: 24)
+            .dsGlass(cornerRadius: DS.Radius.glass)
         }
         .buttonStyle(PressSpring())
         .dsHover()

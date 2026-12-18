@@ -1,38 +1,5 @@
 import SwiftUI
 
-/// **WHICH TOKENS HOLDINGS LISTS, AND WHICH FOLD (prd §1107, user: "what if
-/// someone has dozens of tokens we need to factor that in bc it does happen").**
-///
-/// The list drew every token, so on a wallet holding forty the Positions under
-/// them were forty rows down. Now each token worth a twentieth of the whole
-/// draws, five at most and never fewer than one; the rest fold into one row
-/// that says how many, what they are worth and the first few names, and opens
-/// every one. A fold of ONE is not a fold — that token simply draws.
-struct WalletTokenFold {
-    let shown: [WalletPortfolio.Position]
-    let rest: [WalletPortfolio.Position]
-
-    static let shareFloor = 0.05
-    static let cap = 5
-
-    init(_ positions: [WalletPortfolio.Position], total: Double) {
-        let ordered = positions.sorted { $0.usd == $1.usd ? $0.symbol < $1.symbol : $0.usd > $1.usd }
-        let big = total > 0
-            ? ordered.prefix(Self.cap).prefix(while: { $0.usd / total >= Self.shareFloor })
-            : ordered.prefix(Self.cap)
-        var shown = Array(big.isEmpty ? ordered.prefix(1) : big)
-        var rest = Array(ordered.dropFirst(shown.count))
-        if rest.count == 1 {
-            shown += rest
-            rest = []
-        }
-        self.shown = shown
-        self.rest = rest
-    }
-
-    var restUSD: Double { rest.reduce(0) { $0 + $1.usd } }
-}
-
 /// A token, as the all-tokens tray draws it — Holdings' row (prd §1954): its
 /// mark, its symbol and how many you hold, the networks it sits on under them
 /// (2026-11-25), then the day's move (or its share) beside the dollars, which
@@ -48,115 +15,53 @@ struct WalletTokenRowLabel: View {
         HoldingsCheckStore.shared.mismatched(position) || HoldingsCheckStore.shared.unchecked(position) || position.networksLine != nil
     }
 
-    var body: some View {
-        HStack(spacing: DS.Space.s3) {
-            // Always a mark — `TokenIcon` draws nothing for a token with no
-            // picture, and the row's name then stood in a different column.
-            AssetMark(name: position.symbol, size: DS.Face.list)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    Text(position.symbol)
-                        .dsText(.body20).foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
-                        .layoutPriority(1)
-                    if let amount = position.amount {
-                        Text(verbatim: WalletValue.held(amount))
-                            .dsText(.label15).foregroundStyle(DS.textTertiary)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                    }
-                }
-                // Where it sits, under it (user, 2026-11-25, amends §1954);
-                // Ethereum disagreeing (§1825) takes the line in amber.
-                if HoldingsCheckStore.shared.mismatched(position) {
-                    Text("Doesn't match Ethereum")
-                        .dsText(.subhead15).foregroundStyle(DS.attentionInk)
-                        .lineLimit(1)
-                } else if HoldingsCheckStore.shared.unchecked(position) {
-                    // The check could not run: said, in grey (2026-12-08).
-                    Text("Not checked against Ethereum")
-                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
-                } else if let networks = position.networksLine {
-                    Text(verbatim: networks)
-                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
-                }
-            }
-            Spacer(minLength: DS.Space.s2)
-            // **THE DOLLARS OVER THE DAY (prd §1973 item 1, retiring §1954's
-            // move beside them):** the dollars pin to the edge (user,
-            // 2026-09-26: "the dollar values should be aligned").
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(WalletValue.exactMoney(position.usd))
-                    .dsText(.price20).foregroundStyle(DS.textPrimary)
-                    .monospacedDigit()
-                // The day's move, where a read has one (prd §1090).
-                // A move that rounds to nothing says nothing (§83, prd
-                // §1338): a stablecoin's "0.0%" is dropped, not greyed.
-                if let move {
-                    if !TokenChartStyle.isFlat(move) {
-                        Text(TokenChartStyle.changeText(move))
-                            .dsText(.subhead15)
-                            .foregroundStyle(move > 0 ? DS.confirmInk : DS.destructiveInk)
-                            .monospacedDigit()
-                    }
-                } else if total > 0 {
-                    let pct = Int((position.usd / total * 100).rounded())
-                    if pct >= 1 {
-                        Text("\(pct)%")
-                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                            .monospacedDigit()
-                    }
-                }
-            }
+    /// How many you hold, then where it sits (user, 2026-11-25, amends
+    /// §1954); Ethereum disagreeing (§1825) takes the line in amber, and a
+    /// check that could not run says so in grey (2026-12-08).
+    private var line: String? {
+        let status: String?
+        if HoldingsCheckStore.shared.mismatched(position) {
+            status = String(localized: "Doesn't match Ethereum")
+        } else if HoldingsCheckStore.shared.unchecked(position) {
+            status = String(localized: "Not checked against Ethereum")
+        } else {
+            status = position.networksLine
         }
+        let parts = [position.amount.map { WalletValue.held($0) }, status]
+            .compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// The day's move, where a read has one (prd §1090); a move that rounds
+    /// to nothing says nothing (§83, prd §1338): a stablecoin's "0.0%" is
+    /// dropped, not greyed. With no move, its share of the whole.
+    private var under: (text: String, ink: Color)? {
+        if let move {
+            guard !TokenChartStyle.isFlat(move) else { return nil }
+            return (TokenChartStyle.changeText(move), move > 0 ? DS.confirmInk : DS.destructiveInk)
+        }
+        guard total > 0 else { return nil }
+        let pct = Int((position.usd / total * 100).rounded())
+        return pct >= 1 ? ("\(pct)%", DS.textTertiary) : nil
+    }
+
+    var body: some View {
+        // Home's and Move's token row (`TokenRowLabel`): the mark, the
+        // symbol over its line, and the dollars over the day pinned to the
+        // edge (prd §1973 item 1; user, 2026-09-26: "the dollar values
+        // should be aligned").
+        TokenRowLabel(symbol: position.symbol,
+                      line: line,
+                      lineInk: HoldingsCheckStore.shared.mismatched(position) ? DS.attentionInk : DS.textSecondary,
+                      figure: WalletValue.exactMoney(position.usd),
+                      under: under?.text,
+                      underInk: under?.ink ?? DS.textTertiary)
         // Holdings' pitch, no air of its own (prd §1973 item 11).
         .frame(minHeight: twoLine ? DSFeed.headHeight : WalletCardStyle.ledgerHead)
     }
 }
 
-/// The fold's row: "41 more tokens" over the first names, what they are
-/// worth at the edge, a chevron for the tray it opens.
-struct WalletTokenFoldRow: View {
-    let fold: WalletTokenFold
-
-    var body: some View {
-        HStack(spacing: DS.Space.s3) {
-            ZStack {
-                Circle().fill(DS.fillFaint)
-                Text(verbatim: "+\(fold.rest.count)")
-                    .dsText(.label15)
-                    .foregroundStyle(DS.textSecondary)
-                    .monospacedDigit()
-            }
-            .frame(width: DS.Face.list, height: DS.Face.list)
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(fold.rest.count) more tokens")
-                    .dsText(.body20).foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
-                Text(names)
-                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: DS.Space.s2)
-            Text(WalletValue.money(fold.restUSD))
-                .dsText(.price20).foregroundStyle(DS.textPrimary)
-                .monospacedDigit()
-        }
-    }
-
-    /// "ARB, OP, LINK and 38 more" — the biggest few by name.
-    private var names: String {
-        let first = fold.rest.prefix(3).map(\.symbol)
-        let left = fold.rest.count - first.count
-        let joined = first.joined(separator: ", ")
-        return left > 0 ? String(localized: "\(joined) and \(left) more") : joined
-    }
-}
-
-/// **EVERY TOKEN (prd §1107)** — what the fold row opens: by worth, dust
+/// **EVERY TOKEN (prd §1107)** — what Holdings' more row opens: by worth, dust
 /// under a dollar folded into one row at the end, and a search field at the
 /// foot once there are more than twenty. A row opens the token as the room's
 /// row does, after this tray has closed (one sheet at a time, §872).
