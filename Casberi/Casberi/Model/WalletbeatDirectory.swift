@@ -12,7 +12,7 @@ import Foundation
 
 enum WalletbeatDirectory {
 	/// The day this snapshot was taken from walletbeat.eth.limo.
-	static let generated = "2026-12-16"
+	static let generated = "2026-12-18"
 
 	static let wallets: [WalletbeatEntry] = [
 		WalletbeatEntry(
@@ -30,7 +30,7 @@ enum WalletbeatDirectory {
 			hardware: false,
 			variants: ["mobile", "browser"],
 			stage: "QUALIFIED_FOR_NO_STAGES",
-			updated: "2026-10-18",
+			updated: "2026-12-16",
 			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 8, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 4, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 6, exempt: 0)]
 		),
 		WalletbeatEntry(
@@ -273,7 +273,7 @@ enum WalletbeatDirectory {
 			hardware: false,
 			variants: ["mobile", "browser"],
 			stage: "QUALIFIED_FOR_NO_STAGES",
-			updated: "2026-10-09",
+			updated: "2026-12-16",
 			counts: [.security: WalletbeatCounts(pass: 1, partial: 1, fail: 4, unrated: 2, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 4, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 2, partial: 0, fail: 3, unrated: 0, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 0, fail: 1, unrated: 3, exempt: 0), .ecosystem: WalletbeatCounts(pass: 1, partial: 1, fail: 4, unrated: 0, exempt: 0)]
 		),
 		WalletbeatEntry(
@@ -291,8 +291,8 @@ enum WalletbeatDirectory {
 			hardware: false,
 			variants: ["mobile", "browser"],
 			stage: "Stage 0",
-			updated: "2026-12-09",
-			counts: [.security: WalletbeatCounts(pass: 1, partial: 2, fail: 5, unrated: 0, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 1, fail: 4, unrated: 0, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 2, partial: 0, fail: 3, unrated: 0, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 2, fail: 2, unrated: 0, exempt: 0), .ecosystem: WalletbeatCounts(pass: 1, partial: 3, fail: 2, unrated: 0, exempt: 0)]
+			updated: "2026-12-15",
+			counts: [.security: WalletbeatCounts(pass: 1, partial: 3, fail: 4, unrated: 0, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 1, fail: 4, unrated: 0, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 2, partial: 0, fail: 3, unrated: 0, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 2, fail: 2, unrated: 0, exempt: 0), .ecosystem: WalletbeatCounts(pass: 1, partial: 3, fail: 2, unrated: 0, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "rainbow",
@@ -345,7 +345,7 @@ enum WalletbeatDirectory {
 			hardware: false,
 			variants: ["browser"],
 			stage: "Stage 0",
-			updated: "2026-11-07",
+			updated: "2026-12-16",
 			counts: [.security: WalletbeatCounts(pass: 1, partial: 1, fail: 0, unrated: 5, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 1, fail: 0, unrated: 4, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 0, fail: 0, unrated: 4, exempt: 0), .ecosystem: WalletbeatCounts(pass: 1, partial: 0, fail: 1, unrated: 4, exempt: 0)]
 		),
 		WalletbeatEntry(
@@ -435,7 +435,7 @@ enum WalletbeatDirectory {
 			WalletbeatAttribute(id: "duressResistance", dimension: .security, name: "Duress resistance", question: "Does Rabby protect users from being physically coerced into surrendering their funds?", verdict: .partial, explanation: "Rabby has a lock screen (password and biometric (Face ID / fingerprint)) but no duress mode."),
 			WalletbeatAttribute(id: "hardwareWalletSupport", dimension: .security, name: "Hardware wallet support", question: "Does the wallet support connecting to hardware wallets?", verdict: .pass, explanation: "Rabby supports hardware wallets."),
 			WalletbeatAttribute(id: "scamPrevention", dimension: .security, name: "Scam prevention", question: "Does the wallet warn the user about potential scams?", verdict: .fail, explanation: "Rabby warns you about potential scams, but leaks your browsed websites in the process."),
-			WalletbeatAttribute(id: "securityAuditsAndBounties", dimension: .security, name: "Security audits & bounties", question: "Has the wallet's source code been reviewed by security auditors, and does the wallet maintain an active bug bounty program?", verdict: .fail, explanation: "The most recent security audit for Rabby is over a year old and some security flaws remain."),
+			WalletbeatAttribute(id: "securityAuditsAndBounties", dimension: .security, name: "Security audits & bounties", question: "Has the wallet's source code been reviewed by security auditors, and does the wallet maintain an active bug bounty program?", verdict: .partial, explanation: "Rabby has undergone a recent security audit, but some security flaws have not been addressed."),
 			WalletbeatAttribute(id: "securityBestPractices", dimension: .security, name: "Security best practices", question: "Does Rabby follow security best practices for key storage, random number generation, deployment hardening, and passkey verification?", verdict: .fail, explanation: "Rabby requests high-risk OS permissions that are not necessary for a wallet."),
 			WalletbeatAttribute(id: "transactionLegibility", dimension: .security, name: "Transaction legibility", question: "When signing a transaction, does the wallet show transaction details clearly?", verdict: .partial, explanation: "Rabby supports partial transaction legibility."),
 			WalletbeatAttribute(id: "addressCorrelation", dimension: .privacy, name: "Wallet address privacy", question: "Is your wallet address linkable to other information about yourself?", verdict: .partial, explanation: "Rabby allows DeBank to link your wallet address with your IP."),
