@@ -424,6 +424,16 @@ final class TacitEngine: NSObject {
                               as: Wire.StarfishMoved.self)
     }
 
+    #if DEBUG
+    /// The move walked for the probe: boxes, relay and room read, a
+    /// completion proved and stopped at its proof. Nothing is sent.
+    func starfishMoveDry(root: [UInt8]) async throws -> Wire.StarfishMoveDry {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishMoveDry, Wire.StarfishMoveDryAsk(root: ask.root, nodes: ask.nodes, units: nil),
+                              as: Wire.StarfishMoveDry.self)
+    }
+    #endif
+
     /// What one TAC box holds, read through the engine with no key.
     func starfishBox(address: String) async throws -> Wire.StarfishBox {
         let nodes = OwnNodeStore.settings.address(for: 1).map { [$0] } ?? [TacitNetwork.ethereum.rpcUrl, "https://ethereum-rpc.publicnode.com"]

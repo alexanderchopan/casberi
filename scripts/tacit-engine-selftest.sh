@@ -207,11 +207,18 @@ hasnt "$M/TacitAccount.swift" "kSecClass" "the account keeps something in the Ke
 # ETH deposit, and an exit to a 0x address (Take out, a `send` to 0x only).
 SF="tools/tacit-engine/src/starfish.js"
 has "$SF" ".balances()" "Starfish is no longer read by its balances"
-for verb in "signTypedData" "signErc2612" "signDigest" "registerAtStart" ".force(" ".register(" ".exodus(" ".newBox(" ".completeBox(" ".reclaim(" ".exitAndCall(" ".freeze(" "'/spend'" "sendChainTx"; do
+for verb in "signTypedData" "signErc2612" "signDigest" "registerAtStart" ".force(" ".register(" ".exodus(" ".newBox(" ".reclaim(" ".exitAndCall(" ".freeze(" "'/spend'" "sendChainTx"; do
   hasnt "$SF" "$verb" "Starfish is handed $verb"
 done
 [[ "$(grep -oE "(\bwallet|forRoot\(rootOf\(root\)\))\.[a-zA-Z]+\(" "$SF" | sed 's/.*\.//' | sort -u | tr -d '\n')" == "address(balances(benchmark(deposit(send(shortAddress(view(" ]] || fail "Starfish's wallet is asked for something new"
 has "$SF" "if (!DEPOSIT_ASSETS.has(Number(asset))) throw" "a Starfish deposit is not held to its tokens"
+# The move from Tacit's first chain, walked for the probe (2026-12-18): the one
+# `.completeBox(` here, stopped at its proof, and its door refuses any send.
+[[ "$(grep -c '\.completeBox(' "$SF")" == 1 ]] || fail "Starfish's wallet completes a box outside the probe's dry run"
+has "$SF" "if (stage === 'proof') { proof = info; if (info?.fits !== false) throw stop; }" "the move's dry run does not stop at its proof"
+has "$SF" "submit: async () => { throw stop; }," "the move's dry run hands its completion on"
+has "$SF" "const SENDS = /\/spend\b|\/forced\b|\/starfish-move\/complete|eth_sendRawTransaction|eth_sendTransaction/;" "the move's dry run lets a send through its door"
+has "$SF" "if (SENDS.test(url) || SENDS.test(body)) { refused++; throw new Error('the probe sends nothing'); }" "the move's dry run lets a send through its door"
 has "$SF" "if (!priv && !/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw" "a Starfish take-out is not held to a 0x address"
 has "$SF" ": (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())) {" "a Starfish take-out is not checked as an exit to your account"
 has "$SF" "if (priv ? (info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())" "a Starfish private send is not checked as staying inside, to the address asked"

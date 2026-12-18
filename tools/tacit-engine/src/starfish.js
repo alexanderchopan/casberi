@@ -329,3 +329,65 @@ export async function starfishBox({ nodes, address }) {
   const b = await boxState(env, String(address).toLowerCase());
   return { held: '0x' + b.held.toString(16), ready: b.held > DUST };
 }
+
+// The move walked with nothing sent (2026-12-18), for `-tacitEngineProbe
+// starfishmove`: the boxes scanned, the next one read, the relay's tip and
+// Starfish's TAC room, then a completion of the next box proved here and
+// stopped at its proof, before Starfish's leader or the relay hears of it.
+// Two stops: the wallet's own `proof` stage throws, and every request that
+// would hand a spend or a transaction to anyone is refused at the door.
+const SENDS = /\/spend\b|\/forced\b|\/starfish-move\/complete|eth_sendRawTransaction|eth_sendTransaction/;
+export async function starfishMoveDry({ root, nodes, units }) {
+  const env = moveEnv(nodes);
+  const w = wallets.forRoot(rootOf(root));
+  const door = globalThis.fetch;
+  let refused = 0;
+  globalThis.fetch = async (input, init = {}) => {
+    const url = input instanceof Request ? input.url : String(input);
+    const body = typeof init.body === 'string' ? init.body : '';
+    if (SENDS.test(url) || SENDS.test(body)) { refused++; throw new Error('the probe sends nothing'); }
+    return door(input, init);
+  };
+  const hexOf = (x) => '0x' + BigInt(x).toString(16);
+  const t = performance.now();
+  try {
+    const [{ used, next }, room, quote] = await Promise.all([scanBoxes(env, w), tacRoom(env.read), relayQuote()]);
+    const box = await boxState(env, next.address);
+    const scanned = Math.round(performance.now() - t);
+    const value = BigInt(units ?? 10_000_000_000);
+    const stop = Object.assign(new Error('stopped at the proof'), { name: 'ProbeStop' });
+    let proof = null, fee = null, asked = null;
+    const p = performance.now();
+    try {
+      await w.completeBox(MOVE_BASE + next.n, MOVE_TAC, value, {
+        refund: next.address, tip: quote.tip, tipTo: quote.relay, read: env.read, timeoutMs: 1,
+        maxTip: value,
+        confirm: async (info) => { asked = info; return true; },
+        onStage: (stage, info) => {
+          if (stage === 'fee') fee = info?.units ?? null;
+          if (stage === 'proof') { proof = info; if (info?.fits !== false) throw stop; }
+        },
+        submit: async () => { throw stop; },
+      });
+      throw new Error('the completion did not stop at its proof');
+    } catch (e) {
+      if (e !== stop) throw e;
+    }
+    return {
+      next: { n: next.n, address: next.address, held: hexOf(box.held), created: box.created },
+      used: used.length,
+      room: hexOf(room.room),
+      tip: hexOf(quote.tip),
+      relay: quote.relay,
+      fee: fee != null ? hexOf(fee) : null,
+      kind: asked?.kind ?? null,
+      proveMs: Math.round(performance.now() - p),
+      bytes: Number(proof?.bytes ?? 0),
+      limit: Number(proof?.limit ?? 0),
+      scanMs: scanned,
+      refused,
+    };
+  } finally {
+    globalThis.fetch = door;
+  }
+}

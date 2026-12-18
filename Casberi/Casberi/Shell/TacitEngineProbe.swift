@@ -21,6 +21,11 @@ import Security
 /// - `defi`   read Tacit's DeFi pool with its key: private TAC there
 /// - `farmed` the open account's farm positions
 /// - `starfish` read Starfish with a random root, then time one proof
+/// - `starfishmove` TAC from Tacit's first chain into Starfish, walked with
+///            nothing sent: the V1 take-out's fee to a box (keyless), the
+///            boxes of a random root, the next box read, the relay's tip,
+///            Starfish's TAC room, and a completion of that box proved and
+///            stopped at its proof, before Starfish or the relay hears of it
 /// - `all`    identity, load, open, read, chain, defi
 enum TacitEngineProbe {
 
@@ -71,6 +76,19 @@ enum TacitEngineProbe {
                         let p = Date()
                         let b = try await TacitEngine.shared.starfishTime(root: root)
                         log("starfish", ms(p), "one proof in \(b.proveMs) ms · \(b.memory / 1_048_576) MB · \(b.bytes) bytes")
+                    case "starfishmove":
+                        // Run after `open`, which waits for Tor. Step one is
+                        // Tacit's own private take-out to the box: its fee for
+                        // 1 TAC, keyless. Step two, Finish, is proved and
+                        // stopped at its proof; any send is refused at the door.
+                        let o = try await TacitEngine.shared.outQuote(units: 100_000_000)
+                        let root = try randomKey()
+                        let t = Date()
+                        let d = try await TacitEngine.shared.starfishMoveDry(root: root)
+                        let wei = { (x: String) in TacitEngineWire.eth(x).map { "\($0)" } ?? x }
+                        let tac = { (x: String) in TacitEngineWire.tac(x).map { "\($0)" } ?? x }
+                        log("starfishmove", ms(t), "V1 out fee \(o.fee) · box \(d.next.n) \(AddressTail.short(d.next.address)) holds \(wei(d.next.held)) TAC, made \(d.next.created) · \(d.used) used · room \(tac(d.room)) TAC · relay \(AddressTail.short(d.relay)) tip \(wei(d.tip)) TAC · fee \(d.fee.map(tac) ?? "none") TAC · scan \(d.scanMs) ms")
+                        log("starfishmove", ms(t), "\(d.kind ?? "?") proved in \(d.proveMs) ms · \(d.bytes) of \(d.limit) bytes · refused \(d.refused) · NOT SENT")
                     case "read":
                         guard key != nil else { throw TacitEngineWire.Failure(name: "NotOpen", message: "open first") }
                         for network in TacitNetwork.all {

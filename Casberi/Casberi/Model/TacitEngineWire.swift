@@ -24,7 +24,7 @@ enum TacitEngineWire {
         case starfishRead, starfishTime, starfishAddress
         case starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel
         case starfishExitStart, starfishExitGo
-        case starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox
+        case starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry
     }
 
     typealias Failure = PrivacyEngineWire.Failure
@@ -172,6 +172,37 @@ enum TacitEngineWire {
     struct StarfishBox: Decodable, Equatable {
         let held: String
         let ready: Bool
+    }
+
+    /// The move walked with nothing sent (DEBUG probe): the next box and
+    /// what it holds (1e-18), the boxes used, Starfish's TAC room (1e-8),
+    /// the relay's tip (1e-18) and address, Starfish's fee (1e-8), and a
+    /// completion of the next box proved and stopped at its proof.
+    struct StarfishMoveDry: Decodable, Equatable {
+        struct Box: Decodable, Equatable {
+            let n: Int
+            let address: String
+            let held: String
+            let created: Bool
+        }
+        let next: Box
+        let used: Int
+        let room: String
+        let tip: String
+        let relay: String
+        let fee: String?
+        let kind: String?
+        let proveMs: Int
+        let bytes: Int
+        let limit: Int
+        let scanMs: Int
+        let refused: Int
+    }
+
+    struct StarfishMoveDryAsk: Encodable {
+        let root: String
+        let nodes: [String]
+        let units: Int?
     }
 
     /// The deposit's hash once your account sent it, or why it did not go.
