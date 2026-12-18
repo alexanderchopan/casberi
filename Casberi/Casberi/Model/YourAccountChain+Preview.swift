@@ -141,6 +141,34 @@ extension YourAccountChain {
     static func preview(_ items: [Item], account: String, roundUp: RoundUpBuy?) async -> Preview? {
         guard let net = items.first?.network, items.allSatisfy({ $0.network == net }) else { return nil }
         if YourAccountDemo.isDemo(account) { return demoPreview(items, on: net) }
+        // **A PREVIEW ENDS (owner, 2026-12-18, ETH on Base to Ethereum sat
+        // on "Checking" past 90 seconds).** Every read had its own timeout,
+        // but a dozen of them in a row over Tor, the pricing a minute twice
+        // per bundler, added up to minutes with nothing said. One deadline
+        // over the whole; past it, the step that did not answer is named.
+        let step = PreviewStep()
+        let began = Date()
+        let p = await deadline(previewDeadline) {
+            await $previewStep.withValue(step) {
+                await previewBody(items, account: account, roundUp: roundUp, net: net)
+            }
+        } late: {
+            Preview(network: net, route: .owner, feeWei: nil, nonce: nil, checked: .notChecked, words: [],
+                    approvals: [], hash: nil, hashKind: .eip712, callData: [], refusal: step.late(on: net))
+        }
+        NSLog("movePreview| %@ %@ %.1fs%@", net.name, step.now.rawValue, Date().timeIntervalSince(began),
+              p?.refusal == nil ? "" : " refused")
+        return p
+    }
+
+    /// The step the preview running in this task is on.
+    @TaskLocal static var previewStep: PreviewStep?
+
+    /// How long a preview may take before it is called off (2026-12-18).
+    static let previewDeadline: TimeInterval = 30
+
+    private static func previewBody(_ items: [Item], account: String, roundUp: RoundUpBuy?, net: Network) async -> Preview? {
+        previewStep?.now = .quoting
         let making = await Prepared.begin(items)
         defer { Task { await Prepared.end(making) } }
         let route: Prepared.Signs = .owner
@@ -152,6 +180,7 @@ extension YourAccountChain {
             let parts = try await assemble(items, account: account, roundUp: roundUp)
             written = parts.assembled
             let a = parts.assembled
+            previewStep?.now = .reading
             let entry: YourAccountOp.Entry = a.deployed ? try await knownEntry(net, account) : .module4337
             // Who signs beside this phone: the one `operate` asks itself when
             // the account needs both keys.
@@ -166,6 +195,7 @@ extension YourAccountChain {
             // What can pay the fee is read while the operation is priced:
             // neither waits on the other.
             async let canPay = held(net, account: account, deployed: a.deployed)
+            previewStep?.now = .pricing
             let built = try await build(net, account: account, deployed: a.deployed, entry: entry, calls: a.calls,
                                         rotateTo: a.nextKey, signerOwner: a.signer.owner, coSignerOwner: coSigner)
             // Short at the bundler's fast price, its slow one (prd §2072):
@@ -215,6 +245,48 @@ extension YourAccountChain {
         } catch {
             return Preview(network: net, route: route, feeWei: nil, nonce: nil, checked: .notChecked, words: [],
                            approvals: [], hash: nil, hashKind: .eip712, callData: [], refusal: String(localized: "\(net.name) did not answer"))
+        }
+    }
+
+    /// The step a preview is on, so a preview called off says which one did
+    /// not answer, and the log says where a slow one spent its time.
+    final class PreviewStep: @unchecked Sendable {
+        enum Step: String { case quoting, reading, pricing }
+        private let lock = NSLock()
+        private var step: Step = .quoting
+        var now: Step {
+            get { lock.lock(); defer { lock.unlock() }; return step }
+            set { lock.lock(); step = newValue; lock.unlock() }
+        }
+        func late(on net: Network) -> String {
+            switch now {
+            case .quoting: String(localized: "The quote did not come back in time. Try again.")
+            case .reading: String(localized: "\(net.name) did not answer in time. Try again.")
+            case .pricing: String(localized: "The fee on \(net.name) did not come back in time. Try again.")
+            }
+        }
+    }
+
+    /// `op`'s answer, or `late()`'s once `seconds` pass, whichever is first;
+    /// the work is cancelled when it is late or its caller moves on.
+    static func deadline<T>(_ seconds: TimeInterval, _ op: @escaping () async -> T,
+                            late: @escaping () -> T) async -> T {
+        let once = DeadlineOnce(), box = DeadlineTasks()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { (c: CheckedContinuation<T, Never>) in
+                box.work = Task {
+                    let v = await op()
+                    if once.take() { box.timer?.cancel(); c.resume(returning: v) }
+                }
+                box.timer = Task {
+                    try? await Task.sleep(for: .seconds(seconds))
+                    guard !Task.isCancelled, once.take() else { return }
+                    box.work?.cancel()
+                    c.resume(returning: late())
+                }
+            }
+        } onCancel: {
+            box.work?.cancel()
         }
     }
 
@@ -313,4 +385,17 @@ extension YourAccountChain {
                        checked: checked, words: words, approvals: approvals,
                        sold: sold, hash: YourAccountOp.safeOpHash(op, chainId: net.chainId), hashKind: .eip712, callData: callData)
     }
+}
+
+/// `deadline`'s one resume: whichever of the work and the clock is first.
+private final class DeadlineOnce: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done = false
+    func take() -> Bool { lock.lock(); defer { lock.unlock() }; if done { return false }; done = true; return true }
+}
+
+/// `deadline`'s two tasks, so each can cancel the other.
+private final class DeadlineTasks: @unchecked Sendable {
+    var work: Task<Void, Never>?
+    var timer: Task<Void, Never>?
 }

@@ -163,7 +163,16 @@ enum YourAccountChain {
         // **ONLY PRICING TAKES LONG (prd §1601).** A send, a receipt or a gas
         // price is as small as a node's read: 20s over Tor, then the next
         // circuit, never the minute (twice) every bundler call waited.
-        let wait: TimeInterval? = method == "eth_estimateUserOperationGas" ? nil : 20
+        //
+        // **PRICING, TOO, WITHIN A BOUND (2026-12-18).** The estimate waited
+        // a minute a circuit, twice, at Pimlico and then at Candide: four
+        // minutes on "Checking" before anything was said. It waits 25 s now;
+        // Pimlico is still asked first, the fallback joining only once
+        // Pimlico has failed or 8 s have passed without its answer.
+        if method == "eth_estimateUserOperationGas" {
+            return try await estimate(net, method, params)
+        }
+        let wait: TimeInterval = 20
         for url in bundlers(net) {
             let (result, error, _) = await post(url, method, params, wait: wait)
             // How often a public bundler turns a send away, kept on the phone.
@@ -171,13 +180,67 @@ enum YourAccountChain {
             if let result, !(result is NSNull) { return result }
             if let error {
                 last = worded(error, on: net)
-                #if DEBUG
                 NSLog("bundler| %@ %@ → %@", URL(string: url)?.host ?? url, method, error)
-                #endif
                 if BundlerTally.isOperations(error) { break }
             }
         }
         throw Failure(message: last)
+    }
+
+    /// The estimate, Pimlico first (owner, 2026-12-05: "i want to keep using
+    /// pimlico"): each bundler after it joins when every one before it has
+    /// failed, or `hedge` seconds after the one before it began. The first
+    /// answer wins; a refusal of the operation itself (an AA code) is one.
+    private static func estimate(_ net: Network, _ method: String, _ params: [Any]) async throws -> Any {
+        final class Race: @unchecked Sendable {
+            private let lock = NSLock()
+            private var done = false, left: Int, failed = 0
+            private var last: String
+            private let c: CheckedContinuation<Result<Any, Failure>, Never>
+            init(_ n: Int, last: String, _ c: CheckedContinuation<Result<Any, Failure>, Never>) { left = n; self.last = last; self.c = c }
+            func answer(_ r: Result<Any, Failure>?, said: String?) {
+                lock.lock(); defer { lock.unlock() }
+                guard !done else { return }
+                left -= 1
+                if r == nil { failed += 1 }
+                if let said { last = said }
+                if let r { done = true; c.resume(returning: r); return }
+                if left == 0 { done = true; c.resume(returning: .failure(Failure(message: last))) }
+            }
+            /// Whether bundler `i` may be asked: the race is open and every
+            /// one before it has failed.
+            func turn(_ i: Int) -> Bool? {
+                lock.lock(); defer { lock.unlock() }
+                if done { return nil }
+                return failed >= i
+            }
+        }
+        let hedge: TimeInterval = 8
+        let urls = bundlers(net)
+        let none = String(localized: "No bundler answered on \(net.name)")
+        guard !urls.isEmpty else { throw Failure(message: none) }
+        let outcome = await withCheckedContinuation { (c: CheckedContinuation<Result<Any, Failure>, Never>) in
+            let race = Race(urls.count, last: none, c)
+            for (i, url) in urls.enumerated() {
+                Task {
+                    let start = Date().addingTimeInterval(hedge * Double(i))
+                    while Date() < start {
+                        guard let mine = race.turn(i) else { race.answer(nil, said: nil); return }
+                        if mine { break }
+                        try? await Task.sleep(for: .milliseconds(250))
+                    }
+                    guard race.turn(i) != nil else { race.answer(nil, said: nil); return }
+                    let (result, error, _) = await post(url, method, params, wait: 25)
+                    BundlerTally.record(url: url, method: method, answered: result != nil && !(result is NSNull), error: error)
+                    if let result, !(result is NSNull) { race.answer(.success(result), said: nil); return }
+                    guard let error else { race.answer(nil, said: nil); return }
+                    NSLog("bundler| %@ %@ → %@", URL(string: url)?.host ?? url, method, error)
+                    let said = worded(error, on: net)
+                    race.answer(BundlerTally.isOperations(error) ? .failure(Failure(message: said)) : nil, said: said)
+                }
+            }
+        }
+        return try outcome.get()
     }
 
     /// Pimlico's own methods (`pimlico_*`, `pm_*`, prd §2075), asked of
@@ -189,9 +252,7 @@ enum YourAccountChain {
         }
         let (result, error, _) = await post(url, method, params, wait: 20)
         if let result, !(result is NSNull) { return result }
-        #if DEBUG
         NSLog("bundler| pimlico %@ → %@", method, error ?? "no answer")
-        #endif
         throw error.map { Failure(message: worded($0, on: net)) } ?? .noAnswer(String(localized: "No bundler answered on \(net.name)"))
     }
 

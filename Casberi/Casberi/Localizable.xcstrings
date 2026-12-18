@@ -11055,6 +11055,34 @@
         }
       }
     },
+    "%@ did not answer in time. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ no respondió a tiempo. Inténtalo de nuevo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ が時間内に応答しませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@이(가) 제때 응답하지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 未能及时响应。请重试。"
+          }
+        }
+      }
+    },
     "%@ did not answer, so nothing was sent" : {
       "localizations" : {
         "es" : {
@@ -220846,6 +220874,34 @@
         }
       }
     },
+    "The fee on %@ did not come back in time. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La comisión en %@ no llegó a tiempo. Inténtalo de nuevo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ の手数料が時間内に返ってきませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@의 수수료가 제때 돌아오지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 上的费用未能及时返回。请重试。"
+          }
+        }
+      }
+    },
     "The feeds you pick, plus any repo or person you watch. Watching here is private." : {
       "localizations" : {
         "es" : {
@@ -300105,6 +300161,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "报价后价格有变。没有发送任何内容。请查看新数字"
+          }
+        }
+      }
+    },
+    "The quote did not come back in time. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La cotización no llegó a tiempo. Inténtalo de nuevo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "見積もりが時間内に返ってきませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "견적이 제때 돌아오지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "报价未能及时返回。请重试。"
           }
         }
       }

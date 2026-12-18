@@ -6074,7 +6074,7 @@ struct MoveSentence: View, Equatable {
             through: verb == .send ? String(localized: "Round-up") : String(localized: "Through"),
             warnings: readyWarnings + (impactWarning.map { [($0, false)] } ?? []) + (offMarketWarning.map { [($0, false)] } ?? []),
             checkedWith: checkedWith,
-            network: networkPicked ? network.name : nil,
+            network: signing.first?.network.name ?? (networkPicked ? network.name : nil),
             open: receiptDetails,
             onOpen: { withAnimation(DS.Motion.standard) { receiptDetails.toggle() } },
             onRaw: {

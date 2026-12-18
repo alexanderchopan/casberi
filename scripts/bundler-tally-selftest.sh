@@ -93,4 +93,19 @@ echo "$body" | grep -q 'BundlerTally.record(url: url, method: method' \
 echo "$body" | grep -q 'BundlerTally.isOperations(error)' \
   || { echo "✗ the bundler loop and the tally disagree on what an operation's own refusal is"; exit 1; }
 
+# --- the estimate is raced and bounded, and the preview has one deadline -----
+# (2026-12-18: a swap sat on "Checking" for minutes while the estimate waited
+# a minute a circuit at each bundler in turn.)
+est=$(awk '/static func estimate\(_ net: Network/,/^    }$/' "$CHAIN")
+[[ -n "$est" ]] || { echo "✗ could not find estimate(_:_:_:) in $CHAIN"; exit 1; }
+echo "$est" | grep -q 'BundlerTally.record(url: url, method: method' \
+  || { echo "✗ the raced estimate no longer records each bundler's answer"; exit 1; }
+echo "$est" | grep -q 'BundlerTally.isOperations(error)' \
+  || { echo "✗ the raced estimate no longer takes an operation's own refusal as the answer"; exit 1; }
+echo "$est" | grep -q 'wait: 25' \
+  || { echo "✗ the estimate lost its bound: each circuit would wait the minute again"; exit 1; }
+PREVIEW="Casberi/Casberi/Model/YourAccountChain+Preview.swift"
+grep -q 'await deadline(previewDeadline)' "$PREVIEW" \
+  || { echo "✗ the preview lost its deadline: a slow read leaves Move on Checking with nothing said"; exit 1; }
+
 echo "✓ bundler-tally-selftest passed"
