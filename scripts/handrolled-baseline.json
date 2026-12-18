@@ -1,25 +1,10 @@
 {
  "colour": {},
- "curve": {
-  "GenUI/GenRenderer.swift": 1,
-  "Screens/MoveSlip.swift": 1
- },
+ "curve": {},
  "font": {},
- "padding": {
-  "Model/CasberiIntents.swift": 1,
-  "Shell/PrivateStepsPreview.swift": 1
- },
+ "ink": {},
+ "padding": {},
  "radius": {},
- "row": {
-  "GenUI/GenRenderer.swift": 6,
-  "Screens/AddressBookViews.swift": 1,
-  "Screens/CheckSheets.swift": 1,
-  "Screens/L2beatCardScreen.swift": 1,
-  "Screens/MoveBack.swift": 2,
-  "Screens/MoveDeck.swift": 1,
-  "Screens/NoteSheetViews.swift": 1,
-  "Screens/PrivateCostLine.swift": 1,
-  "Screens/WalletbeatCardScreen.swift": 1,
-  "Shell/DockFolderRow.swift": 2
- }
+ "row": {},
+ "shadow": {}
 }

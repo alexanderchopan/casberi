@@ -1885,7 +1885,7 @@ struct SenderInitial: View {
             .overlay(
                 Text(letter)
                     .font(.custom(DSFont.semibold, fixedSize: size * 0.5))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DS.overArtInk)
             )
             .accessibilityLabel("From \(Self.displayName(of: sender))")
     }
@@ -2630,7 +2630,7 @@ struct PostImageGrid: View {
                                             .fill(.black.opacity(0.45))
                                         Text("+\(overflow)")
                                             .dsText(.heading20)
-                                            .foregroundStyle(.white)
+                                            .foregroundStyle(DS.overArtInk)
                                     }
                                 }
                             } else {
@@ -2788,7 +2788,7 @@ struct VideoMark: View {
     var body: some View {
         Image(systemName: "play.fill")
             .dsMarkGlyph(size, scale: DSMarkScale.play, weight: .bold)
-            .foregroundStyle(.white)
+            .foregroundStyle(DS.overArtInk)
             // The triangle's own optical center sits left of the glyph box, so
             // a bare centered symbol reads off-center inside a disc.
             .offset(x: size * 0.03)

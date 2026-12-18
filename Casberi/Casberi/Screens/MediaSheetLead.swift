@@ -266,7 +266,7 @@ private struct MediaVideoFrame: View {
                 Button(action: play) {
                     Image(systemName: "play.fill")
                         .dsGlyph(.title, weight: .bold)
-                        .foregroundStyle(Color.white)
+                        .foregroundStyle(DS.overArtInk)
                         .frame(width: 64, height: 64)
                         .background(Circle().fill(Color.black.opacity(0.55)))
                         .contentShape(Circle())
@@ -342,14 +342,14 @@ private struct MediaVerticalFrame: View {
                                 .lineLimit(4)
                                 .multilineTextAlignment(.leading)
                         }
-                        .foregroundStyle(Color.white)
+                        .foregroundStyle(DS.overArtInk)
                         .shadow(color: .black.opacity(0.5), radius: 4)
                         .padding(DSRoomChassis.leadInset)
                     }
                     .overlay {
                         Image(systemName: "play.fill")
                             .dsGlyph(.title, weight: .bold)
-                            .foregroundStyle(Color.white)
+                            .foregroundStyle(DS.overArtInk)
                             .frame(width: 64, height: 64)
                             .background(Circle().fill(Color.black.opacity(0.45)))
                             .opacity(onOpen == nil ? 0 : 1)

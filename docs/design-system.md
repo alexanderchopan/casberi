@@ -35,6 +35,7 @@ All tokens live in `Design/DesignTokens.swift` and `Shared/Typography.swift`. A 
 |---|---|---|
 | Ink | `DS.textPrimary` · `textSecondary` · `textTertiary` | words, by importance |
 | | `DS.pickInk`, words on it `DS.onPickInk` | the picked state and verbs: white on black, black on white |
+| | `DS.overArtInk` | words over a picture, a video or a saturated fill; never `.white` by hand (`handrolled-audit.py`) |
 | | `DS.moveInk` · `DS.newInk` (pink) | the only two things pink says: Move, and what is new |
 | | `DS.balanceInk` (green) | your balance, the one loud thing; money in is `confirmInk` |
 | | `DS.brandInk` | a glyph's colour; words stay white (`DS.headInk`) |
@@ -46,7 +47,7 @@ All tokens live in `Design/DesignTokens.swift` and `Shared/Typography.swift`. A 
 | Space | `DS.Space.s1` 4 … `s6` 24 · `s8` 32 | |
 | Radius | `DS.Radius.card` 10 · `control` 12 · `sheet` 16 · `widget` 22 (the bubbles' corner) · `pill` | |
 | Size | `DS.Face.badge` 20 · `row` 30 · `ledger` 40 · `seat` 46 · `profile` 76; `DS.Hit.min` 44 | a row is a 30pt lead in a 32pt head |
-| Motion | `DS.Motion.standard` · `glide` (an indicator) · `press` · `folder` · `turn` · `slip` · `stamp` · `fade` | never a literal curve (`design-motion-audit.py`) |
+| Motion | `DS.Motion.standard` · `glide` (an indicator) · `press` · `folder` · `turn` · `slip` · `stamp` · `fade` · `draw` · `swap` · `scrub` · `breathe` · `progress(d)` · `follow` (a scroll-driven curve) | never a literal curve (`design-motion-audit.py`) |
 
 **The type ramp.** Every row in the app is 20 over 15. A new size is a decision: `design-ramp-audit.py` fails a rung not listed in `RAMP_SIZES`.
 
@@ -72,6 +73,7 @@ Widgets keep their own `widget*` rungs.
 |---|---|
 | A thing in a list | `DSFeedRow` (lead mark, title, trailing fact) |
 | A row that goes somewhere | `DSPushRow` + `DSChevron` |
+| A control at a row's end (a star) | `DSPushRowLabel`'s `trailing:` slot; a mark in the words is `Text(Image(systemName:))` |
 | A verb, or a way out of a sheet | `DSDoorRow` (a verb is a row, never a pill) |
 | A value to copy | `DSCopyRow` |
 | A setting | `DSToggleRow` |
@@ -79,6 +81,8 @@ Widgets keep their own `widget*` rungs.
 | Money: a token, a move, a holding | `walletListRow()` + `TokenRowLabel` |
 | A name and its money | `DSLineOrStack` (money never cut: it drops under the name) |
 | A fact | `DSSpecTable` + `DSSpecRow` |
+| A fact with a sentence under it | `DSFactRow` (name, trailing tag or `DSFactReading`, the source's sentence uncut) |
+| An item on a checklist | `DSCheckRow` (tap ticks, hold asks; `DSCheckRowTime` for when it rings) |
 | A step in a process | `DSStepRow` + `DSStepMark` |
 | A screen's name | `DSRoomTitleRow` |
 | A section | `heading24` at the left edge, no glyph |

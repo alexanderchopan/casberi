@@ -71,7 +71,7 @@ struct DemoBanner: View {
                     .dsGlyph(.caption, weight: .semibold)
                     .accessibilityHidden(true)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(DS.overArtInk)
         } action: {
             DSHaptic.tap()
             leave()
@@ -135,7 +135,7 @@ struct DemoTag: View {
                     .dsGlyph(.caption, weight: .semibold)
                     .accessibilityHidden(true)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(DS.overArtInk)
             .padding(.horizontal, DS.Space.s2)
         } action: {
             DSHaptic.tap()

@@ -109,7 +109,7 @@ struct IntentRowsSnippet: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(4)
+        .padding(DS.Space.s1)
     }
 }
 

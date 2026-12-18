@@ -342,31 +342,21 @@ struct WalletbeatAttributeRow: View {
 
 	@State private var expanded = false
 
-	var body: some View {
-		VStack(alignment: .leading, spacing: DS.Space.s1 + 2) {
-			HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-				Text(attribute.name)
-					.dsText(.body20)
-					.foregroundStyle(DS.textPrimary)
-					.fixedSize(horizontal: false, vertical: true)
-				Spacer(minLength: DS.Space.s2)
-				WalletbeatVerdictTag(verdict: attribute.verdict)
-			}
-			// Walletbeat's sentence, verbatim. Where they have none — which is what an
-			// unrated attribute means — their QUESTION is shown instead, so the row still
-			// says what was being asked rather than going blank.
-			if !attribute.explanation.isEmpty {
-				Text(attribute.explanation)
-					.dsText(.subhead15)
-					.foregroundStyle(DS.textSecondary)
-					.fixedSize(horizontal: false, vertical: true)
-			} else if !attribute.question.isEmpty {
-				Text(attribute.question)
-					.dsText(.subhead15)
-					.foregroundStyle(DS.textTertiary)
-					.fixedSize(horizontal: false, vertical: true)
-			}
+	/// Walletbeat's sentence, verbatim. Where they have none — which is what an
+	/// unrated attribute means — their QUESTION is shown instead, in tertiary, so the
+	/// row still says what was being asked rather than going blank.
+	private var sentence: Text? {
+		if !attribute.explanation.isEmpty { return Text(attribute.explanation) }
+		if !attribute.question.isEmpty { return Text(attribute.question) }
+		return nil
+	}
 
+	var body: some View {
+		DSFactRow(name: Text(attribute.name),
+				  sentence: sentence,
+				  sentenceTone: attribute.explanation.isEmpty ? DS.textTertiary : DS.textSecondary) {
+			WalletbeatVerdictTag(verdict: attribute.verdict)
+		} below: {
 			// WHAT MOVED, and when. Last, because it is a fact about the verdict's
 			// HISTORY and everything above it is the verdict itself — a reader wants to
 			// know what Walletbeat says before they want to know when it changed.

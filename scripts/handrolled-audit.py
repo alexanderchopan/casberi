@@ -17,6 +17,8 @@ components are made), with comments stripped:
   curve    `.spring(` `.easeInOut` `.linear(` … in SwiftUI → `DS.Motion.*` (Core Animation lines are left alone)
   radius   `cornerRadius: 12` · `.cornerRadius(12)` (0 is not a radius) → `DS.Radius.*`
   padding  `.padding(16)` · `.padding(.horizontal, 16)` (0 is not a padding) → `DS.Space.*`
+  ink      `.foregroundStyle(.white)` · `.foregroundColor(.white)` → `DS.onPickInk` or a `DS` ink (white on a fill that is white in light mode, 2026-12)
+  shadow   `.shadow(color:` in any colour but black or a `DS` shadow → `DS.cardShadow` … (no auras)
   row      a `struct …Row…: View` that composes none of the row components → `DSFeedRow`, `DSPushRow`, …
 
 THE RATCHET. `scripts/handrolled-baseline.json` holds the count each file had
@@ -65,6 +67,11 @@ PATTERNS = {
     "padding": re.compile(
         r"\.padding\(\s*(?:\[[^\]]*\]|\.[A-Za-z]+)?\s*,?\s*(?!0\b)\d+(?:\.\d+)?\s*\)"
     ),
+    # White words drawn by hand read white-on-white wherever the fill under
+    # them is white in light mode (three nightly findings, 2026-12).
+    "ink": re.compile(r"\.foreground(?:Style|Color)\(\s*(?:Color)?\.white\b"),
+    # A coloured shadow is an aura (design system: no glows, halos).
+    "shadow": re.compile(r"\.shadow\(\s*color:(?!\s*(?:\.black\b|Color\.black\b|DS\.|[\w.]+\s*\?\s*DS\.))"),
 }
 # A curve on these lines is Core Animation, which the design system asks for
 # during a refresh; it is not a SwiftUI curve drawn by hand.
@@ -77,13 +84,27 @@ ROW_COMPONENTS = (
     "DSFeedRow", "DSPushRow", "DSPushRowLabel", "DSDoorRow", "DSCopyRow", "DSToggleRow",
     "DSMoreRow", "walletListRow", "walletStackRow", "walletRowPitch", "TokenRowLabel",
     "DSSpecRow", "DSSpecTable", "DSStepRow", "DSLineOrStack", "AccountLine",
-    "MoveReceiptRow", "DSReplyDoors", "DSReplyActs",
+    "MoveReceiptRow", "DSReplyDoors", "DSReplyActs", "DSFactRow", "DSCheckRow",
     # Screen-side wrappers that are themselves a Design row inside.
     "SubscriptionRow", "MoveDeckFacts", "DSSlabButton",
 )
 # Whole files that are not the app's design: each with its reason.
 EXEMPT_FILES = {
     "Shell/ProbeHooks.swift": "DEBUG launch-arg probes; draws test fixtures, never a screen",
+    "Shell/PrivateStepsPreview.swift": "a DEBUG-only preview stage, never shipped",
+}
+# Rows kept by a ruling, each with its reason; a new one needs the owner.
+EXEMPT_ROWS = {
+    "MoveChoiceRowLabel": "Move is settled (owner, 2026-12-18: leave Move alone)",
+    "MoveFactRow": "Move is settled (owner, 2026-12-18)",
+    "MoveDeckRowLabel": "Move is settled (owner, 2026-12-18)",
+    "PrivateWarmingRow": "Move is settled (owner, 2026-12-18)",
+    "DockSpringRow": "the dock is the app's signature, bespoke by ruling (design-system.md)",
+    "DockFolderRow": "the dock is the app's signature, bespoke by ruling (design-system.md)",
+}
+# One kind in one file kept by a ruling.
+EXEMPT_KINDS = {
+    ("Screens/MoveSlip.swift", "curve"): "Move is settled; its SpringKeyframe takes a Spring, not an Animation",
 }
 USE = {
     "font": "`.dsText(.rung)` (a glyph: `.dsGlyph`)",
@@ -91,6 +112,8 @@ USE = {
     "curve": "`DS.Motion.*`",
     "radius": "`DS.Radius.*`",
     "padding": "`DS.Space.*`",
+    "ink": "`DS.onPickInk` or a `DS` ink",
+    "shadow": "black or a `DS` shadow token",
     "row": "a row from `Design/` (`DSFeedRow`, `DSPushRow`, `walletListRow`, …)",
 }
 
@@ -139,7 +162,7 @@ def findings(text: str):
         start = m.end()
         nxt = TOP_DECL.search(code, start)
         body = code[start: nxt.start() if nxt else len(code)]
-        if not any(c in body for c in ROW_COMPONENTS):
+        if m.group(1) not in EXEMPT_ROWS and not any(c in body for c in ROW_COMPONENTS):
             no = code.count("\n", 0, m.start()) + 1
             found.append(("row", no, f"struct {m.group(1)}"))
     return found
@@ -154,6 +177,8 @@ def scan(root: Path):
         if rel.startswith("Design/") or rel in EXEMPT_FILES:
             continue
         for kind, no, line in findings(p.read_text(encoding="utf-8", errors="replace")):
+            if (rel, kind) in EXEMPT_KINDS:
+                continue
             result[kind].setdefault(rel, []).append((no, line))
     return result
 
@@ -264,6 +289,15 @@ def self_test():
     check("a comment is not code", kinds("// .font(.system(size: 14))\n/* .padding(16) */") == [])
     check("a string is not a comment",
           kinds('let s = "http://x"; x.padding(16)') == ["padding"])
+    check("white words caught", kinds("Text(a).foregroundStyle(.white)") == ["ink"])
+    check("Color.white words caught", kinds("Text(a).foregroundColor(Color.white)") == ["ink"])
+    check("a DS ink passes", kinds("Text(a).foregroundStyle(DS.onPickInk)") == [])
+    check("a white fill is not words", kinds("Circle().fill(.white)") == [])
+    check("coloured shadow caught", kinds(".shadow(color: DSX.pink.opacity(0.4), radius: 12)") == ["shadow"])
+    check("black shadow passes", kinds(".shadow(color: .black.opacity(0.2), radius: 4)") == [])
+    check("DS shadow passes", kinds(".shadow(color: DS.cardShadow, radius: 8)") == [])
+    check("an exempt row passes",
+          kinds("struct MoveFactRow: View {\n  var body: some View { HStack { Text(t) } }\n}\n") == [])
     hand = "struct BadRow: View {\n  var body: some View { HStack { Text(t) } }\n}\n"
     composed = "struct GoodRow: View {\n  var body: some View { DSFeedRow(thing) }\n}\n"
     check("hand-built row caught", kinds(hand) == ["row"])

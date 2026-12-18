@@ -44,7 +44,7 @@ struct MediaSheetBox: View {
                 .allowsHitTesting(false)
                 Image(systemName: "play.fill")
                     .dsGlyph(.title, weight: .bold)
-                    .foregroundStyle(Color.white)
+                    .foregroundStyle(DS.overArtInk)
                     .frame(width: 64, height: 64)
                     .background(Circle().fill(Color.black.opacity(0.55)))
                 VStack {
@@ -54,7 +54,7 @@ struct MediaSheetBox: View {
                                 .compactMap { $0 }.joined(separator: " · "))
                             .dsText(.label15)
                             .fontWeight(.semibold)
-                            .foregroundStyle(Color.white)
+                            .foregroundStyle(DS.overArtInk)
                             .lineLimit(1)
                             .shadow(color: .black.opacity(0.6), radius: 4)
                         Spacer(minLength: 0)

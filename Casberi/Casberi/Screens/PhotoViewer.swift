@@ -61,7 +61,7 @@ struct PhotoViewer: View {
                     Text("This photo isn't in your library anymore")
                         .dsText(.subhead15)
                 }
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(DS.overArtInk.opacity(0.6))
                 .padding(.horizontal, DS.Space.s6)
                 .multilineTextAlignment(.center)
             }
@@ -84,7 +84,7 @@ struct PhotoViewer: View {
         Button { dismiss() } label: {
             Image(systemName: "xmark")
                 .dsGlyph(.subhead)
-                .foregroundStyle(.white)
+                .foregroundStyle(DS.overArtInk)
                 .frame(width: 36, height: 36)
                 // The glass moved INSIDE the label on 2026-08-13 so the target
                 // could grow without the disc growing with it. A `contentShape`

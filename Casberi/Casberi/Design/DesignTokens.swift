@@ -321,6 +321,11 @@ enum DS {
     static var onPickInk: Color {
         inkGround
     }
+    /// Words and marks over a picture, a video or a saturated fill (the demo
+    /// pill's blue): white in both themes, because what is under them does
+    /// not change with the theme. Never on the page or a plate, where white
+    /// reads white-on-white in light mode (`handrolled-audit.py` kind `ink`).
+    static let overArtInk = Color.white
     /// **PINK IS MOVE AND WHAT IS NEW (owner, 2026-12-15).** Everywhere else
     /// a mark or a verb is the page's ink. Move's own marks, words and cursor
     /// take this.
@@ -1098,6 +1103,9 @@ enum DS {
         static let breathe = Animation.easeInOut(duration: 0.85).repeatForever(autoreverses: true)
         /// A fill that runs at the speed of time (a hold, a level, progress).
         static func progress(_ duration: Double) -> Animation { .linear(duration: duration) }
+        /// The curve a scroll-driven change follows (`.scrollTransition`):
+        /// it tracks the finger, so it neither eases in nor out.
+        static let follow: UnitCurve = .linear
         // `tear` WAS HERE and is deleted (prd §583, 2026-09-03). It was the
         // spring the receipt's teeth cut in on when a record settled while
         // somebody was looking at it; §583 removed the paper, so there is no

@@ -1128,7 +1128,7 @@ private struct YouTubeVideoContent: View {
                     } label: {
                         Image(systemName: "play.fill")
                             .dsGlyph(.title, weight: .semibold)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(DS.overArtInk)
                             .frame(width: 64, height: 64)
                             .dsGlass(cornerRadius: DS.Radius.glass)
                             .contentShape(Circle())
@@ -1187,7 +1187,7 @@ private struct TelegramVideoContent: View {
                         Button { playTelegramFile() } label: {
                             Image(systemName: "play.fill")
                                 .dsGlyph(.title, weight: .semibold)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(DS.overArtInk)
                                 .frame(width: 64, height: 64)
                                 .dsGlass(cornerRadius: DS.Radius.glass)
                                 .contentShape(Circle())

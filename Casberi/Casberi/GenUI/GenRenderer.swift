@@ -1192,7 +1192,7 @@ struct OnThisDayHero: View {
                                                     style: .continuous))
                         .allowsHitTesting(false)
                     Text(echo.label)
-                        .dsText(.body20).foregroundStyle(.white)
+                        .dsText(.body20).foregroundStyle(DS.overArtInk)
                         .padding(DS.Space.s3)
                 }
                 .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget,
@@ -1681,7 +1681,7 @@ private struct GenMediaCompactTile: View {
         // picture in this file uses — no pill behind the word (prd §782).
         .overlay(alignment: .bottomLeading) {
             Text(eyebrow)
-                .dsText(.label15).foregroundStyle(.white)
+                .dsText(.label15).foregroundStyle(DS.overArtInk)
                 .padding(DS.Space.s3)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
@@ -1781,7 +1781,7 @@ private struct GenMediaTile: View {
                     image
                         .aspectRatio(aspectRatio, contentMode: .fill)
                         .frame(width: geo.size.width, height: geo.size.height + overscan)
-                        .scrollTransition(.interactive(timingCurve: .linear)) { content, phase in
+                        .scrollTransition(.interactive(timingCurve: DS.Motion.follow)) { content, phase in
                             content.offset(y: reduceMotion ? 0 : -phase.value * (overscan / 2))
                         }
                         .frame(width: geo.size.width, height: geo.size.height)
@@ -1794,9 +1794,9 @@ private struct GenMediaTile: View {
             if overlayTitle {
                 let parts = heroParts
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(parts.title).dsText(.heading20).foregroundStyle(.white).lineLimit(1)
+                    Text(parts.title).dsText(.heading20).foregroundStyle(DS.overArtInk).lineLimit(1)
                     if let artist = parts.artist {
-                        Text(artist).dsText(.subhead15).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                        Text(artist).dsText(.subhead15).foregroundStyle(DS.overArtInk.opacity(0.85)).lineLimit(1)
                     }
                 }
                 .padding(DS.Space.s3)
@@ -1912,22 +1912,13 @@ private struct GenRow: View {
         // every other emitter, and `str` answers "" past the end of the args,
         // so a five-arg Row written before this existed is untouched.
         let snippet = el.str(6)
-        let row = HStack(spacing: DS.Space.s3) {
-            TagGlyph(tag: el.str(1), size: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(el.str(0))
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
-                if !snippet.isEmpty {
-                    Text(snippet)
-                        .dsText(.subhead15)
-                        .foregroundStyle(DS.textSecondary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        // The house row (owner, 2026-12-18: "house rows is fine"): the tag's
+        // mark leads, the title, the matched passage as its line, the time as
+        // the one fact. The glint stays this row's own, behind it.
+        let row = DSFeedRow(name: el.str(0),
+                            line: snippet.isEmpty ? nil : Text(snippet)) {
+            TagGlyph(tag: el.str(1), size: DS.Mark.row)
+        } trailing: {
             Text(el.str(3)).dsText(.subhead15).foregroundStyle(DS.textTertiary)
         }
         .padding(.horizontal, DS.Space.s4)
@@ -2815,16 +2806,19 @@ private extension View {
     func genSkeletonPulse() -> some View { modifier(GenSkeletonPulse()) }
 }
 
+/// The row a `Row` stands in for, before its words arrive: the same house row
+/// (`DSFeedRow`) with placeholder words, redacted, breathing.
 struct GenSkeletonRow: View {
     var body: some View {
-        HStack(spacing: DS.Space.s3) {
-            RoundedRectangle(cornerRadius: DS.Radius.appIcon(24), style: .continuous)
-                .fill(DS.gray100).frame(width: 24, height: 24)
-            Capsule().fill(DS.gray100).frame(height: 12)
-            Capsule().fill(DS.gray100).frame(width: 40, height: 12)
+        DSFeedRow(name: "Something arriving here") {
+            Circle().fill(DS.gray100)
+        } trailing: {
+            Text("00:00").dsText(.subhead15).foregroundStyle(DS.textTertiary)
         }
+        .redacted(reason: .placeholder)
         .padding(.horizontal, DS.Space.s4)
         .padding(.vertical, DS.Space.s3)
+        .accessibilityHidden(true)
         .genSkeletonPulse()
     }
 }
@@ -2911,40 +2905,37 @@ private struct GenTxRow: View {
         return tickers.last
     }
 
+    /// The bundled mark where there is one, else the house monogram
+    /// (`AssetMark`), in the coin's colour where this file knows it.
     @ViewBuilder private var tokenMark: some View {
         if let ticker {
-            Group {
-                if let ui = BrandMark.image(for: ticker) {
-                    Image(uiImage: ui).resizable().scaledToFill()
-                } else {
-                    let coin = Self.coinColor[ticker] ?? DS.gray200
-                    ZStack {
-                        coin
-                        Text(String(ticker.prefix(1)))
-                            .dsText(.badgeInitial12)
-                            .foregroundStyle(.white)
-                    }
-                }
-            }
-            .frame(width: 22, height: 22)
-            .clipShape(Circle())
+            AssetMark(name: ticker, size: DS.Mark.row, tint: Self.coinColor[ticker])
         }
     }
 
+    /// The verb as the row's line, "Received" in its confirm ink — one `Text`,
+    /// so the ink rides inside the line `DSFeedRow` styles.
+    private var verbLine: Text {
+        let verb = el.str(0)
+        return Text(verb)
+            .foregroundStyle(verb == "Received" ? DS.confirmInk : DS.textSecondary)
+    }
+
     var body: some View {
-        HStack(spacing: DS.Space.s3) {
+        // The house row (owner, 2026-12-18): the arriving token's mark leads,
+        // the counterparty is the name with the verb under it, the amount is
+        // the one fact. With no counterparty the amount names the row.
+        let amount = el.str(1)
+        let counterparty = el.str(2)
+        DSFeedRow(name: counterparty.isEmpty ? amount : counterparty,
+                  line: verbLine) {
             tokenMark
-            Text(el.str(0))
-                .dsText(.subhead15)
-                .foregroundStyle(el.str(0) == "Received" ? DS.confirmInk : DS.textSecondary)
-                .frame(width: 70, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(el.str(1)).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
-                if !el.str(2).isEmpty {
-                    Text(el.str(2)).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
-                }
+        } trailing: {
+            if !counterparty.isEmpty {
+                Text(amount)
+                    .dsText(.subhead15).monospacedDigit()
+                    .foregroundStyle(DS.textPrimary)
             }
-            Spacer()
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.vertical, DS.Space.s1)
@@ -2956,24 +2947,19 @@ private struct GenAgendaRow: View {
     let el: GenEl
     var body: some View {
         let next = el.str(3) == "next"
-        HStack(spacing: DS.Space.s3) {
+        // The house row (owner, 2026-12-18): the bar leads, the title is the
+        // name (medium when it is next, `DSFeedRow.emphasized`), the source
+        // its line, the time the one fact.
+        DSFeedRow(name: el.str(1), emphasized: next,
+                  line: DSFeed.line(el.str(2))) {
+            Capsule(style: .continuous)
+                .fill(next ? DS.tint : DS.gray200)
+                .frame(width: 3, height: next ? DS.Mark.row : DS.Mark.row * 0.8)
+        } trailing: {
             Text(el.str(0))
                 .dsText(.subhead15).monospacedDigit()
                 .fontWeight(next ? .medium : .regular)
                 .foregroundStyle(DS.textPrimary)
-                .frame(width: 58, alignment: .trailing)
-            Capsule(style: .continuous)
-                .fill(next ? DS.tint : DS.gray200)
-                .frame(width: 3, height: next ? 34 : 26)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(el.str(1))
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textPrimary).lineLimit(1)
-                if !el.str(2).isEmpty {
-                    Text(el.str(2)).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
-                }
-            }
-            Spacer()
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.vertical, DS.Space.s1)
@@ -2990,15 +2976,11 @@ private struct GenMailRow: View {
     @Environment(\.genThingOpen) private var thingOpen
     @Environment(\.genThingHandoff) private var thingHandoff
     var body: some View {
-        let row = HStack(spacing: DS.Space.s3) {
-            KindGlyph(kind: .mail, size: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(el.str(0)).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
-                if !el.str(1).isEmpty {
-                    Text(el.str(1)).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
-                }
-            }
-            Spacer()
+        // The house row (owner, 2026-12-18): the subject is the name, the
+        // snippet its line, the meta the one fact.
+        let row = DSFeedRow(name: el.str(0), line: DSFeed.line(el.str(1))) {
+            KindGlyph(kind: .mail, size: DS.Mark.row)
+        } trailing: {
             Text(el.str(2)).dsText(.subhead15).foregroundStyle(DS.textTertiary)
         }
         .padding(.horizontal, DS.Space.s4)
@@ -3018,15 +3000,16 @@ private struct GenPostRow: View {
     @Environment(\.genThingOpen) private var thingOpen
     @Environment(\.genThingHandoff) private var thingHandoff
     var body: some View {
-        let row = HStack(spacing: DS.Space.s3) {
-            RemoteThumb(urlString: el.str(2), size: 28, fallback: el.str(0), circular: true)
-            VStack(alignment: .leading, spacing: 2) {
-                if !el.str(0).isEmpty {
-                    Text(el.str(0)).dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(1)
-                }
-                Text(el.str(1)).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(2)
-            }
-            Spacer(minLength: 0)
+        // The house row (owner, 2026-12-18): the author's face leads, the
+        // handle is the name and the post its line. A post with no handle
+        // names itself.
+        let handle = el.str(0)
+        let text = el.str(1)
+        let row = DSFeedRow(name: handle.isEmpty ? text : handle,
+                            line: handle.isEmpty ? nil : DSFeed.line(text)) {
+            RemoteThumb(urlString: el.str(2), size: DS.Mark.row, fallback: handle, circular: true)
+        } trailing: {
+            EmptyView()
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.vertical, DS.Space.s2)
@@ -3141,7 +3124,7 @@ private struct GenFaces: View {
                                                 .overlay(
                                                     Text(String(p.handle.prefix(1)).uppercased())
                                                         .dsText(.heading20)
-                                                        .foregroundStyle(.white)
+                                                        .foregroundStyle(DS.overArtInk)
                                                 )
                                                 .frame(width: size(i), height: size(i))
                                         } else {

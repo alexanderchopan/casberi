@@ -674,10 +674,10 @@ struct WalkDoors: View {
 /// The whole line is the target, not only the circle — a 17pt circle is under
 /// the 44pt a finger needs, and a line of words is what somebody taps to say
 /// "done". Ticked, the circle fills in the tint and morphs (`dsSymbolSwap`),
-/// and the words step back to secondary ink with a strike, so a finished list
+/// and the words step back to tertiary ink with a strike, so a finished list
 /// reads finished at a glance. With no `onToggle` the item is a FACT — the
 /// same drawing, not a button — because a circle that takes a tap and does
-/// nothing is §83's dead control.
+/// nothing is §83's dead control. Drawn by `DSCheckRow` (2026-12-18).
 struct NoteTaskRow: View {
     let done: Bool
     let text: Text
@@ -689,53 +689,9 @@ struct NoteTaskRow: View {
     var onHold: (() -> Void)? = nil
 
     var body: some View {
-        if let onToggle {
-            Button {
-                DSHaptic.selection()
-                withAnimation(DS.Motion.standard) { onToggle() }
-            } label: { line }
-                .buttonStyle(RowPress())
-                .dsHover()
-                .simultaneousGesture(LongPressGesture(minimumDuration: 0.45).onEnded { _ in
-                    guard let onHold else { return }
-                    DSHaptic.lift()
-                    onHold()
-                })
-                .accessibilityAddTraits(done ? [.isSelected] : [])
-                .accessibilityValue(done ? Text("Done") : Text("Not done"))
-                .accessibilityAction(named: Text("Remind me")) { onHold?() }
-        } else {
-            line
+        DSCheckRow(done: done, title: text, rung: tier,
+                   onToggle: onToggle, onHold: onHold) {
+            if let when { DSCheckRowTime(time: when) }
         }
-    }
-
-    private var line: some View {
-        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-            Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                .dsGlyph(.body, weight: .regular)
-                .foregroundStyle(done ? DS.pickInk : DS.textTertiary)
-                .dsSymbolSwap(done)
-                .accessibilityHidden(true)
-            text
-                .dsText(tier)
-                .strikethrough(done, color: DS.textTertiary)
-                .foregroundStyle(done ? DS.textSecondary : DS.textPrimary)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            if let when {
-                Spacer(minLength: DS.Space.s2)
-                HStack(spacing: 4) {
-                    Image(systemName: "bell")
-                        .dsGlyph(.tick, weight: .regular)
-                    Text(verbatim: when)
-                        .dsText(.subhead15)
-                }
-                .foregroundStyle(DS.textTertiary)
-                .lineLimit(1)
-                .fixedSize()
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
-        .contentShape(Rectangle())
     }
 }

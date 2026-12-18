@@ -457,27 +457,10 @@ struct CheckReadingRow: View {
     let explanation: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-                Text(verbatim: name)
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textPrimary)
-                Spacer(minLength: DS.Space.s2)
-                Text(verbatim: reading)
-                    .dsText(.subhead15)
-                    .foregroundStyle(ink)
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(2)
-            }
-            if let explanation, !explanation.isEmpty {
-                Text(verbatim: explanation)
-                    .dsText(.subhead15)
-                    .foregroundStyle(DS.textSecondary)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        DSFactRow(name: Text(verbatim: name),
+                  sentence: explanation.flatMap { $0.isEmpty ? nil : Text(verbatim: $0) }) {
+            DSFactReading(text: Text(verbatim: reading), ink: ink)
         }
-        .padding(.vertical, DS.Space.s1)
         .accessibilityElement(children: .combine)
     }
 }

@@ -361,31 +361,17 @@ struct L2beatRiskRow: View {
 	/// no-hairlines ban is about lines that divide, and this is a selection.
 	var focused = false
 
+	/// L2BEAT's own word for this reading — "Self sequence", "No mechanism", "10d".
+	/// It leads the sentence because it is the answer, and the sentence (on the
+	/// line under it) is the reasoning behind it.
+	private var sentence: Text {
+		Text(verbatim: risk.explanation.isEmpty ? risk.value : "\(risk.value)\n\(risk.explanation)")
+	}
+
 	var body: some View {
-		VStack(alignment: .leading, spacing: DS.Space.s1 + 2) {
-			HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-				Text(risk.axis.label)
-					.dsText(.body20)
-					.foregroundStyle(DS.textPrimary)
-					.fixedSize(horizontal: false, vertical: true)
-				Spacer(minLength: DS.Space.s2)
-				L2beatSentimentTag(sentiment: risk.sentiment)
-			}
-
-			// L2BEAT's own word for this reading — "Self sequence", "No mechanism", "10d".
-			// It leads the sentence because it is the answer, and the sentence is the
-			// reasoning behind it.
-			Text(risk.value)
-				.dsText(.subhead15)
-				.foregroundStyle(DS.textSecondary)
-
-			if !risk.explanation.isEmpty {
-				Text(risk.explanation)
-					.dsText(.subhead15)
-					.foregroundStyle(DS.textSecondary)
-					.fixedSize(horizontal: false, vertical: true)
-			}
-
+		DSFactRow(name: Text(risk.axis.label), sentence: sentence) {
+			L2beatSentimentTag(sentiment: risk.sentiment)
+		} below: {
 			// Their own qualification, drawn UNDER the headline reading and never merged
 			// into it. Measured 2026-08-21 this is Arbitrum's ten-day exit window sitting
 			// beneath an emergency case L2BEAT rates "None" — two readings they publish

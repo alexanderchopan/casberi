@@ -17,8 +17,15 @@ import SwiftUI
 /// the row beside it.
 ///
 /// Titles are `Text`, never `String`, so a literal stays localizable and a
-/// runtime string stays verbatim — the choice `DSSpecRow` made.
-struct DSPushRowLabel<Leading: View>: View {
+/// runtime string stays verbatim — the choice `DSSpecRow` made. A mark that
+/// belongs to the words (a warning beside a name, a note glyph on the line)
+/// rides inside them as `Text(Image(systemName:))`, not in a slot.
+///
+/// **THE TRAILING SLOT (2026-12-18, owner: "no hand rolls").** A row whose
+/// end is a control of its own (the address book's star) puts it in
+/// `trailing`, at the row's end after the fact. Empty by default, so every
+/// row without one is the type it always was.
+struct DSPushRowLabel<Leading: View, Trailing: View>: View {
     let title: Text
     var subtitle: Text? = nil
     var fact: Text? = nil
@@ -36,14 +43,36 @@ struct DSPushRowLabel<Leading: View>: View {
     /// it takes its width before the words do.
     var factFits = false
     @ViewBuilder let leading: () -> Leading
+    /// A control at the row's end, after the fact. Empty by default.
+    @ViewBuilder let trailing: () -> Trailing
     /// Where rows are titles alone (Activity, prd §1497) a name is one line,
     /// as every row beside it is (§1818).
     @Environment(\.dsTitleOnly) private var titleOnly
     @Environment(\.dsThread) private var thread
     @Environment(\.dsThreadInside) private var inside
     @Environment(\.dsThreadInk) private var wordsInk
-    @Environment(\.dsThreadTrailing) private var trailing
+    @Environment(\.dsThreadTrailing) private var threadTrailing
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(title: Text, subtitle: Text? = nil, fact: Text? = nil,
+         factTone: Color = DS.textTertiary,
+         subtitleTone: Color = DS.textTertiary,
+         tint: Color = DS.textPrimary, busy: Bool = false, opens: Bool = true,
+         factFits: Bool = false,
+         @ViewBuilder leading: @escaping () -> Leading,
+         @ViewBuilder trailing: @escaping () -> Trailing) {
+        self.title = title
+        self.subtitle = subtitle
+        self.fact = fact
+        self.factTone = factTone
+        self.subtitleTone = subtitleTone
+        self.tint = tint
+        self.busy = busy
+        self.opens = opens
+        self.factFits = factFits
+        self.leading = leading
+        self.trailing = trailing
+    }
 
     var body: some View {
         if thread, !typeSize.isAccessibilitySize {
@@ -63,8 +92,8 @@ struct DSPushRowLabel<Leading: View>: View {
             }
             // A margin, not a `Spacer`: a spacer took a share of the row and
             // wrapped a title that fit (`DSThreadBubble.lines`).
-            .padding(trailing ? .leading : .trailing, DS.Space.s6)
-            .frame(maxWidth: .infinity, alignment: trailing ? .trailing : .leading)
+            .padding(threadTrailing ? .leading : .trailing, DS.Space.s6)
+            .frame(maxWidth: .infinity, alignment: threadTrailing ? .trailing : .leading)
             .contentShape(Rectangle())
         } else {
             plain
@@ -82,6 +111,7 @@ struct DSPushRowLabel<Leading: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
             DSPushRowTrail(fact: fact, factTone: factTone, busy: busy, opens: opens)
                 .fixedSize()
+            trailing()
         }
     }
 
@@ -110,6 +140,7 @@ struct DSPushRowLabel<Leading: View>: View {
                 // One line of name gives the fact its width first (prd §1818):
                 // "+12" drew as an ellipsis beside a long name.
                 .fixedSize(horizontal: factFits || titleOnly, vertical: false)
+            trailing()
         }
         // **NO SHORTER THAN A FINGER (prd §1482):** the feed row's head
         // (`DSFeed.headHeight`), so a row with no line stands as tall as
@@ -122,7 +153,21 @@ struct DSPushRowLabel<Leading: View>: View {
     }
 }
 
-extension DSPushRowLabel where Leading == EmptyView {
+extension DSPushRowLabel where Trailing == EmptyView {
+    init(title: Text, subtitle: Text? = nil, fact: Text? = nil,
+         factTone: Color = DS.textTertiary,
+         subtitleTone: Color = DS.textTertiary,
+         tint: Color = DS.textPrimary, busy: Bool = false, opens: Bool = true,
+         factFits: Bool = false,
+         @ViewBuilder leading: @escaping () -> Leading) {
+        self.init(title: title, subtitle: subtitle, fact: fact, factTone: factTone,
+                  subtitleTone: subtitleTone, tint: tint,
+                  busy: busy, opens: opens, factFits: factFits,
+                  leading: leading) { EmptyView() }
+    }
+}
+
+extension DSPushRowLabel where Leading == EmptyView, Trailing == EmptyView {
     init(title: Text, subtitle: Text? = nil, fact: Text? = nil,
          factTone: Color = DS.textTertiary,
          subtitleTone: Color = DS.textTertiary,
