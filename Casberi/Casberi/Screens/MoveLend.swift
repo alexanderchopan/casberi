@@ -818,8 +818,10 @@ struct MoveLendSentence<Head: View>: View {
     /// Withdraw its Send back to your account. Its figure is Home's.
     private var aavePrivateChoice: [MoveTokenChoice] {
         guard privately != nil, PrivateMove.available else { return [] }
-        let store = PrivateMoneyStore.shared
-        let rate = Self.rateSpan(Array(store.apys.values))
+        // The rates Make private's cards and Send's rows say, from one
+        // reading (`ReceiveWords.Pools`), so the three never disagree.
+        let pools = ReceiveWords.Pools.current
+        let rate = Self.rateSpan([pools.ethRate, pools.usdcRate].compactMap { $0 }.filter { $0 > 0 })
         let usd = FeedScreen.privatePlaces.first { $0.id == FeedScreen.homePoolsPlace }?.usd
         let mode = move.mode
         return [MoveTokenChoice(id: "aave-private", symbol: "Aave", network: "Privacy Pools",

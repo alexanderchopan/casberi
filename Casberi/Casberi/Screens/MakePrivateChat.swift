@@ -150,21 +150,8 @@ struct MakePrivateChat: View {
 
     /// What the cards' lines answer: one choice, Earns first.
     private var topics: some View {
-        FlowLayout(spacing: DS.Space.s2) {
-            topicChip(nil, String(localized: "Earns"))
-            ForEach(PrivatePlaces.Question.allCases) { q in topicChip(q, q.words) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .transition(arrives)
-    }
-
-    private func topicChip(_ q: PrivatePlaces.Question?, _ words: String) -> some View {
-        Button {
-            DSHaptic.selection()
-            topic = q
-        } label: { Chip(text: words, selected: topic == q) }
-        .buttonStyle(PressSpring())
-        .accessibilityAddTraits(topic == q ? [.isSelected] : [])
+        PrivatePlaceTopics(topic: $topic)
+            .transition(arrives)
     }
 
     private func told(_ words: String) -> some View {
@@ -193,6 +180,37 @@ struct MakePrivateChat: View {
 
     private var arrives: AnyTransition {
         reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8))
+    }
+}
+
+/// The choice Send's Private rows answer, observed wherever it is read.
+@MainActor @Observable final class PrivateCompare {
+    static let shared = PrivateCompare()
+    var send: PrivatePlaces.Question?
+}
+
+/// **ONE COMPARISON, WHEREVER YOU START (2026-12-17).** Earns, How soon,
+/// Cost, Limits, Who you can pay: the choice that changes each private
+/// place's line in place, on Make private's cards and on Send's Private rows
+/// alike. Nil is Earns.
+struct PrivatePlaceTopics: View {
+    @Binding var topic: PrivatePlaces.Question?
+
+    var body: some View {
+        FlowLayout(spacing: DS.Space.s2) {
+            chip(nil, String(localized: "Earns"))
+            ForEach(PrivatePlaces.Question.allCases) { q in chip(q, q.words) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func chip(_ q: PrivatePlaces.Question?, _ words: String) -> some View {
+        Button {
+            DSHaptic.selection()
+            withAnimation(DS.Motion.standard) { topic = q }
+        } label: { Chip(text: words, selected: topic == q) }
+        .buttonStyle(PressSpring())
+        .accessibilityAddTraits(topic == q ? [.isSelected] : [])
     }
 }
 

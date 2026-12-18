@@ -142,6 +142,17 @@ from the totals, so no card is brought forward.
 - Send's Privacy Pools row says what it earns once a token is picked, in
   `PrivatePlaces.earns`' words.
 - Its Back slides home; only a verb's page shrinks into a bubble.
+- Send's Private rows compare too: with a token picked and two places or
+  more, `PrivatePlaceTopics` (the same view as the thread's) stands under
+  the Private head and each row's line answers it (`privateLine`).
+- Earn's private Aave row and the thread read one rate
+  (`ReceiveWords.Pools.current`).
+- A swap that crosses to Ethereum holds its Make private offer
+  (`privateOnArrival`) until Across fills it: the receipt gains the row, or a
+  toast says so where the receipt has gone.
+- Not done: one transaction that crosses and moves in. Across would have to
+  call each place's contract on arrival; until that is measured, the cross
+  is its own move and Make private follows it.
 - Move's screen follows the theme: it was held dark, and on the light page
   its title and verbs were white on white.
 

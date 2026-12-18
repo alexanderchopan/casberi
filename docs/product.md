@@ -207,7 +207,12 @@ Make private and Bridge live inside those pages.
   tokens are Send's own list (network, mark, amount, dollars), your answer
   is the row you tapped, each place's card ends in what you hold there as
   Send's To prints it, and Send's Privacy Pools row says the same "Earns
-  2.0% in Aave" once a token is picked.
+  2.0% in Aave" once a token is picked. The comparison is one wherever you
+  start: with a token picked, Send's Private rows carry the same choices
+  (Earns, How soon, Cost, Limits, Who you can pay) and change their lines in
+  the same words; Earn's private Aave row reads the same rate. A token sent
+  across to Ethereum is offered Make private once it arrives there, never
+  when the swap lands on Base.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or

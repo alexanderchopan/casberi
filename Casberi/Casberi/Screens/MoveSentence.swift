@@ -279,6 +279,14 @@ struct MoveSentence: View, Equatable {
     @State private var privateOnly = false
     /// The token the thread was answered with, by `chatTokens`' id.
     @State private var chatToken: String?
+    /// What Send's Private rows answer once a token is picked: nil is
+    /// Earns, as Make private's cards (`PrivatePlaceTopics`). Observed, not
+    /// `@State`: To's list is drawn in a host this page's own state change
+    /// did not redraw (the chip lit, the rows kept saying Earns).
+    private var sendTopic: PrivatePlaces.Question? { PrivateCompare.shared.send }
+    private var sendTopicBinding: Binding<PrivatePlaces.Question?> {
+        Binding(get: { PrivateCompare.shared.send }, set: { PrivateCompare.shared.send = $0 })
+    }
     /// **MAKE PRIVATE REMEMBERS ITS SWAP (owner, 2026-12-17).** A token on
     /// Base or Robinhood went to Swap, filled to the same token on Ethereum,
     /// and the plan was dropped there; this is the symbol the swap was for,
@@ -326,6 +334,11 @@ struct MoveSentence: View, Equatable {
     @State private var crossingSeconds: Int?
     /// The receipt the watched move wrote: the count goes on that one only.
     @State private var crossingReceipt: UUID?
+    /// **MAKE PRIVATE WAITS FOR THE MONEY (2026-12-17).** A swap Make private
+    /// sent across to Ethereum lands on Base before its token reaches
+    /// Ethereum; the offer is held here until the crossing is filled, so
+    /// Make private never opens on a token that is not there yet.
+    @State private var privateOnArrival: String?
     /// The address the receipt's "Name …a3f1" is naming, and the name typed.
     @State private var naming: String?
     @State private var nameDraft = ""
@@ -3573,6 +3586,7 @@ struct MoveSentence: View, Equatable {
         // Make private's thread is Send's alone: another verb, and Send after it, is whole.
         if v != .send { privateOnly = false; chatToken = nil }
         if v != .swap { privateAfterSwap = nil }
+        PrivateCompare.shared.send = nil
         withAnimation(DS.Motion.standard) {
             open = nil
             guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || peerPick != nil else { return }
@@ -3744,6 +3758,24 @@ struct MoveSentence: View, Equatable {
                     }
                 })
             }
+    }
+
+    /// A private row's grey line in Send's To: its network, and once the
+    /// rows are compared, what it earns (or the answer to the choice picked)
+    /// in Make private's words. A Privacy Pools rate not read yet is left
+    /// out under Earns rather than said as unread.
+    private func privateLine(_ place: PrivatePlaces.Place, base: String?, picked: String?, comparing: Bool) -> String? {
+        guard let picked else { return base }
+        let read = chatRead(picked)
+        guard comparing else {
+            // One place: its network, and its rate where one is read.
+            let earns = place == .pools && (read.poolsRate ?? 0) > 0 ? PrivatePlaces.earns(.pools, symbol: picked, read: read) : nil
+            return [base, earns].compactMap { $0 }.joined(separator: " · ").nilIfEmpty
+        }
+        // Compared, the line is the answer alone: From already names the
+        // network, and a second clause wrapped the row.
+        return sendTopic.map { PrivatePlaces.answer($0, place, symbol: picked, read: read) ?? String(localized: "Not read") }
+            ?? PrivatePlaces.earns(place, symbol: picked, read: read)
     }
 
     /// Each private place's balance, the figure Send's To prints beside it.
@@ -7301,26 +7333,34 @@ struct MoveSentence: View, Equatable {
             let privateShown = poolsHere || railgunHere || aztecHere || takesTacit || starfishHere
             let totals = privateShown ? yourPlaceTotals : [:]
             if privateShown { listHeader(String(localized: "Private"), first: !atRest, quiet: true) }
+            // **MAKE PRIVATE'S COMPARISON, HERE TOO (2026-12-17, owner: "the
+            // more we make those cohesive the better").** With a token picked
+            // and two places or more, the same choices change each row's line
+            // in place, in the same words as Make private's cards.
+            let comparing = picked != nil && [poolsHere, railgunHere, aztecHere, takesTacit, starfishHere].filter { $0 }.count >= 2
+            if comparing {
+                PrivatePlaceTopics(topic: sendTopicBinding)
+                    .padding(.bottom, DS.Space.s2)
+                    .transition(.opacity)
+            }
             // **A–Z UNDER PRIVATE (prd §1985)**, as From lists them.
             if aztecHere {
                 // Its chain alone, as every place (prd §1985): the token
                 // picked already keeps to what it takes (`aztecHere`).
-                toRow("Aztec", trailing: placeFigure(totals["aztec"]), image: "brand-aztec") {
+                toRow("Aztec", sub: privateLine(.aztec, base: nil, picked: picked, comparing: comparing),
+                      trailing: placeFigure(totals["aztec"]), image: "brand-aztec") {
                     goAztec(.deposit)
                 }
             }
             if poolsHere {
-                // What it earns today, as Make private's card and Earn's row
-                // say it, once a token is picked and its rate is read.
-                let earns = picked.flatMap { s in
-                    chatRead(s).poolsRate.flatMap { $0 > 0 ? PrivatePlaces.earns(.pools, symbol: s, read: chatRead(s)) : nil }
-                }
-                toRow("Privacy Pools", sub: [privateNet, earns].compactMap { $0 }.joined(separator: " · "), trailing: placeFigure(totals["pools"]), image: "brand-privacy-pools") {
+                toRow("Privacy Pools", sub: privateLine(.pools, base: privateNet, picked: picked, comparing: comparing),
+                      trailing: placeFigure(totals["pools"]), image: "brand-privacy-pools") {
                     goPrivate(.deposit)
                 }
             }
             if railgunHere {
-                toRow("Railgun", sub: String(localized: "Ethereum"), trailing: placeFigure(totals["railgun"]), image: "brand-railgun") {
+                toRow("Railgun", sub: privateLine(.railgun, base: String(localized: "Ethereum"), picked: picked, comparing: comparing),
+                      trailing: placeFigure(totals["railgun"]), image: "brand-railgun") {
                     goRailgun(.deposit, contract: with?.token.contract)
                 }
             }
@@ -7328,13 +7368,14 @@ struct MoveSentence: View, Equatable {
             // so the two rows never count the same dollars (user, 2026-12-17).
             let starfishUSD = TacitStarfish.shared.held.compactMap { TacitStarfish.shared.usd($0) }.reduce(0, +)
             if starfishHere {
-                toRow("Starfish", sub: "Tacit", trailing: placeFigure(starfishUSD), image: "brand-tacit") {
+                toRow("Starfish", sub: privateLine(.starfish, base: "Tacit", picked: picked, comparing: comparing), trailing: placeFigure(starfishUSD), image: "brand-tacit") {
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; chrome.moveStarfish = picked ?? "ETH" }
                 }
             }
             if takesTacit {
-                toRow("Tacit", trailing: placeFigure(totals["tacit"].map { max(0, $0 - starfishUSD) }), image: "brand-tacit") {
+                toRow("Tacit", sub: privateLine(.tacit, base: nil, picked: picked, comparing: comparing),
+                      trailing: placeFigure(totals["tacit"].map { max(0, $0 - starfishUSD) }), image: "brand-tacit") {
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
                 }
@@ -10754,8 +10795,13 @@ struct MoveSentence: View, Equatable {
                     privateAfterSwap = nil
                     if case .landed = sent.outcome, !sweeping, made.tac == nil,
                        batch.contains(where: { if case .swap(let x) = $0 { x.buy.symbol.caseInsensitiveCompare(symbol) == .orderedSame } else { false } }) {
-                        made.makePrivate = symbol
-                        if away.went { Self.offerPrivate(symbol, after: MoveStepCapsule.lands + 0.4, account: account, in: chrome) }
+                        if let crossing = done.crossing, crossing.tx != nil {
+                            // Still crossing: offered once it arrives (`watchCrossing`).
+                            privateOnArrival = symbol
+                        } else {
+                            made.makePrivate = symbol
+                            if away.went { Self.offerPrivate(symbol, after: MoveStepCapsule.lands + 0.4, account: account, in: chrome) }
+                        }
                     }
                 }
                 if let took { made.detail = [made.detail, took].filter { !$0.isEmpty }.joined(separator: " · ") }
@@ -11244,6 +11290,16 @@ struct MoveSentence: View, Equatable {
                 DSHaptic.success()
                 chrome.rain(sources: ["Wallet"])
                 chrome.refreshRooms()
+                // The token Make private crossed for is on Ethereum now: the
+                // receipt offers it, or a toast where the receipt has gone.
+                if let symbol = privateOnArrival {
+                    privateOnArrival = nil
+                    if receipt?.id == crossingReceipt {
+                        withAnimation(DS.Motion.standard) { receipt?.makePrivate = symbol }
+                    } else {
+                        Self.offerPrivate(symbol, after: 0.4, account: account, in: chrome)
+                    }
+                }
                 // Said only if you left while it crossed (`Notifications.outcome`).
                 let arrived = String(localized: "Arrived on \(name)")
                 Task { await Notifications.outcome(.moveArrived, id: "across:" + c.id, place: "Across", body: arrived) }
