@@ -42,6 +42,16 @@ var measured = read; measured.starfishRate = 0.021
 check(P.earns(.starfish, symbol: "ETH", read: measured) == "Earns 2.1%, measured", "Starfish's measured rate stands")
 check(P.earns(.tacit, symbol: "ETH", read: read) == "Earns nothing", "ETH in Tacit's pool earns nothing: the fees are TAC's")
 check(P.answer(.cost, .tacit, symbol: "ETH", read: read) == "Network fee", "ETH into Tacit costs its send's fee")
+
+// The best on the choice: strictly best, every figure read, or none.
+check(P.best(nil, among: [.aztec, .pools, .railgun], symbol: "USDC", read: read)?.place == .pools, "Privacy Pools earns most on USDC")
+check(P.best(nil, among: [.aztec, .pools, .railgun], symbol: "USDC", read: none) == nil, "an unread rate stamps nothing")
+check(P.best(nil, among: [.aztec, .railgun], symbol: "LINK", read: read) == nil, "nobody earning stamps nothing")
+check(P.best(.cost, among: [.aztec, .pools, .railgun], symbol: "USDC", read: read)?.place == .railgun, "Railgun is cheapest at 0.25%")
+check(P.best(.cost, among: [.aztec, .railgun, .starfish], symbol: "ETH", read: read) == nil, "a fee quoted later stamps nothing")
+check(P.best(.soon, among: [.aztec, .pools, .railgun, .starfish], symbol: "ETH", read: read)?.word == "Fastest", "the fastest says Fastest")
+check(P.best(.limits, among: [.aztec, .pools], symbol: "USDC", read: read) == nil, "Limits has no best")
+check(P.best(nil, among: [.pools], symbol: "USDC", read: read) == nil, "one place is no comparison")
 check(P.takes("USDC", open: P.Open()).isEmpty, "nothing open, nothing listed")
 check(!P.takes("WETH", open: all).contains(.pools), "Privacy Pools refuses WETH")
 for s in ["ETH", "USDC", "USDT", "WETH", "TAC", "DAI", "LINK"] {
@@ -102,6 +112,7 @@ mutate() {
 }
 mutate "Privacy Pools takes WETH"           's/poolsTokens: Set<String> = \["ETH", "USDC", "USDT"\]/poolsTokens: Set<String> = ["ETH", "USDC", "USDT", "WETH"]/'
 mutate "Tacit takes ETH without its pool"   's/s == "ETH" \&\& open\.tacitETH/s == "ETH"/'
+mutate "an unknown figure counts as best"   's/guard figures\.allSatisfy\(\{ \$0 != nil \}\) else \{ return nil \}//'
 mutate "a closed place is listed"           's/if open\.railgun \{ out\.append\(\.railgun\) \}/out.append(.railgun)/'
 mutate "an unread rate is guessed"          's/return read\.poolsRate\.map \{ String\(localized: "Earns \\\(percent\(\$0\)\) in Aave"\) \}/return String(localized: "Earns \\(percent(read.poolsRate ?? 0.02)) in Aave")/'
 mutate "Aztec moves in at a send's pace"    's/case \(\.soon, \.aztec\): return String\(localized: "5 to 15 minutes"\)/case (.soon, .aztec): return String(localized: "About 20 seconds")/'

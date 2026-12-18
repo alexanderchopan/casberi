@@ -174,3 +174,13 @@ from the totals, so no card is brought forward.
   account." and Add a co-signer (Security). The demo always has one, so this
   reply is not seen there.
 
+## The thread reads down (2026-12-18)
+
+- Order: your private total (shut pocket) → "What do you want to make
+  private?" → your token → "Where should it go?" → the places, as cards →
+  the chips → your answer (the place) → the reply that opens Send.
+- Each card: name and its line on the left; Move in (Chosen once tapped) and
+  what you hold there on the right, in the card's own ink.
+- `PrivatePlaces.best`: the one place strictly ahead on Earns (rate), How
+  soon (minutes) or Cost (fraction), every figure read; else no word.
+

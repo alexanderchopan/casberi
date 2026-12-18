@@ -219,7 +219,14 @@ Make private and Bridge live inside those pages.
   other Ethereum token is answered "Tacit takes TAC and ETH." with Swap it
   for TAC, whose landing offers Tacit. A Tacit account with no co-signer here
   is said ("Tacit opens with a co-signer on this account.") with Add a
-  co-signer, never left out unsaid.
+  co-signer, never left out unsaid. **The thread reads down (2026-12-18,
+  owner: "is it clear … they can tap it to make it private?"):** answered,
+  it asks "Where should it go?" and the places open under it, each card
+  ending in Move in and what you hold there; the one strictly ahead on the
+  chip you tapped says so (Earns most, Fastest, Cheapest; nothing when any
+  figure is unread, a tie, or Limits and Who you can pay). A tap is your
+  answer, and Send opens from the reply under it ("Send USDC to Privacy
+  Pools").
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or

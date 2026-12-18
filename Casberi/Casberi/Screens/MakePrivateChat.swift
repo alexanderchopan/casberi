@@ -7,11 +7,13 @@ import SwiftUI
 /// token is your answer. The places that do not take it leave the pocket, and
 /// each one left says, under its name, what it earns. The choices under the
 /// thread (Earns, How soon, Cost, Limits, Who you can pay) change those lines
-/// in place, so the thread never grows. A tap on a place opens its own page,
-/// the token in hand.
+/// in place. Since 2026-12-18 the thread reads down: answered, it asks
+/// "Where should it go?" and the pocket opens under that, each card ending in
+/// its verb; a tap is your answer, and Send opens from the reply under it.
 ///
 /// No model writes these lines: they are `PrivatePlaces`' facts and the rates
-/// read live. Nothing is picked or called best; places stand A–Z.
+/// read live. Nothing is picked; places stand A–Z, and the one strictly ahead
+/// on the choice you tapped says so (`PrivatePlaces.best`).
 struct MakePrivateChat: View {
     /// One public token, as Move's From lists it.
     struct Token: Identifiable, Equatable {
@@ -60,6 +62,8 @@ struct MakePrivateChat: View {
         nonmutating set { PrivateCompare.shared.chat = newValue }
     }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The place you tapped: the thread answers it before Send opens.
+    @State private var aimed: PrivatePlaces.Place?
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }
 
     /// **THE POCKET OPENS WHEN IT HAS SOMETHING TO SAY (owner, 2026-12-17).**
@@ -75,13 +79,14 @@ struct MakePrivateChat: View {
         MoveReceiptDeck(title: String(localized: "Make private"), inTray: true, back: leave, lines: { EmptyView() }, content: {
             ScrollViewReader { reader in
                 MoveDeckScroll(spacing: DSBubble.gap) {
-                    pocket
-                    // What the cards' lines answer, under the cards they change.
-                    if !shown.isEmpty {
-                        topics.padding(.top, DS.Space.s1)
-                    }
+                    // **THE THREAD READS DOWN (owner, 2026-12-18: "is it
+                    // clear … they can tap it to make it private?" — no).**
+                    // Shut, the pocket is your private total over the first
+                    // question; answered, the second question is asked and
+                    // the places open under it, as choices.
+                    if shown.isEmpty { pocket }
                     told(String(localized: "What do you want to make private?"))
-                        .padding(.top, DS.Space.s3)
+                        .padding(.top, shown.isEmpty ? DS.Space.s3 : 0)
                     if let token {
                         // Your answer is the row you tapped, alone: Send's
                         // own row, and a tap on it brings the list back.
@@ -92,6 +97,14 @@ struct MakePrivateChat: View {
                         .padding(.top, DS.Space.s2)
                         .accessibilityHint(Text("Choose another token"))
                         after(token)
+                        if !shown.isEmpty {
+                            told(String(localized: "Where should it go?"))
+                                .padding(.top, DS.Space.s3)
+                            pocket.padding(.top, DS.Space.s2)
+                            // What the cards' lines answer, under the cards they change.
+                            topics.padding(.top, DS.Space.s1)
+                            if let aimed { chose(aimed, token) }
+                        }
                     } else if reading && tokens.isEmpty {
                         DSTypingBubble()
                     } else if tokens.isEmpty {
@@ -104,12 +117,33 @@ struct MakePrivateChat: View {
                 .onChange(of: chosen) { _, now in
                     // A new answer asks the cards' first question again.
                     if now != nil { topic = nil }
+                    aimed = nil
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { reader.scrollTo("end", anchor: .bottom) }
                 }
             }
         }, word: { EmptyView() })
         .animation(reduceMotion ? nil : ReceiveDeck.open, value: chosen)
         .animation(reduceMotion ? nil : DS.Motion.standard, value: topic)
+        .animation(reduceMotion ? nil : DS.Motion.standard, value: aimed)
+    }
+
+    /// Your answer, the place, then the act that opens Send with it filled.
+    @ViewBuilder private func chose(_ place: PrivatePlaces.Place, _ token: Token) -> some View {
+        yours(place.name).padding(.top, DS.Space.s3)
+        reply(String(localized: "Send \(token.symbol) to \(place.name)")) { go(place, token) }
+    }
+
+    /// What you said: on your side, quiet.
+    private func yours(_ words: String) -> some View {
+        Text(verbatim: words)
+            .dsText(.body20)
+            .foregroundStyle(DS.textPrimary)
+            .padding(.horizontal, DSThreadBubble.padH)
+            .padding(.vertical, DSThreadBubble.padV)
+            .background(DSBubble.quiet, in: DSBubble.reply(DSThreadBubble.radius))
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .transition(arrives)
+            .id(words)
     }
 
     // MARK: - The pocket
@@ -118,13 +152,19 @@ struct MakePrivateChat: View {
     private var pocket: some View {
         let places = shown
         let home = BalancePrivacy.shared.hidden ? nil : MoveMenuFigures.shared.home
+        let best = token.flatMap { PrivatePlaces.best(topic, among: places, symbol: $0.symbol, read: read) }
         return ReceivePocket {
             ForEach(Array(places.enumerated()), id: \.element) { i, place in
                 let figure = line(place)
                 PrivatePlaceCard(place: place,
                                  line: figure ?? (ratesReading ? String(localized: "Reading") : String(localized: "Not read")),
                                  unread: figure == nil, held: held[place], first: i == 0,
-                                 tap: { if let token { go(place, token) } })
+                                 best: best?.place == place ? best?.word : nil,
+                                 aimed: aimed == place,
+                                 tap: {
+                                     DSHaptic.selection()
+                                     aimed = place
+                                 })
                     // Each rises out of the pocket, from behind its front.
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 48)))
             }
@@ -249,6 +289,10 @@ private struct PrivatePlaceCard: View {
     /// What you hold there, at the row's end as Send's To has it.
     var held: String? = nil
     let first: Bool
+    /// "Earns most", "Fastest", "Cheapest": this card leads on the choice.
+    var best: String? = nil
+    /// You tapped it: its verb says so.
+    var aimed = false
     let tap: (() -> Void)?
     @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
     @ScaledMetric(relativeTo: .body) private var headHeight: CGFloat = 40
@@ -271,7 +315,7 @@ private struct PrivatePlaceCard: View {
             if let tap {
                 Button(action: tap) { card }
                     .buttonStyle(PressSpring())
-                    .accessibilityHint(Text("Opens \(place.name)"))
+                    .accessibilityHint(Text("Chooses \(place.name)"))
             } else {
                 card
             }
@@ -297,14 +341,36 @@ private struct PrivatePlaceCard: View {
                         .id(line)
                         .transition(.opacity)
                 }
+                // The card ahead on your choice says why, in its own ink.
+                if let best {
+                    Text(verbatim: best)
+                        .dsText(.label15).fontWeight(.semibold)
+                        .foregroundStyle(DS.textPrimary)
+                        .lineLimit(1)
+                        .transition(.opacity)
+                }
             }
+            .layoutPriority(1)
             Spacer(minLength: DS.Space.s2)
-            if let held {
-                Text(verbatim: held)
-                    .dsText(.label15).monospacedDigit()
-                    .foregroundStyle(DS.textSecondary)
-                    .lineLimit(1)
-                    .accessibilityLabel(Text("You have \(held)"))
+            // **LEFT TELLS, RIGHT ACTS:** the verb, in the card's own ink
+            // (pink is unreadable on lime and orange), and under it what you
+            // already hold there, grey, as Send's To prints it.
+            if tap != nil {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(verbatim: aimed ? String(localized: "Chosen") : String(localized: "Move in"))
+                        .dsText(.body20).fontWeight(.semibold)
+                        .foregroundStyle(DS.textPrimary)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .contentTransition(.opacity)
+                    if let held {
+                        Text(verbatim: held)
+                            .dsText(.label15).monospacedDigit()
+                            .foregroundStyle(DS.textSecondary)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                }
             }
         }
         .frame(minHeight: headHeight)
@@ -316,7 +382,7 @@ private struct PrivatePlaceCard: View {
         .contentShape(Rectangle())
         .environment(\.colorScheme, place == .railgun ? .dark : .light)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [place.name, line].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityLabel(Text(verbatim: [place.name, line, best, held.map { String(localized: "You have \($0)") }].compactMap { $0 }.joined(separator: ", ")))
         .accessibilityAddTraits(tap == nil ? [] : .isButton)
     }
 }

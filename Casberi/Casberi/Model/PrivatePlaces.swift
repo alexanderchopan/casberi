@@ -131,6 +131,65 @@ enum PrivatePlaces {
         }
     }
 
+    /// **THE BEST FOR WHAT YOU ASKED (owner, 2026-12-18: "do all").** The
+    /// one place among `places` that is strictly best on the question, and
+    /// the word its card wears ("Earns most", "Fastest", "Cheapest"); nil
+    /// when any of them is unread or quoted later (a stamp over an unknown
+    /// would be a guess), when two tie, when nobody earns, and for Limits and
+    /// Who you can pay, which have no better. A fact about the choice you
+    /// tapped, never a pick: the cards stay A–Z and nothing is chosen.
+    static func best(_ q: Question?, among places: [Place], symbol: String, read: Read) -> (place: Place, word: String)? {
+        guard places.count >= 2 else { return nil }
+        let figures = places.map { figure(q, $0, symbol: symbol, read: read) }
+        guard figures.allSatisfy({ $0 != nil }) else { return nil }
+        let values = figures.compactMap { $0 }
+        let higher = q == nil
+        guard let top = higher ? values.max() : values.min(),
+              values.filter({ $0 == top }).count == 1,
+              let i = values.firstIndex(of: top) else { return nil }
+        if higher && top <= 0 { return nil }
+        let word: String
+        switch q {
+        case nil: word = String(localized: "Earns most")
+        case .soon?: word = String(localized: "Fastest")
+        case .cost?: word = String(localized: "Cheapest")
+        default: return nil
+        }
+        return (places[i], word)
+    }
+
+    /// The number `best` compares: a rate a year for Earns, minutes for How
+    /// soon (a range's middle), a fraction of the amount for Cost.
+    static func figure(_ q: Question?, _ place: Place, symbol: String, read: Read) -> Double? {
+        let eth = symbol.uppercased() == "ETH"
+        switch q {
+        case nil:
+            switch place {
+            case .aztec, .railgun: return 0
+            case .pools: return read.poolsRate
+            case .starfish: return read.starfishRate
+            case .tacit: return eth ? 0 : read.tacitRate
+            }
+        case .soon?:
+            switch place {
+            case .aztec: return 10
+            case .pools: return 120
+            case .railgun: return 60
+            case .starfish: return 5
+            case .tacit: return eth ? 3 : 1
+            }
+        case .cost?:
+            switch place {
+            case .aztec: return 0.005
+            case .pools: return read.poolsVettingBps.map { Double($0) / 10_000 }
+            case .railgun: return 0.0025
+            case .starfish: return nil
+            case .tacit: return eth ? 0 : nil
+            }
+        default: return nil
+        }
+    }
+
     /// One place's answer to one question; nil unread.
     static func answer(_ q: Question, _ place: Place, symbol: String, read: Read) -> String? {
         switch (q, place) {
