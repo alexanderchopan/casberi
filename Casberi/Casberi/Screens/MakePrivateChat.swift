@@ -108,7 +108,7 @@ struct MakePrivateChat: View {
                     } else if reading && tokens.isEmpty {
                         DSTypingBubble()
                     } else if tokens.isEmpty {
-                        told(String(localized: "Your public account holds nothing yet."))
+                        told(String(localized: "You don't have anything to make private yet."))
                     } else {
                         tokenReplies
                     }
@@ -157,7 +157,7 @@ struct MakePrivateChat: View {
             ForEach(Array(places.enumerated()), id: \.element) { i, place in
                 let figure = line(place)
                 PrivatePlaceCard(place: place,
-                                 line: figure ?? (ratesReading ? String(localized: "Reading") : String(localized: "Not read")),
+                                 line: figure ?? (ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check")),
                                  unread: figure == nil, held: held[place], first: i == 0,
                                  best: best?.place == place ? best?.word : nil,
                                  aimed: aimed == place,
@@ -189,11 +189,11 @@ struct MakePrivateChat: View {
 
     @ViewBuilder private func after(_ token: Token) -> some View {
         if !token.onEthereum {
-            told(String(localized: "That \(token.symbol) is on \(token.network). Private places take it on Ethereum."))
-            reply(String(localized: "Swap it to Ethereum")) { swap(token) }
+            told(String(localized: "Your \(token.symbol) is on \(token.network). To make it private, move it to Ethereum first."))
+            reply(String(localized: "Move it to Ethereum")) { swap(token) }
         } else if PrivatePlaces.takes(token.symbol, open: open).isEmpty {
-            told(String(localized: "No private place takes \(token.symbol)."))
-            reply(String(localized: "Swap it")) { swap(token) }
+            told(String(localized: "\(token.symbol) can't be made private."))
+            reply(String(localized: "Swap it for one that can")) { swap(token) }
         }
         // **TACIT, WHEN IT IS YOURS (owner, 2026-12-18).** A token neither
         // Tacit nor Starfish takes: Tacit is one swap away, said as what you
@@ -201,11 +201,11 @@ struct MakePrivateChat: View {
         // way to add one, never left out unsaid.
         let sym = token.symbol.uppercased()
         if token.onEthereum, open.tacit, !PrivatePlaces.starfishTokens.contains(sym), sym != "ETH" {
-            told(String(localized: "Tacit takes TAC and ETH."))
+            told(String(localized: "Tacit only holds TAC and ETH."))
             reply(String(localized: "Swap it for TAC")) { swapForTAC(token) }
         }
         if token.onEthereum, open.tacitNeedsCoSigner, PrivatePlaces.starfishTokens.contains(sym) || sym == "ETH" {
-            told(String(localized: "Tacit opens with a co-signer on this account."))
+            told(String(localized: "To use Tacit, add a co-signer first."))
             reply(String(localized: "Add a co-signer")) { addCoSigner() }
         }
     }

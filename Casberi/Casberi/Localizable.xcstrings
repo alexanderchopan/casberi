@@ -1,6 +1,34 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ can't be made private." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ no se puede hacer privado."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@は非公開にできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@은(는) 비공개로 할 수 없어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 无法设为私密。"
+          }
+        }
+      }
+    },
     "%@ is in Starfish" : {
       "localizations" : {
         "es" : {
@@ -225,6 +253,34 @@
         }
       }
     },
+    "15 minutes to a few hours" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De 15 minutos a unas horas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "15分〜数時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "15분에서 몇 시간"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "15 分钟到几小时"
+          }
+        }
+      }
+    },
     "A tacit2: address or a .wei name, privately" : {
       "localizations" : {
         "es" : {
@@ -393,6 +449,34 @@
         }
       }
     },
+    "Couldn't check" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo comprobar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "確認できませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "확인하지 못했어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法检查"
+          }
+        }
+      }
+    },
     "Earns %@, measured" : {
       "localizations" : {
         "es" : {
@@ -417,6 +501,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "수익 %@ (실측)"
+          }
+        }
+      }
+    },
+    "Earns a variable amount" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gana una cantidad variable"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "収益は変動します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "수익이 변동돼요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "收益不固定"
+          }
+        }
+      }
+    },
+    "Earns about %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gana alrededor de %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "約%@の収益"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "약 %@ 수익"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "收益约 %@"
           }
         }
       }
@@ -501,6 +641,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "마치면 릴레이가 넣습니다"
+          }
+        }
+      }
+    },
+    "Free to move in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mover aquí es gratis"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無料で入れられます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "무료로 넣을 수 있어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "免费移入"
           }
         }
       }
@@ -729,6 +897,34 @@
         }
       }
     },
+    "Just the network fee" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo la comisión de red"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ネットワーク手数料のみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "네트워크 수수료만"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅网络费"
+          }
+        }
+      }
+    },
     "Last %lld days" : {
       "localizations" : {
         "es" : {
@@ -893,6 +1089,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "移入"
+          }
+        }
+      }
+    },
+    "Move it to Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muévelo a Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereumに移す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum으로 옮기기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "移到 Ethereum"
           }
         }
       }
@@ -1093,6 +1317,34 @@
         }
       }
     },
+    "Only when there's room" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Solo cuando hay espacio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "空きがあるときのみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "여유가 있을 때만"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅在有空间时"
+          }
+        }
+      }
+    },
     "Paid with your ETH" : {
       "localizations" : {
         "es" : {
@@ -1257,6 +1509,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish에서 %@ 비공개로 보냄"
+          }
+        }
+      }
+    },
+    "Shown before you send" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se muestra antes de enviar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "送る前に表示されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "보내기 전에 표시돼요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送前显示"
+          }
+        }
+      }
+    },
+    "Starfish accounts, or yourself" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuentas de Starfish, o a ti mismo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starfishアカウント、または自分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starfish 계정 또는 나 자신"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starfish 账户，或你自己"
           }
         }
       }
@@ -1569,6 +1877,34 @@
         }
       }
     },
+    "Swap it for one that can" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cámbialo por uno que se pueda"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "対応するトークンに交換"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가능한 토큰으로 스왑"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "兑换为可设为私密的代币"
+          }
+        }
+      }
+    },
     "Tacit is paying it out" : {
       "localizations" : {
         "es" : {
@@ -1593,6 +1929,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tacit 正在支付"
+          }
+        }
+      }
+    },
+    "Tacit only holds TAC and ETH." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit solo guarda TAC y ETH."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TacitはTACとETHのみ保管します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit은 TAC와 ETH만 보관해요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 仅保管 TAC 和 ETH。"
           }
         }
       }
@@ -2241,6 +2605,34 @@
         }
       }
     },
+    "To use Tacit, add a co-signer first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Para usar Tacit, primero añade un cofirmante."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacitを使うには、まず共同署名者を追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit을 사용하려면 먼저 공동 서명자를 추가하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要使用 Tacit，请先添加共同签名人。"
+          }
+        }
+      }
+    },
     "Where should it go?" : {
       "localizations" : {
         "es" : {
@@ -2265,6 +2657,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "要放到哪里？"
+          }
+        }
+      }
+    },
+    "You don't have anything to make private yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no tienes nada que hacer privado."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "まだ非公開にできるものがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "아직 비공개로 할 것이 없어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你还没有可以设为私密的资产。"
+          }
+        }
+      }
+    },
+    "Your %@ is on %@. To make it private, move it to Ethereum first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu %1$@ está en %2$@. Para hacerlo privado, primero muévelo a Ethereum."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@は%2$@にあります。非公開にするには、まずEthereumに移してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@이(가) %2$@에 있어요. 비공개로 하려면 먼저 Ethereum으로 옮기세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的 %1$@ 在 %2$@ 上。要设为私密，请先移到 Ethereum。"
           }
         }
       }

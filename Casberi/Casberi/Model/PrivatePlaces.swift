@@ -12,7 +12,7 @@ import Foundation
 /// page, which says the exact figure before the hold.
 ///
 /// Nothing here ranks: places are A–Z, and a figure not read is nil, which
-/// the thread draws as "Not read", never a guess (prd §83).
+/// the thread draws as "Couldn't check", never a guess (prd §83).
 enum PrivatePlaces {
     enum Place: String, CaseIterable, Sendable, Identifiable {
         case aztec, pools, railgun, starfish, tacit
@@ -120,8 +120,8 @@ enum PrivatePlaces {
         case .pools: return read.poolsRate.map { String(localized: "Earns \(percent($0)) in Aave") }
         // Starfish publishes no rate for what it holds (TacitStarfish).
         case .starfish:
-            return read.starfishRate.map { String(localized: "Earns \(percent($0)), measured") }
-                ?? String(localized: "Earns at no published rate")
+            return read.starfishRate.map { String(localized: "Earns about \(percent($0))") }
+                ?? String(localized: "Earns a variable amount")
         // ETH in Tacit's pool is hidden, not lent: the fees are the TAC chain's.
         case .tacit where symbol.uppercased() == "ETH":
             return String(localized: "Earns nothing")
@@ -194,7 +194,7 @@ enum PrivatePlaces {
     static func answer(_ q: Question, _ place: Place, symbol: String, read: Read) -> String? {
         switch (q, place) {
         case (.soon, .aztec): return String(localized: "5 to 15 minutes")
-        case (.soon, .pools): return String(localized: "15 min to hours")
+        case (.soon, .pools): return String(localized: "15 minutes to a few hours")
         case (.soon, .railgun): return String(localized: "About an hour")
         case (.soon, .starfish): return String(localized: "About 5 minutes")
         case (.soon, .tacit):
@@ -204,25 +204,25 @@ enum PrivatePlaces {
         case (.cost, .aztec): return String(localized: "0.5%")
         case (.cost, .pools):
             return read.poolsVettingBps.map { bps in
-                bps == 0 ? String(localized: "Nothing to move in")
+                bps == 0 ? String(localized: "Free to move in")
                     : percent(Double(bps) / 10_000)
             }
         case (.cost, .railgun): return String(localized: "0.25%")
         // Both quote their fee on their page, from the pool's own figures.
         // ETH into Tacit is a send to its pool's address: its network fee.
-        case (.cost, .tacit) where symbol.uppercased() == "ETH": return String(localized: "Network fee")
-        case (.cost, .starfish), (.cost, .tacit): return String(localized: "Quoted first")
+        case (.cost, .tacit) where symbol.uppercased() == "ETH": return String(localized: "Just the network fee")
+        case (.cost, .starfish), (.cost, .tacit): return String(localized: "Shown before you send")
 
         case (.limits, .aztec): return String(localized: "$100 a day, more with a co-signer")
         case (.limits, .pools): return read.poolsLeast.map { String(localized: "At least \($0)") }
-        case (.limits, .railgun): return String(localized: "None")
-        case (.limits, .starfish): return String(localized: "Only while its pool has room")
-        case (.limits, .tacit): return String(localized: "None")
+        case (.limits, .railgun): return String(localized: "No limit")
+        case (.limits, .starfish): return String(localized: "Only when there's room")
+        case (.limits, .tacit): return String(localized: "No limit")
 
         case (.pays, .aztec): return String(localized: "Aztec accounts, or any Ethereum address")
-        case (.pays, .pools): return String(localized: "Anyone, through a relayer")
+        case (.pays, .pools): return String(localized: "Anyone")
         case (.pays, .railgun): return String(localized: "Anyone on Ethereum")
-        case (.pays, .starfish): return String(localized: "Starfish accounts, or back to your account")
+        case (.pays, .starfish): return String(localized: "Starfish accounts, or yourself")
         case (.pays, .tacit): return String(localized: "Tacit accounts, or any Ethereum address")
         }
     }

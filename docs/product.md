@@ -216,9 +216,9 @@ Make private and Bridge live inside those pages.
   (2026-12-18, owner: "it's not offering Tacit"):** Tacit (V1) takes TAC and
   ETH, ETH as a send to its pool's deposit address on Ethereum (earning
   nothing: the fees are TAC's); Starfish (V2) takes ETH, TAC and DAI. Any
-  other Ethereum token is answered "Tacit takes TAC and ETH." with Swap it
+  other Ethereum token is answered "Tacit only holds TAC and ETH." with Swap it
   for TAC, whose landing offers Tacit. A Tacit account with no co-signer here
-  is said ("Tacit opens with a co-signer on this account.") with Add a
+  is said ("To use Tacit, add a co-signer first.") with Add a
   co-signer, never left out unsaid. **The thread reads down (2026-12-18,
   owner: "is it clear … they can tap it to make it private?"):** answered,
   it asks "Where should it go?" and the places open under it, each card

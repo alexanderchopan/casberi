@@ -3777,7 +3777,7 @@ struct MoveSentence: View, Equatable {
         }
         // Compared, the line is the answer alone: From already names the
         // network, and a second clause wrapped the row.
-        return sendTopic.map { PrivatePlaces.answer($0, place, symbol: picked, read: read) ?? String(localized: "Not read") }
+        return sendTopic.map { PrivatePlaces.answer($0, place, symbol: picked, read: read) ?? String(localized: "Couldn't check") }
             ?? PrivatePlaces.earns(place, symbol: picked, read: read)
     }
 

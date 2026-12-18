@@ -76,7 +76,7 @@ your token into something else, and Olla stakes AZTEC in public.
 
 Most public money is there, so the first question lists it too.
 
-- **First build:** "That USDC is on Base. Private places take it on Ethereum."
+- **First build:** "Your USDC is on Base. To make it private, move it to Ethereum first."
   with one reply, **Swap it to Ethereum**.
 - **Later:** Privacy Pools' one-time address already takes ETH and USDC paid
   on Base, and ETH and USDG on Robinhood, and carries them in by itself. Your
@@ -167,11 +167,10 @@ from the totals, so no card is brought forward.
 
 - Tacit (V1) takes ETH as well as TAC: the card opens Send with To filled as
   Tacit, its pool's deposit address on Ethereum (`tacitPoolAddress`). Its
-  lines: Earns nothing, In a few minutes, Network fee.
-- A token neither Tacit nor Starfish takes: "Tacit takes TAC and ETH." and
+  lines: Earns nothing, In a few minutes, Just the network fee.
+- A token neither Tacit nor Starfish takes: "Tacit only holds TAC and ETH." and
   Swap it for TAC (Swap on Ethereum, TAC as what you get).
-- A Tacit reading and no co-signer: "Tacit opens with a co-signer on this
-  account." and Add a co-signer (Security). The demo always has one, so this
+- A Tacit reading and no co-signer: "To use Tacit, add a co-signer first." and Add a co-signer (Security). The demo always has one, so this
   reply is not seen there.
 
 ## The thread reads down (2026-12-18)

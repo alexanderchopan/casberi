@@ -37,11 +37,11 @@ check(P.takes("ETH", open: tacitETH) == [.aztec, .pools, .railgun, .starfish, .t
 check(!P.takes("ETH", open: all).contains(.tacit), "ETH: no Tacit without its pool's address on Ethereum")
 check(!P.takes("USDC", open: tacitETH).contains(.tacit), "USDC never goes to Tacit")
 // Starfish's measured rate, once a day of marks gives one (2026-12-18).
-check(P.earns(.starfish, symbol: "ETH", read: none) == "Earns at no published rate", "Starfish with no marks says so")
+check(P.earns(.starfish, symbol: "ETH", read: none) == "Earns a variable amount", "Starfish with no marks says so")
 var measured = read; measured.starfishRate = 0.021
-check(P.earns(.starfish, symbol: "ETH", read: measured) == "Earns 2.1%, measured", "Starfish's measured rate stands")
+check(P.earns(.starfish, symbol: "ETH", read: measured) == "Earns about 2.1%", "Starfish's measured rate stands")
 check(P.earns(.tacit, symbol: "ETH", read: read) == "Earns nothing", "ETH in Tacit's pool earns nothing: the fees are TAC's")
-check(P.answer(.cost, .tacit, symbol: "ETH", read: read) == "Network fee", "ETH into Tacit costs its send's fee")
+check(P.answer(.cost, .tacit, symbol: "ETH", read: read) == "Just the network fee", "ETH into Tacit costs its send's fee")
 
 // The best on the choice: strictly best, every figure read, or none.
 check(P.best(nil, among: [.aztec, .pools, .railgun], symbol: "USDC", read: read)?.place == .pools, "Privacy Pools earns most on USDC")
@@ -80,7 +80,7 @@ for place in P.Place.allCases {
     check(P.earns(place, symbol: "ETH", read: read)?.hasPrefix("Earns") == true, "\(place.name)'s line says Earns")
 }
 check(P.answer(.cost, .pools, symbol: "USDC", read: read) == "0.5%", "the vetting fee as a percent")
-check(P.answer(.cost, .pools, symbol: "USDC", read: P.Read(poolsVettingBps: 0)) == "Nothing to move in", "no vetting fee says so")
+check(P.answer(.cost, .pools, symbol: "USDC", read: P.Read(poolsVettingBps: 0)) == "Free to move in", "no vetting fee says so")
 check(P.answer(.soon, .aztec, symbol: "USDC", read: read) == "5 to 15 minutes", "Aztec's move in is Shield's, not a send's 20 seconds")
 check(P.answer(.limits, .pools, symbol: "ETH", read: read) == "At least $11 or 0.005 ETH", "the minimum as read")
 check(P.answer(.pays, .aztec, symbol: "USDC", read: read)?.contains("Ethereum") == true, "Aztec also pays Ethereum addresses")
