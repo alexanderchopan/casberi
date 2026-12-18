@@ -1554,8 +1554,11 @@ struct HomeArrivalBalance: View {
                 ZStack(alignment: .leading) {
                     // The whole balance sets the size, so a side or a day
                     // under the finger is drawn at it and nothing under the
-                    // figure moves.
-                    Self.sized(mask ?? WalletValue.exactMoney(figure))
+                    // figure moves. Hidden too (2026-12-18): the dots stand in
+                    // the digits' slot, or a tap that hides them lifts the
+                    // card. The slot is the figure's shape, every digit a 0
+                    // (monospaced, so the same box), and it is never drawn.
+                    Self.sized(Self.shape(figure))
                         .hidden()
                         .overlay(alignment: .leading) {
                             Self.sized(mask ?? WalletValue.exactMoney(scrubbed?.usd ?? side ?? figure))
@@ -1703,6 +1706,12 @@ struct HomeArrivalBalance: View {
         if let stamp {
             stamp.dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(2).transition(.opacity)
         }
+    }
+
+    /// The figure with every digit a 0: its box, without the number. The
+    /// mask cannot stand in, because it is shorter than the digits.
+    private static func shape(_ usd: Double) -> String {
+        String(WalletApprovalExposure.money(usd).map { $0.isNumber ? "0" : $0 })
     }
 
     private static func sized(_ words: String) -> some View {
@@ -1947,3 +1956,4 @@ private struct HomeWidgetWords<Name: View, Figure: View>: View {
         VStack(alignment: .leading, spacing: 2) { name; figure(0, marked) }
     }
 }
+
