@@ -107,7 +107,7 @@ use "$ROWS" "HoldingsCheckStore.shared.mismatched(position) || HoldingsCheckStor
 # that ran clears it.
 use "$STORE" "unchecked.formUnion(held.map { HoldingsCheck.key(owner: owner, contract: \$0.contract) })" "a check that cannot run is silent again"
 use "$STORE" 'unchecked = unchecked.filter { !$0.hasPrefix(owner + ":") }' "a wallet stays 'not checked' after its check ran"
-use "$ROWS" 'Text("Not checked against Ethereum")' "the Tokens list no longer says a holding was not checked"
+use "$ROWS" 'status = String(localized: "Not checked against Ethereum")' "the Tokens list no longer says a holding was not checked"
 awk '/struct WalletTokenRowLabel/,/^}$/' "$ROWS" | grep -A1 "if HoldingsCheckStore.shared.mismatched(position) {" | grep -q "Doesn't match Ethereum" \
   || { echo "✗ the Tokens list no longer says a holding doesn't match"; exit 1; }
 use "$HOME" "let differs = network == \"eth-mainnet\" && HoldingsCheckStore.shared.mismatched(token)" "Home's tokens no longer say a holding doesn't match"

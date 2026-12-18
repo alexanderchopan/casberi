@@ -32,7 +32,7 @@ struct CorpusFloor: View {
     /// prd §5's own number, kept: slow enough to read as drawing rather than
     /// appearing, and this is the one place in the app with nothing waiting
     /// behind it.
-    private static let draw: Double = 0.9
+    private static let draw: Double = ChartEntrance.wipe
 
     /// `Mark.tile` — the rung for "the mark IS the item's identity, not a
     /// label on it", which is exactly what it is here.

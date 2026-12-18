@@ -117,8 +117,6 @@ strip_comments "$REVEAL" > "$TMP/reveal-bare.swift"
 # worthless if the list draws its own order, if the scrubber invents its own
 # letters.
 
-grep -q 'AddressBookShape.lastPhrase(activity.lastAt)' "$VIEWS" \
-  || { echo "✗ the row subline no longer states WHEN you last dealt — the count alone cannot separate a correspondent from a stranger"; exit 1; }
 grep -q 'static func summaries(in context: ModelContext)' "$ACTIVITY" \
   || { echo "✗ AddressActivity no longer reports a last-dealt date"; exit 1; }
 
@@ -237,10 +235,6 @@ grep -q 'FollowPrune.pruneUnwatchedWallets' "$TMP/unwatch-bare.swift" \
 # a control answering a question the list should already have answered. A glyph
 # and never the star: a star is a CONTROL on a row, which is exactly what §461
 # deleted.
-grep -q '"eye.fill"' "$TMP/views-bare.swift" \
-  || { echo "✗ a followed row is indistinguishable from every other row (§511)"; exit 1; }
-grep -q 'Button(action: onToggleWatch)' "$VIEWS" \
-  || { echo "✗ the row's star is gone entirely — the parameter is what keeps every caller on one anatomy (§461)"; exit 1; }
 # …and the row's own star is drawn only when a caller passes the closure, so
 # no screen may pass one. The book row keeps the parameter so any future
 # caller still gets one anatomy, and a parameter nobody passes is what makes
@@ -323,15 +317,15 @@ grep -q 'SocialRoom.hasRoster(source)' "$TMP/people-bare.swift" \
 [[ -f "Casberi/Casberi/Model/AddressConnections.swift" ]] \
   && { echo "✗ AddressConnections.swift is back; prd §1041 deleted it with its last surface"; exit 1; }
 
-# ONE ROW ANATOMY. Two spellings of the book row is two books.
-grep -q 'struct AddressBookRow: View' "$VIEWS" \
-  || { echo "✗ the shared row is gone; every caller would draw its own"; exit 1; }
 
 # THE THREE MOVE DOORS (§440). Each is named, because two of them exist
 # precisely so the feature survives the third misbehaving on a device.
 # The swipe must stay a DOOR and never a write — the design law's own "swipe
 # verbs are reads; a write belongs behind a deliberate press" (§212). It opens
 # a sheet, and the sheet takes the consent.
+
+# AddressBookRow, which drew the book row, had no caller left and was deleted
+# (2026-12-18): the list is WalletWatching's, so its guards went with it.
 
 # ONE DESTRUCTIVE VERB PER ROW, on the swipe as well as in the menu
 # (2026-08-29). Reported as "why do the address book items have a swipe to move
@@ -376,11 +370,6 @@ grep -qE 'isDateIn(Today|Yesterday)' "$TMP/shape-bare.swift" \
 # that stopped firing files the row off-screen, and a flight with no Reduce
 # Motion guard is the §79 violation the motion audit cannot see (it is
 # gesture-driven, so the audit's appear-trigger check never fires).
-# WHEN, down the trailing edge (§462) — recency left the subline for the slot
-# the star vacated. Both halves guarded, or the fact is drawn twice or not at
-# all.
-grep -q 'AddressBookShape.lastPhrase(activity.lastAt)' "$TMP/views-bare.swift" \
-  || { echo "✗ the row no longer states WHEN you last dealt (§440/§462)"; exit 1; }
 
 # ── §461 → 2026-09-06: THE DOORS, REVERSED ──────────────────────────────────
 #

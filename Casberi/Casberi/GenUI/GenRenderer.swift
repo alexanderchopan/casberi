@@ -2947,6 +2947,7 @@ private struct GenAgendaRow: View {
     let el: GenEl
     var body: some View {
         let next = el.str(3) == "next"
+        let bar = next ? DS.Mark.row : DS.Mark.row * 0.8
         // The house row (owner, 2026-12-18): the bar leads, the title is the
         // name (medium when it is next, `DSFeedRow.emphasized`), the source
         // its line, the time the one fact.
@@ -2954,7 +2955,7 @@ private struct GenAgendaRow: View {
                   line: DSFeed.line(el.str(2))) {
             Capsule(style: .continuous)
                 .fill(next ? DS.tint : DS.gray200)
-                .frame(width: 3, height: next ? DS.Mark.row : DS.Mark.row * 0.8)
+                .frame(width: 3, height: bar)
         } trailing: {
             Text(el.str(0))
                 .dsText(.subhead15).monospacedDigit()

@@ -260,9 +260,9 @@ arrive=$(awk '/private func arrive\(\)/,/^    }$/' "$FLOOR")
 [[ -n "$arrive" ]] || { echo "✗ could not find CorpusFloor.arrive()"; exit 1; }
 echo "$arrive" | grep -q 'guard !reduceMotion else { drawn = true; settled = true; return }' \
   || { echo "✗ the floor's draw-on ignores Reduce Motion — it performs where the person asked it not to"; exit 1; }
-echo "$arrive" | grep -q 'withAnimation(.easeOut(duration: Self.draw)) { drawn = true }' \
+echo "$arrive" | grep -q 'withAnimation(DS.Motion.draw) { drawn = true }' \
   || { echo "✗ the outline is no longer ANIMATED on — the trim jumps to 1 and the mark appears"; exit 1; }
-echo "$arrive" | grep -q 'withAnimation(.easeIn(duration: Self.settle)) { settled = true }' \
+echo "$arrive" | grep -q 'withAnimation(DS.Motion.slip) { settled = true }' \
   || { echo "✗ the settle is no longer animated — the outline cuts to the solid mark"; exit 1; }
 
 # THE OUTLINE MUST END AS THE MARK IT DRAWS (prd §866). `CasberiMarkShape` took

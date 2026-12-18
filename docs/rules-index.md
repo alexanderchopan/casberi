@@ -110,7 +110,7 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 
 ## SwiftUI/UIKit gotchas already paid for
 
-- **A quick action is registered on the app delegate and DELIVERED to the scene delegate** (none ships since 2026-10-01; the lesson stands for the next one). → docs/gotchas.md · prd §377
+- **A quick action is registered on the app delegate and DELIVERED to the scene delegate** (four ship since 2026-12-18: Move, Risks, Transactions, Hide balances, in `Shell/QuickActions.swift`). → docs/gotchas.md · prd §377
 - **A feed row never carries a presentation of its own — one screen, one `.sheet`.** → docs/gotchas.md
 - **Decorative motion during a refresh must be CoreAnimation, not SwiftUI** (`Design/TileRain.swift`): ingests are `@MainActor`, so SwiftUI motion stutters exactly when it runs. One gesture deals one shower → docs/gotchas.md
 - **A SwiftData `#Predicate` using `.contains` on the `tags` array compiles and crashes at runtime.** Filter tag membership in Swift after the fetch; plain string-equality predicates are fine → docs/gotchas.md

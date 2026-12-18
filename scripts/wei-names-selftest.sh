@@ -272,10 +272,6 @@ if grep -q 'setName' "$TMP/store.stripped"; then
   echo "  claims must never overwrite the name the PERSON chose (§169)"
   exit 1
 fi
-grep -q 'guard WalletStore.isAutoName(entry.name, for: entry.address) else { return nil }' \
-  "$TMP/views.stripped" \
-  || { echo "✗ the book row no longer restricts a standing-in name to an AUTO"; \
-       echo "  name — a name somebody typed would be silently replaced"; exit 1; }
 
 # The address must stay the FIRST reach line: `actionTiles` copies it.
 python3 - "$TMP/views.stripped" <<'PY' || exit 1

@@ -267,7 +267,7 @@ struct LandFlash: ViewModifier {
             .onChange(of: trigger) {
                 guard !reduceMotion, trigger > 0 else { return }
                 clear?.cancel()
-                withAnimation(.easeOut(duration: 0.2)) { on = true }
+                withAnimation(DS.Motion.swap) { on = true }
                 clear = Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(450))
                     guard !Task.isCancelled else { return }

@@ -477,7 +477,7 @@ grep -q 'openFolder == .doors' "$TMP/chips.nc" \
 # phrase, a Control Center button, an icon long-press, a link. §377's lesson is
 # that a feature reachable by five doors is a feature turned off at four of
 # them, so these are checked one by one.
-for gone in AgentBar DoorsStrip SourcesTray SourcesOverlay DoorsPanel QuickActions; do
+for gone in AgentBar DoorsStrip SourcesTray SourcesOverlay DoorsPanel; do
   [ -f "Casberi/Casberi/Shell/$gone.swift" ] \
     && { echo "✗ $gone is back — it was deleted with the ask."; fail=1; }
 done
@@ -486,11 +486,12 @@ for gone in Casberi/Shared/AskSurface.swift Casberi/CasberiWidgets/TodayWidget.s
             Casberi/Casberi/Model/KeptAskStore.swift Casberi/Casberi/Model/MCPServer.swift; do
   [ -f "$gone" ] && { echo "✗ ${gone:t} is back — it was deleted with the ask (2026-10-01)."; fail=1; }
 done
-grep -q 'application.shortcutItems = \[\]' "Casberi/Casberi/CasberiApp.swift" \
-  || { echo "✗ the app no longer clears its Home Screen quick actions — a Daily Brief an"; \
-       echo "  older build registered would stay on the icon, opening nothing."; fail=1; }
-grep -q 'UIApplicationShortcutItem(' "Casberi/Casberi/CasberiApp.swift" \
-  && { echo "✗ a Home Screen quick action is registered again — the Daily Brief went with the ask."; fail=1; }
+# Quick actions returned with a new ask (owner, 2026-12-18): Move, Risks,
+# Transactions and Hide balances, in Shell/QuickActions.swift. The Daily
+# Brief stays gone; the set the app registers replaces whatever an older
+# build left on the icon.
+grep -q 'Daily Brief\|dailyBrief' "Casberi/Casberi/Shell/QuickActions.swift" \
+  && { echo "✗ the Daily Brief is a quick action again — it went with the ask."; fail=1; }
 grep -qE 'AskCasberiIntent|SearchCasberiIntent|WeekSynthesisIntent' "Casberi/Casberi/Model/CasberiIntents.swift" \
   && { echo "✗ an ask-side Shortcuts intent is back — Siri would offer a feature the app no"; \
        echo "  longer has."; fail=1; }
