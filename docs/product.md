@@ -15,8 +15,8 @@ digital privacy.
 holds to Ethereum's principles: censorship-resistant, open source, private
 and secure (CROPS). It is an Ethereum wallet: it holds and moves no Bitcoin.
 
-**Casberi is a wallet that keeps you posted and private.** Your life is
-scattered across a hundred apps and wallets; Casberi holds your money and shows what is
+**Casberi is a wallet with a feed, to keep it moving, privately.** Your money is
+scattered across apps and wallets; Casberi holds your money and shows what is
 new in the apps you use, on your phone, with no server of its own.
 
 - **For:** builders who use crypto, and crypto users who build: their own
