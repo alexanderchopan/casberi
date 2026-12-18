@@ -45,6 +45,9 @@ ALLOWED = {
     "FreshReceive.swift": (2, "a payment in on Aztec or on the Tacit chain is known only as "
                               "the private balance rising: no transaction is named, so no "
                               "page (prd §1961, §2037)"),
+    "TacitStarfish.swift": (1, "a Starfish add, take-out or send is private on the Tacit "
+                               "chain: Tacit's engine names no public transaction, so no "
+                               "page, as FreshReceive's Tacit row (2026-12-17)"),
     "WalletIngest.swift": (1, "the DEBUG crypto sample (-txCryptoSample) draws an Aztec "
                               "receive as FreshReceive lands one: no transaction is named"),
     "AppleWalletBridge.swift": (4, "FinanceKit is on the phone: an account, a charge, a "
