@@ -487,6 +487,13 @@ final class AddressBook {
     /// saved, newest first: Send's To list offers them in Contacts.
     var railgunAccounts: [Entry] { all.filter { RailgunSwap.isPrivateAddress($0.address) } }
 
+    /// **STARFISH ACCOUNTS, BY NAME (2026-12-17):** the `tacit2:` addresses
+    /// and .wei names saved after a private Starfish send; its Send's To
+    /// lists them.
+    var starfishAccounts: [Entry] {
+        all.filter { TacitStarfish.isStarfishAddress($0.address) && ($0.address.lowercased().hasPrefix("tacit2:") || $0.networks?.contains("starfish") == true) }
+    }
+
     /// The person's own name for an address, or nil. The one read every
     /// resolver consults first — their word beats ENS, a known-contract table,
     /// and every other source, because it's their record.

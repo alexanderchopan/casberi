@@ -28,6 +28,9 @@ struct StarfishTakeOutSheet: View {
     /// A Starfish account to pay privately; nil is your public account.
     @State private var payee: String?
     @State private var pasteWords: String?
+    /// Saving who you paid (as Tacit's own send, prd §1983).
+    @State private var saving: String?
+    @State private var savingName = ""
 
     private var coSigner: String? { YourAccountFacts.coSigners.first }
     private var typed: Double? { Double(amount.replacingOccurrences(of: ",", with: ".")) }
@@ -72,6 +75,18 @@ struct StarfishTakeOutSheet: View {
         .onChange(of: amount) { starfish.dropQuotes() }
         .onChange(of: payee) { starfish.dropQuotes() }
         .task { await starfish.readTerms() }
+        .alert("Save this Starfish address", isPresented: Binding(get: { saving != nil }, set: { if !$0 { saving = nil } })) {
+            TextField("Name", text: $savingName)
+            Button("Save") {
+                if let address = saving, !savingName.trimmingCharacters(in: .whitespaces).isEmpty {
+                    AddressBook.shared.setName(savingName, for: address, networks: ["starfish"])
+                }
+                saving = nil
+            }
+            Button("Cancel", role: .cancel) { saving = nil }
+        } message: {
+            Text(verbatim: saving.map { $0.hasSuffix(".wei") ? $0 : AddressTail.short($0) } ?? "")
+        }
         #if DEBUG
         .task {
             // `-starfishAmount 0.05`: filled and quoted on the demo, for a reel.
@@ -145,6 +160,17 @@ struct StarfishTakeOutSheet: View {
                 toRow(String(localized: "Paste a Starfish address"), sub: String(localized: "A tacit2: address or a .wei name, privately"), glyph: "doc.on.clipboard")
             }
             .buttonStyle(RowPress())
+            // **PEOPLE ON STARFISH (2026-12-17):** the Starfish addresses and
+            // .wei names you saved after paying them, by name.
+            ForEach(AddressBook.shared.starfishAccounts, id: \.address) { e in
+                Button {
+                    DSHaptic.selection()
+                    withAnimation(DS.Motion.standard) { payee = e.address.lowercased(); pasteWords = nil; open = .amount }
+                } label: {
+                    toRow(e.name, sub: e.address.hasSuffix(".wei") ? e.address : "Starfish · " + AddressTail.short(e.address), glyph: "person.fill")
+                }
+                .buttonStyle(RowPress())
+            }
             if let pasteWords {
                 Text(verbatim: pasteWords).dsText(.label15).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -176,6 +202,21 @@ struct StarfishTakeOutSheet: View {
             if case .failed(let why) = starfish.takeOut {
                 Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            // Sent to someone not in your book: save them, one field.
+            if case .sent = starfish.takeOut, let payee, AddressBook.shared.name(for: payee) == nil {
+                Button {
+                    savingName = payee.hasSuffix(".wei") ? String(payee.dropLast(4)) : ""
+                    saving = payee
+                } label: {
+                    HStack(spacing: DS.Space.s2) {
+                        Text("Save \(payee.hasSuffix(".wei") ? payee : AddressTail.short(payee))").dsText(.heading20).foregroundStyle(DS.moveInk)
+                        Spacer(minLength: DS.Space.s2)
+                    }
+                    .frame(minHeight: DSFeed.headHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(RowPress())
             }
         }
     }

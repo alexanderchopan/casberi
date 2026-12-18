@@ -300,20 +300,31 @@ Make private and Bridge live inside those pages.
   room and fee are read with no key when the page opens, so a full pool or
   an amount over your ETH stops before your co-signer is asked. The
   transaction is held to its contract and to the ETH quoted (or at most the
-  ETH a token may cost). **Earn** lists Starfish for wstETH only (Lido's
-  rate, privately); plain ETH has no published rate, so it stays in Send.
+  ETH a token may cost). A full pool offers **Tell me when there's room**:
+  later wallet passes read the room with no key and notify once.
+  **Earn** lists Starfish for wstETH only (Lido's rate, privately); plain
+  ETH has no published rate, so it stays in Send. Earn's **Withdraw** lists
+  every Starfish token you hold and opens Take out. **Its rate is
+  measured** (2026-12-17): Starfish publishes none, so a share's worth is
+  marked about twice a day for two months and the year's pace of its rise
+  stands on each token's line, none under a day of marks.
   **Take out** (every Starfish token's page, and Send's From): an exit to
   your public account, or a private send to a pasted `tacit2:` address or
-  .wei name; proved here, no Face ID; Tacit's fee leaves on top.
+  .wei name, or one you saved after paying them (Starfish addresses are
+  kept in Contacts by name); proved here, no Face ID; Tacit's fee leaves on
+  top.
   **Moves land on their own:** each add, take-out and send is kept with its
   id at Starfish's leader for two days, asked after every wallet pass with
-  no key, moves the balance and notifies when it lands, and says "Waiting
+  no key, moves the balance and notifies when it lands (and stays in
+  Transactions as Tacit's own moves do), and says "Waiting
   on Starfish's next block" when slow. A deposit Starfish refused stays,
   amber, with Get it back (the landing contract's `reclaim`, Face ID).
   **TAC from Tacit's first chain** (Tacit opened it 2026-12-17; "Move to
   Starfish" on Tacit TAC's page) is Tacit's own two-step move: Tacit's
   ordinary private send to a deposit box of your Starfish keys (Tacit's Send
-  page, To named Starfish), then Finish once the box holds it, proved here
+  page, To named Starfish), then Finish once the boxes hold it (every box
+  in one hold, each paying its own tip and fee; a box too small for them
+  waits), proved here
   and paid to Tacit's relay from the box (its tip shown as "Up to" half
   again the quote, so a gas tick never fails the hold); your account sends
   nothing. A deposit with no id at the leader or no reclaim record is not

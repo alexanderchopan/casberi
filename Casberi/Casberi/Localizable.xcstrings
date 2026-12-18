@@ -253,6 +253,34 @@
         }
       }
     },
+    "Added %@ to Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadiste %@ a Starfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %@ 加入 Starfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を Starfish に追加しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish에 %@ 추가함"
+          }
+        }
+      }
+    },
     "Copy a tacit2: address or a .wei name first" : {
       "localizations" : {
         "es" : {
@@ -333,6 +361,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "내 계정에서"
+          }
+        }
+      }
+    },
+    "Full · Tell me when there's room" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lleno · Avísame cuando haya espacio"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已满 · 有空间时通知我"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "満杯 · 空いたら知らせる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가득 참 · 자리가 생기면 알림"
           }
         }
       }
@@ -673,6 +729,34 @@
         }
       }
     },
+    "Moved %@ into Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moviste %@ a Starfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %@ 转入 Starfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を Starfish に移動しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@를 Starfish로 옮김"
+          }
+        }
+      }
+    },
     "Needs your co-signer" : {
       "localizations" : {
         "es" : {
@@ -897,6 +981,62 @@
         }
       }
     },
+    "Save this Starfish address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar esta dirección de Starfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存这个 Starfish 地址"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Starfish アドレスを保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Starfish 주소 저장"
+          }
+        }
+      }
+    },
+    "Sent %@ privately on Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviaste %@ en privado en Starfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 Starfish 私密发送 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish で %@ を非公開で送金しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish에서 %@ 비공개로 보냄"
+          }
+        }
+      }
+    },
     "Starfish didn't take it. Your %@ stayed where it was" : {
       "localizations" : {
         "es" : {
@@ -949,6 +1089,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish가 %@을(를) 받지 않았습니다. Tacit 목록에서 되찾으세요"
+          }
+        }
+      }
+    },
+    "Starfish has room for %@ again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish vuelve a tener espacio para %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 又有 %@ 的空间了"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish に %@ の空きができました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish에 %@ 자리가 다시 생겼어요"
           }
         }
       }
@@ -2941,6 +3109,34 @@
         }
       }
     },
+    "Took %@ out of Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sacaste %@ de Starfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已从 Starfish 取出 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish から %@ を引き出しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish에서 %@ 꺼냄"
+          }
+        }
+      }
+    },
     "Wait for your last Starfish move to land" : {
       "localizations" : {
         "es" : {
@@ -3021,6 +3217,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish의 다음 블록을 기다리는 중"
+          }
+        }
+      }
+    },
+    "You'll be told when there's room" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibirás un aviso cuando haya espacio"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有空间时会通知你"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空きができたらお知らせします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자리가 생기면 알려드려요"
           }
         }
       }

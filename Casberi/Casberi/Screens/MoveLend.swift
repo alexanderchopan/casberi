@@ -641,7 +641,7 @@ struct MoveLendSentence<Head: View>: View {
     /// market you have lent to, as Earn's home lists it). A pick opens the
     /// keys on it, or the place's own sheet; nothing in, the home's words.
     @ViewBuilder private var positionRows: some View {
-        let mine = (aavePrivateChoice + tacitChoice).filter { !$0.dim }
+        let mine = (aavePrivateChoice + tacitChoice + starfishChoice).filter { !$0.dim }
         let farms = farmPlace
         let lent = publicPositions
         if mine.isEmpty && lent.isEmpty && farms.allSatisfy(\.choices.isEmpty) {
@@ -844,10 +844,22 @@ struct MoveLendSentence<Head: View>: View {
     /// **STARFISH IN EARN (user, 2026-12-17: "should part of tacit go in
     /// Earn?"):** wstETH, bought with your ETH, earns Lido's staking rate
     /// privately, plus Starfish's own fees. Plain ETH stays in Send: Starfish
-    /// publishes no rate for it. Deposit only; taking out is Starfish's own.
+    /// publishes no rate for it.
+    /// **WITHDRAW LISTS IT TOO (2026-12-17):** every token you hold in
+    /// Starfish, its measured rate on the line; a tap opens Take out.
     private var starfishChoice: [MoveTokenChoice] {
         let starfish = TacitStarfish.shared
-        guard move.mode == .lend, TacitAccount.shared.connected, YourAccountKey.address != nil || starfish.shows else { return [] }
+        guard TacitAccount.shared.connected, YourAccountKey.address != nil || starfish.shows else { return [] }
+        if move.mode == .takeBack {
+            return starfish.held.filter { $0.amount > 0 }.map { coin in
+                MoveTokenChoice(id: "starfish|out|\(coin.symbol)", symbol: coin.symbol, network: "Ethereum",
+                                sub: starfish.usd(coin).map { MoveSentence.money($0, whole: true) },
+                                line: ["Starfish", starfish.rateWords(coin.symbol)].compactMap { $0 }.joined(separator: " · ")) {
+                    DSHaptic.selection()
+                    chrome.moveStarfishOut = coin.symbol
+                }
+            }
+        }
         let held = starfish.held("wstETH")
         let usd = starfish.usd(TacitStarfish.Coin(symbol: "wstETH", amount: held))
         return [MoveTokenChoice(id: "starfish|wstETH", symbol: "wstETH", network: "Ethereum",

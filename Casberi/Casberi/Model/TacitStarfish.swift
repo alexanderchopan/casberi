@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import UIKit
+import SwiftData
 
 /// STARFISH, TACIT'S SECOND CHAIN (2026-12-16; user: "we will start with
 /// reading then add more and more features").
@@ -116,10 +117,12 @@ final class TacitStarfish {
         if let reading, !isCurrent {
             return String(localized: "Starfish · read \(reading.asOf.formatted(.dateTime.month(.abbreviated).day()))")
         }
+        let rate = rateWords(coin.symbol)
         if let e = coin.earned, e > 0, e * (Self.price(coin.symbol) ?? 0) >= 0.005 || e >= 0.0001 {
-            return String(localized: "Starfish · earned \(Self.amountText(e, coin.symbol))")
+            let earned = String(localized: "earned \(Self.amountText(e, coin.symbol))")
+            return ["Starfish", rate, earned].compactMap { $0 }.joined(separator: " · ")
         }
-        return "Starfish"
+        return ["Starfish", rate].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// The row at the end of Tacit's list: what a tap does, or where the
@@ -258,6 +261,8 @@ final class TacitStarfish {
         let fee: [String: Double]
         let seconds: Int
         let at: Date
+        /// A share's worth in its token: its rise is Starfish's rate.
+        var price: [String: Double] = [:]
     }
 
     private(set) var terms: Terms?
@@ -276,14 +281,90 @@ final class TacitStarfish {
         }
         if let t = terms, Date.now.timeIntervalSince(t.at) < 60 { return }
         guard let t = try? await TacitEngine.shared.starfishTerms() else { return }
-        var room: [String: Double] = [:], fee: [String: Double] = [:]
+        var room: [String: Double] = [:], fee: [String: Double] = [:], price: [String: Double] = [:]
         for a in t.assets {
             guard let symbol = Self.symbol(a.asset) else { continue }
             room[symbol] = TacitEngineWire.tac(a.room).map { NSDecimalNumber(decimal: $0).doubleValue }
             fee[symbol] = TacitEngineWire.tac(a.fee).map { NSDecimalNumber(decimal: $0).doubleValue }
+            price[symbol] = a.price.flatMap(TacitEngineWire.eth).map { NSDecimalNumber(decimal: $0).doubleValue }
         }
-        terms = Terms(room: room, fee: fee, seconds: t.seconds, at: .now)
+        terms = Terms(room: room, fee: fee, seconds: t.seconds, at: .now, price: price)
+        mark(price)
+        await tellRoom()
         stopEngineIfIdle()
+    }
+
+    // MARK: - Its rate, measured (2026-12-17)
+
+    /// **STARFISH PUBLISHES NO RATE, SO IT IS MEASURED:** a share's worth,
+    /// kept about twice a day for two months, and the rise between the
+    /// oldest and newest mark, a year's worth. None under a day of marks,
+    /// as Tacit's own (prd §1999).
+    struct PriceMark: Codable, Equatable { let at: Date; let price: Double }
+    private static let marksKey = "tacit.starfish.prices.v1"
+    @ObservationIgnored private lazy var marks: [String: [PriceMark]] =
+        UserDefaults.standard.data(forKey: Self.marksKey).flatMap { try? JSONDecoder().decode([String: [PriceMark]].self, from: $0) } ?? [:]
+
+    private func mark(_ price: [String: Double]) {
+        var changed = false
+        for (symbol, p) in price where p > 0 {
+            var list = marks[symbol] ?? []
+            if let last = list.last, Date.now.timeIntervalSince(last.at) < 6 * 3600 { continue }
+            list.append(PriceMark(at: .now, price: p))
+            list.removeAll { Date.now.timeIntervalSince($0.at) > 60 * 86_400 }
+            marks[symbol] = list
+            changed = true
+        }
+        if changed, let data = try? JSONEncoder().encode(marks) { DefaultsWrite.set(data, forKey: Self.marksKey) }
+    }
+
+    /// A year's rise at the pace measured, or nil under a day of marks.
+    func rate(_ symbol: String) -> Double? {
+        guard let list = marks[symbol], let a = list.first, let b = list.last,
+              b.at.timeIntervalSince(a.at) >= 86_400, a.price > 0 else { return nil }
+        return Self.yearly(from: a.price, to: b.price, days: b.at.timeIntervalSince(a.at) / 86_400)
+    }
+
+    nonisolated static func yearly(from a: Double, to b: Double, days: Double) -> Double? {
+        guard a > 0, b > 0, days > 0 else { return nil }
+        return max(0, pow(b / a, 365 / days) - 1)
+    }
+
+    /// "2.1%", as Earn writes a rate; nil with none measured.
+    func rateWords(_ symbol: String) -> String? {
+        #if DEBUG
+        if DemoMode.isActive, shows { return AaveLend.rateOnly(["ETH": 0.021, "TAC": 0.064, "DAI": 0.038, "wstETH": 0.012][symbol]) }
+        #endif
+        return AaveLend.rateOnly(rate(symbol))
+    }
+
+    // MARK: - Told when there is room (2026-12-17)
+
+    /// **A FULL POOL TELLS YOU WHEN IT OPENS:** the tokens you asked about,
+    /// read with Starfish's terms on every wallet pass (no key), and one
+    /// notification when one has room again.
+    private static let roomKey = "tacit.starfish.roomWanted.v1"
+    private(set) var roomWanted: Set<String> = Set(UserDefaults.standard.data(forKey: TacitStarfish.roomKey).flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? [])
+
+    func wantRoom(_ symbol: String) {
+        roomWanted.insert(symbol)
+        DefaultsWrite.set((try? JSONEncoder().encode(Array(roomWanted))) ?? Data(), forKey: Self.roomKey)
+    }
+
+    /// Full: under twice the deposit fee of room, or none.
+    func isFull(_ symbol: String) -> Bool {
+        guard let room = terms?.room[symbol] else { return false }
+        return room <= max(0.000_01, (terms?.fee[symbol] ?? 0) * 2)
+    }
+
+    private func tellRoom() async {
+        guard !roomWanted.isEmpty, terms != nil else { return }
+        for symbol in roomWanted.sorted() where !isFull(symbol) {
+            roomWanted.remove(symbol)
+            DefaultsWrite.set((try? JSONEncoder().encode(Array(roomWanted))) ?? Data(), forKey: Self.roomKey)
+            await Notifications.outcome(.moveSent, id: "starfish:room:\(symbol):\(Int(Date().timeIntervalSince1970))", place: "Starfish",
+                                        body: String(localized: "Starfish has room for \(symbol) again"), mark: TacitAccount.name)
+        }
     }
 
     /// "In about 5 minutes": Starfish's own block time.
@@ -348,6 +429,8 @@ final class TacitStarfish {
     /// not yet landed is asked after, with no key.
     func resume() {
         guard !DemoMode.isActive else { return }
+        // Keyless: the room you asked about, and a mark for the rate.
+        if !roomWanted.isEmpty || kept != nil { Task { await readTerms() } }
         for m in moves where !m.landed && !m.refused && (m.kind != .tacIn || shown(m)) { watch(m) }
     }
 
@@ -426,7 +509,25 @@ final class TacitStarfish {
         case .takeOut: String(localized: "\(amount) left Starfish for your account")
         default: String(localized: "\(amount) sent privately")
         }
+        let rowTitle = switch m.kind {
+        case .add: String(localized: "Added \(amount) to Starfish")
+        case .takeOut: String(localized: "Took \(amount) out of Starfish")
+        default: String(localized: "Sent \(amount) privately on Starfish")
+        }
+        landRow(id: m.id, title: rowTitle)
         await Notifications.outcome(.moveSent, id: "starfish:" + m.id, place: "Starfish", body: body, mark: TacitAccount.name)
+    }
+
+    /// **IN TRANSACTIONS (2026-12-17):** a move that landed stays, as
+    /// Tacit's own do: a Wallet row under the private-activity prefix,
+    /// once per move, kept to retry if the save fails (`PrivateActivity`).
+    private func landRow(id: String, title: String) {
+        guard !DemoMode.isActive, let context = SharedStore.live?.mainContext else { return }
+        let ref = PrivateMoney.activityPrefix + "starfish-" + id
+        guard ((try? context.fetchCount(FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref }))) ?? 0) == 0 else { return }
+        let thing = Thing(kind: .link, title: title, content: "", source: "Wallet", capturedAt: .now, sourceRef: ref)
+        context.insert(thing)
+        PrivateActivity.keep(PrivateActivity.Unsaved.Row(ref: ref, title: title, content: "", at: thing.capturedAt), in: context)
     }
 
     /// Refused: a take-out or send never left; an add waits to be got back.
@@ -773,7 +874,8 @@ final class TacitStarfish {
     }
 
     private(set) var moving: Moving = .idle
-    @ObservationIgnored private var finishBox: (n: Int, tip: String, fee: String?)?
+    /// Every box holding TAC, finished with one hold (2026-12-17).
+    @ObservationIgnored private var finishBoxes: [(n: Int, tip: String, fee: String?, moves: Double)] = []
 
     var moveBusy: Bool {
         switch moving {
@@ -824,7 +926,8 @@ final class TacitStarfish {
             moving = .reading
             await readTerms()
             let state = try await TacitEngine.shared.starfishMoveState(root: root)
-            guard let b = state.waiting.first, let heldHex = b.held, let held = TacitEngineWire.eth(heldHex) else {
+            let boxes = state.waiting.compactMap { b in b.held.flatMap(TacitEngineWire.eth).map { (b, NSDecimalNumber(decimal: $0).doubleValue) } }
+            guard !boxes.isEmpty else {
                 moving = .failed(String(localized: "No TAC has reached the box yet"))
                 return
             }
@@ -834,11 +937,13 @@ final class TacitStarfish {
             }
             let fee = terms?.fee["TAC"] ?? 0
             // The relay may take up to half again its quote by the hold
-            // (`starfishMoveComplete`): the page shows that ceiling, and
-            // what lands at least.
+            // (`starfishMoveComplete`), and each box pays its own tip and
+            // fee: the page shows those ceilings, and what lands at least.
             let tipMost = NSDecimalNumber(decimal: tip).doubleValue * 1.5
-            let moves = NSDecimalNumber(decimal: held).doubleValue - tipMost - fee
-            guard moves > 0 else {
+            // A box too small to pay its own way waits for more TAC.
+            let worth = boxes.filter { $0.1 - tipMost - fee > 0 }
+            let moves = worth.reduce(0) { $0 + $1.1 - tipMost - fee }
+            guard !worth.isEmpty, moves > 0 else {
                 moving = .failed(String(localized: "Too little TAC in the box to pay the relay"))
                 return
             }
@@ -848,8 +953,8 @@ final class TacitStarfish {
             }
             // The fee may rise a quarter while it proves; past that it stops.
             let feeUnits = UInt64((fee * 1e8 * 1.25).rounded(.up))
-            finishBox = (b.n, tipHex, fee > 0 ? "0x" + String(feeUnits, radix: 16) : nil)
-            moving = .finish(moves: moves, tip: tipMost, fee: fee)
+            finishBoxes = worth.map { (b, held) in (b.n, tipHex, fee > 0 ? "0x" + String(feeUnits, radix: 16) : nil, held - tipMost - fee) }
+            moving = .finish(moves: moves, tip: tipMost * Double(worth.count), fee: fee * Double(worth.count))
         } catch is CancellationError {
             moving = .idle
         } catch {
@@ -860,25 +965,32 @@ final class TacitStarfish {
     /// Hold to finish: proved here, handed to Tacit's relay, which sends it
     /// to Ethereum and is paid from the box. Your account sends nothing.
     func finishMove(coSigner: String) async {
-        guard case .finish(let amount, _, _) = moving, let box = finishBox else { return }
+        guard case .finish(let amount, _, _) = moving, !finishBoxes.isEmpty else { return }
+        var moved = 0.0
         do {
             // The key may have gone with the app's last trip to the
             // background: asked again, never a hold that does nothing.
             let root = try await key(coSigner) { moving = .signing }
             moving = .finishing
-            _ = try await TacitEngine.shared.starfishMoveComplete(root: root, n: box.n, maxTip: box.tip, maxFee: box.fee)
-            moves.removeAll { $0.id == "box:\(box.n)" }
-            keepMoves()
-            add(Move(id: "local:" + UUID().uuidString, kind: .add, symbol: "TAC", amount: amount, at: .now, landed: false))
+            // One box after another: each its own proof and relay send.
+            for box in finishBoxes {
+                _ = try await TacitEngine.shared.starfishMoveComplete(root: root, n: box.n, maxTip: box.tip, maxFee: box.fee)
+                moved += box.moves
+                moves.removeAll { $0.id == "box:\(box.n)" }
+                keepMoves()
+                add(Move(id: "local:" + UUID().uuidString, kind: .add, symbol: "TAC", amount: box.moves, at: .now, landed: false))
+                landRow(id: "box-\(box.n)", title: String(localized: "Moved \(Self.amountText(box.moves, "TAC")) into Starfish"))
+            }
             moving = .done(amount)
-            await Notifications.outcome(.moveSent, id: "starfish:moved:\(box.n)", place: "Starfish",
+            await Notifications.outcome(.moveSent, id: "starfish:moved:\(Int(Date().timeIntervalSince1970))", place: "Starfish",
                                         body: String(localized: "\(Self.amountText(amount, "TAC")) moved into Starfish"), mark: TacitAccount.name)
         } catch is CancellationError {
-            moving = .idle
+            moving = moved > 0 ? .done(moved) : .idle
         } catch {
-            moving = .failed(Self.depositWords(error))
+            // Boxes already finished stay finished; the rest wait.
+            moving = moved > 0 ? .done(moved) : .failed(Self.depositWords(error))
         }
-        finishBox = nil
+        finishBoxes = []
         stopEngineIfIdle()
     }
 
@@ -887,7 +999,7 @@ final class TacitStarfish {
         resume()
         if moveBusy { return }
         moving = .idle
-        finishBox = nil
+        finishBoxes = []
         stopEngineIfIdle()
     }
 

@@ -190,6 +190,17 @@ struct StarfishDepositSheet: View {
         case .idle:
             if DemoMode.isActive {
                 MoveFootWord(word: String(localized: "Not in the demo"), ink: DS.textSecondary)
+            } else if starfish.isFull(symbol) {
+                // **FULL: TOLD WHEN IT OPENS (2026-12-17).** One notification
+                // when a later wallet pass reads room again.
+                if starfish.roomWanted.contains(symbol) {
+                    MoveFootWord(word: String(localized: "You'll be told when there's room"), ink: DS.textSecondary)
+                } else {
+                    MoveFootWord(word: String(localized: "Full · Tell me when there's room")) {
+                        DSHaptic.selection()
+                        starfish.wantRoom(symbol)
+                    }
+                }
             } else if let typed, typed > 0, let stop = starfish.roomStop(symbol, amount: typed) {
                 MoveFootWord(word: stop, ink: DS.attentionInk)
             } else if tooMuch, paysETH {

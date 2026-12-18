@@ -130,6 +130,9 @@ enum TacitEngineWire {
             let room: String
             let fee: String
             let spendFee: String
+            /// A share's worth in the token, 1e-18 (0x-hex); nil while the
+            /// pool has no shares.
+            let price: String?
         }
         let seconds: Int
         let assets: [Asset]

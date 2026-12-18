@@ -113,7 +113,10 @@ export async function starfishTerms() {
     seconds: Number.isSafeInteger(f.estimateSeconds) ? f.estimateSeconds : 300,
     assets: (f.assets || []).map((a) => {
       const pool = BigInt(a.pool), shares = BigInt(a.shares), worth = (x) => (shares > 0n ? BigInt(x) * pool / shares : BigInt(x));
-      return { asset: Number(a.asset), room: hexOf(BigInt(a.cap) - pool), fee: hexOf(worth(a.depositFee ?? a.fee ?? 0)), spendFee: hexOf(worth(a.fee ?? 0)) };
+      // A share's worth in the token, 1e-18: its rise over days is the
+      // rate Starfish pays, which it publishes nowhere.
+      const price = shares > 0n ? hexOf(pool * 10n ** 18n / shares) : null;
+      return { asset: Number(a.asset), room: hexOf(BigInt(a.cap) - pool), fee: hexOf(worth(a.depositFee ?? a.fee ?? 0)), spendFee: hexOf(worth(a.fee ?? 0)), price };
     }),
   };
 }
