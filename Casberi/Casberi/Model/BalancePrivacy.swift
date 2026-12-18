@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Observation
 
 /// HIDE WALLET BALANCES (2026-08-13, prd §374, user: "should we add a way for a
@@ -59,6 +60,13 @@ final class BalancePrivacy {
     }
 
     private init() { hidden = UserDefaults.standard.bool(forKey: Self.key) }
+
+    /// A tap on Home's balance (2026-12-18): one tap, one haptic, the
+    /// figures crossfading to their mask or back.
+    func toggleByHand() {
+        DSHaptic.tap()
+        withAnimation(DS.Motion.standard) { hidden.toggle() }
+    }
 
     /// HOLD TO PEEK (2026-08-27, prd §501) — true only while a finger is down
     /// on a withheld figure.

@@ -436,6 +436,8 @@ struct RootShell: View {
         // attached, and on the shell that meant every buzz invalidated the
         // whole shell. See `DSHapticSink`.
         .background(DSHapticSink())
+        // The icon's long press lands here (`QuickActions`).
+        .modifier(QuickActionLanding(chrome: chrome))
         .environment(bridges)
         .environment(chrome)
         // Mac menu bar commands (2026-07-28) read `chrome` back through this
@@ -5053,6 +5055,34 @@ private struct MacDemoWatch: ViewModifier {
     }
 }
 #endif
+
+/// Opens what the icon's long press asked for (`QuickActions`): at once on a
+/// running app, a beat after mount on a cold launch, so the Wallet has its
+/// accounts before a page is asked of it. Leaves any sheet first.
+private struct QuickActionLanding: ViewModifier {
+    let chrome: ShellChrome
+
+    func body(content: Content) -> some View {
+        content
+            .task {
+                try? await Task.sleep(for: .seconds(1))
+                land()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: QuickActions.received)) { _ in land() }
+    }
+
+    @MainActor private func land() {
+        guard let kind = QuickActions.pending else { return }
+        NSLog("[Casberi] quickAction: landing %@", kind.rawValue)
+        QuickActions.pending = nil
+        switch kind {
+        case .move: chrome.moveTray = true
+        case .risks: chrome.openWalletPage(.threats, fromActivity: nil)
+        case .transactions: chrome.openWalletPage(.activity, fromActivity: nil)
+        case .privacy: break
+        }
+    }
+}
 
 /// `-leadCycleProbe`'s earlier rows, deleted before it lands another (DEBUG
 /// probe only): three on one day grouped, and a grouped lead never turns.

@@ -31,9 +31,8 @@ enum LaunchClock {
     }
 }
 
-/// The app delegate. It registers NO Home Screen quick action: "New Thing"
-/// retired 2026-08-03, and "Daily Brief" went with the ask (prd §697b dark,
-/// 2026-09-11; deleted 2026-10-01).
+/// The app delegate. It registers the icon's quick actions (`QuickActions`,
+/// 2026-12-18) and names the scene delegate they are delivered to.
 ///
 /// `UIResponder`, not `NSObject` (2026-07-31): `buildMenu(with:)` is declared
 /// on `UIResponder`, and the app delegate is the last link in the responder
@@ -52,10 +51,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // EVERY launch — and the shell it gated then never built on Mac, where
         // neither mount door posts for a launch. `BackgroundLaunch` asks the
         // SCENE instead, on first read, from `RootShell`.
-        // NO QUICK ACTIONS (2026-10-01). Assigning the empty list clears a
-        // "Daily Brief" a build before 2026-09-11 registered: dynamic items
-        // persist on the device across launches until the app replaces them.
-        application.shortcutItems = []
+        // The icon's long press (2026-12-18, `QuickActions`): written at
+        // launch, replacing whatever an older build left on the device.
+        MainActor.assumeIsolated { QuickActions.publish() }
         // **THE WINDOW IS THE THEME'S FROM ITS FIRST FRAME (2026-12-10).** The
         // shell's `preferredColorScheme` lands only once its first body has
         // drawn, and until then the window stood in the PHONE's appearance:
@@ -80,6 +78,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         ChainReadsOff.install()
         #endif
         return true
+    }
+
+    /// Quick actions are delivered to the SCENE's delegate (prd §377).
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: nil, sessionRole: session.role)
+        config.delegateClass = CasberiSceneDelegate.self
+        return config
     }
 }
 

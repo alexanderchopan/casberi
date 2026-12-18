@@ -253,7 +253,7 @@ extension FeedScreen {
                 let checking = sending.flatMap { OwnSendPending.shown(read: homeBalanceUSD(shown), note: $0, now: .now) }
                 // Whole dollars (prd §1930): "$3,151", never "$3K", so the
                 // card under it adds up to it. Not a door (2026-12-16): what
-                // it opened is that card. Money that arrived drops into it
+                // it opened is that card; a tap hides it (2026-12-18). Money that arrived drops into it
                 // (`HomeArrivalBalance`).
                 let balance = checking ?? homeBalanceUSD(shown)
                 let side = homeSideUSD
@@ -342,6 +342,9 @@ extension FeedScreen {
             .lineLimit(1)
             .minimumScaleFactor(0.35)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture { BalancePrivacy.shared.toggleByHand() }
+            .accessibilityAddTraits(.isButton)
     }
 
     /// Nothing to read and no money: the head stands on the page at $0
@@ -1299,6 +1302,9 @@ extension FeedScreen {
     @ViewBuilder
     var homeRisksLine: some View {
         let risks = homeRisksUnseen
+        // The icon's Risks says the same number (`QuickActions`); a plain
+        // static, so this read invalidates nothing.
+        let _ = { QuickActions.risksNew = risks }()
         if risks > 0 {
             homeActivityLine(WalletSection.threats.label, figure: Text("\(risks) new"),
                              short: Text("\(risks) new").foregroundStyle(DS.attentionInk),
@@ -1569,6 +1575,14 @@ struct HomeArrivalBalance: View {
                 // it leaves is taken back, so the line under it belongs to it.
                 .padding(.vertical, -DS.Space.s3)
                 .animation(DS.Motion.slip, value: sendAt)
+                // **A TAP HIDES IT (owner, 2026-12-18): "if you tap the
+                // balance the app enters private mode"**, and a tap while
+                // hidden shows it again; Settings' Hide account balances is
+                // the same switch (`BalancePrivacy`).
+                .contentShape(Rectangle())
+                .onTapGesture { BalancePrivacy.shared.toggleByHand() }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint(mask == nil ? Text("Hides your balances") : Text("Shows your balances"))
                 Spacer(minLength: 0)
             }
             if let plus {

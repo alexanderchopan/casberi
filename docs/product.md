@@ -479,6 +479,12 @@ Pages behind Home, each with a way back by swiping right.
   price, the dearest two, is also an ask in Home's Needs you, last: "Track
   Netflix" over its price and card. A tap tracks it; its long press says "Not
   a subscription", and it is never asked again (`SubscriptionAsks`).
+- **The icon's long press (2026-12-18):** Move, Risks (its count, "7 new",
+  as Home's widget says it), Transactions and Hide balances (Show balances
+  while hidden, switched before the first frame). Require Face ID under them
+  is iOS's own. Written as the app leaves the foreground (`QuickActions`).
+- **A tap on Home's balance hides it (owner, 2026-12-18)**, and a tap while
+  hidden shows it again; Settings' Hide account balances is the same switch.
 - **Risks:** opens on how many you have not seen, the number on Home's door, and where they are (2026-12-15). Permissions (approvals, including one NFT's, and delegations) and threats (address
   poisoning, fake tokens, fake transfers). Opening a received transfer checks
   its sender again against the addresses you know today, so a lookalike that
