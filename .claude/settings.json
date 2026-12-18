@@ -39,5 +39,37 @@
       "Bash(scripts/dev-keys.sh set:*)"
     ],
     "hard_deny": []
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git stash)",
+      "Bash(git stash *)",
+      "Bash(git checkout *)",
+      "Bash(git switch *)",
+      "Bash(git reset --hard)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(security find-generic-password *)",
+      "Bash(security dump-keychain *)",
+      "Read(//tmp/asc*.p8)",
+      "Read(//private/tmp/asc*.p8)",
+      "Read(./tools/*/state*.json)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)"
+    ],
+    "ask": [
+      "Bash(git restore *)",
+      "Bash(git merge --abort)",
+      "Bash(git rebase *)",
+      "Bash(scripts/testflight.sh*)",
+      "Bash(scripts/testflight-public-beta.sh*)",
+      "Bash(xcrun cktool *)",
+      "Bash(gh repo *)",
+      "Bash(gh release *)"
+    ]
   }
 }

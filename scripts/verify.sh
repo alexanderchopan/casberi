@@ -505,18 +505,23 @@ fi
 # reasonable-looking entry at a time). Nothing is lost by the limit — a long
 # entry goes to `docs/`, where it is greppable and reachable by the index line.
 #
-# 100KB, not the 81KB it landed at: a limit that fails on the next honest entry
-# is one somebody raises rather than obeys, so the headroom is deliberate.
-CLAUDE_MD_MAX=102400
+# 2026-12-18: cut from ~100KB (with the hook index it imported) to ~13KB, after
+# the Claude Code best-practices pass: the sheet keeps only what the code can't
+# show, and the one-line indexes moved to docs/rules-index.md and
+# docs/hooks/index.md, read on demand. 24KB leaves room for honest entries.
+CLAUDE_MD_MAX=24576
 step "CLAUDE.md context budget"
-# The rule sheet is `.claude/CLAUDE.md` (out of the repo root since 2026-11-11). The hook
-# index is `docs/hooks/index.md`, which it imports (`@../docs/hooks/index.md`):
-# an imported file is loaded into every session too, so the budget is the sum.
-_cmsize=$(cat "$ROOT/.claude/CLAUDE.md" "$ROOT/docs/hooks/index.md" | wc -c | tr -d ' ')
+# The rule sheet is `.claude/CLAUDE.md`. Any file it imports with an `@path` line
+# is loaded into every session too, so the budget is the sum.
+_cmfiles=("$ROOT/.claude/CLAUDE.md")
+for _imp in ${(f)"$(grep -E '^@' "$ROOT/.claude/CLAUDE.md" | sed 's/^@//')"}; do
+  _cmfiles+=("$ROOT/.claude/$_imp")
+done
+_cmsize=$(cat "${_cmfiles[@]}" | wc -c | tr -d ' ')
 if (( _cmsize > CLAUDE_MD_MAX )); then
-  fail "CLAUDE.md plus its imported docs/hooks/index.md is ${_cmsize}b, over the ${CLAUDE_MD_MAX}b budget — it is loaded into every session. Move the long-form entry to docs/hooks/<area>.md or docs/verify.md and leave a one-line index line pointing there (see the top of CLAUDE.md)."
+  fail "CLAUDE.md plus its imports is ${_cmsize}b, over the ${CLAUDE_MD_MAX}b budget — it is loaded into every session. Put the entry in docs/rules-index.md or docs/hooks/<area>.md and keep only what the code can't show here."
 fi
-print -P "%F{green}✓ CLAUDE.md + hook index ${_cmsize}b / ${CLAUDE_MD_MAX}b%f"
+print -P "%F{green}✓ CLAUDE.md ${_cmsize}b / ${CLAUDE_MD_MAX}b%f"
 
 # Which commit a shipped build is (scripts/build-record.sh): both ship scripts
 # refuse a tree that matches no commit and write the row a tag is cut from, so

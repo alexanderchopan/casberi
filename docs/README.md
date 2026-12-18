@@ -9,6 +9,8 @@ Start with `product.md` (what Casberi is and what each surface does) and `design
 | `product.md` | What the product is, surface by surface. |
 | `values.md` | What the team believes, and why Casberi is built on Ethereum. |
 | `design-system.md` | Tokens, the component for each need, the bans. |
+| `design-decisions.md` | The design system's dated rulings and what was declined, word for word; read the screen you change. |
+| `rules-index.md` | One line per check, wallet ruling and design ruling, moved out of the rule sheet; each points to its long form. |
 | `prd.md` | The old ruling ledger, frozen 2026-12-05. Kept so `§N` citations in code resolve; not read through, and not added to. |
 | `glossary.md` | The words the code and docs use: thing, seat, bridge, room, door and the rest. |
 | `architecture.md` | Architecture and threat model: keys, the signing path, the network, trust assumptions. |
