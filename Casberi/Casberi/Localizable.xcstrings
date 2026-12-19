@@ -455,6 +455,34 @@
         }
       }
     },
+    "A wallet that shows you all of it\nand moves it in private." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un wallet que te muestra todo\ny lo mueve en privado."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "すべてを見せ、\nプライベートに動かすウォレット。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든 것을 보여 주고\n비공개로 옮기는 지갑."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "让你看到全部，\n并私密地转账的钱包。"
+          }
+        }
+      }
+    },
     "Add your Tacit account" : {
       "localizations" : {
         "es" : {
@@ -4573,6 +4601,34 @@
         }
       }
     },
+    "Your money is scattered across apps and wallets." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu dinero está repartido entre apps y wallets."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "お金はアプリやウォレットに散らばっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "돈은 여러 앱과 지갑에 흩어져 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的钱分散在各个应用和钱包里。"
+          }
+        }
+      }
+    },
     "Your private ETH pays part of its gas." : {
       "localizations" : {
         "es" : {
@@ -6227,62 +6283,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在%@中收起"
-          }
-        }
-      }
-    },
-    "A wallet\nwith a feed." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Un wallet\ncon un feed."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "フィードのある\nウォレット。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "피드가 있는\n지갑."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "带动态的\n钱包。"
-          }
-        }
-      }
-    },
-    "Private and public accounts, and what is new in your apps." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cuentas privadas y públicas, y lo nuevo en tus apps."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "非公開と公開のアカウント、そしてアプリの新着。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "비공개 및 공개 계정, 그리고 내 앱의 새 소식."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "私密与公开账户，以及你的应用里的最新动态。"
           }
         }
       }
@@ -59877,7 +59877,7 @@
         }
       }
     },
-    "Activates on your first move. You can turn it off later in Account. Getting your account back needs it too." : {
+    "Activates on your first move. You can turn it off later in Settings. Getting your account back needs it too." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -191893,7 +191893,7 @@
         }
       }
     },
-    "Round-ups are on: your change is saved privately. Turn it off in Account." : {
+    "Round-ups are on: your change is saved privately. Turn it off in Settings." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {

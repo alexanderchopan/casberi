@@ -46,8 +46,8 @@ extension FeedScreen {
             // show, Apps and Settings are two marks beside Public in the money
             // card and Risks is a widget; the row of doors is the start's alone.
             let merged = homeMoneyMerged
-            if !merged, !homeBare || !panel {
-                homeAccountLine(apps: homePlated || !panel, bare: homeBare)
+            if !merged, !homeBare {
+                homeAccountLine()
                     // The cards' edge, so their words stand in the rows' column.
                     .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
                                          bottom: DS.Space.s2, trailing: HomeSlipPaper.margin))
@@ -105,8 +105,6 @@ extension FeedScreen {
             // **THE FIRST RUN SAYS IT ONCE (prd §1847).** Until your account
             // is set up the card is the Wallet's whole start: no watchlist
             // line and no chips under it.
-            // Apps is a chip here once its panel has left the page's foot
-            // (prd §1848), so it stands even before the account does.
             // **ACTIVITY IS THE HEAD'S THIRD GROUP (2026-12-06, user: "it
             // still needs its own section so it's clear its different than
             // private").** Its doors left the feed's panel: the panel is
@@ -1466,30 +1464,29 @@ extension FeedScreen {
     }
 
     /// **HOME'S DOORS, ONE ROW (prd §1850; in bubbles since 2026-12-16):**
-    /// Account (or the verb that makes or finishes it), Risks and
-    /// Apps, each a word (`DSHomeDoor`) at the page title's
+    /// Account (or the verb that makes or finishes it) and Risks, each a word (`DSHomeDoor`) at the page title's
     /// rung, leading the page. Risks takes the attention ink and a count
     /// while a finding is unseen. No address (2026-12-07, over §1868).
     ///
     /// **NOTHING IN IT IS CUT (2026-11-28, #563; §1553).** One line while it
     /// fits; at the largest text sizes, a door a line.
     @ViewBuilder
-    func homeAccountLine(apps: Bool, bare: Bool) -> some View {
+    func homeAccountLine() -> some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: DS.Space.s2) { homeDoors(apps: apps, bare: bare) }
-            VStack(alignment: .leading, spacing: DS.Space.s2) { homeDoors(apps: apps, bare: bare) }
+            HStack(spacing: DS.Space.s2) { homeDoors }
+            VStack(alignment: .leading, spacing: DS.Space.s2) { homeDoors }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Account (or its verb), Risks and Apps: the doors alone, laid out by
-    /// the stack `homeAccountLine` puts them in.
+    /// Account (or its verb) and Risks: the doors alone, laid out by the
+    /// stack `homeAccountLine` puts them in. Apps left Home (money only).
     @ViewBuilder
-    private func homeDoors(apps: Bool, bare: Bool) -> some View {
+    private var homeDoors: some View {
         let yours = YourAccountDemo.shownAddress
         let pending = homeSetupPending
         let risks = homeRisksUnseen
-        if !bare {
+        if !homeBare {
             Button {
                 DSHaptic.selection()
                 if yours == nil {
@@ -1520,18 +1517,6 @@ extension FeedScreen {
                 }
                 .buttonStyle(PressSpring())
             }
-        }
-        // **APPS IS A DOOR AT THE HEAD (prd §1848).** Its panel stood at
-        // the foot of the feed, a slab you scrolled into.
-        if apps {
-            Button {
-                DSHaptic.selection()
-                ActivitySeen.shared.leavingForPage()
-                route.present(.apps)
-            } label: {
-                DSHomeDoor(name: PlaceTab.library.label, shares: !bare)
-            }
-            .buttonStyle(PressSpring())
         }
     }
 

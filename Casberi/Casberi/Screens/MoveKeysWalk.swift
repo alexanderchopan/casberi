@@ -137,21 +137,16 @@ struct MoveKeysWalk: View {
         // pick pink, and one line of small print at most.
         switch step {
         case .intro:
-            // **BOTH HALVES, THEN ONE BUTTON (prd §2027, user: "if i landed on
-            // this i would think it was just about apps"; "your wallets and
-            // your apps, privately").** The cover lifts into this page. It
-            // names no protocol: a new person has no account yet, and the
-            // last page and Home say where Public and Private live.
-            // It says what Casberi IS (2026-12-16): the cover has just said
-            // "Keep it moving privately.", and the two together are the
-            // narrative's second sentence. One string, split at its own
-            // break, so a language that puts the feed first can.
-            let said = String(localized: "A wallet\nwith a feed.").components(separatedBy: "\n")
+            // **THE NARRATIVE, THEN ONE BUTTON (money only, 2026-12-19;
+            // prd §2027's one page).** The cover has just said "Keep it
+            // moving privately."; this is what Casberi is. One string, split
+            // at its own break, so a language can order the two halves.
+            let said = String(localized: "A wallet that shows you all of it\nand moves it in private.").components(separatedBy: "\n")
             MoveFlow {
                 MoveWord(said[0])
                 if said.count > 1 { MoveWord(said[1], ink: DS.moveInk) }
             }
-            small(String(localized: "Private and public accounts, and what is new in your apps."))
+            small(String(localized: "Your money is scattered across apps and wallets."))
         case .recovery:
             MoveFlow {
                 // No line of one word (prd §2027, user: "these single words
@@ -187,7 +182,7 @@ struct MoveKeysWalk: View {
                 MoveWord(String(localized: "Require your co-signer"))
                 MoveClause(glue: String(localized: "for every")) { MoveWord(String(localized: "transaction."), ink: DS.moveInk) }
             }
-            small(String(localized: "Activates on your first move. You can turn it off later in Account. Getting your account back needs it too."))
+            small(String(localized: "Activates on your first move. You can turn it off later in Settings. Getting your account back needs it too."))
         case .roundUps:
             // **THE PAYOFF, NOT THE MECHANISM (prd §1741, user: "save change,
             // earn interest, privately works. i mean it moves to private
@@ -240,7 +235,7 @@ struct MoveKeysWalk: View {
                 .fixedSize(horizontal: false, vertical: true)
             // Money it will move is said, with the way out (§83).
             if roundedUp {
-                small(String(localized: "Round-ups are on: your change is saved privately. Turn it off in Account."))
+                small(String(localized: "Round-ups are on: your change is saved privately. Turn it off in Settings."))
             }
             // The co-signer, offered once and optional: its own step (connect,
             // then require it), which returns here. Gone once one is chosen.

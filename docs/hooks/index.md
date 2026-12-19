@@ -78,7 +78,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **A room swipe: TRAVEL follows the finger, CARDNESS follows the TURN (§648), and the card is dealt on the BRAND GROUND (§898)** → docs/hooks/design.md · prd §648 · §898
 - **The page is not clipped at rest and the bottom band paints no plate** (`dock-selftest.sh`) → docs/hooks/design.md · prd §677
 - **The dock's folder touches the dock, a face rail sits above it, and the band's scrim ramps over a fixed 24pt** → docs/hooks/design.md · prd §649
-- **First run (prd §2027): the cover lifts into one page in Move's tray ("A wallet with a feed."), then Home at $0; the account comes with its recovery key and round-ups on (`YourAccountFirstOpen`); a co-signer is Account's; the demo is `-demoEnter` only** → prd §2027 · §1741
+- **First run (prd §2027): the cover lifts into one page in Move's tray ("A wallet that shows you all of it and moves it in private."), then Home at $0; the account comes with its recovery key and round-ups on (`YourAccountFirstOpen`); a co-signer is Account's; the demo is `-demoEnter` only** → prd §2027 · §1741
 - `-findProbe` — with `-openComposer YES` (it fires only once the composer is open), fill the composer and fire Find (prd §215, the composer's deterministic door): runs KeptAskComposers.search → docs/hooks/agent.md · prd §215
 - `-openComposer` `-composerDraft` — open the composer empty (its field and foot); -composerDraft "<text>" → docs/hooks/agent.md
 - **Notes, its sheet, voice, checklists, highlights, folders and sketches (prd §969–§1101)** (`-openNote` `-noteVoice` `-notePicture` `-noteDraft` `-notesScope` `-voiceNoteFile` `-voiceHealProbe`); `Pinboard.room` is `"Your notes"`, never the drawn word → docs/hooks/notes.md

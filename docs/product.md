@@ -594,7 +594,7 @@ no Apps door.
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
 - The first open makes the account and backs it up to iCloud Keychain, then
-  shows one opening page ("A wallet with a feed.", 2026-12-16; the cover
+  shows one opening page ("A wallet that shows you all of it and moves it in private.", 2026-12-19; the cover
   before it says "Keep it moving privately.") and Ready: where your money is (Public on its
   networks, Private with its places) and one optional "Add a co-signer" row
   (2026-12-07). No backup key is asked for; recovery trusts Apple.
