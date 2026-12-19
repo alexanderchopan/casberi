@@ -112,7 +112,7 @@ final class SheetSweepTests: XCTestCase {
         // tappable until scrolled to; such an entry counts it by existence.
         let offscreen = entry["offscreen"] as? Bool ?? false
         currentOffscreen = offscreen
-        let anchor = { Self.pick(w, spec, within: 0) }
+        let anchor = { Self.pick(w, spec, within: 0, offscreen: offscreen) }
         var row = (opened: "fail", swipe: "skip", control: "skip")
         var notes: [String] = []
 
@@ -198,14 +198,25 @@ final class SheetSweepTests: XCTestCase {
     /// but covered), or, for an `offscreen` entry, any match at all.
     @MainActor private func shows(_ w: JourneyTests.Walk, _ spec: String, offscreen: Bool,
                                   within s: TimeInterval) -> Bool {
-        let e = Self.pick(w, spec, within: s)
+        let e = Self.pick(w, spec, within: s, offscreen: offscreen)
         return offscreen ? e.waitForExistence(timeout: 1) : (e.exists && e.isHittable)
     }
 
     /// The first match a person could tap, waiting up to `within`; else the
     /// first match (which may be covered, or absent).
-    @MainActor static func pick(_ w: JourneyTests.Walk, _ spec: String, within s: TimeInterval) -> XCUIElement {
+    ///
+    /// An `offscreen` anchor is never asked `isHittable`: for an element below
+    /// the fold whose frame XCTest cannot place, that question FAILS the walk
+    /// ("Failed to determine hittability … Activation point invalid") rather
+    /// than answering false, which is how walletbeat-wallet broke on some
+    /// nights and not others (#303). Existence is all such an entry asks.
+    @MainActor static func pick(_ w: JourneyTests.Walk, _ spec: String, within s: TimeInterval,
+                                offscreen: Bool = false) -> XCUIElement {
         let q = query(w, spec)
+        if offscreen {
+            _ = q.firstMatch.waitForExistence(timeout: s)
+            return q.firstMatch
+        }
         let deadline = Date().addingTimeInterval(s)
         repeat {
             if let hit = q.allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) { return hit }
@@ -255,7 +266,7 @@ final class SheetSweepTests: XCTestCase {
     /// The tappable copy of the anchor right now, if any.
     @MainActor private func anchorSpec(_ w: JourneyTests.Walk, _ anchor: XCUIElement) -> XCUIElement? {
         guard let spec = currentSpec else { return anchor }
-        return Self.pick(w, spec, within: 0)
+        return Self.pick(w, spec, within: 0, offscreen: currentOffscreen)
     }
     private var currentSpec: String?
     private var currentOffscreen = false
