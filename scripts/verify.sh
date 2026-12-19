@@ -3730,11 +3730,9 @@ if [[ -z "$POURED" ]]; then
 else
   xcrun simctl terminate "$DEVICE_ID" "$BUNDLE" 2>/dev/null || true
   typeset -A ROOM_HEADS=(
-    runway            "Cloudflare"
     stripeHead        "Stripe"
     polarHead         "Polar"
     dodoHead          "Dodo Payments"
-    posthogHead       "PostHog"
     metamaskCardHead  "MetaMask Card"
     cardPointersHead  "CardPointers"
     walletbeatHead    "Walletbeat"
