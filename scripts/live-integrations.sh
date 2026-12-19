@@ -134,7 +134,14 @@ http_ping "Bluesky public" "https://public.api.bsky.app/xrpc/app.bsky.actor.getP
 # Privacy Pools' deposits (2026-12-17): every v2 deposit, read from
 # Blockscout, behind "Hidden among N deposits" and Move in's amounts
 # (PoolHistory). The ETH router has had deposits every day since October.
-pplogs=$(curl -s --max-time "$TIMEOUT" "https://eth.blockscout.com/api?module=logs&action=getLogs&fromBlock=26600000&toBlock=latest&address=0x77613d670bb9fd48a9898d0eac8ebf21b566f960&topic0=0x8bab6aed5a508937051a144e61d6e61336834a66aaee250a00613ae6f744c422" 2>/dev/null)
+# Blockscout 500s on about two tries in three (2026-12-19), so ask as the
+# app does (PoolHistory.retryDelays): three tries, 2 s then 5 s apart.
+pplogs=""
+for ppwait in 0 2 5; do
+  sleep $ppwait
+  pplogs=$(curl -s --max-time "$TIMEOUT" "https://eth.blockscout.com/api?module=logs&action=getLogs&fromBlock=26600000&toBlock=latest&address=0x77613d670bb9fd48a9898d0eac8ebf21b566f960&topic0=0x8bab6aed5a508937051a144e61d6e61336834a66aaee250a00613ae6f744c422" 2>/dev/null)
+  [[ "$pplogs" == *'"transactionHash"'* ]] && break
+done
 if [[ "$pplogs" == *'"transactionHash"'* && "$pplogs" == *'"timeStamp"'* ]]; then pass "Privacy Pools — Blockscout still lists the pool's deposits"
 else warn "Privacy Pools — Blockscout no longer lists router deposits: Move stops saying how hidden a send is (PoolHistory, PoolCover.parse)"; fi
 # NEAR Intents' 1Click (2026-12-09): a round-up on another network asks it

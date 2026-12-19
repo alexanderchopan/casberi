@@ -60,6 +60,23 @@ enum PoolHistory {
         "https://eth.blockscout.com/api?module=logs&action=getLogs&fromBlock=\(from)&toBlock=latest&address=\(router)&topic0=\(depositedTopic)"
     }
 
+    /// Blockscout answers this read with a 500 ("Something went wrong") on
+    /// about two tries in three, then a full page (measured 2026-12-19), and
+    /// a burst earns a 429. So a miss is asked again twice, spaced, before
+    /// the router waits for the next refresh: one flake used to leave Move
+    /// saying nothing about how hidden a send is.
+    static let retryDelays: [Duration] = [.seconds(2), .seconds(5)]
+
+    private static func readPage(_ url: String) async -> Any? {
+        var json = await IngestSupport.getJSON(url, service: "Privacy Pools")
+        for delay in retryDelays {
+            if let root = json as? [String: Any], root["result"] is [Any] { break }
+            try? await Task.sleep(for: delay)
+            json = await IngestSupport.getJSON(url, service: "Privacy Pools")
+        }
+        return json
+    }
+
     /// Reads what is new, at most every `refreshInterval`.
     static func refresh(now: Date = .now) async {
         guard !DemoMode.isActive else { return }
@@ -70,7 +87,7 @@ enum PoolHistory {
         for router in routers {
             var from = (state.cursors[router.address] ?? (fromBlock - 1)) + 1
             for _ in 0..<maxPages {
-                let json = await IngestSupport.getJSON(url(router: router.address, from: from), service: "Privacy Pools")
+                let json = await readPage(url(router: router.address, from: from))
                 guard let root = json as? [String: Any], root["result"] is [Any] else { break }
                 let logs = (root["result"] as? [[String: Any]]) ?? []
                 let page = PoolCover.parse(json, symbol: router.symbol, decimals: router.decimals)
