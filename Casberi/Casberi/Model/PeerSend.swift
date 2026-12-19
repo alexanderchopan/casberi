@@ -146,7 +146,43 @@ enum PeerSend {
         let spender = "0x" + data.dropFirst(8 + 24).prefix(40)
         let word = data.dropFirst(8 + 64).prefix(64)
         guard word.dropLast(16).allSatisfy({ $0 == "0" }), let amount = UInt64(word.suffix(16), radix: 16) else { return false }
-        return spender == escrow && amount == units
+        return spender == escrow && amount == units && depositTermsOk(deposit.data, units: units)
+    }
+
+    /// The deposit itself, read in Swift (Fable review 2026-12-19): the
+    /// engine writes it, so the call must be the escrow's `createDeposit`
+    /// (0xab3532c8, the selector its deployed code answers, read 2026-12-19)
+    /// of Base USDC for exactly this amount. Its tuple is dynamic: word 0
+    /// points at it, and token and amount are its first two words. The
+    /// rate's floor is not read yet: a real sale's oracle settings were not
+    /// measured, and a guessed floor would refuse every send.
+    static func depositTermsOk(_ hex: String, units: UInt64) -> Bool {
+        let data = Array(hex.lowercased())
+        guard data.count >= 10, String(data.prefix(10)) == "0xab3532c8" else { return false }
+        let body = Array(data.dropFirst(10))
+        func word(_ i: Int) -> String? { i >= 0 && (i + 1) * 64 <= body.count ? String(body[(i * 64)..<((i + 1) * 64)]) : nil }
+        func small(_ w: String) -> UInt64? { w.dropLast(16).allSatisfy { $0 == "0" } ? UInt64(w.suffix(16), radix: 16) : nil }
+        guard let head = word(0).flatMap(small), head % 32 == 0,
+              let token = word(Int(head / 32)), token.prefix(24).allSatisfy({ $0 == "0" }),
+              "0x" + token.suffix(40) == baseUSDC,
+              let amount = word(Int(head / 32) + 1).flatMap(small) else { return false }
+        return amount == units
+    }
+
+    /// Cancel's calls (Fable review 2026-12-19): only `withdrawDeposit` of
+    /// this deposit, after `pruneExpiredIntents` of it when buyers' holds
+    /// expired, on Peer's escrow, no ETH. Selectors read off the deployed
+    /// code 2026-12-19.
+    static func cancelIsOurs(_ calls: [(to: String, data: String, value: String)], depositId: String) -> Bool {
+        let id = (depositId.split(separator: ":").last.map(String.init) ?? depositId)
+        return !calls.isEmpty && calls.count <= 2 && calls.allSatisfy { call in
+            let data = Array(call.data.lowercased())
+            guard call.to.lowercased() == escrow, call.value == "0", data.count >= 10 + 64,
+                  ["0x33289a46", "0x3abb7c06"].contains(String(data.prefix(10))) else { return false }
+            let word = String(data[10..<74])
+            guard let wanted = UInt64(id) else { return true }
+            return word.dropLast(16).allSatisfy({ $0 == "0" }) && UInt64(word.suffix(16), radix: 16) == wanted
+        }
     }
 
     /// Where a send stands, in Status's words (§2034 item 8).

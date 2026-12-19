@@ -130,6 +130,14 @@ final class AztecEngineServer: @unchecked Sendable {
               request.headers["origin"].map({ $0 == Self.origin }) ?? true else {
             return reply(Self.response(403, Data(), type: "text/plain"))
         }
+        // The prover and the relay answer only the page this server served
+        // (Fable review 2026-12-19): it sends back its nonce. Another app on
+        // the phone could otherwise drive the prover or proxy through /net.
+        if request.method == "POST" {
+            guard let sent = request.headers["x-casberi-engine"], !sent.isEmpty, sent == servedNonce else {
+                return reply(Self.response(403, Data(), type: "text/plain"))
+            }
+        }
         switch (request.method, request.path) {
         case ("POST", "/bb"):
             AztecProver.shared.call(request.body) { output in

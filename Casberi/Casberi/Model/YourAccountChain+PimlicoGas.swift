@@ -64,6 +64,18 @@ extension YourAccountChain {
             #endif
             return nil
         }
+        // Pimlico's own dollar price of ETH, held to one Casberi reads itself
+        // (Fable review 2026-12-19): otherwise a lying Pimlico raises both
+        // numbers together and the markup check above passes. Its price
+        // carries 6 decimals (measured 2026-12-19: 1563.22 against
+        // DefiLlama's 1562.93). No price of our own, no USDC gas.
+        guard let eth = await DefiLlamaPrices.prices(coingeckoIDs: ["ethereum"])["ethereum"], eth > 0,
+              let theirs = Double(fair).map({ $0 / 1_000_000 }), abs(theirs / eth - 1) <= 0.25 else {
+            #if DEBUG
+            NSLog("bundler| pimlico price of ETH %@ far from ours: refused", fair)
+            #endif
+            return nil
+        }
         #if DEBUG
         if pretendsUSDC { h = "1000000000" }
         #endif
@@ -118,7 +130,13 @@ extension YourAccountChain {
         op.paymasterData = data
         if let v = quantity(signed["paymasterVerificationGasLimit"]).flatMap({ UInt64($0) }) { op.paymasterVerificationGasLimit = v }
         if let p = quantity(signed["paymasterPostOpGasLimit"]).flatMap({ UInt64($0) }) { op.paymasterPostOpGasLimit = p }
-        // The rate it signed, not the one it quoted, is what it charges.
+        // The rate it signed, not the one it quoted, is what it charges, and
+        // it may not sign above its quote.
+        guard let signedRate = Decimal(string: terms.rate), let quoted = Decimal(string: facts.price),
+              signedRate <= quoted else {
+            report("gas in USDC through Pimlico: it signed a rate above its quote")
+            return nil
+        }
         guard let maxCost = op.maxCost,
               let cost = YourAccountGas.tokenCost(maxCost: maxCost, maxFeePerGas: op.maxFeePerGas, charge: terms.postOpGas,
                                                   price: terms.rate, spreadBips: 0) else { return nil }

@@ -370,12 +370,15 @@ enum PrivateOnEthereum {
                 // half of what is sent, and a quote asked again after a
                 // "stale" answer never above half again the first one. A
                 // relayer that baits with a stale fee gets nothing.
-                if let fee = spend.fee?.feeAmount.map(Self.units) {
-                    let first = firstFee ?? fee
-                    firstFee = first
-                    guard fee <= Self.units(hex) / 2, fee <= first * 1.5 else {
-                        throw YourAccountChain.Failure(message: String(localized: "The relayer asked a fee far above its quote, so nothing was sent. Try again later."))
-                    }
+                // A quote with no fee is refused, not waved through (Fable
+                // review 2026-12-19): the relayer would set its own.
+                guard let fee = spend.fee?.feeAmount.map(Self.units) else {
+                    throw YourAccountChain.Failure(message: String(localized: "The relayer asked a fee far above its quote, so nothing was sent. Try again later."))
+                }
+                let first = firstFee ?? fee
+                firstFee = first
+                guard fee <= Self.units(hex) / 2, fee <= first * 1.5 else {
+                    throw YourAccountChain.Failure(message: String(localized: "The relayer asked a fee far above its quote, so nothing was sent. Try again later."))
                 }
                 do {
                     await step?(.sending)

@@ -361,6 +361,32 @@ enum WalletApprovals {
         return .unreachable
     }
 
+    /// The same call to two providers that must agree (Fable review
+    /// 2026-12-19): a name's payee is read here, and one lying node could
+    /// otherwise put its own address behind a name you typed. The chain's
+    /// public node and the wallet's Alchemy host, both over Tor; one that
+    /// does not answer, or two that differ, is no answer.
+    static func ethCallAgreed(network: String, to: String, data: String) async -> CallAnswer {
+        guard let chain = allChains.first(where: { $0.network == network }), let first = chain.rpcs.first else { return .unreachable }
+        let body: [String: Any] = ["id": 1, "jsonrpc": "2.0", "method": "eth_call",
+                                   "params": [["to": to, "data": data], "latest"]]
+        func ask(_ rpc: String) async -> CallAnswer {
+            guard let root = await IngestSupport.postJSON(rpc, body: body) as? [String: Any] else { return .unreachable }
+            if let result = root["result"] as? String { return .result(result.lowercased()) }
+            if let error = root["error"] as? [String: Any], error["data"] != nil || error["code"] as? Int == 3 {
+                return .reverted(data: (error["data"] as? String)?.lowercased())
+            }
+            return .unreachable
+        }
+        async let a = ask(first)
+        async let b = ask(alchemy(network))
+        switch (await a, await b) {
+        case (.result(let x), .result(let y)) where x == y: return .result(x)
+        case (.reverted(let x), .reverted(let y)) where x == y: return .reverted(data: x)
+        default: return .unreachable
+        }
+    }
+
     static func chainId(forNetwork network: String) -> Int? {
         allChains.first { $0.network == network }?.chainId
     }

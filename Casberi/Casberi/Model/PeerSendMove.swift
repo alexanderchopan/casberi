@@ -140,7 +140,7 @@ final class PeerSendMove {
         guard let id = sale.depositId else { return String(localized: "Peer hasn't listed this send yet") }
         do {
             let plan = try await PeerSendEngine.shared.cancel(id)
-            guard plan.txs.allSatisfy({ $0.to.lowercased() == PeerSend.escrow && $0.value == "0" }) else {
+            guard PeerSend.cancelIsOurs(plan.txs.map { (to: $0.to, data: $0.data, value: $0.value) }, depositId: id) else {
                 return String(localized: "Peer's cancel didn't look right, so nothing was signed")
             }
             _ = try await YourAccountChain.appCalls(plan.txs.map { (to: $0.to, data: $0.data, value: $0.value) }, on: Op.base,

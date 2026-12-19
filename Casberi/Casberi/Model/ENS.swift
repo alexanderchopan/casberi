@@ -83,7 +83,7 @@ enum ENS {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard looksLikeName(name), let data = ENSName.Universal.calldata(for: name) else { return nil }
         let answer: ENSName.Universal.Answer
-        switch await WalletApprovals.ethCallKeepingRevert(network: "eth-mainnet",
+        switch await WalletApprovals.ethCallAgreed(network: "eth-mainnet",
                                                           to: ENSName.Universal.address, data: data) {
         case .result(let hex):         answer = ENSName.Universal.answer(result: hex)
         case .reverted(let data):      answer = ENSName.Universal.answer(revertData: data)
@@ -113,7 +113,7 @@ enum ENS {
         guard lower.hasSuffix(".base.eth") else { return nil }
         let node = ENSName.Universal.namehash(lower)
         func read(_ to: String, _ selector: String) async -> String? {
-            guard case .result(let hex) = await WalletApprovals.ethCallKeepingRevert(
+            guard case .result(let hex) = await WalletApprovals.ethCallAgreed(
                 network: "base-mainnet", to: to, data: selector + Keccak256.hexString(node)) else { return nil }
             let digits = hex.lowercased().hasPrefix("0x") ? String(hex.dropFirst(2)) : hex
             guard digits.count == 64, digits.prefix(24).allSatisfy({ $0 == "0" }) else { return nil }
@@ -139,7 +139,7 @@ enum ENS {
         for coin in ENSName.Universal.coinTypes(chainId: chainId) {
             guard let data = ENSName.Universal.calldata(for: name, coinType: coin) else { return nil }
             let answer: ENSName.Universal.Answer
-            switch await WalletApprovals.ethCallKeepingRevert(network: "eth-mainnet",
+            switch await WalletApprovals.ethCallAgreed(network: "eth-mainnet",
                                                               to: ENSName.Universal.address, data: data) {
             case .result(let hex):         answer = ENSName.Universal.answer(coinResult: hex)
             case .reverted(let data):      answer = ENSName.Universal.answer(revertData: data)
