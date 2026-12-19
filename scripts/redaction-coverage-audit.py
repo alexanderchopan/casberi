@@ -87,6 +87,9 @@ SOURCES = [ROOT / "Casberi/Casberi", ROOT / "Casberi/Shared",
 # what it leaves FOR. Adding a file here is a claim that text crosses a
 # boundary in it; removing one is a claim that it no longer does.
 EGRESS = {
+    "AgentLibrarian.swift":
+        "the keyed librarian's prompt to the person's own AI provider: a "
+        "screenshot's text or a thread digest (security review 2026-12-18)",
     "SpotlightIndex.swift":
         "CoreSpotlight AND the `ThingEntity` semantic index Siri and Apple "
         "Intelligence ground on — one edit covers both",

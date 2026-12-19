@@ -55,6 +55,9 @@ struct RootShell: View {
     }
     /// `casberi://person/<Source>/<handle>` — the profile card, by name.
     @State private var deepLinkPerson: SocialProfile?
+    /// The claim link that opened the app, bound by name so the sheet
+    /// audit can read its presentation.
+    @Bindable private var claimReceived = ClaimReceived.shared
     /// A paired app's ask (prd §913) — the first waiting one, mounted here
     /// because the relay can ring on any screen.
     @State private var safeAsk: SafePeer.PendingAsk?
@@ -1958,7 +1961,7 @@ struct RootShell: View {
         }
         // A claim link opening the app (docs/specs/claim-links-spec.md):
         // yours opens its own sheet, someone's offers to claim it.
-        .sheet(item: Bindable(ClaimReceived.shared).opened, onDismiss: {
+        .sheet(item: $claimReceived.opened, onDismiss: {
             if ClaimReceived.shared.opened == nil { ClaimReceived.shared.forget() }
         }) { opened in
             rootPresented(ClaimOpenedSheet(opened: opened))

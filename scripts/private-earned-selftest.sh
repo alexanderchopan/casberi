@@ -92,7 +92,7 @@ run "$EARNED" || { echo "✗ PrivateEarned failed its checks"; exit 1; }
 mutate() {
     local name="$1" from="$2" to="$3"
     local m="$TMP/PrivateEarned.swift"
-    python3 - "$EARNED" "$m" "$from" "$to" <<'PY'
+    python3 - "$EARNED" "$m" "$from" "$to" <<'PY' || { echo "✗ mutation '$name' is STALE: its anchor is gone"; exit 1; }
 import sys
 src, dst, a, b = sys.argv[1:]
 s = open(src).read()

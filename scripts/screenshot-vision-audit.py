@@ -96,8 +96,8 @@ def self_test():
         (VISION, "OnDeviceModel.isAvailable", "true", "model-exists gate"),
         (VISION, "forAssetRef ref: String?", "for thing: Thing?", "ref-not-Thing"),
         (NAMING, "grounded(title, in: text)", "true", "honesty rail"),
-        (NAMING, "await AgentLibrarian.name(text: text)",
-         "await AgentLibrarian.name(text: text, image: image)", "keyed librarian"),
+        (NAMING, "await AgentLibrarian.name(text: text, source: source)",
+         "await AgentLibrarian.name(text: text, source: source, image: image)", "keyed librarian"),
         (NAMING, "if #available(iOS 27.0, *), let image {", "if let image {", "naming gate"),
         (FACTS, "if #available(iOS 27.0, *), let image {", "if let image {", "facts gate"),
     ]

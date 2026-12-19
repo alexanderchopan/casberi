@@ -287,6 +287,34 @@
         }
       }
     },
+    "%@, and move Round-ups to Privacy Pools" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ y mover Redondeos a Privacy Pools"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、さらに端数を Privacy Pools に移す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 및 잔돈 모으기를 Privacy Pools(으)로 옮기기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，并将零钱转入 Privacy Pools"
+          }
+        }
+      }
+    },
     "15 minutes to a few hours" : {
       "localizations" : {
         "es" : {
@@ -547,6 +575,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "持有此卡的任何人都可以领取。"
+          }
+        }
+      }
+    },
+    "Bitrefill asked to be paid at a new address, so nothing was paid" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitrefill pidió el pago en una dirección nueva, así que no se pagó nada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitrefill が新しいアドレスへの支払いを求めたため、何も支払われていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitrefill이 새 주소로 결제를 요청해 아무것도 결제되지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitrefill 要求付款到新地址，因此未支付任何款项"
+          }
+        }
+      }
+    },
+    "Bitrefill asked to sign in somewhere else, so nothing was signed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitrefill pidió iniciar sesión en otro sitio, así que no se firmó nada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitrefill が別の場所でのサインインを求めたため、何も署名されていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitrefill이 다른 곳에서 로그인을 요청해 아무것도 서명되지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitrefill 要求在其他地方登录，因此未签署任何内容"
           }
         }
       }
@@ -939,6 +1023,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "收益最高"
+          }
+        }
+      }
+    },
+    "Face ID changed on this iPhone, so moving your account here opens %@. Nothing was moved." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Face ID cambió en este iPhone, así que podrás mover tu cuenta aquí a partir del %@. No se movió nada."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この iPhone の Face ID が変更されたため、アカウントをここへ移動できるのは %@ からです。何も移動されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPhone의 Face ID가 변경되어 %@부터 계정을 여기로 옮길 수 있습니다. 아무것도 옮겨지지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 iPhone 的面容 ID 已更改，因此要到 %@ 才能将你的账户移到这里。未移动任何内容。"
           }
         }
       }
@@ -2803,6 +2915,34 @@
         }
       }
     },
+    "The fee %@ asked for is far above normal, so nothing was sent. Try again later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comisión que pidió %@ es mucho más alta de lo normal, así que no se envió nada. Inténtalo más tarde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が求めた手数料が通常よりはるかに高いため、何も送信されていません。後でもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 요청한 수수료가 평소보다 훨씬 높아 아무것도 보내지 않았습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 要求的费用远高于正常水平，因此未发送任何内容。请稍后再试。"
+          }
+        }
+      }
+    },
     "The link could not be read" : {
       "localizations" : {
         "es" : {
@@ -2827,6 +2967,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "无法读取此链接"
+          }
+        }
+      }
+    },
+    "The relayer asked a fee far above its quote, so nothing was sent. Try again later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El relayer pidió una comisión muy superior a su cotización, así que no se envió nada. Inténtalo más tarde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リレイヤーが見積もりをはるかに上回る手数料を求めたため、何も送信されていません。後でもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "릴레이어가 견적보다 훨씬 높은 수수료를 요청해 아무것도 보내지 않았습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中继方要求的费用远高于其报价，因此未发送任何内容。请稍后再试。"
           }
         }
       }
@@ -3275,6 +3443,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "未兑换任何内容"
+          }
+        }
+      }
+    },
+    "This transaction would pay a gas refund out of the Safe, so Casberi won't sign it. Propose it again from your Safe app." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta transacción pagaría un reembolso de gas desde la Safe, así que Casberi no la firmará. Vuelve a proponerla desde tu app de Safe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この取引は Safe からガス代の払い戻しを支払うため、Casberi は署名しません。Safe アプリからもう一度提案してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 거래는 Safe에서 가스 환급금을 지급하므로 Casberi가 서명하지 않습니다. Safe 앱에서 다시 제안하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此交易会从 Safe 支付 Gas 退款，因此 Casberi 不会签署。请在你的 Safe 应用中重新提议。"
           }
         }
       }

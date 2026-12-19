@@ -85,6 +85,10 @@ MIN_SENTENCE_WORDS = 4
 # Files allowed more than one footnote. {file: (count, reason)}. The count is
 # exact: a file drawing fewer is a stale entry and fails check 1.
 ALLOWANCE = {
+    # Two claim-link screens in one file. Give says who can claim (b); a
+    # received link says why a private claim waits, in two exclusive
+    # branches (too little after gas, or private ETH pays part of it) (b).
+    "ClaimLinkViews.swift": (3, "two screens, one exclusive pair; (b)"),
     # The Move page before an account stands on this phone (prd §1422,
     # §1427): Create's line, or — when iCloud Keychain holds a recovery key —
     # Move it to this iPhone's. Exclusive states, never on screen together.

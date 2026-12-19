@@ -1553,6 +1553,12 @@
  "exempt": [
   {
    "covers": [
+    "Shell/RootShell.swift:claimReceived.opened"
+   ],
+   "why": "its one door is a claim link opened from outside the app (casberi.app/claim), whose secret is never stored or logged; the sweep has no link to open and the demo holds none"
+  },
+  {
+   "covers": [
     "Screens/FeedScreen+Sheets.swift:feedSheet#claimLink"
    ],
    "why": "its one door is a waiting claim-link row (walletClaimLinkRows), drawn over a link you made and funded; the demo holds none, and the sweep sends nothing"

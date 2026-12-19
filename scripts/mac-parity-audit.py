@@ -104,6 +104,10 @@ KNOWN_UNSWEPT = {
 # An iOS entitlement with no Catalyst counterpart, by Apple's own platform
 # availability. Each is a conscious "the Mac cannot have this", not a gap.
 KNOWN_IOS_ONLY = {
+    "com.apple.developer.associated-domains":
+        "casberi.app's claim links open the iPhone app (docs/specs/"
+        "claim-links-spec.md); the Mac no longer ships (2026-12-16), so its "
+        "profile is never asked to carry the domain.",
     "com.apple.developer.financekit":
         "FinanceKit is `@available(macOS, unavailable)` — and shipping it in "
         "the Catalyst entitlements FAILS a signed archive, because the Mac "
