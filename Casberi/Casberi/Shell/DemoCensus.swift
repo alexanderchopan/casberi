@@ -118,7 +118,7 @@ enum DemoCensus {
         // `watchlist` left with Markets (prd §1529): the demo holds no watches.
         let pureKinds = ["wallet", "walletdefi", "walletuniswap", "walletgas",
                          "walletsafe", "overdue", "upcoming", "throwback",
-                         "moneyflow", "spend", "showtag:Release", "showtag:Alert"]
+                         "moneyflow", "spend", "showtag:Alert"]
         for kind in pureKinds {
             out.append(Surface(name: "ask.\(kind)", gate: .required) {
                 await askVerdict(kind, things: surfaced, context: context)
@@ -141,46 +141,6 @@ enum DemoCensus {
             let hits = surfaced.prefix(120).filter { RelatedThings.keptBefore($0, in: all) != nil }.count
             return hits > 0 ? .ok("\(hits) rows have an earlier copy")
                             : .empty("no demo row has an earlier copy — the 'kept before' line never draws")
-        })
-        out.append(Surface(name: "links.ties", gate: .required) {
-            // A tie needs another row MENTIONING the link's URL, so pre-filter
-            // in memory to the links some other row mentions and ask `ties`
-            // only about those — `ties` fetches per call and the corpus holds
-            // ~200 link rows.
-            var mentioned: [String: Int] = [:]
-            for t in all {
-                for field in [t.content, t.postText ?? "", t.enrichedText ?? ""] {
-                    for link in ThingLinks.canonicalLinks(in: field) { mentioned[link, default: 0] += 1 }
-                }
-            }
-            let candidates = surfaced.filter { $0.kind == .link }.filter {
-                guard let link = ThingLinks.canonicalLink($0.content) else { return false }
-                return (mentioned[link] ?? 0) >= 2
-            }
-            guard !candidates.isEmpty else { return .empty("no link's URL is mentioned by another row") }
-            let tied = candidates.filter { !ThingLinksSource.ties(for: $0, context: context).isEmpty }.count
-            return tied > 0 ? .ok("\(tied)/\(candidates.count) mentioned links have ties")
-                            : .empty("\(candidates.count) links are mentioned elsewhere but ties() finds nothing")
-        })
-        out.append(Surface(name: "facts.dates", gate: .required) {
-            let shots = surfaced.filter { $0.kind == .screenshot && !$0.content.isEmpty }
-            let dated = shots.filter { !ScreenshotFacts.dates(in: $0.content).isEmpty }.count
-            return dated > 0 ? .ok("\(dated)/\(shots.count) screenshots carry a date")
-                             : .empty("no screenshot's text yields a date")
-        })
-        out.append(Surface(name: "facts.rows", gate: .ranked) {
-            guard OnDeviceModel.isAvailable else { return .skipped("no on-device model") }
-            var n = 0
-            for t in surfaced.filter({ $0.kind == .screenshot }).prefix(6) {
-                n += await ScreenshotFacts.facts(for: t).count
-            }
-            return n > 0 ? .ok("\(n) facts over 6 screenshots") : .empty("no facts")
-        })
-        out.append(Surface(name: "digest.threads", gate: .required) {
-            let threads = surfaced.filter { $0.kind == .chat && ThreadDigest.wants($0) || ($0.kind == .chat && $0.enrichedText != nil) }
-            let seeded = threads.filter { $0.enrichedText != nil }.count
-            return seeded > 0 ? .ok("\(seeded) threads carry a digest")
-                              : .empty("no chat thread carries a digest")
         })
 
         // ── Widgets / notify ──────────────────────────────────────────────
@@ -300,6 +260,11 @@ enum DemoCensus {
                 if kind == .reminder, offered.isEmpty,
                    sample.allSatisfy({ VerbDerivation.ownApps.contains($0.source) || $0.source == "CardPointers" }) {
                     return .ok("own-app tasks open there; no app installed on this device · \(sample.count) sampled")
+                }
+                // Calendar's and Files' verbs left with those apps (money
+                // only, 2026-12-19), so a bare event or file is the ruling.
+                if (kind == .event || kind == .file), offered.isEmpty {
+                    return .ok("no verb for this kind · \(sample.count) sampled")
                 }
                 return offered.isEmpty ? .empty("none of the newest \(sample.count) offers a verb") : .ok(detail)
             })

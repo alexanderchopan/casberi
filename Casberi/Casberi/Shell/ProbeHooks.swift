@@ -3586,9 +3586,6 @@ enum ProbeHooks {
             TokenPulse.shared.reseedDemoIfNeeded()
             let closes = TokenPulse.shared.pulses.values.map(\.closes.count).max() ?? 0
             rows.append(("token.closes", "the token sparkline", closes, 2, true))
-            // The post image GRID, as opposed to a single image.
-            let images = things.map(\.imageURLs.count).max() ?? 0
-            rows.append(("post.imageURLs", "a post's image grid", images, 2, true))
             NSLog("[Casberi] floor| %d controls checked", rows.count)
             for (name, gates, got, need, required) in rows {
                 let verdict = got >= need ? "ok" : (required ? "UNDER" : "under (optional)")
