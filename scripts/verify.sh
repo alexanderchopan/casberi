@@ -3059,6 +3059,10 @@ harness "Holdings check self-test" "picked, compared, two in a row, live reads o
 # you and Take it back, round-ups into private, recovery from the iCloud root,
 # Ethereum with Aave yield. A wrong amount, owner or key here moves real money.
 harness "Private money self-test" "send, receive, take back, round-ups, recovery, yield, mainnet calls pinned, every mutation caught" "scripts/private-money-selftest.sh" "the private money self-test failed — run scripts/private-money-selftest.sh"
+# What private money has earned (spec 2026-12-14 item 13): 0xBow's own figure,
+# shown only when the SDK answers ok and its bound rounds away. A figure shown
+# when the SDK says unavailable is a number 0xBow refused to stand behind.
+harness "Private earned self-test" "the SDK's figure only, unavailable shows nothing, the bound gates it, 4 mutations" "scripts/private-earned-selftest.sh" "the private earned self-test failed — run scripts/private-earned-selftest.sh"
 # Export keys' recovery phrase (2026-12-08): Railgun's 24 words held to
 # BIP-39's own vectors, made from the entropy the wallet is opened with.
 harness "Recovery phrase self-test" "BIP-39's vectors, the wallet's own entropy, the owner asked first, 5 mutations" "scripts/recovery-phrase-selftest.sh" "the recovery phrase self-test failed — run scripts/recovery-phrase-selftest.sh"

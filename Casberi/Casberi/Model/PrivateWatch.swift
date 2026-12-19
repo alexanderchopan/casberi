@@ -276,7 +276,7 @@ enum PrivateWatch {
         guard network.isTest || PrivateOnEthereum.owner != nil else { return false }
         let started = Date()
         do {
-            let found = try await PrivacyEngine.exclusive {
+            let (found, earned) = try await PrivacyEngine.exclusive {
                 if network.isTest {
                     #if DEBUG
                     try await PrivateAccount.open(root, reason: nil)
@@ -284,9 +284,15 @@ enum PrivateWatch {
                 } else {
                     try await PrivateOnEthereum.open(root, reason: nil)
                 }
-                return try await PrivacyEngine.shared.discover()
+                let found = try await PrivacyEngine.shared.discover()
+                // What each yield share has earned, 0xBow's figure over the
+                // notes just found (spec 2026-12-14 item 13); a failed read
+                // shows nothing, and never fails the find.
+                let earned = network.yield.isEmpty ? nil : try? await PrivacyEngine.shared.yieldEarned()
+                return (found, earned)
             }
             store.reconcile(found, root: root, network: network)
+            if let earned { store.recordEarned(earned, root: root) }
             // After the queue is released: a Move never waits on the check.
             await check(found, root: root, on: network)
             await store.fillLabelHashes()
