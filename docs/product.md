@@ -501,11 +501,22 @@ Pages behind Home, each with a way back by swiping right.
   (named where they hold money; Tacit's chain proves on Pasta, so not
   Tacit); Human Passport refuses Tor (with an Aztec account); Shield signs
   every move into and out of Aztec, so without it money stays in Aztec;
-  Tacit's servers read private TAC. A row is a name and a few words
+  Tacit's servers read private TAC. **Changes to contracts holding your
+  money (2026-12-18):** when one is paused, upgraded (at once, or
+  scheduled through a timelock) or handed to a new admin or owner, one row
+  lands at that moment, naming the contract and the change ("Olla",
+  "Upgrade scheduled for Dec 22"), and opens the transaction. Only the
+  contracts holding your money while they do: Aave's Pool where you lend,
+  Olla's vault, the Privacy Pools Entrypoints, Railgun, Across's SpokePool
+  while a crossing is under way, and the Morpho vaults your wallets hold.
+  Read forward from the first pass over the account's own nodes, through
+  Tor; never a notification. A row is a name and a few words
   ("Shield", "Can block Aztec moves"); a tap opens the whole fact and its
   page (2026-12-16). None tells anyone to move money. **The
   rule (2026-12-10): a risk can cost you money or expose you, with no way
-  around it.** So these are not listed: 0xBow's approval (a feature: a no
+  around it. Widened (owner, 2026-12-18): a timelocked upgrade counts
+  too, though it leaves a way around it, because you can act on it before
+  it takes effect; that is when being told is worth most.** So these are not listed: 0xBow's approval (a feature: a no
   sends the deposit back, which reveals nothing new; the deposit says
   "Being checked" and "Not approved"), 0xBow's relayer (a ragequit gets
   around it), bundlers (every network has two, both through Tor), and Base
