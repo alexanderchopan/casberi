@@ -22,7 +22,7 @@ extension FeedScreen {
     /// A Safe's door: your account's keys, or the Safe's own app.
     func walletOpenSafe(_ safe: SafeRoster.Safe) {
         if safe.isYourAccount {
-            chrome.walletSection = .yourAccount
+            chrome.walletSection = .settingsSecurity
         } else if let seg = safe.seg, let url = SafeBridge.webURL(seg: seg, safeAddress: safe.address) {
             openExternal(url)
         }

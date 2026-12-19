@@ -66,7 +66,7 @@ extension FeedScreen {
     /// and every question of keys has one home. On All, or with your account
     /// picked; a followed wallet's Security is a reading, never a key.
     @ViewBuilder
-    var walletAccountSection: some View {
+    func walletAccountSection(_ part: MoveSecurity.Part) -> some View {
         // The demo's own account in the demo (prd §1475), else this phone's.
         if let account = YourAccountDemo.shownAddress,
            chrome.walletScope == nil || WalletWatch.sameAddress(chrome.walletScope ?? "", account) {
@@ -78,7 +78,7 @@ extension FeedScreen {
             // read-only"). Risks is its own page (§1937).
             Section {
                 let followed = walletFollowingSlots
-                MoveSecurity(account: account, openGoal: { feedSheet = .savingsGoal },
+                MoveSecurity(part: part, account: account, openGoal: { feedSheet = .savingsGoal },
                              publicLines: AnyView(WalletUnsignedSection(part: .lines, onOpenSafe: walletOpenSafe,
                                                                         onSignForAnother: { route.pushBridge(.safe) },
                                                                         queueKey: Self.safeQueueKey(visible))),
@@ -103,30 +103,6 @@ extension FeedScreen {
                     }
             }
             .id(SecurityAnchor.account.id)
-            .environment(\.feedSectionPanelFilled, false)
-            // ACCOUNT AND SETTINGS ARE ONE PAGE (prd §1807): Casberi's own
-            // settings close the page, on the third plate, App (§1937).
-            Section {
-                AccountPlate(name: String(localized: "App"), glyph: "gearshape") {
-                    // ACTIVITY'S ORDER IS A SETTING (prd §1807).
-                    AccountLine(label: String(localized: "Activity"), value: String(localized: "Section order"),
-                                end: .opens, action: { feedSheet = .feedOrder })
-                    SettingsRows(style: .lines, openNodes: { feedSheet = .ownNodes })
-                }
-                // The plates' one gap, as Security's from Money's.
-                .padding(.top, DS.Space.s4)
-                .walletStackRow()
-                SettingsRows(style: .colophon)
-                    // The page's last line stands clear of the back seat's
-                    // title, which rides the bottom band once the page has
-                    // scrolled (2026-12-05: the version sat under it).
-                    .padding(.bottom, DS.Space.s6)
-                    .walletStackRow()
-                    // The Settings door lands here, by its foot (#648): in a
-                    // List a Section's id names one row, so on the Section a
-                    // centred landing left the version under the band.
-                    .id(ShellChrome.settingsAnchor)
-            }
             .environment(\.feedSectionPanelFilled, false)
         }
     }

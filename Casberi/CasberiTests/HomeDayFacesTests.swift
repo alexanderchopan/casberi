@@ -37,6 +37,12 @@ final class HomeWidgetShapeTests: XCTestCase {
         XCTAssertEqual(c.side, [.watchlist, .threats])
     }
 
+    func testLinkedStandsInTheNarrowColumnUnderFollowing() {
+        let c = HomeWidgetShape.columns([.spending, .following, .apps, .watchlist, .threats])
+        XCTAssertEqual(c.lead, [.activity, .watchlist])
+        XCTAssertEqual(c.side, [.following, .apps, .threats])
+    }
+
     func testStatementIsNeverAColumn() {
         let c = HomeWidgetShape.columns([.spending])
         XCTAssertEqual(c.lead, [.activity])

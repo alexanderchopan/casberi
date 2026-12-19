@@ -351,7 +351,7 @@ struct AccountDetailSheet: View {
     /// clamps to full height — the honest answer for a list that long.
     private var notifyHeight: CGFloat {
         // Two switches since prd §1237, each with a line under its name.
-        400 + CGFloat(Notifications.Settings.switches.count) * (48 + DS.Space.s4)
+        400 + (48 + DS.Space.s4)
             // The "Last sent …" clause and the taller status row under it.
             + (notifyAuthorized ? 75 : 0)
     }
@@ -649,34 +649,27 @@ struct AccountDetailSheet: View {
                 Text(notifyStatusLine).dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // **WALLET AND FEED, AS THINGS ARRIVE (prd §1237).** Two switches,
-            // one dimension: what you hear about. When is always "as Casberi
-            // finds it", which the footnote says, because no switch can.
-            // The Mac carries no wallet (prd §1893).
-            if WalletHere.isOn {
-                notifySwitch(Notifications.Settings.wallet, detail: Text("Money in and out, loans, Safe signatures"))
-            }
-            notifySwitch(Notifications.Settings.feed, detail: Text("Everything else"))
+            // **ONE SWITCH (money only, 2026-12-19: "it's either on or off";
+            // Wallet and Feed were two while there was a feed). On turns both
+            // on, off both off.
+            DSToggleRow(title: Text("Notifications"), detail: notifyDetail,
+                        isOn: Binding(get: { notifySettings.anyOn },
+                                      set: { on in
+                                          notifySettings.off = on ? [] : Set(Notifications.Settings.switches)
+                                          saveNotify()
+                                      }))
             DSFootnote("They arrive as Casberi finds them, one per app.")
-                // Apart from the Feed row's own line (the tap walk,
-                // 2026-12-11): flush under "Everything else" it read as a
-                // second line of that row.
                 .padding(.top, DS.Space.s2)
         }
         .task { notifyAuthorized = await Notifications.authorized() }
     }
 
-    private func notifySwitch(_ name: String, detail: Text) -> some View {
-        DSToggleRow(title: Text(LocalizedStringKey(name)), detail: detail,
-                    isOn: Binding(get: { notifySettings.isOn(name) },
-                                  set: { on in
-                                      if on { notifySettings.off.remove(name) }
-                                      else { notifySettings.off.insert(name) }
-                                      saveNotify()
-                                  }))
-            // A card's rows carry their own height (`SheetCard`); a switch
-            // with a line under it stood flush against the next one.
-            .padding(.vertical, DS.Space.s2)
+    /// What the switch is sending: someone who had turned one of the two
+    /// old switches off is not told that half still arrives.
+    private var notifyDetail: Text {
+        if notifySettings.off == [Notifications.Settings.feed] { return Text("Money in and out, loans, Safe signatures") }
+        if notifySettings.off == [Notifications.Settings.wallet] { return Text("Linked accounts") }
+        return Text("Money in and out, loans, Safe signatures, linked accounts")
     }
 
     private var notifyStatusLine: String {

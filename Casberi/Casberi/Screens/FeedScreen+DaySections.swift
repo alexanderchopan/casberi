@@ -428,23 +428,22 @@ extension FeedScreen {
                 // closes for good (user: "can it be dismissable?").
                 if homeHeadShown { homeHeadSection(visible, panel: false) }
                 // A new person's start leads the panel (prd §1858).
-                if starts, quietActivity, homeHeadShown { activityStartSection }
                 Group {
                     if !starts || homeHeadShown { activityNeedsSection(visible) }
                     if homeHeadShown { homeWidgetsSection(visible) }
                     // No Money on the Mac, which carries no wallet (prd §1893).
-                    if WalletHere.isOn, !starts || quietActivity { activityMoneySection(visible, nextEventID: nextEventID) }
+                    // The phone's Home draws no rows under its bubbles
+                    // (money only, 2026-12-19).
+                    if WalletHere.isOn, !homeHeadShown, !starts || quietActivity { activityMoneySection(visible, nextEventID: nextEventID) }
                 }
                 .environment(\.feedSectionClose, homeHeadShown)
                 if starts, quietActivity, !homeHeadShown { activityStartSection }
             }
-            feedScrollSections(visible,
-                               hiding: drawsLead ? Set(homeCover.flatMap { $0.isLive ? [$0.id] : nil } ?? []) : [],
-                               nextEventID: nextEventID)
-            // One gap between every section on Home (prd §1857, user: "the
-            // spacing between sections is not even"): the feed's sections
-            // stand as close as the money's.
-            .environment(\.feedSectionClose, homeHeadShown)
+            if !homeHeadShown {
+                feedScrollSections(visible,
+                                   hiding: drawsLead ? Set(homeCover.flatMap { $0.isLive ? [$0.id] : nil } ?? []) : [],
+                                   nextEventID: nextEventID)
+            }
             // **HOME ENDS WHERE THE FEED ENDS (prd §1848, user: "like scrolling
             // your feed and then you hit this slab of the apps").** The panel
             // stands only on a first run, where it is the page; after that

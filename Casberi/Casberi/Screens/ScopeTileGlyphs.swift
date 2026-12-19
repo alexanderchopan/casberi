@@ -202,6 +202,8 @@ extension WalletSection: DSTileScope {
         case .recoveryKey:     return ScopeTileGlyph.recoveryKey
         // Your own node (prd §1517) wears the node's own glyph.
         case .nodes:           return ScopeTileGlyph.node
+        case .settingsAccounts, .settingsSecurity, .settingsSaving, .settingsPrivacy,
+             .settingsApp:     return ScopeTileGlyph.yourAccount
         }
     }
 }

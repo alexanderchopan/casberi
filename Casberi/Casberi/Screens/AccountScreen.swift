@@ -43,6 +43,9 @@ struct SettingsRows: View {
     enum Style { case rows, box, colophon, tiles, lines }
     /// Raises the Nodes tray; set on the Account page alone (prd §1835).
     var openNodes: (() -> Void)? = nil
+    /// The rows Settings' App page draws (money only, 2026-12-19): Data and
+    /// Notifications are bubbles of their own there, and Nodes is Privacy's.
+    var appOnly = false
 
     /// What the Notifications row says without being opened (prd §1237):
     /// which of the two switches are on.
@@ -406,7 +409,9 @@ struct SettingsRows: View {
     }
 
     private var allRows: [RowSpec] {
-        (primaryRows + secondaryRows).sorted { $0.title < $1.title }
+        (primaryRows + secondaryRows)
+            .filter { !appOnly || !["Data", "Notifications", "Nodes"].contains($0.title) }
+            .sorted { $0.title < $1.title }
     }
 
     /// The colophon — mark, name, build — at the very foot of Settings, below

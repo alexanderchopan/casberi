@@ -136,25 +136,10 @@ extension FeedScreen {
         .bubbleArrives(0, from: DSBubble.dealt)
     }
 
-    /// **APPS AND SETTINGS, TWO MARKS AFTER PUBLIC (A5).** Apps holds the
-    /// wallet's apps as much as the feed's, so it stands with the money, not
-    /// the feed. Settings was Accounts (owner: "call accounts settings … more
-    /// conceptually familiar"); it takes the attention hue while your
-    /// account's setup waits.
-    /// **BARE, ON THE AMOUNTS' EDGE (owner, 2026-12-17, canvas "One card":
-    /// "you could build the six now").** The black capsule set the two marks
-    /// beside the chips as a fourth and fifth filter; bare, they read as
-    /// doors. The last glyph ends where the amounts under it do: the 46pt
-    /// target keeps its width past the card's column. Apps stays here, not
-    /// at the head of the feed's chips: those draw only while an app has
-    /// something new, so someone with a wallet alone would lose the door.
-    /// **A PLUS AND A GEAR (owner, 2026-12-17, canvas "Apps and Settings
-    /// marks": "ya that is better … i think gear is better tho").** Beside
-    /// All · Private · Public a grid read as "show this list another way"
-    /// and sliders as "filter it". Apps' work from here is adding one, and
-    /// what you add lands in Linked under it; Settings wears the gear. Not
-    /// your face: Move wears it, and one mark is one meaning. Not Casberi's
-    /// mark: Home is Casberi.
+    /// **NOTES AND SETTINGS, TWO MARKS AFTER PUBLIC (A5; Notes took Apps'
+    /// place, money only, 2026-12-19).** Bare, so they read as doors and not
+    /// as two more filters, ending where the amounts under them do. Settings
+    /// takes the attention hue while your account's setup waits.
     private var homeCornerDoors: some View {
         let yours = YourAccountDemo.shownAddress
         let pending = homeSetupPending
@@ -162,12 +147,12 @@ extension FeedScreen {
             Button {
                 DSHaptic.selection()
                 ActivitySeen.shared.leavingForPage()
-                route.present(.apps)
+                route.push(.notes)
             } label: {
-                homeCornerGlyph("plus", ink: DS.textPrimary)
+                homeCornerGlyph("note.text", ink: DS.textPrimary)
             }
             .buttonStyle(PressSpring())
-            .accessibilityLabel(Text(verbatim: PlaceTab.library.label))
+            .accessibilityLabel(Text("Notes"))
             Button {
                 if yours == nil {
                     DSHaptic.selection()
@@ -239,6 +224,11 @@ extension FeedScreen {
                                  empty: walletPrivatePlaceEmpty(place, rows: PrivateMoneyStore.shared.rows)) {
                         walletPrivateGroupRows(place, rows: PrivateMoneyStore.shared.rows, mask: mask)
                     }
+                }
+                // Private ends in Tacit until you have added yours.
+                if homeAddable.contains(.tacit), !privately.contains(where: { $0.id == Self.homeTacitPlace }) {
+                    HomeHoldingLine(name: String(localized: "Add your Tacit account"), nameInk: DS.textSecondary,
+                                    quiet: true, act: { route.pushBridge(.tacit) })
                 }
             case .publicly:
                 ForEach(publicly) { group in

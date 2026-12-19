@@ -644,7 +644,18 @@ extension FeedScreen {
                             nextEventID: UUID?) -> some View {
         switch section {
         case .yourAccount:
-            walletAccountSection
+            walletSettingsBubbles
+        case .settingsAccounts:
+            walletAccountSection(.accounts)
+            walletSettingsLinked
+        case .settingsSecurity:
+            walletAccountSection(.security)
+        case .settingsSaving:
+            walletAccountSection(.saving)
+        case .settingsPrivacy:
+            walletSettingsPrivacy
+        case .settingsApp:
+            walletSettingsApp
         case .recoveryKey:
             // Its verdict leads the page: no box (prd §1969).
             Section {
@@ -823,11 +834,25 @@ extension FeedScreen {
         // Until the holdings have read, the page is its skeleton: the
         // uncounted accounts drew alone where the list lands, nameless, and
         // jumped under it a second later (2026-12-11).
-        if apps.isEmpty && (appAccounts.isEmpty || portfolioShown == nil) {
+        if apps.isEmpty && appAccounts.isEmpty && !homeLinkedSources.isEmpty {
+            // Linked apps that hold no balance (Stripe, say) are still doors.
+            Section {
+                ForEach(homeLinkedSources, id: \.name) { app in
+                    DSDoorRow(icon: "app", title: Text(verbatim: app.name)) { route.openSetup(forOffer: app.name) }
+                        .walletListRow()
+                }
+            }
+        } else if apps.isEmpty && (appAccounts.isEmpty || portfolioShown == nil) {
             walletSkeletonRowsSection
         } else {
             walletHolderList(apps, section: .apps)
             walletAccountsSection(appAccounts, nextEventID: nextEventID, apart: !apps.isEmpty)
+        }
+        // Where an account is linked (money only, 2026-12-19; the Apps door
+        // left Home).
+        Section {
+            DSDoorRow(icon: "link", title: Text("Link an account")) { route.present(.apps) }
+                .walletListRow()
         }
     }
 
@@ -1134,7 +1159,7 @@ struct WalletYourAccountFigure: View {
                 // them stands at the left edge; the box hugs them now
                 // (`walletHeadHugs`).
                 Button { profileOpen = true } label: {
-                    VStack(alignment: .leading, spacing: DS.Space.s1) {
+                    VStack(alignment: .center, spacing: DS.Space.s1) {
                         WalletFace(address: address, size: DS.Face.seat, circular: true)
                         Text(verbatim: ProfileStore.shared.name
                                 ?? WalletStore.shared.displayName(forWatched: address)
@@ -1152,7 +1177,8 @@ struct WalletYourAccountFigure: View {
                 // understand what that is … why do we have that one instead
                 // of the others"): each account copies its own, in Your accounts.
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // Centred over Settings' bubbles (money only, 2026-12-19).
+            .frame(maxWidth: .infinity, alignment: .center)
         } else {
             DSFigureReading(number: String(localized: "No account yet"),
                             caption: String(localized: "Move makes one"))

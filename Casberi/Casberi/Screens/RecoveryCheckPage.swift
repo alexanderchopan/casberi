@@ -170,7 +170,7 @@ struct RecoveryCheckRows: View {
                     .walletListRow()
                 }
                 DSDoorRow(icon: "checkmark", title: Text("Done")) {
-                    chrome.walletSection = .yourAccount
+                    chrome.walletSection = .settingsSecurity
                 }
                 .walletListRow()
             } else if let account = YourAccountDemo.shownAddress {

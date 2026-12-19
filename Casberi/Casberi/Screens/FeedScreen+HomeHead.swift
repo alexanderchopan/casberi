@@ -128,12 +128,9 @@ extension FeedScreen {
                 // "Home as a collage", 1: "lets ship 1 … but make the values
                 // gray").** The slip holds what adds up; the places that do
                 // not stand under it, a name and its figure.
+                // **HOME ENDS AT THE PLACES (money only, 2026-12-19):** the
+                // feed is these bubbles, no rows under them.
                 homeActivityRows(visible)
-                // What is new stands on its panel from here down (prd §1858).
-                HomePanelCap()
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
             }
             .environment(\.rowPressGlows, true)
         }
@@ -677,15 +674,18 @@ extension FeedScreen {
                 HomeColumns(gap: HomeWidgetShape.gap) {
                     VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
                         ForEach(columns.lead, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
+                        if columns.side.count > columns.lead.count { homeAddBubble }
                     }
                     VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
                         ForEach(columns.side, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
+                        if columns.side.count <= columns.lead.count { homeAddBubble }
                     }
                     .padding(.top, tall ? HomeWidgetShape.stagger : 0)
                 }
             } else {
                 VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
                     ForEach(columns.lead + columns.side, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
+                    homeAddBubble
                 }
                 .environment(\.homeWidgetWide, true)
             }
@@ -710,7 +710,10 @@ extension FeedScreen {
         // left the balance (2026-12-17).
         if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.append(.threats) }
         if !FollowedNews.followed.isEmpty { out.append(.following) }
-        out.append(.watchlist)
+        // Linked, only once something is linked; Watchlist only once a
+        // token is watched: a bubble never stands empty to nudge.
+        if !homeLinkedSources.isEmpty { out.append(.apps) }
+        if !Watchlist.shared.tokens.isEmpty { out.append(.watchlist) }
         #if DEBUG
         // `-homeWidgetsSample "roundUps,spending,watchlist"`: these alone.
         if let spec = UserDefaults.standard.string(forKey: "homeWidgetsSample") {
@@ -732,7 +735,9 @@ extension FeedScreen {
         case .roundUps: homeRoundUpsLine
         case .watchlist: homeWatchLine
         case .following: homeFollowingLine.environment(\.homeWidgetYours, true)
-        case .threats: homeRisksLine
+        // Its corner marks stand clear of the bubble over it.
+        case .threats: homeRisksLine.padding(.top, DS.Space.s4)
+        case .apps: homeLinkedBubble(visible).padding(.top, DS.Space.s4)
         default: EmptyView()
         }
     }
@@ -1298,23 +1303,102 @@ extension FeedScreen {
     }
 
     /// **RISKS (2026-12-17, was the door over the balance):** how many are
-    /// unseen, in the attention ink; none, a grey word.
+    /// unseen, in the attention ink; none, grey. Always a bubble (money only,
+    /// 2026-12-19): its scans' marks ride its corner, as tapbacks do.
     @ViewBuilder
     var homeRisksLine: some View {
         let risks = homeRisksUnseen
         // The icon's Risks says the same number (`QuickActions`); a plain
         // static, so this read invalidates nothing.
         let _ = { QuickActions.risksNew = risks }()
-        if risks > 0 {
-            homeActivityLine(WalletSection.threats.label, figure: Text("\(risks) new"),
-                             short: Text("\(risks) new").foregroundStyle(DS.attentionInk),
-                             style: risks >= HomeWidgetShape.manyRisks ? .price28 : .price20) {
-                homeOpen(.threats)
+        homeActivityLine(WalletSection.threats.label,
+                         figure: risks > 0 ? Text("\(risks) new") : Text("Nothing new"),
+                         short: risks > 0 ? Text("\(risks) new").foregroundStyle(DS.attentionInk)
+                             : Text("Nothing new").foregroundStyle(DS.textSecondary),
+                         style: risks >= HomeWidgetShape.manyRisks ? .price28 : risks > 0 ? .price20 : .label15) {
+            homeOpen(.threats)
+        }
+        .homeTapback {
+            HStack(spacing: HomeWidgetShape.tapbackOverlap) {
+                ForEach(["Walletbeat", "ETHBEAT", "Nymis"], id: \.self) {
+                    BridgeIcon(name: $0, size: HomeWidgetShape.tapback)
+                        .clipShape(Circle())
+                        .homeTapbackRing()
+                }
             }
-        } else {
-            homeDoorLine(WalletSection.threats.label, said: String(localized: "\(WalletSection.threats.label), nothing new")) {
-                homeOpen(.threats)
+            .accessibilityHidden(true)
+        }
+    }
+
+    // MARK: - Linked and Add
+
+    /// The connected apps Home calls Linked: money Casberi only reads. Not
+    /// your own wallets, a name, a person, or a rating.
+    static let homeNotLinked: Set<String> = ["Wallet", "ENS", "Tacit", "Safe", "Contacts",
+                                             "Walletbeat", "ETHBEAT", "Notes"]
+
+    /// Each linked app and the source its things land under.
+    var homeLinkedSources: [(name: String, source: String)] {
+        bridges.bridges
+            .filter { $0.status != .paused && !Self.homeNotLinked.contains($0.name) }
+            .map { ($0.name, SettingsHome.landing(forApp: $0)) }
+    }
+
+    /// **LINKED (money only, 2026-12-19):** the newest thing any linked app
+    /// said, under its app's mark, on to the Linked page.
+    @ViewBuilder
+    func homeLinkedBubble(_ visible: [Thing]) -> some View {
+        let linked = homeLinkedSources
+        let sources = Set(linked.map(\.source))
+        let now = Date.now
+        let newest = visible.lazy
+            .filter { $0.isLive && $0.capturedAt <= now && sources.contains($0.source) }
+            .max { $0.capturedAt < $1.capturedAt }
+        let app = newest.flatMap { thing in linked.first { $0.source == thing.source }?.name } ?? linked.first?.name
+        let words: String? = BalancePrivacy.shared.withheld ? app : newest?.title ?? app
+        homeActivityLine(String(localized: "Linked"), figure: words.map { Text(verbatim: $0) },
+                         style: .label15) {
+            homeOpen(.apps)
+        }
+        .homeTapback {
+            if let app {
+                BridgeIcon(name: app, size: HomeWidgetShape.tapback)
+                    .clipShape(Circle())
+                    .homeTapbackRing()
+                    .accessibilityHidden(true)
             }
+        }
+    }
+
+    /// What is not set up yet, in the Add tray's order.
+    var homeAddable: [HomeAddItem] {
+        var out: [HomeAddItem] = []
+        if !bridges.bridges.contains(where: { $0.name == TacitAccount.name && $0.status != .paused }) { out.append(.tacit) }
+        if FollowedNews.followed.isEmpty { out.append(.follow) }
+        if Watchlist.shared.tokens.isEmpty { out.append(.watch) }
+        if homeLinkedSources.isEmpty { out.append(.link) }
+        return out
+    }
+
+    /// **ONE GREY "ADD" BUBBLE, ON YOUR SIDE (money only, 2026-12-19):** the
+    /// widgets' size, no figure; it lists only what is not set up and leaves
+    /// once all is.
+    @ViewBuilder
+    var homeAddBubble: some View {
+        if !homeAddable.isEmpty {
+            Button {
+                DSHaptic.selection()
+                feedSheet = .homeAdd
+            } label: {
+                HStack(spacing: DS.Space.s2) {
+                    Image(systemName: "plus").dsGlyph(.body).foregroundStyle(DS.brandInk)
+                        .accessibilityHidden(true)
+                    Text("Add").dsText(.label15).foregroundStyle(DS.textPrimary)
+                }
+                .padding(.vertical, DS.Space.s4)
+                .homeWidget(yours: true)
+            }
+            .buttonStyle(PressSpring())
         }
     }
 
@@ -1841,6 +1925,7 @@ enum HomeWidgetShape {
         var side: [WalletSection] = []
         if has.contains(.roundUps) { lead.append(.roundUps) }
         if follows { side.append(.following) }
+        if has.contains(.apps) { side.append(.apps) }
         if has.contains(.watchlist) { if follows { lead.append(.watchlist) } else { side.append(.watchlist) } }
         if has.contains(.threats) { side.append(.threats) }
         return (lead, side)

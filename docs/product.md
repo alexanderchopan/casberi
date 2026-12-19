@@ -15,9 +15,10 @@ digital privacy.
 holds to Ethereum's principles: censorship-resistant, open source, private
 and secure (CROPS). It is an Ethereum wallet: it holds and moves no Bitcoin.
 
-**Casberi is a wallet with a feed, to keep it moving, privately.** Your money is
-scattered across apps and wallets; Casberi holds your money and shows what is
-new in the apps you use, on your phone, with no server of its own.
+**Your money is scattered across apps and wallets. Casberi is a wallet that
+shows you all of it and moves it in private.** The tagline: **Keep it moving,
+privately.** (Ruled 2026-12-19, money only: no longer "a wallet with a feed";
+no long version.) On your phone, with no server of its own.
 
 - **For:** builders who use crypto, and crypto users who build: their own
   money, wherever it is, and the money they earn. Not a team tool, not a
@@ -28,8 +29,12 @@ new in the apps you use, on your phone, with no server of its own.
   (Walletbeat, ETHBEAT). Contacts stays because Send reads it.
   Every other app left, so each Home and feed decision is made for one
   product, not two.
-- **The loop:** things land, you read them, you move money. Asking a model is
-  not the loop.
+- **The loop:** Home shows you, Move moves it. Asking a model is not the loop.
+- **Three places for money:** Private and Public are what Casberi can move
+  (Tacit included, since Casberi sends from it). **Linked** is what it only
+  reads (exchanges, banks, cards' own balances, Privy's apps): counted in the
+  balance, never moved by Move. A wallet you follow is neither: it is usually
+  your own elsewhere, and is never counted.
 - **Platforms:** iPhone and iPad. The Mac is not shipped.
 
 ## Principles
@@ -116,9 +121,9 @@ and a new rule lands with its check in the same commit.
 ### Home
 One scroll and the only root.
 - **Nothing over the balance (2026-12-17):** your money is one card, the
-  balance, All · Private · Public and what you hold, with Apps and Settings
-  (was Accounts) as two marks after Public; Risks is a widget beside
-  Statement and Watchlist. No address or copy on Home: Receive has them.
+  balance, All · Private · Public and what you hold, with Notes and Settings
+  as two marks after Public; Risks is a widget. No address or copy on Home:
+  Receive has them.
 - **A last reading says its age (2026-12-08):** a balance not read just now
   shows "as of 5m ago" under it. After your own send or swap lands, the
   balance is read again at 30 seconds and 150 seconds.
@@ -140,28 +145,24 @@ One scroll and the only root.
   - A token that moved 5% or more today says so on its row; a warning inside a
     shut card shows its amber word on "7 more". No percentages, small charts or
     sorting. The balance stays your whole balance whatever is picked.
-- **Transactions and its four places (2026-12-16):** one card: what today came
-  to, then Statement, Round-ups, Watchlist and Following side by side, a grey
-  name over its figure, each a door (stacked lines at large text). They do not
-  add up to the balance, so they are never on its card.
-  When Transactions' figure changes, a grey marker loop circles it once and
-  fades, so a new transaction is noticed without a badge.
+- **The feed is Home's bubbles (2026-12-19):** under the money and Needs you,
+  Statement's month is a line, then Transactions, Following, Linked, Risks,
+  Rounded up and Watchlist, each a bubble showing its newest fact and each a
+  door to its page. No rows under them, no categories, no chips, no panel.
+  Following stands only while you follow a wallet, Linked only once something
+  is linked, Watchlist only while you watch a token: no bubble stands empty to
+  nudge. Risks wears the marks of its three scans (Walletbeat, ETHBEAT,
+  Nymis). Transactions is today's total with who it was with.
+- **Add:** one grey bubble on your side lists only what is not set up (your
+  Tacit account first, Follow a wallet, Watch a token, Link an account) and
+  leaves once all is. Private ends in a Tacit row until you have added one.
+  Casberi never makes a Tacit account.
 - **Your money first:** Private before Public, in every list (Home, Receive,
   Move, Account, the widget). The balance is every dollar you have, once: your
   wallets, your private money and what apps (exchanges, cash, Privy's apps)
   hold for you. Transactions says the
   day's total, not the newest move, because with no apps the feed under the
   head lists the newest moves.
-- **Then what is new:** each app's newest thing, of any day, grouped by category; a
-  category's name is a word, not a door (categories have no page on the phone),
-  and the section pill takes you to any of them. Life holds your notes. No You section closes
-  Home (2026-12-09): a thing with no category is not news. An app's row is one bubble
-  holding its icon, its name and its newest thing, as a notification does
-  (2026-12-14), and opens the app's page. Each app's newest thing
-  always stands, so Home reads as notifications and never empties
-  (2026-12-11, over 2026-12-08's "seen rows leave"). What is new (not on
-  screen when you last left Home, not opened since) leads its section
-  with a dot after its name (2026-12-14); a seen row wears nothing. Nothing moves while you are looking.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
   rise, a broken app) leads the new. A card's offer is not an ask: it stays
   on its card, never in Needs you; a price rise is said once, as its two
@@ -169,9 +170,7 @@ One scroll and the only root.
   card under Transactions, a row an ask (2026-12-16): your account's, the
   Wallet's, a loan near its line, then what your apps ask, newest first; such an app has no second row in its
   category.
-- With no apps connected, Home is one screen: the money, then Latest, the
-  three newest transactions, large (2026-12-14).
-- Empty, Home draws the start: set up your wallet, set up your feed.
+- Empty, Home draws the start: set up your wallet.
 
 ### Move
 The one button on the bar. A tap raises one screen of cards: under
@@ -578,6 +577,19 @@ Pages behind Home, each with a way back by swiping right.
   chips, and its row leaves out the change (2026-12-09). The list is named
   Tokens and ends in Watch a token; a price is never cut.
 
+### Settings
+**Bubbles (2026-12-19).** It opens on you, then one bubble per section, each
+saying one fact and opening its page: Your accounts (private places' marks on
+its corner), Security ("Backed up" in green or "Not backed up" in amber, only
+as the Security page last found; "Check backup" before that), Privacy (Tor),
+Contacts, Data (where your things live: "This iPhone" or "Syncs with iCloud",
+never a count), App; Round-ups and Notifications are bare lines. Widths follow
+what a bubble holds and the narrow column starts lower. Your accounts also
+holds Linked accounts and watched tokens: Settings is what you set up, Home is
+what happened, a page is a report you open. Accounts are linked from the
+catalogue, reached from Settings, the Add bubble and the Linked page; Home has
+no Apps door.
+
 ### Your account
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
@@ -810,9 +822,8 @@ under a thing is a guess.
 
 ## Notifications and widgets
 
-- **Two switches, Wallet and Feed.** Sent as Casberi finds them, one per app;
-  no digest.
-  The Feed notifies only what is addressed to you or needs you, never each
+- **One switch, Notifications** (2026-12-19). Sent as Casberi finds them, one
+  per app; no digest. Only what is addressed to you or needs you, never each
   arrival. Your own moves ending are said only while you are away.
   A public send, swap or crossing you leave keeps running in the background
   and says when it lands (2026-12-08).

@@ -482,7 +482,7 @@ final class ShellChrome {
             walletScope = nil
             // Your account's page where there is one; else the Wallet's Home,
             // whose Needs you holds a watched Safe's queue.
-            landWallet(on: YourAccountDemo.shownAddress == nil ? .home : .yourAccount)
+            landWallet(on: YourAccountDemo.shownAddress == nil ? .home : .settingsAccounts)
             return
         case .activity:
             walletScope = nil
@@ -1373,7 +1373,8 @@ final class ShellChrome {
     func openYourAccount(at anchor: String) {
         guard WalletHere.isOn else { return }
         walletScope = nil
-        landWallet(on: .yourAccount)
+        // The keys are on Settings' Security page, not on its bubbles.
+        landWallet(on: anchor == FeedScreen.SecurityAnchor.account.id ? .settingsSecurity : .yourAccount)
         walletScrollRequest = anchor
         sourceRequest = CategoryFold.walletRoom
     }

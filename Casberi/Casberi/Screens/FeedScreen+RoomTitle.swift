@@ -26,7 +26,7 @@ extension HomeScope.Place {
     /// The place's word, as the tray's You folder draws it.
     var name: String {
         switch self {
-        case .apps: String(localized: "Apps")
+        case .apps: String(localized: "Linked")
         case .settings: String(localized: "Settings")
         case .move: String(localized: "Move")
         }

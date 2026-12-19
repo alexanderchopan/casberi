@@ -55,6 +55,8 @@ extension FeedScreen {
         case claimLink(String)
         /// Watch a token (prd §1632 item 4).
         case watchToken
+        /// Home's Add bubble: what is not set up yet.
+        case homeAdd
         /// One subscription, by its key (prd §1105).
         case subscription(String)
         /// Track a subscription by hand (prd §1105, the verb since §1117).
@@ -91,6 +93,7 @@ extension FeedScreen {
             case .onItsWay(let item): "onItsWay:\(item.id)"
             case .claimLink(let id): "claimLink:\(id)"
             case .watchToken: "watchToken"
+            case .homeAdd: "homeAdd"
             case .subscription(let id): "subscription:\(id)"
             case .subscriptionAdd: "subscriptionAdd"
             case .subscriptionTrack(let app): "subscriptionTrack:\(app)"
@@ -274,6 +277,20 @@ extension FeedScreen {
             StatementPlaceTray(name: name)
         case .watchToken:
             WatchTokenSheet(held: walletHeldTokens)
+        case .homeAdd:
+            HomeAddTray(items: homeAddable) { pick in
+                // The pick's own sheet rises once this one has gone (§872).
+                feedSheet = nil
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(350))
+                    switch pick {
+                    case .tacit: self.route.pushBridge(.tacit)
+                    case .follow: feedSheet = .walletFollow
+                    case .watch: feedSheet = .watchToken
+                    case .link: self.route.present(.apps)
+                    }
+                }
+            }
         case .savingsGoal:
             SavingsGoalTray()
         case .ownNodes:

@@ -12,6 +12,10 @@ import SwiftUI
 /// the Safe's owners — never remembered, because each network keeps its own.
 /// Sign and Revoke are not drawn until they work (§83).
 struct MoveSecurity: View {
+    /// Which of Settings' pages this draws (money only, 2026-12-19): each
+    /// bubble opens one plate. The account's reads run whichever it is.
+    enum Part { case accounts, security, saving }
+    var part: Part = .security
     let account: String
     /// Raises the savings goal's tray; nil where there is none to raise.
     var openGoal: (() -> Void)? = nil
@@ -95,7 +99,8 @@ struct MoveSecurity: View {
         // **THREE PLATES (prd §1947, amending §1937):** Your accounts, then
         // Security, who signs and how it is reached, then Saving.
         VStack(alignment: .leading, spacing: DS.Space.s4) {
-            accountsPlate
+            if part == .accounts { accountsPlate }
+            if part == .security {
             AccountPlate(name: String(localized: "Security"), glyph: Self.keysGlyph) {
             row(title: String(localized: "Signs from"), value: deviceValue,
                 verb: canMoveHere ? (ThisDevice.use, moveHere) : nil)
@@ -130,11 +135,10 @@ struct MoveSecurity: View {
             // (2026-12-08); a Safe key already out is the fact beside it.
             AccountLine(label: String(localized: "Export"), value: exportedKey.map(YourAccount.short),
                         end: .opens, action: { openExport() })
-            // Already on, never a choice (prd §1495 item 6): how the account
-            // is reached, with the keys since Connection folded in (§1937).
-            row(title: String(localized: "Tor"), value: TorFact.word(TorStatus.shared.state),
-                tone: TorFact.ink(TorStatus.shared.state), verb: nil)
+            // Tor is Privacy's (money only, 2026-12-19).
             }
+            }
+            if part == .saving {
             // **SAVING, ITS OWN PLATE (prd §1947):** round-ups and the goal
             // they fill put money away ("Saving", not "Spending", §1803).
             AccountPlate(name: String(localized: "Saving"), glyph: Self.savingGlyph) {
@@ -142,12 +146,13 @@ struct MoveSecurity: View {
                 // Beside Round-ups, which feed it (prd §1700f item 10).
                 if let openGoal { savingsGoalRow(openGoal) }
             }
+            }
             // Said once, under the keys, only on a device that cannot open
             // them (§1442n item 3; user: "the user will have created their
             // account on the device they are reading this on"): the fact is
             // the account's, not either key's, and which device that was the
             // app does not know.
-            if !elsewhere.isEmpty {
+            if part == .security, !elsewhere.isEmpty {
                 Text("\(names(elsewhere)) \(elsewhere.count == 1 ? "opens" : "open") from the device this account was created on.")
                     .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -171,6 +176,11 @@ struct MoveSecurity: View {
                                    if let key = await FreshExport.reveal(entry) { FreshExport.present(entry, key: key) }
                                }
                            })
+        }
+        // Settings' Security bubble says what this page last found, and only
+        // what it found (`SettingsBackup`).
+        .onChange(of: backupVerdict, initial: true) { _, verdict in
+            if let verdict { SettingsBackup.shared.remember(verdict, account: account) }
         }
         // Read again whenever a send lands (`MoveSentence` bumps the rooms'
         // revision): a first send creates the account and moves its key.
@@ -242,6 +252,12 @@ struct MoveSecurity: View {
     /// it, so the row may not say "iCloud Keychain" (the demo holds no key).
     private var backupOff: Bool {
         !DemoMode.isActive && !YourAccountDemo.isDemo(account) && !PrivateRootKey.iCloudSignedIn
+    }
+
+    /// Backed up, or not; nil while the page is still reading.
+    private var backupVerdict: Bool? {
+        guard unsettled == nil, backupValue.text != nil else { return nil }
+        return backupValue.tone != DS.attentionInk
     }
 
     private var backupValue: (text: String?, tone: Color) {
