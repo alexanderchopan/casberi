@@ -158,7 +158,7 @@ extension FeedScreen {
             .homeTapback {
                 HStack(spacing: HomeWidgetShape.tapbackOverlap) {
                     ForEach(people.prefix(2)) { entry in
-                        WalletFace(address: entry.address, size: HomeWidgetShape.tapback, circular: true)
+                        WalletFace(address: entry.address, size: DS.Face.ledger, circular: true)
                             .clipShape(Circle())
                             .homeTapbackRing()
                     }

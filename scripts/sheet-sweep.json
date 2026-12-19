@@ -1346,6 +1346,12 @@
  "exempt": [
   {
    "covers": [
+    "Screens/FeedScreen+Sheets.swift:feedSheet#homeAdd"
+   ],
+   "why": "its one door is Home's Add bubble, drawn only while Tacit, a follow, a watched token or a linked account is missing; the demo has all four, so it is never drawn"
+  },
+  {
+   "covers": [
     "Shell/RootShell.swift:claimReceived.opened"
    ],
    "why": "its one door is a claim link opened from outside the app (casberi.app/claim), whose secret is never stored or logged; the sweep has no link to open and the demo holds none"

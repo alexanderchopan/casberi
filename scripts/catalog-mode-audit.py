@@ -240,7 +240,7 @@ def self_test():
         print("  ok   flags  %s" % new.strip()[:70])
 
     mutate(os.path.join(SCREENS, "StripeScreen.swift"), "mode: .pasteKey", "mode: .signIn", "A")
-    mutate(CATALOG, '"Rocket Money", "Privy", ', '"Rocket Money", ', "A")
+    mutate(CATALOG, '"Rocket Money", "Privy",', '"Rocket Money",', "A")
     mutate(CATALOG, '        "Tacit"]', '        "Tacit", "Stripe"]', "A")
     mutate(CATALOG, '        "Tacit"]', '        "Tacit", "Privacy.com"]', "B")
     mutate(CATALOG, '        "Tacit"]', '        "Tacit", "Nobody"]', "D")
