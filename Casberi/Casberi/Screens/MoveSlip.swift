@@ -56,8 +56,8 @@ struct MoveSlip: View {
                         Text(verbatim: line)
                             .dsText(.label15)
                             .foregroundStyle(DS.textSecondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
@@ -212,8 +212,9 @@ private struct MoveSlipLine: View {
                     .dsText(.label15)
                     .fontWeight(line.tone == .now ? .semibold : .regular)
                     .foregroundStyle(ink)
-                    .lineLimit(line.tone == .failed ? nil : 1)
-                    .minimumScaleFactor(line.tone == .failed ? 1 : 0.75)
+                    // Wraps, never shrinks (owner, 2026-12-18: a long line
+                    // shrunk to fit "looked messy").
+                    .lineLimit(line.tone == .failed ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: DS.Space.s2)
                 if let trailing = line.trailing {

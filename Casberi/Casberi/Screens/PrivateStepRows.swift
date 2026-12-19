@@ -157,9 +157,11 @@ struct StepCardLabel: View {
                     Text(verbatim: line)
                         .dsText(.label15)
                         .foregroundStyle(failed ? DS.attentionInk : waiting != nil ? DS.moveInk : DS.textSecondary)
-                        // Never cut off with "…": a step shrinks first (the
-                        // review of 2026-11-27), a reason wraps to say it all.
-                        .lineLimit(failed ? nil : 1).minimumScaleFactor(failed ? 1 : 0.75)
+                        // Never cut off with "…" and never shrunk (owner,
+                        // 2026-12-18: a shrunk long line beside full-size
+                        // words "looked messy"): a step wraps to two lines,
+                        // a reason to as many as it needs.
+                        .lineLimit(failed ? nil : 2)
                         .fixedSize(horizontal: false, vertical: true)
                     if failed {
                         // A verb is a word (prd §746): the card is the button.
@@ -550,7 +552,7 @@ struct MoveStepCapsule: View {
     }
 
     #if DEBUG
-    /// `-awayReceiptSample send|swap|private`: a move behind its sheet with
+    /// `-awayReceiptSample send|swap|private|long`: a move behind its sheet with
     /// nothing sent, Checking, Signing, Sending a second and a half apart,
     /// then landed, so its receipt prints out of the card (NSLogs
     /// `awayReceipt:`).
@@ -568,7 +570,8 @@ struct MoveStepCapsule: View {
             : swap ? StepSubject(name: "ETH → USDC", network: MoveSentence.networkMark(chainId: 8453))
             : StepSubject(name: "ana.eth", amount: "−120 USDC", network: MoveSentence.networkMark(chainId: 8453))
         sampleNetwork = "Base"
-        let done = swap ? "Swapped on Base" : "Sent on Base"
+        // `long`: a claim link's landed words, long enough to wrap (2026-12-18).
+        let done = swap ? "Swapped on Base" : raw == "long" ? "0.25 ETH is on its way to your link on Ethereum, ready to share" : "Sent on Base"
         steps.forget(.move)
         steps.begin(.move, plan: .init(steps: [.checking, .signing, .init(key: .sent, running: swap ? "Swapping on Base" : "Sending on Base", done: done)]), swap: swap)
         steps.sendAway(from: source, landed: done)

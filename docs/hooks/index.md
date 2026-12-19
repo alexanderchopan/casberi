@@ -270,7 +270,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-figureCircleSample YES` — circle Home's Transactions figure 3s after it appears, every time, whatever was last seen (`HomeFigureCircle`; NSLogs `figureCircle:`)
 - `-pocketMoveSample <usd>` — Move's next pockets play that much moving from Public into Private: both totals roll and Private says "+$120 · just now" (`PocketMove`, `pocket-move-selftest.sh`; NSLogs `pocketMove:`)
 - `-arrivalSample "<usd>:<SYMBOL>[:first][:ethereum]"` — play money arriving on the next Home, once per launch (`MoneyArrival`; NSLogs `arrival:`); `:ethereum` lands it on Ethereum, so Home asks Make private
-- `-awayReceiptSample send|swap|private` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)
+- `-awayReceiptSample send|swap|private|long` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears; `long` lands a line long enough to wrap (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)
 
 Deep links: `casberi://home`, `casberi://feed`, `casberi://feed/type/<Tag>` (internal, no UI produces it, prd §269), `casberi://account`, `casberi://settings`, `casberi://note` (a new note, prd §982), `casberi://room/<category | Your notes>` (the Category widget's door), `casberi://thing/<id>`, `casberi://person/<Bluesky|X>/<handle>`.
 
