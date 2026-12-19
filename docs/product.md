@@ -238,7 +238,13 @@ Make private and Bridge live inside those pages.
   taken back; they claim it on casberi.app/claim, to an address or an ENS
   name, with no app. The link is Copy, Share and Print (a page with its QR and amount, through the print sheet, 2026-12-18), never shown on screen; a waiting
   link stands under Private on Home (amber after a week) with Take it back,
-  home to your public account; a claim is told. Private by default: From's list leads with Private's places,
+  home to your public account; a claim is told. A link someone gives you
+  opens Casberi (a universal link, claim links only, 2026-12-18) on one
+  sheet: what it holds and where, then **Claim into your private account**
+  (Ethereum: a Privacy Pools deposit signed by the link's own key, so the
+  sender never sees where it went; your account registered first) and
+  **Claim to your public account** (either network). Your own link opens
+  its own sheet. Private by default: From's list leads with Private's places,
   each in its own bubble with what it holds (2026-12-12). On Send and Swap
   (2026-12-14), bubbles over the From list filter it: Private or Public, then
   that side's places; only a row picks. No amount is ever filled in for you, nothing is picked for you (2026-12-07: a

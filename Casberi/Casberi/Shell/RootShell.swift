@@ -34,7 +34,7 @@ struct RootShell: View {
     /// the type-checker's limit the day the note sheet joined them.
     private var modalUp: Bool {
         composerOpen || chrome.noteOpen || chrome.docToRead != nil || deepLinkThing != nil
-            || deepLinkPerson != nil || safeAsk != nil || !onboarded
+            || deepLinkPerson != nil || safeAsk != nil || !onboarded || ClaimReceived.shared.opened != nil
     }
     @State private var deepLinkThing: Thing?
     /// Open a thing by one of the shell's own doors — Spotlight,
@@ -961,6 +961,15 @@ struct RootShell: View {
             // UserDefaults; routes without the system open-in dialog.
             #if DEBUG
             NSLog("[Casberi] On-device model: %@", OnDeviceModel.availabilityLine)
+            // `-claimLinkOpen eth|usdc|empty|base|setup|own`: the sheet a
+            // claim link opening the app raises, over made-up balances.
+            if let kind = UserDefaults.standard.string(forKey: "claimLinkOpen"), !kind.isEmpty {
+                UserDefaults.standard.removeObject(forKey: "claimLinkOpen")
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(2))
+                    ClaimReceived.shared.sample(kind)
+                }
+            }
             if let raw = UserDefaults.standard.string(forKey: "deeplink"),
                let url = URL(string: raw) {
                 UserDefaults.standard.removeObject(forKey: "deeplink")
@@ -1911,6 +1920,10 @@ struct RootShell: View {
             #endif
         }
         // A Spotlight result opens the thing itself, not the app's front door.
+        // A universal link (`applinks:casberi.app`): claim links only.
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+            if let url = activity.webpageURL { route(url) }
+        }
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             guard let idString = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String else { return }
             // A page ("Everything with Rui", prd §1211 item 8) opens the page.
@@ -1942,6 +1955,13 @@ struct RootShell: View {
         }
         .sheet(item: $deepLinkPerson) { person in
             rootPresented(SocialProfileCard(profile: person).dsRaisedStack())
+        }
+        // A claim link opening the app (docs/specs/claim-links-spec.md):
+        // yours opens its own sheet, someone's offers to claim it.
+        .sheet(item: Bindable(ClaimReceived.shared).opened, onDismiss: {
+            if ClaimReceived.shared.opened == nil { ClaimReceived.shared.forget() }
+        }) { opened in
+            rootPresented(ClaimOpenedSheet(opened: opened))
         }
         // AN APP PICKED FROM THE FACE RISES AS A SHEET (prd §1208a).
         .modifier(AppSheetHost(chrome: chrome, sceneState: sceneState,
@@ -2942,6 +2962,12 @@ struct RootShell: View {
         // singleton still holds from an earlier visit. apps/settings re-set it
         // below.
         sceneState.route.path = []
+        // A claim link (a universal link to casberi.app/claim): its key is
+        // in the fragment, so the URL is never logged.
+        if url.scheme == "https" {
+            ClaimReceived.shared.open(url.absoluteString)
+            return
+        }
         if url.isFileURL {
             guard url.pathExtension.lowercased() == "opml" else { return }
             PendingOPMLFile.shared.url = url

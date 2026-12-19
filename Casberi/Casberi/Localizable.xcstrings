@@ -343,6 +343,34 @@
         }
       }
     },
+    "A sample: nothing to claim" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una muestra: no hay nada que reclamar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "サンプルです：受け取るものはありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "샘플: 받을 것이 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "示例：没有可领取的"
+          }
+        }
+      }
+    },
     "A tacit2: address or a .wei name, privately" : {
       "localizations" : {
         "es" : {
@@ -631,6 +659,118 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已选择"
+          }
+        }
+      }
+    },
+    "Claim into your private account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reclamar en tu cuenta privada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "プライベートアカウントに受け取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 계정으로 받기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "领取到你的私密账户"
+          }
+        }
+      }
+    },
+    "Claim to your public account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reclamar en tu cuenta pública"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "公開アカウントに受け取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공개 계정으로 받기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "领取到你的公开账户"
+          }
+        }
+      }
+    },
+    "Claimed into your private account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reclamado en tu cuenta privada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "プライベートアカウントに受け取りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 계정으로 받았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已领取到你的私密账户"
+          }
+        }
+      }
+    },
+    "Claimed to your public account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reclamado en tu cuenta pública"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "公開アカウントに受け取りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공개 계정으로 받았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已领取到你的公开账户"
           }
         }
       }
@@ -1767,6 +1907,34 @@
         }
       }
     },
+    "Paying its gas…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pagando su gas…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ガス代を支払い中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가스비 지불 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在支付 Gas…"
+          }
+        }
+      }
+    },
     "Print" : {
       "localizations" : {
         "es" : {
@@ -1791,6 +1959,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "打印"
+          }
+        }
+      }
+    },
+    "Reading the link…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leyendo el enlace…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "リンクを読み取り中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "링크 읽는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在读取链接…"
           }
         }
       }
@@ -1931,6 +2127,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish에서 %@ 비공개로 보냄"
+          }
+        }
+      }
+    },
+    "Set up your private account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Configura tu cuenta privada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "プライベートアカウントを設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 계정 설정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "设置你的私密账户"
           }
         }
       }
@@ -2579,6 +2803,34 @@
         }
       }
     },
+    "The link could not be read" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo leer el enlace"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "リンクを読み取れませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "링크를 읽을 수 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法读取此链接"
+          }
+        }
+      }
+    },
     "There was no USDC left on Base for Across's fee" : {
       "localizations" : {
         "es" : {
@@ -3055,6 +3307,34 @@
         }
       }
     },
+    "Too little to claim privately after its gas." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Demasiado poco para reclamarlo en privado tras su gas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ガス代を引くと、プライベートで受け取るには少なすぎます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가스비를 빼면 비공개로 받기에 너무 적습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "扣除 Gas 后，金额太少，无法私密领取。"
+          }
+        }
+      }
+    },
     "Upgrade scheduled" : {
       "localizations" : {
         "es" : {
@@ -3309,6 +3589,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的 %1$@ 在 %2$@ 上。要设为私密，请先移到 Ethereum。"
+          }
+        }
+      }
+    },
+    "Your private ETH pays part of its gas." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu ETH privado paga parte de su gas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ガス代の一部はプライベートの ETH から支払います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가스비 일부는 비공개 ETH로 지불합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "部分 Gas 由你的私密 ETH 支付。"
           }
         }
       }

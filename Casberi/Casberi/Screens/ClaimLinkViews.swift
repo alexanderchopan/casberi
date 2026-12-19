@@ -92,3 +92,85 @@ struct ClaimLinkSheet: View {
         }
     }
 }
+
+/// **A LINK SOMEONE GAVE YOU (docs/specs/claim-links-spec.md, 2026-12-18).**
+/// Raised when a claim link opens the app (`ClaimReceived`): what it holds,
+/// where, and the ways to claim it, one row each. Your own link raises
+/// `ClaimLinkSheet` instead.
+struct ClaimReceivedSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(ShellChrome.self) private var chrome
+    @Environment(\.modelContext) private var context
+
+    var body: some View {
+        let c = ClaimReceived.shared
+        // A spent link's figure is dust, or nothing: the title is the link alone.
+        let figure = c.offer == .claimed ? nil : c.figure
+        DSTray(title: figure.map { String(localized: "Link · \($0)") } ?? String(localized: "Link"), height: 300) {
+            VStack(alignment: .leading, spacing: DS.Space.s2) {
+                Text(verbatim: line(c))
+                    .dsText(.body20)
+                    .foregroundStyle(c.readFailed || (c.line != nil && c.working == nil) ? DS.attentionInk : DS.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if case .rows(let privately, let publicly)? = c.offer {
+                    if privately == .claim {
+                        DSDoorRow(icon: "lock", title: Text(c.working == .privately ? "Claiming…" : "Claim into your private account")) {
+                            Task { finish(await c.claimPrivate(context: context)) }
+                        }
+                    } else if privately == .setUp {
+                        DSDoorRow(icon: "lock", title: Text("Set up your private account")) {
+                            dismiss()
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(450))
+                                MoveMenu.pick(.receive, chrome)
+                            }
+                        }
+                    }
+                    if publicly {
+                        DSDoorRow(icon: "arrow.down.to.line", title: Text(c.working == .publicly ? "Claiming…" : "Claim to your public account")) {
+                            Task { finish(await c.claimPublic()) }
+                        }
+                    }
+                    if privately == .tooLittle {
+                        DSFootnote("Too little to claim privately after its gas.")
+                    } else if privately == .claim, c.gasShort != nil {
+                        DSFootnote("Your private ETH pays part of its gas.")
+                    }
+                }
+            }
+        }
+        .task { await c.read() }
+    }
+
+    private func line(_ c: ClaimReceived) -> String {
+        if let line = c.line { return line }
+        if c.readFailed { return String(localized: "The link could not be read") }
+        let network = c.opened.flatMap { ClaimLink.name($0.chainId) } ?? ""
+        switch c.offer {
+        case .claimed?: return String(localized: "This link was already claimed")
+        case .rows?: return String(localized: "On \(network)")
+        default: return String(localized: "Reading the link…")
+        }
+    }
+
+    private func finish(_ said: String?) {
+        guard let said else { return }
+        DSHaptic.success()
+        chrome.flash(said, tone: .success)
+        dismiss()
+    }
+}
+
+/// What a claim link opening the app raises: your own link's sheet, or the
+/// received one's. Mounted once, on the shell.
+struct ClaimOpenedSheet: View {
+    let opened: ClaimReceived.Opened
+
+    var body: some View {
+        if let id = opened.own, let link = ClaimLinks.shared.links.first(where: { $0.id == id }) {
+            ClaimLinkSheet(link: link)
+        } else {
+            ClaimReceivedSheet()
+        }
+    }
+}

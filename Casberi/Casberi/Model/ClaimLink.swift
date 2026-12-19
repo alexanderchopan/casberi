@@ -216,4 +216,80 @@ enum ClaimLink {
     static var l1FeeCall: String {
         l1FeeUpperBound + String(repeating: "0", count: 64 - String(transferBytes, radix: 16).count) + String(transferBytes, radix: 16)
     }
+
+    // MARK: - A link someone gave you (built 2026-12-18)
+
+    /// **CLAIM IT IN CASBERI.** A link opened on this phone (a universal
+    /// link to `page`) that is not one of yours offers two ways: into your
+    /// private account (a Privacy Pools deposit signed by the link's key, so
+    /// the sender never learns where it went), or to your public account (the
+    /// way home `ClaimLinks.sweep` takes). Your own link opens its own sheet.
+    enum Offer: Equatable {
+        /// One of yours: its own sheet, never a claim.
+        case own
+        /// Its key has moved, or it holds nothing: said, and nothing to do.
+        case claimed
+        /// The rows. `privately` is nil where there is no private row at all.
+        case rows(privately: Private?, publicly: Bool)
+    }
+
+    enum Private: Equatable {
+        case claim
+        /// Your private account is not registered on Ethereum yet.
+        case setUp
+        /// What is left after the deposit's gas is under the pool's least.
+        case tooLittle
+    }
+
+    /// Where a link may be claimed privately: Ethereum only. Base has no
+    /// Privacy Pools v2 pool, so a Base link has no private row (quieter
+    /// than a row that says it can't).
+    static func depositsOn(_ chainId: Int) -> Bool { chainId == 1 }
+
+    /// Whether a link is spent: its key has sent (a claim leaves dust behind
+    /// it, which is not the gift), or it holds nothing at all.
+    static func spent(nonce: String, eth: String, usdc: String?) -> Bool {
+        let dollars = usdc.map { $0 != "0" } ?? false
+        if dollars { return false }
+        return nonce != "0" || eth == "0"
+    }
+
+    static func offer(chainId: Int, own: Bool, spent: Bool, registered: Bool?, budget: String?) -> Offer {
+        if own { return .own }
+        if spent { return .claimed }
+        guard depositsOn(chainId) else { return .rows(privately: nil, publicly: true) }
+        // Unread is not "no": the row waits for the keystore's answer.
+        guard let registered else { return .rows(privately: nil, publicly: true) }
+        guard registered else { return .rows(privately: .setUp, publicly: true) }
+        return .rows(privately: budget == nil ? .tooLittle : .claim, publicly: true)
+    }
+
+    /// The gas a claim's deposit is held to: 934,403 measured (the spec's
+    /// "Later" note, 2026-12-18), a fresh address's budget above it.
+    static let depositGas = 1_250_000
+    /// A USDC claim approves ppUSDC's router first.
+    static let approveGas = 80_000
+
+    /// **AN ETH LINK'S DEPOSIT LEAVES ITS GAS.** The link's ETH less the
+    /// deposit's gas at `maxFee`, rounded down; nil when that is under the
+    /// pool's least (`minimum`, wei) or under the gas itself (the gas must
+    /// never cost more than what moves).
+    static func depositBudget(balance: String, maxFee: String, minimum: String) -> String? {
+        guard let have = Decimal(string: balance), let fee = Decimal(string: maxFee), let floor = Decimal(string: minimum), fee > 0 else { return nil }
+        let reserve = Decimal(depositGas) * fee
+        var left = have - reserve, whole = Decimal()
+        NSDecimalRound(&whole, &left, 0, .down)
+        guard whole >= max(floor, reserve, 1) else { return nil }
+        return NSDecimalNumber(decimal: whole).stringValue
+    }
+
+    /// A USDC link's deposit: the ETH its approval and deposit may burn at
+    /// `maxFee`, and what the link's own ETH (`eth`) is short of it (paid
+    /// from your private ETH, relayed, so nothing names you). Wei, decimal.
+    static func tokenDepositGas(eth: String, maxFee: String) -> (need: String, short: String)? {
+        guard let held = Decimal(string: eth), let fee = Decimal(string: maxFee), fee > 0 else { return nil }
+        let need = Decimal(approveGas + depositGas) * fee
+        let short = max(need - held, 0)
+        return (NSDecimalNumber(decimal: need).stringValue, NSDecimalNumber(decimal: short).stringValue)
+    }
 }

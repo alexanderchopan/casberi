@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["35428TQK3S.com.casberi.app"],
+        "components": [
+          { "/": "/claim", "#": "v1.*", "comment": "A claim link: the app offers to claim it." },
+          { "/": "/claim.html", "#": "v1.*", "comment": "The same page by its file name." }
+        ]
+      }
+    ]
+  }
+}

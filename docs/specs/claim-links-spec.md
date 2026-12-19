@@ -177,10 +177,62 @@ laptop can't scan a phone.
    already talks to.
 7. **A row in Send's To,** "Anyone, with a link"; Move keeps four verbs.
 
-## Later
+## Claim in Casberi (built 2026-12-18, the owner's approval)
 
-- **Claim straight into a private account, on the page: looked at and not
-  built (2026-12-18).** The idea was a Privacy Pools deposit from the link's
+The owner said yes to claiming into a private account, as option (b) of the notes at the end of this section:
+in the app, which already proves, not on the page (no prover download, no
+new host on the page). Then (same day) "nobody shares into casberi": the
+link reaches the app as a **universal link**, not as a captured thing.
+
+- **The way in.** `applinks:casberi.app` in the app's entitlements, and
+  `website/.well-known/apple-app-site-association` matching `/claim` and
+  `/claim.html` with a `v1.*` fragment, nothing else. On a phone with
+  Casberi a claim link opens the app; without it, the page, as before. The
+  shell routes it (`RootShell.route`, `onContinueUserActivity` too) to
+  `ClaimReceived.open`. The key stays in memory while the sheet is up and
+  is zeroed when it closes: never logged, stored or put in a row.
+- **The sheet** (`ClaimReceivedSheet`, one root sheet): "Link · 0.01 ETH",
+  one line ("On Ethereum"; "This link was already claimed" once its key has
+  moved or it holds nothing), then one row each:
+  - **Claim into your private account**, Ethereum only (Base has no v2
+    pool, so a Base link has no private row: quieter than a row saying it
+    can't). A deposit into ppETH or ppUSDC proved here for your account and
+    signed by the link's key (`FreshTx.Tx(linkClaim:)`: Ethereum's ppETH and
+    ppUSDC routers and USDC's approval of ppUSDC's, nothing else), its gas
+    out of the link: an ETH link deposits its balance less 1.25M gas at
+    today's cap (934,403 measured), and under the pool's least, or where the
+    gas would cost more than what moves, the row is replaced by "Too little
+    to claim privately after its gas." A USDC link's ETH covers a transfer,
+    not a deposit, so your private ETH pays what it lacks, relayed to the
+    link (nothing names you), and the footnote says so. An account not yet
+    registered on Ethereum reads **Set up your private account** (its first
+    private deposit registers it), which opens Receive.
+  - **Claim to your public account**, either network: the link's way home
+    (`ClaimLinks.sweep`, the same as Take it back on your own links).
+  - Your own link opens its own sheet (`ClaimLinkSheet`), never a claim.
+- **Why.** The page's claim shows the sender where the money went; a
+  deposit names no owner, so the claimer is hidden from the sender too.
+- **The one risk, said here and not in the app.** 0xBow reviews a deposit
+  like any other, and the link's address is its depositor. A refused one
+  comes back only by ragequit, which pays the note's OWNER, your account
+  (`PoolVault`: `msg.sender == ownerAddress`, prd §1563), from Needs you's
+  Take it back as every refused deposit does. So the sender can never take
+  it back again, but a refusal links the link to your public account on
+  chain. (The notes at the end, written before this was read, said the ragequit
+  pays the link; it pays the owner, so no link key is kept.) The gas the
+  deposit didn't burn stays at the link: sweeping it to you would name you.
+- **Checks.** `claim-links-selftest.sh`: your own link never offers a
+  claim, Base never deposits, the deposit leaves its gas, a spent link
+  offers nothing, the key builds nothing but `linkClaim`, is never stored
+  or logged, the note is kept under your root, a USDC claim's gas,
+  approval and deposit in order, the site association opens claim links
+  only; mutations caught. `-claimLinkOpen eth|usdc|empty|base|setup|own`
+  raises the sheet over made-up balances.
+
+### What was read first (2026-12-18)
+
+Claim straight into a private account, on the page, looked at before
+it was built: The idea was a Privacy Pools deposit from the link's
   key into the claimer's private account, no withdrawal proof needed. What
   0xBow's v2 SDK (1.1.0, the engine's) says:
   1. **A v2 deposit is proved.** `prepareDeposit` and `prepareDepositFor`
@@ -216,6 +268,9 @@ laptop can't scan a phone.
   opens the app, which already proves, and deposits into your own private
   account (needs the app, so not the page's promise); (c) leave it, as now.
   The owner rules.
+
+## Later
+
 - NFC cards.
 - **Claim to Cash App, Venmo and the rest through Peer** (the owner asked,
   2026-12-11): the claimer types a `$cashtag` or `@name`; the page swaps the
