@@ -875,7 +875,9 @@ struct MoveSentence: View, Equatable {
             // The tag in To is resolved as a typed one is (prd §1692).
             to = pay.to
         }
+        #if DEBUG
         NSLog("zkMoneyPay| link read | %@ | %@ | %@", pay.to, pay.amount.isEmpty ? "-" : pay.amount, pick?.token.symbol ?? "no token picked")
+        #endif
         return true
     }
 
@@ -1082,6 +1084,11 @@ struct MoveSentence: View, Equatable {
               SpendingSource.roundUp(of: thing) == nil, ZkMoney.knownName(for: thing.counterpartyAddress ?? "") == nil,
               !WalletIngest.isWorldGrantHolder(thing.counterpartyAddress),
               !WalletFlow.parseAmount(thing.transferAmount ?? "").symbol.isEmpty,
+              // Something moved, and a received row more than dust (security
+              // review 2026-12-18): a poisoner's zero or dust row from a
+              // look-alike must not be the newest door to pay.
+              (WalletFlow.parseAmount(thing.transferAmount ?? "").amount ?? 0) > 0,
+              thing.transferDirection == "sent" || (thing.transferUSD.map { $0 >= 0.5 } ?? true),
               // A pool the app names by address, or a book entry known to be a
               // contract, is no one to send to; Move still warns on any other
               // contract before Face ID (prd §1513).
@@ -1162,7 +1169,9 @@ struct MoveSentence: View, Equatable {
             thing.externalLink = "https://etherscan.io/tx/\(transaction)"
         }
         context.saveHonestly()
+        #if DEBUG
         NSLog("zkMoneyPay| request paid | %@", thing.title)
+        #endif
     }
 
     // MARK: - What the sentence says
@@ -1475,8 +1484,10 @@ struct MoveSentence: View, Equatable {
                 : try await Chain.swapQuote(network, sell: with.token, buy: Op.dollar(on: network), amount: units, account: account)
             guard !Task.isCancelled else { return }
             withAnimation(DS.Motion.standard) { tagSwap = q }
+            #if DEBUG
             NSLog("zkMoneyPay| %@ | %@ %@ | min %@ USDC | calls=%d", crossing ? "from \(network.name)" : "swapped first", units,
                   with.token.symbol, q.minimumBuy, q.calls.count)
+            #endif
         } catch let failure as Chain.Failure {
             if !Task.isCancelled { tagSwapNote = failure.message }
         } catch {}
@@ -1553,7 +1564,9 @@ struct MoveSentence: View, Equatable {
         // The list of what you hold opened because nothing was picked
         // (§1534); with the dollar picked it steps aside for the amount.
         if pick != nil, open == .with { open = nil }
+        #if DEBUG
         NSLog("zkMoneyPay| tag set up | %@", pick?.token.symbol ?? "no token held")
+        #endif
     }
 
     private func spendZkMoney(_ lines: [Chain.Item]) {
@@ -10628,7 +10641,10 @@ struct MoveSentence: View, Equatable {
         // **FACE ID AT THE TAP (prd §1687, user: "the preparing stage is
         // where it lags").** Asked now, beside the reads; the operation's
         // signature takes what it passed. Turned down, the send stops at once.
-        let unlock = YourAccountKey.unlockAhead(reason: reason)
+        // The prompt names everything this one Face ID signs: Round-ups'
+        // own move rides on it (security review 2026-12-18).
+        let unlock = YourAccountKey.unlockAhead(reason: roundUp?.moves == true
+            ? String(localized: "\(reason), and move Round-ups to Privacy Pools") : reason)
         let thisSend = UUID()
         faceIDSend = thisSend
         faceIDPassed = false
@@ -11104,7 +11120,9 @@ struct MoveSentence: View, Equatable {
         if let tx, let context {
             PrivateActivity.land(hash: tx, title: PrivateMoney.roundUpsTitle(figure: ride.figure), chainId: n.chainId, context: context)
         }
+        #if DEBUG
         NSLog("roundUpsPrivate| moved | %@ | %@", tx ?? "not yet seen", ride.figure)
+        #endif
     }
 
     /// A Round-ups move that went (prd §1690): its note kept waiting for

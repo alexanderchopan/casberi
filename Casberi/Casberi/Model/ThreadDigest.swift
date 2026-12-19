@@ -106,7 +106,8 @@ enum ThreadDigest {
             guard thing.isLive else { continue }
             let text = excerpt(of: thing.content)
             let title = thing.title
-            guard let summary = await summarize(title: title, transcript: text) else { continue }
+            let source = thing.source
+            guard let summary = await summarize(title: title, transcript: text, source: source) else { continue }
             guard thing.isLive else { continue }
             thing.enrichedText = summary
             // The field's own contract: richer text means the vector is stale.
@@ -127,13 +128,13 @@ enum ThreadDigest {
     /// see `ScreenshotNaming.name` for why paying a key to second-guess a
     /// local decline is the wrong trade. The key is reached only where there
     /// is no local model at all (2026-08-06, `AgentLibrarian`).
-    static func summarize(title: String, transcript: String) async -> String? {
+    static func summarize(title: String, transcript: String, source: String? = nil) async -> String? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), OnDeviceModel.isAvailable {
             return await ThreadDigestModel.summarize(title: title, transcript: transcript)
         }
         #endif
-        return await AgentLibrarian.summarize(title: title, transcript: transcript)
+        return await AgentLibrarian.summarize(title: title, transcript: transcript, source: source)
     }
 }
 

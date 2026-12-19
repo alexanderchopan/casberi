@@ -586,7 +586,7 @@ struct BandRow: View {
         case chatFace
         /// A watched wallet's face (`WalletFace`, prd §1551).
         case wallet(String)
-        case initial(String)
+        case initial(String, email: String?)
         /// A brand the row is ABOUT, wearing its bundled mark (`brandMark`).
         case brand(String)
         /// A move a protocol carried: what it did, the protocol on the
@@ -672,7 +672,7 @@ struct BandRow: View {
         } else if let addr = walletFaceAddress {
             return .wallet(addr)
         } else if let sender = mailSender, SenderInitial.letter(of: sender) != nil {
-            return .initial(sender)
+            return .initial(sender, email: thing.authorEmail)
         } else if let publisher = publisherIconURL {
             // Where the story is FROM leads the row; its picture rides
             // after the title (below), like a post's attached image.
@@ -1004,8 +1004,8 @@ struct BandRow: View {
             // picture wears it, and the rest wear `WalletFace`'s tinted
             // mark — the same face the wallet has everywhere else.
             WalletFace(address: addr, size: DS.Face.rowCircle, circular: true)
-        case .initial(let sender):
-            SenderInitial(sender: sender, size: DS.Face.rowCircle)
+        case .initial(let sender, let email):
+            SenderInitial(sender: sender, size: DS.Face.rowCircle, email: email)
         case .chatFace:
             ChatStoredFace(thing: thing, size: DS.Face.rowCircle)
                 .appCorner(thing.isFlagged ? nil : thing.source)
@@ -1862,18 +1862,33 @@ struct MediaRow: View {
 struct SenderInitial: View {
     let sender: String
     var size: CGFloat = DS.Face.row
+    /// The sender's real address. A service's mark is worn only when this
+    /// address is on that service's domain (security review 2026-12-18): a
+    /// display name is anyone's to type, so "Coinbase" from evil.tld keeps
+    /// a letter. No address, no mark.
+    var email: String? = nil
 
     var body: some View {
         // A sender that IS a service we bundle a mark for (a list from Linear
         // or Notion) wears that mark, as the Subscriptions list already
         // does for the same list (`SubscriptionFace.mark`); a person keeps
         // their letter.
-        if let mark = SubscriptionFace.mark(for: Self.displayName(of: sender)) {
+        if let mark = SubscriptionFace.mark(for: Self.displayName(of: sender)), Self.domain(of: email, matches: mark) {
             BridgeIcon(name: mark, size: size, circular: true)
                 .accessibilityLabel("From \(Self.displayName(of: sender))")
         } else {
             letterDisc
         }
+    }
+
+    /// Whether `email`'s domain carries `mark`'s name ("linear" in
+    /// linear.app, "coinbase" in mail.coinbase.com).
+    static func domain(of email: String?, matches mark: String) -> Bool {
+        guard let email, let at = email.lastIndex(of: "@") else { return false }
+        let host = email[email.index(after: at)...].lowercased()
+        let word = mark.lowercased().filter { $0.isLetter || $0.isNumber }
+        guard word.count >= 3 else { return false }
+        return host.split(separator: ".").dropLast().contains { $0.filter { $0.isLetter || $0.isNumber } == word }
     }
 
     private var letterDisc: some View {

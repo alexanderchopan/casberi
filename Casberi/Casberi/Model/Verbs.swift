@@ -185,12 +185,12 @@ enum VerbDerivation {
             // its page, and the word says what that door does. The app's
             // front door (no per-item link) is not Play: it opens the app.
             if thing.source == "Twitch",
-                      let url = Capture.detectURL(in: thing.content) ?? twitchChannel(thing.authorHandle) {
+                      let url = Capture.detectWebURL(in: thing.content) ?? twitchChannel(thing.authorHandle) {
                 // A stream's door is its channel — the page Twitch publishes
                 // for every login, so the handle alone names a real place.
                 out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(url)))
             } else if thing.source == "Podcasts",
-                      let url = Capture.detectURL(in: thing.content) {
+                      let url = Capture.detectWebURL(in: thing.content) {
                 out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(url)))
             } else if thing.source == "YouTube",
                       let video = YouTubeShorts.videoID(in: thing.content),
@@ -216,9 +216,9 @@ enum VerbDerivation {
                 // Play, in the app (one door: the web page of the same video
                 // was a second disc onto the same thing).
                 out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(app)))
-            } else if thing.source == "YouTube", let web = Capture.detectURL(in: thing.content) {
+            } else if thing.source == "YouTube", let web = Capture.detectWebURL(in: thing.content) {
                 out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(web)))
-            } else if let url = Capture.detectURL(in: thing.content.isEmpty ? thing.title : thing.content)
+            } else if let url = Capture.detectWebURL(in: thing.content.isEmpty ? thing.title : thing.content)
                         ?? webLink(thing.externalLink) {
                 // An article whose body is stored keeps its page on
                 // `externalLink`, so the door reads there too (sheet sweep,
@@ -228,7 +228,7 @@ enum VerbDerivation {
         case .product:
             // A product opens on the store's own page — the permalink stored in
             // content. Read-only hand-off: Casberi never checks out.
-            if let url = Capture.detectURL(in: thing.content.isEmpty ? thing.title : thing.content) {
+            if let url = Capture.detectWebURL(in: thing.content.isEmpty ? thing.title : thing.content) {
                 out.append(Verb(label: "Open in store", icon: "bag", action: .openURL(url)))
             }
         case .transaction:
@@ -260,7 +260,7 @@ enum VerbDerivation {
             // revokes something, and it does not — the sheet's prepare card
             // (prd §112) reads and previews, and the signature always happens
             // elsewhere.
-            if let url = Capture.detectURL(in: thing.content) {
+            if let url = Capture.detectWebURL(in: thing.content) {
                 let isExplorer = WalletIngest.chainName(forContent: thing.content) != nil
                 let host = url.host()?.lowercased() ?? ""
                 let isRevoke = host == "revoke.cash" || host.hasSuffix(".revoke.cash")

@@ -147,6 +147,12 @@ expect("query Viewer { me } mutation CancelSubscription { ok }", false,
 // would mean accepting anything that merely fails to say `mutation`.
 expect("{ viewer { id } }", false, "an anonymous shorthand is refused — conservative on purpose")
 expect("subscription OnTransaction { id }", false, "a subscription operation is refused")
+// Security review 2026-12-18: a comment hid a brace from the walk, and a
+// second operation (named or anonymous) is picked by operationName.
+expect("query Q { a } #{\nmutation Subscriptions { cancel }", false, "a comment cannot hide a mutation")
+expect("query A { a } query B { b }", false, "two queries in one document are refused")
+expect("query A { a } { b }", false, "a trailing anonymous operation is refused")
+expect("query A { ...F } fragment F on Viewer { id }", true, "a fragment beside one query is still a read")
 expect("", false, "empty text is refused")
 
 // The bug this harness caught on its first run: a FIELD named like a keyword

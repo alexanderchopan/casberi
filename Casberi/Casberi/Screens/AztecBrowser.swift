@@ -196,9 +196,15 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
               let body = message.body as? [String: Any], let method = body["method"] as? String else {
             replyHandler(BrowserEthereum.Reply.unsupported.body, nil); return
         }
-        // The page's host is this view's reading, never the page's word; a
-        // connection is for the host it was given to.
-        let here = page.url?.host(percentEncoded: false) ?? host
+        // The host is the sending frame's own origin, never the page's word
+        // and never the address bar, which can already show the next page
+        // (security review 2026-12-18). A connection is for the host it was
+        // given to, and the account is offered only on the site Casberi
+        // opened: a page it links to gets no provider answer.
+        let here = message.frameInfo.securityOrigin.host
+        guard BrowserEthereum.sameSite(here, start.host(percentEncoded: false) ?? "") else {
+            replyHandler(BrowserEthereum.Reply.error(code: 4100, message: "There is no account here.").body, nil); return
+        }
         guard let account = YourAccountKey.address, !DemoMode.isActive else {
             // No account to offer (or the demo): the page learns there is
             // none, and anything it asks of one is refused.

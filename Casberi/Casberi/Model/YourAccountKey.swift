@@ -363,7 +363,21 @@ enum YourAccountKey {
     /// Face ID asked now, for the signature preparing will end in; nil when
     /// this phone's keys sign with no Face ID on them (nothing to ask).
     static func unlockAhead(reason: String) -> FaceIDAhead<LAContext>? {
-        guard biometric else { return nil }
+        guard biometric else {
+            // **NO FACE ID IS NOT NO CHECK (security review 2026-12-18).** A
+            // phone with no biometrics when its account was made holds keys
+            // with nothing on them; the passcode is asked here instead, so
+            // the unlocked phone in someone else's hand still cannot send.
+            #if DEBUG && targetEnvironment(simulator)
+            return nil // a simulator has no passcode
+            #else
+            let context = LAContext()
+            context.localizedReason = reason
+            return FaceIDAhead(context: context) { [context] in
+                (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
+            }
+            #endif
+        }
         let context = LAContext()
         context.localizedReason = reason
         // The key takes Face ID alone (`.biometryCurrentSet`), so no
@@ -411,7 +425,21 @@ enum YourAccountKey {
         guard status == errSecSuccess, let blob = out as? Data else { throw Failure.keychainRefused(status) }
         // Face ID asked at the tap (prd §1687): its context, already passed,
         // signs with no second prompt. Later signatures ask as before.
-        let context = try await ahead?.take() ?? LAContext()
+        let context: LAContext
+        if let given = try await ahead?.take() {
+            context = given
+        } else {
+            context = LAContext()
+            #if !(DEBUG && targetEnvironment(simulator))
+            // A key with no Face ID on it asks the passcode itself, every
+            // signature not already asked for (security review 2026-12-18).
+            if !biometric {
+                guard (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true else {
+                    throw Failure.enclaveRefused
+                }
+            }
+            #endif
+        }
         context.localizedReason = reason
         let key = try SecureEnclave.P256.Signing.PrivateKey(dataRepresentation: blob, authenticationContext: context)
         let raw = [UInt8](try key.signature(for: AccountDigest(Data(digest))).rawRepresentation)

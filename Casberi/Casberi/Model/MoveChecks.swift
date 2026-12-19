@@ -33,9 +33,9 @@ enum MoveChecks {
             ($0.walletAddress == asKept || $0.walletAddress == me)
                 && $0.transferDirection == "sent" && $0.counterpartyAddress != nil
         })
-        descriptor.propertiesToFetch = [\.walletAddress, \.counterpartyAddress, \.createdAt]
+        descriptor.propertiesToFetch = [\.walletAddress, \.counterpartyAddress, \.createdAt, \.transferAmount, \.securityFlag]
         var out: [String: Date] = [:]
-        for t in (try? context.fetch(descriptor)) ?? [] where t.walletAddress?.lowercased() == me {
+        for t in (try? context.fetch(descriptor)) ?? [] where t.walletAddress?.lowercased() == me && t.paidSomething {
             guard let cp = t.counterpartyAddress?.lowercased() else { continue }
             if out[cp].map({ $0 < t.createdAt }) ?? true { out[cp] = t.createdAt }
         }
@@ -169,5 +169,15 @@ enum MoveChecks {
         func put(report: MoveWarnings.Report, _ key: String) { reports[key] = (report, .now) }
         func creation(_ key: String) -> MoveWarnings.Creation? { creations[key] }
         func put(creation: MoveWarnings.Creation, _ key: String) { creations[key] = creation }
+    }
+}
+
+extension Thing {
+    /// A "sent" row that moved something and is not flagged (security review
+    /// 2026-12-18). Anyone may call `transferFrom(you, lookalike, 0)`, so a
+    /// zero or flagged "sent" row is no proof you ever paid that address: it
+    /// must never make a look-alike known.
+    var paidSomething: Bool {
+        !isFlagged && (WalletFlow.parseAmount(transferAmount ?? "").amount ?? 0) > 0
     }
 }

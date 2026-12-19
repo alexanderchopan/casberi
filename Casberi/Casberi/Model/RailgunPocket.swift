@@ -256,8 +256,10 @@ enum RailgunPocket {
             calls += try await feeCalls(wei: feesWei)
         }
         let hash = try await carried(calls, reason: String(localized: "Move to private"), stage: stage)
+        #if DEBUG
         NSLog("railgunPocket| shielded | %@ | %@ of %@%@", hash ?? "not yet seen", amount, token,
               feesWei.map { " | with \($0) wei for fees" } ?? "")
+        #endif
         if feesWei != nil { RailgunHoldings.shared.movedIn(token: weth) }
         RailgunHoldings.shared.movedIn(token: token)
         return hash
@@ -293,7 +295,9 @@ enum RailgunPocket {
         }
         let hash = try await carried([(to: u.tx.to, data: u.tx.data, value: PrivateMoney.decimal(hex: u.tx.value))],
                                      reason: String(localized: "Send from Railgun"), stage: stage)
+        #if DEBUG
         NSLog("railgunPocket| unshielded | %@ | %@ of %@ to %@ | proof %d ms", hash ?? "not yet seen", amount, token, YourAccount.short(to), u.proofMs)
+        #endif
         return hash
     }
 
@@ -336,7 +340,9 @@ enum RailgunPocket {
               recipients.allSatisfy({ $0.to.lowercased() == account }) else { throw Failure.notRailgun }
         let hash = try await carried([(to: tx.to, data: tx.data, value: PrivateMoney.decimal(hex: tx.value))],
                                      reason: String(localized: "Take it back"), stage: stage)
+        #if DEBUG
         NSLog("railgunPocket| taken back | %@ | shield %@ | proof %d ms", hash ?? "not yet seen", txid, prepared.proofMs ?? 0)
+        #endif
         return hash
     }
 
@@ -373,8 +379,10 @@ enum RailgunPocket {
         guard RailgunRouting.covers(amount: wanted, of: token, fee: fee, in: feeToken, spendable: spendable) else {
             throw Failure.feeNotCovered
         }
+        #if DEBUG
         NSLog("railgunPocket| quoted | %@ of %@ to %@ | fee %@ of %@ | %d ms", amount, token, YourAccount.short(to),
               PrivateMoney.decimal(hex: q.fee), feeToken, q.ms)
+        #endif
         return q
     }
 
@@ -388,8 +396,10 @@ enum RailgunPocket {
         unlocked()
         let sent = try await RailgunEngine.shared.broadcastSend(token: q.token, amount: q.amount, to: q.to,
                                                                 feeToken: q.feeToken, fee: q.fee)
+        #if DEBUG
         NSLog("railgunPocket| broadcast | %@ | %@ of %@ to %@ | proof %d ms", sent.txHash, PrivateMoney.decimal(hex: q.amount),
               q.token, YourAccount.short(q.to), sent.proofMs)
+        #endif
         return sent.txHash
     }
 
@@ -455,9 +465,13 @@ enum RailgunPocket {
                                                       gas: leftoverShieldGas, tip: fees.tip, maxFee: fees.maxFee,
                                                       nonceAt: "latest") { _, _ in }
                 RailgunHoldings.shared.movedIn(token: RailgunRouting.eth)
+                #if DEBUG
                 NSLog("railgunPocket| leftover gas back | %@ | %@ wei from %@", hash, amount, YourAccount.short(address))
+                #endif
             } catch {
+                #if DEBUG
                 NSLog("railgunPocket| leftover gas stays | %@ | %@", YourAccount.short(address), String(describing: error))
+                #endif
             }
         }
     }
@@ -491,7 +505,9 @@ enum RailgunPocket {
         }
         let next = seen.filter(\.used).map { Int($0.index) + 1 }.max() ?? 0
         UserDefaults.standard.set(next, forKey: senderKey(root))
+        #if DEBUG
         NSLog("railgunPocket| senders found | %d used", next)
+        #endif
     }
 
     /// Sends `amount` of `token` from your Railgun wallet to `to` with no
@@ -522,7 +538,9 @@ enum RailgunPocket {
             stage(String(localized: "Paying its gas from your private ETH…"))
             let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: PrivateMoney.plain(short), to: sender.address,
                                                       reason: String(localized: "Send from Railgun"))
+            #if DEBUG
             NSLog("railgunPocket| sender gas | %@ | %@ wei | %@", YourAccount.short(sender.address), PrivateMoney.plain(short), tx)
+            #endif
             guard try await FreshSigner.landed(tx, on: network) else { throw Failure.gasOnItsWay }
         }
         stage(String(localized: "Proving on this iPhone…"))
@@ -548,7 +566,9 @@ enum RailgunPocket {
             // Sent: the next send takes a new sender, whatever this one does.
             UserDefaults.standard.set(Int(sender.index - FreshAddress.senderBase) + 1, forKey: senderKey(sender.root))
         }
+        #if DEBUG
         NSLog("railgunPocket| sent from a fresh sender | %@ | %@ of %@ to %@ | proof %d ms", hash, amount, token, YourAccount.short(to), u.proofMs)
+        #endif
         return hash
     }
 
@@ -559,7 +579,9 @@ enum RailgunPocket {
         try await open(reason: nil)
         let calls = try await feeCalls(wei: wei)
         let hash = try await carried(calls, reason: String(localized: "Move to private"), stage: stage)
+        #if DEBUG
         NSLog("railgunPocket| fees added | %@ | %@ wei", hash ?? "not yet seen", wei)
+        #endif
         return hash
     }
 
@@ -615,8 +637,10 @@ enum RailgunPocket {
         // The calls as written (public: tokens, router, amounts), to replay a
         // refused estimate (2026-11-18: "RelayAdapt multicall failed at index 1").
         for (i, c) in wire.calls.enumerated() { NSLog("railgunPocket| swap call %d | %@ | %@", i, c.to, c.data) }
+        #if DEBUG
         NSLog("railgunPocket| swap amounts | gross %@ | net %@ | out %@ | least %@ | venue %@", amount, net, quote.buyAmount, quote.minimumBuy,
               quote.route.map { "\($0.venue.kind)" } ?? "none")
+        #endif
         #endif
         // A broadcaster that carries relay-adapt sends, paid in a token it
         // takes that you hold; else a fresh sender, its gas your private ETH.
@@ -634,8 +658,10 @@ enum RailgunPocket {
             }
         }
         if broadcast == nil, !(await privateGasCovers(gas: FreshTx.railgunSwapGas)) { throw Failure.noPrivateGas }
+        #if DEBUG
         NSLog("railgunPocket| swap quoted | %@ of %@ for %@ of %@ | %@", amount, sellToken, back, buyToken,
               broadcast.map { "fee \(PrivateMoney.decimal(hex: $0.fee)) of \($0.feeToken)" } ?? "fresh sender")
+        #endif
         return SwapPlan(wire: wire, quote: quote, broadcast: broadcast, buyBack: back)
     }
 
@@ -648,7 +674,9 @@ enum RailgunPocket {
         try await PrivateRootKey.unlock(reason: String(localized: "Swap in Railgun"))
         unlocked()
         let sent = try await RailgunEngine.shared.broadcastSwap(plan.wire)
+        #if DEBUG
         NSLog("railgunPocket| swapped | %@ | %@ for %@ | proof %d ms", sent.txHash, plan.wire.token, plan.wire.buyToken, sent.proofMs)
+        #endif
         return sent.txHash
     }
 
@@ -695,7 +723,9 @@ enum RailgunPocket {
                                               tip: fees.tip, maxFee: fees.maxFee) { _, _ in
             UserDefaults.standard.set(Int(sender.index - FreshAddress.senderBase) + 1, forKey: senderKey(sender.root))
         }
+        #if DEBUG
         NSLog("railgunPocket| swapped from a fresh sender | %@ | %@ for %@ | proof %d ms", hash, wire.token, wire.buyToken, p.proofMs)
+        #endif
         return hash
     }
 
@@ -757,8 +787,10 @@ enum RailgunPocket {
             }
         }
         if broadcast == nil, !(await privateGasCovers()) { throw Failure.noPrivateGas }
+        #if DEBUG
         NSLog("railgunPocket| transfer quoted | %@ of %@ | %@", amount, token,
               broadcast.map { "fee \(PrivateMoney.decimal(hex: $0.fee)) of \($0.feeToken)" } ?? "fresh sender")
+        #endif
         return TransferPlan(wire: wire, broadcast: broadcast)
     }
 
@@ -770,7 +802,9 @@ enum RailgunPocket {
         try await PrivateRootKey.unlock(reason: String(localized: "Send from Railgun"))
         unlocked()
         let sent = try await RailgunEngine.shared.broadcastTransfer(plan.wire)
+        #if DEBUG
         NSLog("railgunPocket| sent privately | %@ | %@ of %@ | proof %d ms", sent.txHash, plan.wire.amount, plan.wire.token, sent.proofMs)
+        #endif
         return sent.txHash
     }
 
@@ -815,7 +849,9 @@ enum RailgunPocket {
                                               tip: fees.tip, maxFee: fees.maxFee) { _, _ in
             UserDefaults.standard.set(Int(sender.index - FreshAddress.senderBase) + 1, forKey: senderKey(sender.root))
         }
+        #if DEBUG
         NSLog("railgunPocket| sent privately from a fresh sender | %@ | %@ of %@ | proof %d ms", hash, wire.amount, wire.token, p.proofMs)
+        #endif
         return hash
     }
 

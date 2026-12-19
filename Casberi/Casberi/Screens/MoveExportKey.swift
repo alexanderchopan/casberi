@@ -80,7 +80,9 @@ struct MoveExportKey: View {
         }
     }
 
-    var body: some View {
+    var body: some View { secretBody.modifier(ShowsSecret()) }
+
+    @ViewBuilder private var secretBody: some View {
         DSTray(title: title, height: 640, detents: [.large]) {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 switch stage {

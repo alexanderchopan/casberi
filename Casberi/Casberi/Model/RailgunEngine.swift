@@ -61,6 +61,23 @@ final class RailgunEngine: NSObject {
     static let storeID = UUID(uuidString: "6A5C0E1D-7A11-4C2E-9F3B-0A1100000001")!
     static var store: WKWebsiteDataStore { WKWebsiteDataStore(forIdentifier: storeID) }
 
+    /// The store's folder kept out of iCloud and computer backups (security
+    /// review 2026-12-18): the SDK keeps the notes it found there in plain
+    /// IndexedDB, and a backup is a copy that leaves the phone. What is lost
+    /// on a restore is rebuilt by the next scan.
+    static func keepOutOfBackups() {
+        let fm = FileManager.default
+        guard let library = fm.urls(for: .libraryDirectory, in: .userDomainMask).first else { return }
+        let root = library.appendingPathComponent("WebKit/WebsiteDataStore", isDirectory: true)
+        let id = storeID.uuidString.lowercased()
+        for name in (try? fm.contentsOfDirectory(atPath: root.path)) ?? [] where name.lowercased() == id {
+            var dir = root.appendingPathComponent(name, isDirectory: true)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? dir.setResourceValues(values)
+        }
+    }
+
     /// Deletes the kept trees and wallet records: the next open builds them
     /// again from the checkpoint.
     func forget() async throws {
@@ -91,8 +108,13 @@ final class RailgunEngine: NSObject {
             // the first resumes from the last block it read instead of
             // rebuilding them (prd §1713 item 9). What is kept is the public
             // pool and the SDK's wallet record, which it encrypts with the
-            // Keychain's key; no cookie is ever set, the page reaches no host.
+            // Keychain's key — but NOT the notes it found: the SDK keeps each
+            // decrypted commitment (amount, memo, 0zk addresses) in plain
+            // IndexedDB, so the folder stays out of backups
+            // (`keepOutOfBackups`, security review 2026-12-18). No cookie
+            // is ever set, the page reaches no host.
             config.websiteDataStore = Self.store
+            Self.keepOutOfBackups()
             config.setURLSchemeHandler(RailgunEngineScheme.shared, forURLScheme: Self.scheme)
             let controller = config.userContentController
             controller.addScriptMessageHandler(RailgunEngineNet(), contentWorld: .page, name: "railgunNet")
@@ -157,7 +179,16 @@ final class RailgunEngine: NSObject {
         }
         // The scan's progress, for the waiting row (prd §1885).
         if line.hasPrefix("progress ") { RailgunSync.shared.heard(line) }
+        // The page's lines name notes, amounts and addresses: a
+        // sysdiagnose would tie this phone to a broadcast (security review
+        // 2026-12-18). Release keeps only failures.
+        #if DEBUG
         NSLog("railgunEngine| page | %@", line)
+        #else
+        if line.localizedCaseInsensitiveContains("error") || line.localizedCaseInsensitiveContains("fail") {
+            NSLog("railgunEngine| page | a failure")
+        }
+        #endif
     }
 
     fileprivate func pageFailed(_ error: Error) {
@@ -348,6 +379,18 @@ final class RailgunEngine: NSObject {
 // MARK: - The page's process
 
 extension RailgunEngine: WKNavigationDelegate {
+    /// The engine's page never leaves its own origin (security review
+    /// 2026-12-18): a top-level navigation elsewhere would keep the network
+    /// bridges and the keys in memory under another page.
+    nonisolated func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                             decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        MainActor.assumeIsolated {
+            let url = navigationAction.request.url
+            let main = navigationAction.targetFrame?.isMainFrame ?? true
+            decisionHandler(!main || url?.scheme == "casberi-railgun" ? .allow : .cancel)
+        }
+    }
+
     /// iOS ends a web-content process that grows too large or that it
     /// reclaims in the background. The wallet and the trees went with it:
     /// drop the page, so the next call loads a fresh one and the caller opens

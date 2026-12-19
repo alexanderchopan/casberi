@@ -1330,6 +1330,10 @@ struct MoveSecurity: View {
 enum MoveRecovery {
     /// The failures, worded per network; empty when every one moved.
     static func move(_ networks: [YourAccountOp.Network], to index: Int) async -> [String] {
+        // The same-phone wait, said once rather than per network.
+        if index > 0, case let opens = YourAccountRecovery.sameDeviceOpens(), opens > .now {
+            return [String(localized: "Face ID changed on this iPhone, so moving your account here opens \(opens.formatted(date: .abbreviated, time: .shortened)). Nothing was moved.")]
+        }
         var failed: [String] = []
         for net in networks {
             do {

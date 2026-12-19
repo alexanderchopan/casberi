@@ -868,7 +868,9 @@ extension FeedScreen {
                         DSHaptic.success()
                         chrome.flash(String(localized: "Back in your account"), tone: .success)
                     }
+                    #if DEBUG
                     NSLog("railgunTakeBack| %@ | %@", txid, hash ?? "not yet seen")
+                    #endif
                 } catch {
                     chrome.flash(RailgunMove.words(error))
                     break
@@ -892,7 +894,9 @@ extension FeedScreen {
                 if let hash = await PrivateTakeBack.shared.run(note, context: modelContext) {
                     DSHaptic.success()
                     chrome.flash(PrivateMoney.takenBackTitle(figure: figure, to: WalletPrivateAsks.owner), tone: .success)
+                    #if DEBUG
                     NSLog("privateTakeBack| steps | %@", hash)
+                    #endif
                 } else {
                     if case .failed(let why) = PrivateTakeBack.shared.stage(note) { chrome.flash(why) }
                     break
@@ -995,7 +999,9 @@ struct WalletPrivateAsks: View {
             DSHaptic.success()
             chrome.flash(PrivateMoney.takenBackTitle(figure: ask.figure, to: Self.owner), tone: .success)
             chrome.refreshRooms()
+            #if DEBUG
             NSLog("privateTakeBack| row | %@", hash)
+            #endif
         }
     }
 }

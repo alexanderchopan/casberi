@@ -9,6 +9,9 @@ import SwiftUI
 /// "Ask Casberi", "Search Casberi" and "What's my week" went with the ask
 /// (2026-10-01): the app no longer answers questions on the device.
 struct SaveThingIntent: AppIntent {
+    /// Never from a locked phone (security review 2026-12-18): Siri on the
+    /// lock screen neither reads the corpus nor writes into it.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Save to Casberi"
     static let description = IntentDescription(
         "Saves text or a link as a thing — no app, no destination decision.")

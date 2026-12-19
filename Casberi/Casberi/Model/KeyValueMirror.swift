@@ -200,8 +200,12 @@ final class KeyValueMirror<Entry: KeyValueMirrored> {
 
         var merged = snapshot()
         var changed = false
+        // A stamp from the future is no stamp (security review 2026-12-18):
+        // one dated 2099 would win every merge forever, an entry no
+        // deletion removes or a deletion no entry outlives.
+        let horizon = Date().addingTimeInterval(24 * 60 * 60)
 
-        for (key, remote) in remoteEntries {
+        for (key, remote) in remoteEntries where remote.mirrorStamp <= horizon {
             // A deletion here that happened after their edit stands.
             if let deletedHere = tombstones[key], deletedHere >= remote.mirrorStamp { continue }
             guard let winner = newer(remote, merged[key]) else { continue }
@@ -209,7 +213,7 @@ final class KeyValueMirror<Entry: KeyValueMirrored> {
             changed = true
         }
 
-        for (key, deletedThere) in remoteTombstones {
+        for (key, deletedThere) in remoteTombstones where deletedThere <= horizon {
             if let standing = merged[key], standing.mirrorStamp <= deletedThere {
                 merged.removeValue(forKey: key)
                 changed = true

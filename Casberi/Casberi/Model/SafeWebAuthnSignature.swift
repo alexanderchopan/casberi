@@ -30,10 +30,8 @@ enum SafeWebAuthn {
 
     /// `SafeWebAuthnSignerFactory` 0.2.1, deployed through Safe's singleton
     /// factory — one address on every chain it reached. Never TRUSTED: the
-    /// signer reads code at it before offering the route, and reads the
-    /// signer address back from the factory rather than deriving it (the
-    /// derivation needs the proxy's creation code, which only the compiler
-    /// has).
+    /// signer reads code at it before offering the route, and derives each
+    /// signer's address itself (`signerAddress`).
     static let factory = "0x1d31F259eE307358a26dFb23EB365939E8641195"
     /// RIP-7212's P-256 precompile, tried first where the chain has it.
     static let precompile = 0x100
@@ -113,6 +111,41 @@ enum SafeWebAuthn {
     }
 
     // MARK: - Calldata
+
+    /// The factory's `SINGLETON()`, the signer every proxy delegates to.
+    static let singleton = "0x4E27b51350e6c2083EE19011120F50DAfEc5CA50"
+
+    /// `type(SafeWebAuthnSignerProxy).creationCode` as factory 0.2.1 embeds
+    /// it: 437 bytes cut from the factory's deployed code, keccak
+    /// 0d5fd9a9…bbcc. Checked against `getSigner` on Ethereum and Base for
+    /// random keys (2026-12-18) and by `safe-signer-selftest.sh`.
+    static let proxyCreationCode: [UInt8] = SafeABI.hexBytes("0x"
+        + "610100346100ad57601f6101b538819003918201601f19168301916001600160401b038311848410176100b257808492"
+        + "6080946040528339810103126100ad578051906001600160a01b03821682036100ad5760208101516040820151606090"
+        + "920151926001600160b01b03841684036100ad5760805260a05260c05260e05260405160ec90816100c9823960805181"
+        + "6082015260a05181604d015260c051816027015260e0518160010152f35b600080fd5b634e487b7160e01b6000526041"
+        + "60045260246000fdfe7f000000000000000000000000000000000000000000000000000000000000000060b63601527f"
+        + "000000000000000000000000000000000000000000000000000000000000000060a03601527f00000000000000000000"
+        + "0000000000000000000000000000000000000000000036608001523660006080376000806056360160807f0000000000"
+        + "0000000000000000000000000000000000000000000000000000005af43d600060803e60b1573d6080fd5b3d6080f3fe"
+        + "a26469706673582212201660515548d15702d720bbc046b457ca85e941a4559ab9f9518488e4c82e5ee964736f6c6343"
+        + "00081a0033") ?? []
+
+    /// **A SIGNER'S ADDRESS IS DERIVED, NEVER READ (security review
+    /// 2026-12-18).** The factory's own CREATE2 — salt zero, the proxy's
+    /// creation code then `singleton, x, y, verifiers` — so no node can
+    /// name the address that becomes an owner. Reading `getSigner` from a
+    /// node let one lying answer add its own key as a threshold-1 owner.
+    static func signerAddress(x: [UInt8], y: [UInt8]) -> String? {
+        guard x.count == 32, y.count == 32, proxyCreationCode.count == 437,
+              let single = SafeABI.word(address: singleton),
+              let verifiers = verifiersWord,
+              let factoryWord = SafeABI.word(address: factory)
+        else { return nil }
+        let codeHash = Keccak256.hash(proxyCreationCode + single + x + y + verifiers)
+        let digest = Keccak256.hash([0xff] + Array(factoryWord.suffix(20)) + [UInt8](repeating: 0, count: 32) + codeHash)
+        return EIP55.checksum("0x" + Keccak256.hexString(Array(digest.suffix(20))))
+    }
 
     static func getSignerCalldata(x: [UInt8], y: [UInt8]) -> String? {
         guard x.count == 32, y.count == 32,

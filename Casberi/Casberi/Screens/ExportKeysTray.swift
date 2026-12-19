@@ -29,7 +29,9 @@ struct ExportKeysTray: View {
     var fresh: [FreshAddress.Entry] = []
     var openFresh: (FreshAddress.Entry) -> Void = { _ in }
 
-    var body: some View {
+    var body: some View { secretBody.modifier(ShowsSecret()) }
+
+    @ViewBuilder private var secretBody: some View {
         DSTray(title: String(localized: "Export keys"), height: 560, detents: [.height(560), .large]) {
             VStack(alignment: .leading, spacing: 0) {
                 // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**

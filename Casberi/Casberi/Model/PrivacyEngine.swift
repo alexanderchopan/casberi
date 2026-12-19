@@ -337,6 +337,18 @@ final class PrivacyEngine: NSObject {
 // MARK: - The page's process
 
 extension PrivacyEngine: WKNavigationDelegate {
+    /// The engine's page never leaves its own origin (security review
+    /// 2026-12-18): a top-level navigation elsewhere would keep the network
+    /// bridges and the keys in memory under another page.
+    nonisolated func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                             decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        MainActor.assumeIsolated {
+            let url = navigationAction.request.url
+            let main = navigationAction.targetFrame?.isMainFrame ?? true
+            decisionHandler(!main || url?.scheme == "casberi-engine" ? .allow : .cancel)
+        }
+    }
+
     /// iOS ends a web-content process that grows too large (a proof is the
     /// engine's peak, ~455 MB measured for transact_2x2) or that it reclaims
     /// in the background. Its keys and notes went with it: drop the page, so

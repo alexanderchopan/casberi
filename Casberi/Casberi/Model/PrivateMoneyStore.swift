@@ -194,7 +194,9 @@ final class PrivateMoneyStore {
         }, uniquingKeysWith: { a, _ in a })
         earnedAt[account] = .now
         for p in answer.pools where p.status != "ok" {
+            #if DEBUG
             NSLog("privateMoney| earned | %@… | unavailable | %@", String(p.share.prefix(8)), p.reason ?? "-")
+            #endif
         }
     }
 
@@ -286,7 +288,9 @@ final class PrivateMoneyStore {
             }
             apys[r.key] = apy
             feeBps[r.key] = fee
+            #if DEBUG
             NSLog("privateMoney| yield | %@ | rate %@ | fee %d bps | %.4f%%", r.symbol, rates[r.key] ?? "-", fee, apy * 100)
+            #endif
         }
         // What Round-ups' next move needs, an account's first included.
         if network?.chainId == PrivacyNetwork.ethereum.chainId { await RoundUpsFirstMove.shared.read() }
@@ -427,7 +431,9 @@ final class PrivateMoneyStore {
             if let data = try? JSONEncoder().encode(Date()) { DefaultsWrite.set(data, forKey: Self.pricedAtKey) }
         }
         let held = storedHolding()
+        #if DEBUG
         NSLog("privateMoney| worth | $%.2f | %d prices", held.first?.usd ?? 0, prices.count)
+        #endif
         return held
     }
 
@@ -557,8 +563,10 @@ final class PrivateMoneyStore {
         }
         notes = notes.filter { !($0.root == root && $0.chainId == network.chainId) } + next
         save()
+        #if DEBUG
         NSLog("privateMoney| reconciled | %@ | %@ | %d notes | spendable %@", root ?? PrivateRoot.legacy, network.name, next.count,
               PrivateMoney.spendable(next, chainId: network.chainId, rates: rates))
+        #endif
     }
 
     private static func isShare(_ token: String, on network: PrivacyNetwork) -> Bool {
@@ -619,12 +627,16 @@ final class PrivateMoneyStore {
             // Never seen by the ASP hours on: no deposit was made, so no
             // row says it is being checked (prd §1942).
             if PrivateMoney.aspNeverSaw(data), Date().timeIntervalSince(note.at) > PrivateMoney.neverSeenAfter {
+                #if DEBUG
                 NSLog("privateMoney| asp never saw | %@… | kept %@ | removed", String(note.commitment.prefix(10)),
                       note.at.formatted(.iso8601))
+                #endif
                 remove(commitment: note.commitment)
                 continue
             }
+            #if DEBUG
             NSLog("privateMoney| asp | %@… | %@", String(note.commitment.prefix(10)), status.rawValue)
+            #endif
             guard status != note.status, let i = notes.firstIndex(where: { $0.commitment == note.commitment }) else { continue }
             let was = note.status
             notes[i].status = status
@@ -653,7 +665,9 @@ final class PrivateMoneyStore {
                          amount: "100000000000000", decimals: 18, chainId: PrivacyNetwork.sepolia.chainId,
                          tx: "", at: at, status: status)
         }
+        #if DEBUG
         NSLog("privateMoney| needs samples | %d", samples.count)
+        #endif
     }
 
     /// `-privateMoneySample YES|mainnet|none|clear`: notes no pool holds — one
@@ -692,7 +706,9 @@ final class PrivateMoneyStore {
                                share: usdc.share))
         }
         save()
+        #if DEBUG
         NSLog("privateMoney| sample | %d rows", rows.count)
+        #endif
     }
     #endif
 }

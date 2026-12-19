@@ -35,7 +35,6 @@ No platform passkey or relying party is involved: the app builds the WebAuthn da
 | Aztec root | iCloud Keychain, `AfterFirstUnlock` | Yes | App-level check on reveal (`Model/Aztec/AztecRoot.swift`) |
 | Private-money root | iCloud Keychain, `AfterFirstUnlock`. Privacy Pools, Railgun and fresh-address keys derive from it by HKDF. | Yes | App-level check on spend (`PrivateRootKey.swift`, `PrivateRoot.swift`) |
 | Note-lock key | iCloud Keychain, `AfterFirstUnlock` | Yes | Device-owner authentication to open a note (`NoteLock.swift`) |
-| Logos key | Keychain, `WhenUnlockedThisDeviceOnly`. Testnet only; the file says not to reuse it for real value. | No | See `LogosKey.swift` |
 
 `scripts/keychain-audit.py` fails the build on a Keychain item whose policy is not one of the declared ones, and lists every synchronizable exemption.
 
@@ -81,6 +80,7 @@ Each page's Content-Security-Policy allows no outside host. Key material crosses
 ## Data at rest
 
 - The store and the Keychain rely on iOS data protection. Explicit file protection is set for the Privacy Pools engine's files and the note trash.
+- The Aztec engine's two stores (wallet and PXE) are encrypted with keys derived from the Aztec root. Railgun's SDK keeps the notes it found (amounts, memos, 0zk addresses) in plain IndexedDB in the app's container; that folder is kept out of iCloud and computer backups, and a restore rescans.
 - A locked note's title, words, picture and links are sealed with ChaChaPoly under the note-lock key. Copies that reached CloudKit or a backup before locking are not covered (`Model/NoteLock.swift`).
 - The share extension and widgets have the app group and nothing else (`Casberi/ShareExtension/`, `Casberi/CasberiWidgets/`).
 
@@ -88,8 +88,13 @@ Each page's Content-Security-Policy allows no outside host. Key material crosses
 
 - **iCloud Keychain is the recovery boundary.** Whoever holds the person's iCloud Keychain holds the recovery key, and can move the account (`docs/specs/safe-wallet-spec.md`). The same holds for the Aztec and private-money roots.
 - **The co-signer is enforced on chain for the Safe, by the app for Aztec.** An altered app could skip the Aztec co-signer (`docs/specs/aztec-security-model.md`).
-- **Third parties in the path.** Public bundlers, Safe's transaction service, Railgun broadcasters, the Privacy Pools relayer and association-set provider, Alchemy and Zerion for balances. Each can withhold or delay; none holds a key.
+- **Third parties in the path.** Public bundlers, Safe's transaction service, Railgun broadcasters, the Privacy Pools relayer and association-set provider, Alchemy and Zerion for balances. Each can withhold or delay; none holds a key. A bundler also prices the fee: it is held under five times the node's gas price and under a per-network ceiling (`YourAccountChain.feeCeiling`).
+- **No node names an owner.** Every WebAuthn signer address that becomes or is checked as an owner is derived on the phone from the factory's CREATE2 (`SafeWebAuthn.signerAddress`), never read from `getSigner`.
+- **Pages in Casberi's browser** sign only typed data no contract can act on (no `verifyingContract`, no permit, order or Safe shape), get the account only on the site Casberi opened, and can never call the account itself (`BrowserEthereum.typedRefusal`, `touchesAccount`, `sameSite`).
+- **Face ID, not the passcode, wherever Face ID is set up.** Private-money spends, key reveals and the recovery key ask biometrics-only when the phone has them, the passcode only on a phone with none (`OwnerCheck`). A thief who resets Face ID with the passcode still meets the recovery key: Stolen Device Protection, or the co-signer, is the defence there.
+- **Pairing from a link always asks.** A `casberi://pair` link never pairs on its own; its proposal is held for a tap, by its pairing topic (`SafePeer.linkTopics`). The phone never co-signs a Safe transaction that pays a gas refund (`SafeSigner.paysNoRefund`).
+- **What leaves for a model is redacted.** The keyed librarian and the agent see corpus text through `SecretScan`, which hides recovery phrases, keys, card numbers, codes and claim-link keys, and skip any source the person shut out.
 - **Warnings depend on outside data** (GoPlus, Blockscout, the OFAC list) and do not block.
 - **Marked UNMEASURED in the source.** Some paths have not been exercised against the live service; each says so at the top of its file. Search for `UNMEASURED`.
 - **Aztec private send and exit have not moved real money** (`docs/specs/aztec-security-model.md`).
-- **No audit and no bug bounty.** Reporting: `SECURITY.md`.
+- **No audit and no bug bounty.** An internal code review on 2026-12-18 is not an audit. Reporting: `SECURITY.md`.

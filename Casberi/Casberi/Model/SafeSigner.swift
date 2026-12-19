@@ -308,6 +308,12 @@ enum SafeSigner {
         /// The factory verified the Enclave assertion and did not accept it.
         /// The bytes are discarded.
         case signatureNotAccepted
+        /// A non-zero `gasPrice`: Safe's `handlePayment` would pay
+        /// `(gasUsed + baseGas) × gasPrice` in `gasToken` to `refundReceiver`
+        /// (or the executor) out of the Safe — a "moves nothing" transaction
+        /// that drains it. Nothing on the sign block shows those fields, so
+        /// none is signed (security review 2026-12-18).
+        case paysRefund
     }
 
     /// A transaction that has passed every refusal and is ready for a tap.
@@ -507,6 +513,9 @@ enum SafeSigner {
         guard let railCalldata = SafeCall.getTransactionHash(tx) else {
             return .failure(.proposalUnreadable)
         }
+        // (0) No refund. Safe pays one only when gasPrice is non-zero, and
+        // the sign block never shows gasPrice, gasToken or refundReceiver.
+        guard SafeSigner.paysNoRefund(tx) else { return .failure(.paysRefund) }
         async let thresholdRead = call(rail, to: safeAddress, data: SafeCall.getThresholdSelector)
         async let ownersRead = call(rail, to: safeAddress, data: SafeCall.getOwnersSelector)
         async let railRead = call(rail, to: safeAddress, data: railCalldata)
@@ -577,6 +586,14 @@ enum SafeSigner {
             standing: Standing(safeAddress: safeAddress, seg: rail.seg,
                                ownerCount: owners.count, threshold: threshold),
             signer: signer))
+    }
+
+    /// True when the transaction can pay no refund: `gasPrice` is zero
+    /// (Safe skips `handlePayment` then, whatever baseGas, gasToken and
+    /// refundReceiver say). Safe's own apps always propose zero.
+    static func paysNoRefund(_ tx: SafeTransaction) -> Bool {
+        let price = tx.gasPrice.trimmingCharacters(in: .whitespaces)
+        return !price.isEmpty && price.allSatisfy { $0 == "0" }
     }
 
     private static func call(_ rail: Rail, to: String, data: String) async -> String? {

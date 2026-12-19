@@ -1314,7 +1314,7 @@ struct ThingSheetView: View {
         // zk.money's own claim page: your account is the wallet it pays,
         // offered and never sending; no Aztec account (prd §1822).
         .sheet(item: $zkMoneyClaim) { link in
-            AztecBrowserView(url: link.url, ethereum: true, desktop: true)
+            AztecBrowserView(url: link.url, ethereum: true, desktop: true, throughTor: true)
                 .presentationDragIndicator(.visible)
         }
         .background {
@@ -4550,9 +4550,11 @@ struct ThingSheetView: View {
                        day: thing.capturedAt,
                        // The address alone — the face is the sender, and the
                        // app beside it ran the line off the clock.
-                       line: sender.flatMap(Self.mailAddress) ?? thing.source) {
+                       // The envelope's address, never one typed into the
+                       // display name (security review 2026-12-18).
+                       line: thing.authorEmail ?? sender.flatMap(Self.mailAddress) ?? thing.source) {
             if let sender {
-                SenderInitial(sender: sender, size: DS.Face.row)
+                SenderInitial(sender: sender, size: DS.Face.row, email: thing.authorEmail)
             } else {
                 BridgeIcon(name: thing.source, size: DS.Face.row, circular: true)
             }

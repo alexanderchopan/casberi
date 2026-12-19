@@ -91,13 +91,17 @@ enum PrivateAccount {
             let has = Decimal(string: try await PrivacyTestnetSender.balance(of: owner)) ?? 0
             if has < need, let value = PrivateMoney.hex(PrivateMoney.plain(need - has)) {
                 let hash = try await PrivacyTestnetSender.send(.init(to: owner, data: "0x", value: value))
+                #if DEBUG
                 NSLog("privateRoot| owner funded | %@ | %@ wei | %@", YourAccount.short(owner), PrivateMoney.plain(need - has), hash)
+                #endif
             }
         }
         for (i, tx) in registration.txs.enumerated() {
             stage?(i + 1)
             let hash = try await PrivacyTestnetSender.send(tx, key: key, from: owner)
+            #if DEBUG
             NSLog("privateRoot| register %d | %@", i + 1, hash)
+            #endif
         }
     }
 }

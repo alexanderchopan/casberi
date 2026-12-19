@@ -257,10 +257,10 @@ enum WalletSafety {
         var descriptor = FetchDescriptor<Thing>(predicate: #Predicate {
             $0.transferDirection == "sent" && $0.counterpartyAddress != nil
         })
-        descriptor.propertiesToFetch = [\.walletAddress, \.counterpartyAddress]
+        descriptor.propertiesToFetch = [\.walletAddress, \.counterpartyAddress, \.transferAmount, \.securityFlag]
         let things = (try? context.fetch(descriptor)) ?? []
         var out: [String: Set<String>] = [:]
-        for t in things {
+        for t in things where t.paidSomething {
             guard let owner = t.walletAddress?.lowercased(), ownerSet.contains(owner),
                   let cp = t.counterpartyAddress?.lowercased() else { continue }
             out[owner, default: []].insert(cp)

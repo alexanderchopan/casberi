@@ -76,9 +76,11 @@ enum TorRoute {
     /// Whether `host` may be read directly once Tor refused it
     /// (`NetworkReach.Endpoint.directWhenRefused`).
     ///
-    /// **THE QUOTE MAY, THE RELAY NEVER (spec 2026-12-10 item 12).** A fee
-    /// quote or the relayer's details name no one; the relay itself is your
-    /// private send, and posted from your IP it ties the withdrawal to you.
+    /// **THE RELAYER'S DETAILS MAY; THE QUOTE AND THE RELAY NEVER (spec
+    /// 2026-12-10 item 12, security review 2026-12-18).** The relayer's
+    /// details name no one. A committed quote names the recipient and signs
+    /// the fee the relay carries, and the relay is your private send: either
+    /// posted from your IP ties the withdrawal to you.
     /// A path under `neverDirect` is not read around Tor whatever its host:
     /// Tor's refusal is the answer, and the move says so.
     static func fallsBack(host: String?, path: String = "") -> Bool {
@@ -89,7 +91,11 @@ enum TorRoute {
 
     /// Paths that never go around Tor: 0xBow's relay (`/v1/relay/…`, the
     /// send itself, its registration and its batches).
-    static let neverDirect = ["/v1/relay/"]
+    /// And its committed quotes (`/v1/quote/…`, security review 2026-12-18):
+    /// a quote with `commit: true` names the recipient, and its signed fee
+    /// commitment rides into the relay, so a direct quote ties your IP to
+    /// the withdrawal as surely as a direct relay.
+    static let neverDirect = ["/v1/relay/", "/v1/quote/"]
 
     /// Whether this request is one `neverDirect` keeps on Tor.
     static func isRelay(path: String) -> Bool {
@@ -121,6 +127,17 @@ enum TorRoute {
         if let btc = url.range(of: #"/address/(bc1[02-9ac-hj-np-z]{8,87}|[13][1-9A-HJ-NP-Za-km-z]{25,34})"#,
                                options: .regularExpression) {
             return String(url[btc].dropFirst("/address/".count))
+        }
+        // A Solana wallet (security review 2026-12-18): Zerion's
+        // `/wallets/<base58>/…` and an RPC call whose first param is the
+        // address. Unkeyed, every followed Solana wallet shared one exit.
+        if let sol = url.range(of: #"/wallets/[1-9A-HJ-NP-Za-km-z]{32,44}(?=[/?]|$)"#, options: .regularExpression) {
+            return String(url[sol].dropFirst("/wallets/".count))
+        }
+        if let regex = try? NSRegularExpression(pattern: #""params"\s*:\s*\[\s*"([1-9A-HJ-NP-Za-km-z]{32,44})""#),
+           let m = regex.firstMatch(in: bodyText, range: NSRange(bodyText.startIndex..., in: bodyText)),
+           let r = Range(m.range(at: 1), in: bodyText) {
+            return String(bodyText[r])
         }
         return host
     }

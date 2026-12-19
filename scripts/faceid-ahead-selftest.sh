@@ -70,20 +70,22 @@ wiring() {
   local key="$1" move="$2" lend="$3"
   strip() { grep -v '^[[:space:]]*//' "$1"; }
   local SIGN; SIGN=$(strip "$key" | awk '/private static func sign\(_ digest: \[UInt8\], item:/,/^    }/')
-  print -r -- "$SIGN" | grep -q 'let context = try await ahead?.take() ?? LAContext()' \
+  print -r -- "$SIGN" | grep -q 'if let given = try await ahead?.take() {' \
     || { echo "  ✗ the signature no longer takes the Face ID asked at the tap"; return 1; }
   print -r -- "$SIGN" | grep -q 'authenticationContext: context' \
     || { echo "  ✗ the Enclave key is not given the context"; return 1; }
   strip "$key" | grep -c '@TaskLocal static var ahead: FaceIDAhead<LAContext>?' > /dev/null \
     || { echo "  ✗ YourAccountKey.ahead is gone"; return 1; }
   local UA; UA=$(strip "$key" | awk '/static func unlockAhead\(reason/,/^    }/')
-  print -r -- "$UA" | grep -q 'guard biometric else { return nil }' \
-    || { echo "  ✗ a key with no Face ID on it is asked Face ID at the tap"; return 1; }
+  print -r -- "$UA" | grep -q 'evaluatePolicy(.deviceOwnerAuthentication, localizedReason' \
+    || { echo "  ✗ a key with no Face ID on it is not asked the passcode at the tap"; return 1; }
+  print -r -- "$SIGN" | grep -q 'if !biometric {' \
+    || { echo "  ✗ a signature with no Face ID on its key asks nothing"; return 1; }
   print -r -- "$UA" | grep -q 'evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics' \
     || { echo "  ✗ the ahead does not ask the policy the key is made under (biometryCurrentSet)"; return 1; }
 
   local TAP; TAP=$(strip "$move" | awk '/    private func sign\(\) \{/,/^    }/')
-  print -r -- "$TAP" | grep -q 'let unlock = YourAccountKey.unlockAhead(reason: reason)' \
+  print -r -- "$TAP" | grep -q 'let unlock = YourAccountKey.unlockAhead(reason: ' \
     || { echo "  ✗ Move no longer asks Face ID at the tap"; return 1; }
   # Asked before the work starts, never after it.
   local a w
@@ -175,11 +177,13 @@ mutate "a turned-down Face ID still signs" "$PURE" \
 mutate "refused never recorded" "$PURE" \
   'lock.withLock { answer = ok }' '_ = ok'
 mutate "the signature ignores the ahead" "$KEY" \
-  'let context = try await ahead?.take() ?? LAContext()' 'let context = LAContext()'
-mutate "a key with no Face ID asked Face ID" "$KEY" \
-  'guard biometric else { return nil }' ''
+  'if let given = try await ahead?.take() {' 'if let given = Optional<LAContext>.none {'
+mutate "a key with no Face ID asks nothing at the tap" "$KEY" \
+  'evaluatePolicy(.deviceOwnerAuthentication, localizedReason' 'evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason'
+mutate "a key with no Face ID signs unasked" "$KEY" \
+  'if !biometric {' 'if false {'
 mutate "Move asks no Face ID at the tap" "$MOVE" \
-  'let unlock = YourAccountKey.unlockAhead(reason: reason)' 'let unlock: FaceIDAhead<LAContext>? = nil'
+  'let unlock = YourAccountKey.unlockAhead(reason: roundUp' 'let unlock: FaceIDAhead<LAContext>? = nil; _ = (roundUp'
 mutate "the send does not carry it" "$MOVE" \
   'try await YourAccountKey.$ahead.withValue(unlock) {' 'try await YourAccountKey.$ahead.withValue(nil) {'
 mutate "a turned-down Face ID leaves the reads running" "$MOVE" \

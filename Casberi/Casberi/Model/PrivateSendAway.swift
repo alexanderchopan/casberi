@@ -115,7 +115,9 @@ enum PrivateSendAway {
             sender = (p.index, p.address, p.root)
             withdrawn = p.withdrawal
             left = p.amount
+            #if DEBUG
             NSLog("privateAway| finishing an earlier send | %@ | %@ wei", YourAccount.short(p.address), p.amount ?? "-")
+            #endif
         } else {
             sender = try await RailgunPocket.senderAddress()
             // Ask first that Across will carry it, so nothing leaves for a route that is shut.
@@ -130,7 +132,9 @@ enum PrivateSendAway {
             RailgunPocket.senderUsed(sender)
             keep(Pending(index: sender.index, address: sender.address, root: sender.root, chainId: chainId, payee: payee,
                          withdrawal: withdrawn, amount: amount))
+            #if DEBUG
             NSLog("privateAway| withdrawn to sender | %@ | %@ wei | %@", YourAccount.short(sender.address), amount, withdrawn)
+            #endif
         }
         await stage(String(localized: "Waiting for Ethereum…"))
         guard try await FreshSigner.landed(withdrawn, on: network, seconds: 600) else { throw Failure.onItsWay(withdrawn) }
@@ -151,8 +155,10 @@ enum PrivateSendAway {
               let value = PrivateMoney.hex(input) else { throw Failure.across(String(localized: "Across's terms changed")) }
         let estimate = Int(try await PrivateRPC.decimal(network, "eth_estimateGas",
                                                         [["from": sender.address, "to": FreshTx.awaySpoke, "data": data, "value": value]])) ?? 0
+        #if DEBUG
         NSLog("privateAway| deposit | %@ wei leaves, %@ arrives on %d | estimate %d of %d", input, quote.outputAmount, chainId,
               estimate, FreshTx.awayGas)
+        #endif
         guard estimate > 0, estimate <= FreshTx.awayGas else { throw Failure.gas }
         await stage(String(localized: "Moving it with Across…"))
         let hash = try await FreshSigner.sendAway(to: FreshTx.awaySpoke, data: data, value: value, index: sender.index,
@@ -161,7 +167,9 @@ enum PrivateSendAway {
             keep(nil)
             watch(sender, until: quote.fillDeadline)
         }
+        #if DEBUG
         NSLog("privateAway| sent | %@ | to %@ on %d", hash, YourAccount.short(payee), chainId)
+        #endif
         // A send kept before its amount was: what the sender held is what left.
         return Sent(hash: hash, symbol: "ETH", amount: left ?? held)
     }
@@ -217,15 +225,21 @@ enum PrivateSendAway {
                     let floorFee = (fees.maxFee - fees.tip) / 2 + fees.tip
                     let affordable = NSDecimalNumber(decimal: eth / Decimal(refundGas)).uint64Value
                     guard affordable >= floorFee else {
+                        #if DEBUG
                         NSLog("privateAway| refund waits for gas | %@ | %@ of %@", YourAccount.short(s.address), held, token)
+                        #endif
                         continue
                     }
                     let hash = try await FreshSigner.sendRefund(token: token, amount: held, receiveIndex: receiveIndex, index: s.index,
                                                                 root: s.root, from: s.address, network: network, gas: refundGas,
                                                                 tip: fees.tip, maxFee: min(fees.maxFee, affordable))
+                    #if DEBUG
                     NSLog("privateAway| refund sent on | %@ | %@ of %@ | %@", YourAccount.short(s.address), held, token, hash)
+                    #endif
                 } catch {
+                    #if DEBUG
                     NSLog("privateAway| refund failed | %@ | %@", YourAccount.short(s.address), String(describing: error))
+                    #endif
                 }
             }
         }
@@ -280,7 +294,9 @@ enum PrivateSendAway {
             sender = (p.index, p.address, p.root)
             outs = [p.withdrawal] + (p.gasWithdrawal.map { [$0] } ?? [])
             left = p.amount
+            #if DEBUG
             NSLog("privateAway| finishing an earlier dollar send | %@ | %@ units", YourAccount.short(p.address), p.amount ?? "-")
+            #endif
         } else {
             sender = try await RailgunPocket.senderAddress()
             guard let first = await quoteDollar(amount: amount, to: chainId, sender: sender.address, payee: payee),
@@ -308,8 +324,10 @@ enum PrivateSendAway {
             keep(Pending(index: sender.index, address: sender.address, root: sender.root, chainId: chainId, payee: payee,
                          withdrawal: usdc, symbol: "USDC", gasWithdrawal: gasOut, amount: amount))
             outs = [usdc, gasOut]
+            #if DEBUG
             NSLog("privateAway| dollar withdrawn to sender | %@ | %@ USDC units + %@ wei gas", YourAccount.short(sender.address),
                   amount, PrivateMoney.plain(up))
+            #endif
         }
         await stage(String(localized: "Waiting for Ethereum…"))
         for out in outs { guard try await FreshSigner.landed(out, on: network, seconds: 600) else { throw Failure.onItsWay(out) } }
@@ -342,8 +360,10 @@ enum PrivateSendAway {
                                                    exclusivity: quote.exclusivity) else { throw Failure.across(String(localized: "Across's terms changed")) }
         let estimate = Int(try await PrivateRPC.decimal(network, "eth_estimateGas",
                                                         [["from": sender.address, "to": FreshTx.awaySpoke, "data": data, "value": "0x0"]])) ?? 0
+        #if DEBUG
         NSLog("privateAway| dollar deposit | %@ leaves, %@ arrives on %d | estimate %d of %d", held, quote.outputAmount, chainId,
               estimate, dollarDepositGas)
+        #endif
         guard estimate > 0, estimate <= dollarDepositGas else { throw Failure.gas }
         await stage(String(localized: "Moving it with Across…"))
         let hash = try await FreshSigner.sendDollar(chainId: FreshTx.homeChain, node: node, name: name, to: FreshTx.awaySpoke, data: data,
@@ -352,7 +372,9 @@ enum PrivateSendAway {
             keep(nil)
             watch(sender, until: quote.fillDeadline)
         }
+        #if DEBUG
         NSLog("privateAway| dollar sent | %@ | to %@ on %d", hash, YourAccount.short(payee), chainId)
+        #endif
         return Sent(hash: hash, symbol: "USDC", amount: left ?? held)
     }
 }

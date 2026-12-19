@@ -673,7 +673,11 @@ private enum EnvelopeParser {
         guard let first = inner.first else { return "" }
         let addr = topLevelItems(String(first.dropFirst().dropLast()))
         guard addr.count >= 4 else { return "" }
-        let name = decodeWord(unquote(addr[0]))
+        // A display name never carries an address (security review
+        // 2026-12-18): "Coinbase <security@coinbase.com>" typed as a name
+        // must not read as the sender's address.
+        let name = decodeWord(unquote(addr[0])).replacingOccurrences(of: #"<[^>]*>|\S+@\S+"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         if !name.isEmpty { return name }
         let mailbox = unquote(addr[2]), hostPart = unquote(addr[3])
         return mailbox.isEmpty ? "" : "\(mailbox)@\(hostPart)"

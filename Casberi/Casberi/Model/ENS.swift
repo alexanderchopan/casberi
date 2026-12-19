@@ -19,7 +19,31 @@ enum ENS {
     /// isn't already hex) — `.eth`, `.box`, and the other ENS TLDs.
     static func looksLikeName(_ s: String) -> Bool {
         let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
-        return t.contains(".") && !t.lowercased().hasPrefix("0x")
+        return t.contains(".") && !t.lowercased().hasPrefix("0x") && !isDisguised(t)
+    }
+
+    /// A name made to read as another (security review 2026-12-18): an
+    /// invisible or direction-changing character, or a label mixing Latin
+    /// with Greek or Cyrillic (`vіtalik.eth` with a Cyrillic і). Such a name
+    /// is no name to pay; it never resolves, so Move never shows it.
+    static func isDisguised(_ name: String) -> Bool {
+        for label in name.split(separator: ".") {
+            var latin = false, other = false
+            for u in label.unicodeScalars {
+                // Invisible or direction-changing marks; the joiner and the
+                // variation selector inside an emoji (❤️, 👨‍👩‍👧) are kept.
+                if [0x200B, 0x200C, 0x200E, 0x200F, 0x2060, 0xFEFF, 0x061C].contains(u.value)
+                    || (0x202A...0x202E).contains(u.value) || (0x2066...0x2069).contains(u.value) { return true }
+                guard u.properties.isAlphabetic else { continue }
+                switch u.value {
+                case 0x41...0x5A, 0x61...0x7A, 0xC0...0x2AF, 0x1E00...0x1EFF: latin = true
+                case 0x370...0x3FF, 0x400...0x52F, 0x530...0x58F, 0x13A0...0x13FF, 0x1F00...0x1FFF: other = true
+                default: break
+                }
+            }
+            if latin && other { return true }
+        }
+        return false
     }
 
     /// Resolves an ENS name to its `0x` address, or nil (not a name, no record,
@@ -49,9 +73,11 @@ enum ENS {
     /// **On chain first (prd §1629).** web3.bio itself began answering
     /// `0x1111…` on 2026-10-29, so a name is read through ENS's Universal
     /// Resolver (`ENSName.Universal`) on the Ethereum nodes the `.wei` names
-    /// use. Only a gateway name (Basenames, Linea), which the resolver
-    /// answers with `OffchainLookup`, goes to web3.bio; no node answering
-    /// still resolves nothing.
+    /// use. A gateway name, which the resolver answers with `OffchainLookup`,
+    /// is read on chain where it lives: a Basename on Base (`basename`).
+    /// Any other gateway name (Linea, cb.id) resolves nothing since the
+    /// security review of 2026-12-18 — web3.bio's one unverified answer is
+    /// not an address a payment goes to. No node answering resolves nothing.
     static func resolve(_ raw: String) async -> String? {
         guard !DemoMode.isActive else { return nil }
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -67,9 +93,37 @@ enum ENS {
         case .address(let hex): return hex
         case .noAddress, .unreadable: return nil
         case .offchain:
-            guard let hex = await Web3Bio.resolve(name), isHexAddress(hex) else { return nil }
-            return hex
+            // **A GATEWAY NAME IS READ WHERE IT LIVES (security review
+            // 2026-12-18).** A Basename is read from Base's own registry and
+            // resolver; web3.bio's single answer, unverified, could send a
+            // payment anywhere. A gateway name that cannot be read on chain
+            // resolves nothing.
+            return await basename(name)
         }
+    }
+
+    /// Basenames' registry and its L2 resolver on Base.
+    static let baseRegistry = "0xb94704422c2a1e396835a571837aa5ae53285a95"
+
+    /// A `.base.eth` name's address, from Base itself: the registry's
+    /// resolver for its node, then that resolver's `addr`. Nil for any other
+    /// name, no record, or no answer.
+    static func basename(_ name: String) async -> String? {
+        let lower = name.lowercased()
+        guard lower.hasSuffix(".base.eth") else { return nil }
+        let node = ENSName.Universal.namehash(lower)
+        func read(_ to: String, _ selector: String) async -> String? {
+            guard case .result(let hex) = await WalletApprovals.ethCallKeepingRevert(
+                network: "base-mainnet", to: to, data: selector + Keccak256.hexString(node)) else { return nil }
+            let digits = hex.lowercased().hasPrefix("0x") ? String(hex.dropFirst(2)) : hex
+            guard digits.count == 64, digits.prefix(24).allSatisfy({ $0 == "0" }) else { return nil }
+            let address = "0x" + digits.suffix(40)
+            return address.dropFirst(2).allSatisfy({ $0 == "0" }) ? nil : address
+        }
+        // resolver(bytes32) and addr(bytes32).
+        guard let resolver = await read(baseRegistry, "0x0178b8bf"),
+              let address = await read(resolver, "0x3b3b57de") else { return nil }
+        return EIP55.checksum(address)
     }
 
     /// **A NAME ON ANOTHER NETWORK (ERC-7828, `alice.eth@base`).** The

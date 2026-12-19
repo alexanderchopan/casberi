@@ -55,7 +55,7 @@ private struct ThreadsLoginWebView: UIViewRepresentable {
         let store = config.websiteDataStore.httpCookieStore
         let coordinator = context.coordinator
         store.getAllCookies { cookies in
-            let stale = cookies.filter { $0.domain.hasSuffix("threads.com") || $0.domain.hasSuffix("threads.net") }
+            let stale = cookies.filter { $0.domain.isCookieDomain(of: "threads.com") || $0.domain.isCookieDomain(of: "threads.net") }
             let group = DispatchGroup()
             for cookie in stale {
                 group.enter()
@@ -138,7 +138,7 @@ private struct ThreadsLoginWebView: UIViewRepresentable {
         private var bounces = 0
         private func bounceBackIfStranded(_ webView: WKWebView) {
             guard armed, !captured, !pending, bounces < 2,
-                  let url = webView.url, (url.host ?? "").hasSuffix("instagram.com") else { return }
+                  let url = webView.url, (url.host ?? "").isCookieDomain(of: "instagram.com") else { return }
             let path = url.path
             guard path.isEmpty || path == "/" || path.hasPrefix("/accounts/onetap") else { return }
             bounces += 1
@@ -146,7 +146,7 @@ private struct ThreadsLoginWebView: UIViewRepresentable {
         }
 
         private func threadsJar(_ cookies: [HTTPCookie]) -> [(name: String, value: String)] {
-            cookies.filter { $0.domain.hasSuffix("threads.com") }.map { (name: $0.name, value: $0.value) }
+            cookies.filter { $0.domain.isCookieDomain(of: "threads.com") }.map { (name: $0.name, value: $0.value) }
         }
 
         private func check(_ cookieStore: WKHTTPCookieStore) {

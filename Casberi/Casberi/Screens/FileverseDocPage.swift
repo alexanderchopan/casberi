@@ -200,8 +200,17 @@ enum MarkdownBlocks {
 
     /// Inline marks through Foundation's Markdown, whitespace kept.
     static func inline(_ s: String) -> AttributedString {
-        (try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+        var out = (try? AttributedString(markdown: s, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
             ?? AttributedString(s)
+        // A document's link opens a web page or nothing: a casberi:// or
+        // other scheme in someone's doc is dropped (security review
+        // 2026-12-18).
+        for run in out.runs {
+            if let link = run.link, !["http", "https", "mailto"].contains(link.scheme?.lowercased() ?? "") {
+                out[run.range].link = nil
+            }
+        }
+        return out
     }
 }
 

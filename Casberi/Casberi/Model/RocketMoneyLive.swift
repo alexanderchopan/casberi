@@ -103,9 +103,16 @@ enum RocketMoneyOperations {
     ///
     /// String literals are skipped so a brace inside an argument
     /// (`$s: String = "a{b"`) cannot skew the depth and hide a keyword.
+    ///
+    /// A `#` comment and a `"""` block string (which may hold a lone quote)
+    /// are refused outright, and the document may hold ONE
+    /// operation (security review 2026-12-18): a comment hid a brace from
+    /// the walk, and a second operation is chosen by `operationName`.
     static func isRead(_ query: String) -> Bool {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard text.lowercased().hasPrefix("query") else { return false }
+        guard text.lowercased().hasPrefix("query"), !text.contains("#"), !text.contains("\"\"\"") else { return false }
+        var queries = 0
+        var armed = false   // a word at the top level since the last `{`
 
         var depth = 0
         var word = ""
@@ -116,7 +123,9 @@ enum RocketMoneyOperations {
         func wordIsOperation() -> Bool {
             defer { word = "" }
             guard depth == 0, !word.isEmpty else { return false }
+            armed = true
             let w = word.lowercased()
+            if w == "query" { queries += 1; return queries > 1 }
             return w == "mutation" || w == "subscription"
         }
 
@@ -131,7 +140,10 @@ enum RocketMoneyOperations {
             if wordIsOperation() { return false }
             switch ch {
             case "\"": inString = true
-            case "{":  depth += 1
+            // A selection set opened at the top level with no operation
+            // word before it is a second, anonymous operation.
+            case "{" where depth == 0 && !armed: return false
+            case "{":  depth += 1; armed = false
             case "}":  depth = max(0, depth - 1)
             default:   break
             }
@@ -354,9 +366,9 @@ enum RocketMoneyIngest {
         var indexed: [Thing] = []
 
         for name in landable {
-            guard let query = catalogue[name] else { continue }
-            // Re-runs the read rather than trusting the capture — `run` is
-            // where the second mutation refusal lives.
+            // Refused BEFORE it is sent (security review 2026-12-18): a
+            // check after the POST is no check.
+            guard let query = catalogue[name], RocketMoneyOperations.isRead(query) else { continue }
             var headers: [String: String] = [:]
             if let cookies = RocketMoneyAuth.cookieHeader { headers["Cookie"] = cookies }
             let (json, _) = await IngestSupport.postJSONStatus(
@@ -365,7 +377,6 @@ enum RocketMoneyIngest {
                 body: ["operationName": name, "query": query],
                 headers: headers,
                 service: "Rocket Money")
-            guard RocketMoneyOperations.isRead(query) else { continue }
 
             let records = LooseJSON.records(in: json)
             guard !records.isEmpty else {

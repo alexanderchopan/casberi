@@ -101,6 +101,7 @@ struct AccountDetailSheet: View {
                 licensesCard
             }
         }
+        .onDisappear { if detail == .data { Self.removeExports() } }
         .onAppear {
             #if DEBUG
             // The gate's marker (prd §872). It is logged from the SHEET's own
@@ -827,7 +828,9 @@ struct AccountDetailSheet: View {
             options: [.prettyPrinted, .sortedKeys]) else { return nil }
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("casberi-things.json")
-        try? data.write(to: url, options: .atomic)
+        // Locked with the phone, and gone when the screen closes
+        // (`removeExports`, security review 2026-12-18).
+        try? data.write(to: url, options: [.atomic, .completeFileProtection])
         return url
     }
 
@@ -853,7 +856,9 @@ struct AccountDetailSheet: View {
             options: [.prettyPrinted, .sortedKeys]) else { return nil }
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("casberi-addresses.json")
-        try? data.write(to: url, options: .atomic)
+        // Locked with the phone, and gone when the screen closes
+        // (`removeExports`, security review 2026-12-18).
+        try? data.write(to: url, options: [.atomic, .completeFileProtection])
         return url
     }
 
@@ -932,7 +937,16 @@ struct AccountDetailSheet: View {
         importResult = [thingLine, nameLine].compactMap { $0 }.joined(separator: " ")
     }
 
+    /// The export files are a copy of the corpus: they never outlive the
+    /// screen that offered them, and Delete everything takes them too.
+    static func removeExports() {
+        for name in ["casberi-things.json", "casberi-addresses.json"] {
+            try? FileManager.default.removeItem(at: FileManager.default.temporaryDirectory.appendingPathComponent(name))
+        }
+    }
+
     private func deleteEverything() {
+        Self.removeExports()
         let things = (try? modelContext.fetch(FetchDescriptor<Thing>())) ?? []
         for thing in things { modelContext.delete(thing) }
         modelContext.saveHonestly()

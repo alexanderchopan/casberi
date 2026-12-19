@@ -51,7 +51,11 @@ final class ShareViewController: UIViewController {
         for provider in providers {
             // URL first — the richer capture.
             if provider.hasItemConformingToTypeIdentifier(UTType.url.identifier),
-               let url = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) as? URL {
+               let url = try? await provider.loadItem(forTypeIdentifier: UTType.url.identifier) as? URL,
+               // A web link only (security review 2026-12-18): a shared
+               // casberi:// or other scheme would become a link thing that
+               // opens inside the app, as the text branch already refuses.
+               ["http", "https"].contains(url.scheme?.lowercased() ?? "") {
                 let home = ShareHome.forLink(url)
                 return insert(linkThing(for: url, home: home, item: item, pageInfo: pageInfo)) ? home : nil
             }

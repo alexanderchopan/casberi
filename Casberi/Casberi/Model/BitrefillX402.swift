@@ -68,6 +68,9 @@ enum BitrefillX402 {
         guard status == 402, let challenge = BitrefillBuy.SignInChallenge.parse(challengeJSON) else {
             throw Failure(message: BitrefillBuy.refusal(challengeJSON, status: status) ?? String(localized: "Bitrefill did not answer"), from: "Bitrefill")
         }
+        guard challenge.isBitrefillOnly() else {
+            throw Failure(message: String(localized: "Bitrefill asked to sign in somewhere else, so nothing was signed"), from: "Bitrefill")
+        }
         let address = EIP55.checksum(account)
         let message = challenge.message(address: address, chainId: network.chainId)
         let signature = try await YourAccountMessage.signText(message, on: network, account: account,
@@ -174,6 +177,9 @@ enum BitrefillX402 {
         guard status2 == 402,
               let requirement = BitrefillBuy.Requirement.payable(in: challenge, chainId: network.chainId, asset: network.dollar) else {
             throw Failure(message: BitrefillBuy.refusal(challenge, status: status2) ?? String(localized: "Bitrefill does not take USDC on Base for this"), from: "Bitrefill")
+        }
+        guard requirement.payTo.lowercased() == BitrefillBuy.payee.lowercased() else {
+            throw Failure(message: String(localized: "Bitrefill asked to be paid at a new address, so nothing was paid"), from: "Bitrefill")
         }
         guard requirement.amount == invoice.priceUnits else {
             throw Failure(message: String(localized: "Bitrefill asked for a different amount than it priced"), from: "Bitrefill")

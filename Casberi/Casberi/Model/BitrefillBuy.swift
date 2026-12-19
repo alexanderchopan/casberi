@@ -17,6 +17,10 @@ enum BitrefillBuy {
 
     static let host = "api.bitrefill.com"
     static let base = "https://api.bitrefill.com"
+    /// Where Bitrefill's x402 payments settle (measured 2026-10-22, every
+    /// network). A requirement paying anyone else is refused: a server that
+    /// changed it is not one to pay (security review 2026-12-18).
+    static let payee = "0x480CD46E6faDe651a0437DeaddA53D5c8e7D846A"
 
     // MARK: - Products
 
@@ -334,6 +338,26 @@ enum BitrefillBuy {
                                    resources: (info["resources"] as? [String]) ?? [])
         }
 
+        /// Whether this is a sign-in to Bitrefill and nothing else (security
+        /// review 2026-12-18): the domain, the URI and every resource on
+        /// Bitrefill's own host, and an expiry at most an hour out. The
+        /// account's signature is valid wherever ERC-1271 is read, so a
+        /// challenge naming another site would sign the person in there.
+        func isBitrefillOnly(now: Date = .now) -> Bool {
+            let host = BitrefillBuy.host
+            func onHost(_ s: String) -> Bool {
+                guard let u = URL(string: s), u.scheme == "https" else { return false }
+                return u.host?.lowercased() == host
+            }
+            guard domain.lowercased() == host, onHost(uri), resources.allSatisfy(onHost) else { return false }
+            guard let expirationTime else { return false }
+            let iso = ISO8601DateFormatter()
+            iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let plain = ISO8601DateFormatter()
+            guard let ends = iso.date(from: expirationTime) ?? plain.date(from: expirationTime) else { return false }
+            return ends.timeIntervalSince(now) <= 3600
+        }
+
         /// The message the account signs, line for line as EIP-4361 lays it
         /// out and as Bitrefill rebuilds it from the header's fields
         /// (measured: the statement, the expiry and the resources must all
@@ -478,9 +502,11 @@ enum BitrefillBuy {
         let nonce: String
 
         static func make(from: String, requirement: Requirement, now: Date = .now, nonce: [UInt8]) -> Authorization {
+            // Half an hour at most, whatever the server asks (security review
+            // 2026-12-18): an authorization lives no longer than a checkout.
             Authorization(from: from, to: requirement.payTo, value: requirement.amount,
                           validAfter: "0",
-                          validBefore: String(Int(now.timeIntervalSince1970) + requirement.maxTimeoutSeconds),
+                          validBefore: String(Int(now.timeIntervalSince1970) + min(max(requirement.maxTimeoutSeconds, 60), 1800)),
                           nonce: "0x" + nonce.map { String(format: "%02x", $0) }.joined())
         }
 

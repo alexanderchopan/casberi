@@ -134,12 +134,13 @@ enum ScreenshotNaming {
             await GestureGate.idle()
             guard thing.isLive else { continue }
             let text = thing.content
+            let source = thing.source
             let ref = thing.sourceRef
             askedNow.append(thing.id.uuidString)
             // The REF is read here, on the main actor, while the row is known
             // live; the fetch that follows never touches the `Thing` again.
             let picture = await ScreenshotVision.image(forAssetRef: ref)
-            guard let title = await name(text: text, image: picture) else { continue }
+            guard let title = await name(text: text, image: picture, source: source) else { continue }
             // The rail: only words the screenshot actually shows.
             guard grounded(title, in: text) else { continue }
             guard thing.isLive, isWeak(thing.title) else { continue }
@@ -175,13 +176,13 @@ enum ScreenshotNaming {
     /// on iOS 27 (`ScreenshotVision`). nil everywhere else, and nil is the old
     /// behaviour exactly — the keyed librarian never sees it either, since a
     /// picture posted to somebody's API is a different promise from a title.
-    static func name(text: String, image: CGImage? = nil) async -> String? {
+    static func name(text: String, image: CGImage? = nil, source: String? = nil) async -> String? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), OnDeviceModel.isAvailable {
             return await ScreenshotNameModel.name(text: text, image: image)
         }
         #endif
-        return await AgentLibrarian.name(text: text)
+        return await AgentLibrarian.name(text: text, source: source)
     }
 }
 

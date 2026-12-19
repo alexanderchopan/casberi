@@ -43,6 +43,7 @@ enum SecretScan {
         case password
         case cardNumber
         case oneTimeCode
+        case claimLink
 
         /// What stands in for the hidden span. It names the KIND on purpose:
         /// a bare "[hidden]" reads like the app lost something, while
@@ -54,6 +55,7 @@ enum SecretScan {
             case .password:       "[password hidden]"
             case .cardNumber:     "[card number hidden]"
             case .oneTimeCode:    "[code hidden]"
+            case .claimLink:      "[claim key hidden]"
             }
         }
     }
@@ -111,7 +113,8 @@ enum SecretScan {
     static let apiKeyPattern =
         "(?<![A-Za-z0-9_\\-])"
         + "(?:sk-ant-|sk-|sk_live_|sk_test_|rk_live_|pk_live_|ghp_|gho_|ghu_|ghs_"
-        + "|github_pat_|xai-|xoxb-|xoxp-|xoxa-|xoxs-|ocv_|glpat-|dop_v1_|AKIA|AIza)"
+        + "|github_pat_|xai-|xoxb-|xoxp-|xoxa-|xoxs-|ocv_|glpat-|dop_v1_|AKIA|AIza"
+        + "|hf_|npm_|gsk_|pplx-|r8_|whsec_|rk_test_|xapp-|xprv|tprv)"
         + "[A-Za-z0-9_\\-]{16,}"
 
     /// A labelled secret. Group 1 is the value — the label stays visible, so
@@ -119,6 +122,13 @@ enum SecretScan {
     /// by the word "password".
     static let passwordPattern =
         "(?i)\\b(?:password|passcode|passphrase|pin)\\b[ \\t]*[:=][ \\t]*(\\S{4,64})"
+
+    /// A link that IS money (security review 2026-12-18): Casberi's own
+    /// claim link (`casberi.app/claim#v1.<network>.<64 hex>`, the fragment is
+    /// the spending key) and zk.money's payment links. Group 1 is the
+    /// fragment, so the link still reads as a link and only its key is hidden.
+    static let claimLinkPattern =
+        "(?i)(?:casberi\\.app/claim/?|zk\\.money(?:/[^\\s#]*)?/(?:link|claim|r))#([^\\s]{16,})"
 
     /// A digit run that COULD be a card. Validated in `looksLikeCard` — the
     /// regex alone is far too broad for this corpus.
@@ -362,6 +372,7 @@ enum SecretScan {
     private static let passwordRegex = try? NSRegularExpression(pattern: passwordPattern)
     private static let oneTimeCodeRegex = try? NSRegularExpression(pattern: oneTimeCodePattern)
     private static let cardRegex = try? NSRegularExpression(pattern: cardCandidatePattern)
+    private static let claimLinkRegex = try? NSRegularExpression(pattern: claimLinkPattern)
     private static let phraseContextRegex = try? NSRegularExpression(pattern: phraseContextPattern)
     private static let wordRegex = try? NSRegularExpression(pattern: wordPattern)
 
@@ -373,5 +384,6 @@ enum SecretScan {
         (.password,    passwordRegex,    1),
         (.oneTimeCode, oneTimeCodeRegex, 1),
         (.cardNumber,  cardRegex,        0),
+        (.claimLink,   claimLinkRegex,   1),
     ]
 }

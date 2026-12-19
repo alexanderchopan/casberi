@@ -60,7 +60,7 @@ private struct PrivyLoginWebView: UIViewRepresentable {
         let store = config.websiteDataStore.httpCookieStore
         let coordinator = context.coordinator
         store.getAllCookies { cookies in
-            let stale = cookies.filter { $0.domain.hasSuffix("privy.io") }
+            let stale = cookies.filter { $0.domain.isCookieDomain(of: "privy.io") }
             let group = DispatchGroup()
             for cookie in stale {
                 group.enter()
@@ -145,7 +145,7 @@ private struct PrivyLoginWebView: UIViewRepresentable {
                 self.captured = true
                 PrivyHomeAuth.store(session)
                 // The session now lives in the Keychain; the jar's copy goes.
-                let privy = cookies.filter { $0.domain.hasSuffix("privy.io") }
+                let privy = cookies.filter { $0.domain.isCookieDomain(of: "privy.io") }
                 for cookie in privy { cookieStore.delete(cookie) }
                 DispatchQueue.main.async { self.onCaptured() }
             }

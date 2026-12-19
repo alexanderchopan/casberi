@@ -60,7 +60,7 @@ private struct InstagramLoginWebView: UIViewRepresentable {
         let store = config.websiteDataStore.httpCookieStore
         let coordinator = context.coordinator
         store.getAllCookies { cookies in
-            let stale = cookies.filter { $0.domain.hasSuffix("instagram.com") }
+            let stale = cookies.filter { $0.domain.isCookieDomain(of: "instagram.com") }
             let group = DispatchGroup()
             for cookie in stale {
                 group.enter()
@@ -124,7 +124,7 @@ private struct InstagramLoginWebView: UIViewRepresentable {
                 guard let self, !self.captured else { return }
                 func value(_ name: String) -> String? {
                     cookies.first {
-                        $0.name == name && $0.domain.hasSuffix("instagram.com") && !$0.value.isEmpty
+                        $0.name == name && $0.domain.isCookieDomain(of: "instagram.com") && !$0.value.isEmpty
                     }?.value
                 }
                 guard let session = value("sessionid"),

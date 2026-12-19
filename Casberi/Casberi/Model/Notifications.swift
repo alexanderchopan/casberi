@@ -204,6 +204,20 @@ enum Notifications {
         let s = settings
         var eligible = plans.filter { s.allows(category: category(of: $0)) }
         guard !eligible.isEmpty else { return [] }
+        // Hide balances holds on the lock screen for EVERY money banner
+        // (security review 2026-12-18): outcomes and digests wrote amounts
+        // in their bodies, past the title-only mask.
+        if BalancePrivacy.shared.hidden {
+            eligible = eligible.map { plan in
+                guard BridgeCatalog.category(forSource: plan.source ?? "") == "Wallet" else { return plan }
+                var p = plan
+                p.title = WalletValue.withoutFigures(p.title)
+                p.body = WalletValue.withoutFigures(p.body)
+                p.usd = nil
+                p.amount = nil
+                return p
+            }
+        }
 
         // Ask only when something is genuinely in hand — and NEVER on a dry run.
         // A probe that prompts is a probe that changes the state it reports on:

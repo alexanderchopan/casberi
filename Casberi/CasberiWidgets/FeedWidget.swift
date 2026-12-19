@@ -79,6 +79,7 @@ struct FeedWidgetView: View {
                             mark(row.source)
                             Text(verbatim: row.title)
                                 .dsText(.widgetSubline12)
+                                .privacySensitive() // hidden in StandBy on a locked phone
                                 .foregroundStyle(.primary)
                                 .lineLimit(1)
                         }

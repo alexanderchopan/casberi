@@ -143,8 +143,10 @@ enum MailMIME {
     /// common shape with an attachment) preferring `text/plain`; a bare
     /// `text/html` part is stripped down to text as the fallback, never left
     /// raw. Returns nil when every part is an attachment or unreadable.
-    private static func firstReadablePart(in data: Data, boundary: String) -> String? {
-        guard let markerData = "--\(boundary)".data(using: .utf8) else { return nil }
+    private static func firstReadablePart(in data: Data, boundary: String, depth: Int = 0) -> String? {
+        // As deep as `collectAttachments` goes and no deeper (security review
+        // 2026-12-18): a sender nesting a thousand parts must not end the app.
+        guard depth < 6, let markerData = "--\(boundary)".data(using: .utf8) else { return nil }
         var htmlFallback: String?
         for part in split(data, on: markerData) {
             guard let (partHeaders, partBody) = splitHeaderBody(part) else { continue }
@@ -153,7 +155,7 @@ enum MailMIME {
             let partCharset = parameter("charset", in: partType) ?? "utf-8"
             let lowerType = partType.lowercased()
             if lowerType.contains("multipart"), let nested = parameter("boundary", in: partType) {
-                if let found = firstReadablePart(in: partBody, boundary: nested) { return found }
+                if let found = firstReadablePart(in: partBody, boundary: nested, depth: depth + 1) { return found }
                 continue
             }
             if lowerType.contains("text/plain") {

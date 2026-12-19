@@ -144,6 +144,7 @@ final class AztecEngine: NSObject {
             // Your own Aztec node, when you set one (prd §1700f item 3).
             var page = URLComponents(string: AztecEngineServer.origin + "/")!
             if let own = OwnNodeStore.aztecNode { page.queryItems = [URLQueryItem(name: "node", value: own)] }
+            server?.arm()
             view.load(URLRequest(url: page.url!))
         }
         try await withCheckedThrowingContinuation { readyWaiters.append($0) }
@@ -265,6 +266,20 @@ final class AztecEngine: NSObject {
 
     // MARK: - The page's messages
 
+    /// The root, to the page that proved it is this app's. An account used
+    /// on this phone finds its own root or nothing: a new root would be a
+    /// different, empty Aztec account.
+    private func handRoot(to view: WKWebView) {
+        guard view === webView else { return }
+        guard let root = AztecRoot.ensure(create: !AztecAccountStore.shared.snapshot.used) else {
+            NSLog("aztecEngine| root | unavailable")
+            return
+        }
+        NSLog("aztecEngine| root | %@", root.made ? "made" : "found")
+        let hex = root.bytes.map { String(format: "%02x", $0) }.joined()
+        view.callAsyncJavaScript("casberiEngine.setRoot(hex)", arguments: ["hex": hex], in: nil, in: .page) { _ in }
+    }
+
     fileprivate func received(_ name: String, _ body: [String: Any]) {
         switch name {
         case "engineReady":
@@ -272,15 +287,23 @@ final class AztecEngine: NSObject {
             for waiter in readyWaiters { waiter.resume() }
             readyWaiters = []
         case "engineNeedsRoot":
-            // An account used on this phone finds its own root or nothing: a
-            // new root would be a different, empty Aztec account.
-            guard let root = AztecRoot.ensure(create: !AztecAccountStore.shared.snapshot.used) else {
-                NSLog("aztecEngine| root | unavailable")
+            // The root goes only to the page this app's server served: its
+            // nonce, read from the document in the app's own world, must be
+            // the one served (security review 2026-12-18).
+            guard let view = webView, let expected = server?.servedNonce else {
+                NSLog("aztecEngine| root | refused: no page of ours")
                 return
             }
-            NSLog("aztecEngine| root | %@", root.made ? "made" : "found")
-            let hex = root.bytes.map { String(format: "%02x", $0) }.joined()
-            webView?.callAsyncJavaScript("casberiEngine.setRoot(hex)", arguments: ["hex": hex], in: nil, in: .page) { _ in }
+            view.callAsyncJavaScript(
+                "return document.querySelector('meta[name=\"casberi-engine\"]')?.getAttribute('content') ?? ''",
+                arguments: [:], in: nil, in: .defaultClient
+            ) { [weak self] result in
+                guard case .success(let value) = result, (value as? String) == expected else {
+                    NSLog("aztecEngine| root | refused: the page is not the one served")
+                    return
+                }
+                self?.handRoot(to: view)
+            }
         case "engineReply":
             guard let id = body["id"] as? Int, let done = calls.removeValue(forKey: id) else { return }
             if let error = body["error"] as? String { done.resume(throwing: Failure(message: error)) } else { done.resume(returning: body["result"]) }
@@ -323,6 +346,18 @@ final class AztecEngine: NSObject {
 }
 
 extension AztecEngine: WKNavigationDelegate {
+    /// The engine's page never leaves its own origin (security review
+    /// 2026-12-18): a top-level navigation elsewhere would keep the network
+    /// bridges and the keys in memory under another page.
+    nonisolated func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                             decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+        MainActor.assumeIsolated {
+            let url = navigationAction.request.url
+            let main = navigationAction.targetFrame?.isMainFrame ?? true
+            decisionHandler(!main || (url?.host == "127.0.0.1" && url?.port == Int(AztecEngineServer.port)) ? .allow : .cancel)
+        }
+    }
+
     nonisolated func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         MainActor.assumeIsolated { pageFailed("the engine's process ended") }
     }

@@ -15,8 +15,8 @@ import Security
 /// biometric access control (both are device-only), so it is
 /// `AfterFirstUnlock` in iCloud Keychain (end-to-end encrypted), in the app
 /// id's shared group so the Mac reads what the iPhone wrote, and the app asks
-/// for the device owner — Face ID, Touch ID or the passcode — before it
-/// signs. The item is keyed by the account's address, and carries key 0's
+/// for the device owner before it signs — Face ID or Touch ID wherever one
+/// is set up, the passcode only on a phone with neither (`OwnerCheck`). The item is keyed by the account's address, and carries key 0's
 /// public half, so a phone that holds nothing else knows which account it
 /// recovers. Measured in `tools/safe-account-spike` on an iPhone (2026-10-19).
 enum YourAccountRecovery {
@@ -101,12 +101,31 @@ enum YourAccountRecovery {
     static func sign(_ digest: [UInt8], for account: String, reason: String,
                      context given: LAContext? = nil) async throws -> (r: [UInt8], s: [UInt8]) {
         let context = given ?? LAContext()
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil),
-              (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true,
-              let stored = load(account) else { throw Failure.refused }
+        guard await OwnerCheck.ask(context, reason: reason), let stored = load(account) else { throw Failure.refused }
         let key = try P256.Signing.PrivateKey(rawRepresentation: stored.key)
         let raw = [UInt8](try key.signature(for: RecoveryDigest(Data(digest))).rawRepresentation)
         return (Array(raw[0..<32]), SafeWebAuthn.lowS(Array(raw[32..<64])))
+    }
+}
+
+// MARK: - The same-phone wait (security review 2026-12-18)
+
+extension YourAccountRecovery {
+    static let sameDeviceWait: TimeInterval = 48 * 60 * 60
+    private static let askedKey = "yourAccount.recovery.sameDeviceAsked"
+
+    /// When a recovery onto a phone that already held the account opens:
+    /// 48 hours after it was first asked here. The first ask is kept in this
+    /// phone's Keychain, device-only, so deleting the app does not restart it.
+    /// An ask more than a week old is no ask: the window is for the move
+    /// that follows it, never a door left open for a later one.
+    static func sameDeviceOpens(now: Date = .now) -> Date {
+        if let raw = TokenVault.get(askedKey), let t = Double(raw) {
+            let asked = Date(timeIntervalSince1970: t)
+            if now.timeIntervalSince(asked) < 7 * 24 * 60 * 60 { return asked.addingTimeInterval(sameDeviceWait) }
+        }
+        TokenVault.set(String(now.timeIntervalSince1970), for: askedKey)
+        return now.addingTimeInterval(sameDeviceWait)
     }
 }
 

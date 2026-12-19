@@ -694,6 +694,8 @@ struct SafeSignBlock: View {
             return String(localized: "This phone's key isn't set up on the Safe yet. Finish it from your other wallet first.")
         case .signatureNotAccepted:
             return String(localized: "The Safe didn't accept this phone's signature.")
+        case .paysRefund:
+            return String(localized: "This transaction would pay a gas refund out of the Safe, so Casberi won't sign it. Propose it again from your Safe app.")
         }
     }
 

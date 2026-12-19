@@ -91,9 +91,11 @@ enum AgentLibrarian {
     /// The caller still runs `ScreenshotNaming.grounded` over whatever comes
     /// back — that check is not repeated here, because a rail enforced in two
     /// places is a rail that can be relaxed in one of them.
-    static func name(text: String) async -> String? {
-        guard canRun else { return nil }
-        let excerpt = String(text.prefix(1_500))
+    static func name(text: String, source: String? = nil) async -> String? {
+        guard canRun, mayRead(source) else { return nil }
+        // Secrets never leave for a key (security review 2026-12-18): a
+        // screenshot of a recovery phrase is named from the rest of it.
+        let excerpt = String(SecretScan.redacted(text).prefix(1_500))
         let system = """
         You name a screenshot from the text read out of it, so its owner can \
         pick it out of a list months later. Write three to eight plain words. \
@@ -122,11 +124,19 @@ enum AgentLibrarian {
         return title
     }
 
+    /// Whether the keyed agent may read a row from `source`: a source the
+    /// person shut out of it in Accounts is never sent, here as in answers.
+    private static func mayRead(_ source: String?) -> Bool {
+        guard let source, let reader = AccountReaders.activeAgentID else { return true }
+        return !AccountReaders.deniedSources(for: reader).contains(source)
+    }
+
     /// Two or three sentences saying what a transcript was about, on the key.
     /// Lands in `enrichedText` — retrieval-only, never displayed.
-    static func summarize(title: String, transcript: String) async -> String? {
-        guard canRun else { return nil }
-        let excerpt = String(transcript.prefix(ThreadDigest.readWindow))
+    static func summarize(title: String, transcript: String, source: String? = nil) async -> String? {
+        guard canRun, mayRead(source) else { return nil }
+        let excerpt = String(SecretScan.redacted(transcript).prefix(ThreadDigest.readWindow))
+        let title = SecretScan.redacted(title)
         let system = """
         You summarize a saved conversation so its owner can FIND it again \
         later. Write two or three plain sentences naming what it was actually \

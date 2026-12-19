@@ -150,12 +150,20 @@ enum SafePeer {
 
     /// Pairs with a `wc:` link the person pasted (or scanned, or opened).
     /// The proposal that follows arrives through `handle(proposal:)`.
-    static func pair(uri text: String, context: @escaping () -> ModelContext?) async -> Result<Void, PairError> {
+    /// A pairing that came in through a link is always held for the person,
+    /// even when Verify confirms the site: Verify only says the request came
+    /// from the domain the proposer registered, and any site can register
+    /// its own (security review 2026-12-18).
+    private static var linkTopics: Set<String> = []
+
+    static func pair(uri text: String, fromLink: Bool = false,
+                     context: @escaping () -> ModelContext?) async -> Result<Void, PairError> {
         guard WalletConnectBridge.isAvailable else { return .failure(.unavailable) }
         guard SafeSigner.hasAnyKey else { return .failure(.noKey) }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let uri = WalletConnectURI(string: trimmed) else { return .failure(.notAPairingLink) }
         startIfNeeded(context: context)
+        if fromLink { linkTopics.insert(uri.topic) }
         state.pairing = true
         defer { state.pairing = false }
         do {
@@ -184,7 +192,8 @@ enum SafePeer {
         NSLog("pairVerify| %@ validation=%@ origin=%@ claimed=%@", proposal.proposer.name, validation ?? "nil",
               origin ?? "nil", proposal.proposer.url)
         #endif
-        guard verdict == .confirmed else {
+        let ask = linkTopics.remove(proposal.pairingTopic) != nil
+        guard verdict == .confirmed, !ask else {
             // One held at a time: an earlier one still waiting is refused, so
             // no proposal hangs until it expires.
             if let earlier = held, earlier.id != proposal.id {

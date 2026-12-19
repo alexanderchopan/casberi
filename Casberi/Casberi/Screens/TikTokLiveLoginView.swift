@@ -60,7 +60,7 @@ private struct TikTokLoginWebView: UIViewRepresentable {
         let store = config.websiteDataStore.httpCookieStore
         let coordinator = context.coordinator
         store.getAllCookies { cookies in
-            let stale = cookies.filter { $0.domain.hasSuffix("tiktok.com") }
+            let stale = cookies.filter { $0.domain.isCookieDomain(of: "tiktok.com") }
             let group = DispatchGroup()
             for cookie in stale {
                 group.enter()
@@ -112,12 +112,12 @@ private struct TikTokLoginWebView: UIViewRepresentable {
             guard armed, !captured, !pending else { return }
             cookieStore.getAllCookies { [weak self] cookies in
                 guard let self, !self.captured, !self.pending,
-                      cookies.contains(where: { $0.name == "sessionid" && $0.domain.hasSuffix("tiktok.com") && !$0.value.isEmpty })
+                      cookies.contains(where: { $0.name == "sessionid" && $0.domain.isCookieDomain(of: "tiktok.com") && !$0.value.isEmpty })
                 else { return }
                 self.pending = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                     cookieStore.getAllCookies { cookies in
-                        let jar = cookies.filter { $0.domain.hasSuffix("tiktok.com") }
+                        let jar = cookies.filter { $0.domain.isCookieDomain(of: "tiktok.com") }
                             .map { (name: $0.name, value: $0.value) }
                         guard !self.captured, let header = TikTokLiveFeed.cookieHeader(jar) else {
                             self.pending = false

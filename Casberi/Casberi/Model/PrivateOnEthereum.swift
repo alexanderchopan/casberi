@@ -164,7 +164,7 @@ enum PrivateOnEthereum {
                                             nonce: followed.nonce, at: Date(), commitment: d.commitment, title: title,
                                             reserved: nil, toPrivate: true))
         }
-        NSLog("privateEthereum| deposited | %@ | %@ | owner %@ | label hash %@", hash ?? "not yet seen", figure, YourAccount.short(owner), d.labelHash)
+        privateLog("privateEthereum| deposited | %@ | %@ | owner %@ | label hash %@", hash ?? "not yet seen", figure, YourAccount.short(owner), d.labelHash)
         if case .pending = sent.outcome { return Deposited(tx: nil, commitment: d.commitment, pending: true) }
         return Deposited(tx: hash, commitment: d.commitment, pending: false)
     }
@@ -241,7 +241,7 @@ enum PrivateOnEthereum {
                 // Asked until it is seen mined; the reads go on twice either way.
                 let outcome = mined ? true : PrivacyEngineWire.relayOutcome(receipt: try? await PrivateRPC.call(network, "eth_getTransactionReceipt", [tx]))
                 mined = outcome == true
-                NSLog("privateEthereum| settle | after %d s | %@", wait, outcome.map { $0 ? "mined" : "REVERTED" } ?? "not mined yet")
+                privateLog("privateEthereum| settle | after %d s | %@", wait, outcome.map { $0 ? "mined" : "REVERTED" } ?? "not mined yet")
                 if outcome == false {
                     await unsend(tx: tx, reverted: reverted, announce: announce, swap: swap)
                     return
@@ -260,7 +260,7 @@ enum PrivateOnEthereum {
     private static func unsend(tx: String, reverted: (@MainActor (_ tx: String, _ words: String) -> Void)?, announce: Bool, swap: Bool = false) async {
         let words = swap ? String(localized: "The swap didn't go through on Ethereum. Nothing was spent: try again.") : revertedWords
         let back = try? await PrivacyEngine.shared.release(tx: tx)
-        NSLog("privateEthereum| reverted | %@ | %d notes back", tx, back?.released ?? -1)
+        privateLog("privateEthereum| reverted | %@ | %d notes back", tx, back?.released ?? -1)
         if let context = SharedStore.live?.mainContext {
             // A failed delete waits for the next pass, never a silent `try?` (item 7).
             PrivateActivity.drop(ref: PrivateMoney.activityPrefix + tx.lowercased(), in: context)
@@ -293,9 +293,9 @@ enum PrivateOnEthereum {
                 PrivateMoneyStore.shared.reconcile(try await PrivacyEngine.shared.discover(), root: account, network: network)
                 warm = (account, .now)
             }
-            NSLog("privateEthereum| warmed in %.1f s", Date().timeIntervalSince(t))
+            privateLog("privateEthereum| warmed in %.1f s", Date().timeIntervalSince(t))
         } catch {
-            NSLog("privateEthereum| warm failed | %@", String(describing: error))
+            privateLog("privateEthereum| warm failed | %@", String(describing: error))
         }
     }
 
@@ -310,6 +310,13 @@ enum PrivateOnEthereum {
         case relayed(String)
     }
 
+    /// A hex amount of base units, as a Double: for bounds, never for sums.
+    static func units(_ hex: String) -> Double {
+        hex.lowercased().replacingOccurrences(of: "0x", with: "").reduce(0.0) { acc, c in
+            acc * 16 + Double(c.hexDigitValue ?? 0)
+        }
+    }
+
     private static func relayedSend(account: String, token: String, hex: String, to: String,
                                     balanceToBalance: Bool, reason: String, amount: String, upTo: Bool, parts: Int = 1, recount: (@MainActor () -> Int)? = nil,
                                     step: (@Sendable (SendStep) async -> Void)?) async throws -> String {
@@ -320,7 +327,7 @@ enum PrivateOnEthereum {
                 // Opened and read while you typed (`prewarm`): Face ID alone.
                 try await PrivateRootKey.unlock(reason: reason)
                 await step?(.preparing)
-                NSLog("privateEthereum| warm | opened %d s ago", Int(Date().timeIntervalSince(w.at)))
+                privateLog("privateEthereum| warm | opened %d s ago", Int(Date().timeIntervalSince(w.at)))
             } else {
                 try await open(account, reason: reason)
                 await step?(.preparing)
@@ -346,12 +353,24 @@ enum PrivateOnEthereum {
             // asker may come back (it throttled the third of three).
             if k > 1 { try await Task.sleep(for: .seconds(10)) }
             var tries = 0
+            var firstFee: Double?
             do {
             while true {
                 tries += 1
                 await step?(.proving)
                 let spend = balanceToBalance ? try await engine.prepareTransfer(tokenId: token, amount: hex, to: to)
                     : try await engine.prepareWithdraw(tokenId: token, amount: hex, to: to, upTo: upTo, oneNote: oneNote)
+                // The relayer's fee, held (security review 2026-12-18): never
+                // half of what is sent, and a quote asked again after a
+                // "stale" answer never above half again the first one. A
+                // relayer that baits with a stale fee gets nothing.
+                if let fee = spend.fee?.feeAmount.map(Self.units) {
+                    let first = firstFee ?? fee
+                    firstFee = first
+                    guard fee <= Self.units(hex) / 2, fee <= first * 1.5 else {
+                        throw YourAccountChain.Failure(message: String(localized: "The relayer asked a fee far above its quote, so nothing was sent. Try again later."))
+                    }
+                }
                 do {
                     await step?(.sending)
                     relayed = try await engine.relay(handle: spend.handle)
@@ -361,19 +380,19 @@ enum PrivateOnEthereum {
                     // the phone: "the quoted relay fee no longer covers the
                     // transaction cost"): nothing went out, so quote and
                     // prove again at today's gas.
-                    NSLog("privateEthereum| fee quote stale before the relay (%@) | proving again", f.name)
+                    privateLog("privateEthereum| fee quote stale before the relay (%@) | proving again", f.name)
                 } catch let f as PrivacyEngineWire.Failure where PrivateMove.staleRoot(f) && tries < 2 {
                     // **THE APPROVED SET MOVED (0xBow, website-v2 #125, seen on
                     // mainnet 2026-11-21):** the proof named a root the pool no
                     // longer takes. Nothing went out: once, after the set has
                     // had a moment to settle, prove again on today's.
-                    NSLog("privateEthereum| approved set moved before the relay | proving again")
+                    privateLog("privateEthereum| approved set moved before the relay | proving again")
                     try await Task.sleep(for: .seconds(20))
                 } catch let f as PrivacyEngineWire.Failure where PrivateMove.throttled(f) && tries < 4 {
                     // **TOO MANY REQUESTS IS "WAIT" (2026-11-27, on the phone:
                     // Max's third send, 36 s after its second, "ThrottlerException:
                     // Too Many Requests").** Nothing went: wait, then again.
-                    NSLog("privateEthereum| relayer throttled | waiting %d s", 15 * tries)
+                    privateLog("privateEthereum| relayer throttled | waiting %d s", 15 * tries)
                     try await Task.sleep(for: .seconds(15 * tries))
                 }
             }
@@ -381,11 +400,11 @@ enum PrivateOnEthereum {
                 // The relayer would not take several notes at once: one per send.
                 oneNote = true
                 parts = max(await recount?() ?? 1, 1)
-                NSLog("privateEthereum| max | multi-note send refused | one note per send, %d sends", parts)
+                privateLog("privateEthereum| max | multi-note send refused | one note per send, %d sends", parts)
                 continue outer
             } catch let f as PrivacyEngineWire.Failure where f.name == "NoteTooSmall" && relayed != nil {
                 // What is left is worth less than a fee: Max is done.
-                NSLog("privateEthereum| max | stopped at %d of %d: the rest is under a fee", k - 1, parts)
+                privateLog("privateEthereum| max | stopped at %d of %d: the rest is under a fee", k - 1, parts)
                 break
             } catch where relayed != nil {
                 // Some went: say how many, never "nothing was sent".
@@ -396,7 +415,7 @@ enum PrivateOnEthereum {
             break outer
             }
             guard let relayed else { throw Failure.noPool }
-            NSLog("privateEthereum| relayed | %@ | %@ | %@ to %@", balanceToBalance ? "balance to balance" : "paid out", relayed.tx, amount, YourAccount.short(to))
+            privateLog("privateEthereum| relayed | %@ | %@ | %@ to %@", balanceToBalance ? "balance to balance" : "paid out", relayed.tx, amount, YourAccount.short(to))
             // Sent is said when the relayer took it (2026-11-27: the toast
             // said "Sending" through the minute this read takes).
             await step?(.relayed(relayed.tx))
@@ -457,7 +476,7 @@ enum PrivateOnEthereum {
                 do {
                     await step?(.sending)
                     let relayed = try await engine.relay(handle: made.handle)
-                    NSLog("privateEthereum| swap relayed | %@", relayed.tx)
+                    privateLog("privateEthereum| swap relayed | %@", relayed.tx)
                     PrivateMoneyStore.shared.add(PrivateMoney.Note(
                         commitment: made.commitment, label: made.label, labelHash: made.labelHash, symbol: pool.symbol,
                         amount: PrivateMoney.decimal(hex: made.noteShares), decimals: pool.shareDecimals, chainId: network.chainId,
@@ -467,9 +486,9 @@ enum PrivateOnEthereum {
                     warm = nil
                     return (relayed.tx, made)
                 } catch let f as PrivacyEngineWire.Failure where PrivateMove.staleFee(f) && tries < 3 {
-                    NSLog("privateEthereum| swap fee stale (%@) | again", f.name)
+                    privateLog("privateEthereum| swap fee stale (%@) | again", f.name)
                 } catch let f as PrivacyEngineWire.Failure where PrivateMove.staleRoot(f) && tries < 2 {
-                    NSLog("privateEthereum| swap root moved | again")
+                    privateLog("privateEthereum| swap root moved | again")
                     try await Task.sleep(for: .seconds(20))
                 } catch let f as PrivacyEngineWire.Failure where PrivateMove.throttled(f) && tries < 4 {
                     try await Task.sleep(for: .seconds(15 * tries))
@@ -565,11 +584,11 @@ enum PrivateOnEthereum {
               YourAccountOp.atMost(short, quote.minimumBuy),
               let checked = YourAccountSwap.checked(quote, sell: YourAccountOp.eth, amount: wei, chainId: net.chainId),
               checked.approvals.isEmpty else {
-            NSLog("roundUpsPrivate| no swap from ETH | short %@", short)
+            privateLog("roundUpsPrivate| no swap from ETH | short %@", short)
             return ride
         }
         let swap = checked.calls.map { (to: $0.to, data: SafeABI.hex($0.data), value: $0.value) }
-        NSLog("roundUpsPrivate| swaps %@ wei of ETH for %@ of %@", wei, short, dollar.symbol)
+        privateLog("roundUpsPrivate| swaps %@ wei of ETH for %@ of %@", wei, short, dollar.symbol)
         return Ride(calls: swap + ride.calls, keep: ride.keep, figure: ride.figure, spends: ride.spends)
     }
 

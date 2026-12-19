@@ -153,7 +153,7 @@ private struct RocketMoneyLoginWKWebView: UIViewRepresentable {
         config.userContentController.addUserScript(viewport)
         let script = WKUserScript(source: Self.captureScript,
                                   injectionTime: .atDocumentStart,
-                                  forMainFrameOnly: false)
+                                  forMainFrameOnly: true)
         config.userContentController.addUserScript(script)
         config.userContentController.add(context.coordinator, name: "rocketCapture")
 
@@ -331,7 +331,11 @@ private struct RocketMoneyLoginWKWebView: UIViewRepresentable {
         // MARK: - What the page told us
 
         func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
-            guard let body = message.body as? [String: String] else { return }
+            // Rocket Money's own page only (security review 2026-12-18): a
+            // frame or a page elsewhere could plant a token or an operation.
+            guard message.frameInfo.isMainFrame,
+                  message.frameInfo.securityOrigin.host.isCookieDomain(of: "rocketmoney.com"),
+                  let body = message.body as? [String: String] else { return }
             if let bearer = body["bearerToken"], !bearer.isEmpty {
                 pendingBearer = bearer
                 tryExtract()

@@ -2421,7 +2421,7 @@ struct RootShell: View {
         // as the app breaking — and before the 2026-08-01 activation fix it
         // never happened there (`hasBeenActive` could not become true), so
         // skipping Catalyst also preserves the Mac's long-standing behavior.
-        if hasBeenActive && hidePreviews
+        if hasBeenActive && (hidePreviews || PrivacyCover.secretsShowing > 0)
             && !ProcessInfo.processInfo.isMacCatalystApp { PrivacyCover.show(on: windowScene) }
         if phase == .background {
             // A save the coalescer is still holding is written now, before
@@ -3091,7 +3091,7 @@ struct RootShell: View {
             // link pushes the Safe page itself, as `-openSafe` does.
             sceneState.route.pushBridge(.safe)
             Task { @MainActor in
-                if case .failure(let error) = await SafePeer.pair(uri: uri, context: { modelContext }) {
+                if case .failure(let error) = await SafePeer.pair(uri: uri, fromLink: true, context: { modelContext }) {
                     chrome.flash(SafeScreen.pairSentence(error), tone: .failure)
                 }
             }

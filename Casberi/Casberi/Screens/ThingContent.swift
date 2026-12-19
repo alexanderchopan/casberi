@@ -287,7 +287,7 @@ struct ThingContentView: View {
                   // box names the repo, so no star strip under it (prd §1363).
                   thing.sourceRef?.hasPrefix("gh:notif:") != true {
             return .star
-        } else if let url = Capture.detectURL(in: thing.content.isEmpty ? thing.title : thing.content),
+        } else if let url = Capture.detectWebURL(in: thing.content.isEmpty ? thing.title : thing.content),
                   let id = YouTubeShorts.videoID(in: url.absoluteString) {
             // Before the article test: a video's page is not its words.
             return .youtube(id: id, url: url)
@@ -298,9 +298,9 @@ struct ThingContentView: View {
             return .telegramVideo(post: post)
         } else if FeedArticleText.hasBody(thing)
                     || FeedArticleText.readableURL(for: thing) != nil {
-            return .article(door: Capture.detectURL(
+            return .article(door: Capture.detectWebURL(
                 in: thing.content.isEmpty ? thing.title : thing.content))
-        } else if let url = Capture.detectURL(in: thing.content.isEmpty ? thing.title : thing.content) {
+        } else if let url = Capture.detectWebURL(in: thing.content.isEmpty ? thing.title : thing.content) {
             return .card(url)
         } else if let art = thing.previewImageURL, !art.isEmpty {
             return .art(art)
@@ -452,7 +452,7 @@ struct ThingContentView: View {
             // A product leads with its page preview and photo — the store/deal
             // page in `content`, the product image in `previewImageURL` — the
             // same treatment a link gets, so a product never renders as a bare URL.
-            let url = Capture.detectURL(in: thing.content.isEmpty ? thing.title : thing.content)
+            let url = Capture.detectWebURL(in: thing.content.isEmpty ? thing.title : thing.content)
             let art = thing.previewImageURL
             if let url {
                 LinkPreviewCard(url: url, storedImageURL: art)
@@ -881,7 +881,7 @@ enum ShareTargetMemo {
         guard thing.isLive else { return nil }
         if let hit = urls[thing.id] { return hit }
         let text = thing.content.isEmpty ? thing.title : thing.content
-        let found = Capture.detectURL(in: text)
+        let found = Capture.detectWebURL(in: text)
         urls[thing.id] = found
         return found
     }
@@ -1002,7 +1002,9 @@ private struct LinkPreviewCard: View {
 
     private var door: some View {
         Button {
-            openURL(url)
+            // A web page only: a captured casberi:// or other scheme never
+            // opens from a row (security review 2026-12-18).
+            if ["http", "https"].contains(url.scheme?.lowercased() ?? "") { openURL(url) }
         } label: {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 if let image {
@@ -1267,7 +1269,7 @@ struct ArticleDoor: View {
 
     var body: some View {
         DSDoorRow(icon: "safari", label: "Read on \(Self.host(url))") {
-            openURL(url)
+            if ["http", "https"].contains(url.scheme?.lowercased() ?? "") { openURL(url) }
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.bottom, DS.Space.s3)

@@ -39,14 +39,13 @@ enum FreshExport {
         }
     }
 
-    /// Face ID (or the passcode), then the key. Nil when refused or not
+    /// Face ID (the passcode only with no biometrics), then the key. Nil when refused or not
     /// derivable.
     @MainActor
     static func reveal(_ entry: FreshAddress.Entry) async -> YourAccountExport.Key? {
         guard let root = entry.root else { return nil }
-        let context = LAContext()
         let reason = String(localized: "Show the key of a receive address")
-        guard (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true,
+        guard await OwnerCheck.ask(reason: reason),
               let key = try? FreshSigner.key(entry.index, root: root) else { return nil }
         let hex = key.dataRepresentation.map { String(format: "%02x", $0) }.joined()
         guard hex.count == 64 else { return nil }
@@ -76,7 +75,9 @@ struct FreshKeyPage: View {
     @State private var revealed = false
     @State private var copied = false
 
-    var body: some View {
+    var body: some View { secretBody.modifier(ShowsSecret()) }
+
+    @ViewBuilder private var secretBody: some View {
         DSTray(title: String(localized: "Private key"), height: 560, detents: [.large]) {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 Text(verbatim: "\(FreshExport.networkName(entry.network)) · \(AddressTail.short(entry.address))")

@@ -75,11 +75,15 @@ final class PrivateTakeBack {
                     PrivateActivity.land(hash: hash, title: PrivateMoney.takenBackTitle(figure: figure, to: YourAccount.short(owner)),
                                          chainId: note.chainId, context: context)
                 }
+                #if DEBUG
                 NSLog("privateTakeBack| ethereum %@ | %@ | %@", pending ? "sent, not yet seen" : "landed", hash ?? "no hash", figure)
+                #endif
                 return hash
             } catch {
                 stages[id] = .failed(PrivateMove.words(error, network: .ethereum))
+                #if DEBUG
                 NSLog("privateTakeBack| ethereum failed | %@", String(describing: error))
+                #endif
                 return nil
             }
         }
@@ -106,7 +110,9 @@ final class PrivateTakeBack {
             PrivateMoneyStore.shared.reconcile(try await engine.discover(), root: note.root)
             stages[id] = .proving
             let quit = try await engine.prepareRagequit(commitment: note.commitment)
+            #if DEBUG
             NSLog("privateTakeBack| proved | %@ wei | %d ms", PrivateMoney.decimal(hex: quit.value), quit.ms)
+            #endif
             // The circuit sends it to the account's owner; anything else is
             // not the way back this act promises.
             guard quit.recipient.lowercased() == owner.lowercased() else {
@@ -123,11 +129,15 @@ final class PrivateTakeBack {
             stages[id] = nil
             let figure = PrivateMoney.figure(PrivateMoney.decimal(hex: quit.value), decimals: 18, symbol: "ETH")
             if let context { PrivateActivity.land(hash: hash, title: PrivateMoney.takenBackTitle(figure: figure, to: YourAccount.short(owner)), context: context) }
+            #if DEBUG
             NSLog("privateTakeBack| landed | %@ | %@ | %d s", hash, figure, Int(Date().timeIntervalSince(started)))
+            #endif
             return hash
         } catch {
             stages[id] = .failed(PrivateMove.words(error))
+            #if DEBUG
             NSLog("privateTakeBack| failed | %@", String(describing: error))
+            #endif
             return nil
         }
         }

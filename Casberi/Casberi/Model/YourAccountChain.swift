@@ -53,8 +53,14 @@ enum YourAccountChain {
     private static func post(_ url: String, _ method: String, _ params: [Any],
                              as caller: String = service, wait: TimeInterval? = nil) async -> (result: Any?, error: String?, refused: Bool) {
         let body: [String: Any] = ["jsonrpc": "2.0", "id": 1, "method": method, "params": params]
-        let (json, status) = await IngestSupport.$torWait.withValue(wait) {
-            await IngestSupport.postJSONBody(url, body: body, service: caller)
+        // One circuit per account (security review 2026-12-18): an operation
+        // is isolated by its `sender`, never by whichever address the body's
+        // key order put first (the paymaster, the factory).
+        let sender = ((params.first as? [String: Any])?["sender"] as? String)?.lowercased()
+        let (json, status) = await IngestSupport.$torIsolation.withValue(IngestSupport.torIsolation ?? sender) {
+            await IngestSupport.$torWait.withValue(wait) {
+                await IngestSupport.postJSONBody(url, body: body, service: caller)
+            }
         }
         guard let root = json as? [String: Any] else { return (nil, status == 0 ? nil : "HTTP \(status)", false) }
         if let error = root["error"] as? [String: Any] {
@@ -462,21 +468,13 @@ enum YourAccountChain {
     }
 
     /// The recovery key's Safe passkey signer — the same address on every
-    /// network (the factory's own CREATE2), read from the factory once.
+    /// network, derived on the phone from the factory's CREATE2
+    /// (`SafeWebAuthn.signerAddress`). Never read from a node: that answer
+    /// becomes a threshold-1 owner (security review 2026-12-18).
     static func recoverySigner(x: [UInt8], y: [UInt8]) async throws -> String {
-        let cacheKey = "yourAccount.recoverySigner." + Keccak256.hexString(Keccak256.hash(x + y))
-        if let cached = UserDefaults.standard.string(forKey: cacheKey) { return cached }
-        guard let data = SafeWebAuthn.getSignerCalldata(x: x, y: y).flatMap(SafeABI.hexBytes) else {
+        guard let signer = SafeWebAuthn.signerAddress(x: x, y: y) else {
             throw Failure(message: String(localized: "The recovery key has no signer"))
         }
-        var answer: String?
-        for net in YourAccountOp.networks where answer == nil {
-            answer = try? await ethCall(net, to: SafeWebAuthn.factory, data: data)
-        }
-        guard let answer, let signer = SafeWebAuthn.decodeAddress(answer) else {
-            throw Failure(message: String(localized: "The recovery key has no signer"))
-        }
-        UserDefaults.standard.set(signer, forKey: cacheKey)
         return signer
     }
 
@@ -881,6 +879,16 @@ enum YourAccountChain {
               let key = YourAccountRecovery.publicKey(for: account),
               let target = YourAccountKey.publicKey(index) else {
             throw Failure(message: String(localized: "This iPhone holds no recovery key for this account"))
+        }
+        // **ON THE SAME PHONE, RECOVERY WAITS (security review 2026-12-18).**
+        // A phone that already held this account's keys and now asks the
+        // recovery key to move it here is the stolen-phone shape: a watched
+        // passcode resets Face ID, the old key dies, "Move here" appears.
+        // There the move opens 48 hours after it was first asked, time for
+        // the owner to act from elsewhere. A new phone (its first key here
+        // is key 0) moves at once.
+        if index > 0, case let opens = YourAccountRecovery.sameDeviceOpens(), opens > .now {
+            throw Failure(message: String(localized: "Face ID changed on this iPhone, so moving your account here opens \(opens.formatted(date: .abbreviated, time: .shortened)). Nothing was moved."))
         }
         let signer = try await recoverySigner(x: key.x, y: key.y)
         await stage(.preparing)
@@ -1884,6 +1892,14 @@ enum YourAccountChain {
             let fit = await fitted(op, on: net, ethOut: ethOut, held: held)
             if fit != op, let cost = fit.maxCost { op = fit; maxCost = cost; report("fee fitted to the bundler's floor") }
         }
+        // **A CEILING NO BUNDLER CAN RAISE (security review 2026-12-18).**
+        // The bundler prices the gas and the fee after Face ID; a lying one
+        // could take the balance as "fee". No ordinary operation comes near
+        // this, so one past it is refused, not paid.
+        guard maxCost <= feeCeiling(net) else {
+            report("fee \(maxCost) over the ceiling \(feeCeiling(net))")
+            throw Failure(message: String(localized: "The fee \(net.name) asked for is far above normal, so nothing was sent. Try again later."))
+        }
         report("held=\(held) fee<=\(maxCost)")
         var usdcFee: String?
         if !YourAccountOp.atMost(YourAccountOp.sum(ethOut, String(maxCost)), held) {
@@ -1899,6 +1915,11 @@ enum YourAccountChain {
                                               signer: signer, coSignerOwner: coSigner?.owner, knownNonce: knownNonce,
                                               usdcOut: usdcOut, usdcIn: usdcIn, report: report, stage: stage),
                let again = paid.op.maxCost {
+                // The USDC operation's gas, held under the same ceiling.
+                guard again <= feeCeiling(net) else {
+                    report("USDC fee \(again) over the ceiling \(feeCeiling(net))")
+                    throw Failure(message: String(localized: "The fee \(net.name) asked for is far above normal, so nothing was sent. Try again later."))
+                }
                 op = paid.op
                 maxCost = again
                 usdcFee = paid.cost
@@ -2220,8 +2241,16 @@ enum YourAccountChain {
         var nonceMoved: Bool?
     }
 
+    /// The bundler's receipt for an operation, on the account's own circuit.
+    private static func receiptOf(_ net: Network, id: String, account: String) async -> [String: Any]? {
+        let circuit: String? = account.lowercased()
+        return await IngestSupport.$torIsolation.withValue(circuit) { () async -> [String: Any]? in
+            (try? await bundler(net, "eth_getUserOperationReceipt", [id])) as? [String: Any]
+        }
+    }
+
     static func followup(id: String, nonceKey: [UInt8], nonce: UInt64, account: String, on net: Network) async -> Followup {
-        if let receipt = try? await bundler(net, "eth_getUserOperationReceipt", [id]) as? [String: Any] {
+        if let receipt = await receiptOf(net, id: id, account: account) {
             let tx = (receipt["receipt"] as? [String: Any])?["transactionHash"] as? String
             return Followup(receipt: (receipt["success"] as? Bool) == true, tx: tx, nonceMoved: true)
         }
@@ -2277,7 +2306,7 @@ enum YourAccountChain {
         while Date().timeIntervalSince(start) < 120 {
             try await Task.sleep(for: .seconds(1))
             tick += 1
-            if let receipt = try? await bundler(net, "eth_getUserOperationReceipt", [id]) as? [String: Any] {
+            if let receipt = await receiptOf(net, id: id, account: account) {
                 let tx = (receipt["receipt"] as? [String: Any])?["transactionHash"] as? String
                 guard (receipt["success"] as? Bool) == true else {
                     throw Failure(message: String(localized: "It reached \(net.name) and failed: nothing moved but the fee"))
@@ -2342,12 +2371,52 @@ enum YourAccountChain {
         return (maxFee, tip)
     }
 
+    /// The node's last gas price per network, read beside the bundler's.
+    nonisolated(unsafe) private static var nodePrice: [Int: UInt64] = [:]
+    private static let nodePriceLock = NSLock()
+
+    /// The most one operation's fee may be, in wei (security review
+    /// 2026-12-18): 0.05 ETH on Ethereum and 0.005 on the rest, or on
+    /// Ethereum three million gas at twice the node's last price when that
+    /// is more — so a deploying send on a busy day still fits, and a
+    /// bundler's inflated gas still does not.
+    static func feeCeiling(_ net: Network) -> UInt64 {
+        guard net.chainId == 1 else { return 5_000_000_000_000_000 }
+        let floor: UInt64 = 50_000_000_000_000_000
+        guard let p = nodePriceLock.withLock({ nodePrice[net.chainId] }) else { return floor }
+        let (busy, overflow) = p.multipliedReportingOverflow(by: 6_000_000)
+        // Never past 0.5 ETH, whatever a node says its price is.
+        return overflow ? floor : min(max(floor, busy), 500_000_000_000_000_000)
+    }
+
     static func gasPrice(on net: Network) async throws -> (maxFee: UInt64, tip: UInt64) {
-        if let price = try? await bundler(net, "pimlico_getUserOperationGasPrice", []) as? [String: Any],
+        // The node's price is read BESIDE the bundler's, never after it.
+        async let nodeRead = try? rpc(net, "eth_gasPrice", []) as? String
+        let quote = try? await bundler(net, "pimlico_getUserOperationGasPrice", []) as? [String: Any]
+        let node = (await nodeRead).flatMap { UInt64($0.dropFirst(2), radix: 16) }.flatMap { $0 > 0 ? $0 : nil }
+        if let node { nodePriceLock.withLock { nodePrice[net.chainId] = node } }
+        if let price = quote,
            let fast = price["fast"] as? [String: Any],
            let maxFee = (fast["maxFeePerGas"] as? String).flatMap({ UInt64($0.dropFirst(2), radix: 16) }),
            let tip = (fast["maxPriorityFeePerGas"] as? String).flatMap({ UInt64($0.dropFirst(2), radix: 16) }) {
-            return (maxFee, tip)
+            // The bundler's price against the node's: more than five times
+            // the network's own is no quote, it is a take (security review
+            // 2026-12-18). A node that does not answer leaves the ceiling.
+            if let p = node {
+                // Five times the node's, or the node's plus 3 gwei on a quiet
+                // day, when a fixed tip outweighs a 0.2 gwei base.
+                let (bound, overflow) = p.multipliedReportingOverflow(by: 5)
+                let (quiet, overflow2) = p.addingReportingOverflow(3_000_000_000)
+                guard overflow || overflow2 || maxFee <= max(bound, quiet) else {
+                    throw Failure(message: String(localized: "The fee \(net.name) asked for is far above normal, so nothing was sent. Try again later."))
+                }
+            }
+            return (maxFee, min(tip, maxFee))
+        }
+        if let p = node {
+            let (doubled, overflow) = p.multipliedReportingOverflow(by: 2)
+            guard !overflow else { throw Failure(message: String(localized: "\(net.name) could not price this send")) }
+            return (doubled, p)
         }
         guard let gas = try await rpc(net, "eth_gasPrice", []) as? String,
               let p = UInt64(gas.dropFirst(2), radix: 16) else {

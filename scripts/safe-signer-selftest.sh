@@ -72,6 +72,15 @@ PY
 
 # --- drift guards -----------------------------------------------------------
 
+# THE NO-REFUND GUARD (security review 2026-12-18). A non-zero gasPrice pays
+# the Safe's money out as a "refund" the sign block never shows; verify()
+# refuses it before anything else. The line must stay, and paysNoRefund must
+# accept zero alone.
+grep -qF 'guard SafeSigner.paysNoRefund(tx) else { return .failure(.paysRefund) }' "$SIGNER" \
+  || { echo "✗ SafeSigner.verify no longer refuses a transaction that pays a refund"; exit 1; }
+grep -qF 'return !price.isEmpty && price.allSatisfy { $0 == "0" }' "$SIGNER" \
+  || { echo "✗ SafeSigner.paysNoRefund no longer accepts zero alone"; exit 1; }
+
 # THE NO-OTHER-SIGNING-ENTRY-POINT GUARD, extended (spec §8.4 → §12). The
 # peer offers typed-data signing and nothing else, and it keeps that promise
 # by these files containing no other path: no sending, no personal_sign of
@@ -393,6 +402,8 @@ let x = [UInt8](repeating: 0x11, count: 32), y = [UInt8](repeating: 0x22, count:
 check("getSigner calldata",
       SafeWebAuthn.getSignerCalldata(x: x, y: y)
         == "0xa541d91a11111111111111111111111111111111111111111111111111111111111111112222222222222222222222222222222222222222222222222222222222222222000000000000000000000100c2b78104907f722dabac4c69f826a522b2754de4")
+check("the signer's address is derived on the phone: factory CREATE2, as getSigner answers on chain",
+      SafeWebAuthn.signerAddress(x: x, y: y) == "0xCfE9F460Db31b620087354E55B129B667ADdDb7a")
 check("isValidSignatureForSigner calldata",
       SafeWebAuthn.isValidSignatureForSignerCalldata(message: challenge, signature: sig!, x: x, y: y)?
         .hasPrefix("0xcb48798b60551190eef75474ca063ccea91cf3246e92d20bc9eed5808dee6d3d1028818d00000000000000000000000000000000000000000000000000000000000000a0") == true)
@@ -616,6 +627,10 @@ mutate "the contract signature's v byte is not 0" SafeWebAuthnSignature \
 mutate "verifiers loses the precompile" SafeWebAuthnSignature \
   'word[10] = UInt8((precompile >> 8) & 0xFF)' \
   'word[10] = 0'
+# The signer's address: the CREATE2 salt stops being zero.
+mutate "the derived signer address uses another salt" SafeWebAuthnSignature \
+  '[UInt8](repeating: 0, count: 32) + codeHash' \
+  '[UInt8](repeating: 1, count: 32) + codeHash'
 # SHA-256: one round constant wrong.
 mutate "a SHA-256 round constant changes" SafeWebAuthnSignature \
   '0x428a2f98, 0x71374491,' \

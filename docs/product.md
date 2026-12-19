@@ -583,6 +583,17 @@ signed by this phone's key with a recovery key and an optional co-signer.
   networks, Private with its places) and one optional "Add a co-signer" row
   (2026-12-07). No backup key is asked for; recovery trusts Apple.
 - Private money through Privacy Pools, Railgun and Aztec; Tacit inside Aztec.
+- Security review (2026-12-18): money and keys ask Face ID wherever it is
+  set up, the passcode only on a phone without it; a pairing that arrives
+  by link always waits for Pair; the phone never co-signs a Safe
+  transaction that pays a gas refund; a page in Casberi's browser never
+  calls the account itself. Why: a watched passcode or a tapped link must
+  not be enough to move money. A phone whose account keys have no Face ID
+  on them (none was set up when it was made) asks the passcode for each
+  send. On a phone that already held the account, "Move here" by the
+  recovery key opens 48 hours after it is first asked; a new phone moves at
+  once. Why: a thief with the passcode can reset Face ID and reach "Move
+  here"; the wait gives the owner time to act from another device.
 - Money leaves Railgun or Tacit to your account, or to any address or name
   you type (2026-12-14). Tacit pays the address itself; your account never
   claims for someone else, which would tie the two together. The "new

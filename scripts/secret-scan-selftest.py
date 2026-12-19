@@ -127,7 +127,7 @@ words_src = swift_source(WORDS)
 
 PATTERNS = {k: extract_pattern(scan_src, k) for k in (
     "apiKeyPattern", "passwordPattern", "cardCandidatePattern",
-    "oneTimeCodePattern", "phraseContextPattern", "wordPattern")}
+    "oneTimeCodePattern", "phraseContextPattern", "wordPattern", "claimLinkPattern")}
 RUN_FLOOR = extract_int(scan_src, "phraseRunFloor")
 DENSITY_FLOOR = extract_double(scan_src, "phraseDensityFloor")
 PHRASE_LENGTHS = extract_int_set(scan_src, "phraseLengths")
@@ -213,7 +213,8 @@ def all_findings(text, **kw):
     out = []
     for kind, key, group in (("apiKey", "apiKeyPattern", 0),
                              ("password", "passwordPattern", 1),
-                             ("oneTimeCode", "oneTimeCodePattern", 1)):
+                             ("oneTimeCode", "oneTimeCodePattern", 1),
+                             ("claimLink", "claimLinkPattern", 1)):
         for m in COMPILED[key].finditer(text):
             s_, e_ = m.span(group) if group else m.span()
             if s_ >= 0 and e_ > s_:
@@ -227,7 +228,7 @@ def all_findings(text, **kw):
 
 MARKERS = {"recoveryPhrase": "[recovery phrase hidden]", "apiKey": "[key hidden]",
            "password": "[password hidden]", "cardNumber": "[card number hidden]",
-           "oneTimeCode": "[code hidden]"}
+           "oneTimeCode": "[code hidden]", "claimLink": "[claim key hidden]"}
 
 
 def redacted(text, **kw):
@@ -251,6 +252,8 @@ def kinds_found(text, **kw):
         found.add("apiKey")
     if COMPILED["passwordPattern"].search(text):
         found.add("password")
+    if COMPILED["claimLinkPattern"].search(text):
+        found.add("claimLink")
     if COMPILED["oneTimeCodePattern"].search(text):
         found.add("oneTimeCode")
     if card_spans(text):
@@ -275,6 +278,9 @@ SHOULD_FLAG = [
      "Write down your secret recovery phrase and keep it safe. Never share it "
      "with anyone. " + FIRST12 + ". Confirm you have saved it.", "recoveryPhrase"),
     ("anthropic key", "key sk-ant-api03-AAAAAAAAAAAAAAAAAAAAAA live", "apiKey"),
+    ("casberi claim link", "here https://casberi.app/claim#v1.base." + "ab" * 32 + " enjoy", "claimLink"),
+    ("zk.money link", "pay me zk.money/link#AbCdEfGhIjKlMnOpQrSt12", "claimLink"),
+    ("hugging face key", "hf_AAAAAAAAAAAAAAAAAAAAAAAAAAAA", "apiKey"),
     ("github token", "token ghp_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "apiKey"),
     ("google key", "AIzaSyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "apiKey"),
     ("aws key id", "AKIAIOSFODNN7EXAMPLE1234", "apiKey"),

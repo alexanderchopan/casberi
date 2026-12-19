@@ -15,6 +15,8 @@ import { BackgroundConnectionHandler } from '@aztec-labs/wallet-sdk/extension/ha
 import { hashToEmoji } from '@aztec-labs/wallet-sdk/crypto';
 import { connectGate } from './connect-gate.js';
 import { BrowserEmbeddedWallet } from '@aztec-labs/wallets/embedded';
+import { openEncryptedStore, listStores, deleteStore, storePoolDirectory } from '@aztec-labs/kv-store/sqlite-opfs';
+import { createAztecNodeClient } from '@aztec-labs/aztec.js/node';
 import { Fr, GrumpkinScalar } from '@aztec-labs/aztec.js/fields';
 import { WalletSchema } from '@aztec-labs/aztec.js/wallet';
 import { Contract, BatchCall, NO_WAIT } from '@aztec-labs/aztec.js/contracts';
@@ -95,24 +97,98 @@ async function accountKeys() {
   return {
     secret: Fr.fromBufferReduce(await derive('casberi/aztec/v1/secret')),
     signingKey: GrumpkinScalar.fromBufferReduce(await derive('casberi/aztec/v1/signing')),
+    // A fresh 32-byte buffer per call: opening a store transfers it.
+    storeKey: async () => new Uint8Array((await derive('casberi/aztec/v1/wallet-store')).subarray(0, 32)),
+    pxeKey: async () => new Uint8Array((await derive('casberi/aztec/v1/pxe-store')).subarray(0, 32)),
   };
 }
 
+// --- the wallet store ----------------------------------------------------------
+// The SDK's wallet store keeps the account's secret and signing key. On disk it
+// is ENCRYPTED with a key from the root (security review 2026-12-18): a backup or
+// a copy of the page's storage holds no spend key. The name carries the SDK
+// version, so a bump that changes the store's shape starts a fresh one; the
+// account is written again on every start, so nothing is lost. The plaintext
+// store earlier builds made is deleted.
+const WALLET_STORE = 'casberi_wallet_enc_6.1.0';
+async function openWalletStore(storeKey) {
+  for (const name of await listStores().catch(() => [])) {
+    if (name.startsWith('wallet_data')) {
+      await deleteStore(name).then(() => log('walletStore', { wiped: name }), () => {});
+    }
+  }
+  try {
+    return await openEncryptedStore(await storeKey(), WALLET_STORE, storePoolDirectory(WALLET_STORE));
+  } catch (err) {
+    // Another root's store (or a corrupt one) holds nothing this account
+    // needs: it is written again below.
+    log('walletStore', { reopened: String(err?.code ?? err?.name ?? err) });
+    await deleteStore(WALLET_STORE).catch(() => {});
+    return openEncryptedStore(await storeKey(), WALLET_STORE, storePoolDirectory(WALLET_STORE));
+  }
+}
+
+// --- the PXE store ---------------------------------------------------------------
+// The PXE keeps the account's viewing and nullifier keys and every note it has
+// found. ENCRYPTED too (security review 2026-12-18), with its own key from
+// the root, and named as the SDK names its own: per network, rollup and
+// schema, so a rollup upgrade starts a fresh one. The plaintext `pxe_data`
+// stores earlier builds made are deleted: the first start after rescans the
+// chain for the account's notes.
+const PXE_SCHEMA = 16; // @aztec-labs/pxe storage/metadata.js PXE_DATA_SCHEMA_VERSION at 6.1.0
+async function openPxeStore(pxeKey) {
+  const info = await createAztecNodeClient(NODE_URL).getNodeInfo();
+  const rollup = info.l1ContractAddresses.rollupAddress.toString().toLowerCase();
+  const name = `casberi_pxe_enc_${info.l1ChainId}_${rollup}_v${PXE_SCHEMA}`;
+  for (const old of await listStores().catch(() => [])) {
+    if (old.startsWith('pxe_data') || (old.startsWith('casberi_pxe_enc_') && old !== name)) {
+      await deleteStore(old).then(() => log('pxeStore', { wiped: old }), () => {});
+    }
+  }
+  try {
+    return await openEncryptedStore(await pxeKey(), name, storePoolDirectory(name));
+  } catch (err) {
+    log('pxeStore', { reopened: String(err?.code ?? err?.name ?? err) });
+    await deleteStore(name).catch(() => {});
+    return openEncryptedStore(await pxeKey(), name, storePoolDirectory(name));
+  }
+}
+
 let walletPromise = null;
+let openedStore = null; // the wallet store this start opened, closed if it fails
 let accountAddress = null;
 function getWallet() {
   walletPromise ??= (async () => {
     log('walletStarting', { node: new URL(NODE_URL).host });
-    const wallet = await BrowserEmbeddedWallet.create(NODE_URL, {
-      // Every transaction padded to shared counts, with the PXE's own
-      // default expiry (src/padding.js, aztec-skill §4.8).
-      pxe: { proverEnabled: true, hooks: { resolveExpirationAndPadding: paddingHook(MAX_TX_LIFETIME) } },
-      nodeClientOptions: { maxBatchSize: 3 }, // dRPC's free plan refuses larger batches
-    });
+    const { secret, signingKey, storeKey, pxeKey } = await accountKeys();
+    const walletStore = await openWalletStore(storeKey);
+    let pxeStore;
+    try {
+      pxeStore = await openPxeStore(pxeKey);
+    } catch (err) {
+      await walletStore.close().catch(() => {});
+      throw err;
+    }
+    // A start that fails lets go of the store, so the next try can open it.
+    let wallet;
+    try {
+      wallet = await BrowserEmbeddedWallet.create(NODE_URL, {
+        walletDb: { store: walletStore },
+        // Every transaction padded to shared counts, with the PXE's own
+        // default expiry (src/padding.js, aztec-skill §4.8).
+        pxe: { store: pxeStore, proverEnabled: true, hooks: { resolveExpirationAndPadding: paddingHook(MAX_TX_LIFETIME) } },
+        nodeClientOptions: { maxBatchSize: 3 }, // dRPC's free plan refuses larger batches
+      });
+    } catch (err) {
+      await walletStore.close().catch(() => {});
+      await pxeStore.close().catch(() => {});
+      throw err;
+    }
+    // Any later failure lets go of the stores too (see the catch on walletPromise).
+    openedStore = { close: () => Promise.all([walletStore.close(), pxeStore.close()]) };
     const chain = await wallet.getChainInfo();
     log('pxeReady', { chainId: chain.chainId.toBigInt().toString(), version: chain.version.toBigInt().toString() });
     pinAccounts(wallet, accountJSON); // the same address on every engine (prd §2045)
-    const { secret, signingKey } = await accountKeys();
     const manager = await wallet.createSchnorrInitializerlessAccount(secret, Fr.ZERO, signingKey, 'Casberi');
     accountAddress = manager.address.toString();
     // A phone that ran 6.1.0's engine still knows the other address: no app is
@@ -125,7 +201,14 @@ function getWallet() {
     privateFpc(wallet).catch(() => {});
     return wallet;
   })();
-  walletPromise.catch(() => (walletPromise = null)); // a failed start can be tried again
+  // A failed start can be tried again, with the store let go of first, so
+  // the next start can open it.
+  walletPromise.catch(async () => {
+    const store = openedStore;
+    openedStore = null;
+    await store?.close().catch(() => {});
+    walletPromise = null;
+  });
   return walletPromise;
 }
 

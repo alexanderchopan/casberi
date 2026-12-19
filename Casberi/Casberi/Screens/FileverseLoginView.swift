@@ -160,8 +160,11 @@ private struct FileverseLoginWebView: UIViewRepresentable {
         }
 
         private func tick() {
-            guard !captured, let webView else { return }
-            webView.callAsyncJavaScript(FileverseLoginWebView.read, arguments: [:], in: nil, in: .page) { [weak self] result in
+            // Fileverse's own page only, read from Casberi's own script world
+            // so the page cannot stand in for `indexedDB` (security review
+            // 2026-12-18).
+            guard !captured, let webView, webView.url?.host?.lowercased() == "docs.fileverse.io" else { return }
+            webView.callAsyncJavaScript(FileverseLoginWebView.read, arguments: [:], in: nil, in: .defaultClient) { [weak self] result in
                 guard let self, !self.captured,
                       case .success(let value) = result,
                       let json = value as? String, let data = json.data(using: .utf8),

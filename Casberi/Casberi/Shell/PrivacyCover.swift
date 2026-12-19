@@ -58,6 +58,10 @@ import UIKit
 /// (`WindowSceneReader`); the cover is keyed on it.
 @MainActor
 enum PrivacyCover {
+    /// Screens showing a key right now. While any is up, the switcher is
+    /// covered whatever "Hide previews" says (security review 2026-12-18):
+    /// a key must never land in the snapshot iOS keeps on disk.
+    static var secretsShowing = 0
     private static var windows: [ObjectIdentifier: UIWindow] = [:]
     /// Bumped per scene by every `show`. A fade started by `hide` captures it
     /// and declines to tear anything down if it has moved — see `hide`.
@@ -206,5 +210,15 @@ enum PrivacyCover {
             if let name = ProfileStore.shared.name { Text("Hello, \(name)") }
             else { Text("Hello") }
         }
+    }
+}
+
+/// Marks a screen that shows a key: the app-switcher cover goes up for it
+/// even with previews allowed (`PrivacyCover.secretsShowing`).
+struct ShowsSecret: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .onAppear { PrivacyCover.secretsShowing += 1 }
+            .onDisappear { PrivacyCover.secretsShowing = max(0, PrivacyCover.secretsShowing - 1) }
     }
 }

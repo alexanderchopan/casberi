@@ -246,7 +246,7 @@ private struct MediaVideoFrame: View {
 
     private var videoID: String? {
         let text = thing.content.isEmpty ? thing.title : thing.content
-        guard let url = Capture.detectURL(in: text) else { return nil }
+        guard let url = Capture.detectWebURL(in: text) else { return nil }
         return YouTubeShorts.videoID(in: url.absoluteString)
     }
 

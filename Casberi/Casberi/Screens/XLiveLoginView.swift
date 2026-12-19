@@ -102,17 +102,17 @@ private struct XLoginWebView: UIViewRepresentable {
             cookieStore.getAllCookies { [weak self] cookies in
                 guard let self, !self.captured else { return }
                 guard let auth = cookies.first(where: {
-                        $0.name == "auth_token" && $0.domain.hasSuffix("x.com")
+                        $0.name == "auth_token" && $0.domain.isCookieDomain(of: "x.com")
                     }),
                     let ct0 = cookies.first(where: {
-                        $0.name == "ct0" && $0.domain.hasSuffix("x.com")
+                        $0.name == "ct0" && $0.domain.isCookieDomain(of: "x.com")
                     })
                 else { return }
                 self.captured = true
                 // `twid` (`u%3D<id>`) names the account, for the messages
                 // read (prd §1244); a sign-in without it still connects.
                 let twid = cookies.first(where: {
-                    $0.name == "twid" && $0.domain.hasSuffix("x.com")
+                    $0.name == "twid" && $0.domain.isCookieDomain(of: "x.com")
                 })
                 XLiveAuth.store(authToken: auth.value, ct0: ct0.value,
                                 userID: twid.flatMap { XLiveMessages.userID(fromTwid: $0.value) })

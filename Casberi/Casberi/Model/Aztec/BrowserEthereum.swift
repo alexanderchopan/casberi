@@ -308,6 +308,7 @@ enum BrowserEthereum {
             }
             let name = (o["domain"] as? [String: Any])?["name"] as? String
             let kind = o["primaryType"] as? String ?? "data"
+            if let refusal = typedRefusal(o) { return .answer(refusal) }
             return .signTyped(json: json, summary: [name, kind].compactMap { $0 }.joined(separator: " · "))
         case "eth_sendTransaction":
             guard sends else { return .answer(.unsupported) }
@@ -335,6 +336,12 @@ enum BrowserEthereum {
         guard data.lowercased().hasPrefix("0x"), data.count % 2 == 0, data.dropFirst(2).allSatisfy(\.isHexDigit) else {
             return .answer(.error(code: -32602, message: "That call's data is not hex."))
         }
+        // A page never reaches the account's own machinery: a Safe calling
+        // itself may add an owner, a module or a handler (security review
+        // 2026-12-18).
+        if touchesAccount(to: to, data: data, account: account) {
+            return .answer(.error(code: 4200, message: "Casberi does not let a page change your account."))
+        }
         let value: String
         if let raw = tx["value"] as? String {
             guard let v = decimal(hexQuantity: raw) else { return .answer(.error(code: -32602, message: "That value is not a quantity.")) }
@@ -343,6 +350,60 @@ enum BrowserEthereum {
             value = "0"
         }
         return .send(to: to, data: data.lowercased(), value: value)
+    }
+
+    /// **TYPED DATA THAT CAN SPEND IS REFUSED (security review 2026-12-18).**
+    /// The sheet can only say a domain and a type, so the account signs
+    /// typed data a contract cannot spend: no `verifyingContract` (a permit,
+    /// Permit2, a Safe transaction or an order always names one), and none
+    /// of the spending shapes by name. Nil: it may be asked.
+    static func typedRefusal(_ o: [String: Any]) -> Reply? {
+        let domain = o["domain"] as? [String: Any] ?? [:]
+        let kind = (o["primaryType"] as? String ?? "").lowercased()
+        let spending = ["permit", "safetx", "safemessage", "order", "delegation", "forwardrequest", "metatransaction"]
+        if spending.contains(where: { kind.contains($0) }) {
+            return .error(code: 4200, message: "Casberi does not sign a \(o["primaryType"] as? String ?? "") from a page.")
+        }
+        if let any = domain["verifyingContract"],
+           !((any as? String).map { $0.hasPrefix("0x") && $0.dropFirst(2).allSatisfy({ $0 == "0" }) } ?? false) {
+            return .error(code: 4200, message: "Casberi does not sign typed data a contract can act on from a page.")
+        }
+        return nil
+    }
+
+    /// The account's own contracts, and the Safe calls that change who
+    /// controls it, wherever they are sent.
+    static let accountMachinery: Set<String> = [
+        "0x94a4f6affbd8975951142c3999aeab7ecee555c2", // shared WebAuthn signer
+        "0x75cf11467937ce3f2f357ce24ffc3dbf8fd5c226", // Safe 4337 module
+        "0x2dd68b007b46fbe91b9a7c3eda5a7a1063cb5b47", // module setup
+        "0x38869bf66a61cf6bdb996a6ae40d5853fd43b526", // MultiSend
+        "0x0000000071727de22e5e9d8baf0edac6f37da032", // EntryPoint v0.7
+    ]
+    static let controlSelectors: Set<String> = [
+        "0x0d582f13", "0xf8dc5dd9", "0xe318b52b", "0x694e80c3", "0x610b5925", "0xe009cfde",
+        "0xe19a9dd9", "0xf08a0323", "0xe068df37", "0x468721a7", "0x5229073f", "0x0dd9692f",
+    ]
+
+    static func touchesAccount(to: String, data: String, account: String) -> Bool {
+        let target = to.lowercased()
+        if target == account.lowercased() || accountMachinery.contains(target) { return true }
+        return controlSelectors.contains(String(data.lowercased().prefix(10)))
+    }
+
+    /// The sites Casberi opens with your account, by their registrable
+    /// name: a subdomain of one is the same site.
+    static let accountSites = ["passport.xyz", "zk.money"]
+
+    /// Whether `a` is the site Casberi opened at `b`: the same host, or both
+    /// under one of `accountSites` (app.passport.xyz and passport.xyz). Never
+    /// a guess from the last two labels, which would join every *.github.io.
+    static func sameSite(_ a: String, _ b: String) -> Bool {
+        let a = a.lowercased(), b = b.lowercased()
+        guard !a.isEmpty, !b.isEmpty else { return false }
+        if a == b { return true }
+        let under = { (host: String, site: String) in host == site || host.hasSuffix("." + site) }
+        return accountSites.contains { under(a, $0) && under(b, $0) }
     }
 
     static func isAddress(_ s: String) -> Bool {

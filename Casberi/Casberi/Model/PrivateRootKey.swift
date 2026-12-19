@@ -91,7 +91,9 @@ enum PrivateRootKey {
         // Made here: there are no notes of its to find, and no addresses to walk.
         markFound(id)
         UserDefaults.standard.set(true, forKey: madeHereKey + id)
+        #if DEBUG
         NSLog("privateRoot| made | %@", id)
+        #endif
         return id
     }
 
@@ -136,11 +138,7 @@ enum PrivateRootKey {
         // A simulator has no passcode and no Face ID (as `PrivacyPoolsKey`).
         return
         #else
-        let context = LAContext()
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil),
-              (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true else {
-            throw Failure.refused
-        }
+        guard await OwnerCheck.ask(reason: reason) else { throw Failure.refused }
         #endif
     }
 

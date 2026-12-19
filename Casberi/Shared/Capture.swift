@@ -89,6 +89,14 @@ enum Capture {
         return linkDetector?.firstMatch(in: text, range: range)?.url
     }
 
+    /// The first WEB link in `text`, or nil (security review 2026-12-18):
+    /// what a row's "Open" verbs take, so a captured casberi:// or another
+    /// app's scheme never opens from someone else's words.
+    static func detectWebURL(in text: String) -> URL? {
+        guard let url = detectURL(in: text), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return nil }
+        return url
+    }
+
     /// Parameters that attribute a click and do nothing else, on any site.
     ///
     /// NARROWER than `ThingLinks.trackingParams` on purpose. That set decides

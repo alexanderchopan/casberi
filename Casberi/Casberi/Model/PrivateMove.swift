@@ -479,8 +479,10 @@ final class PrivateMove {
         let has = await PrivateOnEthereum.hasPrivateAccount(to, on: network)
         guard recipient == to else { return }
         balanceToBalance = has
+        #if DEBUG
         NSLog("privateMove| recipient | %@ | %@", YourAccount.short(to),
               has.map { $0 ? "has a private account" : "no private account" } ?? "not answered")
+        #endif
     }
 
     /// Your public account, its private owner or your co-signer.
@@ -568,8 +570,10 @@ final class PrivateMove {
                 if !typed(amount), !options.contains(amount) { amount = options[min(2, options.count - 1)] }
                 stage = .ready
             }
+            #if DEBUG
             NSLog("privateMove| read | sender %@ | balance %@ | reserve %@ | %d choices",
                   sender ?? "-", have, reserve ?? "-", options.count)
+            #endif
         } catch {
             guard mine == reads else { return }
             stage = .failed(Self.words(error))
@@ -598,7 +602,9 @@ final class PrivateMove {
         }
         guard mine == reads else { return }
         stage = .ready
+        #if DEBUG
         NSLog("privateMove| send read | %d choices | fee %@ bps", options.count, terms.map { String($0.feeBPS) } ?? "-")
+        #endif
     }
 
     /// On Ethereum (prd §1563): into your private balance, what your
@@ -682,7 +688,9 @@ final class PrivateMove {
                 pick("", of: first.symbol)
             }
             stage = .ready
+            #if DEBUG
             NSLog("privateMove| ethereum send read | %d choices | fee %@ wei", options.count, quotedFee ?? "-")
+            #endif
             return
         }
         async let rates: Void = PrivateMoneyStore.shared.readYield(including: network)
@@ -716,8 +724,10 @@ final class PrivateMove {
             }
             stage = .ready
         }
+        #if DEBUG
         NSLog("privateMove| ethereum read | %@ | balance %@ | reserve %@ | minimum %@ | %d choices",
               YourAccount.short(account), have, reserve ?? "-", config.minimum, options.count)
+        #endif
     }
 
     /// Each dollar's relayer fees for a send, one note and Max's, at once.
@@ -881,7 +891,9 @@ final class PrivateMove {
                     }
                     to = deposit
                     paidAt = deposit
+                    #if DEBUG
                     NSLog("privateMove| tag | %@ | deposit %@", tag, YourAccount.short(deposit))
+                    #endif
                 } else if let made = link {
                     guard Self.linkHolds(symbol) else { stage = .failed(String(localized: "A link holds ETH or USDC")); return }
                     if symbol == "USDC", linkGas == nil { await readLinkGas() }
@@ -904,7 +916,9 @@ final class PrivateMove {
                             _ = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: gas, to: to)
                         }
                         linkGasSent = readied
+                        #if DEBUG
                         NSLog("privateMove| link gas | %@ wei | %@", gas, YourAccount.short(to))
+                        #endif
                     }
                 } else {
                     guard let r = recipient, PrivateMoney.isAddress(r) else { return }
@@ -990,14 +1004,18 @@ final class PrivateMove {
                 stage = .done(made.tx ?? "")
                 await PrivateMoneyStore.shared.refresh(force: true)
             }
+            #if DEBUG
             NSLog("privateMove| ethereum | %@ | %@ %@ | %d s", mode == .send ? (balanceToBalance == true ? "balance to balance" : "sent") : "deposited",
                   amount, symbol, Int(Date().timeIntervalSince(started)))
+            #endif
         } catch {
             // A USDC link whose gas went and whose USDC did not holds ETH.
             if let sent = linkGasSent { ClaimLinks.shared.gasOnly(sent) }
             PrivateSendSteps.shared.fail(failureWords(error, network: network), from: .privacyPools, complete: true)
             stage = .failed(failureWords(error, network: network))
+            #if DEBUG
             NSLog("privateMove| ethereum failed | %@", String(describing: error))
+            #endif
         }
         linkGasSent = nil
     }
@@ -1035,18 +1053,24 @@ final class PrivateMove {
             // else paid out to the address.
             let spend = balanceToBalance == true ? try await engine.prepareTransfer(tokenId: PrivateMove.eth, amount: hex, to: to)
                 : try await engine.prepareWithdraw(tokenId: PrivateMove.eth, amount: hex, to: to)
+            #if DEBUG
             NSLog("privateMove| proved %@ | %d ms", balanceToBalance == true ? "transfer" : "withdraw", spend.ms)
+            #endif
             stage = .sending
             let relayed = try await engine.relay(handle: spend.handle)
             stage = .done(relayed.tx)
+            #if DEBUG
             NSLog("privateMove| relayed | %@ | %@ | %@ ETH | %d s", balanceToBalance == true ? "balance to balance" : "paid out",
                   relayed.tx, amount, Int(Date().timeIntervalSince(started)))
+            #endif
             if let after = try? await engine.discover() {
                 PrivateMoneyStore.shared.reconcile(after, root: account == PrivateRoot.legacy ? nil : account)
             }
         } catch {
             stage = .failed(failureWords(error))
+            #if DEBUG
             NSLog("privateMove| failed | %@", String(describing: error))
+            #endif
         }
         #endif
     }
@@ -1059,7 +1083,9 @@ final class PrivateMove {
         }
         if Self.pretend != nil {
             stage = .failed(String(localized: "Not enough Sepolia ETH"))
+            #if DEBUG
             NSLog("privateMove| refused | -movePrivateBalance is a pretended balance")
+            #endif
             return
         }
         guard let value = PrivateMoney.baseUnits(amount, decimals: 18), let hex = PrivateMoney.hex(value) else { return }
@@ -1077,22 +1103,28 @@ final class PrivateMove {
             try await PrivateAccount.registerIfNeeded(account) { [weak self] i in self?.stage = .registering(i) }
             stage = .proving
             let deposit = try await engine.prepareDeposit(tokenId: PrivateMove.eth, value: hex)
+            #if DEBUG
             NSLog("privateMove| proved | %@ | %d ms", deposit.proofs.map { "\($0.circuit ?? "?") \($0.ms) ms" }.joined(separator: ", "), deposit.ms)
+            #endif
             stage = .sending
             for approval in deposit.approvals { _ = try await PrivacyTestnetSender.send(approval) }
             let hash = try await PrivacyTestnetSender.send(deposit.tx)
             PrivateMoneyStore.shared.add(.init(commitment: deposit.commitment, label: deposit.label, labelHash: deposit.labelHash,
                                                symbol: "ETH", amount: value, decimals: 18, chainId: PrivacyNetwork.sepolia.chainId,
                                                tx: hash, at: Date(), status: .waiting, root: account))
+            #if DEBUG
             NSLog("privateMove| deposited | %@ | %@ ETH | label hash %@ | %d s",
                   hash, amount, deposit.labelHash, Int(Date().timeIntervalSince(started)))
+            #endif
             // Round-ups due on Sepolia ride the send you confirmed (prd §1561).
             await Self.moveRoundUps(engine: engine, context: context)
             stage = .done(hash)
             await PrivateMoneyStore.shared.refresh(force: true)
         } catch {
             stage = .failed(Self.words(error))
+            #if DEBUG
             NSLog("privateMove| failed | %@", String(describing: error))
+            #endif
         }
         #endif
     }
@@ -1135,10 +1167,14 @@ final class PrivateMove {
                                                tx: hash, at: Date(), status: .waiting, root: PrivateRootKey.currentID))
             let figure = PrivateMoney.figure(batch, decimals: 18, symbol: "ETH")
             if let context { PrivateActivity.land(hash: hash, title: PrivateMoney.roundUpsTitle(figure: figure), context: context) }
+            #if DEBUG
             NSLog("roundUpsPrivate| moved | %@ | %@ wei | label hash %@", hash, batch, deposit.labelHash)
+            #endif
             return hash
         } catch {
+            #if DEBUG
             NSLog("roundUpsPrivate| kept counting | %@", String(describing: error))
+            #endif
             return nil
         }
         #else
@@ -1163,9 +1199,13 @@ final class PrivateMove {
             try await PrivateAccount.open(account, reason: String(localized: "Move to private"))
             try await PrivateAccount.registerIfNeeded(account)
             let hash = await moveRoundUps(engine: engine, context: context)
+            #if DEBUG
             NSLog("roundUpsPrivate| probe | %@", hash ?? "nothing moved")
+            #endif
         } catch {
+            #if DEBUG
             NSLog("roundUpsPrivate| probe failed | %@", String(describing: error))
+            #endif
         }
     }
     #endif
@@ -1240,7 +1280,9 @@ final class PrivateMove {
             return String(localized: "\(sent) of \(of) sends went. The rest stays private: \(why)")
         }
         if let failure = error as? PrivacyEngineWire.Failure {
+            #if DEBUG
             NSLog("privateMove| engine | %@ | %@", failure.name, failure.message)
+            #endif
             if let said = PoolsSwap.words(failure) { return said }
             // **EVERY REFUSAL IN WORDS (2026-11-28):** 0xBow's relayer's
             // answers sorted as 0xBow's own site sorts them (`RelayerRefusal`).
@@ -1282,7 +1324,9 @@ final class PrivateMove {
             case .reverted: return String(localized: "Sepolia refused the move")
             case .timedOut: return String(localized: "Sepolia has not confirmed it yet")
             case .refused(let why):
+                #if DEBUG
                 NSLog("privateMove| refused | %@", why)
+                #endif
                 return why.localizedCaseInsensitiveContains("insufficient")
                     ? String(localized: "Not enough Sepolia ETH") : String(localized: "Sepolia refused the move")
             default: return String(localized: "Sepolia could not be reached")

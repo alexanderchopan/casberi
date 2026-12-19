@@ -161,9 +161,11 @@ for e in NetworkReach.endpoints where !e.refusesTor.isEmpty {
 // refused it, and only a routed entry's own host may be listed so.
 check(TorRoute.fallsBack(host: "relayer-v2-prod-149184580131.us-east1.run.app"), "0xBow's relayer no longer falls back when Tor refuses it")
 check(!TorRoute.fallsBack(host: "api-v2.0xbow.io"), "0xBow's review service falls back around Tor")
-// The quote may go around Tor; the relay never (spec 2026-12-10 item 12).
+// The relayer's details may go around Tor; a committed quote (it names the
+// recipient) and the relay never (spec 2026-12-10 item 12, review 2026-12-18).
 let relayer = "relayer-v2-prod-149184580131.us-east1.run.app"
-check(TorRoute.fallsBack(host: relayer, path: "/v1/quote/evm/1/receive"), "the relayer's fee quote no longer falls back")
+check(!TorRoute.fallsBack(host: relayer, path: "/v1/quote/evm/1/receive"), "the relayer's committed quote goes around Tor")
+check(TorRoute.fallsBack(host: relayer, path: "/v1/details"), "the relayer's details no longer fall back")
 check(TorRoute.fallsBack(host: relayer, path: "/v1/details/evm/1"), "the relayer's details no longer fall back")
 for p in ["/v1/relay/evm/1/relay", "/v1/relay/evm/1/withdrawal", "/v1/relay/evm/1/batch", "/V1/Relay/evm/1/register"] {
     check(!TorRoute.fallsBack(host: relayer, path: p), "a relay is posted around Tor: \(p)")

@@ -116,7 +116,7 @@ final class AgentPage: NSObject {
         let domain = domain
         let store = WKWebsiteDataStore.default().httpCookieStore
         store.getAllCookies { cookies in
-            for cookie in cookies where cookie.domain.hasSuffix(domain) {
+            for cookie in cookies where cookie.domain.isCookieDomain(of: domain) {
                 store.delete(cookie)
             }
         }

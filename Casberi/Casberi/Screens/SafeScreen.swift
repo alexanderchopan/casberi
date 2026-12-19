@@ -499,7 +499,8 @@ struct SafeScreen: View {
             Button {
                 Task { await SafePeer.answer(pair: true) }
             } label: {
-                Text("Pair anyway").dsText(.body20).foregroundStyle(ink).frame(minHeight: 44)
+                Text(check.verdict == .confirmed ? "Pair" : "Pair anyway").dsText(.body20)
+                    .foregroundStyle(check.verdict == .confirmed ? DS.textPrimary : ink).frame(minHeight: 44)
             }
             .buttonStyle(RowPress())
             DSSlabDoor(title: String(localized: "Don't pair"), systemImage: "xmark", opens: false) {

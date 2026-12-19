@@ -34,8 +34,10 @@ final class PrivatePending {
         ops.removeAll { $0.id == op.id }
         ops.append(op)
         save()
+        #if DEBUG
         NSLog("privatePending| kept | %@… | %@ | reserved %@", String(op.id.prefix(10)), op.commitment.map { String($0.prefix(10)) } ?? "no note",
               op.reserved ?? "-")
+        #endif
     }
 
     private func save() {
@@ -57,9 +59,11 @@ final class PrivatePending {
             let inPool = carriesNote && op.commitment.map(store.seenInPool) == true
             let verdict = PrivateMoney.pendingVerdict(receipt: followup.receipt, nonceMoved: followup.nonceMoved, inPool: inPool,
                                                       carriesNote: carriesNote, age: Date().timeIntervalSince(op.at))
+            #if DEBUG
             NSLog("privatePending| %@… | receipt %@ | nonce moved %@ | in pool %@ | %@", String(op.id.prefix(10)),
                   followup.receipt.map { $0 ? "success" : "failed" } ?? "-", followup.nonceMoved.map { $0 ? "yes" : "no" } ?? "-",
                   inPool ? "yes" : "no", String(describing: verdict))
+            #endif
             switch verdict {
             case .waiting:
                 continue

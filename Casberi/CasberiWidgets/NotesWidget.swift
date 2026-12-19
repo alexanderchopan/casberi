@@ -71,6 +71,7 @@ struct NotesWidgetView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(row.title)
                             .dsText(.widgetTitle14)
+                            .privacySensitive() // hidden in StandBy on a locked phone
                             .foregroundStyle(.primary)
                             .lineLimit(2)
                         // Never "in 9 hr.": a note dated ahead of the clock says now.

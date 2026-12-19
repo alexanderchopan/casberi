@@ -26,16 +26,14 @@ enum SafeEnclaveSigner {
 
     private static let addressKeyPrefix = "signer.enclave.address."
 
-    /// The proxy's address on this chain, cached after one read. Nil when
-    /// there is no Enclave key or the chain did not answer.
+    /// The proxy's address on this chain (the same on every chain), cached
+    /// for screens. Nil when there is no Enclave key.
     static func signerAddress(chainId: Int) async -> String? {
         guard let x = SafeEnclaveKey.publicKeyX(), let y = SafeEnclaveKey.publicKeyY() else { return nil }
         let key = addressKeyPrefix + String(chainId)
-        if let cached = UserDefaults.standard.string(forKey: key) { return cached }
-        guard let calldata = SafeWebAuthn.getSignerCalldata(x: x, y: y),
-              let answer = await SafeSigner.ethCall(chainId: chainId, to: SafeWebAuthn.factory, data: calldata),
-              let address = SafeWebAuthn.decodeAddress(answer)
-        else { return nil }
+        // Derived, never read: a node's `getSigner` answer is what an owner
+        // list would be checked against (security review 2026-12-18).
+        guard let address = SafeWebAuthn.signerAddress(x: x, y: y) else { return nil }
         UserDefaults.standard.set(address, forKey: key)
         return address
     }

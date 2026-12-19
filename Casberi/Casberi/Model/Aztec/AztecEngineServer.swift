@@ -1,5 +1,6 @@
 import Foundation
 import Network
+import Security
 
 /// The Aztec engine page's one origin (prd §1700): http://127.0.0.1:48713,
 /// served from inside the app. Loopback is a secure context to WebKit, so the
@@ -20,6 +21,31 @@ final class AztecEngineServer: @unchecked Sendable {
     private let listener: NWListener
     private let queue = DispatchQueue(label: "aztec-engine-server", attributes: .concurrent)
     private let root: URL
+
+    /// **THE PAGE PROVES IT CAME FROM HERE (security review 2026-12-18).**
+    /// The port is fixed and loopback is open to every app on the phone, so
+    /// an origin check alone would hand the root to whoever answered the
+    /// page's load. `arm()` makes a nonce before each load; the page is
+    /// served with it once, and only to a top-level navigation (a script
+    /// cannot forge `Sec-Fetch-*`). The engine reads it back from the
+    /// document before the root crosses (`AztecEngine`): a page another
+    /// listener served never saw it.
+    private let lock = NSLock()
+    private var armed: String?
+    private var served: String?
+
+    /// A fresh nonce for the next page load.
+    func arm() {
+        var bytes = [UInt8](repeating: 0, count: 32)
+        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+        lock.withLock { armed = bytes.map { String(format: "%02x", $0) }.joined(); served = nil }
+    }
+
+    /// The nonce the last page was served with, if one was.
+    var servedNonce: String? { lock.withLock { served } }
+
+    /// The largest body a request may carry: a prover command is a few MB.
+    static let maxBody = 256 << 20
 
     init() throws {
         guard let root = Bundle.main.url(forResource: "AztecEngine", withExtension: nil) else {
@@ -79,7 +105,10 @@ final class AztecEngineServer: @unchecked Sendable {
                 guard let colon = line.firstIndex(of: ":") else { continue }
                 headers[line[..<colon].lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
             }
-            let length = Int(headers["content-length"] ?? "0") ?? 0
+            guard let length = Int(headers["content-length"] ?? "0"), length >= 0, length <= Self.maxBody else {
+                return connection.send(content: Self.response(400, Data(), type: "text/plain"),
+                                       completion: .contentProcessed { _ in connection.cancel() })
+            }
             guard buffer.distance(from: end.upperBound, to: buffer.endIndex) >= length else {
                 return self.read(connection, buffer: buffer) // the body is still arriving
             }
@@ -95,6 +124,12 @@ final class AztecEngineServer: @unchecked Sendable {
     }
 
     private func handle(_ request: Request, reply: @escaping @Sendable (Data) -> Void) {
+        // Only this origin, by its own name: no DNS rebinding, and no other
+        // site's page posting to the prover or the relay.
+        guard request.headers["host"] == "127.0.0.1:\(Self.port)",
+              request.headers["origin"].map({ $0 == Self.origin }) ?? true else {
+            return reply(Self.response(403, Data(), type: "text/plain"))
+        }
         switch (request.method, request.path) {
         case ("POST", "/bb"):
             AztecProver.shared.call(request.body) { output in
@@ -106,6 +141,8 @@ final class AztecEngineServer: @unchecked Sendable {
             NSLog("aztecEngine| net | asked %@", URL(string: request.headers["x-casberi-target"] ?? "")?.host ?? "?")
             #endif
             relay(request, reply: reply)
+        case ("GET", "/"), ("GET", "/index.html"):
+            reply(page(request))
         case ("GET", _):
             reply(file(request.path))
         default:
@@ -145,10 +182,26 @@ final class AztecEngineServer: @unchecked Sendable {
         }
     }
 
+    /// The page, with the armed nonce, once, to a top-level navigation.
+    private func page(_ request: Request) -> Data {
+        let dest = request.headers["sec-fetch-dest"], mode = request.headers["sec-fetch-mode"]
+        guard dest.map({ $0 == "document" }) ?? true, mode.map({ $0 == "navigate" }) ?? true,
+              let nonce = lock.withLock({ () -> String? in
+                  defer { if armed != nil { served = armed; armed = nil } }
+                  return armed
+              }),
+              let html = try? String(contentsOf: root.appendingPathComponent("index.html"), encoding: .utf8),
+              let at = html.range(of: "<script")
+        else { return Self.response(404, Data(), type: "text/plain") }
+        var marked = html
+        marked.insert(contentsOf: "<meta name=\"casberi-engine\" content=\"\(nonce)\">", at: at.lowerBound)
+        return Self.response(200, Data(marked.utf8), type: "text/html; charset=utf-8")
+    }
+
     private func file(_ path: String) -> Data {
         let relative = path.hasSuffix("/") ? String(path.dropFirst()) + "index.html" : String(path.dropFirst()).removingPercentEncoding ?? ""
         let url = root.appendingPathComponent(relative).standardizedFileURL
-        guard url.path.hasPrefix(root.standardizedFileURL.path), let data = try? Data(contentsOf: url) else {
+        guard url.path.hasPrefix(root.standardizedFileURL.path + "/"), let data = try? Data(contentsOf: url) else {
             return Self.response(404, Data(), type: "text/plain")
         }
         let types = ["html": "text/html; charset=utf-8", "js": "text/javascript", "mjs": "text/javascript",
@@ -156,10 +209,16 @@ final class AztecEngineServer: @unchecked Sendable {
         return Self.response(200, data, type: types[url.pathExtension] ?? "application/octet-stream")
     }
 
+    static let csp = "default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; "
+        + "connect-src 'self' data: blob:; img-src 'none'; style-src 'none'"
+
     private static func response(_ status: Int, _ body: Data, type: String) -> Data {
-        let reasons = [200: "OK", 206: "Partial Content", 403: "Forbidden", 404: "Not Found", 501: "Not Implemented", 502: "Bad Gateway"]
+        let reasons = [200: "OK", 206: "Partial Content", 400: "Bad Request", 403: "Forbidden", 404: "Not Found",
+                       501: "Not Implemented", 502: "Bad Gateway"]
         let head = "HTTP/1.1 \(status) \(reasons[status] ?? "OK")\r\n"
             + "Content-Type: \(type)\r\nContent-Length: \(body.count)\r\n"
+            // The page's policy on every response, so workers keep it too.
+            + "Content-Security-Policy: \(csp)\r\n"
             + "Cross-Origin-Opener-Policy: same-origin\r\nCross-Origin-Embedder-Policy: require-corp\r\n"
             + "Cross-Origin-Resource-Policy: same-origin\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
         return Data(head.utf8) + body

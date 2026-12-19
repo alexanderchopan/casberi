@@ -300,6 +300,14 @@ check(!signs(need("eth_signTypedData_v4", [me, "{\"domain\":{\"chainId\":8453},\
 check(signs(need("eth_signTypedData_v4", [me, "{\"domain\":{\"chainId\":1,\"name\":\"P\"},\"primaryType\":\"X\"}"])), "typed data for Ethereum refused")
 check(!signs(need("eth_signTypedData_v4", [other, "{\"domain\":{\"chainId\":1},\"primaryType\":\"X\"}"])), "typed data for another account")
 check(need("eth_call", [[:], "latest"]) == .read(method: "eth_call", params: []), "a read not passed through")
+// Typed data a contract can spend is refused (security review 2026-12-18).
+check(!signs(need("eth_signTypedData_v4", [me, "{\"domain\":{\"chainId\":1,\"name\":\"USD Coin\"},\"primaryType\":\"Permit\"}"])), "a Permit signed")
+check(!signs(need("eth_signTypedData_v4", [me, "{\"domain\":{\"chainId\":1,\"name\":\"Permit2\"},\"primaryType\":\"PermitSingle\"}"])), "a Permit2 signed")
+check(!signs(need("eth_signTypedData_v4", [me, "{\"domain\":{\"chainId\":1,\"verifyingContract\":\"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48\"},\"primaryType\":\"X\"}"])), "typed data naming a contract signed")
+check(!signs(need("eth_signTypedData_v4", [me, "{\"domain\":{\"chainId\":1},\"primaryType\":\"SafeTx\"}"])), "a SafeTx signed")
+check(BrowserEthereum.sameSite("app.passport.xyz", "passport.xyz") && BrowserEthereum.sameSite("passport.xyz", "app.passport.xyz"), "a subdomain is not the same site")
+check(!BrowserEthereum.sameSite("evil.xyz", "passport.xyz") && !BrowserEthereum.sameSite("passport.xyz.evil.com", "passport.xyz"), "another site is the same site")
+check(!BrowserEthereum.sameSite("evil.github.io", "foo.github.io"), "two sites under one public suffix are the same site")
 check(need("eth_chainId", []) == .answer(.result("\"0x1\"")), "chain is not Ethereum")
 
 // Sending (prd §1700k): Apps on Aztec's browser only.
@@ -310,6 +318,9 @@ check(!isSend(need("eth_sendTransaction", [["to": olla, "data": "0x"]])), "a pag
 check(!isSend(sends(["to": olla, "data": "0x"], false)), "a send before connecting")
 check(!isSend(sends(["from": other, "to": olla, "data": "0x"])), "a send from another account")
 check(!isSend(sends(["data": "0x6080"])), "a contract made from a page")
+check(!isSend(sends(["to": me, "data": "0x0d582f13" + String(repeating: "0", count: 128)])), "a page made the account call itself")
+check(!isSend(sends(["to": olla, "data": "0x610b5925" + String(repeating: "0", count: 64)])), "a page enabled a module")
+check(!isSend(sends(["to": "0x75cf11467937ce3F2f357CE24ffc3DBF8fD5c226", "data": "0x"])), "a page reached the 4337 module")
 check(!isSend(sends(["to": olla, "data": "0x", "chainId": "0x2105"])), "a send on Base")
 check(!isSend(sends(["to": olla, "data": "0xzz"])), "data that is not hex sent")
 check(!isSend(sends(["to": "0x12", "data": "0x"])), "a send to something that is not an address")
@@ -435,7 +446,7 @@ grep -q 'if ethereum && (sends || desktop) {' Casberi/Casberi/Screens/AztecBrows
   || { echo "✗ Apps on Aztec's browser sends the phone's agent: RainbowKit's phone picker drops Casberi (prd §1700n)"; exit 1; }
 # The Mac agent without sending is zk.money's claim page alone, which never sends (prd §1822).
 [[ "$(grep -rl 'desktop: true' Casberi/Casberi --include='*.swift' | tr '\n' ' ')" == "Casberi/Casberi/Screens/ThingSheetView.swift " ]] \
-  && grep -q 'AztecBrowserView(url: link.url, ethereum: true, desktop: true)' Casberi/Casberi/Screens/ThingSheetView.swift \
+  && grep -q 'AztecBrowserView(url: link.url, ethereum: true, desktop: true, throughTor: true)' Casberi/Casberi/Screens/ThingSheetView.swift \
   || { echo "✗ a page other than zk.money's claim says it is a Mac without sending, or the claim page may send (prd §1822)"; exit 1; }
 [[ $(grep -c 'customUserAgent' Casberi/Casberi/Screens/AztecBrowser.swift) -eq 1 ]] \
   || { echo "✗ the browser's agent is set more than once (prd §1700n)"; exit 1; }

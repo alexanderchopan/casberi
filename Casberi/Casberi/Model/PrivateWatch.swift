@@ -123,14 +123,18 @@ enum PrivateWatch {
         let store = PrivateMoneyStore.shared
         let fresh = FreshReceive.shared
         let roots = PrivateRootKey.roots()
+        #if DEBUG
         NSLog("privateWatch| start | %@ | budget %.0f s | %d roots | %d notes | %d fresh addresses | tor %@",
               why, budget, roots.count, store.notes.count, fresh.entries.count, String(describing: TorStatus.shared.state))
+        #endif
         guard !DemoMode.isActive else { NSLog("privateWatch| demo | nothing asked"); return true }
         // Your open limit orders (prd §1881): CoW's word on each, told when
         // one filled or ended (`YourAccountChain.refreshOrders`).
         if !YourAccountOrders.open.isEmpty { await YourAccountChain.refreshOrders() }
         guard !roots.isEmpty || !store.notes.isEmpty || !fresh.entries.isEmpty else {
+            #if DEBUG
             NSLog("privateWatch| nothing private on this phone")
+            #endif
             return true
         }
         // Tor first: no read here goes around it.
@@ -142,16 +146,22 @@ enum PrivateWatch {
             }
             let waited = Date().timeIntervalSince(started)
             guard isReady(TorStatus.shared.state) else {
+                #if DEBUG
                 NSLog("privateWatch| tor | not ready in %.1f s (%@) | nothing asked", waited, String(describing: TorStatus.shared.state))
+                #endif
                 return false
             }
+            #if DEBUG
             NSLog("privateWatch| tor | ready after %.1f s", waited)
+            #endif
         }
         // Approvals: cheap, one request a waiting note.
         let waitingBefore = store.notes.filter { PrivateMoney.kind($0.status) == .waiting }.count
         await store.refresh(force: true)
+        #if DEBUG
         NSLog("privateWatch| asp | %d waiting before | %d after | %.1f s", waitingBefore,
               store.notes.filter { PrivateMoney.kind($0.status) == .waiting }.count, Date().timeIntervalSince(started))
+        #endif
         // A new phone: each root's notes found again from the pool's events;
         // on any phone, every root's notes on a cadence, and what was sent and
         // not seen asked about (the review of 2026-10-26, finding 2).
@@ -163,8 +173,10 @@ enum PrivateWatch {
         let before = Dictionary(fresh.entries.map { ($0.id, $0.state) }, uniquingKeysWith: { a, _ in a })
         if left() > 5, !Task.isCancelled { await fresh.check(context: context, force: !why.hasPrefix("background")) }
         announceArrivals(before: before, after: fresh.entries)
+        #if DEBUG
         NSLog("privateWatch| done | %@ | %.1f s of %.0f | %d notes | %d fresh addresses", why,
               Date().timeIntervalSince(started), budget, store.notes.count, fresh.entries.count)
+        #endif
         return !Task.isCancelled
     }
 
@@ -189,19 +201,27 @@ enum PrivateWatch {
     /// bytes), its owner, the notes by account, the fresh book by root.
     static func logState() {
         for (id, made) in PrivateRootKey.roots() {
+            #if DEBUG
             NSLog("privateRoot| root | %@ | made %@ | owner %@ | notes found here %@", id, made.formatted(.iso8601),
                   (try? PrivateAccount.ownerAddress(id)) ?? "-", PrivateRootKey.found(id) ? "yes" : "no")
+            #endif
         }
+        #if DEBUG
         NSLog("privateRoot| device-only account | %@ | sender %@ | iCloud %@",
               PrivateAccount.legacyExists ? "here" : "none", (try? PrivacyTestnetSender.ensure()) ?? "-",
               PrivateRootKey.iCloudSignedIn ? "signed in" : "signed out")
+        #endif
         for n in PrivateMoneyStore.shared.notes {
+            #if DEBUG
             NSLog("privateRoot| note | %@ | %@ wei | %@ | %@", n.root ?? PrivateRoot.legacy, n.amount,
                   n.status.rawValue, n.labelHash.isEmpty ? "no hash" : "hash")
+            #endif
         }
         for e in FreshReceive.shared.entries {
+            #if DEBUG
             NSLog("privateRoot| fresh | %@ | %u | %@ | %@", e.root ?? PrivateRoot.legacy, e.index,
                   YourAccount.short(e.address), String(describing: e.state))
+            #endif
         }
     }
     #endif
@@ -253,6 +273,7 @@ enum PrivateWatch {
         do {
             let checked = try await PrivacyEngine.shared.check(network: network, notes: counted(found))
             PrivateMoneyStore.shared.recordCheck(checked, root: root)
+            #if DEBUG
             NSLog("privateWatch| checked | %@ | %@ | state %d leaves %@ at %d | keystore %d leaves %@ at %d | %d of %d notes in the tree | %d untimed | %d ms",
                   network.name, checked.checked ? "matches" : "MISMATCH",
                   checked.trees["state"]?.leaves ?? 0, (checked.trees["state"]?.known ?? false) ? "current" : "differs",
@@ -260,9 +281,12 @@ enum PrivateWatch {
                   checked.trees["keystore"]?.leaves ?? 0, (checked.trees["keystore"]?.known ?? false) ? "current" : "differs",
                   checked.trees["keystore"]?.atBlock ?? 0,
                   checked.notes - checked.notesMissing, checked.notes, checked.notesUnplaced ?? 0, checked.ms)
+            #endif
         } catch {
             lastChecked[root] = nil
+            #if DEBUG
             NSLog("privateWatch| checked | %@ | unreachable | %@", network.name, String(describing: error))
+            #endif
         }
     }
 
@@ -296,11 +320,15 @@ enum PrivateWatch {
             // After the queue is released: a Move never waits on the check.
             await check(found, root: root, on: network)
             await store.fillLabelHashes()
+            #if DEBUG
             NSLog("privateWatch| notes | %@ | %@ | %d found | %d unspent | %d s", network.name, root, found.notes.count,
                   store.notes.filter { $0.root == root }.count, Int(Date().timeIntervalSince(started)))
+            #endif
             return true
         } catch {
+            #if DEBUG
             NSLog("privateWatch| notes | %@ | failed | %@", root, String(describing: error))
+            #endif
             return false
         }
     }
@@ -367,21 +395,27 @@ enum PrivateMigration {
                 terms = read
             }
             guard let amount = PrivateRoot.migrationAmount(spendable: spendable, terms: terms), let hex = PrivateMoney.hex(amount) else {
+                #if DEBUG
                 NSLog("privateMigrate| nothing worth moving | spendable %@ wei", spendable)
+                #endif
                 return .nothing
             }
             guard let to = FreshReceive.shared.unusedCurrent() else { return .failed(String(localized: "No new address could be made")) }
             // The device-only account is open again: making the address read the root, not the engine.
             let spend = try await engine.prepareWithdraw(tokenId: PrivateMove.eth, amount: hex, to: to.address)
             let relayed = try await engine.relay(handle: spend.handle)
+            #if DEBUG
             NSLog("privateMigrate| withdrawn | %@ wei | to %@ (%@ %u) | %@", amount, YourAccount.short(to.address),
                   to.root ?? PrivateRoot.legacy, to.index, relayed.tx)
+            #endif
             if let after = try? await engine.discover() { store.reconcile(after, root: nil) }
             // The watch moves it in from the fresh address.
             await FreshReceive.shared.check(context: context, force: true)
             return .moved(relayed.tx)
         } catch {
+            #if DEBUG
             NSLog("privateMigrate| failed | %@", String(describing: error))
+            #endif
             return .failed(PrivateMove.words(error))
         }
     }

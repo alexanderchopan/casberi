@@ -71,6 +71,9 @@ struct ContactEntityQuery: EntityStringQuery {
 /// "What did Jesse send me?" — your things with one entry in Addresses, the
 /// sheet's own "With you" list (`ContactSheet.things`), newest first.
 struct ThingsWithContactIntent: AppIntent {
+    /// Never from a locked phone (security review 2026-12-18): Siri on the
+    /// lock screen neither reads the corpus nor writes into it.
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let title: LocalizedStringResource = "Things with someone"
     static let description = IntentDescription(
         "Finds your things with someone in Addresses — transfers, mail, posts and more, newest first.")

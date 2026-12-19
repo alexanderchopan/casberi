@@ -86,7 +86,7 @@ private struct WebSessionLoginView: UIViewRepresentable {
         var clears = true
         if case .session(let seat) = capture { clears = seat.clearsFirst }
         store.getAllCookies { cookies in
-            let stale = clears ? cookies.filter { $0.domain.hasSuffix(domain) } : []
+            let stale = clears ? cookies.filter { $0.domain.isCookieDomain(of: domain) } : []
             let group = DispatchGroup()
             for cookie in stale {
                 group.enter()
@@ -158,7 +158,7 @@ private struct WebSessionLoginView: UIViewRepresentable {
             asking = true
             cookieStore.getAllCookies { [weak self] cookies in
                 guard let self else { return }
-                let jar = cookies.filter { $0.domain.hasSuffix(self.domain) }
+                let jar = cookies.filter { $0.domain.isCookieDomain(of: self.domain) }
                 if let gate = seat.gateCookie, !jar.contains(where: { $0.name == gate }) {
                     self.settle(cookieStore)
                     return

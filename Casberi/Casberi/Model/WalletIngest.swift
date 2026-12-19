@@ -3879,9 +3879,9 @@ enum WalletIngest {
         var candidates: [Candidate] = []
         var reached = false
         let refused = await RefusedNetworks.shared.current()
-        for chunk in stride(from: 0, to: routed.count, by: 3).map({
-            Array(routed[$0..<min($0 + 3, routed.count)])
-        }) {
+        // ONE WALLET PER REQUEST (security review 2026-12-18): a body naming
+        // three told Alchemy they were one person's, whatever the circuit.
+        for chunk in routed.map({ [$0] }) {
             let asked = Set(chunk.flatMap { $0.networks }).subtracting(refused)
             guard !asked.isEmpty else { continue }
             var rows = await portfolioTokens(url, chunk: chunk, networks: asked)

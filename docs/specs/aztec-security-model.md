@@ -20,10 +20,17 @@ for whoever changes the code.
   generic password in iCloud Keychain, `AfterFirstUnlock`, in the app id's shared
   group (`TokenVault.sharedAccessGroup`), so only Casberi-signed apps read it.
   Exempt in `keychain-audit.py` with that reason.
-- **Derived on the device, never stored**: SHA-512(root ‖ label) reduced into each
+- **Derived on the device**: SHA-512(root ‖ label) reduced into each
   field — `casberi/aztec/v1/secret` (the account secret), `…/signing` (the Schnorr
-  key), `feejuice/<nonce>` and `shield/<nonce>` (deposit claim secrets). They live
-  only in the engine page's memory.
+  key), `feejuice/<nonce>` and `shield/<nonce>` (deposit claim secrets).
+- **Stored encrypted (security review 2026-12-18).** Aztec's wallet store writes
+  the account secret and signing key to the page's OPFS. Builds before this one
+  wrote them in plain text; the store is now `casberi_wallet_enc_<sdk version>`,
+  encrypted with `…/wallet-store` (first 32 bytes), and the plaintext
+  `wallet_data_*` store is deleted at start. The PXE's own store (notes, the
+  viewing and nullifier keys) is encrypted the same way with `…/pxe-store`, as
+  `casberi_pxe_enc_<chain>_<rollup>_v<schema>`; the plaintext `pxe_data*`
+  stores are deleted, so the first start after rescans the chain for notes.
 - **A used account never gets a new root**: once `AztecAccountStore.snapshot.used`,
   the engine asks `AztecRoot.ensure(create: false)`. A missing root (iCloud Keychain
   off, not yet synced) makes Your account say "Aztec key not on this iPhone"
@@ -36,6 +43,13 @@ for whoever changes the code.
 
 - Aztec's own `EmbeddedWallet` (a PXE) in a hidden `WKWebView` served from
   `127.0.0.1:48713` (`AztecEngineServer`), its storage the origin's OPFS.
+- **The root goes only to the page this app served (security review
+  2026-12-18).** Loopback is open to every app on the phone. Before each load
+  the server makes a nonce and serves the page with it once, to a top-level
+  navigation only; the engine reads it back from the document in the app's own
+  script world before the root crosses. The server answers only `Host:
+  127.0.0.1:48713` with no foreign `Origin`, refuses a negative or oversized
+  body, and sends the page's CSP on every response, workers included.
 - Proofs on Aztec's native iOS prover (`libbb-external`, v6.0.0, fetched by
   `scripts/aztec-engine.sh`, never committed); none on Mac Catalyst
   (`AztecProver.isAvailable` is false there, and nothing Aztec is offered).

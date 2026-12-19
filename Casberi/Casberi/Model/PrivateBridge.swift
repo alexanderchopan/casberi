@@ -86,7 +86,10 @@ enum PrivateBridge {
         guard let pool = Across.spoke(from), fees.spokePool == pool,
               let token = Across.bridged(.dollar, on: from), let output = Across.bridged(.dollar, on: ethereum),
               let inAmount = A.amount(input), let outAmount = A.amount(budget), let approveAmount = SafeABI.word(uint256: input),
-              Op.atMost(budget, input), SafeABI.word(address: account) != nil, fees.exclusivity >= 0 else { return nil }
+              Op.atMost(budget, input), SafeABI.word(address: account) != nil, fees.exclusivity >= 0,
+              // An exclusive relayer only with a window, and a window only
+              // with one (security review 2026-12-18): `checked`'s own rule.
+              (fees.exclusivity == 0) == (fees.exclusiveRelayer.lowercased() == YourAccountSwap.native.lowercased()) else { return nil }
         let deposit = YourAccountSwap.call(Across.depositSignature, [
             .address(account), .address(Across.handler), .address(token), .address(output),
             inAmount, outAmount, .uint(ethereum), .address(fees.exclusiveRelayer),

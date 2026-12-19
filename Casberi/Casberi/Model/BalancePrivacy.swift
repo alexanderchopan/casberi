@@ -253,6 +253,12 @@ enum WalletValue {
     /// locked phone by whoever is beside it, the widget's case exactly, so Hide
     /// balances holds there as it does on the tile. Only the Wallet's rows are masked: a
     /// reply count is not a balance.
+    /// `text` with every figure masked: amounts, prices, balances. For words
+    /// that leave the app (a banner) under Hide balances.
+    static func withoutFigures(_ text: String) -> String {
+        text.replacingOccurrences(of: #"[-+−]?[$€£¥]?\d(?:[\d,.]*\d)?%?"#, with: BalancePrivacy.mask, options: .regularExpression)
+    }
+
     static func notificationWords(_ thing: Thing) -> String {
         guard BalancePrivacy.shared.hidden,
               BridgeCatalog.category(forSource: thing.source) == "Wallet"
