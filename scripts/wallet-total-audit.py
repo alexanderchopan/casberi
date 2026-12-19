@@ -599,6 +599,8 @@ def self_test() -> int:
          lambda t: t.replace('"robinhood-mainnet": "robinhood",', "")),
         ("the pool backstop is skipped", "WalletIngest",
          lambda t: t.replace("await DexPrices.prices(for: dexAsk)",
+                             "[String: DexPrices.Priced]()")
+                    .replace("await DexPrices.prices(for: mine)",
                              "[String: DexPrices.Priced]()")),
         ("the depth gate is dropped", "WalletIngest",
          lambda t: t.replace("p.admits(amount: c.amount) else { return c }", "p.price > 0 else { return c }")),

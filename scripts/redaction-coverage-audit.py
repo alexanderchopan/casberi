@@ -129,6 +129,11 @@ WINDOW = 4
 # registry entry that would be a false claim. An entry here says "text is
 # scrubbed in this file and yet nothing leaves the process by it".
 NOT_EGRESS = {
+    "TelegramMessages.swift":
+        "scrubs AT INGEST (security review 2026-12-18): secrets in a chat "
+        "line are hidden before the line is stored, so no later reader holds "
+        "them. Nothing leaves the process here; the corpus's egress paths "
+        "scrub again on their own way out.",
     "ProbeHooks.swift":
         "`-secretScanProbe`, the tripwire's own DEBUG probe. It scrubs for the "
         "opposite reason the registry exists: the probe for a feature that "
