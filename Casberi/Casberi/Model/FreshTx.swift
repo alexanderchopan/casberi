@@ -734,3 +734,38 @@ extension FreshTx.Tx {
                   gas: gas, to: to, value: value, data: data)
     }
 }
+
+// MARK: - A link someone gave you, claimed into your private account
+
+extension FreshTx {
+    /// What a RECEIVED claim link's key may sign on this phone to claim it
+    /// into your private account (docs/specs/claim-links-spec.md, built
+    /// 2026-12-18), and nothing else: on Ethereum only, ppETH's router
+    /// deposit carrying the ETH, ppUSDC's router deposit carrying none, or
+    /// USDC's approval of exactly ppUSDC's router. Base has no v2 pool, so
+    /// nothing on Base. Its way to your public account is `linkBackAllowed`.
+    static func linkClaimAllowed(to: String, data: String, value: String, chainId: Int) -> Bool {
+        let network = PrivacyNetwork.ethereum
+        guard chainId == network.chainId, !network.isTest, PrivateMoney.isAddress(to), let carried = TestnetTx.quantity(value) else { return false }
+        let t = to.lowercased(), d = data.lowercased()
+        let pools = network.yield.filter { $0.symbol == "ETH" || $0.symbol == "USDC" }
+        if let pool = pools.first(where: { $0.router.lowercased() == t }) {
+            return pool.native ? (d.hasPrefix(nativeDeposit) && !carried.isEmpty) : (d.hasPrefix(tokenDeposit) && carried.isEmpty)
+        }
+        guard let pool = pools.first(where: { !$0.native && $0.underlying.lowercased() == t }),
+              d.hasPrefix(approve), d.count == 2 + 8 + 128, carried.isEmpty else { return false }
+        return String(d.dropFirst(10).prefix(64)) == String(repeating: "0", count: 24) + pool.router.dropFirst(2).lowercased()
+    }
+}
+
+extension FreshTx.Tx {
+    /// A received link's claim into your private account, nil unless `linkClaimAllowed`.
+    init?(linkClaim chainId: Int, nonce: String, maxPriorityFeePerGas: String, maxFeePerGas: String,
+          gas: String, to: String, value: String, data: String) {
+        guard FreshTx.linkClaimAllowed(to: to, data: data, value: value, chainId: chainId) else { return nil }
+        for q in [nonce, maxPriorityFeePerGas, maxFeePerGas, gas, value] where TestnetTx.quantity(q) == nil { return nil }
+        guard TestnetTx.bytes(data) != nil else { return nil }
+        self.init(chainId: chainId, nonce: nonce, maxPriorityFeePerGas: maxPriorityFeePerGas, maxFeePerGas: maxFeePerGas,
+                  gas: gas, to: to, value: value, data: data)
+    }
+}

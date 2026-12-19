@@ -40,6 +40,16 @@
 	     unsigned and went green with the profile still missing it. -->
 	<key>com.apple.developer.usernotifications.time-sensitive</key>
 	<true/>
+	<!-- Universal links, claim links only (docs/specs/claim-links-spec.md,
+	     2026-12-18): a casberi.app/claim link opens the app, which offers to
+	     claim it into your private account. The site's
+	     website/.well-known/apple-app-site-association matches /claim alone.
+	     The App ID must carry the Associated Domains capability, or a signed
+	     archive fails on this key. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:casberi.app</string>
+	</array>
 	<key>aps-environment</key>
 	<string>development</string>
 	<key>com.apple.developer.icloud-container-identifiers</key>
