@@ -7,7 +7,7 @@
 
 **Keep it moving, privately.**
 
-Your money is scattered across apps and wallets. Casberi is a wallet with a feed: your money and what is new in the apps you use, on one Home, on your phone, with no server of its own.
+Your money is scattered across apps. Casberi is a wallet that shows you all of it and moves it privately, on your phone, with no server of its own.
 
 **[Get it on the App Store](https://apps.apple.com/us/app/casberi/id6788637831)** · iPhone and iPad · [casberi.app](https://casberi.app)
 

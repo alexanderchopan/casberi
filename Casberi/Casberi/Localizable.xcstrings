@@ -455,7 +455,7 @@
         }
       }
     },
-    "A wallet that shows you all of it\nand moves it in private." : {
+    "A wallet that shows you all of it\nand moves it privately." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -4601,30 +4601,30 @@
         }
       }
     },
-    "Your money is scattered across apps and wallets." : {
+    "Your money is scattered across apps." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu dinero está repartido entre apps y wallets."
+            "value" : "Tu dinero está repartido entre apps."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "お金はアプリやウォレットに散らばっています。"
+            "value" : "お金はアプリに散らばっています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "돈은 여러 앱과 지갑에 흩어져 있습니다."
+            "value" : "돈은 여러 앱에 흩어져 있습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的钱分散在各个应用和钱包里。"
+            "value" : "你的钱分散在各个应用里。"
           }
         }
       }

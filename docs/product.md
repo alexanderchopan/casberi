@@ -15,10 +15,12 @@ digital privacy.
 holds to Ethereum's principles: censorship-resistant, open source, private
 and secure (CROPS). It is an Ethereum wallet: it holds and moves no Bitcoin.
 
-**Your money is scattered across apps and wallets. Casberi is a wallet that
-shows you all of it and moves it in private.** The tagline: **Keep it moving,
+**Your money is scattered across apps. Casberi is a wallet that shows you
+all of it and moves it privately.** The tagline: **Keep it moving,
 privately.** (Ruled 2026-12-19, money only: no longer "a wallet with a feed";
-no long version.) On your phone, with no server of its own.
+no long version. "And wallets" left line one the same day, so "wallet" is said
+once, and "in private" became "privately", which reads clearer.) On your phone,
+with no server of its own.
 
 - **For:** builders who use crypto, and crypto users who build: their own
   money, wherever it is, and the money they earn. Not a team tool, not a
@@ -594,7 +596,7 @@ no Apps door.
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
 - The first open makes the account and backs it up to iCloud Keychain, then
-  shows one opening page ("A wallet that shows you all of it and moves it in private.", 2026-12-19; the cover
+  shows one opening page ("A wallet that shows you all of it and moves it privately.", 2026-12-19; the cover
   before it says "Keep it moving privately.") and Ready: where your money is (Public on its
   networks, Private with its places) and one optional "Add a co-signer" row
   (2026-12-07). No backup key is asked for; recovery trusts Apple.

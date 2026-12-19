@@ -141,12 +141,12 @@ struct MoveKeysWalk: View {
             // prd §2027's one page).** The cover has just said "Keep it
             // moving privately."; this is what Casberi is. One string, split
             // at its own break, so a language can order the two halves.
-            let said = String(localized: "A wallet that shows you all of it\nand moves it in private.").components(separatedBy: "\n")
+            let said = String(localized: "A wallet that shows you all of it\nand moves it privately.").components(separatedBy: "\n")
             MoveFlow {
                 MoveWord(said[0])
                 if said.count > 1 { MoveWord(said[1], ink: DS.moveInk) }
             }
-            small(String(localized: "Your money is scattered across apps and wallets."))
+            small(String(localized: "Your money is scattered across apps."))
         case .recovery:
             MoveFlow {
                 // No line of one word (prd §2027, user: "these single words
