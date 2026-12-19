@@ -92,7 +92,7 @@ enum YourAccountChain {
         // could build the next send on the last one's nonce, and the
         // EntryPoint checks both itself, so a lie there fails, never spends.
         if verify, !Self.quickRead, ChainVerify.verifies(chainId: net.chainId, method: method),
-           let verified = await ChainVerifyStore.read(method, params) {
+           Self.verifiesSubject(params), let verified = await ChainVerifyStore.read(method, params) {
             return verified
         }
         // YOUR OWN NODE (prd §1517): that network's reads go to it and to
@@ -869,6 +869,18 @@ enum YourAccountChain {
                                         rotateTo: nextKey, payments: [], signer: device, coSigner: coSigner, reason: reason,
                                         dryRun: dryRun, report: report, stage: stage)
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
+    }
+
+    /// **ONE CIRCUIT FOR YOUR ACCOUNT ONLY (privacy pass 2026-12-18).**
+    /// Helios reads over one fixed circuit; a read about another address
+    /// (the Shield key, a co-signer, a Tacit account) going through it put
+    /// those addresses beside yours at one exit. Those read from the node
+    /// list instead, each on its own address's circuit.
+    static func verifiesSubject(_ params: [Any]) -> Bool {
+        guard let body = try? JSONSerialization.data(withJSONObject: ["params": params]) else { return false }
+        let subject = TorRoute.isolationKey(url: "", body: body, host: "")
+        guard subject.hasPrefix("0x"), subject.count == 42 else { return true }
+        return subject == YourAccountKey.address?.lowercased()
     }
 
     /// Recovery on `net`: the recovery key alone moves the account to this

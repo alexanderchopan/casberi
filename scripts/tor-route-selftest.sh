@@ -165,8 +165,15 @@ check(!TorRoute.fallsBack(host: "api-v2.0xbow.io"), "0xBow's review service fall
 // recipient) and the relay never (spec 2026-12-10 item 12, review 2026-12-18).
 let relayer = "relayer-v2-prod-149184580131.us-east1.run.app"
 check(!TorRoute.fallsBack(host: relayer, path: "/v1/quote/evm/1/receive"), "the relayer's committed quote goes around Tor")
-check(TorRoute.fallsBack(host: relayer, path: "/v1/details"), "the relayer's details no longer fall back")
-check(TorRoute.fallsBack(host: relayer, path: "/v1/details/evm/1"), "the relayer's details no longer fall back")
+// Its details too (privacy pass 2026-12-18): read direct just before a
+// withdrawal, they tell 0xBow which IP is about to withdraw.
+check(!TorRoute.fallsBack(host: relayer, path: "/v1/details"), "the relayer's details go around Tor")
+check(!TorRoute.fallsBack(host: relayer, path: "/v1/details/evm/1"), "the relayer's details go around Tor")
+// A receipt names only its hash: it takes the transaction's own circuit,
+// never the host's, which every other receipt shared (privacy pass).
+let receipt = Data(#"{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x8f3c1e6a5b2d4c7e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60"]}"#.utf8)
+check(TorRoute.isolationKey(url: "https://rpc.mevblocker.io", body: receipt, host: "rpc.mevblocker.io")
+      == "tx:0x8f3c1e6a5b2d4c7e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60", "a receipt shares the host's circuit")
 for p in ["/v1/relay/evm/1/relay", "/v1/relay/evm/1/withdrawal", "/v1/relay/evm/1/batch", "/V1/Relay/evm/1/register"] {
     check(!TorRoute.fallsBack(host: relayer, path: p), "a relay is posted around Tor: \(p)")
 }

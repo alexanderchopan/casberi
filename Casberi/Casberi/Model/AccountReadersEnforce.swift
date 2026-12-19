@@ -37,8 +37,13 @@ extension AccountReaders {
     /// is denied (one dictionary read, no filter pass), which is every
     /// install that never touched the row.
     static func readable(_ things: [Thing], by reader: String) -> [Thing] {
-        let denied = deniedSources(for: reader)
-        guard !denied.isEmpty else { return things }
+        let denied = deniedSources(for: reader).union(neverRead)
         return things.filter { !denied.contains($0.source) }
     }
+
+    /// **PRIVATE MONEY IS NEVER READ (privacy pass 2026-12-18).** A provider
+    /// handed private-pool rows beside the public wallet's sees both sides
+    /// of every move between them, the one link private money exists to
+    /// break. No seat can turn these on.
+    static let neverRead: Set<String> = ["Privacy Pools", "Railgun", "Aztec", "Tacit"]
 }

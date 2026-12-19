@@ -80,6 +80,7 @@ Each page's Content-Security-Policy allows no outside host. Key material crosses
 ## Data at rest
 
 - The store and the Keychain rely on iOS data protection. Explicit file protection is set for the Privacy Pools engine's files and the note trash.
+- Circuits (privacy pass 2026-12-18): a request naming only a transaction hash takes that hash's circuit; Helios verifies reads about your account only; the Privacy Pools page may name a circuit only for an address its request carries; a host that refuses Tor is never read with an address in the request; price reads for several wallets go one wallet at a time.
 - Merged records keep their seals and flags: a locked note's words that a sync brings back are sealed again at the next foreground, and "sent" rows from before the look-alike rule are flagged once. Secrets in Telegram lines are hidden before they are stored.
 - Railgun quotes must name the recipient, token and amount that were asked, and a broadcaster's fee has a ceiling (`RailgunRouting.feeCeiling`).
 - The Aztec engine's two stores (wallet and PXE) are encrypted with keys derived from the Aztec root. Railgun's SDK keeps the notes it found (amounts, memos, 0zk addresses) in plain IndexedDB in the app's container; that folder is kept out of iCloud and computer backups, and a restore rescans.

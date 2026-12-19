@@ -447,10 +447,15 @@ enum PrivacyEngineWire {
     /// The circuit a request asks for: one wallet's address, or nothing.
     /// Anything that is not a plain EVM address is ignored, so the page can
     /// never pick a circuit by another name.
-    static func isolation(_ raw: Any?) -> String? {
+    static func isolation(_ raw: Any?, naming request: String) -> String? {
         guard let text = raw as? String,
               text.range(of: #"^0x[0-9a-fA-F]{40}$"#, options: .regularExpression) != nil else { return nil }
-        return text.lowercased()
+        let address = text.lowercased()
+        // Named in the URL or body as given, or as an ABI word (no 0x,
+        // 24 zero-padded).
+        let haystack = request.lowercased()
+        guard haystack.contains(address) || haystack.contains(String(address.dropFirst(2))) else { return nil }
+        return address
     }
 
     static func allows(_ url: URL, declared: [String]) -> Bool {

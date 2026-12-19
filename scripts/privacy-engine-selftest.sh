@@ -51,7 +51,7 @@ use /tmp/pe-net.$$ 'IngestSupport.sendRequest(request, service: service)' "the e
 # only ever an address (`PrivacyEngineWire.isolation`).
 use /tmp/pe-net.$$ 'let service = PrivacyEngine.service(for: purpose)' "the door no longer files a request under the service its purpose names"
 use /tmp/pe-net.$$ 'NetworkReach.endpoint(forService: service)?.hosts' "the door no longer checks a request against its own service's hosts"
-use /tmp/pe-net.$$ 'let isolation = PrivacyEngineWire.isolation(body["isolate"])' "the door takes a circuit from the page without checking it is an address"
+use /tmp/pe-net.$$ 'let isolation = PrivacyEngineWire.isolation(body["isolate"], naming:' "the door takes a circuit from the page without checking it is an address"
 use /tmp/pe-net.$$ 'IngestSupport.$torIsolation.withValue(isolation)' "the door no longer sends a holdings read on its wallet's circuit"
 # The first send (the standby's is a second one, 2026-12-02) comes after the door.
 if [[ $(grep -n 'PrivacyEngineWire.allows' /tmp/pe-net.$$ | head -1 | cut -d: -f1) -gt $(grep -n 'IngestSupport.sendRequest' /tmp/pe-net.$$ | head -1 | cut -d: -f1) ]]; then
@@ -227,11 +227,13 @@ check(W.relayOutcome(receipt: NSNull()) == nil && W.relayOutcome(receipt: nil) =
 check(W.relayOutcome(receipt: ["blockNumber": "0x1"]) == nil, "a receipt without a status is unknown")
 // The holdings check's door (prd §1825): a circuit is an address or nothing,
 // and only `holdings` is a purpose.
-check(W.isolation("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045") == "0xd8da6bf26964af9d7eed9e03e53415d37aa96045", "a wallet's address names its circuit, lowercased")
-check(W.isolation("rpc.mevblocker.io") == nil, "a host is never a circuit the page may name")
-check(W.isolation("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA9604") == nil, "a short address is no circuit")
-check(W.isolation("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 ") == nil, "an address with anything after it is no circuit")
-check(W.isolation(42) == nil, "a number is no circuit")
+let named = #"{"params":[{"to":"0x1","data":"0x70a08231000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045"}]}"#
+check(W.isolation("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", naming: named) == "0xd8da6bf26964af9d7eed9e03e53415d37aa96045", "a wallet's address its request names is its circuit, lowercased")
+check(W.isolation("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", naming: #"{"params":[]}"#) == nil, "an address the request does not name is no circuit (privacy pass 2026-12-18)")
+check(W.isolation("rpc.mevblocker.io", naming: named) == nil, "a host is never a circuit the page may name")
+check(W.isolation("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA9604", naming: named) == nil, "a short address is no circuit")
+check(W.isolation("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 ", naming: named) == nil, "an address with anything after it is no circuit")
+check(W.isolation(42, naming: named) == nil, "a number is no circuit")
 check(W.Purpose(rawValue: "holdings") == .holdings && W.Purpose(rawValue: "anything") == nil, "holdings is the one purpose")
 
 // The network door.

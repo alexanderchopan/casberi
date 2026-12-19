@@ -95,7 +95,11 @@ enum TorRoute {
     /// a quote with `commit: true` names the recipient, and its signed fee
     /// commitment rides into the relay, so a direct quote ties your IP to
     /// the withdrawal as surely as a direct relay.
-    static let neverDirect = ["/v1/relay/", "/v1/quote/"]
+    /// And the relayer's details (privacy pass 2026-12-18): they name no
+    /// one, but read from your IP just before a withdrawal they tell 0xBow
+    /// who is about to withdraw. The quote and relay already need Tor, so
+    /// refusing these costs no withdrawal that could have happened.
+    static let neverDirect = ["/v1/relay/", "/v1/quote/", "/v1/details"]
 
     /// Whether this request is one `neverDirect` keeps on Tor.
     static func isRelay(path: String) -> Bool {
@@ -138,6 +142,14 @@ enum TorRoute {
            let m = regex.firstMatch(in: bodyText, range: NSRange(bodyText.startIndex..., in: bodyText)),
            let r = Range(m.range(at: 1), in: bodyText) {
             return String(bodyText[r])
+        }
+        // **A TRANSACTION'S OWN CIRCUIT (privacy pass 2026-12-18).** A
+        // receipt names no wallet, only its hash, so every receipt fell to
+        // the host's circuit: a private withdrawal's and the public Safe's
+        // left one exit, and the node could pair them. Keyed by the hash,
+        // each transaction is asked about from its own.
+        if let hash = bodyText.range(of: #"0x[0-9a-fA-F]{64}(?![0-9a-fA-F])"#, options: .regularExpression) {
+            return "tx:" + bodyText[hash].lowercased()
         }
         return host
     }

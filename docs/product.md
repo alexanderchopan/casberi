@@ -597,6 +597,13 @@ signed by this phone's key with a recovery key and an optional co-signer.
   After the set of enrolled faces changes, private money, key reveals and
   the recovery key wait the same 48 hours, then trust the new set. Why: a
   passcode holder can add their own face, and every Face ID after is theirs.
+- Privacy pass (2026-12-18): no agent ever reads private money (Privacy
+  Pools, Railgun, Aztec, Tacit rows), whatever its seat says; nothing that
+  names an address is read around Tor (a host that refuses Tor simply has no
+  answer, so a few long-tail DEX prices may be missing); each transaction's
+  receipt, and each wallet's prices, ride their own circuit. Why: one
+  provider or exit seeing both sides is the link private money exists to
+  break. Bitrefill and Gnosis Chain still go direct after you act there.
 - Money leaves Railgun or Tacit to your account, or to any address or name
   you type (2026-12-14). Tacit pays the address itself; your account never
   claims for someone else, which would tie the two together. The "new

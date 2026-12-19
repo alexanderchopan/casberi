@@ -397,7 +397,10 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
         }
         let purpose = (body["purpose"] as? String).flatMap(PrivacyEngineWire.Purpose.init(rawValue:))
         let service = PrivacyEngine.service(for: purpose)
-        let isolation = PrivacyEngineWire.isolation(body["isolate"])
+        // The page may name a circuit only for an address its own request
+        // names (privacy pass 2026-12-18): a request about a pool must
+        // never ride the public wallet's circuit because the page said so.
+        let isolation = PrivacyEngineWire.isolation(body["isolate"], naming: raw + " " + ((body["body"] as? String) ?? ""))
         let declared = MainActor.assumeIsolated { NetworkReach.endpoint(forService: service)?.hosts ?? [] }
         guard PrivacyEngineWire.allows(url, declared: declared) else {
             NSLog("privacyEngine| refused | %@", url.host ?? raw)

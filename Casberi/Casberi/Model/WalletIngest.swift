@@ -4138,10 +4138,34 @@ enum WalletIngest {
         // reason. One owner's read rides that owner's circuit, already warm
         // from Zerion; a read for several owners keys on its URL, sorted
         // (`DefiLlamaPrices`), so one set of tokens is one circuit.
+        // **EACH WALLET'S TOKENS APART (privacy pass 2026-12-18).** One
+        // request carrying several wallets' rare tokens tells the price
+        // service those wallets are one person's. Several owners are read
+        // one by one, each on its own circuit, with only its own tokens.
         let owners = Set(candidates.map { $0.owner.lowercased() })
         let isolation = owners.count == 1 ? owners.first : nil
-        let found = await IngestSupport.$torIsolation.withValue(isolation ?? IngestSupport.torIsolation) {
-            await DefiLlamaPrices.prices(for: Array(unpriced.prefix(100)))
+        func asks(_ owner: String, _ keep: (Candidate) -> Bool) -> [(network: String, contract: String)] {
+            var seen = Set<String>()
+            return candidates.compactMap { c in
+                guard c.owner.lowercased() == owner, keep(c), let contract = priceContract(c),
+                      seen.insert("\(c.network)|\(contract)").inserted else { return nil }
+                return (network: c.network, contract: contract)
+            }
+        }
+        var found: [String: DefiLlamaPrices.Priced] = [:]
+        if let isolation {
+            found = await IngestSupport.$torIsolation.withValue(isolation) {
+                await DefiLlamaPrices.prices(for: Array(unpriced.prefix(100)))
+            }
+        } else {
+            for owner in owners.sorted() {
+                let mine = asks(owner) { $0.price == nil && !$0.priced }
+                guard !mine.isEmpty else { continue }
+                let part = await IngestSupport.$torIsolation.withValue(owner) {
+                    await DefiLlamaPrices.prices(for: Array(mine.prefix(100)))
+                }
+                found.merge(part) { first, _ in first }
+            }
         }
 
         let llamaPriced = found.isEmpty ? candidates : candidates.map { c in
@@ -4163,8 +4187,17 @@ enum WalletIngest {
             return (network: c.network, contract: contract)
         }
         guard !dexAsk.isEmpty else { return llamaPriced }
-        let pools = await IngestSupport.$torIsolation.withValue(isolation ?? IngestSupport.torIsolation) {
-            await DexPrices.prices(for: dexAsk)
+        var pools: [String: DexPrices.Priced] = [:]
+        if let isolation {
+            pools = await IngestSupport.$torIsolation.withValue(isolation) { await DexPrices.prices(for: dexAsk) }
+        } else {
+            let asked = Set(dexAsk.map { "\($0.network)|\($0.contract)" })
+            for owner in owners.sorted() {
+                let mine = asks(owner) { asked.contains("\($0.network)|\($0.contract ?? "")") }
+                guard !mine.isEmpty else { continue }
+                let part = await IngestSupport.$torIsolation.withValue(owner) { await DexPrices.prices(for: mine) }
+                pools.merge(part) { first, _ in first }
+            }
         }
         guard !pools.isEmpty else { return llamaPriced }
         return llamaPriced.map { c in
@@ -4683,18 +4716,25 @@ enum WalletIngest {
             out.append("FAIL every followed address's chains are switched off")
             return out
         }
+        // One wallet per request, as the real read asks (privacy pass
+        // 2026-12-18): a single body listing every followed wallet told
+        // Alchemy they were one person's.
         let url = "https://api.g.alchemy.com/data/v1/\(IngestSupport.alchemyKey)/assets/tokens/by-address"
-        let body: [String: Any] = [
-            "addresses": routed.map { ["address": $0.address, "networks": $0.networks] },
-            "withMetadata": true, "withPrices": true,
-        ]
-        guard let root = await IngestSupport.postJSON(url, body: body) as? [String: Any] else {
-            out.append("FAIL Portfolio API unreachable (no 200 JSON) — key or network")
-            return out
+        var tokens: [[String: Any]] = []
+        var answered = false
+        for one in routed {
+            let body: [String: Any] = [
+                "addresses": [["address": one.address, "networks": one.networks]],
+                "withMetadata": true, "withPrices": true,
+            ]
+            guard let root = await IngestSupport.postJSON(url, body: body) as? [String: Any],
+                  let data = root["data"] as? [String: Any],
+                  let some = data["tokens"] as? [[String: Any]] else { continue }
+            answered = true
+            tokens += some
         }
-        guard let data = root["data"] as? [String: Any],
-              let tokens = data["tokens"] as? [[String: Any]] else {
-            out.append("FAIL Portfolio API returned no data.tokens (unexpected shape)")
+        guard answered else {
+            out.append("FAIL Portfolio API unreachable (no 200 JSON) — key or network")
             return out
         }
         let priced = tokens.filter { (firstPrice($0["tokenPrices"]) ?? 0) > 0 }.count

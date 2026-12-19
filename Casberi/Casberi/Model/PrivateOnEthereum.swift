@@ -247,7 +247,13 @@ enum PrivateOnEthereum {
                     return
                 }
                 await PrivateWatch.findNotes(of: account, on: network)
-                if let to { await WalletIngest.invalidateHoldings(addresses: [to]) }
+                // Not at a fixed time after the withdrawal (privacy pass
+                // 2026-12-18): a read of the recipient exactly 30 s after a
+                // relay lands pairs the two for whoever answers it.
+                if let to {
+                    try? await Task.sleep(for: .seconds(Int.random(in: 20...240)))
+                    await WalletIngest.invalidateHoldings(addresses: [to])
+                }
             }
         }
     }

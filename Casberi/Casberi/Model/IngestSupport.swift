@@ -644,6 +644,15 @@ enum IngestSupport {
         defer { tripLog?.add(MoveClock.Trip(start: began, seconds: Date().timeIntervalSince(began))) }
         // A request naming a wallet goes through Tor (prd §1495, `TorRoute`).
         let way = TorRoute.way(for: request, service: service)
+        // **NOTHING NAMING AN ADDRESS GOES AROUND TOR (privacy pass
+        // 2026-12-18).** A host that refuses every exit was read directly,
+        // and GeckoTerminal's token list, Linea's and Plasma's fallback
+        // nodes all carried addresses from this phone's IP. Such a read is
+        // not made: the backstop or fallback simply has no answer.
+        if way == .refusesTor, let host = request.url?.host?.lowercased(),
+           TorRoute.isolationKey(url: request.url?.absoluteString ?? "", body: request.httpBody, host: host) != host {
+            return nil
+        }
         let tor: String? = if case .tor(let key) = way { torIsolation ?? key } else { nil }
         NetworkLedger.shared.record(request, as: service, throughTor: tor != nil)
         // Alchemy's key is one pool for every install: a 429 there brakes
