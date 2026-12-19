@@ -87,6 +87,9 @@ SOURCES = [ROOT / "Casberi/Casberi", ROOT / "Casberi/Shared",
 # what it leaves FOR. Adding a file here is a claim that text crosses a
 # boundary in it; removing one is a claim that it no longer does.
 EGRESS = {
+    "WidgetPublish.swift":
+        "the Home Screen widgets' rows, written to the app group for the "
+        "widget extension and drawn outside the app (Fable review 2026-12-19)",
     "AgentLibrarian.swift":
         "the keyed librarian's prompt to the person's own AI provider: a "
         "screenshot's text or a thread digest (security review 2026-12-18)",
