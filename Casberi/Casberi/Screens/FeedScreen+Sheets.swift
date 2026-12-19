@@ -126,7 +126,7 @@ extension FeedScreen {
             case .delegation(let d): "delegation:\(d.delegate)"
             case .nymisReading(let address, _): "nymis:\(address)"
             case .beatReading(let kind): "beat:\(kind.rawValue)"
-            case .knownRisk(let risk): "knownRisk:\(risk.kind.rawValue)"
+            case .knownRisk(let risk): "knownRisk:\(risk.seenID)"
             }
         }
     }

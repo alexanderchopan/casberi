@@ -1031,6 +1031,14 @@ enum WalletIngest {
             // …and zFi orders whose escrow is waiting to be taken back (prd §1282),
             // off the same five-minute book Positions reads.
             let zfiAdded = await perf.rider("ZFiOrders.syncEvents") { await ZFiOrders.syncEvents(context: context, addresses: evmAddresses, existing: existing) }
+            // …and changes to the contracts holding your money (owner,
+            // 2026-12-18): a pause, an upgrade, a new admin, kept for Risks,
+            // never a thing or a notification. Morpho's vaults come off the
+            // same 60-second book the lending rider read.
+            await perf.rider("ContractChangesWatch.sync") {
+                let vaults = await MorphoDeFi.book(addresses: evmAddresses)?.vaults ?? []
+                await ContractChangesWatch.shared.sync(morphoVaults: vaults.map { ($0.network, $0.vaultAddress, $0.vaultName) })
+            }
             return (aztecAdded, zfiAdded)
         }()
         let (peerAdded, privacyPoolsAdded, railgunAdded) = await seatsPools

@@ -2522,6 +2522,7 @@ harness "Dust-sweep self-test" "dust sweep self-test" "scripts/dust-sweep-selfte
 # Risks' What you rely on (user, 2026-12-09): each risk where it touches
 # you, never Tacit on the curve, never counted once seen.
 harness "Known-risks self-test" "known risks self-test" "scripts/known-risks-selftest.sh" "the known-risks self-test failed — run scripts/known-risks-selftest.sh"
+harness "Contract-changes self-test" "contract changes self-test" "scripts/contract-changes-selftest.sh" "the contract-changes self-test failed — run scripts/contract-changes-selftest.sh"
 # A swap's quote against DeFiLlama's price (improve spec 2026-12-10 item 17):
 # warned or refused past the fees, never blocked without a price.
 harness "Swap price-check self-test" "swap price check self-test" "scripts/swap-price-check-selftest.sh" "the swap price-check self-test failed — run scripts/swap-price-check-selftest.sh"

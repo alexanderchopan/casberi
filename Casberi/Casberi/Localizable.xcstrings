@@ -371,6 +371,102 @@
         }
       }
     },
+    "Admin changed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Administrador cambiado"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "管理者が変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "관리자 변경됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "管理员已变更"
+          }
+        }
+      }
+    },
+    "An upgrade to its contract on %@ was scheduled on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An upgrade to its contract on %1$@ was scheduled on %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El %2$@ se programó una actualización de su contrato en %1$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@上のコントラクトのアップグレードが%2$@に予定されました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@의 컨트랙트 업그레이드가 %2$@에 예약되었습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其在 %1$@ 上的合约已于 %2$@ 安排升级。"
+          }
+        }
+      }
+    },
+    "An upgrade to its contract on %@ was scheduled on %@. It can take effect from %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An upgrade to its contract on %1$@ was scheduled on %2$@. It can take effect from %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El %2$@ se programó una actualización de su contrato en %1$@. Puede entrar en vigor desde el %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@上のコントラクトのアップグレードが%2$@に予定されました。%3$@から有効になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@의 컨트랙트 업그레이드가 %2$@에 예약되었습니다. %3$@부터 적용될 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其在 %1$@ 上的合约已于 %2$@ 安排升级。最早可于 %3$@ 生效。"
+          }
+        }
+      }
+    },
     "Cheapest" : {
       "localizations" : {
         "es" : {
@@ -927,6 +1023,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "최대 %@이 들어 계정 잔액보다 많습니다"
+          }
+        }
+      }
+    },
+    "Its contract on %@ was paused on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its contract on %1$@ was paused on %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Su contrato en %1$@ se pausó el %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@上のコントラクトが%2$@に一時停止されました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@의 컨트랙트가 %2$@에 일시 중지되었습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其在 %1$@ 上的合约已于 %2$@ 暂停。"
+          }
+        }
+      }
+    },
+    "Its contract on %@ was upgraded to new code on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its contract on %1$@ was upgraded to new code on %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Su contrato en %1$@ se actualizó a código nuevo el %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@上のコントラクトが%2$@に新しいコードへアップグレードされました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@의 컨트랙트가 %2$@에 새 코드로 업그레이드되었습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其在 %1$@ 上的合约已于 %2$@ 升级为新代码。"
           }
         }
       }
@@ -2695,6 +2859,90 @@
         }
       }
     },
+    "Upgrade scheduled" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualización programada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "アップグレード予定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "업그레이드 예정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已安排升级"
+          }
+        }
+      }
+    },
+    "Upgrade scheduled for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualización programada para el %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@にアップグレード予定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 업그레이드 예정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已安排于 %@ 升级"
+          }
+        }
+      }
+    },
+    "Upgraded %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Actualizado el %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@にアップグレード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 업그레이드됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已于 %@ 升级"
+          }
+        }
+      }
+    },
     "Where should it go?" : {
       "localizations" : {
         "es" : {
@@ -2719,6 +2967,40 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "要放到哪里？"
+          }
+        }
+      }
+    },
+    "Who controls its contract on %@ changed on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who controls its contract on %1$@ changed on %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El control de su contrato en %1$@ cambió el %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@上のコントラクトの管理者が%2$@に変わりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@의 컨트랙트 관리 주체가 %2$@에 바뀌었습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其在 %1$@ 上合约的控制方已于 %2$@ 变更。"
           }
         }
       }

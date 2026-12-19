@@ -4530,6 +4530,16 @@ enum ProbeHooks {
                 NSLog("[Casberi] nymis| sample | %@", NymisScan.key(address))
             }
         },
+        // `-contractChangeSample YES` — four made-up changes to contracts
+        // holding money (a scheduled upgrade, a pause, an upgrade, an admin
+        // change), so Risks' rows and their sheets draw with no chain read
+        // (`ContractChangesWatch`). The watch stays off while it is set.
+        Hook(key: "contractChangeSample") { _, _ in
+            Task { @MainActor in
+                ContractChangesWatch.shared.seedSample()
+                NSLog("[Casberi] contractChanges| sample | %d", ContractChangesWatch.shared.risks.count)
+            }
+        },
         // `-beatScanSample YES` — made-up Walletbeat and ETHBEAT readings, so
         // Risks' Ratings rows and their sheets draw with no scan (`BeatScan`).
         Hook(key: "beatScanSample") { _, _ in

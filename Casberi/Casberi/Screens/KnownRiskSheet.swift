@@ -17,10 +17,10 @@ struct KnownRiskSheet: View {
                 Text(verbatim: risk.detail)
                     .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                DSDoorRow(icon: "safari", title: Text(verbatim: risk.kind.page.host() ?? "")) { reading = true }
+                DSDoorRow(icon: "safari", title: Text(verbatim: risk.page.host() ?? "")) { reading = true }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .sheet(isPresented: $reading) { DSWebSheet(url: risk.kind.page) { reading = false } }
+        .sheet(isPresented: $reading) { DSWebSheet(url: risk.page) { reading = false } }
     }
 }

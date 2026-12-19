@@ -19,8 +19,15 @@ import Foundation
 ///   (`*.onrender.com`, `NetworkReach`) read your private TAC and relay a
 ///   farm's steps. Shown with the place each touches.
 ///
+/// - **Changes to contracts holding your money (owner, 2026-12-18).** A
+///   pause, an upgrade (at once or scheduled through a timelock), a new
+///   admin or owner, one row each (`ContractChanges`, read by
+///   `ContractChangesWatch`), as `.contractChange` with its own seen-id.
+///
 /// **THE RULE (owner, 2026-12-10): a risk can cost you money or expose you,
-/// and there is no way around it.** So these are NOT here:
+/// and there is no way around it. Widened 2026-12-18: a timelocked upgrade
+/// counts too, though it leaves a way around it, because you can act on it
+/// before it takes effect.** So these are NOT here:
 /// - 0xBow's approval is a FEATURE ("it isn't a risk it is a feature"): a
 ///   no sends the deposit back to where it came from, which reveals nothing
 ///   new. The deposit says it where it matters: "Being checked", "Not
@@ -38,6 +45,9 @@ enum KnownRisks {
 
     enum Kind: String, CaseIterable {
         case curve, passport, shield, tacitServers
+        /// A change to a contract holding your money (`ContractChanges`):
+        /// each row carries its own seen-id and page.
+        case contractChange
 
         /// One id each, so `ThreatsSeen` keeps them with the findings.
         var id: UUID {
@@ -46,6 +56,7 @@ enum KnownRisks {
             case .passport: UUID(uuidString: "B2540000-2026-1208-0000-0000000070A5")!
             case .shield: UUID(uuidString: "B2540000-2026-1210-0000-00000005A1E1")!
             case .tacitServers: UUID(uuidString: "B2540000-2026-1210-0000-00000007AC17")!
+            case .contractChange: UUID(uuidString: "B2540000-2026-1218-0000-0000C0DEC4A6")!
             }
         }
 
@@ -56,6 +67,7 @@ enum KnownRisks {
             case .passport: URL(string: "https://github.com/passportxyz/passport/issues/3973")!
             case .shield: URL(string: "https://shield.human.tech")!
             case .tacitServers: URL(string: "https://tacit.finance")!
+            case .contractChange: URL(string: "https://etherscan.io")!
             }
         }
     }
@@ -67,6 +79,23 @@ enum KnownRisks {
         let line: String
         /// The whole fact, behind a tap (`KnownRiskSheet`).
         let detail: String
+        /// What `ThreatsSeen` keeps it by: the kind's, or a change's own.
+        let seenID: UUID
+        /// The page its sheet opens.
+        let page: URL
+
+        init(kind: Kind, name: String, line: String, detail: String) {
+            self.kind = kind; self.name = name; self.line = line; self.detail = detail
+            seenID = kind.id; page = kind.page
+        }
+
+        /// A change to a contract holding your money: its page is the
+        /// transaction that made it.
+        init(change name: String, line: String, detail: String, seenID: UUID, page: URL?) {
+            kind = .contractChange; self.name = name; self.line = line; self.detail = detail
+            self.seenID = seenID
+            self.page = page ?? Kind.contractChange.page
+        }
     }
 
     /// Home's place ids the curve covers (`FeedScreen.homeAztecPlace` and siblings).
@@ -116,6 +145,6 @@ enum KnownRisks {
 
     /// How many apply and have not been seen.
     static func unseen(_ risks: [Risk], seen: (UUID) -> Bool) -> Int {
-        risks.filter { !seen($0.kind.id) }.count
+        risks.filter { !seen($0.seenID) }.count
     }
 }
