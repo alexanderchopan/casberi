@@ -77,7 +77,7 @@ enum AccountsGuide {
             Account(id: "aztec", name: "Aztec", kind: .private,
                     parts: [
                         Part(title: receive,
-                             paragraphs: [String(localized: "Move USDC, ETH or WETH in from your public account on Ethereum; ETH is wrapped to WETH on the way. Shield, Aztec's bridge, carries it over in 5 to 15 minutes. Shield takes 0.5%, and Ethereum's gas comes from your public account. Your first move also turns a little of what you move into Aztec's gas. Another Aztec account can also pay your Aztec address in USDC or WETH. Only Aztec can pay that address.")],
+                             paragraphs: [String(localized: "Move USDC, ETH or WETH in from your public account on Ethereum; ETH is wrapped to WETH on the way. Shield, Aztec's bridge, carries it over. Shield takes 0.5%, and Ethereum's gas comes from your public account. Your first move also turns a little of what you move into Aztec's gas. Another Aztec account can also pay your Aztec address in USDC or WETH. Only Aztec can pay that address.")],
                              goodToKnow: String(localized: "this iPhone can move in up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. Shield then sets how much each move can be, by that score.")),
                         Part(title: send,
                              paragraphs: [String(localized: "Send to another Aztec account in about 20 seconds; who, what and how much stay private. Or send out to any Ethereum address, your public account included; it arrives as WETH. Shield takes 0.5%. About an hour later, claim it on Ethereum from Home, one Face ID.")],

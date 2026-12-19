@@ -57,6 +57,40 @@
         }
       }
     },
+    "%@ is on its way to %@, privately" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is on its way to %2$@, privately"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ va de camino a %2$@, en privado"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@を%2$@へ非公開で送信中です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@이(가) %2$@에게 비공개로 가는 중입니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@正私密发往%2$@"
+          }
+        }
+      }
+    },
     "%@ left Starfish for your account" : {
       "localizations" : {
         "es" : {
@@ -1061,6 +1095,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@을(를) Starfish로 옮기기"
+          }
+        }
+      }
+    },
+    "Move USDC, ETH or WETH in from your public account on Ethereum; ETH is wrapped to WETH on the way. Shield, Aztec's bridge, carries it over. Shield takes 0.5%, and Ethereum's gas comes from your public account. Your first move also turns a little of what you move into Aztec's gas. Another Aztec account can also pay your Aztec address in USDC or WETH. Only Aztec can pay that address." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trae USDC, ETH o WETH desde tu cuenta pública en Ethereum; el ETH se convierte en WETH por el camino. Shield, el puente de Aztec, lo lleva. Shield cobra un 0,5 % y el gas de Ethereum sale de tu cuenta pública. Tu primer movimiento también convierte un poco de lo que mueves en gas de Aztec. Otra cuenta de Aztec también puede pagar a tu dirección de Aztec en USDC o WETH. Solo Aztec puede pagar a esa dirección."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum上の公開アカウントからUSDC、ETH、WETHを移します。ETHは途中でWETHに変換されます。Aztecのブリッジ「Shield」が運びます。Shieldの手数料は0.5%で、Ethereumのガスは公開アカウントから支払います。最初の移動では、移す分の一部がAztecのガスになります。別のAztecアカウントからUSDCまたはWETHであなたのAztecアドレスに支払うこともできます。そのアドレスに支払えるのはAztecだけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum의 공개 계정에서 USDC, ETH, WETH를 옮겨옵니다. ETH는 도중에 WETH로 바뀝니다. Aztec의 브리지인 Shield가 옮깁니다. Shield는 0.5%를 받고, Ethereum 가스는 공개 계정에서 냅니다. 첫 이동에서는 옮기는 금액의 일부가 Aztec 가스가 됩니다. 다른 Aztec 계정도 USDC 또는 WETH로 내 Aztec 주소에 보낼 수 있습니다. 그 주소로는 Aztec에서만 보낼 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从 Ethereum 上的公开账户转入 USDC、ETH 或 WETH;ETH 会在途中包装为 WETH。Aztec 的跨链桥 Shield 会将其转入。Shield 收取 0.5%,Ethereum 的 Gas 由你的公开账户支付。首次转入时,会把转入金额的一小部分换成 Aztec 的 Gas。其他 Aztec 账户也可以用 USDC 或 WETH 向你的 Aztec 地址付款。只有 Aztec 能向该地址付款。"
           }
         }
       }
@@ -2661,6 +2723,62 @@
         }
       }
     },
+    "Who sent it, what and how much stay private" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quién lo envió, qué y cuánto siguen siendo privados"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "送った人、何を、いくら、は非公開のまま"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "보낸 사람, 무엇을, 얼마나 모두 비공개"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "谁发送的、什么、多少都保持私密"
+          }
+        }
+      }
+    },
+    "Who, what and how much stay private" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quién, qué y cuánto siguen siendo privados"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "誰が、何を、いくら、は非公開のまま"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "누가, 무엇을, 얼마나 모두 비공개"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "谁、什么、多少都保持私密"
+          }
+        }
+      }
+    },
     "You don't have anything to make private yet." : {
       "localizations" : {
         "es" : {
@@ -3721,6 +3839,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이번 이동"
+          }
+        }
+      }
+    },
+    "then claim on Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "luego reclamar en Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "その後Ethereumで受け取り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "그다음 Ethereum에서 청구"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "然后在 Ethereum 上领取"
           }
         }
       }

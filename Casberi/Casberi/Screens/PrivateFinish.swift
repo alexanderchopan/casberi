@@ -29,7 +29,8 @@ enum PrivateFinish {
     static func headline(_ what: String, to place: Place, onItsWay: Bool = false) -> String {
         switch place {
         case .theirPrivate(let who):
-            return String(localized: "\(what) went to \(who), privately")
+            return onItsWay ? String(localized: "\(what) is on its way to \(who), privately")
+                : String(localized: "\(what) went to \(who), privately")
         case .theirPublic(let who):
             return onItsWay ? String(localized: "\(what) is on its way to \(who)")
                 : String(localized: "\(what) went to \(who)")

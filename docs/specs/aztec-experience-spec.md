@@ -6,6 +6,18 @@ A proposal, ranked. Built from a read of Casberi's Aztec code (`Model/Aztec/`,
 §18.10, §10.1). Nothing here is built. Each item says what is wrong, what fixes it,
 and how it is checked.
 
+## Status, 2026-12-18 (the owner's yes/no, item by item)
+
+- **Built:**
+  - 1: a first payment is said, built 12-11; the owner kept sending.
+  - 2: padding through the PXE hook, built 12-11; expiry stays the PXE's default, and the max fee is not fuzzed because the fee contract charges the whole limit.
+  - 4, parts 1–2: the saved reading draws at once, stamped stale after a day, and Tor and the engine start on activation (prd §1700v).
+  - 7: store failures are logged on the phone in `aztec-store.log`, with the call, foreground or background, time since active, and the page's storage use (`AztecStoreLog`).
+  - 9: no promised waits; a first payment's line promises only who sent it, what and how much; a send at `proposed` is "on its way".
+  - 10: the saved reading is keyed by chain and rollup, and set aside on a new one (`AztecAccountStore.onRollup`). The PXE's store was already split per chain and rollup. The prover comment was already right.
+- **Waits:** 3 is built (`AztecClaimTask`) but unmeasured on a phone; looked at again after 4.
+- **Declined:** 5, 6, 8 and 11.
+
 ## How it stands
 
 - **What works.** One account per person, shown once Your account exists; Receive;

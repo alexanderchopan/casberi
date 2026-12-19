@@ -136,6 +136,9 @@ final class AztecAccountStore {
         /// Moves in written down before they were sent and not yet found on
         /// Ethereum (`AztecUnderway`).
         var underway: [AztecUnderway]?
+        /// "chainId:rollupVersion" the reading came from (2026-12-18). Nil on
+        /// a reading saved before this was kept.
+        var rollup: String?
     }
 
     private(set) var snapshot: Snapshot
@@ -532,6 +535,29 @@ final class AztecAccountStore {
                        privateUnits: row["private"] as? String,
                        publicUnits: row["public"] as? String,
                        ids: row["ids"] as? [String], more: row["more"] as? Bool)
+    }
+
+    /// **A READING BELONGS TO ITS ROLLUP (aztec-experience-spec item 10,
+    /// 2026-12-18).** Aztec's PXE already keeps one store per chain and
+    /// rollup; this reading did not. A new rollup (v7) opens new accounts, so
+    /// the last reading is set aside under its rollup's name, never shown as
+    /// this one's. What lives on Ethereum (exits to finish, moves in on their
+    /// way) is kept: it is still yours to finish there.
+    func onRollup(chainId: String, version: String) {
+        let now = "\(chainId):\(version)"
+        guard snapshot.rollup != now else { return }
+        if let was = snapshot.rollup {
+            if let data = try? JSONEncoder().encode(snapshot) {
+                DefaultsWrite.set(data, forKey: "\(Self.key).\(was)")
+            }
+            NSLog("aztecEngine| rollup | moved from %@ to %@; reading set aside", was, now)
+            var fresh = Snapshot()
+            fresh.exits = snapshot.exits
+            fresh.underway = snapshot.underway
+            snapshot = fresh
+        }
+        snapshot.rollup = now
+        save()
     }
 
     private func save() {

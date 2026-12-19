@@ -1093,6 +1093,17 @@ background.initialize();
 const storeBroken = e => /SQLITE_(IOERR|CANTOPEN|CORRUPT|NOTADB)|disk I\/O error/i.test(String(e?.message ?? e));
 const STORE_WORDS = "Casberi's Aztec wallet is restarting. Connect again.";
 
+// Why it died is unmeasured (aztec-experience-spec item 7): each failure says
+// which call it was and how much the page's storage holds, and the shell
+// keeps the line on the phone (`AztecStoreLog`).
+function noteBroken(call, e) {
+  const est = navigator.storage?.estimate?.() ?? Promise.resolve({});
+  est.then(
+    ({ usage, quota }) => log('storeBroken', { call, usage, quota, error: String(e?.message ?? e).slice(0, 160) }),
+    () => log('storeBroken', { call, error: String(e?.message ?? e).slice(0, 160) }),
+  );
+}
+
 async function answerApp(session, message) {
       const { messageId, type, args } = message;
       const started = ms();
@@ -1102,7 +1113,7 @@ async function answerApp(session, message) {
       try {
         result = await callForApp(type, args, session.origin);
       } catch (e) {
-        if (storeBroken(e)) broken = String(e?.message ?? e).slice(0, 200);
+        if (storeBroken(e)) { broken = String(e?.message ?? e).slice(0, 200); noteBroken(type, e); }
         error = { message: broken ? STORE_WORDS : String(e?.message ?? e).slice(0, 400) };
       }
       log(error ? 'refused' : 'answered', { type, origin: session.origin, took: ms() - started });
@@ -1125,7 +1136,10 @@ window.casberiEngine = {
       : WATCHED_OWN.has(method) ? watched('move', go) : go();
     run.then(
       result => native('engineReply', { id, result }),
-      e => native('engineReply', { id, error: String(e?.message ?? e).slice(0, 400) }),
+      e => {
+        if (storeBroken(e)) noteBroken(method, e);
+        native('engineReply', { id, error: String(e?.message ?? e).slice(0, 400) });
+      },
     );
   },
   fromContent(json, tabId, url) {

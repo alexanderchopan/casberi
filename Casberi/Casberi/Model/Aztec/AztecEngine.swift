@@ -108,6 +108,7 @@ final class AztecEngine: NSObject {
 
     /// Serves the page and loads it; returns once the page says it is ready.
     func start() async throws {
+        AztecStoreLog.watch()
         if isReady { return }
         // One start makes the page; any other asked meanwhile waits for it.
         if webView == nil, !starting {
@@ -220,6 +221,7 @@ final class AztecEngine: NSObject {
         do {
             return try await ask(method, args)
         } catch let failure as Failure where Self.storeFailed(failure.message) {
+            AztecStoreLog.failed(call: method, failure.message)
             recycle(failure.message)
             return try await ask(method, args)
         }
@@ -289,6 +291,12 @@ final class AztecEngine: NSObject {
                 ?? (body["detail"]).flatMap { try? JSONSerialization.data(withJSONObject: $0, options: [.fragmentsAllowed]) }
                     .map { String(decoding: $0, as: UTF8.self) } ?? ""
             NSLog("aztecEngine| %@ | %@", event, String(detail.prefix(600)))
+            // Which chain and rollup the PXE opened on: the reading is kept per rollup.
+            if event == "storeBroken" { AztecStoreLog.storage(detail) }
+            if event == "pxeReady", let d = body["detail"] as? [String: Any],
+               let chain = d["chainId"] as? String, let version = d["version"] as? String {
+                Task { @MainActor in AztecAccountStore.shared.onRollup(chainId: chain, version: version) }
+            }
         case "engineExitSent":
             ShieldBridge.exitSent(body)
         case "engineStep":

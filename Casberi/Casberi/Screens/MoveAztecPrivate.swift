@@ -356,16 +356,6 @@ final class AztecMove {
         AztecGas.paysPrivately ? String(localized: "Private gas") : "Fee Juice"  // its own token's name: a short label keeps the figure on its line (review item 5)
     }
 
-    /// What the cost line says after the dollars: what the move buys you.
-    var costTail: String {
-        switch mode {
-        case .deposit: String(localized: "private in 5 to 15 minutes")
-        // Finish's Ethereum gas is paid later, from your account, and has no
-        // measured figure to count yet: said, never left out (prd §1988 item 4).
-        case .send where toEthereum: String(localized: "on Ethereum in about an hour, plus Ethereum gas to claim")
-        case .send: String(localized: "who, what and how much stay private")
-        }
-    }
 
     #if DEBUG
     /// For `CasberiTests`: a sentence's inputs, no network (prd §1700y).
@@ -1349,14 +1339,20 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // Who moves it, said once, when it is not your account (prd
             // §1720): Shield takes it from the wallet it scored.
             let who = move.viaCoSigner.map { String(localized: "From your co-signer (\(AddressTail.short($0)))") }
-            return [who, String(localized: "Through Shield"), String(localized: "0.5% fee"), String(localized: "5 to 15 minutes"), gas]
+            // **NO PROMISED WAITS (2026-12-18, aztec-experience-spec item 9).**
+            // "5 to 15 minutes" and "about 20 seconds" were said where about
+            // 60 s was measured end to end: the row says when it lands instead.
+            return [who, String(localized: "Through Shield"), String(localized: "0.5% fee"), gas]
                 .compactMap { $0 }.joined(separator: " · ")
         case .send:
             if move.toEthereum {
-                return [String(localized: "Through Shield"), String(localized: "0.5% fee"), String(localized: "claim on Ethereum in about an hour")]
+                return [String(localized: "Through Shield"), String(localized: "0.5% fee"), String(localized: "then claim on Ethereum")]
                     .joined(separator: " · ")
             }
-            return String(localized: "Who, what and how much stay private · about 20 seconds")
+            // A first payment shows the recipient was paid (2026-12-11), so
+            // only who sent it, what and how much are promised then.
+            return firstPayment ? String(localized: "Who sent it, what and how much stay private")
+                : String(localized: "Who, what and how much stay private")
         }
     }
 
@@ -1396,7 +1392,10 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             if move.toEthereum {
                 return PrivateFinish.headline(what, to: PrivateMove.isYours(to) ? .yourPublic : .theirPublic(PrivateFinish.who(to)), onItsWay: true)
             }
-            return PrivateFinish.headline(what, to: .theirPrivate(PrivateFinish.who(to)))
+            // **PROPOSED IS NOT FINAL (aztec-experience-spec item 9).** The
+            // engine returns at `proposed`; its block is not checkpointed to
+            // Ethereum yet, so the send is on its way, not gone.
+            return PrivateFinish.headline(what, to: .theirPrivate(PrivateFinish.who(to)), onItsWay: true)
         }
     }
 
