@@ -59882,25 +59882,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Se activa en tu primer movimiento. Puedes desactivarlo después en Cuenta. También hace falta para recuperar tu cuenta."
+            "value" : "Se activa en tu primer movimiento. Puedes desactivarlo después en Ajustes. También hace falta para recuperar tu cuenta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "最初の移動で有効になります。あとで「アカウント」でオフにできます。アカウントの復元にも必要です。"
+            "value" : "最初の移動で有効になります。あとで「設定」でオフにできます。アカウントの復元にも必要です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "첫 이동 때 활성화됩니다. 나중에 계정에서 끌 수 있습니다. 계정을 되찾을 때도 필요합니다."
+            "value" : "첫 이동 때 활성화됩니다. 나중에 설정에서 끌 수 있습니다. 계정을 되찾을 때도 필요합니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在你第一次转移时启用。之后可以在“账户”中关闭。找回账户时也需要它。"
+            "value" : "在你第一次转移时启用。之后可以在“设置”中关闭。找回账户时也需要它。"
           }
         }
       }
@@ -191898,25 +191898,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El redondeo está activado: tu cambio se ahorra en privado. Desactívalo en Cuenta."
+            "value" : "El redondeo está activado: tu cambio se ahorra en privado. Desactívalo en Ajustes."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "凑整已开启：零钱会被私密存起来。可在账户中关闭。"
+            "value" : "凑整已开启：零钱会被私密存起来。可在设置中关闭。"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "端数積立がオン：おつりは非公開で貯まります。アカウントでオフにできます。"
+            "value" : "端数積立がオン：おつりは非公開で貯まります。設定でオフにできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "잔돈 모으기가 켜져 있어요: 잔돈이 비공개로 저축됩니다. 계정에서 끌 수 있어요."
+            "value" : "잔돈 모으기가 켜져 있어요: 잔돈이 비공개로 저축됩니다. 설정에서 끌 수 있어요."
           }
         }
       }
