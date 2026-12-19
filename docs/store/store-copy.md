@@ -18,6 +18,42 @@ appInfo reads `One app for your things`; the subtitle rides the app, so it chang
 The iOS description's opening line below carries the same line; the Mac description's opening is owed the same edit
 when it is next rewritten.
 
+## iOS 5.0 — money only (2026-12-19)
+
+Subtitle: Keep it moving, privately.
+Keywords: crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody
+
+### iOS description
+
+Your money is scattered across apps.
+Casberi is a wallet that shows you all of it and moves it privately.
+Keep it moving, privately.
+
+Home shows what you have: your balance, every token you hold, public and private, and the accounts you linked.
+
+Around it is what's new: your transactions, what needs you, your risks and the tokens you watch.
+
+Move is what you want to do: send, swap, buy and receive, written as one sentence.
+
+Private by design
+• Your account is made on your phone, with keys and recovery you control.
+• Keep a private balance beside your public one.
+• Wallet reads can go through Tor.
+• No analytics and no ads. The app lists every service it reaches.
+
+Your money accounts in one place
+• Link exchanges, cards and banks and see them counted in your total.
+• Track what you pay for and when it renews.
+
+### iOS What's New (5.0)
+
+Casberi is now only about money.
+
+• A new Home: your balance, then everything about your money
+• A new Settings
+• Apps that are not about money are gone, and what they brought into Casberi is deleted
+• Claim links, and a security and privacy pass across the wallet
+
 ## iOS 4.0.4 — "a wallet with a feed", APPLIED 2026-12-16 (user's words, the medium and short narratives)
 
 Description written to 4.0.4 (WAITING_FOR_REVIEW, which does take a description) and read

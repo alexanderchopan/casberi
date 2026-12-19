@@ -1,33 +1,33 @@
 {
-  "readAt": "2026-12-16T21:36:11Z",
+  "readAt": "2026-12-19T23:46:35Z",
   "appId": "6788637831",
   "versions": {
     "IOS": {
       "live": {
-        "id": "a8681c10-682c-4a05-a820-2d281a1c7ed0",
-        "version": "4.0.3",
+        "id": "76407f27-9870-4616-af37-e56b153477a2",
+        "version": "4.0.6",
         "state": "READY_FOR_SALE",
         "locales": {
           "en-US": {
-            "id": "e31b090b-ff72-4305-8668-b714d4845928",
-            "description": "Casberi is one wallet for your money and the apps around it.\n\nHome shows what you have: your balance, public and private, and a map of what you hold.\n\nActivity shows what's new: what needs you, your latest moves, and the newest thing from each app you've connected.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour apps in one place\n• Connect the apps you use and see the newest from each, grouped by kind.\n• Track what you pay for and when it renews.\n\nAlso on Mac.",
+            "id": "db35386f-fa39-41e8-85e0-3244882c7670",
+            "description": "Your life is scattered across apps and wallets.\nApps have what you need to know. Wallets have what you need to use.\nCasberi is a wallet with a feed.\nThe feed brings you what you need to get things done.\nThe wallet gives you the right account for every move.\nKeep it Moving, Privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and your transactions.\n\nBelow that is what's new: what needs you, and the newest thing from each app you've connected.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour apps in one place\n• Connect the apps you use and see the newest from each, grouped by kind.\n• Track what you pay for and when it renews.",
             "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,feed,reader,ai,agent",
-            "promotionalText": "Your life is scattered across apps and wallets.\nCasberi is a wallet with a feed, to keep it moving, privately.",
-            "whatsNew": "Features\n- Show one category at a time on Home\n- See everything that needs you on Home, one line per app\n- Filter Holdings by private, public, or one place\n- Filter where you swap from: private, public, or one place, as you can when you send\n- Drag the line on Holdings or your watchlist to see any day\n- A new transaction circles its figure on Home\n\nDesign\n- Redesign Home, Holdings, Statement and Notes\n- Put Share and Open within reach on every post\n- Show each app's icon inside its message on Home\n- Tacit sends draw a receipt, as other sends do\n- Show your subscriptions in one list\n\nBugs\n- A card you paid off no longer shows as a refund\n- Statement's months count refunds and fees\n- Acorns sign-in no longer closes before you can type\n- Swap and Send keep your token list when a read fails\n- GitHub sign-in tries again before saying GitHub didn't answer\n- Section names in Apps no longer cut off at large text sizes"
+            "promotionalText": null,
+            "whatsNew": "Features\n- Long press the app icon for Move, Risks, Transactions or to hide balances\n- Tap your balance on Home to hide it\n- Track a subscription from its page, and Home asks about ones it spots\n\nDesign\n- Rows, spacing and motion now match across every screen\n- Hiding balances keeps Home's card in place\n\nBugs\n- A swap no longer sits on \"Checking\" for minutes: it says what didn't answer"
           }
         }
       },
       "inReview": {
-        "id": "2040513d-f882-4c56-8655-2f45d26aa8cd",
-        "version": "4.0.4",
+        "id": "ac71e71a-50d4-4771-8d23-50bedc48a81c",
+        "version": "4.0.7",
         "state": "WAITING_FOR_REVIEW",
         "locales": {
           "en-US": {
-            "id": "d784d672-5b28-41ed-8085-d5346a8f4908",
+            "id": "b96cb34a-b231-46f2-81f5-435939124944",
             "description": "Your life is scattered across apps and wallets.\nApps have what you need to know. Wallets have what you need to use.\nCasberi is a wallet with a feed.\nThe feed brings you what you need to get things done.\nThe wallet gives you the right account for every move.\nKeep it Moving, Privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and your transactions.\n\nBelow that is what's new: what needs you, and the newest thing from each app you've connected.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour apps in one place\n• Connect the apps you use and see the newest from each, grouped by kind.\n• Track what you pay for and when it renews.",
             "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,feed,reader,ai,agent",
             "promotionalText": null,
-            "whatsNew": "Features\n- See what you hold on Home: every token, with All, Private and Public\n- Open a token or a private balance on Home to see where it sits\n- Pick Build, Agents, Social, Media or Life to see only that on Home\n- Receive has its own cards: press Move to see every place you can be paid, each with Copy\n- Swap private ETH, USDC or USDT without making it public\n- See who today's money was with on Home\n\nDesign\n- Home is three cards: your balance, what you hold and your transactions\n- The balance on Home follows All, Private or Public\n- Buy, Earn, Send and Swap stand on one card under your Receive cards\n- Quieter messages on Home, with small pictures and when things happen\n- A simpler Transactions list, with both tokens shown for a swap\n- Light mode is easier to read\n\nBugs\n- Round-ups moves to your private balance on new accounts too\n- Round-ups say why when their move to your private balance did not happen\n- Money set aside by Round-ups can be withdrawn after you turn it off\n- Send and Swap show every token you hold\n- A swap on Ethereum no longer gets stuck on Checking\n- Private moves carry on if you close Casberi partway\n- Private Send names what is missing before you can send"
+            "whatsNew": "Claim links, and a security and privacy pass across the wallet.\n\nWallet\n• Claim links: send USDC as a link, printable as a card\n• A claim link opens Casberi and claims into your private account\n• Private money shows what it has earned beside its rate\n• Risks says when a contract holding your money is paused or changes hands\n\nSecurity\n• Face ID guards private money, key reveals and recovery\n• A new face or a recovery onto the same phone waits 48 hours\n• Unusual fees are refused before anything is sent\n• Private notes are encrypted and kept out of backups\n\nPrivacy\n• Private money is never shown to an AI agent\n• Each transaction and wallet is read over its own Tor circuit\n• Nothing that names your address is read around Tor\n\nBugs\n• A running move shows once on Home\n• Long lines on a slip wrap instead of shrinking"
           }
         }
       }
@@ -51,22 +51,22 @@
   },
   "appInfo": {
     "live": {
-      "id": "67760d13-de53-4ac6-84d7-dd719e4e9e2e",
+      "id": "6688532a-6a61-40cf-9a2d-ced146ca3796",
       "state": "READY_FOR_SALE",
       "locales": {
         "en-US": {
-          "id": "9aca18e8-fd80-4490-b6ca-0ecb45543d06",
+          "id": "bc619012-bf28-4cb9-890c-864326dd6e49",
           "name": "Casberi",
           "subtitle": "Your private wallet and feed."
         }
       }
     },
     "inReview": {
-      "id": "2ab4cccc-d81a-4766-b707-31ca30f34f23",
+      "id": "6127b5b8-a5e0-4e4a-a4c3-36a5da6333f4",
       "state": "WAITING_FOR_REVIEW",
       "locales": {
         "en-US": {
-          "id": "ef6c7989-c33b-4ddd-b48f-d39b80728f2c",
+          "id": "d6be71de-450d-4b7c-abdf-4c40150e5552",
           "name": "Casberi",
           "subtitle": "Your private wallet and feed."
         }
