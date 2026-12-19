@@ -39,6 +39,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+import time
 
 HOST = "walletbeat.eth.limo"
 INDEX_URL = f"https://{HOST}/llms.txt"
@@ -65,15 +66,29 @@ DIMENSIONS = (
 USER_AGENT = "Casberi/1.0 (+https://casberi.app) walletbeat-snapshot"
 
 
-def fetch(url: str, timeout: int = 60) -> bytes:
-    req = urllib.request.Request(
-        url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read()
-        if resp.headers.get("Content-Encoding") == "gzip":
-            raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read()
-        return raw
+def fetch(url: str, timeout: int = 60, tries: int = 3) -> bytes:
+    """One read, tried up to three times. The eth.limo gateway drops a
+    different wallet's TLS handshake on most runs (walletchan 2026-12-18
+    nightly; rabby and safe the same afternoon), which read as a failed check
+    when nothing had moved. A 4xx is an answer, so it is not retried."""
+    for attempt in range(tries):
+        req = urllib.request.Request(
+            url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"}
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw = resp.read()
+                if resp.headers.get("Content-Encoding") == "gzip":
+                    raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read()
+                return raw
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == tries - 1:
+                raise
+        except (urllib.error.URLError, OSError):
+            if attempt == tries - 1:
+                raise
+        time.sleep(2 * (attempt + 1))
+    raise RuntimeError("unreachable")
 
 
 def wallet_ids(index_text: str) -> list[str]:

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run the self-tests that read what this commit changes (2026-12-18).
+# TRACKED COPY; install with `scripts/install-hooks.sh`.
+# SKIP_TOUCHED=1 skips it for one commit; `git commit --no-verify` skips all hooks.
+ROOT="$(git rev-parse --show-toplevel)"
+[ -x "$ROOT/scripts/touched-selftests.sh" ] || exit 0
+exec "$ROOT/scripts/touched-selftests.sh"

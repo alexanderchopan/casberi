@@ -423,7 +423,9 @@ final class JourneyTests: XCTestCase {
         /// The words a tile that STARTS a connect wears (`SlabTile`, prd §1302):
         /// a door to the provider's key page is not the ask, the field is.
         static let askTiles = ["Sign in", "Allow", "Import", "Folder", "Photos", "Key file",
-                               "Password", "Follow", "Turn on", "Approve", "Get app", "Connect"]
+                               "Password", "Follow", "Turn on", "Approve", "Get app", "Connect",
+                               // GitHub's device sign-in leads with its code.
+                               "Copy code", "Enter it on"]
 
         /// The page's first step: a field holding the keyboard (no tap), else
         /// the first ask tile, pressed, and what it opened.
@@ -449,6 +451,25 @@ final class JourneyTests: XCTestCase {
                 let no = alert.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Don")).firstMatch
                 (no.exists ? no : alert.buttons.firstMatch).tap()
                 return ("system", "system ask")
+            }
+            // An app whose permission the run already granted connects on
+            // its tap and says so (Contacts, Photos, Reminders, 2026-12-18).
+            if app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Connected")).firstMatch.exists {
+                shoot("ask: connected on tap")
+                return ("connected", "on tap")
+            }
+            // A sign-in that is the service's own page (X, Notion, Steam):
+            // the page is the first step, if it draws. One still empty after
+            // ten seconds is flagged.
+            if app.webViews.firstMatch.exists {
+                let web = app.webViews.firstMatch
+                var drawn = false
+                for _ in 0..<20 where !drawn {
+                    drawn = web.links.count + web.staticTexts.count + web.textFields.count + web.buttons.count > 0
+                    if !drawn { RunLoop.current.run(until: Date().addingTimeInterval(0.5)) }
+                }
+                shoot(drawn ? "ask: web sign-in" : "ask: web sign-in blank")
+                return (drawn ? "web" : "blank", "web page")
             }
             let sheet = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Allow \u{201C}Casberi\u{201D}")).firstMatch
             if sheet.exists {
@@ -479,6 +500,7 @@ final class JourneyTests: XCTestCase {
                 shoot("ask: \(word)")
                 return (word, opened)
             }
+            write("\(name)-tree.txt", Data(app.debugDescription.utf8))
             shoot("ask: none found")
             return ("none", "")
         }

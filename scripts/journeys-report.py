@@ -200,6 +200,8 @@ def catalog_report(rows, target=3):
             why.append(f"broken: {r['note'] or 'a step was not found'}")
         elif r["ask"] == "none":
             why.append("no first step found")
+        elif r["ask"] == "blank":
+            why.append("its sign-in page stayed blank")
         elif r["taps"] > target:
             why.append(f"over target: {r['taps']} taps (target {target})")
         if why:

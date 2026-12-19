@@ -422,39 +422,10 @@ run_harnesses() {
 # Enforces BridgeCatalog.offers as the single source of truth for the app
 # catalog, the website #catalog shelf, and the onboarding tiles. See the
 # catalog-sync RULE in CLAUDE.md.
-# ── Last nightly verdict (REPORTS, never gates — 2026-09-01) ──────────
-# The nightly ledger was written to and never read back. Measured the day this
-# landed: `nightly-mac` was RED on six of the last eight nights, and nobody
-# noticed, because the only place that verdict appeared was a log file nothing
-# opens. Four of the five named failures already passed on the tree hours
-# later — so they were real at that commit and fixed during the following day,
-# which is worth knowing at the START of a pass rather than never.
-#
-# NEVER GATES, and the reason is not politeness: that verdict describes a
-# DIFFERENT COMMIT on a different day, so failing this pass over it would
-# block work on a tree that may already have the fix. It is a note, not a
-# check. STALENESS is reported too — the nightly is a LaunchAgent driving a
-# GUI app, so a closed lid means the night is skipped rather than queued, and
-# "no row since Tuesday" and "Tuesday passed" are different facts.
-NIGHTLY_LOG="$ROOT/scripts/output/nightly-mac.log"
-if [[ -r "$NIGHTLY_LOG" ]] && [[ -s "$NIGHTLY_LOG" ]]; then
-  _nrow=$(tail -1 "$NIGHTLY_LOG")
-  _nts=${_nrow%% *}
-  # A row whose timestamp will not parse is reported as unreadable rather than
-  # silently treated as fresh — an unparseable date must never read as "fine".
-  _nepoch=$(date -j -f "%Y-%m-%dT%H:%M:%S" "$_nts" +%s 2>/dev/null || print 0)
-  _nage=$(( ($(date +%s) - _nepoch) / 3600 ))
-  _nverdict=$(print -r -- "$_nrow" | awk '{$1="";$2="";print}' | sed 's/^ *//' | cut -c1-96)
-  if (( _nepoch == 0 )); then
-    print -P "%F{yellow}⚠ last nightly: unreadable ledger row — $NIGHTLY_LOG%f"
-  elif (( _nage > 36 )); then
-    print -P "%F{yellow}⚠ last nightly ran ${_nage}h ago (lid closed? it is a LaunchAgent, so a missed night is skipped, not queued): $_nverdict%f"
-  elif [[ "$_nrow" == *"FAIL"* ]]; then
-    print -P "%F{yellow}⚠ last nightly (${_nage}h ago) FAILED — on that commit, not necessarily this tree: $_nverdict%f"
-  else
-    print -P "%F{green}✓ last nightly (${_nage}h ago): $_nverdict%f"
-  fi
-fi
+# The last nightly's verdict was read here from `scripts/output/nightly-mac.log`,
+# which the nightly stopped writing when it moved to its own worktree and one
+# email (2026-12-18: it said "ran 484h ago" the morning after a clean night).
+# The nightly's email is where its verdict is read now.
 
 # ── Last nightly LIVE verdict (REPORTS, never gates — 2026-09-08, prd §654) ──
 # The devnet drift detectors — Frames' genesis and envelope rows — live in
@@ -544,6 +515,7 @@ python3 "$ROOT/scripts/hosts-doc.py" --check || fail "docs/hosts.md is stale —
 # copies are generated from the page now, and a retired word fails here.
 step "Website docs"
 python3 "$ROOT/scripts/website-docs-audit.py" --self-test > /dev/null || fail "the website-docs audit's own self-test failed — the check is broken, not the docs"
+"$ROOT/scripts/touched-selftests.sh" --self-test > /dev/null || fail "touched-selftests.sh fails its self-test — the commit-time check is broken"
 python3 "$ROOT/scripts/website-docs-audit.py" || fail "the website's docs drifted — run python3 scripts/website-docs-audit.py --write, and reword any retired word it names"
 
 step "Catalog sync"
