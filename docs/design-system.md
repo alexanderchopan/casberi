@@ -113,7 +113,7 @@ There are two pills only: `Chip`, a choice, and `DSStamp`, a fact. A feed row ne
 - **The left tells, the right acts.** A told bubble points left: a page's answer (`DSOpening`), what apps say, what needs you. What you can do, or what you wrote, stands on your side as grey replies, pointing right and a step lighter. Share and Open in come last and large.
 - **Three greys, dark to light.** Lists and openings are `#121214` (`DSBubble.news`). What's said to you, the field you're in and paper are `#1c1c1e` (`quiet`, `step`, `DS.receiptPaper`). Your replies and a press are `#2c2c2e` (`lifted`). Nothing is lighter. In light mode the page is `#f2f2f7`, openings and lists are white, said is `#e3e3e8` and a reply `#dedee3`. Bubbles never alternate greys.
 - **Plates are allowed in four places:** Account's lines, Receive's cards, Move's cards and bubbles, and paper (a move's receipt, its slip, the toast). Paper is something you're handed, one piece a screen.
-- **A press lights whole** in `lifted` and fades slowly; nothing shrinks or dims.
+- **A press lights whole** in `lifted` and fades slowly on a row (`RowPress`); a disc, chip, tile or slab dips to 96% (`PressSpring`), as iOS rows highlight and its buttons dip. Nothing dims.
 - **No auras:** no glows, coloured shadows or halos.
 
 ## Screens
@@ -136,6 +136,7 @@ There are two pills only: `Chip`, a choice, and `DSStamp`, a fact. A feed row ne
 - No `Button` styled `.plain`.
 - No capsule drawn behind content outside `Design/`.
 - No custom swipe `DragGesture` in scrolling content; use `swipeActions`.
+- A feed row's swipe actions only read; a write needs consent in its sheet. A setup list (your wallets, names, followed directories) may swipe a row to Remove, as every iOS list does.
 - No glows, coloured shadows or halos.
 - No controls at the top of the screen.
 - No drawn marks or torn edges on Home. The one exception is the grey marker loop, drawn once round a figure that just changed (`HomeFigureCircle`).

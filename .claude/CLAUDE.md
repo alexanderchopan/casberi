@@ -103,7 +103,7 @@ Read `docs/design-system.md` first. These are the rulings you'd most likely brea
 - Every `Button` answers the hand. A row or word wears `RowPress`, and a disc, chip, tile or slab wears `PressSpring`. Never use `.plain`.
 - Allow at most one explaining sentence per screen (`DSFootnote`). Tell people at the moment something happens, rather than explaining mechanisms.
 - Honesty: no dead controls and no fake status. Never quote a stale price. A change that rounds to zero gets no sign or colour. Don't claim "end-to-end encrypted" without Advanced Data Protection.
-- Typing in the composer never saves. Things enter only through capture paths. Swipe actions only read; writes need consent in the sheet. Show feed chips only when they tell rows apart.
+- Typing in the composer never saves. Things enter only through capture paths. A feed row's swipe actions only read, and writes need consent in the sheet; a setup list's row may swipe to Remove. Show feed chips only when they tell rows apart.
 - Shorten an address to its tail (`...e07a`) through `AddressTail.short`. Join a title's parts with ` — ` only (`TitleSeam`).
 - The word is "token", never "coin". Casberi's copy never says "we" or "us".
 - A product or design decision edits `docs/product.md` or `docs/design-system.md` in the same commit as the code, with the reason in the commit message. Don't add new `§` entries to `docs/prd.md`.
