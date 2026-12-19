@@ -586,6 +586,12 @@ signed by this phone's key with a recovery key and an optional co-signer.
   0xBow's yield pools; USDT on Ethereum only (2026-12-06). For those three,
   Send offers Privacy Pools beside Railgun and you pick. Sends to Base or
   Robinhood and zk.money tags stay ETH and USDC.
+- What private money has earned stands beside its rate (2026-12-18, spec
+  2026-12-14 item 13): "3.8% on Aave · earned 1.37 USDC", in the token.
+  It is 0xBow's own figure (the SDK's `earned.compute`), never Casberi's:
+  0xBow fixed it twice in December. When the SDK says it is unsure, when its
+  own bound would show at the shown precision, or when it rounds to zero,
+  nothing shows: no zero, no dash. Interest only; still no basis or P&L.
 - Privacy Pools swaps inside the pool (2026-12-14): private ETH, USDC or USDT
   for another of the three, from Swap's From list or the token's page. 0xBow's
   relayer does it in one transaction and your account never appears. The

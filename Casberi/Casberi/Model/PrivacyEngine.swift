@@ -214,6 +214,12 @@ final class PrivacyEngine: NSObject {
         try await call(.discover, Wire.Empty(), as: Wire.Discovered.self)
     }
 
+    /// What each yield share has earned on the open account, 0xBow's own
+    /// figure (`PrivateEarned`). After `discover`, inside `exclusive`.
+    func yieldEarned() async throws -> Wire.Earned {
+        try await call(.yieldEarned, Wire.Empty(), as: Wire.Earned.self)
+    }
+
     /// The notes `discover` found, checked against Ethereum itself through
     /// Kohaku's verified provider (prd §1569a). Called OUTSIDE `exclusive`:
     /// it takes a minute on a first read, and a Move must not wait on it.

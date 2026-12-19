@@ -18,7 +18,7 @@ import './net.js';
 import {
   AddressSchema, HTTPClient, KeystoreManager, NoteManager, NoteStatus, PoolSessionBuilder, PoseidonHashService,
   ProofService, RelayerInteractor, ViemRPCInteractor, prepareYieldSwapDeposit, MAX_INPUTS,
-  LiFiSwapQuoteProvider, toYieldSwapDepositTarget,
+  LiFiSwapQuoteProvider, toYieldSwapDepositTarget, HttpASPDataProvider, yieldEarnedEventsFromSnapshot,
 } from '@0xbow/privacy-pools-v2-sdk';
 import { keysFromSeed } from './keys.js';
 import { syntheticInputs } from './synthetic.js';
@@ -550,6 +550,41 @@ const methods = {
     const balances = {};
     for (const n of notes) if (n.status === NoteStatus.ACTIVE) balances[n.tokenId] = hex(BigInt(balances[n.tokenId] ?? 0) + BigInt(n.value));
     return { notes, balances: Object.entries(balances).map(([tokenId, value]) => ({ tokenId, value })), ms: Math.round(now() - t) };
+  },
+
+  // **WHAT YOUR PRIVATE MONEY HAS EARNED (spec 2026-12-14 item 13, owner
+  // 2026-12-18).** 0xBow's own figure for each yield share, never one of
+  // ours: the SDK's `earned.compute` over the notes `discover` just found,
+  // the ASP's event snapshot (`yieldEarnedEventsFromSnapshot`), its two
+  // public yield feeds and the live exchange rate. Every request is the
+  // whole feed, never narrowed by a note. The SDK fails closed
+  // ("unavailable"); a read that fails here says so too, and the app shows
+  // nothing for it. `discover` must have run on this account.
+  async yieldEarned() {
+    const t = now();
+    const n = account?.network;
+    const pools = n?.yield ?? [];
+    if (!pools.length) return { pools: [], ms: 0 };
+    const s = await session('withdraw');
+    const feed = new HttpASPDataProvider({ aspUrl: n.aspUrl, chainId: n.chainId, entrypointAddress: n.entrypoint, httpClient: new HTTPClient() },
+      { logger: logger('earned') });
+    let events = null;
+    try { events = yieldEarnedEventsFromSnapshot(await feed.getEventSnapshot()); } catch (e) { logger('earned').warn(`snapshot: ${e?.name}`); }
+    const out = [];
+    for (const p of pools) {
+      const y = s.yieldFor(p.share);
+      let r = { status: 'unavailable', reason: 'read-failed' };
+      if (y && events) {
+        try {
+          const [depositFacts, rateSeries] = await Promise.all([feed.getYieldDepositFacts(p.share), feed.getYieldRateSeries(p.share)]);
+          r = await y.earned.compute({ depositFacts, rateSeries, events });
+        } catch (e) { logger('earned').warn(`${p.symbol}: ${e?.name}`); }
+      }
+      out.push(r.status === 'ok'
+        ? { share: p.share, status: 'ok', earned: r.earnedTotal.toString(10), bound: r.maxUnderstatement.toString(10) }
+        : { share: p.share, status: 'unavailable', reason: String(r.reason ?? 'unknown') });
+    }
+    return { pools: out, ms: Math.round(now() - t) };
   },
 
   // The notes `discover` found, checked against Ethereum itself through

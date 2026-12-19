@@ -148,7 +148,70 @@ final class PrivateMoneyStore {
     /// (prd §2046): "1.5% on Aave"; nil where nothing there earns.
     func heldRate(_ row: PrivateMoney.Row) -> String? {
         guard row.kind == .held, let pool = PrivacyNetwork.forChain(row.chainId)?.yield.first(where: { $0.symbol == row.symbol }) else { return nil }
-        return PrivateYield.line(apy: heldAPY(row, pool: pool)) ?? String(localized: "On Aave")
+        let rate = PrivateYield.line(apy: heldAPY(row, pool: pool)) ?? String(localized: "On Aave")
+        return [rate, earnedLine(row)].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// **WHAT IT HAS EARNED, BESIDE ITS RATE (spec 2026-12-14 item 13).**
+    /// "1.5% on Aave · earned 0.0012 ETH": 0xBow's own figure, summed over
+    /// every account holding the token (`PrivateEarned`). Nothing when any
+    /// account's answer is missing, unavailable, older than `earnedFor`, or
+    /// rounds to zero. Interest only: never a price, a basis or a P&L.
+    func earnedLine(_ row: PrivateMoney.Row) -> String? {
+        guard row.kind == .held, let pool = PrivacyNetwork.forChain(row.chainId)?.yield.first(where: { $0.symbol == row.symbol })
+        else { return nil }
+        let share = pool.share.lowercased()
+        let readings: [PrivateEarned.Reading]
+        if DemoMode.isActive {
+            readings = Self.demoEarned(row.symbol).map { [$0] } ?? []
+        } else {
+            let accounts = Set(notes.filter { $0.status == .approved && $0.chainId == row.chainId && $0.symbol == row.symbol }
+                .map { $0.root ?? PrivateRoot.legacy })
+            var found: [PrivateEarned.Reading] = []
+            for account in accounts {
+                guard let at = earnedAt[account], Date().timeIntervalSince(at) < Self.earnedFor,
+                      let reading = earned[account]?[share] else { return nil }
+                found.append(reading)
+            }
+            readings = found
+        }
+        return PrivateEarned.figure(readings, decimals: pool.underlyingDecimals, symbol: row.symbol)
+            .map { String(localized: "earned \($0)") }
+    }
+
+    /// Each account's earned answers by lower-cased share, read with its
+    /// notes (`PrivateWatch.findNotes`, at most every ten minutes while
+    /// Holdings shows). Never kept: a launch reads them again.
+    private(set) var earned: [String: [String: PrivateEarned.Reading]] = [:]
+    @ObservationIgnored private var earnedAt: [String: Date] = [:]
+    /// Past this the figure is not shown: never a stale figure as live.
+    static let earnedFor: TimeInterval = 30 * 60
+
+    func recordEarned(_ answer: PrivacyEngineWire.Earned, root: String?) {
+        let account = root ?? PrivateRoot.legacy
+        earned[account] = Dictionary(answer.pools.map {
+            ($0.share.lowercased(), PrivateEarned.Reading(status: $0.status, earned: $0.earned, bound: $0.bound, reason: $0.reason))
+        }, uniquingKeysWith: { a, _ in a })
+        earnedAt[account] = .now
+        for p in answer.pools where p.status != "ok" {
+            NSLog("privateMoney| earned | %@… | unavailable | %@", String(p.share.prefix(8)), p.reason ?? "-")
+        }
+    }
+
+    /// The demo's earned figures, through the same gate as a real answer.
+    /// `-privateEarnedSample unavailable` (DEBUG) answers as the SDK does
+    /// when unsure, so the line can be seen to show nothing.
+    private static func demoEarned(_ symbol: String) -> PrivateEarned.Reading? {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "privateEarnedSample") == "unavailable" {
+            return .init(status: "unavailable", reason: "deposit-fact-missing")
+        }
+        #endif
+        return switch symbol {
+        case "ETH": .init(status: "ok", earned: "1840000000000000", bound: "0")
+        case "USDC": .init(status: "ok", earned: "1370000", bound: "1")
+        default: nil
+        }
     }
 
     /// The demo reads nothing: its rates are Lend's demo rates on Ethereum.
@@ -486,6 +549,11 @@ final class PrivateMoneyStore {
             !gone.contains(old.commitment.lowercased())
             && (old.at > recent || out.contains(old.commitment.lowercased()) || outTx.contains(old.tx.lowercased()))
                 && !next.contains { $0.commitment.lowercased() == old.commitment.lowercased() }
+        }
+        // A changed set of notes leaves the account's earned answer behind:
+        // it is dropped until it is read again (never a stale figure).
+        if Set(mine.map { $0.commitment.lowercased() }) != Set(next.map { $0.commitment.lowercased() }) {
+            earned[root ?? PrivateRoot.legacy] = nil
         }
         notes = notes.filter { !($0.root == root && $0.chainId == network.chainId) } + next
         save()

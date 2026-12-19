@@ -19,6 +19,7 @@ enum PrivacyEngineWire {
         case prepareRagequit, prepareYieldDeposit, prepareBridgedYieldDeposit
         case verifyHoldings, release
         case quoteSwap, prepareSwap
+        case yieldEarned
     }
 
     struct Failure: Error, Equatable, Decodable {
@@ -241,6 +242,21 @@ enum PrivacyEngineWire {
     struct Discovered: Decodable, Equatable {
         let notes: [Note]
         let balances: [Balance]
+        let ms: Int
+    }
+
+    /// What each yield share has earned, as 0xBow's SDK computed it for the
+    /// open account (`PrivateEarned`): "ok" with the figure and its bound,
+    /// or "unavailable" with why.
+    struct Earned: Decodable, Equatable {
+        struct Pool: Decodable, Equatable {
+            let share: String
+            let status: String
+            var earned: String? = nil
+            var bound: String? = nil
+            var reason: String? = nil
+        }
+        let pools: [Pool]
         let ms: Int
     }
 
