@@ -274,12 +274,12 @@ room = m.group(1)
 cats = set(re.findall(r'^\s*\("([^"]+)",\s*"[^"]+",\s*\[', catalog, re.M))
 # The six categories (2026-12-05): Notes is no category again, and the
 # Feed's Notes SECTION is still the word "Notes", so the room's sentinel must
-# stay clear of every name here and of that one. All six must parse.
-assert {"Wallet", "Build", "Agents", "Social", "Media", "Life"} == cats, \
-    f"category table not parsed, or not the six (2026-12-05): {sorted(cats)}"
+# stay clear of every name here and of that one. All five must parse.
+assert {"Wallet", "Build", "Social", "Media", "Life"} == cats, \
+    f"category table not parsed, or not the five (Agents left 2026-12-19): {sorted(cats)}"
 cats |= {"Notes", "Day"}
 offers = set(re.findall(r'Offer\(name:\s*"([^"]+)"', catalog))
-assert len(offers) > 50, f"offer table not parsed: {len(offers)}"
+assert len(offers) > 20, f"offer table not parsed: {len(offers)}"
 aliases = {n.split(" ", 1)[1] for n in offers if " " in n}
 seatless = set(re.findall(r'^\s*"([^"]+)":\s*"[^"]+",\s*$', catalog[catalog.find("categoryBySeatlessSource"):], re.M))
 bad = []
@@ -317,7 +317,7 @@ if "CategoryOrder.rank" not in body:
 if "RoomAccounts.dayRoom" in body or "HomeScope.notesSection" in body:
     print("✗ LibrarySearch.categories lists Day or Notes again — they are no categories since 2026-12-05")
     sys.exit(1)
-print("  ✓ the tray lists the six categories in the Feed's order")
+print("  ✓ the tray lists the five categories in the Feed's order")
 PY4C
 
 # THE CHIP IS ITS OWN SHAPE, whatever that shape is (design pass 2026-08-11).
@@ -613,10 +613,6 @@ grep -q 'guard roomTakesWalletScope' "$FEED" \
 # title (`FeedScreen.peopleTitleMenu`), which reads `chrome.personScope` —
 # shell state — so a venue change rebuilding the room loses nothing, which
 # is the whole of §357's reason. No rail rides the band any more.
-grep -q 'var peopleTitleMenu: some View' Casberi/Casberi/Screens/FeedScreen+RoomTitle.swift \
-  && grep -q 'chrome.personScope = account.key' Casberi/Casberi/Screens/FeedScreen+RoomTitle.swift \
-  || { echo "✗ the people menu on the title is gone or no longer writes the shell's personScope"; \
-       echo "  (§1407, §357): a pick held in the room is destroyed by every venue change."; exit 1; }
 grep -qE '^\s*socialScopeRail$' "$MAIN" \
   && { echo "✗ the social rail is back in the band (§1407 moved the people to the title's menu)"; exit 1; }
 # …AND IN THIS ORDER: THE FOLDER TOUCHES THE DOCK, THE FACES SIT ABOVE IT
@@ -718,20 +714,6 @@ _controlsGate=$(awk '/private var roomControls: some View/{f=1;print;next} f&&(/
   || { echo "✗ roomControls no longer mounts on venues-or-faces alone (§754) — a lead seat"; \
        echo "  that mounts the capsule by itself gives every folded room the permanent second"; \
        echo "  row 2026-09-06 deleted."; exit 1; }
-# A SOCIAL ROOM'S CAPSULE CARRIES ITS OWN SEAT ALONE (prd §956): its faces are
-# one network's people, and a sibling network lit between the room's seat and
-# its faces reads as if they were that network's. On the phone the siblings are
-# a swipe or the tray, open folder or not, and a face pick may not open the
-# folder. §823's resting venues stand for every other room with faces.
-grep -q 'let socialRoom = FeedScreen.isSocialRoom(filter.source)' "$TMP/main.nc" \
-  && grep -q 'let openVenues = socialRoom && !showsRail ? \[\] : folderVenues' "$TMP/main.nc" \
-  && grep -q 'openVenues.isEmpty && facesShow && !socialRoom ? restingVenues : openVenues' "$TMP/main.nc" \
-  || { echo "✗ a social room's capsule carries its sibling rooms again (§956) — X lit between"; \
-       echo "  Farcaster's seat and Farcaster's faces reads as if they were X's."; exit 1; }
-_scopeOpen=$(awk '/onChange\(of: chrome.personScope\)/{f=1} f{print} f&&/^        }$/{exit}' "$TMP/main.nc")
-[[ "$_scopeOpen" == *"!FeedScreen.isSocialRoom(filter.source)"* ]] \
-  || { echo "✗ a face pick in a social room opens the category's folder again (§956) — the"; \
-       echo "  folder lays X beside Farcaster's people with no swipe and no tray."; exit 1; }
 # The anchor is the STRIP's geometry, so the strip serves the request — and it
 # must set the anchor BEFORE the folder opens, or the row's first frame springs
 # from wherever the last tap left it (the chip's own rule, `anchorX(for:)`).
@@ -955,7 +937,7 @@ grep -q 'struct FaceScopeRail: View' "$TMP/rail.nc" \
   || { echo "✗ the shared face rail is gone — wallets and people are drawing their own"; \
        echo "  rows of faces again, which is the exact drift §362 collapsed (36pt vs 56pt,"; \
        echo "  an All slot on one, one pinned and one scrolling)."; exit 1; }
-for a in WalletScopeRail SocialScopeRail; do
+for a in WalletScopeRail; do
   grep -qE "enum $a" "$TMP/rail.nc" \
     || { echo "✗ $a is no longer a pure adapter on the shared rail — if it has grown view"; \
          echo "  code of its own the two rails can diverge again silently."; exit 1; }
@@ -1003,23 +985,13 @@ grep -qE '\.opacity\(isOn \? 1 : 0\.[0-9]' "$TMP/rail.nc" \
 # `chrome.personScope`, shell state, so a venue change loses nothing, and the
 # way out (Everyone) is one tap on the same menu. The rail no longer rides
 # the band; see the §1407 guard above.
-socialRail=$(grep -c 'peopleTitleMenu' Casberi/Casberi/Screens/FeedScreen+RoomTitle.swift || true)
 # Since §747 the wallet's scope control is the account deck in
 # `walletScopeChromeSection`, in the room's content where §483 put the rail.
 walletRail=$(grep -c 'walletScopeChromeSection(' "$TMP/feed.nc" || true)
-[[ "$socialRail" -gt 0 ]] \
-  || { echo "✗ the people menu is gone from the room's title (§1407, §357/§362): a person"; \
-       echo "  filter you are standing in with no visible way out."; exit 1; }
 [[ "$walletRail" -gt 0 ]] \
   || { echo "✗ the wallet's account deck is gone from the room's content — §483 moved the"; \
        echo "  scope control OUT of roomControls deliberately, and since §747 its home is"; \
        echo "  walletScopeChromeSection, not the shell."; exit 1; }
-# The social scope must die with the room. A handle belongs to ONE network, so a
-# Farcaster handle carried into Bluesky matches no row and paints an empty feed
-# with nothing on screen able to explain why.
-grep -q 'chrome.personScope = nil' "$TMP/main.nc" \
-  || { echo "✗ the person scope is no longer cleared on a source change — carried into"; \
-       echo "  another network's room it matches nothing and the feed renders empty (§362)."; exit 1; }
 # `SourceChips.folds` is `minimized && axis == .horizontal`, i.e. the strip
 # refuses to fold wherever it is a rail. The wallet rail sits directly under it
 # and must decline on the same surface, or it is the single piece of shell
@@ -1220,7 +1192,9 @@ for name, groups_raw in entries:
         failures.append(f"{name} names no groups")
         continue
     n = sum(len(re.findall(r'group:\s*"%s"' % re.escape(g), src)) for g in groups)
-    if n < 1:
+    # Life holds your notes and no app (money only, 2026-12-19; docs/product.md
+    # "Categories, in this order"). The one category allowed to stand empty.
+    if n < 1 and name != "Life":
         failures.append(f"{name} (groups {groups}) has NO offers — it can never fold, and every one"
                          " of its members (if the group is later reused) folds into a chip nobody sees")
 if failures:

@@ -363,28 +363,6 @@
    "afterControl": "button:^Sign in"
   },
   {
-   "id": "room-share",
-   "covers": [
-    "Screens/FeedScreen.swift:roomShare"
-   ],
-   "launch": [
-    "demo",
-    "-openTray",
-    "YES",
-    "-traySearch",
-    "GitHub"
-   ],
-   "steps": [
-    {
-     "tap": "button:=GitHub"
-    },
-    {
-     "tap": "button:^Share this week"
-    }
-   ],
-   "anchor": "button:=Close"
-  },
-  {
    "id": "feed-thing",
    "covers": [
     "Screens/FeedScreen+Sheets.swift:feedSheet#thing"
@@ -452,53 +430,6 @@
    "afterControl": "button:^Share"
   },
   {
-   "id": "media-follow-site",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#followingAdd"
-   ],
-   "launch": [
-    "demo",
-    "-openRoom",
-    "Media"
-   ],
-   "steps": [
-    {
-     "tap": "button:^RSS, "
-    },
-    {
-     "tap": "button:=Following"
-    },
-    {
-     "tap": "button:=Follow a site"
-    }
-   ],
-   "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Follow a site"
-  },
-  {
-   "id": "social-follow",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#socialFollow"
-   ],
-   "launch": [
-    "demo",
-    "-openTray",
-    "YES",
-    "-traySearch",
-    "Bluesky"
-   ],
-   "steps": [
-    {
-     "tap": "button:=Bluesky"
-    },
-    {
-     "tap": "button:=Follow"
-    }
-   ],
-   "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Follow"
-  },
-  {
    "id": "walletbeat-directory",
    "covers": [],
    "launch": [
@@ -531,23 +462,6 @@
    "afterSwipe": "button:=Walletbeat settings",
    "control": "button:=Back",
    "afterControl": "button:^Browse every wallet"
-  },
-  {
-   "id": "day-calendar-link",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#calendarSubscribe"
-   ],
-   "launch": [
-    "demo",
-    "-sectionAdd",
-    "Life|Calendar"
-   ],
-   "steps": [
-    {
-     "wait": 6
-    }
-   ],
-   "anchor": "button:=Sheet Grabber"
   },
   {
    "id": "feed-reorder",
@@ -590,24 +504,6 @@
     },
     {
      "tap": "button:=Send"
-    }
-   ],
-   "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Move"
-  },
-  {
-   "id": "person-by-link",
-   "covers": [
-    "Shell/RootShell.swift:deepLinkPerson"
-   ],
-   "launch": [
-    "demo",
-    "-deeplink",
-    "casberi://person/Bluesky/uma"
-   ],
-   "steps": [
-    {
-     "wait": 3
     }
    ],
    "anchor": "button:=Sheet Grabber",
@@ -698,31 +594,6 @@
    "afterControl": "button:^Kettlebell complexes for cyclists, "
   },
   {
-   "id": "thing-reply-to",
-   "covers": [
-    "Screens/ThingSheetView.swift:walkingTo"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "relaunch": [
-      "demo",
-      "-openThing",
-      "Critique day"
-     ]
-    },
-    {
-     "tap": "button:^You said:"
-    }
-   ],
-   "anchor": "button:=@you",
-   "afterSwipe": "button:=Move",
-   "control": "button:=Back",
-   "afterControl": "button:^You said:"
-  },
-  {
    "id": "thing-photo",
    "covers": [
     "Screens/ThingSheetView.swift:zoomingPhoto"
@@ -745,31 +616,6 @@
    "anchor": "button:=Close",
    "swipe": false,
    "control": "button:=Close"
-  },
-  {
-   "id": "social-post",
-   "covers": [
-    "Screens/SocialPostViews.swift:walking"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "relaunch": [
-      "demo",
-      "-openThing",
-      "Local-first"
-     ]
-    },
-    {
-     "tap": "button:^@nils, "
-    }
-   ],
-   "anchor": "button:=@nils",
-   "afterSwipe": "button:=Move",
-   "control": "button:=Back",
-   "afterControl": "button:^@nils, "
   },
   {
    "id": "walletbeat-wallet",
@@ -838,34 +684,6 @@
    "afterControl": "button:^What Walletbeat says about Trezor"
   },
   {
-   "id": "social-post-author",
-   "covers": [
-    "Screens/SocialPostViews.swift:profile"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "relaunch": [
-      "demo",
-      "-openThing",
-      "Local-first"
-     ]
-    },
-    {
-     "tap": "button:^@nils, "
-    },
-    {
-     "tap": "button:=@nils"
-    }
-   ],
-   "anchor": "button:=Follow",
-   "afterSwipe": "button:=Move",
-   "control": "button:=Back",
-   "afterControl": "button:=@nils"
-  },
-  {
    "id": "thing-from-follow",
    "covers": [
     "Screens/ThingSheetView.swift:faceTarget#followed"
@@ -923,31 +741,6 @@
    "afterSwipe": "button:=Move",
    "control": "button:=Back",
    "afterControl": "button:^Compilers from scratch"
-  },
-  {
-   "id": "thing-follow-site",
-   "covers": [
-    "Screens/ThingSheetView.swift:faceTarget#followSite"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "relaunch": [
-      "demo",
-      "-openThing",
-      "Bauhaus"
-     ]
-    },
-    {
-     "tap": "button:=Follow"
-    }
-   ],
-   "anchor": "field:?A site's address",
-   "afterSwipe": "button:=Move",
-   "control": "button:=Back",
-   "afterControl": "button:=Follow"
   },
   {
    "id": "wallet-subscription",
@@ -1529,7 +1322,7 @@
   {
    "id": "reach-service",
    "covers": [
-    "Screens/NetworkReachScreen.swift:opened"
+    "Screens/NetworkReachScreen.swift:opened#service"
    ],
    "launch": [
     "demo",
@@ -1571,12 +1364,6 @@
   },
   {
    "covers": [
-    "Screens/ThingSheetView.swift:faceTarget#followChannel"
-   ],
-   "why": "the Follow tile draws only for a video or podcast whose channel you do not follow, and every demo channel is followed (measured 2026-10-15 after prd §1326: Computerphile, Strange Loop and Signals and Threads each read Following in the From card, no Follow tile)"
-  },
-  {
-   "covers": [
     "Shell/MainSurface.swift:route.sheet#node.casberi",
     "Shell/MainSurface.swift:route.sheet#node.settingsPage",
     "Shell/MainSurface.swift:route.sheet#node.reach",
@@ -1585,7 +1372,6 @@
     "Shell/MainSurface.swift:route.sheet#node.walletbeatDirectory",
     "Shell/MainSurface.swift:route.sheet#node.notes",
     "Shell/MainSurface.swift:route.sheet#node.contacts",
-    "Shell/MainSurface.swift:route.sheet#node.calendars",
     "Shell/MainSurface.swift:route.sheet#node.license"
    ],
    "why": "on the phone a page since prd §1321 (HomeRoute.present/stack push it on the pager's stack while no sheet is up); this root rises only on the iPad (Sources, a setting, What this app reaches, an app's page or the Wallet's history, a directory, the Notes page Library's Notes folder opens, prd §1347, and the Contacts and Calendars pages its Contacts and Calendar apps open, and a library's license page under Licenses)"
@@ -1619,12 +1405,6 @@
   },
   {
    "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#socialFaces"
-   ],
-   "why": "the More face needs more than eight people (the demo has two); allFacesShown is also iPad/Mac only (showsRail)"
-  },
-  {
-   "covers": [
     "Screens/FeedScreen+Sheets.swift:feedSheet#walletTokens"
    ],
    "why": "the More tokens row draws only when Holdings folds two or more small tokens; the demo's four tokens each stand on their own row (measured 2026-10-14)"
@@ -1634,13 +1414,6 @@
     "Screens/AddressesScreen.swift:asked"
    ],
    "why": "Same person? rises only for a pair ContactSuggest proposes; the demo's addresses propose none"
-  },
-  {
-   "covers": [
-    "Screens/AccountPage.swift:sheet#profile",
-    "Screens/StarterPackImportSheet.swift:open"
-   ],
-   "why": "the demo's Bluesky page draws no followed people and no Follow a starter pack door (measured 2026-10-15: Open, Website, Pause, Disconnect only); a profile is swept through a post instead"
   },
   {
    "covers": [
@@ -1656,13 +1429,6 @@
   },
   {
    "covers": [
-    "Screens/PersonRoomScreen.swift:sheetThing"
-   ],
-   "why": "a person's room by link shows no rows for any demo person (measured @uma and @sam, 2026-10-15), so there is no row to open"
-  },
-  {
-   "covers": [
-    "Screens/ThingSheetView.swift:faceTarget#person",
     "Screens/ThingSheetView.swift:faceTarget#address",
     "Screens/ThingSheetView.swift:walkingToNote"
    ],
@@ -1670,21 +1436,9 @@
   },
   {
    "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#person"
-   ],
-   "why": "the Social page draws no faces in the demo (measured 2026-10-15: Feed · Social lists notices only), so there is no face to tap twice"
-  },
-  {
-   "covers": [
     "Screens/ThingSheetView.swift:faceTarget#remind"
    ],
    "why": "the thing sheet's Remind me needs a kept note shown as a thing sheet, and on the phone a note of yours always opens as its page (FeedScreen.opensAsPage, prd §1099), whose own hold raises NoteRemindTray"
-  },
-  {
-   "covers": [
-    "Screens/SocialPostViews.swift:followImport"
-   ],
-   "why": "Who they follow draws only for a watched person; the demo's profile pages show Follow alone (measured @nils, @uma, @sam, 2026-10-15)"
   },
   {
    "covers": [
@@ -1698,12 +1452,6 @@
     "Screens/FeedScreen+Sheets.swift:feedSheet#subscriptionTrack"
    ],
    "why": "raised once after an app's first real connect (SubscriptionPlans.shouldAsk); the demo's apps are poured, never connected"
-  },
-  {
-   "covers": [
-    "Screens/SocialPostViews.swift:profile@2"
-   ],
-   "why": "reply avatars come from a live thread fetch; the demo has no replies to tap"
   },
   {
    "covers": [
@@ -1731,17 +1479,6 @@
    "why": "the document camera needs a camera; the simulator has none, so Attach offers no Scan there"
   },
   {
-   "covers": [],
-   "why": "NOT WALKED YET: a watched chart's Alert tile (prd §1363) raises the same price-alert tray Markets does; the journey to a demo chart sheet is not written (2026-10-16)"
-  },
-  {
-   "covers": [
-    "Screens/FileverseDocPage.swift:webDoor",
-    "Shell/NoteCaptureSheet.swift:hosted&&chrome.docToRead"
-   ],
-   "why": "NOT WALKED YET: a dDoc's page (prd §1355) and a link inside it; the journey to a demo Fileverse doc is not written (2026-10-16)"
-  },
-  {
    "covers": [
     "Shell/RootShell.swift:safeAsk",
     "Screens/SafeScreen.swift:pastedAsk"
@@ -1765,19 +1502,6 @@
     "Screens/ContactsPage.swift:sheet#plan"
    ],
    "why": "NOT WALKED: a contact's biller row raises the Wallet's plan sheet; no demo contact is a biller with a plan (unmeasured). The same SubscriptionSheet is swept from the Wallet (wallet-subscription)"
-  },
-  {
-   "covers": [
-    "Screens/SettingsHome.swift:trackPick",
-    "Screens/SettingsHome.swift:trackPick@2"
-   ],
-   "why": "NOT WALKED since Library's box was deleted (2026-10-30): the Track tray rises when a folder's app that needs only a name is not yet yours, or a door names one (route.openOffer); the walk that reached it went through the box's Follow something. Needs a demo app that is not added"
-  },
-  {
-   "covers": [
-    "Screens/CalendarsPage.swift:subscribing&&route.sheet"
-   ],
-   "why": "the Calendars page opens from Library only for a Calendar not yet added (user, 2026-10-29: one of yours goes to its events), and from Search only on a real phone or subscribed calendar; the demo's Calendar is added and its calendars are seeded rows (measured 2026-10-31)"
   },
   {
    "covers": [
@@ -1863,9 +1587,9 @@
   },
   {
    "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#githubWatch"
+    "Screens/NetworkReachScreen.swift:opened#direct"
    ],
-   "why": "raised by GitHub's first connect landing (FeedScreen.landGitHubWatch, prd §1029, §1031), which needs a real GitHub sign-in; in the demo a GitHub page's Follow something opens FollowTrackTray's GitHub search (prd §1300), and Build's own Following page, whose tray chip led here, has no door on the phone since categories became words on Home (§1813)"
+   "why": "NOT WALKED YET: a host that refused Tor, listed only after a refused read; the demo records none"
   }
  ]
 }

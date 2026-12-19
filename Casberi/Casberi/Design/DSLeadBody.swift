@@ -268,7 +268,7 @@ struct DSLeadQuote: View {
                     BridgeIcon(name: source, size: faceSize, circular: true)
                 }
                 // `verbatim:` — a handle is data, never a string to localize.
-                Text(verbatim: "@\(SocialThread.shortHandle(card.handle))")
+                Text(verbatim: "@\(card.handle)")
                     .dsText(.subhead15)
                     .foregroundStyle(DS.textTertiary)
                     .lineLimit(1)

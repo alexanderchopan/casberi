@@ -7,28 +7,17 @@ import SwiftData
 /// the storage and the caption without a store, a model or a Keychain.
 extension AccountReaders {
 
-    /// The readers the page draws, in the order it draws them: Apple
-    /// Intelligence when its seat is on and can answer (prd §833), then every
-    /// agent key that is actually stored. **Only readers that EXIST.** A mark
-    /// for a model that never answers here is a toggle governing nothing — the
-    /// §83 dead control — so the row on a phone with no keys and the seat off
-    /// is empty and the caption says the default. The on-device model stopped
-    /// being a reader when it stopped answering (2026-10-01).
+    /// The readers the page draws: Apple Intelligence when its switch is on
+    /// and it can answer (prd §833). **Only readers that EXIST.** A mark for a
+    /// model that never answers here is a toggle governing nothing — the §83
+    /// dead control — so with the switch off the row is empty and the caption
+    /// says the default.
     static func available() -> [Reader] {
         var out: [Reader] = []
         if AskModel.usesCloud {
             out.append(Reader(id: ID.device, name: String(localized: "Apple Intelligence"), mark: nil))
         }
-        for provider in AgentKey.configured {
-            out.append(Reader(id: ID.agent(provider.rawValue), name: provider.agent,
-                              mark: provider.agent))
-        }
         return out
-    }
-
-    /// The reader id of the agent that answers a keyed ask right now.
-    static var activeAgentID: String? {
-        AgentKey.active.map { ID.agent($0.rawValue) }
     }
 
     /// What a reader may be handed. The ONE subtraction the answer path makes

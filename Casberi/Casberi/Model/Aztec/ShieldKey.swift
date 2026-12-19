@@ -46,7 +46,7 @@ enum ShieldKey {
         guard message.hasPrefix("shield.human.tech wants you to sign in with your Ethereum account:\n") else {
             throw Failure.refused("not Shield's sign-in")
         }
-        let signature = try key().signature(for: HashDigest(NearAIVerify.personalSignDigest(message)))
+        let signature = try key().signature(for: HashDigest(PersonalSign.digest(message)))
         let compact = try signature.compactRepresentation
         let rs = [UInt8](compact.signature)
         guard rs.count == 64 else { throw Failure.curve }

@@ -53,7 +53,7 @@ extension ShieldBridge {
             let hex = "0x" + Array(message.utf8).map { String(format: "%02x", $0) }.joined()
             signature = try await SignerRequestSheet.asking(signer: account, title: String(localized: "Your co-signer signs in to Shield")) { ask in
                 try await YourAccountSignerLink.signForApp(method: "personal_sign", params: [hex, account],
-                                                          digest: NearAIVerify.personalSignDigest(message), signer: account,
+                                                          digest: PersonalSign.digest(message), signer: account,
                                                           resend: ask.resends, sent: { ask.ask(kept: $0) },
                                                           show: { ask.pair($0); openCoSignerWallet(account, onto: $0) })
             }

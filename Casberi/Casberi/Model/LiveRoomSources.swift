@@ -9,29 +9,9 @@ import Foundation
 /// landed had no chip and therefore no room. The live-room members that
 /// first earned a chip by connecting alone — Kalshi and Polymarket, then the
 /// devnets, Logos the last — are deleted (prd §638, §1206, and Logos with
-/// the Testnets category on 2026-11-25), so what is left is the two doors
-/// below: a keyed agent, and every other connected seat's empty room.
+/// the Testnets category on 2026-11-25), so what is left is the door
+/// below: every connected seat's empty room.
 enum LiveRoomSources {
-    /// **A KEYED AGENT EARNS ITS CHIP BY HOLDING A KEY (prd §842).**
-    ///
-    /// §839 gave an agent a room by landing its conversations, which earns a
-    /// chip the ordinary way — and left a chicken-and-egg nobody could get out
-    /// of: adding a Bankr key lands nothing, so there is no row, so there is no
-    /// chip, so there is no room, so there is no Chat tile, so the only way to
-    /// have the first conversation is still the account page's "Ask Bankr" —
-    /// the buried door this whole feature exists to replace. Reported the day
-    /// it shipped (user: *"i just added key to bankr and it didn't create a
-    /// bankr room or an agent folder in the dock"*).
-    ///
-    /// An agent room lands rows, it just has none YET; `FeedScreen` handles
-    /// the empty agent room through `roomAgent` (§841), which draws the tiles
-    /// over nothing.
-    ///
-    /// Read only by the dock's connected-seat door.
-    static func keyedAgent(_ source: String) -> Bool {
-        AgentProvider.allCases.contains { $0.agent == source }
-    }
-
     /// **EVERY CONNECTED SEAT HAS A ROOM, EMPTY OR NOT (prd §1036, §998
     /// widened).** The room is where an app's settings live (its door beside
     /// the name, §1033), and Apps draws a connected row as a status with no

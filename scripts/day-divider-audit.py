@@ -44,7 +44,7 @@ means one stopped opting out, which puts the brand hue on a label like
 nowhere else. `CasberiMark` reads `DS.brand`.
 
 **(5) The sheet heads' day word (prd §882, §884).** A sheet has no divider, so
-`ArticleSheetHead`'s eyebrow and `PostSheetHead`'s name line name the day
+`ArticleSheetHead`'s eyebrow and the other sheet heads' name lines name the day
 in the divider's pink (§885; the picture head went with prd §1186). It must read
 `FeedScreen.dayWord` — the divider's own function, which `dayLabel` must
 still delegate to — so the second pink in the app can only ever say a DAY,
@@ -74,7 +74,6 @@ DIVIDER = "Casberi/Casberi/Screens/FeedDayDivider.swift"
 TOKENS = "Casberi/Casberi/Design/DesignTokens.swift"
 SHEET_HEADS = (
     "Casberi/Casberi/Screens/ArticleSheetHead.swift",
-    "Casberi/Casberi/Screens/PostSheetHead.swift",   # prd §884
     "Casberi/Casberi/Screens/MoneyReceiptCard.swift",   # prd §887
     "Casberi/Casberi/Screens/SheetPartyHead.swift",   # prd §892
 )
@@ -246,7 +245,7 @@ def self_test() -> bool:
     for case in cases:
         name, feed, tokens, mark, want = case[:5]
         head = case[5] if len(case) > 5 else good_head
-        got = len(audit(feed, tokens, mark, {"ArticleSheetHead": head, "PostSheetHead": good_head}))
+        got = len(audit(feed, tokens, mark, {"ArticleSheetHead": head, "MoneyReceiptCard": good_head}))
         verdict = "ok  " if (got >= want if want else got == 0) else "FAIL"
         if verdict == "FAIL":
             ok = False

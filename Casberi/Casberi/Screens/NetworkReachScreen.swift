@@ -352,7 +352,6 @@ struct NetworkReachScreen: View {
 
     private func glyph(_ endpoint: NetworkReach.Endpoint) -> String {
         switch endpoint.reach {
-        case .onTapWithKey: "key"
         case .always: endpoint.service == "Maps" ? "map" : "link"
         case .whenConnected: endpoint.throughTor ? "network" : "globe"
         }

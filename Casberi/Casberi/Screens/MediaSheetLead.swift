@@ -235,20 +235,12 @@ private struct MediaCover: View {
 
 // MARK: - The video
 
-/// The frame edge to edge, playing here when it is a YouTube video (§1092);
-/// a chapter's press starts it at the chapter. Anything else opens.
+/// The frame edge to edge; its press opens the video where it lives. A
+/// chapter's press opens it too.
 private struct MediaVideoFrame: View {
     let thing: Thing
     let start: Int?
     var onOpen: (() -> Void)?
-    @Environment(ShellChrome.self) private var chrome: ShellChrome?
-    @State private var playing = false
-
-    private var videoID: String? {
-        let text = thing.content.isEmpty ? thing.title : thing.content
-        guard let url = Capture.detectWebURL(in: text) else { return nil }
-        return YouTubeShorts.videoID(in: url.absoluteString)
-    }
 
     // The row can be deleted under an open sheet (liveness, `ThingRowKeying.swift`).
     var body: some View {
@@ -258,23 +250,18 @@ private struct MediaVideoFrame: View {
     @ViewBuilder private var live: some View {
         ZStack {
             Color.black
-            if playing, let videoID {
-                YouTubeEmbedView(videoID: videoID, start: start ?? 0)
-                    .id(start ?? 0)
-            } else {
-                MediaCover(thing: thing)
-                Button(action: play) {
-                    Image(systemName: "play.fill")
-                        .dsGlyph(.title, weight: .bold)
-                        .foregroundStyle(DS.overArtInk)
-                        .frame(width: 64, height: 64)
-                        .background(Circle().fill(Color.black.opacity(0.55)))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(PressSpring())
-                .disabled(videoID == nil && onOpen == nil)
-                .accessibilityLabel(Text("Play video"))
+            MediaCover(thing: thing)
+            Button(action: play) {
+                Image(systemName: "play.fill")
+                    .dsGlyph(.title, weight: .bold)
+                    .foregroundStyle(DS.overArtInk)
+                    .frame(width: 64, height: 64)
+                    .background(Circle().fill(Color.black.opacity(0.55)))
+                    .contentShape(Circle())
             }
+            .buttonStyle(PressSpring())
+            .disabled(onOpen == nil)
+            .accessibilityLabel(Text("Play video"))
         }
         .aspectRatio(16 / 9, contentMode: .fit)
         .frame(maxWidth: .infinity)
@@ -285,13 +272,8 @@ private struct MediaVideoFrame: View {
     }
 
     private func play() {
-        guard videoID != nil else { onOpen?(); return }
-        guard !DemoMode.isActive else {
-            chrome?.flash(String(localized: "Videos play once you leave the demo."))
-            return
-        }
         DSHaptic.tap()
-        withAnimation(DS.Motion.standard) { playing = true }
+        onOpen?()
     }
 }
 
@@ -667,7 +649,7 @@ struct ShotWhole: View {
     }
 
     @ViewBuilder private var live: some View {
-        PhotoWell(thing: thing, anchor: .top, readsFolder: true)
+        PhotoWell(thing: thing, anchor: .top)
             .aspectRatio(ratio ?? 3 / 4, contentMode: .fit)
             .frame(maxWidth: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: DS.Radius.sheet, style: .continuous))

@@ -27,9 +27,8 @@ import Foundation
 /// the same rule the vendored WalletConnect SDK's own hosts have below.
 ///
 /// The other half of that class can never be listed here: a host that comes
-/// out of the PERSON's input — a feed they follow, a store, their own
-/// self-hosted PostHog. Those entries carry a prose host ("the feeds you
-/// follow"), and the call sites name their service to `NetworkLedger` instead
+/// out of the PERSON's input — a link they save, their own node. Those
+/// entries carry a prose host ("the site you saved"), and the call sites name their service to `NetworkLedger` instead
 /// so the receipts screen can attribute them.
 ///
 /// Grouped by the SERVICE a person recognizes, not by raw host — one service
@@ -49,9 +48,6 @@ enum NetworkReach {
         /// Reached regardless of any connection (a saved link's own page, a
         /// tapped location) — the small always-on set.
         case always
-        /// Reached only when you add your own agent key AND tap "Try with
-        /// your key" on an answer — inert until then.
-        case onTapWithKey
     }
 
     struct Endpoint: Identifiable {
@@ -124,105 +120,14 @@ enum NetworkReach {
                  reach: .always,
                  purpose: "A few sites don't put a title or preview in the page itself — saving one of those links asks that site's own public preview endpoint instead. The request carries only the link you saved.",
                  hosts: ["www.tiktok.com", "vimeo.com", "soundcloud.com",
-                         "open.spotify.com", "www.flickr.com", "publish.x.com"]),
+                         "open.spotify.com", "www.flickr.com", "publish.x.com",
+                         "www.youtube.com"]),
         // `StoreVersion` (prd §1104): at most twice a day, Apple's public
         // lookup says which Casberi is live, so an old install can be told.
         Endpoint(service: "App Store",
                  reach: .always,
                  purpose: "Asks Apple's public App Store directory which version of Casberi is current, at most twice a day. The request carries only Casberi's own app id.",
                  hosts: ["itunes.apple.com"]),
-        // The IMPORTS that reach the network — one until 2026-08-02, three
-        // now, and they share a single reason. ChatGPT, Claude, Day One and
-        // the rest are read entirely on this device and appear nowhere in this
-        // registry, correctly. These three differ because an export hands you
-        // YOUR data, so the half belonging to somebody else is missing and has
-        // to be asked for: Snapchat's holds links instead of pictures,
-        // Instagram's holds handles instead of captions, TikTok's holds bare
-        // links. Each asks the public page or endpoint that does have it.
-        //
-        // Snapchat's hosts can't be listed — every URL comes out of your own
-        // export file, which is also why the reach audit can't see them and
-        // why that entry is hand-written. The other two can be: it is always
-        // the post's own page, or its provider's own preview endpoint.
-        Endpoint(service: "Instagram captions",
-                 reach: .whenConnected(bridge: "Instagram"),
-                 purpose: "Your Instagram export lists the posts you saved by handle and link, without their words or their picture. \(DS.device) opens each saved post's own public page once to read its caption, and downloads its cover picture once to keep a small copy. The requests carry only that post's link.",
-                 // BOTH spellings of the post host. Meta's own export writes
-                 // its hrefs as `www.instagram.com/p/…`, so the bare form alone
-                 // named a host this app does not in fact open — and the two
-                 // CDNs are where `og:image` points (2026-08-18, prd §395).
-                 hosts: ["instagram.com", "www.instagram.com",
-                         "cdninstagram.com", "fbcdn.net"],
-                 credentialed: false),
-        // The third, same family. A TikTok export names the videos you saved
-        // by link and NOTHING else — no caption, no creator, no cover, because
-        // the video belongs to whoever made it. Those facts are public on
-        // TikTok's own preview endpoint, so this asks for them. Separately
-        // tapped, one request per saved video, and only for rows imported from
-        // TikTok.
-        //
-        // The host is the same `www.tiktok.com` the always-on "Link previews"
-        // row above already names. It is listed again on purpose rather than
-        // left to that row: this reach is a DIFFERENT trigger (a connected
-        // import, not a link you just saved) and a different volume (a whole
-        // library at once), and a privacy screen that made someone infer one
-        // from the other would be technically complete and practically
-        // misleading.
-        Endpoint(service: "TikTok video names",
-                 reach: .whenConnected(bridge: "TikTok"),
-                 purpose: "Your TikTok export lists the videos you saved as bare links, without their words. \(DS.device) asks TikTok's own public preview endpoint what each one is — the caption, who made it, the cover picture — so you can search for it later. The request carries only that video's link, and no account or key is involved.",
-                 hosts: ["www.tiktok.com"],
-                 credentialed: false),
-        // The fourth, and the only one that reaches for something of YOURS
-        // rather than somebody else's (2026-08-06). An X archive names your
-        // avatar as a link to X's own image CDN instead of shipping the
-        // picture, so a room made entirely of your writing had the X logo on
-        // every row. This asks that one link, once, for the rows you wrote —
-        // never for a post you liked, whose author is somebody else and whose
-        // face X publishes nowhere.
-        Endpoint(service: "Your X avatar",
-                 reach: .whenConnected(bridge: "X"),
-                 purpose: "Your X archive names your profile picture as a link rather than including it. \(DS.device) loads that one picture from X's image server so your own posts show your face instead of the X logo. The request carries only that picture's link.",
-                 hosts: ["pbs.twimg.com"],
-                 credentialed: false),
-        // The live-notifications door (prd §701, 2026-09-11) — a SEPARATE
-        // reach from the archive import above, and CREDENTIALED where the
-        // avatar is not: a refused read here surfaces as "X needs
-        // reconnecting" on the account page, where an avatar CDN miss
-        // deliberately does not (prd §1163).
-        Endpoint(service: "X notifications",
-                 reach: .whenConnected(bridge: "X"),
-                 purpose: "Reads your notifications, and your direct messages if you turn that on, using your OWN X sign-in inside this app — not X's paid public API. The requests carry the session cookies from that sign-in and nothing else, and never mark anything read.",
-                 hosts: ["x.com"]),
-        // The same door for Instagram (prd §726), credentialed for §701's
-        // reason: a refusal here IS grounds for "Needs reconnecting" on the
-        // account page, where the captions entry above deliberately is not.
-        // The two share `www.instagram.com`, so the live door names this
-        // service at its call and `BridgeHealth` believes the claim the
-        // registry confirms (prd §1163).
-        Endpoint(service: "Instagram live",
-                 reach: .whenConnected(bridge: "Instagram"),
-                 purpose: "Reads your notifications, your saved posts, and your direct messages if you turn that on, using your OWN Instagram sign-in inside this app — a personal account has no API. The requests carry the session cookies from that sign-in and nothing else, and never mark anything read.",
-                 hosts: ["www.instagram.com"]),
-        // And for TikTok (prd §731), for the same reason; the video-names
-        // entry above is not credentialed, and "Link previews" shares the host.
-        Endpoint(service: "TikTok live",
-                 reach: .whenConnected(bridge: "TikTok"),
-                 purpose: "Reads your likes, comments and follows, using your OWN TikTok sign-in inside this app. The requests carry the session cookies from that sign-in and nothing else, and never mark anything read.",
-                 hosts: ["www.tiktok.com"]),
-        // And for Threads (prd §1131), for the same reason. The page's own
-        // scripts are read only when Threads stops knowing the feed's query
-        // id, to find the new one; the CDN hosts are the faces and post
-        // pictures a notice carries.
-        Endpoint(service: "Threads live",
-                 reach: .whenConnected(bridge: "Threads"),
-                 purpose: "Reads your likes, replies and follows, using your OWN Threads sign-in inside this app. The requests carry the session cookies from that sign-in and nothing else, and never mark anything seen.",
-                 hosts: ["www.threads.com", "static.cdninstagram.com", "cdninstagram.com", "fbcdn.net"]),
-        Endpoint(service: "Snapchat Memories",
-                 reach: .whenConnected(bridge: "Snapchat"),
-                 purpose: "Your Snapchat export holds links, not pictures — and they expire. When you tap to fetch your Memories, \(DS.device) asks Snapchat's own link for each one and downloads that picture.",
-                 hosts: ["the links in your own export"],
-                 credentialed: false),
         Endpoint(service: "Maps",
                  reach: .always,
                  purpose: "Opening a place opens Apple Maps. The location you tapped is all it carries.",
@@ -429,22 +334,6 @@ enum NetworkReach {
                          "static.coinpaprika.com",
                          // A watched stock's logo (prd §1081), keyless.
                          "financialmodelingprep.com"]),
-                         // Gas (prd §1250) was listed here, on the keyless
-                         // nodes the send preview reads, as if it went direct.
-                         // It never named this service: `eth_gasPrice` rides
-                         // the Wallet's own nodes, through Tor (spec
-                         // 2026-12-10 item 15). The prices themselves stay
-                         // direct by ruling (2026-11-01, `TorRoute.way`): a
-                         // token, a ticker or typed words, never an account.
-        // The thumbnail CDN is listed beside the API because a Daily Paper row
-        // draws its cover image, and an image loaded into a row is a real
-        // reach even though `NetworkLedger` doesn't record it (its own stated
-        // ceiling). Declaring only the API host would make this screen
-        // accurate about requests we log and silent about one we don't.
-        Endpoint(service: "Hugging Face",
-                 reach: .whenConnected(bridge: "Hugging Face"),
-                 purpose: "Reads the new models, datasets and Spaces published by the orgs and people you follow, and — when Daily Papers is on — Hugging Face's own curated daily list with its cover images. Carries only what you follow; there's no account and no key, so nothing identifies you.",
-                 hosts: ["huggingface.co", "cdn-thumbnails.huggingface.co"]),
         // Walletbeat (prd §419). Two hosts and no third: their ratings are
         // published as JSON on their own beta build, and their security
         // incidents live only in their public repo, so those are read straight
@@ -800,13 +689,6 @@ enum NetworkReach {
                  purpose: "Reads balance, sends/receives, and confirmation status for the Bitcoin addresses you follow, off two public Esplora APIs. No account, no key.",
                  hosts: ["mempool.space", "blockstream.info"],
                  throughTor: true),
-        // Host is user-configurable (self-hosted PostHog exists) — the
-        // default cloud host is what's disclosed; a self-hosted host is
-        // one the person named themselves in setup, not an undisclosed one.
-        Endpoint(service: "PostHog",
-                 reach: .whenConnected(bridge: "PostHog"),
-                 purpose: "Reads the metrics, annotations, and event counts you follow on your own PostHog project. Read-only scoped key.",
-                 hosts: ["us.posthog.com"]),
         Endpoint(service: "Stripe",
                  reach: .whenConnected(bridge: "Stripe"),
                  purpose: "Reads the events that mean money moved — disputes, payouts, cancellations, failed payments — and your balance. Restricted read-only key: it cannot refund, charge, or pay out, and your customers' details are never read.",
@@ -819,26 +701,10 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Dodo Payments"),
                  purpose: "Reads your payments, refunds, disputes, and subscription changes with a key you mint read-only — it cannot charge, refund, or cancel anything, and your customers' card details are never read. app.dodopayments.com is the page that mints the key and the page a row links to — opened in your browser, never called by the app.",
                  hosts: ["live.dodopayments.com", "app.dodopayments.com"]),
-        Endpoint(service: "Cloudflare",
-                 reach: .whenConnected(bridge: "Cloudflare"),
-                 purpose: "Reads when your certificates, domains and API token expire, whether each zone is active, and your DNS records — so a record that changes can be reported — with a read-only token you mint. Never your traffic, your logs, or anything about your visitors. dash.cloudflare.com is the page that mints the token and the page a row links to — opened in your browser, never called by the app.",
-                 hosts: ["api.cloudflare.com", "dash.cloudflare.com"]),
         Endpoint(service: "App Store Connect",
                  reach: .whenConnected(bridge: "App Store Connect"),
                  purpose: "Reads your apps' review status, your customer reviews and your builds, with a key you generate and a token this iPhone signs itself — nothing about the key ever leaves the Keychain. Never your sales, your proceeds, or your analytics. Apple has no read-only role, so nothing here submits, releases, removes an app from sale, replies, or uploads. appstoreconnect.apple.com is the page that generates the key and the page a row links to — opened in your browser, never called by the app.",
                  hosts: ["api.appstoreconnect.apple.com", "appstoreconnect.apple.com"]),
-        // AWS (2026-08-30) — the HOST varies by AWS SERVICE and by the region
-        // you type, so no fixed list of literals could ever be complete
-        // (§289's class: a host built at runtime). Declaring the parent
-        // domain covers every subdomain the same way `NetworkReach.
-        // service(forHost:)`'s suffix match already does for `g.alchemy.com`
-        // — and every AWS call also names itself to `NetworkLedger` directly
-        // (`service: "AWS"`), the §289 fallback for a host that comes from
-        // the person's own typed region.
-        Endpoint(service: "AWS",
-                 reach: .whenConnected(bridge: "AWS"),
-                 purpose: "Reads CloudWatch alarms, CodePipeline deploy results, Cost Explorer, and a count of EC2/S3/RDS/Lambda resources — with a read-only IAM key pair you create and sign requests with yourself. Only ever Describe/List/Get calls: nothing here creates, changes, or deletes anything on your account. The exact host depends on the AWS region you enter (e.g. monitoring.us-east-1.amazonaws.com) — every one is a subdomain of amazonaws.com. console.aws.amazon.com is where the key pair is created — opened in your browser, never called by the app.",
-                 hosts: ["amazonaws.com"]),
         // Wise (2026-09-16, prd §778) — one host, fixed. `wise.com` is the
         // settings page the setup door OPENS in the browser and is a
         // different host from the API, which is exactly the linear.app /
@@ -881,36 +747,6 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "SimpleFIN"),
                  purpose: "Claims the one-time Setup Token you make at SimpleFIN Bridge, then reads your connected banks' accounts, balances and posted transactions with the address it hands back — your own subscription, paid to SimpleFIN, about once an hour at most. Each bank's icon is asked once of that bank's own website (the address SimpleFIN names for it), so no logo service learns which bank you use. Nothing here can move money: SimpleFIN has no way to. bridge.simplefin.org is where the token is made — opened in your browser.",
                  hosts: ["simplefin.org", "beta-bridge.simplefin.org", "bridge.simplefin.org"]),
-        // Host is user-configurable (Sentry's EU region answers on
-        // de.sentry.io, and self-hosted installs exist) — PostHog's shape
-        // exactly: the default cloud host is what's disclosed, and a host the
-        // person typed themselves in setup is not an undisclosed one. The
-        // reads also name their service to `NetworkLedger`, so a non-default
-        // host still attributes correctly on the receipts screen (prd §289).
-        Endpoint(service: "Sentry",
-                 reach: .whenConnected(bridge: "Sentry"),
-                 purpose: "Lists your organizations, then your unresolved issues — the error, the project, and the line of code it came from. Never an event, a stack trace, a request, or anything about the person who hit the error. Read-only: it can't resolve an issue or change a project.",
-                 hosts: ["sentry.io"]),
-        Endpoint(service: "Vercel",
-                 reach: .whenConnected(bridge: "Vercel"),
-                 purpose: "Lists your deployments — the project, whether each shipped or broke, its commit message and branch. One request, and only ever a read: nothing here deploys, promotes, rolls back, cancels, or reads an environment variable.",
-                 hosts: ["api.vercel.com"]),
-        Endpoint(service: "PagerDuty",
-                 reach: .whenConnected(bridge: "PagerDuty"),
-                 purpose: "Lists your incidents — what fired, on which service, how urgent, and when it resolved. The key is read-only, so it can't page anyone, acknowledge, or resolve.",
-                 hosts: ["api.pagerduty.com"]),
-        Endpoint(service: "npm",
-                 reach: .whenConnected(bridge: "npm"),
-                 purpose: "Asks the public registry for the current version of each package you follow, and — only when one has actually changed — when it was published. Carries the package name and nothing else: there's no account and no key, so nothing identifies you. Download counts are never fetched.",
-                 hosts: ["registry.npmjs.org"]),
-        Endpoint(service: "PyPI",
-                 reach: .whenConnected(bridge: "PyPI"),
-                 purpose: "Reads the public release feed of each package you follow. Carries the package name and nothing else: there's no account and no key, so nothing identifies you. Download counts are never fetched.",
-                 hosts: ["pypi.org"]),
-        Endpoint(service: "Slack",
-                 reach: .whenConnected(bridge: "Slack"),
-                 purpose: "Looks up mentions of you across Slack. Search-only user token — can't post, read files, or browse channels.",
-                 hosts: ["slack.com"]),
 
         Endpoint(service: "ENS",
                  reach: .whenConnected(bridge: "ENS"),
@@ -918,175 +754,7 @@ enum NetworkReach {
                  hosts: ["metadata.ens.domains"],
                  throughTor: true),
 
-        // MARK: Social — public accounts and feeds you follow
-
-        Endpoint(service: "Bluesky",
-                 reach: .whenConnected(bridge: "Bluesky"),
-                 purpose: "Reads the public posts, replies, and profiles of the accounts and feeds you follow, plus their images. No sign-in — public AT Protocol data.",
-                 hosts: ["public.api.bsky.app", "api.bsky.app", "bsky.app", "cdn.bsky.app",
-                         "video.bsky.app"]),
-        Endpoint(service: "Pinterest",
-                 reach: .whenConnected(bridge: "Pinterest"),
-                 purpose: "Reads the public pins of your profile and of the boards and people you follow. A pin.it share link is opened once to find the board it names.",
-                 hosts: ["www.pinterest.com", "pin.it"]),
-
-        // MARK: Media
-
-        Endpoint(service: "Telegram",
-                 reach: .whenConnected(bridge: "Telegram"),
-                 purpose: "Reads the public channels you follow, from each channel's own public page, and once you read your chats, the public photo of each person you talk to who has a username. The export import reads a file and reaches nothing.",
-                 hosts: ["t.me", "telesco.pe"]),
-        // Your chats (prd §1575): TDLib, Telegram's own library, signed in as
-        // you. It speaks MTProto to Telegram's data centres BY ADDRESS, so
-        // the hosts are the ones it names only to find those addresses when
-        // they are blocked (TDLib's `ConfigManager`), never the chats' route.
-        Endpoint(service: "Telegram messages",
-                 reach: .whenConnected(bridge: "Telegram"),
-                 purpose: "Only after you sign in to read your chats: connects to Telegram's own servers, by address, as Telegram's app does. If they are blocked, TDLib asks these hosts where they moved. Reads, never sends.",
-                 hosts: ["dns.google", "mozilla.cloudflare-dns.com", "tcdnb.azureedge.net",
-                         "firebaseremoteconfig.googleapis.com", "reserve-5a846.firebaseio.com",
-                         "firestore.googleapis.com", "www.google.com"]),
-        Endpoint(service: "YouTube",
-                 reach: .whenConnected(bridge: "YouTube"),
-                 purpose: "Reads a public channel's newest videos.",
-                 hosts: ["www.youtube.com"]),
-        // The player (prd §1092): built only when you press play on a YouTube
-        // link's sheet, so it reaches nothing until then, connected or not.
-        Endpoint(service: "YouTube player",
-                 reach: .always,
-                 purpose: "Plays a YouTube video in its sheet when you press play — YouTube's privacy-enhanced player, with no cookies kept. Nothing is asked before the press.",
-                 hosts: ["www.youtube-nocookie.com", "www.youtube.com", "i.ytimg.com", "*.googlevideo.com"]),
-        Endpoint(service: "Twitch",
-                 reach: .whenConnected(bridge: "Twitch"),
-                 purpose: "Reads which of the channels you follow are live. Connects through Twitch's own sign-in.",
-                 hosts: ["api.twitch.tv", "id.twitch.tv"]),
-        Endpoint(service: "Steam",
-                 reach: .whenConnected(bridge: "Steam"),
-                 purpose: "Reads the games you've played with your own Steam sign-in, or your public profile with a Steam API key.",
-                 hosts: ["api.steampowered.com", "steamcommunity.com", "store.steampowered.com",
-                         "cdn.cloudflare.steamstatic.com"]),
-        // "The shows you follow" is a real host at runtime and can't be one
-        // here: a podcast feed lives on whatever host the show publishes from
-        // (`ethdaily.io`, say), learned from Apple's directory when you pick
-        // the show. `FeedFetch` names this service to `NetworkLedger` so the
-        // receipts screen files that host under Podcasts rather than reading
-        // it as an undisclosed reach.
-        Endpoint(service: "Podcasts",
-                 reach: .whenConnected(bridge: "Podcasts"),
-                 purpose: "Finds a show in Apple's public podcast directory, reads its feed for new episodes, and plays an episode when you press Play. The feed and the audio come from that show's own site; show art comes from Apple's artwork CDN.",
-                 hosts: ["itunes.apple.com", "mzstatic.com", "the shows you follow"]),
-
-        // MARK: Work
-
-        Endpoint(service: "GitHub",
-                 reach: .whenConnected(bridge: "GitHub"),
-                 purpose: "Reads your notifications and activity with a token you provide. Connects through GitHub's own device sign-in.",
-                 hosts: ["api.github.com", "github.com"]),
-        Endpoint(service: "Linear",
-                 reach: .whenConnected(bridge: "Linear"),
-                 purpose: "Reads issues assigned to you with an API key you provide.",
-                 hosts: ["api.linear.app"]),
-        Endpoint(service: "GitLab",
-                 reach: .whenConnected(bridge: "GitLab"),
-                 purpose: "Reads issues and merge requests assigned to you with a read-only token you provide.",
-                 hosts: ["gitlab.com"]),
-        Endpoint(service: "Notion",
-                 reach: .whenConnected(bridge: "Notion"),
-                 purpose: "Reads your pages with your own Notion sign-in, or the pages you share with an integration using a token you provide.",
-                 hosts: ["api.notion.com", "www.notion.so"]),
-        Endpoint(service: "Trello",
-                 reach: .whenConnected(bridge: "Trello"),
-                 purpose: "Reads the cards assigned to you, and your boards' names, with a read-only token you mint. trello.com is the page that mints it — opened in your browser, never called by the app.",
-                 hosts: ["api.trello.com", "trello.com"]),
-        Endpoint(service: "Todoist",
-                 reach: .whenConnected(bridge: "Todoist"),
-                 purpose: "Reads your tasks with an API token you provide.",
-                 hosts: ["api.todoist.com"]),
-        Endpoint(service: "Cal.com",
-                 reach: .whenConnected(bridge: "Cal.com"),
-                 purpose: "Reads your bookings with an API key you provide.",
-                 hosts: ["api.cal.com"]),
-        Endpoint(service: "Calendly",
-                 reach: .whenConnected(bridge: "Calendly"),
-                 purpose: "Reads your scheduled events with a token you provide.",
-                 hosts: ["api.calendly.com"]),
-        // A fully dynamic host: the site is the person's
-        // OWN Jira Cloud domain (`<name>.atlassian.net`), built at runtime
-        // from what they typed, so there is no literal tail this registry —
-        // or `network-reach-audit.sh`'s scan — can name. `JiraAuth`'s calls
-        // pass `service: "Jira"` to `NetworkLedger`, which is what the
-        // receipts screen reads instead (prd §205's own "fully dynamic"
-        // carve-out, and `network-reach-audit.sh`'s own comment on it).
-        Endpoint(service: "Jira",
-                 reach: .whenConnected(bridge: "Jira"),
-                 purpose: "Reads the issues assigned to you from your Jira site, with an API token and email you provide.",
-                 hosts: ["your Jira site"]),
-
-        // MARK: Mail
-        //
-        // Both of these were MISSING until 2026-08-06 (prd §325), and the
-        // audit that exists to prevent exactly that could not have caught
-        // them: it scans `https://` literals, and an IMAP host is a bare
-        // string handed to a socket (`IMAPClient` speaks the protocol
-        // directly over NWConnection, port 993). So the app has reached
-        // Apple's and Google's mail servers since 2026-07-08 while the screen
-        // that lists every host it reaches said nothing about either. The
-        // §289 class in a new protocol — not a host nobody added, a host the
-        // check cannot see. `network-reach-audit.sh` grew an IMAP check in
-        // the same commit, so the next mail host fails the build instead of
-        // going quiet.
-        //
-        // One entry per inbox rather than a single "Mail" row: the reach
-        // screen splits on whether the owning bridge is CONNECTED, and a
-        // merged row would claim Apple's server is being reached by
-        // somebody who only connected Gmail.
-
-        Endpoint(service: "Gmail",
-                 reach: .whenConnected(bridge: "Gmail"),
-                 purpose: "Reads recent mail over IMAP with the app password you made, straight from \(DS.device) to Google's mail server. Read-only — it can't send, reply or delete.",
-                 hosts: ["imap.gmail.com"]),
-        Endpoint(service: "iCloud Mail",
-                 reach: .whenConnected(bridge: "iCloud Mail"),
-                 purpose: "Reads recent mail over IMAP with the app-specific password you made, straight from \(DS.device) to Apple's mail server. Read-only — it can't send, reply or delete.",
-                 hosts: ["imap.mail.me.com"]),
-
-        // MARK: Storage
-
-        Endpoint(service: "Dropbox",
-                 reach: .whenConnected(bridge: "Dropbox"),
-                 purpose: "Reads the folder you name, with a read-only key. Connects through Dropbox's own sign-in.",
-                 hosts: ["api.dropboxapi.com", "content.dropboxapi.com", "www.dropbox.com"]),
-
-        // MARK: Reading & feeds
-
-        // Calendars you subscribe to by their address (prd §1137): a
-        // `webcal://` / `.ics` link the person pasted, so the host is theirs
-        // and the call site names it.
-        Endpoint(service: "Calendars",
-                 reach: .whenConnected(bridge: "Calendar"),
-                 purpose: "Reads the calendars you subscribe to for what is coming up. Each request goes to that calendar's own address.",
-                 hosts: ["the calendars you subscribe to"]),
-        Endpoint(service: "RSS",
-                 reach: .whenConnected(bridge: "RSS"),
-                 purpose: "Fetches the feeds you follow for new posts. Each request goes to that feed's own site.",
-                 hosts: ["the feeds you follow", "feeds.feedburner.com"]),
-        // `substack.com` is listed as well as the prose, because a publication
-        // you name by slug is fetched at `<slug>.substack.com` — a real host
-        // this entry can declare, matched by subdomain. A publication on its
-        // own custom domain stays prose, and is attributed at the call site.
-        Endpoint(service: "Substack",
-                 reach: .whenConnected(bridge: "Substack"),
-                 purpose: "Fetches a publication's public feed for new posts.",
-                 hosts: ["substack.com", "the publication you follow"]),
-
-        // One host and one document. Worth saying plainly on THIS entry, since
-        // the seat's name is the one in the catalog most likely to be read as
-        // reaching an account: there is no sign-in here and nothing account-
-        // shaped is asked for or sent.
-        Endpoint(service: "NerdWallet",
-                 reach: .whenConnected(bridge: "NerdWallet"),
-                 purpose: "Fetches NerdWallet's public article feed. No account, and the request carries nothing about you.",
-                 hosts: ["www.nerdwallet.com"]),
+        // MARK: Money apps
 
         // The two finance seats of §780b. Both sign in through their OWN
         // provider's page inside a web view on this device; the session stays
@@ -1104,22 +772,6 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Privy"),
                  purpose: "Signs you in on Privy Home's own page, then reads which apps made you an account. Read-only — nothing here can export a key or move money.",
                  hosts: ["home.privy.io", "privy.home.privy.io"]),
-        // Fileverse (prd §1346): signs in on Fileverse's own page and keeps
-        // each portal's read key; then lists the portal's files off its
-        // contract on Gnosis Chain and fetches each one's ciphertext from a
-        // public IPFS gateway. Neither read carries a credential: the chain
-        // and the gateways see a contract address and a CID, and the
-        // documents are opened on this phone.
-        Endpoint(service: "Fileverse",
-                 reach: .whenConnected(bridge: "Fileverse"),
-                 purpose: "Signs you in on Fileverse's own page and keeps the key that opens your docs on this phone. Read-only — nothing here can edit, share or delete a doc.",
-                 hosts: ["docs.fileverse.io"]),
-        Endpoint(service: "Fileverse documents",
-                 reach: .whenConnected(bridge: "Fileverse"),
-                 purpose: "Lists your docs from your Fileverse portal on Gnosis Chain and fetches each one, still encrypted, from IPFS. They are opened on this phone; the hosts see a contract address and a file id, never a word you wrote.",
-                 hosts: ["rpc.gnosischain.com", "rpc.gnosis.gateway.fm", "gnosis.blockscout.com",
-                         "gateway.pinata.cloud", "ipfs.io", "dweb.link"],
-                 credentialed: false),
         Endpoint(service: "Rocket Money",
                  reach: .whenConnected(bridge: "Rocket Money"),
                  purpose: "Signs you in on Rocket Money's own page, then reads your subscriptions and recurring bills as you. Read-only — nothing here can cancel or pay anything.",
@@ -1135,67 +787,6 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Privacy.com"),
                  purpose: "Reads your approved card purchases and your cards' limits with an API key you provide. Read-only by conduct — it only ever reads.",
                  hosts: ["api.privacy.com"]),
-
-        // MARK: On tap — your own agent key, only when you press it
-
-        Endpoint(service: "Your agent key",
-                 reach: .onTapWithKey,
-                 purpose: "Only when you tap \"Try with your key\", your question and the matched things go straight from \(DS.device) to the provider you chose. Never otherwise, never through us.",
-                 hosts: ["api.anthropic.com", "api.openai.com", "generativelanguage.googleapis.com",
-                         "api.venice.ai", "openrouter.ai", "api.x.ai", "cloud-api.near.ai",
-                         "api.meta.ai"]),
-
-        // Muse signed in on muse.ai (prd §1619): its own page, open out of
-        // sight, sends what you type into your Muse chat and reads the reply.
-        Endpoint(service: "Muse",
-                 reach: .whenConnected(bridge: "Muse"),
-                 purpose: "Only when you ask Muse, sends what you typed into your own Muse chat through Muse's page, signed in as you, and reads its reply. Nothing you keep is sent.",
-                 hosts: ["muse.ai", "hatch.metaaivm.com"]),
-        // ChatGPT signed in on chatgpt.com (prd §1623), the same way.
-        Endpoint(service: "ChatGPT",
-                 reach: .whenConnected(bridge: "ChatGPT"),
-                 purpose: "Only when you ask ChatGPT, sends what you typed into your own ChatGPT through its page, signed in as you, and reads its answer. Nothing you keep is sent.",
-                 hosts: ["chatgpt.com", "auth.openai.com"]),
-        // Claude signed in on claude.ai (prd §1624), the same way.
-        Endpoint(service: "Claude",
-                 reach: .whenConnected(bridge: "Claude"),
-                 purpose: "Only when you ask Claude, sends what you typed into your own Claude through its page, signed in as you, and reads its answer. Nothing you keep is sent.",
-                 hosts: ["claude.ai"]),
-        // Grok signed in on grok.com (prd §1626), the same way; xAI's own
-        // sign-in page.
-        Endpoint(service: "Grok",
-                 reach: .whenConnected(bridge: "Grok"),
-                 purpose: "Only when you ask Grok, sends what you typed into your own Grok through its page, signed in as you, and reads its answer. Nothing you keep is sent.",
-                 hosts: ["grok.com", "accounts.x.ai"]),
-        // Gemini signed in on gemini.google.com (prd §1627), Google's own
-        // sign-in.
-        Endpoint(service: "Gemini",
-                 reach: .whenConnected(bridge: "Gemini"),
-                 purpose: "Only when you ask Gemini, sends what you typed into your own Gemini through its page, signed in as you, and reads its answer. Nothing you keep is sent.",
-                 hosts: ["gemini.google.com", "accounts.google.com"]),
-
-        // Your own model (prd §1478) — the person's own OpenAI-compatible
-        // server. No fixed host: the address is TYPED (the §289 case), so
-        // every request names this service to
-        // `NetworkLedger` and the receipts screen attributes it. Not "stays on
-        // your device": the server is somebody's computer (§83).
-        // The catalogue name spelled out, never `OwnModel.name`: the
-        // bridge-health self-test reads the literal (prd §1163).
-        Endpoint(service: "Your own model",
-                 reach: .whenConnected(bridge: "Your own model"),
-                 purpose: "Only when you ask, your question and the matched things go to the address you gave. Casberi can't see what that server keeps.",
-                 hosts: ["the address you give it"]),
-
-        // Apple Intelligence (prd §833). The one agent whose calls this app
-        // does not make: the system's Foundation Models framework carries
-        // them to Apple's Private Cloud Compute, so there is no host literal
-        // for the audit to find and the host is stated in words. Reached only
-        // while the seat is on — the on-device answer it replaces reached
-        // nothing.
-        Endpoint(service: "Apple Intelligence",
-                 reach: .whenConnected(bridge: "Apple Intelligence"),
-                 purpose: "While it's on, your question and the saved things that answer it go to Apple's Private Cloud Compute, through iOS itself. Apple says it keeps none of it.",
-                 hosts: ["Apple's Private Cloud Compute"]),
     ]
 
     /// The hosts this registry accounts for — the audit script checks every
@@ -1227,7 +818,7 @@ enum NetworkReach {
     }
 
     /// Which bridge owns a service, when one does (2026-08-10, `BridgeHealth`).
-    /// nil for `.always` and `.onTapWithKey` — those reach out without any seat
+    /// nil for `.always` — those reach out without any seat
     /// behind them, so there is no tile for a refusal to appear on and nothing
     /// to reconnect.
     static func bridge(forService service: String) -> String? {
@@ -1272,10 +863,6 @@ enum NetworkReach {
 extension NetworkReach {
 
     /// The services reaching NOW: the always-on set plus the bridges you have
-    /// actually connected. `.onTapWithKey` is excluded on purpose — it is
-    /// inert until you both add a key AND tap a keyed answer, so counting it
-    /// as live would overstate the very number this exists to state honestly.
-    ///
     /// Lifted out of `NetworkReachScreen` when the Privacy tray's door started
     /// carrying this count — the `resolvedService` reasoning one screen over:
     /// a door that disagrees with the list it opens is worse than a door that
@@ -1285,7 +872,6 @@ extension NetworkReach {
             switch endpoint.reach {
             case .always: true
             case .whenConnected(let bridge): connected.contains(bridge)
-            case .onTapWithKey: false
             }
         }
     }

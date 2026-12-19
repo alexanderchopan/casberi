@@ -215,9 +215,11 @@ func rawStored() -> [String]? { UserDefaults.standard.stringArray(forKey: "chips
 // became a note of yours with no source of its own (§972). Pinned as a count
 // AND as the absences, so either slot creeping back fails here rather than
 // drawing a folder for a band nothing fills.
-check("six slots, the six categories (user ruling 2026-12-05)", d.count == 6)
-check("the six, in the user's order (2026-12-05)",
-      d == ["Wallet", "Build", "Agents", "Social", "Media", "Life"])
+check("five slots (six of 2026-12-05, less Agents, 2026-12-19)", d.count == 5)
+check("the five, in the user's order",
+      d == ["Wallet", "Build", "Social", "Media", "Life"])
+check("Agents is not a slot (money only, 2026-12-19)",
+      !d.contains("Agents") && !CategoryOrder.reconcile(["Agents", "Wallet"]).contains("Agents"))
 check("Reading is not a slot (folded into Media, §1204)", !d.contains("Reading"))
 check("a stored order from before §1204 sheds its Reading slot",
       !CategoryOrder.reconcile(["Reading", "Media", "Wallet"]).contains("Reading"))
@@ -238,8 +240,8 @@ check("Work, Day and Notes are not slots", !d.contains("Work") && !d.contains("D
 check("a stored Work reads as Build, in its slot",
       CategoryOrder.reconcile(["Media", "Work"]).prefix(2) == ["Media", "Build"])
 check("Day and Notes merge into Life at the earliest slot either held",
-      Array(CategoryOrder.reconcile(["Day", "Notes", "Social", "Work", "Wallet", "Media", "Life", "Agents"]))
-        == ["Life", "Social", "Build", "Wallet", "Media", "Agents"])
+      Array(CategoryOrder.reconcile(["Day", "Notes", "Social", "Work", "Wallet", "Media", "Life"]))
+        == ["Life", "Social", "Build", "Wallet", "Media"])
 check("All is not a category slot", !d.contains("All"))
 check("Pinned is not a category slot", !d.contains("Pinned"))
 
@@ -267,21 +269,21 @@ check("…and the real names it was mixed with still lead",
 check("…with nothing lost", Set(dirty) == Set(d))
 
 // --- reconcile: a stored list that repeats itself ---------------------------
-let dupes = CategoryOrder.reconcile(["Agents", "Agents", "Wallet", "Agents"])
-check("a repeated name takes one slot", dupes.filter { $0 == "Agents" }.count == 1)
-check("…at its FIRST appearance", Array(dupes.prefix(2)) == ["Agents", "Wallet"])
+let dupes = CategoryOrder.reconcile(["Social", "Social", "Wallet", "Social"])
+check("a repeated name takes one slot", dupes.filter { $0 == "Social" }.count == 1)
+check("…at its FIRST appearance", Array(dupes.prefix(2)) == ["Social", "Wallet"])
 check("…and the list is still complete", Set(dupes) == Set(d) && dupes.count == d.count)
 
 // --- reconcile: a category the stored order predates ------------------------
 // The forward-compatibility case, and the one nobody would ever see reported:
 // somebody rearranges their strip, a later build adds a category, and their
 // stored list has no opinion about it.
-// Life and Agents stand in (Shopping, the old stand-in, left with §1051a;
+// Life and Social stand in (Shopping, the old stand-in, left with §1051a;
 // Testnets after it, 2026-11-25).
-let older = CategoryOrder.reconcile(d.filter { $0 != "Life" && $0 != "Agents" })
-check("a category missing from a stored order still appears", older.contains("Life") && older.contains("Agents"))
+let older = CategoryOrder.reconcile(d.filter { $0 != "Life" && $0 != "Social" })
+check("a category missing from a stored order still appears", older.contains("Life") && older.contains("Social"))
 check("…at the tail, in default order",
-      Array(older.suffix(2)) == d.filter { $0 == "Life" || $0 == "Agents" })
+      Array(older.suffix(2)) == d.filter { $0 == "Life" || $0 == "Social" })
 
 // --- rank -------------------------------------------------------------------
 check("rank follows the order given", CategoryOrder.rank(of: d[0], in: d) == 0)
@@ -292,14 +294,14 @@ check("…and reads the ORDER, not the default",
 check("an unknown label sorts last, not first",
       CategoryOrder.rank(of: "Gopher", in: d) == Int.max)
 check("…so it really does sort behind a category",
-      CategoryOrder.rank(of: "Gopher", in: d) > CategoryOrder.rank(of: "Agents", in: d))
+      CategoryOrder.rank(of: "Gopher", in: d) > CategoryOrder.rank(of: "Social", in: d))
 
 // The sort as the strip performs it, over a mixed list — categories plus one
 // uncategorized source that has no slot anywhere.
-let mixed = ["Agents", "Gopher", "Wallet", "Media"]
+let mixed = ["Social", "Gopher", "Wallet", "Media"]
 let sorted = mixed.sorted { CategoryOrder.rank(of: $0, in: d) < CategoryOrder.rank(of: $1, in: d) }
 check("the strip's own sort puts categories in order and strangers last",
-      sorted == ["Wallet", "Agents", "Media", "Gopher"])
+      sorted == ["Wallet", "Social", "Media", "Gopher"])
 
 // --- set / reset / isCustom -------------------------------------------------
 CategoryOrder.reset()
@@ -314,10 +316,10 @@ check("…and reads as custom", CategoryOrder.isCustom)
 // cannot persist one — checked against the RAW store, not `current`, because
 // `current` reconciles on every read and would repair a broken write-side
 // reconcile silently.
-CategoryOrder.set(["All", "Pinned", "Agents"])
-check("set drops a non-category before PERSISTING it", rawStored()?.first == "Agents")
+CategoryOrder.set(["All", "Pinned", "Social"])
+check("set drops a non-category before PERSISTING it", rawStored()?.first == "Social")
 check("…and never persists what it was handed", rawStored()?.contains("All") != true)
-check("set drops a non-category before storing", CategoryOrder.current.first == "Agents")
+check("set drops a non-category before storing", CategoryOrder.current.first == "Social")
 check("…and stores nothing else it was handed", !CategoryOrder.current.contains("All"))
 
 // Storing the default IS resetting — otherwise somebody who drags a chip and

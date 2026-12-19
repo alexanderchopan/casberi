@@ -64,12 +64,11 @@ ALLOWED = {
     "DodoPaymentsBridge.swift": (4, "name · money and verb · money — every dot is the money tail titleMoney reads (§900)"),
     "PolarBridge.swift": (2, "a refund's and a subscription's money tail (titleMoney, §900)"),
     "StripeBridge.swift": (5, "verb · money, then the dispute's reason and the invoice's customer after the figure — money grammar (§900, §912)"),
-    "PostHogBridge.swift": (1, "an annotation's delta — a figure beside the note, not a kind"),
     "WalletIngest.swift": (1, "the ledger's own grammar: `Moved 1 ETH · Alice → Bob` is one sentence, and the amount is the row's trailing figure (§158)"),
     # The demo's money rows and its receipts (titleMoney), the X archive's
     # `To @handle · words` reply lead (read back by `repliedTo`), and the
     # Walletbeat incident's severity, which mirrors the bridge's own line.
-    "DemoSeedAll.swift": (12, "money titles the demo lands for Polar, Dodo, Stripe, Bitrefill and the cards (titleMoney), and Walletbeat's severity"),
+    "DemoSeedAll.swift": (11, "money titles the demo lands for Polar, Dodo, Stripe, Bitrefill and the cards (titleMoney), and Walletbeat's severity"),
 }
 
 # A `title:` argument or a `title =` assignment and the first string literal

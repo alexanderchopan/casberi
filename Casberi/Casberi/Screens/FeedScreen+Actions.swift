@@ -22,55 +22,6 @@ extension FeedScreen {
                                   forKey: lastSeenKey(for: source))
     }
 
-    /// This page came to the front: freeze its boundary for the visit, replay
-    /// the shape's entrance, stream its synthesis block. Every one of these is
-    /// an ARRIVAL — spending them on a mounted-but-unseen neighbour would hand
-    /// the person a page whose moment already happened.
-    /// Who posted here since you last opened this room — the social rail's
-    /// attention ring, handed UP to the shell (prd §362).
-    ///
-    /// It is computed here and not in `MainSurface` because both of its inputs
-    /// are the feed's: `newSince` is this room's own frozen last-visit stamp,
-    /// and `visible` is the room's boundary-filtered rows. The shell's own
-    /// corpus query deliberately does not fetch `authorHandle`, so asking it
-    /// there would fault the heavy columns back in on every body pass — the exact
-    /// cost that query's `propertiesToFetch` exists to avoid.
-    ///
-    /// Written on LANDING only, alongside the crown pour and for the same
-    /// reason: it is a fact about arriving in a room, and recomputing it as rows
-    /// stream in would dissolve the rings one by one while you watched.
-    private func publishFreshHandles() {
-        guard SocialRoom.hasRoster(source) || socialPeopleRoom else {
-            chrome.freshHandles = []
-            chrome.recentHandles = []
-            return
-        }
-        // The Social room's faces are people across networks (prd §1079): an
-        // author counts as the person their (network, handle) belongs to.
-        let people = socialPeopleRoom ? FollowedPeople.index(socialPeople) : nil
-        func author(_ thing: Thing) -> String? {
-            guard let handle = thing.authorHandle else { return nil }
-            guard let people else { return handle }
-            return people[FollowedPeople.Member(source: thing.source, handle: handle)]
-        }
-        // Newest post per author, for the rail's cap (prd §824).
-        var newest: [String: Date] = [:]
-        for thing in visible {
-            guard let handle = author(thing) else { continue }
-            if newest[handle].map({ thing.capturedAt > $0 }) ?? true {
-                newest[handle] = thing.capturedAt
-            }
-        }
-        chrome.recentHandles = newest.sorted { $0.value > $1.value }.map(\.key)
-        guard let since = newSince else {
-            chrome.freshHandles = []
-            return
-        }
-        chrome.freshHandles = Set(visible.compactMap {
-            $0.capturedAt > since ? author($0) : nil
-        })
-    }
-
     func land() {
         freezeBoundary()
         // Activity fixes what this visit shows (prd §1831).
@@ -90,7 +41,6 @@ extension FeedScreen {
         }
         streamBlock()
         loadWalletLive()
-        publishFreshHandles()
         // Every landing writes the crown pour's hue (prd §159): the scoped
         // wallet's face tint when you're standing inside one, else nil —
         // Casberi's own blue. Written unconditionally, not just by the Wallet
@@ -173,11 +123,6 @@ extension FeedScreen {
         case .translate:
             translateText = thing.postText ?? thing.content
             showTranslate = true
-        case .showInFiles:
-            Task {
-                do { try await HandOff.showInFiles(thing) }
-                catch { chrome.flash(error.localizedDescription, tone: .failure) }
-            }
         case .sendTo(let address):
             chrome.moveDraft = MoveSentence.againDraft(thing)
                 ?? MoveSentence.sendDraft(to: address, on: MoveSentence.network(of: thing))

@@ -1,37 +1,6 @@
 import SwiftUI
 import SwiftData
 
-/// What a keyed answer produced (2026-07-21) — the rendered document, plus
-/// what the agent actually DID to make it. `searchedWeb` and `imagesSeen`
-/// are observed, never assumed (see `AgentAnswerResult`), so the badge that
-/// reports them can't over-claim: an agent that could search but didn't
-/// never says it did.
-struct KeyedAnswer {
-    let doc: [String]
-    var searchedWeb = false
-    var imagesSeen = 0
-    /// Saved pages the agent read in full (2026-08-20, `AgentWebFetch`).
-    var pagesRead = 0
-    /// How many extra billed rounds the agent spent searching the corpus
-    /// itself (2026-08-06, `AgentCorpusTools`). 0 means it answered from the
-    /// evidence it was handed, which is the common case and not a failure —
-    /// the badge only mentions this when it happened.
-    var toolRounds = 0
-    /// Which model the provider says actually wrote this (2026-08-23, prd
-    /// §459), when it says.
-    ///
-    /// It exists because two things now make the answering model differ from
-    /// the one somebody chose, and both are only honest if the answer says so:
-    /// `openrouter/auto` never names its destination in advance, and a
-    /// fallback chain quietly recovers a retired pin by answering somewhere
-    /// else. The badge names it only when it differs — see `provenanceBadge`.
-    var model: String?
-    /// Whether the machine that wrote this signed it, and this phone checked
-    /// the signature (2026-09-20, prd §848, NEAR AI only). nil means no such
-    /// claim was made — never a claim that failed.
-    var verification: NearAIVerify.Outcome?
-}
-
 /// The composer — the hero (principle 4). Full width above the tab bar, glass.
 ///
 /// RULING (2026-07-04): typed text is never saved — typing is TALKING to the
@@ -68,18 +37,6 @@ struct Composer: View {
     var answer: (_ query: String,
                  _ onProseDoc: @escaping ([String]) -> Void,
                  _ onPartialDoc: @escaping ([String]) -> Void) async -> [String] = { _, _, _ in [] }
-    /// The BYO-key retry (prd §67): answers the same question with the person's
-    /// own agent key, device→API direct. Streams: while the answer is coming
-    /// in, `onProseDoc` is called with each growing snapshot so it paints
-    /// live, the same contract `answer` gives for the on-device path
-    /// (2026-07-21). nil when the key or the network failed — the composer
-    /// words that honestly. The verb only shows when a key is configured; it
-    /// never fires on its own.
-    /// `provider` names which configured agent answers THIS ask (2026-08-06)
-    /// — nil means the app-wide active one. Passed rather than read from a
-    /// shared pointer so choosing a second agent for one question can never
-    /// change what the next question runs on.
-    var answerWithKey: (_ query: String, _ provider: AgentProvider?, _ onProseDoc: @escaping ([String]) -> Void) async -> Result<KeyedAnswer, AgentAnswerFailure> = { _, _, _ in .failure(.noKey) }
     /// The connected sources ("Gmail", "Steam") — navigation asks match them.
     var knownSources: () -> [String] = { [] }
     /// The source the person is looking at right now (a Feed filtered to one
@@ -103,13 +60,6 @@ struct Composer: View {
     /// content inside an answer PUSHES a thing-view rather than presenting a
     /// sheet). nil ids, or ids that no longer resolve, render nothing.
     var resolveThing: (String) -> Thing? = { _ in nil }
-    /// Opens the catalog filtered to Agents (prd §550) — a CLOSURE for
-    /// `onConnectBankr`'s reason, stated in full above: this view is a ZStack
-    /// layer inside `RootShell.shell` and sits above that view's environment
-    /// injections, so an `@Environment(HomeRoute.self)` here dies on first
-    /// read. The agent picker's "+" draws only when this is non-nil, so it can
-    /// never be a control that does nothing (§83).
-    var onOpenAgents: (() -> Void)? = nil
     /// Lowers the agent (docs/archive/agent-brief.md ruling 9: staying is the
     /// default; a bare tap never ejects you — this is the ONE thing "Open in
     /// app" from inside a pushed thing-view is allowed to do to the agent
@@ -140,38 +90,12 @@ struct Composer: View {
         let id = UUID()
         let question: String
         let els: GenEls
-        /// True when the person's own key produced this answer — the settled
-        /// turn keeps its badge (honesty: a keyed answer says so, always).
-        var keyed = false
-        /// What the agent actually did to make it (2026-07-21) — carried onto
-        /// the settled turn so scrolling back doesn't lose the receipt.
-        var searchedWeb = false
-        var imagesSeen = 0
-        /// Saved pages read in full (2026-08-20) — carried like the rest.
-        var pagesRead = 0
-        /// How many extra billed rounds it spent searching your own things
-        /// (2026-08-06). Carried onto the settled turn like the rest.
-        var toolRounds = 0
-        /// Which model wrote it (2026-08-23) — carried like the rest, so
-        /// scrolling back to a turn still says who answered rather than
-        /// whichever model happens to be pinned now.
-        var model: String?
-        /// Whether the hardware that wrote it signed it, and this phone
-        /// checked (2026-09-20, prd §848) — carried onto the settled turn like
-        /// the rest, so scrolling back to an answer still shows whether its
-        /// signature held. nil for every provider that never signs.
-        var verification: NearAIVerify.Outcome? = nil
-        /// Which AGENT (by its person-facing name) wrote it (2026-08-31) —
-        /// what the leading mark draws. nil for the on-device answer.
-        var agent: String? = nil
         /// Apple's model on Private Cloud Compute wrote it (prd §833), not the
         /// one on this iPhone — carried like the rest, so the badge on a turn
         /// you scroll back to still says where the question went.
         var cloud = false
         /// This turn is a failure notice, not an answer — so it wears NO
-        /// provenance badge. Without this a keyed failure fell through to
-        /// the on-device badge and claimed "Answered on this iPhone" over a
-        /// message that says the opposite (caught on sim, 2026-07-21).
+        /// provenance badge.
         var failed = false
         /// A FIND, not an answer (2026-07-25) — `Retriever.rank` ran and the
         /// matches are painted as they are. No model saw the question, so the
@@ -201,107 +125,10 @@ struct Composer: View {
     /// True while an answer is actually being produced (model running) — the
     /// after-answer verb (Keep) waits for the settle.
     @State private var inFlight = false
-    /// True when the current answer came from the person's own key — it wears
-    /// the badge, and the retry verb retires (one keyed try per ask).
-    @State private var keyedCurrent = false
     /// Whether the CURRENT answer came from Private Cloud Compute (prd §833).
     /// Read off `AskModel` once the answer settles — what answered, never what
     /// the seat asked for.
     @State private var cloudCurrent = false
-    /// What the CURRENT keyed answer actually did (2026-07-21) — observed
-    /// from the provider's own stream, so the badge reports rather than
-    /// assumes. Reset per ask alongside `keyedCurrent`.
-    @State private var keyedSearchedWeb = false
-    @State private var keyedImagesSeen = 0
-    /// Saved pages the keyed agent read in full (2026-08-20). Reset with the
-    /// rest of the receipt on every new answer — observed per answer, never
-    /// carried over.
-    @State private var keyedPagesRead = 0
-    /// Which model the provider says wrote the live answer (2026-08-23, prd
-    /// §459), when it says. Reset with its siblings, so a fresh ask can never
-    /// wear the previous answer's model.
-    @State private var keyedModel: String?
-    /// The enclave signature verdict for the answer in flight (prd §848).
-    @State private var keyedVerification: NearAIVerify.Outcome?
-    /// How many times the CURRENT keyed answer went back to the corpus with a
-    /// tool (2026-08-06). Observed from the loop, never assumed — a model that
-    /// answered from the evidence it was handed reports 0 and the badge stays
-    /// quiet about it.
-    @State private var keyedToolRounds = 0
-    /// Which configured agent the next keyed ask runs on (2026-08-06, prd
-    /// §242's "Make active" without the app-wide flip). nil is the app-wide
-    /// active provider, and stays nil unless the person deliberately picks a
-    /// different one from the verb's own menu — so the default behaviour is
-    /// exactly what it was, and a second opinion costs one long-press rather
-    /// than a trip to Settings and back.
-    ///
-    /// It persists for the open conversation rather than resetting per ask:
-    /// having chosen to ask Gemini, the follow-up almost always belongs to
-    /// Gemini too — and `keyedHistory` upstream threads the prior turns, which
-    /// would otherwise be handed to a different model than wrote them.
-    @State private var askProvider: AgentProvider?
-
-    /// WHEN THE ASK COMMITTED — the wait's only input (prd §577, 2026-09-02).
-    ///
-    /// A keyed job runs on somebody else's server with no partial text to
-    /// stream, so the honest thing to show while it does is how long it has
-    /// been. Bankr polls for up to ~90s (`BankrAgent.poll`), which is the
-    /// longest anything in this app makes you wait, and until now that whole
-    /// stretch drew four pulsing skeleton blocks that said the same thing at
-    /// 2s and 88s.
-    ///
-    /// A DATE and not a ticking counter: the elapsed seconds are rendered by a
-    /// `TimelineView` off this one stamp, so there is no timer to start, stop,
-    /// leak or forget to invalidate, and a view that is not on screen costs
-    /// nothing.
-    @State private var askStartedAt: Date?
-
-    /// THE DESTINATION YOU PICKED, WHICH STICKS (prd §577, 2026-09-02, user:
-    /// "user should be able to select bankr before they type a question or
-    /// after").
-    ///
-    /// `askProvider` is set at ASK time and `activeAskAgent` reports nil until
-    /// a conversation is already keyed, which is right for the capsule's fill
-    /// (it says where the return key goes) and useless for a picker: tapping
-    /// Bankr with an empty field lit nothing, because nothing had been asked
-    /// yet. This is the pick itself, held from the tap.
-    ///
-    /// **IT MAKES RETURN GO THERE, and that AMENDS the 2026-08-31 ruling
-    /// rather than ignoring it.** That ruling — return is always the free
-    /// answer, never a silent keyed ask — exists because deferring to
-    /// "whichever agent was tapped last, or the app's default active provider"
-    /// spent against a key *nobody chose for this question*, with no visible
-    /// sign of which agent answered until the badge printed at the end. Both
-    /// halves of that premise are inverted here: this destination was chosen
-    /// FOR this question, one gesture ago, and it is the largest object on the
-    /// screen for the whole time you are typing. A return that then went to
-    /// the phone would be the §543 confusion exactly — a control saying one
-    /// thing while the keyboard did another.
-    ///
-    /// Cleared when the surface closes, so a new open starts on the device.
-    @State private var chosenAgent: AgentProvider?
-
-    /// THE RING IS ALLOWED TO FINISH (prd §577a, 2026-09-02).
-    ///
-    /// A keyed answer arrives and `answerStream.els` stops being empty, which
-    /// is the clock's own gate — so without this the blue drained and the ring
-    /// vanished mid-arc on the exact frame the thing you waited forty seconds
-    /// for landed. **A wait that ended should be seen to end.** For one beat
-    /// after the answer the surface stays blue, the arc snaps to full and
-    /// flashes once, and only then does the colour leave.
-    ///
-    /// It is a `Bool` and not a duration because the beat is fixed: this is a
-    /// full stop, not a progress bar.
-    @State private var askSettling = false
-
-    /// How long the wait really was, frozen at the settle.
-    ///
-    /// The clock is the only place this number has ever existed and it was
-    /// about to be thrown away — so it is kept, said once by the ring's own
-    /// last frame, and then carried into the answer's receipt line, where it
-    /// stops being a countdown and becomes a fact about the job. Nil for
-    /// everything that did not go through the clock.
-    @State private var askWaitSeconds: Int?
     /// The current "answer" is really a failure notice — no provenance badge
     /// belongs on it (2026-07-21). Reset at the start of every ask.
     @State private var answerFailed = false
@@ -313,66 +140,11 @@ struct Composer: View {
     /// The exact doc the last Find painted — kept only so `-findProbe` can log
     /// it verbatim. Never read by the UI.
     @State private var lastFindDoc: [String] = []
-    /// True once a keyed answer has landed in this conversation, so a typed
-    /// FOLLOW-UP stays on the agent that just answered instead of silently
-    /// dropping back to the on-device model — which never saw the keyed turn
-    /// and would answer "which of those…" with no idea what "those" means
-    /// (2026-07-21). Cleared by `close()` with the rest of the conversation.
-    @State private var conversationIsKeyed = false
     /// Monotonic ask generation — every new ask (and close) bumps it, and an
     /// answer Task that finishes after a newer ask started must not paint
     /// over the live answer (review 2026-07-13: a slow first answer was
     /// clobbering the follow-up that overtook it).
     @State private var askGeneration = 0
-    /// The configured agents, mirrored at the same three moments `keyAvailable`
-    /// is — and `keyAvailable` is now DERIVED from it rather than read
-    /// separately, so the two can never disagree about whether a key exists.
-    ///
-    /// PERF prd §579, and the note above was right about the cost while
-    /// being enforced in exactly one place. `AgentKey.configured` filters ALL
-    /// SEVEN providers through `TokenVault.get`, which is a
-    /// `SecItemCopyMatching` with `kSecReturnData` — an XPC round trip to
-    /// securityd that DECRYPTS the secret, per provider, with no short-circuit
-    /// (`filter` visits every element). The input bar called it twice per body
-    /// pass (the rail's `providers:`, the agents-link gate) and `offerKeyedAsk`
-    /// a third time, so a body pass cost up to ~21 decrypting keychain reads —
-    /// and the body reads `draft`, so it re-evaluates on every keystroke, on
-    /// the one path that has to finish inside a frame. That is the jitter.
-    ///
-    /// A mirror, not a cache with an invalidation rule: it is refreshed at the
-    /// raise and at each settle, which are the same moments `keyAvailable`
-    /// already trusted, so nothing about freshness changes — a key pasted in
-    /// Settings has always landed on the next open either way.
-    @State private var configuredAgents: [AgentProvider] = []
-    /// Whether a key is configured, mirrored once per settled answer — the
-    /// chip gate can't afford a Keychain round-trip per render (typing a
-    /// follow-up re-renders per keystroke).
-    private var keyAvailable: Bool { !configuredAgents.isEmpty }
-    /// The one-tap version of the same consent (2026-07-31, prd §242) for an
-    /// ask a SURFACE handed over already wanting a key (`chrome.askWithKey` —
-    /// a thing sheet's "Ask about this"): the on-device answer runs first
-    /// (unchanged — it's free, instant, private) and the keyed retry fires
-    /// itself the moment that settles, via the `inFlight` watcher below,
-    /// instead of waiting to be noticed and tapped a second time in the
-    /// settled verb row.
-    ///
-    /// The composer's own "Ask <agent>" chip stopped using this mechanism
-    /// (2026-08-31, `forceKeyedThisAsk` below) — a tap on THAT chip already
-    /// names the agent, so running the free answer first and then silently
-    /// swapping it for a keyed one read as the app changing its mind mid-
-    /// answer (reported: "the phone answers me first, then it switches and
-    /// says still waiting on bankr"). This mechanism still fits its own
-    /// surface fine: there the tap is on a THING, before any answer exists at
-    /// all, so there is nothing on screen yet to swap out from under anyone.
-    @State private var pendingKeyedFollowUp = false
-    /// The direct-tap version of consent (2026-08-31): "Ask <agent>" already
-    /// names which agent should answer, so `commit()`'s Task goes straight to
-    /// it — the same `stayKeyed` branch a mid-conversation follow-up already
-    /// takes — rather than running the free on-device pass first and
-    /// replacing it a moment later. One-shot: read and cleared the instant
-    /// `commit()` computes `stayKeyed`, so it can never leak into the NEXT
-    /// question typed after this one settles.
-    @State private var forceKeyedThisAsk = false
     /// The keepable text of a synthesis answer — a synthesis is one Insight
     /// carrying the prose (RootShell's proseDoc). Only that shape is worth
     /// keeping: a lookup answer IS the things, which already live in the feed;
@@ -589,26 +361,6 @@ struct Composer: View {
     // panel's head, the invitation is the field at the head rung, the send
     // pill is the control row's trailing item, and the reading below is
     // `askSubline`, unchanged.
-
-
-
-    // MARK: - The wait, as a clock (prd §577)
-
-
-
-
-    /// The chosen face at 132pt, with the ring around it.
-    ///
-    /// `typicalWait` is Bankr's own published figure (`BankrAgent.poll`'s note:
-    /// "most jobs land inside 30"), so the ring is a claim they made and not
-    /// one we invented — and past it the arc stops growing and the whole ring
-    /// rotates instead, which says "still going" without ever saying "nearly
-    /// there" about a job whose end nobody can predict.
-    /// Bankr's own published typical (`BankrAgent.poll`: "most jobs land inside
-    /// 30"), as a constant so the ring and the sentence it triggers can never
-    /// disagree about where the line is.
-    static let typicalKeyedWait = 30.0
-
 
 
 
@@ -842,46 +594,6 @@ struct Composer: View {
         // content never enters the effect.
         .task(id: isOpen) {
             if isOpen {
-                // A PICK IS ONLY LIVE IF WE ALREADY KNOW A KEY EXISTS (prd
-                // §577 amendment, reported 2026-09-02: "when i click 'bankr'
-                // it doesn't become active").
-                //
-                // `keyAvailable` mirrors the Keychain and was written in
-                // exactly TWO places, both of them AFTER an answer had
-                // settled. So on every fresh open it was still `false` — and
-                // `activeAskAgent` requires it before it will honour an
-                // explicit pick, so tapping a face on an open composer set
-                // `chosenAgent` and then lit nothing at all.
-                //
-                // The invisible half is worse than the visible one: `commit`'s
-                // keyed branch is gated on the same term, so the return key
-                // went to the phone while the largest object on the screen
-                // named an agent — §543's confusion exactly, committed by the
-                // control §577 built to end it.
-                //
-                // Once per OPEN, which is precisely what the "can't afford a
-                // Keychain round-trip per render" note was protecting (a
-                // follow-up re-renders per keystroke). This line used to say
-                // it was "strictly cheaper than what it sits beside", because
-                // the rail two hundred lines below read `AgentKey.configured`
-                // on every render — which was true, and was an argument for
-                // fixing the rail rather than for joining it. It is fixed
-                // (see `configuredAgents`), and this is now the read.
-                configuredAgents = AgentKey.configured
-                // AN AGENT IS ALWAYS PICKED WHEN ONE EXISTS (prd §1505; a
-                // tester: "it just does nothing when I query"). With no pick
-                // the foot's Ask went to the phone, so a person whose agent is
-                // their own server typed, sent, and saw no request in its log
-                // — and the phone answers nothing since §1047, so its key is
-                // gone. The active agent is lit before a word is typed, which
-                // is the visible choice the 2026-08-31 ruling asked for; a tap
-                // on another face takes the pick. Every send is then an
-                // explicit ask, so a failure draws its own line (§1502).
-                if chosenAgent == nil, let agent = AgentKey.active,
-                   configuredAgents.contains(agent) {
-                    chosenAgent = agent
-                    askProvider = agent
-                }
                 riseT0 = .now
                 risePhase("raise")
                 // Flip BEFORE the heavy synchronous work, then yield once —
@@ -1045,15 +757,8 @@ struct Composer: View {
                             liveBlock
                         } else if let turn = shownTurn {
                             turnBlock(question: turn.question, els: turn.els,
-                                      failed: turn.failed, keyed: turn.keyed,
-                                      agent: turn.agent, cloud: turn.cloud,
-                                      found: turn.found,
-                                      searchedWeb: turn.searchedWeb,
-                                      imagesSeen: turn.imagesSeen,
-                                      pagesRead: turn.pagesRead,
-                                      toolRounds: turn.toolRounds,
-                                      model: turn.model, verification: turn.verification,
-                                      waited: nil, live: false)
+                                      failed: turn.failed, cloud: turn.cloud,
+                                      found: turn.found, live: false)
                             historyPager
                         }
                         Color.clear.frame(height: 1).id("bottom")
@@ -1107,11 +812,6 @@ struct Composer: View {
                 // second answer you look at opens part-way down.
                 .onChange(of: browsing) { _, _ in
                     withAnimation(DS.Motion.standard) { proxy.scrollTo("top", anchor: .top) }
-                }
-                .onChange(of: inFlight) { was, now in
-                    guard was, !now, pendingKeyedFollowUp else { return }
-                    pendingKeyedFollowUp = false
-                    askWithKey()
                 }
                 .frame(maxHeight: .infinity)
                 // NO BOTTOM FADE (2026-09-03, reported: "when you type a
@@ -1205,14 +905,9 @@ struct Composer: View {
         } else {
             turnBlock(question: foundCurrent ? "" : currentQuestion,
                       els: answerStream.els,
-                      failed: answerFailed, keyed: keyedCurrent,
-                      agent: (askProvider ?? AgentKey.active)?.agent,
+                      failed: answerFailed,
                       cloud: cloudCurrent,
-                      found: foundCurrent,
-                      searchedWeb: keyedSearchedWeb, imagesSeen: keyedImagesSeen,
-                      pagesRead: keyedPagesRead, toolRounds: keyedToolRounds,
-                      model: keyedModel, verification: keyedVerification,
-                      waited: askWaitSeconds, live: true)
+                      found: foundCurrent, live: true)
         }
     }
 
@@ -1225,12 +920,8 @@ struct Composer: View {
     /// document (a brief, a Find, an answer with things attached) keeps going
     /// through `GenRender`, because there its rows ARE the answer.
     @ViewBuilder
-    private func turnBlock(question: String, els: GenEls, failed: Bool, keyed: Bool,
-                           agent: String?, cloud: Bool = false,
-                           found: Bool, searchedWeb: Bool,
-                           imagesSeen: Int, pagesRead: Int, toolRounds: Int,
-                           model: String?, verification: NearAIVerify.Outcome?,
-                           waited: Int?, live: Bool) -> some View {
+    private func turnBlock(question: String, els: GenEls, failed: Bool,
+                           cloud: Bool = false, found: Bool, live: Bool) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             if !question.isEmpty { AgentAskedCaption(question: question) }
             if live, inFlight, els.isEmpty {
@@ -1245,11 +936,7 @@ struct Composer: View {
                     .environment(\.genAgentAnswerContext, true)
             }
             if !failed, !(live && inFlight) {
-                provenanceBadge(keyed: keyed, agent: agent, searchedWeb: searchedWeb,
-                                imagesSeen: imagesSeen, pagesRead: pagesRead,
-                                toolRounds: toolRounds, model: model,
-                                cloud: cloud, found: found,
-                                verification: verification, waited: waited)
+                provenanceBadge(cloud: cloud, found: found)
             }
             if live, !proseStreaming, !inFlight { keepVerbs }
         }
@@ -1340,18 +1027,6 @@ struct Composer: View {
             .frame(height: 18)
             .padding(.bottom, DS.Space.s2)
             HStack(spacing: DS.Space.s2) {
-                AgentDestinationKeys(
-                    providers: configuredAgents,
-                    active: activeAskAgent,
-                    onAddAgent: onOpenAgents,
-                    thinking: inFlight,
-                    // `pickAgent` re-addresses a running question itself
-                    // (§580), so this must not test for it first — doing that
-                    // returned before the pick was recorded, which left a
-                    // mid-wait switch off `AskDestination.used` and out of
-                    // `chosenAgent`.
-                    onAgent: { provider in pickAgent(provider) })
-                .layoutPriority(0)
                 footSlot
             }
             .animation(DS.Motion.standard, value: hasDraft)
@@ -1376,21 +1051,9 @@ struct Composer: View {
     /// keys below could not say on their own, and its ground, which is the
     /// disclosure Bankr's seat owes on every screen that can reach it.
     private func destinationLine(now: Date) -> String {
-        let who = activeAskAgent?.agent
-            ?? AskDestination.deviceLabel(isMac: DS.isMac, isPad: DS.isPad)
-        // WORKING, AND FOR HOW LONG — in the small line rather than at the
-        // display rung. `askWaitSeconds` could never drive this: it is written
-        // once, by `closeWaitBeat`, when the ask SETTLES, so a live wait read
-        // it as nil and the clock sat on "0" for the whole minute (reported
-        // 2026-09-03, "the counter for time doesn't work, stays at 0"). It is
-        // DERIVED from `askStartedAt` against a clock the view already ticks,
-        // so there is no state left to forget to update.
-        if inFlight, let started = askStartedAt {
-            let seconds = max(0, Int(now.timeIntervalSince(started)))
-            return String(localized: "\(who) · working · \(seconds)s")
-        }
+        let who = AskDestination.deviceLabel(isMac: DS.isMac, isPad: DS.isPad)
         let ground: String
-        switch AskSubject.ground(forAgent: activeAskAgent?.rawValue) {
+        switch AskSubject.ground(forAgent: nil) {
         case .corpus, .search: ground = String(localized: "on your things")
         }
         return "\(who) · \(ground)"
@@ -1481,11 +1144,7 @@ struct Composer: View {
             // own things, which is what the destination's own ground line
             // says. What is lost is §215's separate promise that nothing was
             // written and no model ran. One line brings the key back.
-            if activeAskAgent == nil {
-                return FootVerb(title: String(localized: "Ask"), tone: .tint) { commit() }
-            } else {
-                return FootVerb(title: String(localized: "Send"), tone: .tint) { askDirectly() }
-            }
+            return FootVerb(title: String(localized: "Ask"), tone: .tint) { commit() }
         } else {
             // A ROUND MIC READS AS A FOURTH DESTINATION. Seen on the
             // simulator: three circles and then a fourth circle beside them,
@@ -1546,17 +1205,6 @@ struct Composer: View {
             && !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         chrome.askRequest = nil
         risePhase("consumed")
-        // A surface that asked for a KEYED answer (a thing sheet's "Ask about
-        // this") gets the same arc a tap on the verb gives: the free
-        // on-device answer runs first and the keyed one fires itself the
-        // moment it settles. Read and cleared together with the query, so a
-        // later plain ask can never inherit it. Only honoured when a key is
-        // actually configured — otherwise it would arm a follow-up that has
-        // nothing to run on.
-        if chrome.askWithKey {
-            pendingKeyedFollowUp = AgentKey.isConfigured
-            chrome.askWithKey = false
-        }
         fillDraft(query)
         // AN ASK WITH NO QUESTION YET (2026-08-20). A surface can hand the
         // shell context without a query — a thing sheet carrying an imported
@@ -1679,10 +1327,7 @@ struct Composer: View {
         // the paste heuristic from reading the one-shot set as a capture.
         fillDraft(q)
         try? await Task.sleep(for: .milliseconds(500))
-        // `-uiAnswerKeyed YES` takes the "Ask <agent>" door instead of the
-        // plain send — the one path a keyed failure line is drawn on
-        // (2026-10-24, the nothing-kept sentence).
-        if UserDefaults.standard.bool(forKey: "uiAnswerKeyed") { askDirectly() } else { commit() }
+        commit()
         #endif
     }
 
@@ -1722,35 +1367,9 @@ struct Composer: View {
         turns = []
         currentQuestion = ""
         keptCurrent = false
-        keyedCurrent = false
         cloudCurrent = false
-        keyedSearchedWeb = false
-        keyedImagesSeen = 0
-        keyedPagesRead = 0
-        keyedModel = nil
-        keyedVerification = nil
-        keyedToolRounds = 0
         answerFailed = false
         foundCurrent = false
-        conversationIsKeyed = false
-        // Cleared HERE, not just at askWithKey()'s own entry (2026-07-31):
-        // `commit()` only arms this inside its own typed-question branch,
-        // after voice/paste/navigate have already been ruled out — but if
-        // it's still armed when the composer closes mid-answer, leaving it
-        // set would fire the NEXT ask's unrelated inFlight-false transition
-        // out of context. `inFlight = false` two lines below would itself
-        // spuriously trigger the watcher on a stale flag too.
-        pendingKeyedFollowUp = false
-        forceKeyedThisAsk = false
-        // The rail's pick and the wait's stamp are both about ONE ask, so
-        // neither may outlive the surface (prd §577). A stale pick would make
-        // the next open's return key spend a key nobody chose this time — the
-        // exact hazard the 2026-08-31 ruling names — and a stale stamp would
-        // start the next clock somewhere in the past.
-        chosenAgent = nil
-        askStartedAt = nil
-        askSettling = false
-        askWaitSeconds = nil
         inFlight = false
         askGeneration += 1   // any in-flight answer Task retires silently
         path = NavigationPath()
@@ -1851,11 +1470,6 @@ struct Composer: View {
             // already live settles first, exactly as `commit()` does.
             if answering {
                 turns.append(ConvoTurn(question: currentQuestion, els: answerStream.els,
-                                       keyed: keyedCurrent, searchedWeb: keyedSearchedWeb,
-                                       imagesSeen: keyedImagesSeen, pagesRead: keyedPagesRead,
-                                       toolRounds: keyedToolRounds, model: keyedModel,
-                                       verification: keyedVerification,
-                                       agent: (askProvider ?? AgentKey.active)?.agent,
                                        cloud: cloudCurrent,
                                        failed: answerFailed,
                                        found: foundCurrent))
@@ -1864,14 +1478,7 @@ struct Composer: View {
             currentQuestion = query
             keptCurrent = false
             currentStreamed = false
-            keyedCurrent = false
             cloudCurrent = false
-            keyedSearchedWeb = false
-            keyedImagesSeen = 0
-            keyedPagesRead = 0
-            keyedModel = nil
-            keyedVerification = nil
-            keyedToolRounds = 0
             answerFailed = false
             foundCurrent = true
             // Nothing is in flight: the retriever already ran, synchronously.
@@ -1903,236 +1510,30 @@ struct Composer: View {
         DSHaptic.success()
     }
 
-    /// The small honest mark every answer wears — where it was made, and what
-    /// was actually done to make it, on the answer itself and on its settled
-    /// turn.
+    /// The small honest mark every answer wears — where it was made, on the
+    /// answer itself and on its settled turn.
     ///
-    /// BOTH paths are marked now (2026-07-21). The keyed answer always said
-    /// so; the on-device answer said nothing — which left the app's own
-    /// promise (this ran free, on your iPhone, and nothing left it) as the
-    /// silent default while the exception got all the words. `searchedWeb`
-    /// and `imagesSeen` are OBSERVED — the provider's own stream reported the
-    /// tool running — so this states what happened rather than what was
-    /// offered: an agent that could search but didn't never claims it did.
-    ///
-    /// `model` is the newest part and the one with the sharpest reason
-    /// (2026-08-23, prd §459). Two things now make the model that ANSWERED
-    /// differ from the one somebody chose, and both are only allowed to exist
-    /// because this line reports them: `openrouter/auto` picks per request and
-    /// names its choice nowhere else in the app, and a fallback chain recovers a
-    /// retired pin by quietly answering somewhere else. A chain without this
-    /// line would be exactly the fake status the rest of this badge exists to
-    /// prevent.
-    private func provenanceBadge(keyed: Bool, agent: String? = nil,
-                                 searchedWeb: Bool = false,
-                                 imagesSeen: Int = 0, pagesRead: Int = 0,
-                                 toolRounds: Int = 0, model: String? = nil,
-                                 cloud: Bool = false,
-                                 found: Bool = false,
-                                 verification: NearAIVerify.Outcome? = nil,
-                                 waited: Int? = nil) -> some View {
-        var parts: [String] = []
-        // HOW LONG IT TOOK (prd §577a). The clock is the only place this
-        // number has ever existed, and the settle was throwing it away — so it
-        // lands here, in the line that already says what was done, where it
-        // stops being a countdown and becomes a fact about the job. Optional
-        // and defaulted, so every existing call site is untouched and only a
-        // turn that actually went through the clock carries it.
-        if let waited, waited > 0 { parts.append(String(localized: "\(waited)s")) }
-        // Named only when it is NEWS — when what answered isn't what was asked
-        // for. On a direct key with a live pin the two agree and saying so
-        // every time would be noise on a line that has to stay scannable; the
-        // moment they disagree it is the most important thing here, because it
-        // means either the router chose, or the pin is dead and something else
-        // stepped in.
-        if keyed, let model, !model.isEmpty,
-           model != (AgentKey.active?.model ?? "") {
-            parts.append(String(localized: "via \(model)"))
-        }
-        // Searching your own things leads, because it is the one part of this
-        // list that describes work done on the corpus rather than away from
-        // it — and it is the only visible sign that the agent went looking
-        // instead of summarizing what it was handed.
-        if toolRounds == 1 {
-            parts.append(String(localized: "searched your things"))
-        } else if toolRounds > 1 {
-            parts.append(String(localized: "searched your things \(toolRounds) times"))
-        }
-        // Reading a page you saved sits BEFORE searching the web and is
-        // worded to keep them apart, because they are different promises: one
-        // opened a link that is already in your things, the other went out to
-        // pages you never kept. Collapsing both into "searched the web" would
-        // overstate the first and is exactly the conflation the stream reader
-        // had to be fixed to avoid.
-        if pagesRead == 1 {
-            parts.append(String(localized: "read 1 saved page"))
-        } else if pagesRead > 1 {
-            parts.append(String(localized: "read \(pagesRead) saved pages"))
-        }
-        if searchedWeb { parts.append(String(localized: "searched the web")) }
-        // THE SIGNATURE (2026-09-20, prd §848). NEAR AI's enclave signs the
-        // exact bytes of the answer, and this phone recovered the signer and
-        // compared it to the attested address before this line was drawn.
-        //
-        // Three states, and only two of them say anything. `.verified` earns
-        // the words. `.mismatch` takes them too, and loudly. `.unchecked` —
-        // the signature was not served, or the attestation did not answer —
-        // says NOTHING, because it is not a claim that failed, it is a claim
-        // nobody made; wording it as a doubt would be the same fake status
-        // §83 forbids, pointed the other way. `nil` is every other provider,
-        // which never claimed to sign anything.
-        switch verification {
-        case .verified:
-            parts.append(String(localized: "signature checked on \(DS.device)"))
-        case .mismatch:
-            parts.append(String(localized: "signature did not match"))
-        case .unchecked, .none:
-            break
-        }
-        if imagesSeen == 1 {
-            parts.append(String(localized: "read 1 screenshot"))
-        } else if imagesSeen > 1 {
-            parts.append(String(localized: "read \(imagesSeen) screenshots"))
-        }
-        let detail = parts.isEmpty ? "" : " · " + parts.joined(separator: " · ")
-        // A find gets its own words, not "Answered": nothing wrote this — the
-        // retriever ranked your own things and they're shown as they are.
-        // Collapsing the two would let the most trustworthy result in the app
-        // wear the same label as the least.
-        // THE MARK SAYS WHO (2026-08-31, the approved board): a keyed answer
-        // leads with the agent's own brand mark and name — never a key glyph
-        // (user: "it should have no icon or bankr icon"). The on-device answer
-        // keeps the locked phone, which is the promise, not a vendor.
-        // A cloud answer (prd §833) names Apple Intelligence and Private
-        // Cloud Compute both: the first is the seat the person turned on, the
-        // second is the promise that it left this phone and where it went.
-        let cloudAnswer = cloud && !keyed && !found
+    /// A find gets its own words, not "Answered": nothing wrote this — the
+    /// retriever ranked your own things and they're shown as they are. A
+    /// cloud answer (prd §833) names Apple Intelligence and Private Cloud
+    /// Compute both: the first is the switch the person turned on, the second
+    /// is the promise that it left this phone and where it went.
+    private func provenanceBadge(cloud: Bool = false, found: Bool = false) -> some View {
+        let cloudAnswer = cloud && !found
         let glyph = found ? "magnifyingglass" : (cloudAnswer ? "apple.intelligence" : "lock.iphone")
         let words = found ? String(localized: "Matched on \(DS.device) — nothing was written")
-                          // Your own model may have no key at all (§1478): its
-                          // badge says where it ran, never "with your key".
-                          : (keyed ? ((agent.map { $0 == AgentProvider.ownModel.agent
-                                          ? String(localized: "\($0) · on your server\(detail)")
-                                          : String(localized: "\($0) · with your key\(detail)") })
-                                      ?? String(localized: "Answered with your key\(detail)"))
-                                   : (cloudAnswer ? String(localized: "Apple Intelligence · Private Cloud Compute\(detail)")
-                                                  : String(localized: "On \(DS.device)")))
+                          : (cloudAnswer ? String(localized: "Apple Intelligence · Private Cloud Compute")
+                                         : String(localized: "On \(DS.device)"))
         return HStack(spacing: DS.Space.s1 + 2) {
-            if keyed, !found, let agent {
-                BridgeIcon(name: agent, size: DS.Face.badge, circular: true)
-                    .accessibilityHidden(true)
-            } else {
-                Image(systemName: glyph)
-                    .dsGlyph(.tick, weight: .regular)
-                    .accessibilityHidden(true)
-            }
+            Image(systemName: glyph)
+                .dsGlyph(.tick, weight: .regular)
+                .accessibilityHidden(true)
             Text(words)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .dsText(.label15)
-        // A failed signature is the one thing this line can say that is not a
-        // detail. It keeps the tertiary ramp everywhere else — the badge is
-        // furniture — and takes the warning ink only when a check actually RAN
-        // and disagreed, never when one could not run.
-        .foregroundStyle(verification?.isMismatch == true ? DS.destructiveInk : DS.textTertiary)
+        .foregroundStyle(DS.textTertiary)
         .padding(.horizontal, DS.Space.s4)
-    }
-
-    /// The ask-time keyed tap (2026-08-30, restored) — "Ask <agent>" is the
-    /// ONLY door to a keyed answer now: the plain send stays free-only, and
-    /// the settled verb row's own "Try with your key" pill is gone (it was
-    /// the same consent tap wearing a second, easy-to-miss shape once this
-    /// chip existed). A configured key answering EVERY question through
-    /// plain send was tried and reverted the same day — it removed the
-    /// explicit choice of whether a question is worth spending against the
-    /// key for, which is the opposite of what "Ask <agent>" exists to be
-    /// honest about.
-    ///
-    /// GOES STRAIGHT TO THE AGENT (2026-08-31) — no free pass first. The tap
-    /// already named who should answer, so running the on-device model first
-    /// and replacing its answer a moment later was the app appearing to
-    /// change its mind: "the phone answers me first, then it switches and
-    /// says still waiting on bankr". `forceKeyedThisAsk` makes `commit()`
-    /// take its existing `stayKeyed` branch — the SAME one a mid-conversation
-    /// follow-up already uses — for THIS first ask too, so a failed keyed
-    /// call still falls back to the free answer (that branch's own existing
-    /// behaviour), just never SHOWS the free answer when the keyed one works.
-    /// Let the ring finish, freeze the figure, then drain (prd §577a).
-    ///
-    /// Bounded by a fixed sleep and not by any state the answer path owns: the
-    /// blue must come down whatever happened, so nothing here can be left
-    /// waiting on a flag a failure path forgot to clear.
-    private func closeWaitBeat() {
-        guard embedded, keyedCurrent, turns.isEmpty, let started = askStartedAt,
-              !askSettling else { return }
-        askWaitSeconds = max(0, Int(Date.now.timeIntervalSince(started)))
-        withAnimation(DS.Motion.standard) { askSettling = true }
-        let gen = askGeneration
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(520))
-            // A newer ask overtook this one — its own beat owns the surface
-            // now, and clearing here would cut it short.
-            guard gen == askGeneration else { return }
-            withAnimation(DS.Motion.standard) { askSettling = false }
-        }
-    }
-
-    /// PICKING A DESTINATION — one verb, both pickers (prd §579).
-    ///
-    /// The rail and the capsule are two views of one choice, and they were two
-    /// copies of the handler: the capsule's cleared `chosenAgent` alone while
-    /// the rail's cleared `askProvider` too. Copies of a rule drift, and this
-    /// one decides where somebody's words — and their money — go, so it is one
-    /// function that both call.
-    ///
-    /// **A pick governs the NEXT ask, never the one running.** `askProvider`
-    /// is what a settling turn is labelled with (`(askProvider ?? …)?.agent`)
-    /// and the rail stays live while an answer streams, so clearing it
-    /// mid-flight would credit an agent's answer to whatever key happened to
-    /// be active. `chosenAgent` is cleared either way because `activeAskAgent`
-    /// already ignores it while in flight.
-    private func pickAgent(_ provider: AgentProvider) {
-        AskDestination.used(provider.rawValue)
-        chosenAgent = provider
-        guard !readdressed(to: provider) else { return }
-        askProvider = provider
-    }
-
-    /// PICKING A DESTINATION MID-WAIT RE-ADDRESSES THE QUESTION (2026-09-02,
-    /// user: "what would be the point of 'stopping' to switch models?").
-    ///
-    /// This AMENDS §579's "a pick governs the NEXT ask, never the one
-    /// running" in one direction only, and the reason is what that rule was
-    /// protecting: it exists so a stray tap cannot silently re-bill a running
-    /// job to somebody else. Changing your mind mid-wait is not a stray tap —
-    /// it is the same intent a pick always carries, and under the old rule it
-    /// cost three gestures (stop, retype or re-pick, send) for a question the
-    /// app was already holding.
-    ///
-    /// **This is the one resend that is safe, and the reason is the change of
-    /// ADDRESS.** `askConsole` refuses a Retry because a second identical job
-    /// on an agent that can act can act twice; re-addressing is not that — it
-    /// is one question asked of somebody else, and the tile you pressed is
-    /// the consent, exactly as it is for any other send.
-    ///
-    /// Returns true when it took the ask, so the caller stops. Never while
-    /// RECORDING (a voice capture has no committed question yet, and agents
-    /// stand down there anyway) and never onto the destination already
-    /// answering — that is a no-op somebody would read as a cancel.
-    @discardableResult
-    private func readdressed(to provider: AgentProvider?) -> Bool {
-        let words = currentQuestion
-        guard inFlight, !isRecording, provider != activeAskAgent,
-              !words.isEmpty else { return false }
-        withdrawAsk(keepingWords: false)
-        // The pick survives the withdrawal — it clears the turn, not the
-        // address — and the ask is re-committed through the one door that
-        // turns words into a question.
-        chosenAgent = provider
-        askProvider = provider
-        draft = words
-        commit()
-        return true
     }
 
     /// STOP — leave the wait, on purpose (2026-09-02, user: "need an easy way
@@ -2144,11 +1545,6 @@ struct Composer: View {
     /// wait for, sitting in the thread as if it were an answer. The turn is
     /// withdrawn instead; nothing you did not ask for is left on screen.
     ///
-    /// **What it claims is narrow.** A keyed ask is a job on somebody else's
-    /// server and our cancel does not reach it — `BankrAgent`'s timeout ruling
-    /// ("telling somebody their swap did not happen when we simply stopped
-    /// watching is the worse of the two lies"). So a keyed stop says, in a
-    /// flash rather than a card, that the job may still be running there.
     private func stopAsk() {
         withdrawAsk(keepingWords: false)
     }
@@ -2157,24 +1553,18 @@ struct Composer: View {
     ///
     /// The mechanism is the one this file already trusts: bumping
     /// `askGeneration` retires every partial, result and settle, so nothing
-    /// can paint over the field a minute later. The blue's closing beat is
-    /// played BEFORE the flags come down — `closeWaitBeat` is gated on
-    /// `keyedCurrent`, which is cleared below.
+    /// can paint over the field a minute later.
     private func withdrawAsk(keepingWords: Bool) {
         guard inFlight else { return }
         DSHaptic.tap()
         askGeneration += 1
-        askWaitSeconds = max(0, Int(Date.now.timeIntervalSince(askStartedAt ?? .now)))
-        let agent = keyedCurrent ? (askProvider ?? AgentKey.active)?.agent : nil
         let words = currentQuestion
-        closeWaitBeat()
         withAnimation(DS.Motion.standard) {
             proseStreaming = false
             inFlight = false
             answering = false      // the turn is withdrawn, not settled
             answerFailed = false
             currentStreamed = false
-            keyedCurrent = false
             cloudCurrent = false
             currentQuestion = ""
         }
@@ -2182,156 +1572,6 @@ struct Composer: View {
         if keepingWords {
             draft = words
             fieldFocused = true
-        }
-        if let agent {
-            chrome.flash(String(localized: "Stopped waiting — the job may still be running on \(agent)."))
-        }
-    }
-
-    private func askDirectly() {
-        forceKeyedThisAsk = true
-        commit(forceAsk: true)
-    }
-
-    /// WHO THIS ASK IS GOING TO — the capsule's fill (2026-09-01, user: "when
-    /// you tap 'ask bankr' the phone button stays blue so you can't tell the
-    /// bankr thing is activated"). nil is the device.
-    ///
-    /// Two questions, and the split is the whole of it. WHILE AN ASK IS
-    /// RUNNING the answer is who is answering it — `keyedCurrent`, which the
-    /// keyed fallback clears the moment the agent fails and the on-device
-    /// model takes over, so a failed Bankr call hands the fill back rather
-    /// than crediting Bankr with a phone-written answer (§83, on the badge's
-    /// own subject). ONCE IT HAS SETTLED the answer is where the NEXT plain
-    /// send goes, which is `commit`'s own `stayKeyed` term spelled the same
-    /// way — a keyed conversation keeps typed follow-ups on the agent, so a
-    /// device pill lit there names a destination the return key does not use.
-    ///
-    /// Reads no keychain: `keyAvailable` is the mirror the chip gate already
-    /// keeps (one read per settle, because a follow-up re-renders this per
-    /// keystroke) and `askProvider` is resolved once per keyed ask at its
-    /// start, never here.
-    private var activeAskAgent: AgentProvider? {
-        // An explicit pick wins over every inference (prd §577). It is only
-        // non-nil once somebody has tapped a face, so every shipped path — the
-        // capsule's fill, a keyed conversation's follow-up, a free answer's
-        // settle — behaves exactly as it did before the rail existed.
-        if !inFlight, let chosenAgent, keyAvailable { return chosenAgent }
-        let keyed = inFlight ? keyedCurrent : (conversationIsKeyed && keyAvailable)
-        return keyed ? askProvider : nil
-    }
-
-    /// The BYO-key RETRY, and only the retry: the same question — the one
-    /// already in `currentQuestion` — re-answered by the person's own agent
-    /// key. The on-device answer settles into the thread first, so the two sit
-    /// side by side; the tap is the consent, the badge is the receipt, and a
-    /// failure is worded plainly (never faked).
-    ///
-    /// **IT DOES NOT SEND A DRAFT, and that is not a detail (prd §579).**
-    /// `currentQuestion` is written by `commit()` alone, so calling this to
-    /// send typed words asks the PREVIOUS question — or, on a first send,
-    /// returns at the guard below and does nothing at all, silently, with the
-    /// words still sitting in the field. That shipped: both embedded send
-    /// doors routed here once a destination could be picked, so with an agent
-    /// chosen the send pill and the return key were dead controls on the first
-    /// message of every conversation. **A draft is sent with `askDirectly()`.**
-    /// Guarded mechanically in `ask-destination-selftest.sh`, because a rule
-    /// with no check is one this repo has re-broken before.
-    private func askWithKey() {
-        let q = currentQuestion
-        guard !q.isEmpty, !inFlight else { return }
-        DSHaptic.tap()
-        // The clock starts HERE and not at the first poll — the submit request
-        // is part of the wait, and a clock that begins two seconds in reports
-        // a shorter wait than the person had.
-        askStartedAt = .now
-        // NAME THE AGENT BEFORE THE ASK, not per render (2026-09-01). This
-        // path is reached with `askProvider` nil whenever a surface handed the
-        // ask over (`chrome.askWithKey`), and `answerWithKey` resolves that nil
-        // to `AgentKey.active` for itself — so without pinning it here the
-        // capsule would have to make the same keychain read on every keystroke
-        // of the follow-up to light the segment that is actually answering.
-        // One read, at the one moment the answer is decided.
-        if askProvider == nil { askProvider = AgentKey.active }
-        withAnimation(DS.Motion.standard) {
-            if answering {
-                turns.append(ConvoTurn(question: currentQuestion, els: answerStream.els,
-                                       keyed: keyedCurrent, searchedWeb: keyedSearchedWeb,
-                                       imagesSeen: keyedImagesSeen, pagesRead: keyedPagesRead,
-                                       toolRounds: keyedToolRounds, model: keyedModel,
-                                       verification: keyedVerification,
-                                       agent: (askProvider ?? AgentKey.active)?.agent,
-                                       cloud: cloudCurrent,
-                                       failed: answerFailed,
-                                       found: foundCurrent))
-            }
-            answering = true
-            inFlight = true
-            keyedCurrent = true
-            keptCurrent = false
-            currentStreamed = false
-            keyedSearchedWeb = false   // observed per answer, never carried over
-            keyedImagesSeen = 0
-            keyedPagesRead = 0
-            keyedModel = nil
-            keyedVerification = nil
-            keyedToolRounds = 0
-            answerFailed = false
-            foundCurrent = false       // a keyed retry is an answer, not a find
-            // keepableAskKind is NOT reset here: askWithKey() re-asks the
-            // SAME currentQuestion, so the kind commit() already recognized
-            // for it is still correct throughout the retry.
-        }
-        askGeneration += 1
-        let gen = askGeneration
-        let waitLine = "Asking with your key…"
-        answerStream.paint(["root = Stack([w])", "w = Insight(\"\(waitLine)\")"])
-        Task { @MainActor in
-            // Prose arrives live over the network now (2026-07-21) — paint
-            // each growing snapshot the same way the on-device path does
-            // (commit()'s onProseDoc), with the same stale-ask guard.
-            var streamed = false
-            let outcome = await answerWithKey(q, askProvider) { partialDoc in
-                guard gen == askGeneration else { return }
-                streamed = true
-                currentStreamed = true   // a real synthesis — keepable
-                proseStreaming = true
-                answerStream.paint(partialDoc)
-            }
-            // Closed, or a newer ask overtook this one — retire silently.
-            guard isOpen, gen == askGeneration else { return }
-            withAnimation(DS.Motion.standard) { proseStreaming = false; inFlight = false }
-            configuredAgents = AgentKey.configured
-            switch outcome {
-            case .success(let answer):
-                currentStreamed = true   // a keyed synthesis is keepable too
-                keyedSearchedWeb = answer.searchedWeb
-                keyedImagesSeen = answer.imagesSeen
-                keyedPagesRead = answer.pagesRead
-                keyedModel = answer.model
-                keyedVerification = answer.verification
-                keyedToolRounds = answer.toolRounds
-                // From here a typed follow-up stays on the agent that just
-                // answered — it has the context the on-device model doesn't.
-                conversationIsKeyed = true
-                DSHaptic.success()   // a real keyed answer landed — the honest tick
-                // Prose already painted its way in live; settle on the final
-                // doc instantly (it may add a grounded "Found" row after the
-                // prose). A doc that never streamed (an early failure before
-                // any text arrived) still gets the typewriter reveal.
-                if streamed { answerStream.paint(answer.doc) }
-                else { answerStream.stream(answer.doc) }
-            case .failure(let failure):
-                keyedCurrent = false     // no keyed answer arrived — no badge
-                answerFailed = true      // …and this isn't an answer at all
-                // Each failure says what actually happened (2026-07-21). The
-                // old single line blamed the key for every one of them, which
-                // is a lie when the model simply declined or the network
-                // dropped — and it sent people to Settings to "fix" a key
-                // that was never the problem.
-                answerStream.stream(["root = Stack([w])",
-                                     "w = Insight(\"\(failure.line)\")"])
-            }
         }
     }
 
@@ -2399,7 +1639,7 @@ struct Composer: View {
 
     /// What the chosen destination will actually read from.
     private var askGround: AskSubject.Ground {
-        AskSubject.ground(forAgent: activeAskAgent?.rawValue)
+        AskSubject.ground(forAgent: nil)
     }
 
 
@@ -2491,16 +1731,6 @@ struct Composer: View {
                     // newlines (it inserts more than one character at once).
                     if new.count - old.count == 1, new.hasSuffix("\n") {
                         draft = String(new.dropLast())
-                        // Return is ALWAYS the free answer, never a silent
-                        // keyed ask (2026-08-31, user ruling, asked directly:
-                        // with several agents connected, deferring to
-                        // whichever one was tapped last — or the app's
-                        // default "active" provider if none ever was — spent
-                        // against a specific key nobody chose for THIS
-                        // question, with no visible sign of which agent
-                        // answered until the badge printed at the end. "Ask
-                        // <agent>" stays the one and only door to a keyed
-                        // answer — tapping its own chip, never the keyboard.
                         if hasDraft { commit() }
                         return
                     }
@@ -2548,44 +1778,6 @@ struct Composer: View {
                 "did", "does", "do", "is", "are", "can", "show", "find"].contains(first)
     }
 
-    /// Whether the per-provider "Ask <agent>" chip row shows at all — one
-    /// chip per configured key, the ONE door to a keyed answer (2026-08-30).
-    ///
-    /// The plain send dot no longer hides while this is true (reversed
-    /// 2026-08-31, user ruling): it and the chips used to submit the SAME
-    /// draft to the SAME place, which made showing both a real "which one do
-    /// I tap" collision — but Return and the dot are the free answer only
-    /// now, always, however many keys are configured, so the two rows are
-    /// genuinely different verbs and both stay visible on purpose.
-    /// `takeChips`' own `offerKeyed` reads this same property, so the chip
-    /// row's presence and this property's name can never drift apart.
-    ///
-    /// No longer gated on `draftIsQuestion` (2026-08-30, user: "it should say
-    /// ask bankr always... that way it's not confusing") — that heuristic is
-    /// an exact first-word match ("what"/"how's"/…) and every gap in it
-    /// ("wahjts my balance", "what's" briefly missing) read as Bankr itself
-    /// being broken rather than as a word list not recognizing the draft.
-    /// Any typed text with a key configured offers the ask now, question or
-    /// not — simpler to reason about and immune to the whole class of gap.
-    ///
-    /// No longer excludes a paste or a NavigateCommand match either
-    /// (2026-08-30, user: "it should show ask bankr no matter what") — those
-    /// exclusions existed only so the chip could never become a dead
-    /// control, which mattered while `askDirectly()` still ran through
-    /// `commit()`'s ordinary branching and could silently save or navigate
-    /// instead. `askDirectly()` now calls `commit(forceAsk: true)`, which
-    /// skips both of those branches outright, so there is no longer a wrong
-    /// outcome left for either case to guard against — the chip can show
-    /// unconditionally because it is now unconditionally correct.
-    /// `!isRecording` is the one real requirement left: there is no
-    /// committed text yet to ask about while a voice capture is running.
-    private var offerKeyedAsk: Bool {
-        hasDraft && !isRecording && keyAvailable
-    }
-
-
-
-
     /// Re-reads the draft for a date (NSDataDetector) — called on each edit.
     /// Cheap at typing cadence; cached in `detectedDate` so the band and the
     /// Calendar jump read one value.
@@ -2601,40 +1793,7 @@ struct Composer: View {
     }
 
 
-    /// `forceAsk` (2026-08-30, user: "it should show ask bankr no matter
-    /// what... let them" — any typed text, ANY topic, always asks when
-    /// that's what was explicitly tapped) — set only by `askDirectly()`.
-    /// "Ask <agent>" is an unambiguous statement of intent: the person
-    /// tapped a control whose whole label says what it does, so it must
-    /// never fall through to a DIFFERENT verb (navigating away) based on a
-    /// guess about the text — that guess is exactly what `NavigateCommand`
-    /// is, useful for the PLAIN send dot (which has to infer intent from the
-    /// text alone) and beside the point once intent is already stated by
-    /// which control was tapped. `isRecording` is the one branch `forceAsk`
-    /// does NOT skip — there is no committed text to ask about yet while a
-    /// voice capture is still running, force or not.
-    private func commit(forceAsk: Bool = false) {
-        // THE PICK DECIDES WHERE A PLAIN SEND GOES (prd §577). See
-        // `chosenAgent` for why this amends the 2026-08-31 "return is always
-        // the free answer" ruling rather than ignoring it: that ruling
-        // protects against spending a key nobody chose for this question, and
-        // here the destination was chosen for it and has been the largest
-        // object on the screen ever since.
-        //
-        // Voice and a navigate command are deliberately BEFORE this: a voice
-        // note is a capture whatever is picked (`AskDestinationCapsule`'s own
-        // rule — agents stand down while recording), and "go to Wallet" is a
-        // navigation, not a question anybody meant to pay for.
-        if !isRecording, !forceAsk, chosenAgent != nil, hasDraft, keyAvailable,
-           NavigateCommand.parse(draft, tags: [], sources: knownSources()) == nil {
-            // `askDirectly()`, never `askWithKey()` — see `sendPill`. This
-            // branch returns BEFORE the `currentQuestion = draft` below it, so
-            // routing straight to the retry verb asked the empty string on the
-            // first send and the PREVIOUS question on every one after it.
-            // `forceAsk` is what stops the re-entry recursing back into here.
-            askDirectly()
-            return
-        }
+    private func commit() {
         if isRecording {
             // VOICE ON THIS SURFACE IS DICTATION, NOT A CAPTURE (2026-09-03,
             // reported: "once you record your voice… save it to your things
@@ -2661,7 +1820,7 @@ struct Composer: View {
             // misheard word becomes an instruction to an agent with a wallet.
             endDictation()
             return
-        } else if !forceAsk, let intent = NavigateCommand.parse(draft, tags: [],
+        } else if let intent = NavigateCommand.parse(draft, tags: [],
                                                      sources: knownSources()) {
             // A place, named — go there. Reads only (a navigation), so no
             // proposal needed; the composer closes and the shell moves.
@@ -2676,35 +1835,10 @@ struct Composer: View {
             // ask or close, so its typewriter reveal never gets cut.
             if answering {
                 turns.append(ConvoTurn(question: currentQuestion, els: answerStream.els,
-                                       keyed: keyedCurrent, searchedWeb: keyedSearchedWeb,
-                                       imagesSeen: keyedImagesSeen, pagesRead: keyedPagesRead,
-                                       toolRounds: keyedToolRounds, model: keyedModel,
-                                       verification: keyedVerification,
-                                       agent: (askProvider ?? AgentKey.active)?.agent,
                                        cloud: cloudCurrent,
                                        failed: answerFailed,
                                        found: foundCurrent))
             }
-            // A follow-up in a conversation the person already took to their
-            // own agent stays there (2026-07-21). Before this, a typed
-            // follow-up after a keyed answer silently dropped back to the
-            // on-device model — which never saw the keyed turn, so "which of
-            // those…" was answered by a model with no idea what "those" meant.
-            //
-            // `forceKeyedThisAsk` (2026-08-31) takes the same branch for an
-            // explicit "Ask <agent>" tap, even on the FIRST question of a
-            // conversation — `askDirectly()`'s own reason. Read and cleared
-            // together, right here, so it can only ever govern the ask it was
-            // set for.
-            let stayKeyed = forceKeyedThisAsk || (conversationIsKeyed && keyAvailable)
-            // An explicit "Ask <agent>" (the chip, or the agent picked as
-            // where a send goes, which routes through `askDirectly()`) is
-            // owed its failure; only a follow-up falls back (prd §1502).
-            let askedExplicitly = forceKeyedThisAsk
-            forceKeyedThisAsk = false
-            // Pin who answers, for `activeAskAgent` — see `askWithKey()` for
-            // why this is resolved here rather than in the capsule's body.
-            if stayKeyed, askProvider == nil { askProvider = AgentKey.active }
             // The question lift (delight, 2026-07-21): the header's entrance
             // and the berry's fade-in ride the same animated commit as the
             // rest of "a new ask just started."
@@ -2713,14 +1847,7 @@ struct Composer: View {
                 currentQuestion = draft
                 keptCurrent = false
                 currentStreamed = false
-                keyedCurrent = stayKeyed
                 cloudCurrent = false
-                keyedSearchedWeb = false   // observed per answer
-                keyedImagesSeen = 0
-                keyedPagesRead = 0
-                keyedModel = nil
-            keyedVerification = nil
-                keyedToolRounds = 0
                 answerFailed = false
                 foundCurrent = false       // this is an ANSWER, not a find
                 inFlight = true
@@ -2737,9 +1864,7 @@ struct Composer: View {
             // stays up, which used to be exactly this comment's fear stated
             // two callers away rather than fixed here. Invisible for a fast
             // on-device answer (the window closes before anyone notices) and
-            // total for a slow keyed one — this is why "Ask Bankr" read as
-            // broken: Bankr's answer can take a minute, so the hidden window
-            // was the whole wait, not a flicker. Focus is never restored
+            // total for a slow one. Focus is never restored
             // automatically once the answer settles either (2026-08-30, see
             // the settle-time comment below) — a follow-up costs one tap on
             // the field now, the same as every tapped ask already required.
@@ -2804,66 +1929,12 @@ struct Composer: View {
                 // Cleared before the answer runs, so an answer no model wrote
                 // (the scoring doc) never inherits the last turn's cloud badge.
                 AskModel.markAnswered(cloud: false)
-                let finalDoc: [String]
-                if stayKeyed {
-                    // The follow-up stays on the agent that answered last. A
-                    // failure here falls back to the on-device answer rather
-                    // than dead-ending the conversation — the local model
-                    // still knows the corpus, it just lacks the keyed turn.
-                    // Bound as `keyed`, not `answer` — `answer` is the
-                    // on-device closure this same block falls back to, and
-                    // one name for both reads as a bug.
-                    switch await answerWithKey(q, askProvider, paintPartial) {
-                    case .success(let keyed):
-                        keyedSearchedWeb = keyed.searchedWeb
-                        keyedImagesSeen = keyed.imagesSeen
-                        keyedPagesRead = keyed.pagesRead
-                        keyedModel = keyed.model
-                        keyedVerification = keyed.verification
-                        keyedToolRounds = keyed.toolRounds
-                        finalDoc = keyed.doc
-                        // Was already true for the pre-existing mid-
-                        // conversation case (it's how `stayKeyed` got here);
-                        // for `forceKeyedThisAsk`'s FIRST ask it wasn't, and
-                        // without setting it here a plain typed follow-up
-                        // would silently drop back to the free model —
-                        // `askWithKey()`'s own success path sets this for the
-                        // identical reason.
-                        conversationIsKeyed = true
-                    case .failure(let failure):
-                        keyedCurrent = false
-                        // AN EXPLICIT ASK IS OWED ITS FAILURE (prd §1502).
-                        // A tapped "Ask <agent>" that fails — no model chosen,
-                        // the server unreachable, a timeout, a refusal — says
-                        // so in the failure's own line, as `askWithKey()`
-                        // draws every failure. It used to fall back to the
-                        // phone's answer under the phone's badge, so a person
-                        // whose server never saw a request read a normal
-                        // answer and could not tell their agent was not asked
-                        // (2026-10-24, a tester: "nothing is hitting my local
-                        // server"). Nothing kept is nothing for either model
-                        // to answer over, so it says so on a follow-up too.
-                        // Only a follow-up's other failures fall back: the
-                        // phone still knows the corpus, it just lacks the
-                        // keyed turn, and its badge says who answered.
-                        var owedItsLine = askedExplicitly
-                        if case .nothingKept = failure { owedItsLine = true }
-                        if owedItsLine {
-                            answerFailed = true
-                            finalDoc = ["root = Stack([w])", "w = Insight(\"\(failure.line)\")"]
-                        } else {
-                            finalDoc = await answer(q, paintPartial, paintDocument)
-                        }
-                    }
-                } else {
-                    finalDoc = await answer(q, paintPartial, paintDocument)
-                }
+                let finalDoc = await answer(q, paintPartial, paintDocument)
                 // A newer ask (or close) overtook this one — its answer owns
                 // the stream now; this one retires silently.
                 guard gen == askGeneration else { return }
-                // What answered, read once (prd §833): a keyed answer is the
-                // key's, and only an on-device-path answer can be the cloud's.
-                cloudCurrent = !keyedCurrent && AskModel.lastAnsweredInCloud
+                // What answered, read once (prd §833).
+                cloudCurrent = AskModel.lastAnsweredInCloud
                 // Prose already painted its way in; settle on the final text.
                 // A lookup or the fallback never streamed, so reveal it with
                 // the typewriter (unchanged behaviour).
@@ -2871,33 +1942,6 @@ struct Composer: View {
                     proseStreaming = false
                     inFlight = false
                 }
-                // The wait's full stop (prd §577a) — fired here rather than at
-                // the ring, because this is the one line every keyed answer
-                // passes through, success and fallback alike, and a beat that
-                // only played on the happy path would leave the blue standing
-                // over an error.
-                closeWaitBeat()
-                // A KEYED CONVERSATION RE-ARMS ITS FIELD (prd §577b), which
-                // relaxes 2026-08-30's "focus is never restored automatically"
-                // for one case rather than reversing it.
-                //
-                // That ruling is about the DEVICE, where the answer is a
-                // document you have just been given and a keyboard covering it
-                // is the app talking over itself. A keyed turn is a
-                // conversation: Bankr replies in a few sentences and the
-                // commonest next act is "ok, do it" — and a plain follow-up
-                // stays on the same agent by `conversationIsKeyed`, so the
-                // field is where you were already going. The keyboard costs
-                // nothing over three lines of prose.
-                //
-                // Scoped hard: a keyed turn, a real answer (never a failure
-                // notice, where the next act is fixing a key and not asking
-                // again), and only while the surface is up.
-                if isOpen, embedded, keyedCurrent, !answerFailed,
-                   !docHasFallback(finalDoc) {
-                    fieldFocused = true
-                }
-                configuredAgents = AgentKey.configured   // one read per settle
                 // The settle haptic is keyed to honesty (delight, 2026-07-21):
                 // real content earns the tick, the "nothing matches" fallback
                 // earns nothing — celebrating a miss would violate the
@@ -2934,18 +1978,9 @@ struct Composer: View {
                 // the instant it happens — `inFlight` had just gone false one
                 // paragraph up, so this refocus was the LAST term flipping
                 // true, and it hid the document column it had just finished
-                // filling. Two confirmed reports were this exact collision
-                // wearing different clothes: a keyed follow-up whose free
-                // answer flashed and vanished before Bankr's own answer could
-                // even start ("displays for a few seconds, no Bankr part
-                // arrives" — patched narrower, with `!pendingKeyedFollowUp`,
-                // before this was understood to be the general case), and a
-                // plain "what's going on" brief that rendered and then
-                // reverted to the idle screen on its own ("shows me and then
-                // refreshes back"). Both were this line. Restoring focus
-                // automatically is retired rather than patched a third time
-                // — a follow-up now costs one tap on the field, same as it
-                // already did for every tapped ask.
+                // filling ("shows me and then refreshes back"). Restoring
+                // focus automatically is retired — a follow-up costs one tap
+                // on the field, same as it already did for every tapped ask.
             }
         }
     }

@@ -655,7 +655,7 @@ ok(NotifyDigest.card((0..<12).map { kinded("c\($0)", "Bluesky", .repliesReceived
    "the card draws no more than its cap")
 ok(card.rows.first?.app == "X" && card.rows[1].who == "linda",
    "the card reads in the banner's order, and a row carries who acted")
-ok(NotifyDigest.card([pictured("w", "Wallet", at: at(8)), pictured("x", "X", at: at(20))])!
+ok(NotifyDigest.card([pictured("w", "Wallet", at: at(8)), pictured("x", "Coinbase", at: at(20))])!
      .rows.first?.app == "Wallet",
    "an app with no lock screen of its own leads the card, however old its news")
 ok(card.rows.first(where: { $0.app == "X" })?.round == true && card.rows[1].round == false,
@@ -988,23 +988,23 @@ func runFixtures() {
     ok(NotifySweep.classify(row(ref: "wallet:across:0xabc", tags: ["Across", "waiting"]), now: now) == nil,
        "an Across move still waiting says nothing: you just sent it")
     // ── prd §1881: Work's Needs you, never a new item merely landing ─────
-    ok(NotifySweep.classify(row(ref: "github:notif:1", source: "GitHub", tags: ["ask"]), now: now) == .needsYou,
+    ok(NotifySweep.classify(row(ref: "polar:dispute:1", source: "Polar", tags: ["ask"]), now: now) == .needsYou,
        "a Work ask of you is told")
-    ok(NotifySweep.classify(row(ref: "github:notif:2", source: "GitHub", tags: []), now: now) == nil,
+    ok(NotifySweep.classify(row(ref: "polar:dispute:2", source: "Polar", tags: []), now: now) == nil,
        "a Work row that asks nothing of you stays a row")
-    // One alarm that flaps lands a row per evaluation: one ask per sweep.
+    // One thing that flaps lands a row per evaluation: one ask per sweep.
     let flaps = (0..<5).map { i -> Thing in
-        let t = row(ref: "aws:alarm:api:ALARM:\(i)", source: "AWS", tags: ["ask"])
+        let t = row(ref: "polar:dispute:api:\(i)", source: "Polar", tags: ["ask"])
         t.title = "prod-api-5xx"
         t.capturedAt = now.addingTimeInterval(Double(-i * 60))
         return t
     }
-    let other = row(ref: "aws:alarm:db:ALARM:1", source: "AWS", tags: ["ask"])
+    let other = row(ref: "polar:dispute:db:1", source: "Polar", tags: ["ask"])
     other.title = "db-cpu"
     other.capturedAt = now
     let asks = NotifySweep.plans(things: flaps + [other], now: now).plans.filter { $0.kind == .needsYou }
     ok(asks.count == 2, "one ask per alarm in a sweep, not one per evaluation (got \(asks.count))")
-    ok(asks.contains { $0.id == "ask:AWS:prod-api-5xx:" + NotifySweep.dayKey(now) },
+    ok(asks.contains { $0.id == "ask:Polar:prod-api-5xx:" + NotifySweep.dayKey(now) },
        "an ask is told once a day by what it says, so the next evaluation's row is not news")
 
     // ── Safe config (prd §1249): a new fallback handler or new code is the
@@ -1033,15 +1033,11 @@ func runFixtures() {
     ok(NotifySweep.classify(row(ref: "wallet:approval:ethereum:0xabc:1700000000"), now: now) != .positionAtRisk,
        "an approval ref is not mistaken for a risk crossing")
 
-    // ── runningLow: four bridges, one kind ─────────────────────────────────────
-    ok(NotifySweep.classify(row(ref: "openrouter:credits:low:1700000000", source: "OpenRouter"), now: now)
-       == .runningLow, "OpenRouter's low-credit crossing classifies as runningLow")
+    // ── runningLow: two bridges, one kind ─────────────────────────────────────
     ok(NotifySweep.classify(row(ref: "bitrefill:balance:low:1700000000", source: "Bitrefill"), now: now)
        == .runningLow, "Bitrefill's low-balance crossing classifies as runningLow")
     ok(NotifySweep.classify(row(ref: "stripe:runway:low:1700000000", source: "Stripe", tags: ["Runway"]), now: now)
        == .runningLow, "Stripe's runway-low crossing classifies as runningLow")
-    ok(NotifySweep.classify(row(ref: "github:ratelimit:low:1700000000", source: "GitHub"), now: now)
-       == .runningLow, "GitHub's rate-limit crossing classifies as runningLow")
     // The stripe:runway: prefix must win BEFORE the tag-based Stripe dispute/
     // silence block further down `classify` — a runway row carries no
     // "Dispute"/"Silence" tag, so if the prefix check didn't return early

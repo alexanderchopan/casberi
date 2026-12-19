@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import EventKit
 
 /// SOURCES, THE MASTER LIST (prd §1136 items 3–6, user: "i do feel some
 /// master list … is lacking"; "people can 'add' in these settings"; then "lets
@@ -36,9 +35,6 @@ struct SettingsHome: View {
     /// (focused, or holding words) the folders step aside for its rows.
     @State private var searching = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The Track tray of an app that needs only a name (prd §1119), raised
-    /// by a door that named it (prd §1234; the Apps screen's until then).
-    @State private var trackPick: TrackPick?
     /// **APPS STANDS UNDER ACTIVITY TOO (prd §1839).** The same view in
     /// three shapes: its own page (`.page`); Activity's panel, its heading,
     /// field and folders with no title (`.panel`); and the folder that panel
@@ -64,7 +60,7 @@ struct SettingsHome: View {
         switch mode {
         case .page:   pageBody
         case .panel:  panelBody
-        case .folder: risesOnActivity(folderOverlay)
+        case .folder: folderOverlay
         }
     }
 
@@ -96,25 +92,6 @@ struct SettingsHome: View {
         // what it finds stands above the keyboard.
         .onChange(of: searching) { _, on in
             if on { chrome.feedJump = FeedScreen.appsPanelName }
-        }
-        .modifier(RisesOnActivity(trackPick: $trackPick,
-                                  tray: { AnyView(trackTray($0)) }))
-    }
-
-    /// What an app opened from Activity's panel or its folder raises: an
-    /// app's Track tray (prd §1119). Inside Activity's list it only rises; a
-    /// `navigationDestination` belongs to no lazy container.
-    private func risesOnActivity<V: View>(_ content: V) -> some View {
-        content.modifier(RisesOnActivity(trackPick: $trackPick,
-                                  tray: { AnyView(trackTray($0)) }))
-    }
-
-    private struct RisesOnActivity: ViewModifier {
-        @Binding var trackPick: TrackPick?
-        let tray: (TrackPick) -> AnyView
-        func body(content: Content) -> some View {
-            content
-                .sheet(item: $trackPick) { tray($0) }
         }
     }
 
@@ -248,9 +225,6 @@ struct SettingsHome: View {
             }
         }
         #endif
-        .modifier(DSOneSheet(route: $trackPick, pushes: { _ in route.sheet != nil },
-                             raised: { trackTray($0) },
-                             pushed: { trackTray($0).environment(\.dsInPane, true) }))
         // **A DOOR THAT ASKED FOR THE CATALOGUE LANDS HERE (prd §1234)**:
         // Sources, on Apps, and an app it named runs as its row would.
         .onChange(of: route.openSources, initial: true) { _, wanted in
@@ -282,7 +256,6 @@ struct SettingsHome: View {
             guard let landing else { return }
             switch landing {
             case .contacts(let name): route.push(.contacts(name))
-            case .calendars:          route.push(.calendars)
             }
             chrome.settingsLanding = nil
         }
@@ -295,31 +268,8 @@ struct SettingsHome: View {
 
     // MARK: - Acts
 
-    @ViewBuilder
-    private func trackTray(_ pick: TrackPick) -> some View {
-        Group {
-            if pick.room == .reading {
-                ReadingFindSheet(onTracked: {})
-            } else {
-                FollowTrackTray(room: pick.room, seat: pick.seat, onTracked: {})
-            }
-        }
-        .environment(chrome)
-        .environment(bridges)
-        .environment(route)
-        .environment(\.modelContext, context)
-    }
-
-    /// An app that needs only a name, and the room its follows list in.
-    struct TrackPick: Identifiable {
-        let room: Following.Room
-        let seat: String
-        var id: String { seat }
-    }
-
     /// An app named by a door (prd §1234): a connected one opens its page;
-    /// one that needs only a name raises its Track tray; one with a page
-    /// opens it; a one-tap app (Calendar, Photos, Reminders) fires the
+    /// one with a page opens it; a one-tap app (Contacts) fires the
     /// system's ask right here. Never back through `openSetup`, whose
     /// fallback for a pageless app is this.
     private func openOffer(_ name: String) {
@@ -329,10 +279,6 @@ struct SettingsHome: View {
             return
         }
         guard let offer = BridgeCatalog.offers.first(where: { $0.name == name }) else { return }
-        if let room = FollowingReading.trackRoom(forSeat: name) {
-            trackPick = TrackPick(room: room, seat: name)
-            return
-        }
         if let destination = BridgeRouter.destination(forOffer: name) {
             route.openAccount(destination)
             return
@@ -431,10 +377,6 @@ struct SettingsHome: View {
         // lists Library's box held that live nowhere else are their apps'
         // pages, each with its own way in, whether or not the app is yours.
         if name == "Contacts" { route.push(.contacts("")); return }
-        // Calendar of yours GOES, to its events, like every app of yours
-        // (user, 2026-10-29: tapping it "just showed me what calendars i was
-        // subscribed to"); the calendars list stays for one you haven't added.
-        if name == "Calendar", yours(name) == nil { route.push(.calendars); return }
         if let app = yours(name) {
             openYours(app)
         } else {
@@ -545,99 +487,9 @@ struct SettingsHome: View {
     }
 }
 
-/// Subscribe to a calendar by its address (prd §1137).
-struct CalendarSubscribeSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
-    @Environment(ShellChrome.self) private var chrome: ShellChrome?
-    @State private var link = ""
-    @State private var refused: String?
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        DSTray(title: String(localized: "Subscribe to a calendar"), height: 300) {
-            VStack(alignment: .leading, spacing: DS.Space.s4) {
-                DSSlabField(placeholder: String(localized: "Calendar link"),
-                            text: $link, actionLabel: String(localized: "Subscribe"),
-                            focus: $focused, glyph: "calendar", clearable: true,
-                            size: .slab, submitLabel: .go,
-                            // A link is copied, never typed (prd §1588).
-                            paste: { link = $0 }) { subscribe() }
-                if let refused {
-                    Text(refused).dsText(.label15).foregroundStyle(DS.attentionInk)
-                }
-                DSFootnote(Text("Its events show in Coming up and Day, not your Calendar app."))
-            }
-        }
-        .onAppear { focused = true }
-    }
-
-    private func subscribe() {
-        guard CalendarSubscriptionStore.normalized(link) != nil else {
-            refused = String(localized: "That isn't a calendar link.")
-            return
-        }
-        guard let entry = CalendarSubscriptionStore.shared.add(link) else {
-            refused = String(localized: "You already subscribe to that calendar.")
-            return
-        }
-        Task { @MainActor in await CalendarSubscriptionIngest.refresh(context: context, only: entry.id) }
-        // Said, and felt once, as every add is (prd §1588).
-        chrome?.flash(String(localized: "Subscribed to \(entry.displayName)"), tone: .success)
-        dismiss()
-    }
-}
-
 /// Where the tray's search lands in Library (prd §1171): a person on the
-/// Contacts page with their name in its field, or the Calendars page.
+/// Contacts page with their name in its field.
 enum SettingsLanding: Hashable {
     case contacts(String)
-    case calendars
 }
 
-/// One of the phone's calendars Casberi reads (prd §1150): every event
-/// calendar EventKit holds, as `ScheduleIngest` reads them all.
-struct PhoneCalendar: Identifiable {
-    let id: String
-    let title: String
-    let account: String
-    let color: Color
-
-    /// Empty without full Calendar access: nothing is read then. The demo
-    /// reads its own events' calendars instead (`demo(_:)`).
-    @MainActor
-    static func readable(_ context: ModelContext) -> [PhoneCalendar] {
-        if DemoMode.isActive { return demo(context) }
-        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { return [] }
-        return EKEventStore().calendars(for: .event)
-            .map { cal in
-                PhoneCalendar(id: cal.calendarIdentifier, title: cal.title,
-                              account: cal.source?.title ?? "",
-                              color: Color(cgColor: cal.cgColor))
-            }
-            .sorted {
-                $0.account == $1.account
-                    ? $0.title.localizedStandardCompare($1.title) == .orderedAscending
-                    : $0.account.localizedStandardCompare($1.account) == .orderedAscending
-            }
-    }
-}
-
-extension PhoneCalendar {
-    /// The demo's calendars: the calendar each of its Calendar events was
-    /// filed under (the tag `ScheduleIngest` writes), on one iCloud account,
-    /// because the demo's person has no EventKit store to read (user: "in the
-    /// demo it shows 0 calendars connected. that's gotta be wrong").
-    @MainActor
-    static func demo(_ context: ModelContext) -> [PhoneCalendar] {
-        let source = "Calendar"
-        let d = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { $0.source == source })
-        let titles = ((try? context.fetch(d)) ?? []).filter { $0.isLive && ($0.sourceRef ?? "").hasPrefix("demo:cal:") }
-            // The kind's tag ("Event") comes first; the calendar is added last.
-            .compactMap(\.tags.last)
-        let colors: [Color] = [.blue, .orange, .green, .purple, .red]
-        return Array(Set(titles)).sorted().enumerated().map { i, title in
-            PhoneCalendar(id: "demo:" + title, title: title, account: "iCloud", color: colors[i % colors.count])
-        }
-    }
-}

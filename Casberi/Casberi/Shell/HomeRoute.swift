@@ -98,9 +98,6 @@ final class HomeRoute {
         /// list Library's deleted box held. The words are a search's landing
         /// (a person found in the tray), empty from a tap.
         case contacts(String)
-        /// THE CALENDARS PAGE, PUSHED FROM LIBRARY (user, 2026-10-30): the
-        /// Calendar app in Day's folder opens the calendars Casberi reads.
-        case calendars
         /// ONE LIBRARY'S LICENSE, PUSHED FROM LICENSES (user, 2026-10-30):
         /// its notice verbatim, by its section's name in `Licenses.md`.
         case license(String)

@@ -4,13 +4,11 @@ import Foundation
 /// its follow-by-name apps from the catalogue").** A Feed section's + is a
 /// list of its category's catalogue apps that can follow something you name
 /// — a person, a channel, a package — connected or not, so a + never has to
-/// be kept in step with the catalogue by hand. An app that needs an account
-/// first opens its page (GitHub's key, a mail app's sign-in).
+/// be kept in step with the catalogue by hand.
 ///
 /// An app joins by a row here and nothing else: its category comes from the
 /// catalogue (`BridgeCatalog.category(of:)`), and what its row opens from
-/// `FeedScreen.followByName`. An app that reads only your own account (X,
-/// Instagram, TikTok, Twitch's follows) has no row: there is nothing to name.
+/// `FeedScreen.followByName`.
 enum FollowByName {
     /// One app the + lists, and what it follows.
     struct Door: Equatable, Sendable {
@@ -20,46 +18,20 @@ enum FollowByName {
 
     /// What each app follows, by catalogue name.
     static let whats: [String: String] = [
-        // Social
-        "Bluesky": String(localized: "A person"),
-        "Telegram": String(localized: "A public channel"),
-        // Work
-        "GitHub": String(localized: "A person or a repo"),
-        "Hugging Face": String(localized: "An author"),
-        "npm": String(localized: "A package"),
-        "PostHog": String(localized: "An event"),
-        "PyPI": String(localized: "A package"),
         // Media
         "ETHBEAT": String(localized: "A chain"),
-        "Pinterest": String(localized: "A board or a person"),
-        "Podcasts": String(localized: "A show"),
-        "RSS": String(localized: "A site"),
-        "Substack": String(localized: "A newsletter"),
         "Walletbeat": String(localized: "A wallet"),
-        "YouTube": String(localized: "A channel"),
-        // Day
-        "Calendar": String(localized: "A calendar by link"),
     ]
 
     /// Where a row lands, the same from the Feed and from Sources: the tray
-    /// that app's follow already runs. `.github` needs the account
-    /// first, and opens its page until it is connected; `.page` is an app
-    /// whose follow lives on its own page (PostHog, L2BEAT, Walletbeat).
+    /// that app's follow already runs; `.page` is an app whose follow lives
+    /// on its own page (ETHBEAT, Walletbeat).
     enum Landing: Equatable {
-        case socialFollow, reading, calendar, github, page
-        case track(Following.Room)
+        case reading, page
     }
 
     static func landing(for app: String) -> Landing {
-        switch app {
-        case "Bluesky", "Telegram": return .socialFollow
-        case "RSS", "Substack":     return .reading
-        case "Calendar":            return .calendar
-        case "GitHub":              return .github
-        default:
-            guard let target = FollowTrackTray.Target(rawValue: app) else { return .page }
-            return .track(FollowTrackTray.Target.of(.work).contains(target) ? .work : .media)
-        }
+        app == "RSS" ? .reading : .page
     }
 
     /// The category's apps that follow by name, A–Z: what its + lists.

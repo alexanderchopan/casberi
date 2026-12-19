@@ -181,6 +181,18 @@ enum Corpus {
         // The builders' scope (2026-12-05, user: "a wallet for builders who
         // use crypto"): thirteen apps left the catalogue the same way.
         "Apple Health", "Strava", "Garmin", "Apple Music", "Spotify", "Duolingo", "Kindle", "Readwise", "Raindrop", "Bankr", "Radicle", "Splits", "ETH Validators",
+        // Money only (2026-12-19): every app that is not about money, swept
+        // by `SourceRename.sweepRetiredSeats`.
+        "Photos", "Calendar", "Reminders", "Gmail", "iCloud Mail", "ChatGPT",
+        "Claude", "Claude Code", "Gemini", "Venice", "Apple Intelligence",
+        "OpenRouter", "Grok", "NEAR AI", "Muse", "Your own model", "GitHub",
+        "GitLab", "Hugging Face", "Linear", "Notion", "PostHog", "Slack",
+        "Trello", "Jira", "Cloudflare", "Sentry", "Vercel", "PagerDuty",
+        "npm", "PyPI", "AWS", "YouTube", "Cal.com", "Calendly", "Todoist",
+        "Pinterest", "Apple Journal", "Day One", "RSS", "Telegram",
+        "Bluesky", "Instagram", "Threads", "Snapchat", "TikTok", "X",
+        "Steam", "Obsidian", "Fileverse", "Files", "Dropbox", "Twitch",
+        "Substack", "NerdWallet", "Bookmarks", "Podcasts",
     ]
 
     /// Sources whose SEAT WAS RENAMED, and the name it answers to now

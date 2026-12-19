@@ -50,8 +50,6 @@ extension FeedScreen {
         guard pageUnderActivity else { return nil }
         let chrome = chrome
         switch source {
-        case RoomAccounts.socialRoom where chrome.socialScope == .toYou:
-            return (chrome.socialScope.label, { chrome.socialScope = .all })
         case RoomAccounts.workRoom where chrome.workScope != .all:
             return (chrome.workScope.label, { chrome.workScope = .all })
         case RoomAccounts.mediaRoom where chrome.mediaScope != .all:

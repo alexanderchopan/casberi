@@ -5,8 +5,8 @@ import Testing
 /// **Which category a biller files under in Addresses** (prd §1106a).
 ///
 /// The catalogue's category when the merchant is an app there, else Wallet.
-/// A wrong answer renders as an ordinary filter: Claude's plan under Wallet
-/// instead of Agents, or a store filed under an app it only resembles.
+/// A wrong answer renders as an ordinary filter: Stripe's charges under Wallet
+/// instead of Work, or a store filed under an app it only resembles.
 struct BillersCategoryTests {
 
     private static func category(ofOffer name: String) -> String? {
@@ -14,15 +14,15 @@ struct BillersCategoryTests {
     }
 
     @Test func aCatalogueAppFilesUnderItsCategory() throws {
-        let agents = try #require(BridgeCatalog.agentsCategory)
-        #expect(BillersSource.category(ofMerchant: "Claude") == agents)
-        #expect(BillersSource.category(ofMerchant: "Linear") == Self.category(ofOffer: "Linear"))
+        let work = try #require(Self.category(ofOffer: "Stripe"))
+        #expect(work != BillersSource.fallbackCategory)
+        #expect(BillersSource.category(ofMerchant: "Stripe") == work)
     }
 
     @Test func aCardsCasingAndWebSuffixStillMatch() throws {
-        let agents = try #require(BridgeCatalog.agentsCategory)
-        #expect(BillersSource.category(ofMerchant: "CLAUDE.AI") == agents)
-        #expect(BillersSource.category(ofMerchant: "  claude ") == agents)
+        let work = try #require(Self.category(ofOffer: "Stripe"))
+        #expect(BillersSource.category(ofMerchant: "STRIPE.COM") == work)
+        #expect(BillersSource.category(ofMerchant: "  stripe ") == work)
     }
 
     @Test func anUnknownMerchantIsWallet() {
@@ -33,6 +33,6 @@ struct BillersCategoryTests {
     @Test func aMerchantThatOnlyResemblesAnAppIsNotFiledThere() {
         // "Apple Store" is not Apple Music, Apple Wallet or Apple Health.
         #expect(BillersSource.category(ofMerchant: "Apple Store") == "Wallet")
-        #expect(BillersSource.category(ofMerchant: "Claude Shannon Cafe") == "Wallet")
+        #expect(BillersSource.category(ofMerchant: "Stripe Street Cafe") == "Wallet")
     }
 }

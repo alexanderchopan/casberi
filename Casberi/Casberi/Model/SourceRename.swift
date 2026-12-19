@@ -1,6 +1,7 @@
 import Foundation
 import Security
 import SwiftData
+import WebKit
 
 /// The corpus's convergence onto a renamed seat's current name (prd §647,
 /// 2026-09-08) — `Corpus.renamedSources` applied to the rows and to the bridge
@@ -318,6 +319,20 @@ enum SourceRename {
         // The builders' scope (2026-12-05): the thirteen apps cut from the
         // catalogue, their seat records and every row they landed.
         "Apple Health", "Strava", "Garmin", "Apple Music", "Spotify", "Duolingo", "Kindle", "Readwise", "Raindrop", "Bankr", "Radicle", "Splits", "ETH Validators",
+        // Money only (2026-12-19): the fifty-seven apps that are not about
+        // money, under every source their rows were written with. The
+        // person's own rows (notes, shares, dropped files, shared pictures),
+        // the two share homes and the contacts are not theirs.
+        "Photos", "Calendar", "Reminders", "Gmail", "iCloud Mail", "ChatGPT",
+        "Claude", "Claude Code", "Gemini", "Venice", "Apple Intelligence",
+        "OpenRouter", "Grok", "NEAR AI", "Muse", "Your own model", "GitHub",
+        "GitLab", "Hugging Face", "Linear", "Notion", "PostHog", "Slack",
+        "Trello", "Jira", "Cloudflare", "Sentry", "Vercel", "PagerDuty",
+        "npm", "PyPI", "AWS", "YouTube", "Cal.com", "Calendly", "Todoist",
+        "Pinterest", "Apple Journal", "Day One", "RSS", "Telegram",
+        "Bluesky", "Instagram", "Threads", "Snapchat", "TikTok", "X",
+        "Steam", "Obsidian", "Fileverse", "Files", "Dropbox", "Twitch",
+        "Substack", "NerdWallet", "Bookmarks", "Podcasts",
     ]
 
     /// The address-book network tags those seats wrote (`AddressBook.Network`
@@ -342,8 +357,10 @@ enum SourceRename {
         "room.value.history.privacyDevnet", "feed.reddit",
         "deals.", "shopify.", "heal.due.cursor.", "nostr.", "farcaster.",
         "frames.", "gnosispay.",
-        // Markets (prd §1529): price alerts, the watchlist's order and sort.
-        "markets.", "tokens.watch.",
+        // Markets (prd §1529): price alerts. Not `tokens.watch.`, the
+        // watchlist's order and sort: v13 cleared Markets' own, and the order
+        // is written again, so a later pass would clear the person's.
+        "markets.",
         // Aztec's testnet room (prd §1688), key by key: `aztec.stake.` is
         // mainnet staking's walk (`AztecStaking`) and must survive.
         "aztec.sequencers.", "aztec.readings.", "aztec.network.", "aztec.chain.",
@@ -381,6 +398,33 @@ enum SourceRename {
         "bloom.seen.Kindle", "bloom.seen.Readwise", "bloom.seen.Raindrop",
         "bloom.seen.Bankr", "bloom.seen.Radicle", "bloom.seen.Splits",
         "bloom.seen.ETH Validators", "bloom.seen.Peer",
+        // Money only (2026-12-19). Each prefix is a namespace only a cut app
+        // wrote. `x.live.` and not `x.`; `feed.youtube` and its siblings and
+        // not `feed.`, which holds the Feed's last-seen stamps.
+        "agent.model.", "agent.modelfacts.", "agent.budget.", "aws.",
+        "bluesky.", "calendars.", "cloudflare.", "dropbox.",
+        "feed.podcasts", "feed.substack", "feed.telegram", "feed.youtube",
+        "filesFolder.", "fileverse.", "github.", "hf.", "instagram.",
+        "mail.gmail.", "mail.icloudmail.", "nerdwallet.", "obsidian.",
+        "openrouter.", "ownmodel.", "pagerduty.", "photos.backfill.",
+        "pinterest.", "pkg.", "posthog.", "rss.", "sentry.", "slack.",
+        "steam.", "telegram.", "threads.live.", "tiktok.live.", "twitch.",
+        "x.live.", "youtube.",
+    ]
+
+    /// The cut apps' settings that share a namespace with a kept one, so they
+    /// go by their whole name. `bloom.seen.<source>` and
+    /// `feed.lastSeen.<source>` are built from `droppedSources`.
+    private static let droppedDefaultsKeys = [
+        "agent.librarian", "agent.spend.v1", "agentModel", "agentLibrarianModel",
+        "byok.provider", "ask.destination.recent", "social.likers",
+        "notion.body.asked", "todoist.completions.since", "reading.find.recents",
+        "heal.due.calendar", "heal.due.claudecode.cloud", "heal.due.files",
+        "heal.due.fileverse", "heal.due.instagram.captions",
+        "heal.due.instagram.live", "heal.due.openrouter.credits",
+        "heal.due.photos", "heal.due.telegram.messages",
+        "heal.due.threads.live", "heal.due.tiktok.faces",
+        "heal.due.tiktok.live", "heal.due.x.live",
     ]
 
     /// The Keychain services the devnets' signing keys lived under. Test money
@@ -410,6 +454,61 @@ enum SourceRename {
     private static let droppedVaultKeys = ["token.cursor", "token.lightning", "spotify.creds",
                                            "duolingo.live.jwt", "token.readwise", "token.raindrop",
                                            "raindrop.web.session", "token.splits", "token.bankr-key"]
+        + moneyOnlyVaultKeys
+
+    /// Money only (2026-12-19): every credential the cut apps kept in the
+    /// vault, by exact account, synced copies included. Never a prefix:
+    /// `exchange.geminiExchange` is Gemini Exchange's and stays.
+    private static let moneyOnlyVaultKeys = [
+        // Pasted tokens and the settings that travelled beside them.
+        "token.github", "token.todoist", "token.calcom", "token.calendly",
+        "token.notion", "token.linear", "token.posthog", "token.trello",
+        "trello.apikey", "token.cloudflare", "token.sentry", "token.vercel",
+        "token.pagerduty", "token.gitlab", "token.jira", "jira.domain",
+        "jira.email", "token.aws", "aws.accesskeyid", "token.steam",
+        // OAuth tokens that refresh.
+        "token.slack", "token.slack.refresh", "token.dropbox",
+        "token.dropbox.refresh", "token.twitch", "token.twitch.refresh",
+        // Model keys.
+        "token.anthropic-key", "token.openai-key", "token.google-key",
+        "token.venice-key", "token.openrouter-key", "token.grok-key",
+        "token.nearai-key", "token.meta-key", "token.ownmodel-key",
+        // Web sessions.
+        "notion.web.session", "steam.web.session", "muse.web.session",
+        "chatgpt.web.session", "claude.web.session", "grok.web.session",
+        "gemini.web.session", "instagram.live.sessionid",
+        "instagram.live.csrftoken", "instagram.live.dsUserID",
+        "threads.live.cookies", "tiktok.live.cookies", "x.live.authToken",
+        "x.live.ct0",
+        // Mail app passwords, Telegram's database key, Fileverse's doc keys.
+        "mail.gmail.password", "mail.icloudmail.password",
+        "telegram.databaseKey", "fileverse.portals",
+    ]
+
+    /// The seat ids those apps' health records were filed under before §1163.
+    private static let moneyOnlySeatIDs = [
+        "pho", "cal", "rem", "gmail", "icloudmail", "gpt", "claude",
+        "claudecode", "gemini", "venice", "appleintelligence", "openrouter",
+        "grok", "nearai", "muse", "ownmodel", "github", "gitlab",
+        "huggingface", "linear", "notion", "posthog", "slack", "trello",
+        "jira", "cloudflare", "sentry", "vercel", "pagerduty", "npm", "pypi",
+        "aws", "youtube", "calcom", "calendly", "todoist", "pinterest",
+        "journal", "dayone", "rss", "telegram", "bluesky", "instagram",
+        "threads", "snapchat", "tiktok", "x", "steam", "obsidian",
+        "fileverse", "files", "dropbox", "twitch", "substack", "nerdwallet",
+        "bookmarks", "podcasts",
+    ]
+
+    /// The sites the cut apps' sign-ins left cookies for in the default web
+    /// store (the agents' pages, the web-session sheet, the seats from before
+    /// §1819 gave each its own store).
+    private static let moneyOnlyWebDomains = [
+        "muse.ai", "chatgpt.com", "openai.com", "claude.ai", "grok.com",
+        "x.ai", "notion.so", "notion.com", "steampowered.com",
+        "steamcommunity.com", "fileverse.io", "x.com", "twitter.com",
+        "instagram.com", "threads.com", "threads.net", "tiktok.com",
+        "tiktokv.com",
+    ]
 
     /// The health records the builders' scope (2026-12-05) leaves behind,
     /// by seat id and by catalog name.
@@ -423,10 +522,10 @@ enum SourceRename {
 
     /// `.v2` since prd §1049 added three seats, `.v3` since Nostr joined,
     /// `.v4` since Farcaster joined (prd §1110), `.v5` since Hegotá Frames
-    /// joined (prd §1206), `.v6` since Gnosis Pay joined (prd §1318), `.v7` since Markets joined (prd §1529), `.v8` since Aztec's testnet room joined (prd §1688), `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25), `.v11` since Subscriptions for mail joined (prd §2064), `.v12` since the builders' scope cut thirteen apps (2026-12-05), `.v13` since their bloom flags joined (the same day): a device that ran the earlier pass would otherwise
+    /// joined (prd §1206), `.v6` since Gnosis Pay joined (prd §1318), `.v7` since Markets joined (prd §1529), `.v8` since Aztec's testnet room joined (prd §1688), `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25), `.v11` since Subscriptions for mail joined (prd §2064), `.v12` since the builders' scope cut thirteen apps (2026-12-05), `.v13` since their bloom flags joined (the same day), `.v14` since money only (2026-12-19): a device that ran the earlier pass would otherwise
     /// never clear the new seats' defaults. The work it repeats is idempotent
     /// — every delete finds nothing.
-    private static let droppedLocalKey = "sourceRename.droppedSeats.local.v13"
+    private static let droppedLocalKey = "sourceRename.droppedSeats.local.v14"
 
     /// THE SIX CATEGORIES (user ruling 2026-12-05): what this device stored
     /// under the old category names moves to the new ones, once. Work is
@@ -502,9 +601,19 @@ enum SourceRename {
         if !UserDefaults.standard.bool(forKey: droppedLocalKey) {
             // Reddit's follows first: each feed's HTTP record is keyed on the
             // feed URL, which only the follow list knows.
+            struct Follow: Decodable { var feedURL: String? }
             if let data = UserDefaults.standard.data(forKey: "feed.reddit"),
-               let follows = try? JSONDecoder().decode([FeedFollowEntry].self, from: data) {
-                FeedFreshness.forget(follows.map(\.feedURL).filter { !$0.isEmpty })
+               let follows = try? JSONDecoder().decode([Follow].self, from: data) {
+                FeedFreshness.forget(follows.compactMap(\.feedURL).filter { !$0.isEmpty })
+            }
+            forgetFeedRecords()
+            // Read before the vault is cleared: whether the shared Google web
+            // sign-in was ever used here.
+            removeWebData(google: TokenVault.get("gemini.web.session") != nil)
+            removeTelegramFiles()
+            let perSource = droppedSources.flatMap { ["bloom.seen.\($0)", "feed.lastSeen.\($0)"] }
+            for key in droppedDefaultsKeys + perSource {
+                UserDefaults.standard.removeObject(forKey: key)
             }
             for key in UserDefaults.standard.dictionaryRepresentation().keys
             where droppedDefaultsPrefixes.contains(where: { key.hasPrefix($0) }) {
@@ -530,6 +639,8 @@ enum SourceRename {
             // The builders' scope (2026-12-05): the cut seats' health records,
             // under their ids (pre-§1163) and their catalog names.
             droppedHealthRecords.forEach(BridgeHealth.forget)
+            droppedSources.forEach(BridgeHealth.forget)
+            moneyOnlySeatIDs.forEach(BridgeHealth.forget)
             UserDefaults.standard.set(true, forKey: droppedLocalKey)
         }
         var dropped: [Thing] = []
@@ -543,6 +654,48 @@ enum SourceRename {
         for thing in dropped { context.delete(thing) }
         _ = context.saveHonestly()
         return dropped.count
+    }
+
+    /// The HTTP records of every feed the cut apps followed, keyed on the
+    /// feed address, so they are read off the follow lists before those go.
+    private static func forgetFeedRecords() {
+        struct Follow: Decodable { var url: String?; var feedURL: String? }
+        let lists = ["rss.feeds", "feed.youtube", "feed.substack", "feed.podcasts", "feed.telegram"]
+        let addresses = lists.flatMap { key -> [String] in
+            guard let data = UserDefaults.standard.data(forKey: key),
+                  let follows = try? JSONDecoder().decode([Follow].self, from: data) else { return [] }
+            return follows.compactMap { $0.feedURL ?? $0.url }.filter { !$0.isEmpty }
+        }
+        FeedFreshness.forget(addresses)
+    }
+
+    /// TDLib's database and downloads. The second address is where an 882
+    /// build wrote them by mistake (a percent-encoded folder name).
+    private static func removeTelegramFiles() {
+        let home = URL.applicationSupportDirectory.appending(path: "Telegram", directoryHint: .isDirectory)
+        for directory in [home, URL(fileURLWithPath: home.path())] {
+            try? FileManager.default.removeItem(at: directory)
+        }
+    }
+
+    /// The signed-in web state of the cut apps. Google's records go only where
+    /// Gemini had signed in: the Aztec browser shares the default store. Never
+    /// privy.io, though Fileverse signed in with it: an app's own Privy
+    /// sign-in lives under it (`SeatWebStore`), and Privy is kept.
+    @MainActor
+    private static func removeWebData(google: Bool) {
+        SeatWebStore.removeCutSeatStores()
+        var domains = moneyOnlyWebDomains
+        if google { domains += ["google.com", "youtube.com"] }
+        let store = WKWebsiteDataStore.default()
+        let types = WKWebsiteDataStore.allWebsiteDataTypes()
+        store.fetchDataRecords(ofTypes: types) { records in
+            let ours = records.filter { record in
+                domains.contains { record.displayName.isCookieDomain(of: $0) }
+            }
+            guard !ours.isEmpty else { return }
+            store.removeData(ofTypes: types, for: ours) {}
+        }
     }
 
     // MARK: - The ask, retired (2026-10-01)

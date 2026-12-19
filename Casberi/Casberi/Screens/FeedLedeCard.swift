@@ -481,68 +481,29 @@ struct FeedLedeCard: View {
 
     // MARK: - The post face (prd §756)
 
-    /// Whether this cover is over a POST — the one anatomy that yields its own
-    /// card to the cover (prd §756, user: "we want the most recent post to be
-    /// big, like it is on the all screen and that pattern should be on every
-    /// screen").
-    ///
-    /// Asked THROUGH `SocialRoomSource.rowKind`, never spelled beside it: that
-    /// is §489's rule and §396a's lesson — a second place answering "is this a
-    /// post" drifts the first time one of them is fixed. It costs what the card
-    /// already spends: `rowFacts` touches `previewImageData`, which `liveBody`
-    /// reads on the line above to pick its face.
-    private var isPost: Bool {
-        SocialRoom.drawsPosts(thing.source) && SocialRoomSource.standsAlone(thing)
-    }
-
-    /// The disc: the author's picture on a post, the seat's mark on everything
-    /// else — `PostCard`'s own lead, at this card's rung.
-    ///
-    /// **On the cast face the disc is the seat's mark (user, 2026-09-24).**
-    /// The cast is the picture, and the person the eyebrow names is already
-    /// its first face; their avatar in the disc too drew the same face twice,
-    /// one row apart.
-    /// Whether `postDisc` draws the app's own mark (its last arm), so the
-    /// cycle turns it to the category's glyph instead of to itself (§1689).
+    /// The disc's mark is the app's own, so the cycle turns it to the
+    /// category's glyph instead of to itself (§1689).
     private func discIsMark(castFace: Bool) -> Bool {
-        let face = isPost && !castFace && !(thing.authorAvatarURL ?? "").isEmpty
-        return !face && !ChatFace.isPersonChat(thing)
+        true
     }
 
+    /// The disc: the seat's mark.
     @ViewBuilder private func postDisc(castFace: Bool) -> some View {
-        if isPost, !castFace, let avatar = thing.authorAvatarURL, !avatar.isEmpty {
-            RemoteThumb(urlString: avatar, size: DS.Face.list,
-                        fallback: thing.source, circular: true)
-        } else if ChatFace.isPersonChat(thing) {
-            // Who the chat is with, as its row leads (prd §1615).
-            ChatFaceMark(thing: thing, size: DS.Face.list)
-        } else {
-            BridgeIcon(name: thing.source, size: DS.Face.list, circular: true,
-                       symbol: BridgeIcon.noteSymbol(for: thing))
-        }
+        BridgeIcon(name: thing.source, size: DS.Face.list, circular: true,
+                   symbol: BridgeIcon.noteSymbol(for: thing))
     }
 
-    /// What the card says at size.
-    ///
-    /// A post's `title` is `titleLine()`'s 80-character clamp, written for a row
-    /// that has no room — set as a headline it is a sentence cut mid-word with
-    /// nothing saying it was cut. The cover has the room, so it takes the post
-    /// itself (`SocialRoomSource.words(of:)`, the copy `PostCard` reads). Every
-    /// other kind keeps its title, which for them IS the thing's name.
+    /// What the card says at size: the thing's name.
     private var words: String {
         // A title's seam (prd §915): the object is the statement, and the
         // qualifier after ` — ` is `qualifier`, drawn under it.
-        if isPost { return SocialRoomSource.words(of: thing) }
-        // "Ada", never "Chat with Ada" (prd §1615).
-        if ChatFace.isPersonChat(thing) { return ChatFace.name(thing) }
-        return TitleSeam.name(thing.title)
+        TitleSeam.name(thing.title)
     }
 
     /// What the title said after its seam — the game, the board, the verb —
-    /// one quiet line under the statement (prd §915). Never on a post: a
-    /// post's words are the person's own.
+    /// one quiet line under the statement (prd §915).
     private var qualifier: String? {
-        isPost ? nil : TitleSeam.split(thing.title).line
+        TitleSeam.split(thing.title).line
     }
 
     @ViewBuilder private func qualifierLine(_ fit: Fit) -> some View {
@@ -580,24 +541,6 @@ struct FeedLedeCard: View {
                            restsOnMark: discIsMark(castFace: castFace))
             if let label {
                 Text(verbatim: label)
-                    .dsText(.label15)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
-            }
-            // The person leads on a post (prd §756), in the primary tier, and
-            // the network follows in the quiet one — the order the row itself
-            // uses, and the order that makes "who" the first thing read.
-            // `verbatim:` because a handle is data, never a string to localize.
-            // **SAY EVERY FACT ONCE (prd §915).** A notice's statement names
-            // the person — "sam liked your post" — so the name in this line
-            // above it said sam twice, one row apart. The disc is the face,
-            // the statement is the name; the eyebrow keeps the network and
-            // the age. `SocialRoom.sentenceNamesAuthor` is the rule, shared
-            // with the row.
-            if isPost, !SocialRoom.sentenceNamesAuthor(
-                words: words, author: SocialRoomSource.author(of: thing),
-                notice: !SocialRoomSource.hasOwnWords(thing)) {
-                Text(verbatim: SocialRoomSource.author(of: thing))
                     .dsText(.label15)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)

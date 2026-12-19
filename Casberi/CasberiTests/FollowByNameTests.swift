@@ -29,19 +29,15 @@ struct FollowByNameTests {
         for app in FollowByName.whats.keys {
             // A page, and an account to connect first, need the app's page.
             let lands: Bool = switch FollowByName.landing(for: app) {
-            case .page, .github: BridgeRouter.destination(forOffer: app) != nil
+            case .page: BridgeRouter.destination(forOffer: app) != nil
             default: true
             }
             #expect(lands, "\(app) opens a page it does not have")
         }
     }
 
-    @Test func socialListsBlueskyAndTelegram() {
-        #expect(FollowByName.doors(in: "Social").map(\.app) == ["Bluesky", "Telegram"])
-    }
-
     @Test func doorsReadAToZ() {
-        for category in ["Social", "Build", "Media"] {
+        for category in ["Media"] {
             let apps = FollowByName.doors(in: category).map(\.app)
             #expect(apps == apps.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
             #expect(!apps.isEmpty, "\(category) lists nothing")

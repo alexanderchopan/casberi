@@ -230,7 +230,7 @@ head_key="$(perl -0777 -ne 'print $1 if /var headIdentity: String \{(.*?)\n    \
 # jobs are two counters now: `roomRevision` moves the head and draws nothing,
 # `refreshPulse` deals the rain. `rain()` bumps BOTH, so `roomRevision` alone
 # still covers every case the pulse term covered here.
-for term in 'source' 'filter.tag' 'selectedWallet' 'chrome.personScope' \
+for term in 'source' 'filter.tag' 'selectedWallet' \
             'chrome.roomRevision' 'revision'; do
   if print -r -- "$head_key" | grep -qF -- "$term"; then
     ok "headIdentity covers $term"
@@ -801,7 +801,7 @@ mutate "the head is recomputed inline again"  feed 's/\? heads\?\.topicMap : nil
 # expression this matched nothing, which is a mutation that cannot fail and
 # therefore proves nothing (the same no-op-survivor shape C5 announced).
 mutate "recomputeHeads drops its .live filter"  feed 's/let onScreen = visible\.live/let onScreen = visible/' || mfails=$((mfails + 1))
-mutate "headIdentity stops covering the wallet scope"  feed 's/selectedWallet \?\? "", //' || mfails=$((mfails + 1))
+mutate "headIdentity stops covering the wallet scope"  feed 's/selectedWallet \?\? "",//' || mfails=$((mfails + 1))
 # The bug this pass wrote and caught by re-reading its own diff: without the
 # budget in the key, the task never re-fires when the budget lifts and the head
 # is not deferred but DROPPED.

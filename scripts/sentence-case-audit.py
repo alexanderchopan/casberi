@@ -223,6 +223,10 @@ KNOWN_PHRASES: tuple[str, ...] = (
 )
 
 KNOWN_PROPER: set[str] = {
+    # Apple's own apps and features, named where the app hands a thing to
+    # them or reads them. They were derived from the catalogue until they
+    # stopped being seats (money only, 2026-12-19).
+    "Calendar", "Reminders", "Photos", "Intelligence",
     # Zerion and Alchemy, the two readers Risks names for Base's and
     # Robinhood's balances (2026-12-09): companies, neither a catalog seat.
     "Zerion", "Alchemy",
@@ -610,7 +614,7 @@ def self_test() -> int:
     # The lexicon must really be DERIVED, or a new seat needs a hand entry and
     # this becomes the registry that goes stale.
     derived = catalog_proper_nouns()
-    for word in ("Dropbox", "Obsidian", "Stripe"):
+    for word in ("Binance", "Kraken", "Stripe"):
         ok = word in derived
         failures += not ok
         print(f"  {'✓' if ok else '✗'} {word!r} derived from BridgeCatalog ({ok})")

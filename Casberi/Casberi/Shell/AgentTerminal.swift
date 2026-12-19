@@ -1,216 +1,5 @@
 import SwiftUI
 
-// MARK: - The foot (prd §581)
-
-/// Who answers, as round keys, in the foot beside the verb.
-///
-/// This replaces `AskDestinationRail` on the risen surface and the reasoning is
-/// the user's own: §578's 158pt deck and §580's 64pt strip were the same
-/// control drawn twice at two sizes, and both of them sat ABOVE the words,
-/// which meant the head of the screen was a picker for a decision most people
-/// make once. "I like the switcher at the footer" (2026-09-03) — so it is one
-/// control, in one place, in every state.
-///
-/// **A ROW OF CIRCLES, and the circle is the point.** §578 lost the round face
-/// because at 88pt with a caption under it a circle read as somebody's avatar.
-/// Here there is no caption: the key is 88pt of pressable ink with a mark in
-/// it, sitting beside a capsule verb of exactly the same height, so it reads as
-/// hardware rather than as a portrait. The name it lost is not missed, because
-/// the paper above says whose answer you are looking at.
-///
-/// **Selection is the fill, and it is white rather than tint.** §563 allows one
-/// saturated block per surface and the verb has it: an armed Send is the only
-/// blue thing on the screen, so a lit destination must be the other extreme
-/// rather than a second blue (§580's own inverted-strip ruling, kept).
-struct AgentDestinationKeys: View {
-
-    /// Every configured agent, in declared order. No slot cap and no overflow
-    /// menu: `AskDestination.split` chose which agents may show when the
-    /// control was a fixed-width row sharing a line with a mic and a send, and
-    /// a scroller has no such budget — nothing here is reachable only through
-    /// a menu (§578's ruling, carried).
-    let providers: [AgentProvider]
-    /// nil only when no agent is configured.
-    let active: AgentProvider?
-    /// Drawn in place of the second key when no agent is configured at all.
-    /// A destination-shaped hole rather than a banner: the offer lives exactly
-    /// where the choice is made, so it needs no dismissal and can never be the
-    /// dead control §83 bans.
-    var onAddAgent: (() -> Void)? = nil
-    /// The chosen destination is working. Its mark BREATHES — a slow scale on
-    /// the one thing already saying who answers — which replaces the 64pt
-    /// stopwatch §580 put on the paper (user, 2026-09-03: "i don't know we
-    /// want that to be a large number. maybe have the icon there breathing
-    /// while it is thinkign inside the selector"). A number that large is the
-    /// biggest thing on the screen for the one moment there is nothing to
-    /// read, and it pushed the answer out of view when it arrived.
-    var thinking: Bool = false
-    let onAgent: (AgentProvider) -> Void
-
-    /// 88pt, which is what makes this a key you press without looking. It is
-    /// also the wide verb's height, so the foot is one row of one size.
-    static let side: CGFloat = 88
-
-    /// The widest the key row may grow before it starts scrolling.
-    ///
-    /// EXACTLY TWO KEYS, and the number is a whole one on purpose: at 214 the
-    /// third key was cut down its middle by the verb beside it, which reads as
-    /// a rendering fault rather than as "there are more" (seen on the
-    /// simulator, 2026-09-03). A partial circle is only a peek when there is
-    /// air after it; against a capsule it is a broken one.
-    static let keysCeiling: CGFloat = side * 2 + DS.Space.s2
-
-    /// What the keys would take if nothing constrained them.
-    private var intrinsicWidth: CGFloat {
-        let count = CGFloat(providers.count + (providers.isEmpty && onAddAgent != nil ? 1 : 0))
-        return count * Self.side + max(0, count - 1) * DS.Space.s2
-    }
-
-
-    var body: some View {
-        // A ScrollView even at two keys, so the fourth destination shows past
-        // the edge rather than folding into a control nobody finds. It never
-        // scrolls when everything fits.
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: DS.Space.s2) {
-                // NO DEVICE KEY (prd §1483, user 2026-10-24: "we should just
-                // remove the phone icon b/c we don't have that option
-                // anymore"). The phone answers nothing since §1047; with no
-                // agent the plain Ask finds over your things and needs no key.
-                ForEach(providers) { provider in
-                    key(chosen: provider == active, action: { onAgent(provider) }) {
-                        // A BRAND MARK IS OPAQUE AND FULL-BLEED, so the key's
-                        // own fill survives only as a ring around it — which
-                        // is why the first cut of this control was reported as
-                        // "you can't tell when you selected which agent"
-                        // (2026-09-03). The selection cannot be carried by the
-                        // fill on these keys, so it is carried by the MARK:
-                        // the chosen agent is the only one at full strength
-                        // and the rest stand down. Legible whatever the
-                        // artwork happens to look like, which a ring is not.
-                        BridgeIcon(name: provider.agent, size: DS.Face.shelf, circular: true)
-                            .opacity(provider == active ? 1 : 0.38)
-                            .saturation(provider == active ? 1 : 0)
-                            .agentBreath(thinking && provider == active)
-                    }
-                    .accessibilityLabel("Ask \(provider.agent)")
-                    .accessibilityAddTraits(provider == active ? [.isSelected] : [])
-                }
-
-                if providers.isEmpty, let onAddAgent {
-                    key(chosen: false, action: onAddAgent) {
-                        Image(systemName: "plus")
-                            .dsGlyph(.hero, weight: .regular)
-                            .foregroundStyle(DS.textTertiary)
-                    }
-                    .accessibilityLabel("Set up an agent")
-                }
-            }
-            .padding(.horizontal, DS.Space.hair)
-        }
-        // THE KEYS TAKE THEIR OWN WIDTH AND NO MORE. A `ScrollView` is
-        // greedy and so is a `maxWidth: .infinity` verb beside it, and the
-        // verb won: the keys collapsed to ZERO and the foot rendered as a
-        // lone capsule with no destinations at all (seen on the simulator,
-        // 2026-09-03). A layout priority cannot settle a fight between two
-        // views that both want everything — a width can.
-        //
-        // The cap leaves the verb at least `verbFloor`, so past three
-        // destinations the row scrolls and the next key shows past the edge,
-        // which is what a scroller is for.
-        // A HARD WIDTH, not a ceiling. `maxWidth` is only an upper bound and
-        // SwiftUI is free to hand this view ZERO — which is exactly what a
-        // `maxWidth: .infinity` verb beside it caused: the whole key row
-        // rendered as nothing and the foot was a lone capsule with no
-        // destinations on it (seen on the simulator twice, 2026-09-03).
-        .frame(width: min(intrinsicWidth, Self.keysCeiling))
-        // A FADE WHEN THERE IS MORE. Two keys fit; a third scrolls, and
-        // SwiftUI draws no indicator for it — so without this a configured
-        // agent is simply absent with nothing saying to look for it, which is
-        // a destination you cannot reach by any means you can see (§83). A cut
-        // circle said it and read as a rendering fault; a fade says it and
-        // reads as an edge.
-        .mask(alignment: .leading) {
-            LinearGradient(stops: intrinsicWidth > Self.keysCeiling
-                           ? [.init(color: .black, location: 0),
-                              .init(color: .black, location: 0.86),
-                              .init(color: .clear, location: 1)]
-                           : [.init(color: .black, location: 0),
-                              .init(color: .black, location: 1)],
-                           startPoint: .leading, endPoint: .trailing)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .animation(DS.Motion.standard, value: active)
-        .animation(DS.Motion.standard, value: thinking)
-    }
-
-    @ViewBuilder
-    private func key<Mark: View>(chosen: Bool, action: @escaping () -> Void,
-                                 @ViewBuilder mark: () -> Mark) -> some View {
-        Button(action: { DSHaptic.selection(); action() }) {
-            ZStack {
-                // THE LIT KEY IS BLUE (2026-09-03, user: "we should make the
-                // white around the active icon blue"). §581a made it white on
-                // the §580 reasoning that the armed verb owns the one
-                // saturated block — but the verb is only armed once there are
-                // words, and at rest the foot had no colour at all while the
-                // one thing worth pointing at was the destination. Tint says
-                // "this is the live one" in the app's own voice, and the two
-                // never compete for the same meaning: the ring says WHO, the
-                // verb says WHAT HAPPENS NEXT.
-                Circle().fill(chosen ? AnyShapeStyle(DS.fillStrong)
-                                     : AnyShapeStyle(DS.fillFaint))
-                mark()
-            }
-            .frame(width: Self.side, height: Self.side)
-            .contentShape(Circle())
-            .dsHover()
-        }
-        .buttonStyle(PressSpring())
-        // NO FLIP. §578 gave the chosen key a `coinFlip` — this app's word for
-        // "this mark just became what the screen is about" — and on a row you
-        // tap to switch back and forth it was reported as "too much"
-        // (2026-09-03). That gesture is right for a mark that becomes the
-        // SUBJECT of a screen once; here it fires on an ordinary toggle, every
-        // time, twice if you change your mind. The state change is carried by
-        // the mark's own opacity and colour, crossfaded by the row's
-        // animation, and by the line above it. The press already has
-        // `PressSpring` and a selection haptic; a flip on top is a third
-        // answer to a question already answered twice.
-    }
-}
-
-/// A slow scale that says "still going" without claiming to know how long.
-///
-/// The motion law's rule for a loop: it may run only while something real is
-/// pending, and it must stand down for Reduce Motion — where it holds the
-/// mark at full size, which is a legible resting state rather than a frozen
-/// half-breath.
-private struct AgentBreath: ViewModifier {
-    let active: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var inhaled = false
-
-    func body(content: Content) -> some View {
-        content
-            .scaleEffect(active && inhaled && !reduceMotion ? 1.08 : 1)
-            .opacity(active && inhaled && !reduceMotion ? 0.72 : 1)
-            .animation(active && !reduceMotion
-                       ? DS.Motion.breathe
-                       : DS.Motion.standard,
-                       value: inhaled)
-            .onChange(of: active, initial: true) { _, now in
-                inhaled = now
-            }
-    }
-}
-
-extension View {
-    func agentBreath(_ active: Bool) -> some View {
-        modifier(AgentBreath(active: active))
-    }
-}
-
 /// The one wide slot in the foot, wearing whatever verb is available.
 ///
 /// **The slot never moves and never changes shape** — it is the §577c rule
@@ -223,6 +12,9 @@ extension View {
 /// a real thing that enters the corpus rather than dictation. That is how the
 /// mic keeps its door without taking a key.
 struct AgentWideKey: View {
+    /// 88pt: a key you press without looking, and the foot's one height.
+    static let side: CGFloat = 88
+
     enum Tone { case tint, ink, quiet }
 
     var title: String?
@@ -262,10 +54,10 @@ struct AgentWideKey: View {
             // greedy `ScrollView`, so without a floor of its own the verb is
             // the thing that gets squeezed — and the verb is the one control
             // on the surface that must always be pressable.
-            .frame(minWidth: compact ? nil : AgentDestinationKeys.side,
+            .frame(minWidth: compact ? nil : Self.side,
                    maxWidth: compact ? nil : .infinity)
-            .frame(width: compact ? AgentDestinationKeys.side : nil,
-                   height: AgentDestinationKeys.side)
+            .frame(width: compact ? Self.side : nil,
+                   height: Self.side)
             .background(wash, in: shape)
             .contentShape(shape)
             .dsHover()

@@ -119,12 +119,8 @@ private struct WalkRowVerbs: ViewModifier {
     let chrome: ShellChrome
     let resolve: (String) -> Thing?
 
-    /// The row Quick Look is showing, and the folder window it needs held open
-    /// (`MacRowHandoff.Peek`). Both cleared together when the preview closes:
-    /// dropping the handle is what gives the connected folder's scoped access
-    /// back.
+    /// The row Quick Look is showing (`MacRowHandoff.Peek`).
     @State private var peekURL: URL?
-    @State private var peekHandle: FilesMediaHandle?
 
     func body(content: Content) -> some View {
         content
@@ -155,22 +151,17 @@ private struct WalkRowVerbs: ViewModifier {
                 }
                 chrome.walkPeekable = MacRowHandoff.isPeekable(thing)
             }
-            // Space. The resolve is asynchronous (a connected folder is walked
-            // inside its own scoped window), so the three not-ready outcomes
-            // each say their own thing rather than sharing one silence.
+            // Space. Each not-ready outcome says its own thing rather than
+            // sharing one silence.
             .onChange(of: chrome.walkPeekPulse) { _, _ in
                 guard isActive, let selected = chrome.walkSelected,
                       let thing = resolve(selected) else { return }
                 Task {
                     switch await MacRowHandoff.peek(thing) {
-                    case .ready(let url, let handle):
-                        peekHandle = handle
+                    case .ready(let url):
                         peekURL = url
                     case .noPreview:
                         chrome.flash(String(localized: "No preview stored for this yet"),
-                                     tone: .failure)
-                    case .notDownloaded:
-                        chrome.flash(String(localized: "Still downloading — try again in a moment"),
                                      tone: .failure)
                     case .missing:
                         chrome.flash(String(localized: "That file has moved or been deleted"),
@@ -182,12 +173,5 @@ private struct WalkRowVerbs: ViewModifier {
                 }
             }
             .quickLookPreview($peekURL)
-            // The preview closing is `peekURL` going nil, which is where the
-            // folder's scoped-access window is handed back.
-            .onChange(of: peekURL) { _, url in
-                guard url == nil, let handle = peekHandle else { return }
-                handle.release()
-                peekHandle = nil
-            }
     }
 }

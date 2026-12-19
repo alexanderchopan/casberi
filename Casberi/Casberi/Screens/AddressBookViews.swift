@@ -865,7 +865,6 @@ struct AddressCard: View {
         canRename || isWatched
             || (WalletStore.shared.canWatchMore && !current.kind.isMonogram)
             || (isInBook && !isWatched)
-            || !AddressBookPeople.unfollowable(current).isEmpty
     }
 
     private var overflowMenu: some View {
@@ -941,16 +940,6 @@ struct AddressCard: View {
                 Button(role: .destructive) {
                     rename(to: "")
                 } label: { Label("Remove from book", systemImage: "trash") }
-            }
-            // AN EPHEMERAL ROW'S ONE VERB (prd §511). `isInBook` is false for a
-            // social row, so every branch above is already gated off — which is
-            // why this card had no verb at all for the people a starter pack
-            // just followed. See `SocialUnfollow` for why the row is listed in
-            // the first place and why unfollowing takes the posts with it.
-            if !AddressBookPeople.unfollowable(current).isEmpty {
-                Button(role: .destructive) {
-                    SocialUnfollow.perform(current, context: modelContext, chrome: chrome)
-                } label: { Label("Unfollow", systemImage: "person.badge.minus") }
             }
         } label: {
             actionTileFace("ellipsis", String(localized: "More"))

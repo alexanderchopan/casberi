@@ -22,7 +22,6 @@ enum ReachExposure {
         if endpoint.throughTor { return .tor }
         switch endpoint.reach {
         case .always: return .ip
-        case .onTapWithKey: return .apps
         case .whenConnected(let bridge): return bridge == "Wallet" ? .ip : .apps
         }
     }

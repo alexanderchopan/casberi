@@ -108,11 +108,13 @@ enum HomeScope {
         // 2026-12-05).** Neither is a category any more; both are built from
         // Life's apps, so they lead Life's place in the order, and Life's own
         // section (files) follows when something there has a chip.
+        // **DAY LEFT WITH CALENDAR AND REMINDERS (money only, 2026-12-19).**
+        // Notes stays: your own notes, which need no app.
         return CategoryOrder.current.flatMap { name in
-            name == RoomAccounts.lifeRoom ? [RoomAccounts.dayRoom, Self.notesSection, name] : [name]
+            name == RoomAccounts.lifeRoom ? [Self.notesSection, name] : [name]
         }.filter {
             $0 != CategoryFold.walletRoom
-                && ($0 == RoomAccounts.dayRoom || $0 == Self.notesSection || present.contains($0))
+                && ($0 == Self.notesSection || present.contains($0))
         }
     }
 

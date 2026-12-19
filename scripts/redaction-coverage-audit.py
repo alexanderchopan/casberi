@@ -90,9 +90,6 @@ EGRESS = {
     "WidgetPublish.swift":
         "the Home Screen widgets' rows, written to the app group for the "
         "widget extension and drawn outside the app (Fable review 2026-12-19)",
-    "AgentLibrarian.swift":
-        "the keyed librarian's prompt to the person's own AI provider: a "
-        "screenshot's text or a thread digest (security review 2026-12-18)",
     "SpotlightIndex.swift":
         "CoreSpotlight AND the `ThingEntity` semantic index Siri and Apple "
         "Intelligence ground on — one edit covers both",
@@ -105,12 +102,6 @@ EGRESS = {
         "the Addresses entity's subtitle (a contact's newest thing) and the "
         "\"Things with someone\" dialog, both rendered by Siri and Shortcuts "
         "(prd §1025)",
-    "AgentAnswer.swift":
-        "the keyed provider's request body — the candidates a paid model is "
-        "asked to read",
-    "AgentCorpusTools.swift":
-        "tool results, which are corpus text fetched AFTER `synthesize`'s own "
-        "gate and would otherwise sail past the tripwire entirely",
 }
 # `AgentContext.swift`, `MCPServer.swift` and `MCPTools.swift` left this list
 # with the MCP door they served (2026-10-01).
@@ -132,11 +123,6 @@ WINDOW = 4
 # registry entry that would be a false claim. An entry here says "text is
 # scrubbed in this file and yet nothing leaves the process by it".
 NOT_EGRESS = {
-    "TelegramMessages.swift":
-        "scrubs AT INGEST (security review 2026-12-18): secrets in a chat "
-        "line are hidden before the line is stored, so no later reader holds "
-        "them. Nothing leaves the process here; the corpus's egress paths "
-        "scrub again on their own way out.",
     "ProbeHooks.swift":
         "`-secretScanProbe`, the tripwire's own DEBUG probe. It scrubs for the "
         "opposite reason the registry exists: the probe for a feature that "
@@ -174,10 +160,6 @@ REQUIRED = {
          "the display representation — the entity stores raw text and scrubs "
          "HERE, so this call is the only thing standing between the system's "
          "renderer and a stored secret"),
-    ],
-    "AgentAnswer.swift": [
-        ("SecretScan.redacted(candidate.title)", "the candidate title sent to a paid provider"),
-        ("SecretScan.redacted(candidate.note)", "the candidate excerpt sent to a paid provider"),
     ],
 }
 

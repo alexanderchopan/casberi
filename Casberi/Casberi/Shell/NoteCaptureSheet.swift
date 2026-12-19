@@ -599,10 +599,10 @@ struct NoteCaptureSheet: View {
                 shareKey
             }
             .padding(.horizontal, DS.Space.s1)
-            .frame(height: AgentDestinationKeys.side)
+            .frame(height: AgentWideKey.side)
             // The floating layer's glass (§8: glass on the floating layer
             // only) — the bar floats over the keyboard, as Notes' does.
-            .dsGlass(cornerRadius: AgentDestinationKeys.side / 2)
+            .dsGlass(cornerRadius: AgentWideKey.side / 2)
             wideKey
         }
         .padding(.horizontal, DS.Space.s3)
@@ -622,7 +622,7 @@ struct NoteCaptureSheet: View {
         Image(systemName: name)
             .dsGlyph(.title, weight: .regular)
             .foregroundStyle(!live ? DS.textTertiary : lit ? DS.textPrimary : DS.textSecondary)
-            .frame(width: 48, height: AgentDestinationKeys.side)
+            .frame(width: 48, height: AgentWideKey.side)
             .contentShape(Rectangle())
             .animation(DS.Motion.standard, value: lit)
             .animation(DS.Motion.standard, value: live)
@@ -1227,10 +1227,6 @@ extension View {
         fullScreenCover(isPresented: Binding(get: { hosted && chrome.noteOpen },
                                              set: { if !$0 { chrome.noteOpen = false } })) {
             wrap(AnyView(NotePageLayer(chrome: chrome))).environment(chrome)
-        }
-        .fullScreenCover(isPresented: Binding(get: { hosted && chrome.docToRead != nil },
-                                              set: { if !$0 { chrome.docToRead = nil } })) {
-            wrap(AnyView(FileverseDocLayer(chrome: chrome))).environment(chrome)
         }
     }
 }

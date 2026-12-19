@@ -59,12 +59,11 @@ FIELD="Casberi/Casberi/Screens/WalletWatchField.swift"
 # five are ordinary rows of the book now, found through the `Watching` chip.
 # What survived it is the unwatch verb (the fold, the prune, the sentence, the
 # undo) and the chain read's own status, which is not a row; `$UNWATCH` is that
-# file, and `$UNFOLLOW` is its social twin. Guards that used to name `$ROSTER`
+# file. Guards that used to name `$ROSTER`
 # for a roster-shaped fact now name `$UNWATCH` or `$BOOKSCREEN` — moved file
 # rather than deleted, the rule this harness's own header states for
 # `address-sky-selftest.sh`'s retirement.
 UNWATCH="Casberi/Casberi/Screens/WalletWatching.swift"
-UNFOLLOW="Casberi/Casberi/Screens/SocialUnfollow.swift"
 PEOPLE="Casberi/Casberi/Model/AddressBookPeople.swift"
 # The BOOK — everyone else, as a room. §461 split these; before it, both of
 # these were one screen, which is why most of the guards below moved file
@@ -80,7 +79,7 @@ REVEAL="Casberi/Casberi/Screens/AddressReveal.swift"
 # The shell — where the rail is built and the route node resolved (§461).
 SHELL_MAIN="Casberi/Casberi/Shell/MainSurface.swift"
 ROUTE="Casberi/Casberi/Shell/HomeRoute.swift"
-for f in "$SHAPE" "$BOOK" "$ACTIVITY" "$SCREEN" "$FIELD" "$UNWATCH" "$UNFOLLOW" "$PEOPLE" "$VIEWS" "$SHELL_MAIN" "$ROUTE"; do
+for f in "$SHAPE" "$BOOK" "$ACTIVITY" "$SCREEN" "$FIELD" "$UNWATCH" "$PEOPLE" "$VIEWS" "$SHELL_MAIN" "$ROUTE"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -106,7 +105,6 @@ strip_comments "$FIELD"  > "$TMP/field-bare.swift"
 strip_comments "Casberi/Casberi/Model/WalletFollow.swift" > "$TMP/follow-bare.swift"
 strip_comments "Casberi/Casberi/Screens/WalletFollowSheet.swift" > "$TMP/tray-bare.swift"
 strip_comments "$UNWATCH" > "$TMP/unwatch-bare.swift"
-strip_comments "$UNFOLLOW" > "$TMP/unfollow-bare.swift"
 strip_comments "$PEOPLE" > "$TMP/people-bare.swift"
 strip_comments "$VIEWS"  > "$TMP/views-bare.swift"
 strip_comments "$SHAPE"  > "$TMP/shape-bare.swift"
@@ -266,15 +264,6 @@ grep -q 'onToggleWatch' "$TMP/screen-bare.swift" "$TMP/unwatch-bare.swift" \
 
 # ── §511: THE WATCHING CHIP AND ITS CAP ─────────────────────────────────────
 
-# ── §511: A SOCIAL ROW HAS A VERB ───────────────────────────────────────────
-#
-# A starter pack WATCHES everyone in it, so those rows are the roster of what is
-# filling the feed. Every write door is shut for an ephemeral row by
-# construction (`isInBook` is false), which is why the book listed forty people
-# and offered nothing to do about any of them — §83's dead row, forty times.
-grep -q 'SocialUnfollow.perform(' "$TMP/views-bare.swift" \
-  || { echo "✗ a followed account cannot be unfollowed from its card (§511)"; exit 1; }
-
 # RENAMING A WATCHED WALLET GOES THROUGH THE ROSTER (§511). The card is the only
 # place a watched wallet is named now that the pinned block is gone, and
 # `book.setName` writes only the book — so this door alone would leave
@@ -283,19 +272,9 @@ grep -q 'SocialUnfollow.perform(' "$TMP/views-bare.swift" \
 # would show the new name and every place money is described the old one.
 grep -q 'store.rename(watch.id, to: name)' "$TMP/views-bare.swift" \
   || { echo "✗ renaming a followed wallet no longer updates the roster label — the book and the feed would disagree about its name (§511)"; exit 1; }
-# ONE ACT: the row IS the watch, so unfollowing must take the posts with it —
-# §286's path, never a copy of it.
-grep -q 'HandleBridge(rawValue: pair.source)?.removeName(' "$TMP/unfollow-bare.swift" \
-  || { echo "✗ the unfollow no longer routes through HandleBridge.removeName — it would edit a list and leave the posts in the feed forever (§286/§511)"; exit 1; }
-grep -q 'SocialTopics.pruneAuthor' "$TMP/unfollow-bare.swift" \
-  && { echo "✗ the unfollow prunes the corpus itself — removeName reads the remaining topics, and a second copy would drop them (§511)"; exit 1; }
-# THE LEDGER STAYS CLOSED (§498). A pack of forty must never write forty entries.
+# THE LEDGER STAYS CLOSED (§498): the ephemeral half never writes the book.
 grep -qE 'setName\(|\.remove\(' "$TMP/people-bare.swift" \
-  && { echo "✗ the ephemeral half writes the book — a starter pack would put forty entries in somebody's ledger and sync them (§498/§511)"; exit 1; }
-grep -q 'static func unfollowable(' "$PEOPLE" \
-  || { echo "✗ the rows a verb can act on are decided somewhere else now (§511)"; exit 1; }
-grep -q 'SocialRoom.hasRoster(source)' "$TMP/people-bare.swift" \
-  || { echo "✗ unfollowable no longer gates on a roster existing — Twitch's rows are read off the corpus and have nothing to be removed from (§511)"; exit 1; }
+  && { echo "✗ the ephemeral half writes the book — contacts would put entries in somebody's ledger and sync them (§498/§511)"; exit 1; }
 
 # NEGATIVE, comment-stripped: the shelf may not come back. `DS.Face.shelf` is
 # the ramp rung it was drawn at and this screen is the only place it was ever

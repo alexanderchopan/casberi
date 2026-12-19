@@ -24,7 +24,8 @@ import FoundationModels
 /// do.
 enum AskModel {
 
-    /// The seat's switch. Written by `AppleIntelligenceScreen` only.
+    /// The switch. Written by the Apple Intelligence row in Settings
+    /// (`SettingsRows`) only.
     static let enabledKey = "appleIntelligence.enabled"
 
     static var enabled: Bool {

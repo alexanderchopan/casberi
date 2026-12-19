@@ -155,7 +155,6 @@ extension FeedScreen {
         // Apps' panel; the word that stood here alone is gone.
         // One Life on every Feed (2026-12-05), the iPad's and the Mac's too.
         let categories = activityCategories
-        let mine = socialMyHandles
         // **A QUIET HOME SAYS SO (2026-12-08):** with every app's newest
         // thing seen, the feed under the Wallet was blank, which reads as
         // broken. One grey line, never a control.
@@ -165,7 +164,7 @@ extension FeedScreen {
                 return !life.coming.isEmpty || !life.newest.isEmpty
             }
             if category == RoomAccounts.dayRoom { return !Self.nextPerApp(dayFeedRows.live).isEmpty }
-            return !Self.homePerApp((byCategory[category] ?? []).live.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) }).isEmpty
+            return !Self.homePerApp((byCategory[category] ?? []).live.filter { !needs.contains($0.source) }).isEmpty
         } : []
         // Picked with a chip, that category alone (`homeChips`).
         let picked = homePicked(drawn)
@@ -220,10 +219,10 @@ extension FeedScreen {
                 activitySection(category,
                                 isDay ? Self.nextPerApp(dayFeedRows.live)
                                     // One thing, one row across apps (spec 44).
-                                    : objectFolded(Self.homePerApp(rows.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) })),
+                                    : objectFolded(Self.homePerApp(rows.filter { !needs.contains($0.source) })),
                                 nextEventID: nextEventID, open: open,
                                 fades: !isDay, keepsWord: category == HomeScope.notesSection,
-                                mine: category == RoomAccounts.agentsRoom, alone: picked != nil, underChips: underChips)
+                                alone: picked != nil, underChips: underChips)
                 }
             } else if category == RoomAccounts.lifeRoom {
                 lifeFeedSection(rows, nextEventID: nextEventID)
@@ -328,7 +327,7 @@ extension FeedScreen {
     @ViewBuilder
     func activitySection(_ name: String, _ rows: [Thing], nextEventID: UUID?,
                          open: (() -> Void)?, fades: Bool = true, keeps: Set<UUID> = [],
-                         keepsWord: Bool = false, mine: Bool = false,
+                         keepsWord: Bool = false,
                          yours: Set<UUID> = [], alone: Bool = false, underChips: Bool = false, large: Bool = false,
                          rowOpens: (() -> Void)? = nil) -> some View {
         let _ = { memo.sectionCounts[name] = rows.count }()
@@ -345,10 +344,7 @@ extension FeedScreen {
             let shown = keyed(rows)
             let pictured = HomeMessage.pictured(rows)
             let ids = rows.map(\.id)
-            // An agent still working is telling you, so it stands on the
-            // left with its dots; once it stops, what you asked is yours.
-            let working = Set(rows.filter { HomeMessage.isWorking($0) }.map(\.id))
-            let own = (mine ? Set(ids) : yours).subtracting(working)
+            let own = yours
             // **ALL NEW IS SAID ONCE (2026-12-15):** the count beside the name
             // says it, and a dot on every row says nothing more. Dots stand
             // where some are new and some are not.
@@ -369,14 +365,14 @@ extension FeedScreen {
                 }
             } rows: {
                 if let asking {
-                    activityTypingRow(asking, newest: rows.first?.id, trailing: mine)
+                    activityTypingRow(asking, newest: rows.first?.id, trailing: false)
                 }
                 ForEach(Array(shown.enumerated()), id: \.element.id) { n, item in
                     if let thing = item.live {
                         activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens,
                                        order: base + n, run: runs.indices.contains(n) ? runs[n] : .init(),
                                        pictured: thing.id == pictured, trailing: own.contains(thing.id), large: large, dots: !allNew,
-                                       plan: keeps.contains(thing.id), working: working.contains(thing.id))
+                                       plan: keeps.contains(thing.id))
                     }
                 }
             }
@@ -418,7 +414,7 @@ extension FeedScreen {
                         opens: (() -> Void)? = nil, order: Int = 0,
                         run: DSThreadRun = .init(), pictured: Bool = false,
                         trailing: Bool = false, large: Bool = false, dots: Bool = true,
-                        plan: Bool = false, working: Bool = false) -> some View {
+                        plan: Bool = false) -> some View {
         // **NEW IS A DOT, SEEN STAYS READABLE (owner, 2026-12-14, over
         // 2026-12-11's semibold words):** a dot after a new row's name
         // (`DSNewDot`); a seen row keeps full ink and wears nothing. At
@@ -438,14 +434,10 @@ extension FeedScreen {
         let bubbled = !typeSize.isAccessibilitySize
         let sale = bubbled && !BalancePrivacy.shared.withheld
             ? HomeMessage.sale(title: title, tags: thing.tags, priced: thing.priceValue != nil) : nil
-        // A chat says who it is with and the last thing said, never "Chat
-        // with sam".
-        let chatted = bubbled && ChatFace.isPersonChat(thing) ? ChatFace.lastLine(thing) : nil
-        let person = !bubbled ? nil : chatted != nil ? ChatFace.name(thing) : HomeMessage.person(thing)
         // The wallet-only Home's three moves, at a sale's size.
         let move = large && bubbled && !BalancePrivacy.shared.withheld ? HomeMessage.move(title) : nil
-        let said = chatted ?? (bubbled ? working ? String(localized: "Working on \(title)") : HomeMessage.news(thing) : nil)
-        let words = move?.words ?? sale?.words ?? said ?? HomeMessage.words(title, saidBy: person)
+        let said = bubbled ? HomeMessage.news(thing) : nil
+        let words = move?.words ?? sale?.words ?? said ?? title
         // **AN OWN ACT READS AS IN ITS ROOM (prd §1987, user, of Home's
         // "Received 5.214713 USDC privately o…" under the old wallet mark:
         // "it should have new glyph and no verb right?"):** the act's glyph
@@ -465,7 +457,7 @@ extension FeedScreen {
         // The name stands over the words on every row said to you; what is
         // yours names nobody.
         let named = !words.isEmpty || move != nil || thing.kind == .screenshot
-        let stacked = person != nil || sale != nil || move != nil || picture != nil || ChatFace.isPersonChat(thing)
+        let stacked = sale != nil || move != nil || picture != nil
         let opening = named && !stacked && !trailing && bubbled ? DSThreadName(name: place, new: new && dots) : nil
         return DSPushRow(title: Text(verbatim: acted?.name ?? (words.isEmpty ? (move == nil ? wordless : "") : bubbled ? words.seamBound : words))
                             .fontWeight(new && !bubbled ? .semibold : nil),
@@ -496,16 +488,9 @@ extension FeedScreen {
             // A thing by a person leads with their face, its app on the
             // corner (prd §1865, user: "show the users avatar w the x icon");
             // anything else keeps the app's icon.
-            // A chat leads with whom it is with as its room draws them: a
-            // photo by URL, a Telegram photo kept as bytes, else the name's
-            // initial (`ChatFaceMark`).
             Group {
                 if let mark = move?.mark, AssetMark.hasAsset(mark) {
                     AssetMark(name: mark, size: DS.Mark.row)
-                } else if ChatFace.isPersonChat(thing) {
-                    ChatFaceMark(thing: thing)
-                        .frame(width: DS.Mark.row, height: DS.Mark.row)
-                        .appCorner(thing.source, always: true)
                 } else if let face = BandRow.personFace(thing) {
                     RemoteThumb(urlString: face, size: DS.Face.rowCircle,
                                 fallback: thing.source, circular: true)
@@ -521,12 +506,12 @@ extension FeedScreen {
             }
             .accessibilityHidden(true)
         }
-        .accessibilityLabel(Text(verbatim: [person.flatMap { chatted == nil ? nil : $0 }, place, said ?? title]
+        .accessibilityLabel(Text(verbatim: [place, said ?? title]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")))
         .accessibilityValue(new ? Text("New") : Text(verbatim: ""))
         // The app's name over its words in the bubble; a row whose words ARE
         // the app's name says it once.
-        .environment(\.dsThreadSpeaker, named && stacked ? move?.name ?? HomeMessage.speaker(person, app: place) : nil)
+        .environment(\.dsThreadSpeaker, named && stacked ? move?.name ?? HomeMessage.speaker(nil, app: place) : nil)
         .environment(\.dsThreadName, opening)
         .environment(\.dsThreadFigure, move?.figure ?? sale?.figure)
         .environment(\.dsThreadFigureLarge, large)
@@ -534,7 +519,6 @@ extension FeedScreen {
         .environment(\.dsThreadNew, new && dots && opening == nil)
         .environment(\.dsThreadPicture, picture)
         .environment(\.dsThreadThumb, thumb)
-        .environment(\.dsThreadTyping, working)
         .environment(\.dsThreadRun, run)
         // **HOME'S BUBBLES LAND (canvas "Home threads polish", 2026-12-12):**
         // in its first moments each rises and settles in turn on the folder
@@ -611,14 +595,6 @@ extension FeedScreen {
         guard name == CategoryFold.walletRoom else { return name }
         let onlyYours = WalletStore.shared.addresses.allSatisfy { YourAccountDemo.isYours($0.address) }
         return onlyYours ? String(localized: "Your account") : String(localized: "Accounts")
-    }
-
-    /// **WHAT YOU DID YOURSELF IS NOT NEWS (best-wallet spec 43).** A post
-    /// of your own, by a handle you marked yours, never stands as its app's
-    /// newest thing on Home; the app's newest from anyone else does.
-    static func yourOwnPost(_ thing: Thing, _ mine: Set<String>) -> Bool {
-        guard !mine.isEmpty, let handle = thing.authorHandle, !handle.isEmpty else { return false }
-        return mine.contains(SocialToYou.normalized(handle))
     }
 
     /// Each app's newest thing, the newest app first (prd §1807).
@@ -842,20 +818,10 @@ extension FeedScreen {
         for source in Set(week.map(\.source)) {
             sectionOf[source] = Self.scrollCategory(ofSource: source) ?? ""
         }
-        let mine = socialMyHandles
         return Self.newestPerApp(week.filter { thing in
             switch sectionOf[thing.source] {
             case RoomAccounts.workRoom:
-                return WorkAsk.needsYou(WorkStage.Row(thing), at: thing.capturedAt, now: now,
-                                        answered: GitHubUnread.answered)
-            case RoomAccounts.agentsRoom:
-                // A Claude Code session that asked you something or broke,
-                // by Claude's own read (`ClaudeCodeCloud.State`).
-                guard FeedLook.isCloudSession(thing.sourceRef) else { return false }
-                return thing.tags.contains("Needs you") || thing.tags.contains("Failed")
-            case RoomAccounts.socialRoom:
-                guard thing.socialContext == "reply" || thing.socialContext == "mention" else { return false }
-                return SocialToYou.isToYou(Self.toYouRow(thing), myHandles: mine)
+                return WorkAsk.needsYou(WorkStage.Row(thing), at: thing.capturedAt, now: now)
             default:
                 return false
             }
@@ -1102,8 +1068,6 @@ extension FeedScreen {
             workRoomSections(objectFolded(things), nextEventID: nextEventID, heroShown: true)
         case RoomAccounts.mediaRoom:
             mediaRoomSections(things, nextEventID: nextEventID, heroShown: true)
-        case RoomAccounts.socialRoom:
-            socialRoomSections(things, nextEventID: nextEventID, heroShown: true)
         default:
             groupedSections(chronoDays(things), nextEventID: nextEventID)
         }
@@ -1905,18 +1869,11 @@ extension FeedScreen {
     }
 
     /// What one of the + rows opens (prd §1300): the tray that app's follow
-    /// already runs, on that app; an app that needs an account it doesn't
-    /// have yet, or whose follow lives on its own page, opens its page.
+    /// already runs, on that app; an app whose follow lives on its own page
+    /// opens its page.
     func followByName(_ app: String) {
-        let connected = connectedSeatNames.contains(app)
         switch FollowByName.landing(for: app) {
-        case .socialFollow:    feedSheet = .socialFollow
-        case .reading:         feedSheet = .followingAdd(.reading)
-        case .calendar:        feedSheet = .calendarSubscribe
-        case .track(let room): feedSheet = .followingAdd(room, seat: app)
-        case .github:
-            if connected { feedSheet = .followingAdd(.work, seat: app) } else { watchOnGitHub() }
-        case .page:            openAppPage(app)
+        case .reading, .page: openAppPage(app)
         }
     }
 

@@ -89,7 +89,6 @@ enum CompanyPacks {
             "ETHBEAT": own("ETHBEAT"),
             "MetaMask Card": own("Consensys"),
             "Plasma One": coin("Plasma", "XPL", "xpl-plasma"),
-            "NerdWallet": ("NerdWallet", .stock("NRDS")),
             "Peer": own("Peer"),
             "Privacy.com": own("Privacy.com"),
             "Privy": own("Privy"),

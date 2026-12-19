@@ -256,16 +256,12 @@ extension FeedScreen {
         }
     }
 
-    /// Send to it (with an account of yours to send from), its address, and
-    /// the Bluesky account a confirmed link joins it to.
+    /// Send to it (with an account of yours to send from), and its address.
     @ViewBuilder
     private func walletFollowedActs(_ address: String) -> some View {
         let name = walletFollowingSlots.first { WalletWatch.sameAddress($0.id, address) }?.name
             ?? WalletStore.shortAddress(address)
         let hex = wallet.resolvedForm(of: address) ?? address
-        let bluesky = ContactIndexSources.contact(forKey: Identity.key(.wallet, hex))?
-            .identities.first { $0.kind == .bluesky }
-            .map { String($0.key.dropFirst(Identity.Kind.bluesky.prefix.count)) }
         Section {
             if YourAccountDemo.shownAddress != nil {
                 DSDoorRow(icon: "arrow.up.right", title: Text(verbatim: String(localized: "Send to \(name)"))) {
@@ -277,13 +273,6 @@ extension FeedScreen {
             }
             DSCopyRow(value: hex, label: "Copy address", sensitive: false)
                 .walletListRow()
-            if let bluesky {
-                DSDoorRow(icon: "person.crop.circle", title: Text(verbatim: String(localized: "Also on Bluesky · @\(bluesky)"))) {
-                    DSHaptic.selection()
-                    feedSheet = .person(source: "Bluesky", handle: bluesky)
-                }
-                .walletListRow()
-            }
         }
     }
 }

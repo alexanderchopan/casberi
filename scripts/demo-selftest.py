@@ -124,9 +124,6 @@ DEMO_FILES = {
     "FeedScreen": CASBERI / "Screens/FeedScreen.swift",
     "MediaShape": CASBERI / "Model/MediaShape.swift",
     "AppStoreConnectBridge": CASBERI / "Model/AppStoreConnectBridge.swift",
-    # Read-only reference for check O — the keyed agents, read off the shipped
-    # `AgentProvider.agent` switch rather than hand-listed here.
-    "AgentAnswer": CASBERI / "Model/AgentAnswer.swift",
     # Read-only reference for checks A/H — Safe is the first bridge to own
     # its demo seed in its own file rather than in DemoSeedAll (2026-08-11),
     # since `SafeRoomSource` reads only this file's `private` state.
@@ -187,12 +184,6 @@ DEMO_GATED_READS = [
     # The link card's art and title — moved into `LinkPreviewCard.read` when
     # the video poster came to share it (prd §1092); the gate moved with it.
     ("ThingContent", "static func read(url: URL, stored"),
-    # A Telegram video's file, read from the post's page on the press (§1092).
-    ("ThingContent", "private func playTelegramFile("),
-    # The wallet's holdings and its transfer history — read from
-    # `WalletWatch.liveState`, a per-view read no sweep gate can see. Added
-    # after the RUNTIME check caught `api.zerion.io` on its first run, which
-    # is the difference between a hand list and a measurement.
     ("ZerionAPI", "static func holdings("),
     # The FUNNEL both holdings providers pass through. Gating Zerion alone
     # moved the request to the Alchemy fallback — measured, not reasoned.
@@ -268,15 +259,6 @@ NETWORK_VERBS = [
     "URLSession", ".dataTask", "IngestSupport.run", "IngestSupport.getJSON",
     "postJSON", "getJSON(", ".data(from:", "URLRequest(",
 ]
-
-# The sources a later, independent pass (`work`'s `ops` array, `schedule`'s
-# Cal.com/Calendly bookings) already covers with safe, non-empty rows — see
-# `infra()`'s own doc comment for the incident this prevents. `infra()` must
-# never seed any of these again; if it does, either the collision is back or
-# the later pass was removed and `infra()` should be widened to cover the gap
-# deliberately, not silently.
-INFRA_MUST_NOT_COVER = ["Sentry", "PagerDuty", "Vercel", "npm", "PyPI",
-                        "Cal.com", "Calendly"]
 
 VERBOSE = "--verbose" in sys.argv
 failures = []
@@ -385,36 +367,6 @@ def check_j_per_view_reads_gated(files_text):
         body = clean[brace:end]
         check(f"J · {file_key}.{signature.strip()} gates on DemoMode",
               "DemoMode" in body, True)
-
-
-def check_c_no_source_collision(files_text):
-    """Check C — `infra()`'s body never re-seeds a source `ops`/`schedule`
-    already cover. Scoped to the function body only (between its own `{` and
-    the matching top-level `}`), not the whole file, so a doc comment naming
-    those sources (as `infra()`'s own header does, to explain the history)
-    doesn't false-positive the check meant to catch the code doing it again."""
-    clean = strip_comments(files_text["DemoSeedAll"])
-    m = re.search(r'private static func infra\(\)[^{]*\{', clean)
-    if not m:
-        check("C · infra() found", False, True)
-        return
-    # Bracket-match from the opening brace to find the function's real end —
-    # a plain regex up to the next `private static func` would over-run into
-    # the next function's own source-name literals.
-    depth = 0
-    end = None
-    for i in range(m.end() - 1, len(clean)):
-        if clean[i] == "{":
-            depth += 1
-        elif clean[i] == "}":
-            depth -= 1
-            if depth == 0:
-                end = i
-                break
-    body = clean[m.end():end] if end else clean[m.end():]
-    for source in INFRA_MUST_NOT_COVER:
-        check(f'C · infra() does not re-seed "{source}"',
-              f'"{source}"' in body, False)
 
 
 def extract_seat_table(demo_src):
@@ -530,10 +482,6 @@ def check_l_seat_names_resolve_at_runtime(files_text):
 # room, and a demo claiming a seat the catalog no longer offers is fake status
 # arriving from the demo's side. Their books are asserted by check N instead,
 # which is the same assertion without the seat.
-# Seats whose rows `agentChats()` pours by looping `AgentProvider`, so no
-# literal names them; check O proves that loop (prd §1065).
-PROVIDER_ROW_SEAT = {"Venice", "OpenRouter", "Grok", "NEAR AI", "Muse", "Your own model"}
-
 KNOWN_ROWLESS_SEAT = {
     "Coinbase", "Kraken", "Binance", "Gemini Exchange",
     # Tacit lands no row: its page reads `TacitAccount.demoReading`.
@@ -684,7 +632,7 @@ def check_e_seat_names_have_rows(files_text):
         # A rowless seat cannot satisfy this by construction — check M proves
         # its fixture instead, and asserts it is still a seat, so a name here
         # can never fall out of both checks at once.
-        if name in KNOWN_ROWLESS_SEAT or name in PROVIDER_ROW_SEAT:
+        if name in KNOWN_ROWLESS_SEAT:
             continue
         check(f'E · seatTable "{name}" has a seeded row',
               f'"{name}"' in rest, True)
@@ -705,13 +653,13 @@ SHAPE_NO_SOURCE = {"all"}
 # everywhere else. Don't add an entry to make a red check green without
 # checking, the same way, that the shape's bridge really doesn't exist.
 KNOWN_UNBACKED_SHAPE: set[str] = {
-    # EMPTY, and that is this set doing exactly what its own note said it
-    # would: `oneclaw` and `x402` sat here from 2026-09-06 because their seats
-    # had left the catalog while their bridge files stayed one release, and the
-    # note ended "when the bridge code is deleted, the cases go and so do
-    # these". The code was deleted the same day, both `Shape` cases went with
-    # it, and the exemption emptied rather than being carried forward. Kept as
-    # a set so the next seat retired ahead of its code has somewhere to go.
+    # Money only (2026-12-19): these shapes' apps left the catalogue while the
+    # cases stayed in `FeedScreen.Shape`, so no demo row can reach them. When a
+    # case is deleted, its entry goes with it.
+    "photos", "calendar", "chat", "reminders", "media",
+    # No row is stamped "Notes": it is the Notes room's own id, filled by your
+    # own notes.
+    "notes",
 }
 
 
@@ -777,95 +725,6 @@ def check_f_shape_coverage(files_text):
         check(f'F · Shape.{shape} has a seeded source among {sources}', present, True)
 
 
-def check_o_keyed_agents_have_demo_chats(files_text):
-    """Check O — every KEYED AGENT has a demo conversation with turns in it
-    (prd §847).
-
-    **Check F cannot catch this and never could.** It asserts every
-    `FeedScreen.Shape` CASE has a seeded source. Four keyed agents joined the
-    existing `.chat` case in prd §839 — a case ChatGPT already satisfied — so
-    F passed green while Bankr, Venice, Grok and OpenRouter had rooms the demo
-    could not show at all. A per-CASE check can never see the fifth room added
-    to a case already covered; the question has to be asked per SOURCE.
-
-    **It does NOT look for source names.** `agentChats()` writes
-    `source: AgentConversationLanding.source(for: provider)` — computed, so no
-    `"Bankr"` literal exists to find, and a check that grepped for one would
-    fail on correct code. (That is the same computed-value trap
-    `setup-copy-audit.py` hit the same week.) What is checkable is the two ways
-    this seeding can silently drop an agent:
-
-    1. **The seed must be DERIVED**, iterating `AgentProvider.allCases`. A
-       hand-written list of rows would reproduce check F's own gap one level
-       up: a ninth agent simply would not be in it.
-    2. **Every provider's turns must be non-empty.** The exhaustive switch in
-       `demoTurns` makes a MISSING case a compile error — but a case returning
-       `[]` compiles perfectly, and `agentChats`' `compactMap` +
-       `guard let opening = turns.first?.question else { return nil }` then
-       drops that agent in silence. That is the failure this check exists for:
-       green build, green compile-time exhaustiveness, empty room.
-
-    **Apple Intelligence is deliberately absent and must stay so.** It is a
-    switch over which Apple model answers the composer, not a keyed agent: not
-    an `AgentProvider`, never reaches `AgentConversationLanding`, no room.
-    Seeding it would furnish a room that does not exist.
-    """
-    agent_src = strip_comments(files_text["AgentAnswer"])
-    m = re.search(r"var agent: String \{(.*?)\n    \}", agent_src, re.S)
-    if m is None:
-        check("O · AgentProvider.agent found", False, True)
-        return
-    providers = [c for c, _ in re.findall(r"case \.(\w+):\s*\"([^\"]+)\"", m.group(1))]
-    if len(providers) < 5:
-        check(f"O · read {len(providers)} providers — the switch shape changed",
-              False, True)
-        return
-    demo = strip_comments(files_text["DemoSeedAll"])
-
-    check("O · the demo seeds agent chats at all", "agentChats()" in demo, True)
-    # SCOPED TO `agentChats`, not searched across the file. `ChatTranscript
-    # .make` appears twice in `DemoSeedAll` (the chat imports use it too), so
-    # a file-wide `in` test passes while `agentChats` hand-rolls its own — the
-    # fixture for this caught exactly that on its first run.
-    fn = re.search(r"func agentChats\(\) -> \[Thing\] \{(.*?)\n    \}",
-                   demo, re.S)
-    if fn is None:
-        check("O · agentChats found", False, True)
-        return
-    seed = fn.group(1)
-    check("O · agent chats are derived from AgentProvider, not hand-listed",
-          "AgentProvider.allCases" in seed, True)
-    # One transcript format for the demo and the live path, or the sheet that
-    # renders real conversations parses the demo's into one turn under the
-    # reader's name.
-    check("O · the demo transcript goes through ChatTranscript.make",
-          "ChatTranscript.make" in seed, True)
-    check("O · the demo ref uses the landing's own prefix constant",
-          "AgentConversationLanding.refPrefix" in seed, True)
-
-    turns_m = re.search(r"func demoTurns\(for provider: AgentProvider\)"
-                        r" -> \[AgentTurn\] \{(.*?)\n    \}", demo, re.S)
-    if turns_m is None:
-        check("O · demoTurns found", False, True)
-        return
-    body = turns_m.group(1)
-    # Split the switch into its cases so an EMPTY one is visible. A case with
-    # no `AgentTurn(` before the next `case` seeds nothing and is dropped.
-    parts = re.split(r"\n        case \.", body)
-    seen = {}
-    for part in parts[1:]:
-        names = re.match(r"([\w, .]+):", part)
-        if not names:
-            continue
-        for n in re.findall(r"\w+", names.group(1)):
-            seen[n] = "AgentTurn(" in part
-    for prov in sorted(set(providers)):
-        if prov not in seen:
-            check(f"O · {prov} has a demoTurns case", False, True)
-        else:
-            check(f"O · {prov}'s demo conversation is not empty", seen[prov], True)
-
-
 # Check G is the INVERSE of D/E: D/E ask "does what the demo claims have real
 # backing" (catalog -> demo, forward); this asks "does everything the
 # catalog offers have a demo seat" (demo -> catalog, reverse). Neither
@@ -885,34 +744,6 @@ def check_o_keyed_agents_have_demo_chats(files_text):
 # Three exemption sets, each a conscious ruling checked against the real
 # bridge source before adding — never a guess, and never a bare "seems
 # unused":
-KNOWN_BYOK_PROVIDER = {
-    # Agent-group BYOK key providers (`Model/AgentAnswer.swift` family).
-    #
-    # **THE OLD REASON HERE WAS "none lands a `Thing`, so none has a source, a
-    # room, or a chip to seed", AND IT STOPPED BEING TRUE AT prd §839.** A
-    # keyed agent's conversation lands as a `.chat` thing under the provider's
-    # own name, it earns a room, and since §842 it earns a dock chip from
-    # holding the key. The exemption survived that change reading as a
-    # statement of fact about the app, which it no longer was — the same way
-    # check F went on passing over four unfurnished rooms.
-    #
-    # What is still true, and is the actual reason: these are exempt from
-    # check G specifically, because G asks for a `seatTable` entry and an
-    # agent seat is not a bridge seat — it has no sync, no proof line and no
-    # "last checked". Their demo coverage is CHECK O's job, which asks the
-    # question per provider and fails on an empty conversation. Removing a
-    # name from here without adding it to O's reach would leave a room nothing
-    # checks.
-    #
-    # ("Gemini" is NOT here — the catalog's "Gemini" offer is the chat-IMPORT
-    # bridge, which does land rows; Google's Gemini Apps is not itself a BYOK
-    # provider in this catalog.) "Apple Intelligence" (prd §833) holds no key
-    # at all — Apple's model on Private Cloud Compute answers the composer —
-    # and unlike the rest it lands nothing and has NO room, so it is exempt
-    # from O as well, deliberately (see O's own docstring).
-    "Apple Intelligence", "Grok", "Muse", "NEAR AI", "OpenRouter",
-    "Venice",
-}
 # Seats that merge into the Wallet room's holdings read (`WalletPortfolio`)
 # and land no `Thing` of their own, and cannot be furnished. Its last member,
 # ETH Validators, left the catalogue with the builders' scope (2026-12-05);
@@ -953,11 +784,10 @@ def check_g_catalog_offers_have_demo_seats(files_text):
     if names is None:
         check("G · seatTable found", False, True)
         return
-    legacy = {"Gmail", "Calendar", "ChatGPT", "Reminders", "Photos",
-              "Claude", "Wallet"}
+    legacy = LEGACY_DEMO_SEATS
     demo_seat_catalog_names = {KNOWN_CATALOG_ALIAS.get(n, n) for n in names} | legacy
     connectable = extract_connectable_catalog_offers(files_text["BridgeCatalog"])
-    exempt = KNOWN_BYOK_PROVIDER | KNOWN_BALANCE_ONLY | KNOWN_CHIPLESS_CAPTURE | KNOWN_SEARCH_ONLY
+    exempt = KNOWN_BALANCE_ONLY | KNOWN_CHIPLESS_CAPTURE | KNOWN_SEARCH_ONLY
     for offer in sorted(connectable):
         if offer in exempt:
             continue
@@ -968,8 +798,7 @@ def check_g_catalog_offers_have_demo_seats(files_text):
 # The eight legacy seats check G can only test by NAME, since they live in
 # `BridgeApp.demo` rather than in `seatTable`.
 # Markets left with prd §1529.
-LEGACY_DEMO_SEATS = {"Gmail", "Calendar", "ChatGPT", "Reminders", "Photos",
-                     "Claude", "Wallet"}
+LEGACY_DEMO_SEATS = {"Wallet"}
 
 # A legacy seat that is allowed to read as not-connected — and it may only
 # stay here while the demo seeds NO rows for it. Reminders is the one: the
@@ -978,7 +807,7 @@ LEGACY_DEMO_SEATS = {"Gmail", "Calendar", "ChatGPT", "Reminders", "Photos",
 # this seat furnishes nothing and a paused seat is the honest reading of
 # that. If rows ever land for it, check K fails and the answer is to connect
 # the seat, not to widen this set.
-KNOWN_UNCONNECTED_LEGACY_SEAT = {"Reminders"}
+KNOWN_UNCONNECTED_LEGACY_SEAT: set[str] = set()
 
 
 def check_k_legacy_seats_match_their_rows(files_text):
@@ -1020,7 +849,9 @@ def check_k_legacy_seats_match_their_rows(files_text):
         entry = re.search(r'name:\s*"' + re.escape(name) + r'"\s*,\s*status:\s*\.(\w+)',
                           store_clean)
         if entry is None:
-            check(f'K · legacy seat "{name}" found in BridgeApp.demo', False, True)
+            # Gone from the table is fine only while nothing seeds its rows.
+            check(f'K · seeded legacy seat "{name}" found in BridgeApp.demo',
+                  name in seeded, False)
             continue
         connected = entry.group(1) == "connected"
         if name in KNOWN_UNCONNECTED_LEGACY_SEAT:
@@ -1341,14 +1172,12 @@ def run_checks(files_text):
     check_a_release_reachable(files_text)
     check_b_reaches_nothing(files_text)
     check_j_per_view_reads_gated(files_text)
-    check_c_no_source_collision(files_text)
     check_d_seat_names_are_real(files_text)
     check_l_seat_names_resolve_at_runtime(files_text)
     check_e_seat_names_have_rows(files_text)
     check_m_rowless_seats_are_furnished(files_text)
     check_n_retired_protocols_still_draw(files_text)
     check_f_shape_coverage(files_text)
-    check_o_keyed_agents_have_demo_chats(files_text)
     check_g_catalog_offers_have_demo_seats(files_text)
     check_k_legacy_seats_match_their_rows(files_text)
     check_h_state_owning_bridges_seed_themselves(files_text)
@@ -1490,37 +1319,6 @@ def self_test():
             "s.uniswap = UniswapLiquidity.Book(", "s.uniswapX = UniswapLiquidity.Book(", 1)),
         check_n_retired_protocols_still_draw, True)
 
-    # Check O's two silent-drop paths (prd §847). An EMPTY switch case is the
-    # one the compiler cannot see: `demoTurns` is exhaustive, so a missing case
-    # fails the build — a case returning `[]` compiles, and `agentChats`'
-    # `compactMap` then drops that agent without a word.
-    ok &= verify_fixture(
-        "an agent whose demo conversation is empty is caught",
-        lambda f: f.__setitem__("DemoSeedAll", re.sub(
-            r"(\n        case \.venice:\n)(.*?)(\n        case \.)",
-            r"\1            []\3", f["DemoSeedAll"], count=1, flags=re.S)),
-        check_o_keyed_agents_have_demo_chats, True)
-
-    ok &= verify_fixture(
-        "hand-listing the agent chats instead of deriving them is caught",
-        # A list cannot grow a case for a provider nobody added it to — check
-        # F's own gap, one level up.
-        lambda f: f.__setitem__("DemoSeedAll", f["DemoSeedAll"].replace(
-            "AgentProvider.allCases.compactMap", "[AgentProvider.venice].compactMap", 1)),
-        check_o_keyed_agents_have_demo_chats, True)
-
-    ok &= verify_fixture(
-        "a demo transcript built by hand instead of ChatTranscript.make is caught",
-        # Two spellings of one transcript format is how the demo's rows stop
-        # parsing in the sheet that renders the real ones.
-        # The CALL, not the name: `agentChats` also MENTIONS
-        # `ChatTranscript.make` in the comment explaining why it uses it, and
-        # mutating that left the real call intact and the check green — caught
-        # by this fixture's own first run, which is what fixtures are for.
-        lambda f: f.__setitem__("DemoSeedAll", f["DemoSeedAll"].replace(
-            "= ChatTranscript.make(", "= DemoSeedAll.handRolled(", 1)),
-        check_o_keyed_agents_have_demo_chats, True)
-
     ok &= verify_fixture(
         "an unseated protocol creeping back into the seat table is caught",
         # The §515 rule from the demo's side: a demo seat claims the catalog
@@ -1566,15 +1364,6 @@ def self_test():
             '("Binance", "Read-only key",', '("BinanceX", "Read-only key",', 1)),
         check_m_rowless_seats_are_furnished, True)
 
-    ok &= verify_fixture(
-        "a re-seeded source in infra() is caught",
-        lambda f: f.__setitem__("DemoSeedAll", f["DemoSeedAll"].replace(
-            "private static func infra() -> [Thing] {",
-            'private static func infra() -> [Thing] {\n'
-            '        _ = "Sentry"\n',
-            1,
-        )),
-        check_c_no_source_collision, True)
 
     ok &= verify_fixture(
         "a seatTable name with no matching catalog offer is caught",
@@ -1598,24 +1387,23 @@ def self_test():
 
     ok &= verify_fixture(
         "a Shape with no seeded source anywhere is caught",
-        # Strip every literal occurrence of "Files" — .files's only mapped
-        # source — so nothing in the mutated tree can satisfy it. A targeted
+        # Strip every literal occurrence of "CardPointers" — .cardPointers's
+        # only mapped source — so nothing in the mutated tree can satisfy it. A targeted
         # string a real title/comment doesn't otherwise need, so this can't
         # accidentally break unrelated checks running over the same fixture.
-        lambda f: f.__setitem__("DemoSeedAll", f["DemoSeedAll"].replace('"Files"', '"NotFiles"')),
+        lambda f: f.__setitem__("DemoSeedAll", f["DemoSeedAll"].replace('"CardPointers"', '"NotCardPointers"')),
         check_f_shape_coverage, True)
 
     ok &= verify_fixture(
         "a connectable catalog offer with no demo seat is caught",
-        # Strip GitLab's seatTable line — a real, non-exempt, connectable
+        # Rename Stripe's seatTable line — a real, non-exempt, connectable
         # catalog offer with real seeded rows loses its ONLY route into
         # `demo_seat_catalog_names`, so check G must flag it even though its
         # rows are still sitting in the file (this check is about the
         # CATALOG/SETTINGS status, not about rows — check E already covers
         # rows).
         lambda f: f.__setitem__("DemoSeedAll", f["DemoSeedAll"].replace(
-            '("GitLab", "Synced 10m ago", "Reads issues and merge requests assigned to you."),\n        ',
-            '', 1)),
+            '("Stripe", "', '("NotStripe", "', 1)),
         check_g_catalog_offers_have_demo_seats, True)
 
     ok &= verify_fixture(
@@ -1697,7 +1485,7 @@ def main():
             files_text["AppStoreConnectBridge"])
         shape_count = len(shape_result[0]) if shape_result else 0
         print(f"✓ demo guard: {len(DEMO_FACING_FUNCS)} functions Release-reachable, "
-              "no network verbs, no ungated per-view reads, no source collisions, "
+              "no network verbs, no ungated per-view reads, "
               f"{len(seat_names or [])} catalog seats real and seeded, "
               f"{shape_count} feed shapes covered")
         sys.exit(0)

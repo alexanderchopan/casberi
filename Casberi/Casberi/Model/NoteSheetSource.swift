@@ -12,21 +12,10 @@ enum NoteSheetSource {
 
     /// The sources whose things are notes — writing kept to be read back.
     ///
-    /// The catalog's `Notes` group (Obsidian, Day One, Apple Journal) and
-    /// Fileverse. **Voice** left this set with its source (prd §972): a voice note
-    /// is kept under `You` and takes the kept-note anatomy (`isKeptNote`).
-    ///
-    /// **Apple Notes left with its seat (prd §1036)**: it was share-sheet
-    /// instructions, and a note shared from Apple Notes lands under `You`.
-    ///
-    /// A literal set rather than a `BridgeCatalog` walk on purpose — this is
-    /// read on every sheet open, and the catalog answer is a linear scan over
-    /// sixty-odd offers. Guarded against the catalog by
-    /// `note-sheet-selftest.sh`, so a renamed or added `Notes` seat fails the
-    /// build rather than silently losing its anatomy.
-    static let sources: Set<String> = [
-        "Obsidian", "Day One", "Apple Journal", "Fileverse",
-    ]
+    /// Empty since money only (2026-12-19): the apps that wrote notes left.
+    /// Your own notes land under `You` and take the kept-note anatomy
+    /// (`isKeptNote`).
+    static let sources: Set<String> = []
 
     static func isNotes(_ source: String) -> Bool { sources.contains(source) }
 
@@ -76,21 +65,7 @@ enum NoteSheetSource {
             notes: (isNotes(thing.source) || isKeptNote(thing))
                 && !Corpus.isImportReceipt(thing),
             kind: thing.kind.rawValue,
-            named: isNamed(thing))
-    }
-
-    /// Is the title a NAME the person gave this thing?
-    ///
-    /// Proven, never guessed: true only when the record carries a file path
-    /// whose last component (extension dropped) IS the title — which is
-    /// exactly how `ObsidianIngest` derives it. A ref shape that ever changes
-    /// makes this false, and the thing degrades to an `.entry`: a weaker
-    /// layout, never a wrong claim.
-    static func isNamed(_ thing: Thing) -> Bool {
-        guard let path = ObsidianLink.relativePath(from: thing.sourceRef) else { return false }
-        let name = (path as NSString).lastPathComponent
-        let stem = (name as NSString).deletingPathExtension
-        return !stem.isEmpty && stem == thing.title
+            named: false)
     }
 
     // MARK: - The body
@@ -111,14 +86,10 @@ enum NoteSheetSource {
         if let enriched = thing.enrichedText?.trimmingCharacters(in: .whitespacesAndNewlines),
            !enriched.isEmpty,
            enriched.count >= thing.content.trimmingCharacters(in: .whitespacesAndNewlines).count {
-            return (enriched, enriched.count >= ObsidianNote.retrievalLimit)
+            return (enriched, enriched.count >= 8_000)
         }
         let body = thing.content.trimmingCharacters(in: .whitespacesAndNewlines)
-        // The excerpt clamp is a real ceiling too: a vault note whose enriched
-        // body hasn't been read yet shows 300 characters and must not report
-        // them as the note's length.
-        let clamped = thing.source == "Obsidian" && body.count >= ObsidianNote.excerptLimit
-        return (body, clamped)
+        return (body, false)
     }
 
     /// Sources whose body really IS markdown (prd §399).
@@ -179,7 +150,7 @@ enum NoteSheetSource {
             source: thing.source,
             origin: origin,
             act: act(for: thing),
-            path: ObsidianLink.relativePath(from: thing.sourceRef),
+            path: nil,
             words: NoteSheet.words(in: measured.text),
             clamped: measured.clamped,
             // A vault note's `capturedAt` IS the file's modification date

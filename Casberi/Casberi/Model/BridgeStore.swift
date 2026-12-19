@@ -401,10 +401,7 @@ final class BridgeStore {
                 if !bridges.contains(where: { $0.id == seat.id || $0.name == seat.name }) {
                     _ = registerConnected(id: seat.id, name: seat.name, proof: proof)
                 }
-            } else if TokenVault.syncs(seat.vaultKey),
-                      // A seat signed in on the web holds no key (prd §1584).
-                      TokenBridge.allCases.first(where: { $0.bridgeID == seat.id })?.webSeat
-                        .map(WebSession.signedIn) != true {
+            } else if TokenVault.syncs(seat.vaultKey) {
                 remove(seat.id)
             }
         }
@@ -450,9 +447,6 @@ final class BridgeStore {
     static func seatID(forName name: String) -> String? {
         if let id = BridgeRouter.id(forOffer: name) { return id }
         if let bridge = TokenBridge(rawValue: name) { return bridge.bridgeID }
-        if let bridge = HandleBridge(rawValue: name), !bridge.bridgeID.isEmpty { return bridge.bridgeID }
-        if let kind = FeedFollowKind(rawValue: name) { return kind.bridgeID }
-        if let mail = MailProvider(rawValue: name) { return mail.bridgeID }
         if let venue = ExchangeBridge.Venue.allCases.first(where: { $0.display == name }) { return venue.rawValue }
         return knownSeatIDs[name]
     }
@@ -462,17 +456,16 @@ final class BridgeStore {
     private static let knownSeatIDs: [String: String] = [
         "Photos": "pho", "Calendar": "cal", "Reminders": "rem",
         "Contacts": "contacts",
-        "Acorns": "acorns", "Apple Intelligence": "appleintelligence",
-        "Bookmarks": "bookmarks", "Claude": "claude", "Claude Code": "claudecode",
+        "Acorns": "acorns",
+        "Bookmarks": "bookmarks",
         "Day One": "dayone", "Dropbox": "dropbox", "Files": "files",
-        "Gemini": "gemini", "ChatGPT": "gpt", "Grok": "grok", "Hugging Face": "huggingface",
-        "Instagram": "instagram", "Apple Journal": "journal", "Muse": "muse",
-        "NEAR AI": "nearai", "NerdWallet": "nerdwallet", "Obsidian": "obsidian",
-        "OpenRouter": "openrouter", "Rocket Money": "rocketmoney", "RSS": "rss", "Slack": "slack",
+        "Hugging Face": "huggingface",
+        "Instagram": "instagram", "Apple Journal": "journal",
+        "Obsidian": "obsidian",
+        "Rocket Money": "rocketmoney", "RSS": "rss", "Slack": "slack",
         "Snapchat": "snapchat", "Steam": "steam", "Threads": "threads",
-        "TikTok": "tiktok", "Twitch": "twitch", "Venice": "venice", "X": "x",
+        "TikTok": "tiktok", "Twitch": "twitch", "X": "x",
         "Fileverse": "fileverse", "Privy": "privy",
-        "Your own model": "ownmodel",
     ]
 
     /// Whether this seat's key travels through iCloud Keychain (prd §1162) —
@@ -481,17 +474,12 @@ final class BridgeStore {
         keyedSeats.contains { $0.id == seatID }
     }
 
-    /// Every seat a synced key stands for: the token bridges, the pasted agent
-    /// keys, the exchanges — each with the id and name its own setup screen
+    /// Every seat a synced key stands for: the token bridges and the exchanges — each with the id and name its own setup screen
     /// registers, so a reconciled seat and a pasted one are the same seat.
     private static let keyedSeats: [(id: String, name: String, vaultKey: String)] = {
         var seats = TokenBridge.allCases
             .filter { TokenVault.syncs($0.tokenKey) }
             .map { (id: $0.bridgeID, name: $0.rawValue, vaultKey: $0.tokenKey) }
-        let agents: [(AgentProvider, String, String)] = [
-            (.openrouter, "openrouter", "OpenRouter"), (.grok, "grok", "Grok"),
-            (.venice, "venice", "Venice"), (.nearai, "nearai", "NEAR AI"), (.meta, "muse", "Muse")]
-        seats += agents.map { (id: $1, name: $2, vaultKey: $0.vaultKey) }
         seats += ExchangeBridge.Venue.allCases.map { (id: $0.rawValue, name: $0.display, vaultKey: $0.vaultKey) }
         return seats
     }()
@@ -603,29 +591,6 @@ struct BridgeApp: Identifiable, Codable {
     var askBeforeActing: Bool = true
 
     static let demo: [BridgeApp] = [
-        .init(id: "gmail", name: "Gmail",     status: .connected, statusLine: "Synced 5m ago",
-              can: ["Reads your mail.", "Drafts replies when you ask."]),
-        .init(id: "cal",   name: "Calendar",  status: .connected, statusLine: "Synced 2m ago",
-              can: ["Reads your calendar.", "Adds events when you ask."]),
-        .init(id: "gpt",   name: "ChatGPT",   status: .connected, statusLine: "Synced 1h ago",
-              can: ["Brings in your chats.", "Does work when you ask."]),
-        .init(id: "rem",   name: "Reminders", status: .paused,    statusLine: "Paused",
-              can: ["Reads your reminders.", "Adds reminders when you ask."]),
-        // CONNECTED, and it had to be (2026-08-20). This seat read
-        // `.paused` / "Not connected" while `DemoSeedAll.photos()` seeds the
-        // screenshot rows that make the demo's single biggest room — so the
-        // furnished feed showed a full Photos room, the sources tray showed
-        // its chip, and the catalog said the app was not connected. That is
-        // precisely the contradiction the comment below says this table
-        // exists to prevent, arrived at from the other direction, and it
-        // survived because `demo-selftest.py`'s legacy-seat check tested
-        // MEMBERSHIP and never status (fixed in the same pass).
-        .init(id: "pho",   name: "Photos",    status: .connected, statusLine: "Synced just now",
-              can: ["Reads screenshots you take."]),
-        // Claude chats, imported from the official export (PRD S9 "import"
-        // grade) — one chat thing per conversation, kept findable.
-        .init(id: "claude", name: "Claude", status: .connected, statusLine: "Synced 1h ago",
-              can: ["Brings in your Claude chats.", "Kept findable alongside your things."]),
         // A read bridge for onchain activity (Wallet, on Alchemy). Read-only — it
         // can never trade or move funds; a wallet's swaps/sends/receives just land as things.
         // The status line says SYNC, never an address (2026-08-11). It read

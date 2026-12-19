@@ -59,8 +59,6 @@ ALIASES = {
     # it Watch; it wears its own name now, so its alias is gone.)
     # (Reading's Follow wore Watch's eye until prd §1118 made it the first
     # row of its Subscriptions tile, which wears its own name.)
-    # Social's Follow (prd §1086) watches a person privately: the same meaning.
-    ("SocialScope", "follow"): "watch",
     # Media's Following (prd §1230; the case keeps its `subscriptions` name
     # for its hooks): what you follow wears Follow's eye, as Work's does.
     ("MediaScope", "subscriptions"): "watch",
@@ -283,15 +281,6 @@ extension NotesScope: DSTileScope {
     }
 }
 
-extension SocialScope: DSTileScope {
-    var glyph: String {
-        switch self {
-        case .all: return ScopeTileGlyph.all
-        case .follow: return ScopeTileGlyph.watch
-        }
-    }
-}
-
 extension MediaScope: DSTileScope {
     var glyph: String {
         switch self {
@@ -338,8 +327,8 @@ MUTATIONS = [
     ("a case wears another name's constant (Privy's Apps in Frames' glyph)",
      "glyphs", "case .new: return ScopeTileGlyph.new", "case .new: return ScopeTileGlyph.home", "B"),
     ("a declared alias outlives its case",
-     "glyphs", "extension SocialScope: DSTileScope {\n    var glyph: String {\n        switch self {\n        case .all: return ScopeTileGlyph.all\n        case .follow: return ScopeTileGlyph.watch\n",
-     "extension SocialScope: DSTileScope {\n    var glyph: String {\n        switch self {\n        case .all: return ScopeTileGlyph.all\n", "C"),
+     "glyphs", "extension MediaScope: DSTileScope {\n    var glyph: String {\n        switch self {\n        case .all: return ScopeTileGlyph.all\n        case .subscriptions: return ScopeTileGlyph.watch\n",
+     "extension MediaScope: DSTileScope {\n    var glyph: String {\n        switch self {\n        case .all: return ScopeTileGlyph.all\n", "C"),
     ("two constants share one symbol",
      "glyphs", 'static let new         = "plus"', 'static let new         = "eye"', "D"),
     ("a constant takes a dock category's symbol",

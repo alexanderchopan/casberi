@@ -437,7 +437,6 @@ enum DemoMode {
 
         // The mirror of `begin`'s away-window seed.
         AppVisit.forgetDemo()
-        TwitchIngest.forgetDemo()
         ContactLinksStore.shared.forgetDemo()
         TokenPulse.shared.teardownDemo(DemoSeedAll.tokenSeeds.indices.map { "demo:token:\($0)" })
 

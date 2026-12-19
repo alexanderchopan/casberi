@@ -792,7 +792,7 @@ enum UniswapLiquidity {
         return landed
     }
 
-    /// A crossing of the shared `PostHogMilestone` 1-2-5 ladder over lifetime
+    /// A crossing of the shared `MilestoneLadder` 1-2-5 ladder over lifetime
     /// fees actually COLLECTED (never the still-pending uncollected balance)
     /// lands a thing — the money-moving exception to "never a tally" the
     /// module doctrine carves out, reusing the same generic ladder utility
@@ -800,7 +800,7 @@ enum UniswapLiquidity {
     private static func syncMilestone(owner: String, total: Double,
                                       landed: inout [Thing], existing: Set<String>) {
         let cents = Int(total)   // whole dollars — the ladder's own unit
-        let rung = PostHogMilestone.reached(cents)
+        let rung = MilestoneLadder.reached(cents)
         guard rung > 0 else { return }
         let key = "uniswap.fees.milestone.\(owner.lowercased())"
         let announced = UserDefaults.standard.integer(forKey: key)

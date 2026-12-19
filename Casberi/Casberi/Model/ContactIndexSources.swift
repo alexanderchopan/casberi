@@ -57,11 +57,6 @@ enum ContactIndexSources {
                              keywords: [entry.note ?? ""]))
         }
 
-        for account in BlueskyStore.shared.accounts {
-            out.append(.init(Identity.make(.bluesky, account.handle),
-                             name: account.displayName, avatar: account.avatarURL))
-        }
-
         // Apple contacts: things of kind `.contact`. The card's own name is
         // TYPED — it is the person's book — and a card with a company and no
         // person name is an organization.
@@ -82,20 +77,6 @@ enum ContactIndexSources {
                              kind: isOrganization ? .organization : .person,
                              since: thing.capturedAt,
                              keywords: [company ?? "", role ?? ""]))
-        }
-
-        // GitHub people you watch (§519): `.link` things under the person ref.
-        // Only the watch rows, by their ref's prefix: every GitHub row came
-        // back before, most of a 280 ms freeze on the owner's phone
-        // (2026-12-09; the predicate is `GitHubPersonWatch.watchedPeople`'s).
-        let personPrefix = GitHubLinks.personRefPrefix
-        let githubDescriptor = FetchDescriptor<Thing>(predicate: #Predicate {
-            $0.source == "GitHub" && $0.sourceRef != nil && $0.sourceRef!.starts(with: personPrefix)
-        })
-        for thing in (try? context.fetch(githubDescriptor)) ?? [] {
-            guard let ref = thing.sourceRef, let login = GitHubLinks.personLogin(fromRef: ref) else { continue }
-            out.append(.init(Identity.make(.github, login), name: thing.title,
-                             avatar: thing.authorAvatarURL, since: thing.capturedAt))
         }
 
         // ENS names you follow (prd §1120): a name is a party, as a wallet
@@ -231,15 +212,10 @@ enum ContactIndexSources {
         return (ContactIndex.activity(rows: rows), senders)
     }
 
-    /// What each identity says about itself (prd §1025): the Bluesky bios
-    /// the watch list already holds, and the book addresses'
-    /// web3.bio profiles (`ContactProfiles`). Read, never fetched.
+    /// What each identity says about itself (prd §1025): the book
+    /// addresses' web3.bio profiles (`ContactProfiles`). Read, never fetched.
     static func profiles() -> [ContactSuggest.Profile] {
-        var out = ContactProfiles.shared.profiles
-        for a in BlueskyStore.shared.accounts {
-            if let bio = a.bio, !bio.isEmpty { out.append(.init(key: Identity.key(.bluesky, a.handle), bio: bio)) }
-        }
-        return out
+        ContactProfiles.shared.profiles
     }
 
     /// The distinct counterparties of the month's landed transfers, newest
@@ -289,15 +265,10 @@ enum ContactIndexSources {
 
     // MARK: - Yourself
 
-    /// Whether a contact IS the person — it carries a social account marked
-    /// `mine`, or anything the join verified onto one. The Addresses list is the
-    /// parties behind your accounts, and you are not one of them: Manage
-    /// holds your accounts, and the demo showed "you", "You" and "You" as
-    /// three strangers (user, 2026-09-25). The index still BUILDS the
-    /// contact, so a transfer between your own wallets keeps its name.
-    static func isYours(_ contact: Contact) -> Bool {
-        contact.identities.contains { yourKeys.contains($0.key) }
-    }
+    /// Whether a contact IS the person. Only a social account marked `mine`
+    /// ever said so, and those left with their apps (money only,
+    /// 2026-12-19), so no contact is.
+    static func isYours(_ contact: Contact) -> Bool { false }
 
     /// **CONTACTS IS WHO YOU DEAL WITH (prd §1392, user: "not everyone is a
     /// people, may be a contract address").** A person, a company or a
@@ -316,15 +287,6 @@ enum ContactIndexSources {
             return false
         }
         return true
-    }
-
-    /// The keys of every account marked yours, read live from the stores.
-    private static var yourKeys: Set<String> {
-        var out = Set<String>()
-        for a in BlueskyStore.shared.accounts where a.mine {
-            out.insert(Identity.make(.bluesky, a.handle).key)
-        }
-        return out
     }
 
     // MARK: - The seam (section 2.5)

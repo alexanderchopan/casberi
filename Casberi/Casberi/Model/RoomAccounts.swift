@@ -79,7 +79,6 @@ enum RoomAccounts {
         switch room {
         case CategoryFold.walletRoom: return wallet
         case readingRoom: return reading
-        case agentsRoom: return agents
         case mediaRoom: return media
         case lifeRoom: return life
         case dayRoom: return day
@@ -122,7 +121,7 @@ enum RoomAccounts {
     /// Every room that has absorbed apps. Each is named for its category,
     /// so the category's tray row and the room are one name (the Wallet's
     /// balance room always was).
-    static let mergedRooms: [String] = [CategoryFold.walletRoom, agentsRoom, mediaRoom,
+    static let mergedRooms: [String] = [CategoryFold.walletRoom, mediaRoom,
                                           lifeRoom, dayRoom, workRoom, socialRoom]
 
     /// The Reading room (prd §1049, §1050d, §1051a, built §1052) folded into
@@ -130,9 +129,6 @@ enum RoomAccounts {
     /// stamped with (`ShareHome`) and the key of Media's Read half; no room
     /// carries it, and a door that names it lands on Media's Read.
     static let readingRoom = "Reading"
-
-    /// The Agents room (prd §1049, built §1054).
-    static let agentsRoom = "Agents"
 
     /// The Media room (prd §1049, §1050b, built §1055).
     static let mediaRoom = "Media"
@@ -215,10 +211,6 @@ enum RoomAccounts {
 
     /// The catalogue groups that read (prd §1204).
     static let readGroups: Set<String> = ["Reading", "Saves"]
-
-    /// Agents' (prd §1049): every agent, its imported history and its keyed
-    /// conversations alike.
-    private static let agents = catalogSeats(agentsRoom)
 
     /// Media's (prd §1049, §1050b): YouTube, Twitch,
     /// Podcasts, Steam, Pinterest and Photos.

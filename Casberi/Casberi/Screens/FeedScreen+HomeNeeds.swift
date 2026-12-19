@@ -267,10 +267,9 @@ extension FeedScreen {
     private func homeAppAsk(_ thing: Thing) -> HomeAsk {
         let app = Self.activityAppName(thing.source)
         let ask = Self.askName(thing)
-        let person = HomeMessage.person(thing)
-        let title = HomeMessage.words(TitleSeam.split(HomeMessage.under(ask, thing.title)).name, saidBy: person)
+        let title = TitleSeam.split(HomeMessage.under(ask, thing.title)).name
         return HomeAsk(id: thing.id.uuidString, lead: .app(BridgeCatalog.seatName(forSource: thing.source)),
-                       title: title, line: ask.hasPrefix(app) ? ask : "\(person ?? app) · \(ask)",
+                       title: title, line: ask.hasPrefix(app) ? ask : "\(app) · \(ask)",
                        thing: thing) { openThing(thing) }
     }
 }

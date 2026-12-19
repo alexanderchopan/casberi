@@ -9,27 +9,21 @@ import Foundation
 /// stand up.
 enum FeedRoomHealthSource {
 
-    /// The five rooms whose rows arrive from a feed the person followed.
-    ///
-    /// RSS keeps its own store of pasted addresses; the other four keep a
-    /// `FeedFollowStore` of resolved names. Both are read here so the room
-    /// never has to know which kind it is.
+    /// The room whose rows arrive from a feed the person followed: RSS,
+    /// from its own store of pasted addresses.
     static func feeds(for source: String) -> [FeedRoomHealth.Feed] {
         if source == "RSS" {
             return RSSStore.shared.feeds.map {
                 FeedRoomHealth.Feed(name: $0.displayName, url: $0.url)
             }
         }
-        guard let kind = FeedFollowKind(rawValue: source) else { return [] }
-        return kind.store.entries.map {
-            FeedRoomHealth.Feed(name: $0.displayName, url: $0.feedURL)
-        }
+        return []
     }
 
     /// Whether this room is one that follows feeds at all. A room that isn't
     /// never draws the note and never pays for the read.
     static func isFeedRoom(_ source: String) -> Bool {
-        source == "RSS" || FeedFollowKind(rawValue: source) != nil
+        source == "RSS"
     }
 
     /// The room's verdict, or nil for nothing to say.
@@ -41,14 +35,10 @@ enum FeedRoomHealthSource {
     }
 
     /// Where the note's tap lands — the screen that can actually fix it, which
-    /// is the one holding the followed list.
+    /// is the one holding the followed list. None since RSS's own page left
+    /// with the reading seats (money only, 2026-12-19), so the room draws no
+    /// note rather than a door that goes nowhere.
     static func destination(for source: String) -> BridgeRouter.Destination? {
-        switch source {
-        case "RSS":      .rss
-        case "Substack": .substack
-        case "YouTube":  .youtube
-        case "Podcasts": .podcasts
-        default:         nil
-        }
+        nil
     }
 }

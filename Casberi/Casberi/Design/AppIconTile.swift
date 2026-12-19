@@ -228,7 +228,6 @@ extension DS {
         // Their brand green, read off nerdwallet.com itself (2026-09-15) — the
         // seat draws an SF glyph on this field, never a reproduction of the
         // logo, which is also what the website cell does.
-        case "nerdwallet":          return Color.fixed("#008254")
         case "podcasts":            return Color.fixed("#8a2be2")   // Apple Podcasts purple
         case "contacts":            return Color.fixed("#34c759")   // Contacts green
         case "open food facts":     return Color.fixed("#7cb342")   // a fresh grocery green

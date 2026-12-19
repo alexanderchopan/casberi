@@ -155,7 +155,6 @@ extension FeedScreen {
                 }
             }
             .fixedSize(horizontal: true, vertical: false)
-            tryItChip
             // The empty room previews its own shape (2026-07-13) — the
             // all-feed empty state already does this with skeleton rows;
             // a shaped empty shows what ITS rows will look like: a grid
@@ -170,39 +169,6 @@ extension FeedScreen {
         .padding(.vertical, DS.Space.s6)
     }
 
-    /// One tap demos a source that otherwise needs a first pick to mean
-    /// anything — the Wallet screen's "Peek at vitalik.eth" (prd §79),
-    /// generalized to every empty room that's just a search field with
-    /// nothing in it (delight pass 2026-07-21). Retires the moment anything
-    /// is watched — the empty state itself stops rendering.
-    @ViewBuilder private var tryItChip: some View {
-        // Markets' "Follow ETH" left with its room (prd §1337): the Wallet's
-        // Markets tile never draws this empty state (§1167).
-        if source == "RSS" {
-            tryItButton(label: "Follow NASA's feed") {
-                guard RSSStore.shared.add("https://www.nasa.gov/feed/") else { return }
-                let added = await RSSIngest.refresh(context: modelContext,
-                                                    waitForInFlight: true)
-                bridges.registerConnected(id: "rss", name: "RSS",
-                    proof: (added ?? 0) > 0
-                        ? String(localized: "\(added ?? 0) posts in")
-                        : String(localized: "Synced just now"),
-                    can: ["Reads the feeds you follow."])
-            }
-        }
-    }
-
-    /// One anatomy for every try-it — a door row (prd §746; it was a tint
-    /// `Chip`, a verb wearing a choice's shape). Sized to its words, because it
-    /// stands in a centred empty state rather than a list.
-    private func tryItButton(label: String, action: @escaping () async -> Void) -> some View {
-        DSDoorRow(icon: "sparkles", title: Text(LocalizedStringKey(label))) {
-            DSHaptic.tap()
-            Task { await action() }
-        }
-        .fixedSize(horizontal: true, vertical: false)
-        .padding(.top, DS.Space.s2)
-    }
 
     @ViewBuilder private var emptyShapePreview: some View {
         switch shape {

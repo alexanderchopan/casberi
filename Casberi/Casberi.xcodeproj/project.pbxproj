@@ -14,7 +14,6 @@
 		CE000000000000000000000B /* TorShim in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = CE000000000000000000000A /* TorShim */; };
 		CE000000000000000000000E /* HeliosShim in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = CE000000000000000000000D /* HeliosShim */; };
 		CF0000000000000000000001 /* NotificationContent.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CF0000000000000000000003 /* NotificationContent.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		D30000000000000000000002 /* TDJSON.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = D30000000000000000000001 /* TDJSON.xcframework */; };
 		D40000000000000000000001 /* AztecEngine in Resources */ = {isa = PBXBuildFile; fileRef = D40000000000000000000002 /* AztecEngine */; };
 /* End PBXBuildFile section */
 
@@ -79,7 +78,6 @@
 		CD0000000000000000000032 /* CasberiTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CasberiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CF0000000000000000000003 /* NotificationContent.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NotificationContent.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D20000000000000000000002 /* CasberiUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CasberiUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		D30000000000000000000001 /* TDJSON.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = TDJSON.xcframework; path = ../Vendor/TDLib/TDJSON.xcframework; sourceTree = SOURCE_ROOT; };
 		D40000000000000000000002 /* AztecEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; path = AztecEngine; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -171,7 +169,6 @@
 			files = (
 				CE0000000000000000000001 /* WalletConnect in Frameworks */,
 				CE0000000000000000000007 /* P256K in Frameworks */,
-				D30000000000000000000002 /* TDJSON.xcframework in Frameworks */,
 				CE000000000000000000000B /* TorShim in Frameworks */,
 				CE000000000000000000000E /* HeliosShim in Frameworks */,
 			);
@@ -225,7 +222,6 @@
 				CD0000000000000000000031 /* CasberiTests */,
 				D20000000000000000000001 /* CasberiUITests */,
 				CF0000000000000000000005 /* NotificationContent */,
-				D30000000000000000000001 /* TDJSON.xcframework */,
 				D40000000000000000000002 /* AztecEngine */,
 				CA0000000000000000000003 /* Products */,
 			);
@@ -710,15 +706,14 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Casberi;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Casberi reads your events so your day lands as things.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Casberi scans a document into a note, or a product's barcode so its item lands in your feed.";
 				INFOPLIST_KEY_NSContactsUsageDescription = "Casberi reads your contacts so the people you know become findable — search-only, never shown in your feed.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Casberi asks for Face ID before this phone signs a transaction, so a signature always costs your face.";
 				INFOPLIST_KEY_NSFinancialDataUsageDescription = "Casberi reads the transactions and balances of the cards and accounts in your Wallet on this device, so your spending appears in your feed. It stays on this device, is never uploaded, and can't spend or move money.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Casberi reaches your own node or your own model at the address you give it, when it is on your network.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Casberi reaches your own node at the address you give it, when it is on your network.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Casberi records your voice notes when you tap the mic.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Casberi reads screenshots you take so they land as things.";
-				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Casberi reads your reminders so your list lands as things, and keeps a reminder you set from a note.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Casberi keeps a reminder you set from a note.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Casberi transcribes your voice notes so they stay findable.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -777,15 +772,14 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Casberi;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Casberi reads your events so your day lands as things.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Casberi scans a document into a note, or a product's barcode so its item lands in your feed.";
 				INFOPLIST_KEY_NSContactsUsageDescription = "Casberi reads your contacts so the people you know become findable — search-only, never shown in your feed.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Casberi asks for Face ID before this phone signs a transaction, so a signature always costs your face.";
 				INFOPLIST_KEY_NSFinancialDataUsageDescription = "Casberi reads the transactions and balances of the cards and accounts in your Wallet on this device, so your spending appears in your feed. It stays on this device, is never uploaded, and can't spend or move money.";
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Casberi reaches your own node or your own model at the address you give it, when it is on your network.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Casberi reaches your own node at the address you give it, when it is on your network.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Casberi records your voice notes when you tap the mic.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Casberi reads screenshots you take so they land as things.";
-				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Casberi reads your reminders so your list lands as things, and keeps a reminder you set from a note.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Casberi keeps a reminder you set from a note.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Casberi transcribes your voice notes so they stay findable.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

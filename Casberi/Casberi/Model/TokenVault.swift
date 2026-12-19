@@ -104,26 +104,19 @@ enum TokenVault {
     /// Whether this item reaches the person's other devices (prd §1162).
     static func syncs(_ key: String) -> Bool { syncedKeys.contains(key) }
 
-    /// Bridges whose key needs a setting this vault does not hold — their
-    /// host or region lives in `UserDefaults`, which does not travel.
-    /// SimpleFIN's Access URL stays too (prd §1663): the bridge allows about
+    /// Bridges whose key stays on this device. SimpleFIN's Access URL stays
+    /// (prd §1663): the bridge allows about
     /// 24 reads a day per token, and two devices sharing one would spend it
     /// twice and get it turned off. Each device claims its own token.
-    static let localTokenBridges: Set<TokenBridge> = [.posthog, .sentry, .aws, .simplefin]
+    static let localTokenBridges: Set<TokenBridge> = [.simplefin]
 
     /// The pasted keys, by construction from the types that name them, plus
     /// the settings a synced key cannot work without (they live in the vault
     /// already, so they travel beside it).
     static let syncedKeys: Set<String> = {
         var keys = Set(TokenBridge.allCases.filter { !localTokenBridges.contains($0) }.map(\.tokenKey))
-        // Every agent key is pasted, and travels.
-        // Your own model's key stays on this device (prd §1478), the
-        // `localTokenBridges` case: it is useless without the address, which
-        // lives in `UserDefaults` and does not travel.
-        keys.formUnion(AgentProvider.allCases.filter { $0 != .ownModel }.map(\.vaultKey))
         keys.formUnion(ExchangeBridge.Venue.allCases.map(\.vaultKey))
-        keys.formUnion([TrelloAuth.keyVaultKey, JiraAuth.domainVaultKey, JiraAuth.emailVaultKey,
-                        ASCAuth.keyIDVaultKey, ASCAuth.issuerVaultKey, WiseAuth.profileVaultKey])
+        keys.formUnion([ASCAuth.keyIDVaultKey, ASCAuth.issuerVaultKey, WiseAuth.profileVaultKey])
         return keys
     }()
 

@@ -12,18 +12,15 @@ import SwiftUI
 /// the title in words (§83 — the door never vanishes); with neither, the
 /// slot says so.
 struct ShareTray: View {
-    /// What the card is of: one thing, or a room's own figure (section 6,
-    /// item 3 — `RoomShareCard`).
+    /// What the card is of: one thing, or a Notes folder.
     enum Source {
         case thing(Thing)
-        case room(RoomShareCard.Input)
         /// A Notes folder (prd §1021).
         case folder(FolderShareCard.Input)
     }
     let source: Source
 
     init(thing: Thing) { source = .thing(thing) }
-    init(room: RoomShareCard.Input) { source = .room(room) }
     init(folder: FolderShareCard.Input) { source = .folder(folder) }
 
     /// The thing, when the card is of one — every read of it is guarded.
@@ -33,7 +30,7 @@ struct ShareTray: View {
     }
     @State private var model: ShareCard.Model?
     @State private var image: UIImage?
-    /// The card could not be drawn (nothing this week, nothing read).
+    /// The card could not be drawn.
     @State private var nothingToDraw = false
     /// A voice note's recording, written once for the system sheet (prd §1024).
     @State private var voiceFile: URL?
@@ -73,8 +70,8 @@ struct ShareTray: View {
         return shareTitle.isEmpty ? nil : [shareTitle]
     }
 
-    /// The subject and the preview's name: the thing's title, or the room's
-    /// figure said in words ("12 contributions this week").
+    /// The subject and the preview's name: the thing's title, or the
+    /// card's figure said in words.
     private var shareTitle: String {
         if let thing, thing.isLive { return thing.title }
         if case .folder(let input) = source { return input.name }
@@ -106,17 +103,6 @@ struct ShareTray: View {
             if image == nil { nothingToDraw = true }
         case .folder(let input):
             let built = FolderShareCard.model(input)
-            model = built
-            image = ShareCard.render(built)
-            if image == nil { nothingToDraw = true }
-        case .room(let input):
-            let built = await RoomShareCard.model(input)
-            guard !Task.isCancelled else { return }
-            #if DEBUG
-            NSLog("roomShare| source=%@ rows=%d model=%@", input.source, input.rows.count,
-                  built == nil ? "nil" : "ok")
-            #endif
-            guard let built else { nothingToDraw = true; return }
             model = built
             image = ShareCard.render(built)
             if image == nil { nothingToDraw = true }

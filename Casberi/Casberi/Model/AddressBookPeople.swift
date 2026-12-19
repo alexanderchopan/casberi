@@ -23,24 +23,6 @@ enum AddressBookPeople {
     /// row that displays correctly and cannot be acted on.
     static let accountSeparator = " · "
 
-    /// The social accounts a row STANDS FOR, as the pairs their own stores
-    /// know them by (2026-08-29, prd §511). A folded person can carry several,
-    /// so this returns all of them and the verb acts on all of them.
-    ///
-    /// **Gated on `hasRoster`, which does the work of an allowlist for free.**
-    /// A source read off the corpus rather than a local roster has nothing to
-    /// remove a row from, and falls out here rather than being listed as an
-    /// exception somewhere that could go stale.
-    static func unfollowable(_ entry: AddressBook.Entry) -> [(source: String, handle: String)] {
-        (entry.accounts ?? []).compactMap { line in
-            guard let split = line.range(of: accountSeparator) else { return nil }
-            let source = String(line[line.startIndex..<split.lowerBound])
-            let handle = String(line[split.upperBound...])
-            guard !handle.isEmpty, SocialRoom.hasRoster(source) else { return nil }
-            return (source, handle)
-        }
-    }
-
     /// The label the card's address row wears.
     static func addressLabel(for entry: AddressBook.Entry) -> String {
         String(localized: "Address")

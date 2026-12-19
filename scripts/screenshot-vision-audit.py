@@ -14,9 +14,7 @@ to `ondevice-selftest.sh` (which compiles pure functions, and this is shape):
   3. The honesty rail still runs. A picture makes a wrong title more fluent,
      not more true, so `grounded` must still reject words the OCR text lacks
      (prd §218/§282).
-  4. The picture never reaches the KEYED librarian. `AgentLibrarian.name` posts
-     to somebody's API; a title is a different promise from a screenshot.
-  5. The loader takes a REF, never a `Thing` — a model walked inside an async
+  4. The loader takes a REF, never a `Thing` — a model walked inside an async
      function is the liveness class (docs/liveness.md).
 
 Run with --self-test to prove each check catches its own failure.
@@ -83,10 +81,6 @@ def check(root):
     # 3. the rail still runs in the sweep.
     if "grounded(title, in: text)" not in n:
         fails.append("ScreenshotNaming: the grounded() rail no longer guards the sweep")
-    # 4. the keyed librarian is never handed the picture.
-    for m in re.finditer(r"AgentLibrarian\.name\(([^)]*)\)", n):
-        if "image" in m.group(1):
-            fails.append("ScreenshotNaming: the picture is passed to the keyed librarian")
     return fails
 
 
@@ -96,8 +90,6 @@ def self_test():
         (VISION, "OnDeviceModel.isAvailable", "true", "model-exists gate"),
         (VISION, "forAssetRef ref: String?", "for thing: Thing?", "ref-not-Thing"),
         (NAMING, "grounded(title, in: text)", "true", "honesty rail"),
-        (NAMING, "await AgentLibrarian.name(text: text, source: source)",
-         "await AgentLibrarian.name(text: text, source: source, image: image)", "keyed librarian"),
         (NAMING, "if #available(iOS 27.0, *), let image {", "if let image {", "naming gate"),
         (FACTS, "if #available(iOS 27.0, *), let image {", "if let image {", "facts gate"),
     ]

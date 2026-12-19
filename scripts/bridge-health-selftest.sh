@@ -103,7 +103,7 @@ cat > "$TMP/names.py" <<'PY'
 import re, sys
 reach, catalog = (open(p).read() for p in sys.argv[1:3])
 offers = set(re.findall(r'Offer\(name: "([^"]+)"', catalog))
-if len(offers) < 50:
+if len(offers) < 20:
     sys.exit(f"✗ read only {len(offers)} offers from BridgeCatalog — the guard cannot see the catalog")
 uses = re.findall(r'whenConnected\(bridge:\s*([^)]*)\)', reach)
 literal = [u for u in uses if u.strip() != "String"]   # skip the case declaration
@@ -132,8 +132,8 @@ for mutant in reach-id reach-const; do
     && { echo "✗ SURVIVED: the catalog-name guard passed $mutant"; exit 1; }
 done
 
-# A KEYLESS CALL IS NOT THE SEAT'S REFUSAL (prd §1163). The imports' riders —
-# a public page, an avatar CDN, an expiring export link — are marked
+# A KEYLESS CALL IS NOT THE SEAT'S REFUSAL (prd §1163). A public node, a public
+# file or a page that rides a seat is marked
 # `credentialed: false`, and attribution must honour it, or a 403 from a CDN
 # says a working sign-in needs reconnecting.
 grep -q 'endpoint.credentialed' "$HEALTH" \
@@ -141,7 +141,7 @@ grep -q 'endpoint.credentialed' "$HEALTH" \
 python3 - "$REACH" <<'PY2' || exit 1
 import sys
 text = open(sys.argv[1]).read()
-for rider in ("Instagram captions", "TikTok video names", "Your X avatar", "Snapchat Memories"):
+for rider in ("Aztec staking", "Human Passport", "Privacy Pools circuits", "Bitrefill checkout"):
     start = text.find(f'Endpoint(service: "{rider}"')
     if start < 0:
         sys.exit(f'✗ "{rider}" left NetworkReach — re-rule which reaches are keyless (prd §1163)')

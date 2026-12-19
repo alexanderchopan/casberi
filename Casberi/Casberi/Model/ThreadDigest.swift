@@ -83,7 +83,7 @@ enum ThreadDigest {
     @MainActor
     @discardableResult
     static func sweep(context: ModelContext, limit: Int = 3) async -> Int {
-        guard AgentLibrarian.available, !sweeping else { return 0 }
+        guard OnDeviceModel.isAvailable, !sweeping else { return 0 }
         sweeping = true
         defer { sweeping = false }
 
@@ -121,20 +121,15 @@ enum ThreadDigest {
         return digested
     }
 
-    /// Two or three sentences saying what a thread was about. nil when
-    /// neither engine could summarize it.
-    ///
-    /// The on-device model answers whenever it exists and its nil is FINAL —
-    /// see `ScreenshotNaming.name` for why paying a key to second-guess a
-    /// local decline is the wrong trade. The key is reached only where there
-    /// is no local model at all (2026-08-06, `AgentLibrarian`).
+    /// Two or three sentences saying what a thread was about, by the on-device
+    /// model. nil when it is unavailable or could not summarize it.
     static func summarize(title: String, transcript: String, source: String? = nil) async -> String? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), OnDeviceModel.isAvailable {
             return await ThreadDigestModel.summarize(title: title, transcript: transcript)
         }
         #endif
-        return await AgentLibrarian.summarize(title: title, transcript: transcript, source: source)
+        return nil
     }
 }
 

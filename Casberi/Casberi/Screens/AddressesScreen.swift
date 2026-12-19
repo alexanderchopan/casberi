@@ -1134,31 +1134,11 @@ struct ContactSheet: View {
         let when: Date
     }
 
-    /// The social accounts this contact stands for that the app WATCHES —
-    /// the pairs their own stores know them by (`SocialUnfollow`'s shape).
-    private var watchedSocial: [(source: String, handle: String)] {
-        // Compared against each store's own spelling, folded — not through
-        // `SocialPeople.isWatched`, whose Bluesky arm normalizes a bare
-        // handle to its full domain and so missed "nils" (measured).
-        contact.identities.compactMap { identity in
-            let body = identity.body
-            switch identity.kind {
-            case .bluesky:
-                guard let a = BlueskyStore.shared.accounts.first(where: { $0.handle.lowercased() == body }) else { return nil }
-                return ("Bluesky", a.handle)
-            default:
-                return nil
-            }
-        }
-    }
-
     private enum Door: Identifiable, Hashable {
         case address(AddressBook.Entry)
-        case profile(SocialProfile)
         var id: String {
             switch self {
             case .address(let e): return "address:\(e.address)"
-            case .profile(let p): return "profile:\(p.id)"
             }
         }
         // A book entry is Equatable, not Hashable; the id is the identity.
@@ -1319,27 +1299,6 @@ struct ContactSheet: View {
                             renaming = true
                         }
                     }
-                    // UNFOLLOW, from the sheet (user, 2026-09-25: "we need the
-                    // unfollow doors"). A starter pack's people are rows here
-                    // like anyone you watch, and §511's rule holds: the row IS
-                    // the watch, so it must carry the verb that ends it. One
-                    // door per watched social account; nothing for a card, a
-                    // wallet (its own page unwatches) or a name.
-                    let followed = watchedSocial
-                    if !followed.isEmpty {
-                        VStack(spacing: DS.Space.s1) {
-                            ForEach(followed, id: \.handle) { pair in
-                                DSDoorRow(icon: "person.badge.minus",
-                                          title: Text("Unfollow @\(pair.handle) on \(pair.source)"),
-                                          role: .destructive) {
-                                    SocialUnfollow.perform([pair], name: contact.name,
-                                                           context: modelContext, chrome: chrome)
-                                    onChanged?()
-                                    dismiss()
-                                }
-                            }
-                        }
-                    }
                     // REMOVE (prd §1610, user: "there doesn't seem to be a way
                     // to remove a contact"): every contact on the list, however
                     // it got there. Its wallets and saved names go, and a card
@@ -1427,7 +1386,6 @@ struct ContactSheet: View {
         // One wallet of several: its own card carries Send, and Move rises
         // once this sheet has gone (prd §1772).
         case .address(let entry): AddressCard(entry: entry, onSend: raisesMove ? sendFromCard : nil)
-        case .profile(let profile): SocialProfileCard(profile: profile)
         }
     }
 
@@ -1745,11 +1703,6 @@ struct ContactSheet: View {
             let entry = AddressBook.shared.entry(for: identity.body)
                 ?? AddressBook.Entry(address: identity.body, name: contact.name, addedAt: .now)
             return { pushed = .address(entry) }
-        case .bluesky:
-            let source = "Bluesky"
-            let profile = SocialProfile(source: source, handle: identity.body,
-                                        displayName: nil, bio: nil, avatarURL: contact.avatar)
-            return { pushed = .profile(profile) }
         case .github:
             guard let url = URL(string: "https://github.com/\(identity.body)") else { return nil }
             return { openURL(url) }
@@ -1776,7 +1729,7 @@ struct ContactSheet: View {
                 paying = tag
                 dismiss()
             }
-        case .contact, .ens, .basename, .linea, .lens, .worldApp, .biller:
+        case .contact, .ens, .basename, .linea, .lens, .worldApp, .biller, .bluesky:
             return nil
         }
     }

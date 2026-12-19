@@ -91,18 +91,6 @@ struct BandRow: View {
                 || publisherMarkSources.contains(thing.source) else { return false }
         guard let avatar = thing.authorAvatarURL, !avatar.isEmpty else { return false }
         guard let art = thing.previewImageURL, !art.isEmpty else { return false }
-        // A LIVE-STREAM FRAME IS PERISHABLE, and giving Twitch a face
-        // (2026-08-14) is what made that this function's problem: until then
-        // the frame could only ever reach the LEADING slot, where the chain
-        // below refuses it once the stream is over ("never a stale frame
-        // masquerading as a live one"). With a face leading, the frame moves
-        // here — to a slot that had never needed the rule, since a publisher's
-        // article art and a post's photo don't expire. Same source of truth as
-        // `FeedScreen.isLive`: the bridge's own live set, never the row's age.
-        // An ended stream keeps its face and simply shows no picture.
-        if thing.source == "Twitch" {
-            return thing.sourceRef.map { TwitchIngest.liveRefs.contains($0) } ?? false
-        }
         return true
     }
 
@@ -160,22 +148,6 @@ struct BandRow: View {
         // Which bank account the money moved in (prd §1663).
         case "SimpleFIN":
             return thing.authorHandle
-        // WHY a post is here beats WHO posted it in this slot (2026-07-16): a
-        // liked cast, a channel cast, and your own post used to read
-        // identically, and the row already leads with the author's FACE — so
-        // the word that differentiates is "Liked", "/design", "Mentions you",
-        // not the handle a second time. A post with no such reason (an account
-        // you watch simply posted) falls through to the handle rule, unchanged.
-        case "Bluesky":
-            if let why = SocialThread.contextLabel(for: thing) { return why }
-            return BlueskyStore.shared.rowLabel(for: thing.authorHandle)
-        // Slack carries a context label too (every landed thing IS a mention,
-        // so this always resolves) but stays out of the `isSocial` set above —
-        // no watched-account roster to fall back to, no thread reader, no
-        // profile card. Just the one line `contextLabel` already knows how to
-        // say (`Model/SocialBridge.swift`).
-        case "Slack":
-            return SocialThread.contextLabel(for: thing)
         // WHO WROTE IT beats where it's from in this slot (2026-08-06) — the
         // same ruling the social rows above have kept since 2026-07-16, for
         // the same reason. An RSS row already LEADS with the publisher's own
@@ -242,22 +214,6 @@ struct BandRow: View {
         case "TikTok":
             let name = thing.authorHandle?.trimmingCharacters(in: .whitespaces) ?? ""
             return name.isEmpty ? nil : name
-        // WHAT THE ROW IS (user ruling, 2026-09-11) — "Pull request", "Issue",
-        // "Release", "Star", "Gist", "Activity", "Watching". The GitHub room is
-        // a plain feed now: no head card, no chip strip, no sections of its own,
-        // so the only thing differentiating a release from a starred repo from
-        // a review request was the words at the front of a title. This slot is
-        // where that fact goes, and this slot exactly — a chip would promise a
-        // tap (the 2026-07-06 band ruling) and a second line on the row would
-        // be a second row anatomy.
-        //
-        // It DISPLACES "Swift · ★1.2k", which is the trade the ruling makes:
-        // the language and the star count are facts about a repo, true of every
-        // row from it and therefore not distinguishing — the exact noise this
-        // slot's own doc above says killed the project tag in 2026-07-23. They
-        // are still stored, still indexed, and still drawn on the thing sheet.
-        case "GitHub":
-            return GitHubRowTag.word(ref: thing.sourceRef, url: thing.content)
         // Peer rides the Wallet address (the wallet-label check above already
         // covers the >1-watched-wallet case); with just one wallet watched
         // that slot sits empty, so a single-wallet Peer row instead names the
@@ -284,38 +240,6 @@ struct BandRow: View {
                   let end = thing.title.range(of: " on Peer", range: start.upperBound..<thing.title.endIndex)
             else { return nil }
             return String(thing.title[start.upperBound..<end.lowerBound])
-        // WHICH ACT IT WAS, for the two bulk rooms that mix several and could
-        // say so with none of them (2026-08-14).
-        //
-        // Both stamp the fact already — X's §308 facets and Snapchat's §309
-        // tags — and both landed it for the FILTER, so it reached the ask and
-        // the retriever and never the row. In the All feed that is the whole
-        // difference between a sentence you wrote and a sentence you liked,
-        // shown identically.
-        //
-        // This does NOT reopen the 2026-07-23 ruling that pulled the project
-        // tag out of this slot. That was pulled because a bridge-assigned
-        // literal ("Watchlist", "NFT") sits on EVERY row from its source, so it
-        // stopped distinguishing anything and became noise. These vary WITHIN
-        // their source, which is the property that ruling actually required.
-        //
-        // Each stays silent on its own default, `contextLabel`'s own grammar:
-        // name what's unusual, say nothing for the plain case, where the row
-        // already reads as what it is. So an ordinary X post gets no label —
-        // "Post" on most of an archive is the noise the ruling warned about,
-        // one word further on. Snapchat has no default: a saved chat and a
-        // memory are two different things arriving in one room, so both speak.
-        //
-        // Matched against the RAW tag, never a localized one — the importers
-        // write these as fixed English identifiers (`tags = [row.replyTo == nil
-        // ? "Post" : "Reply"]`), so a translated build must still match.
-        case "X":
-            if let why = SocialThread.contextLabel(for: thing) { return why }
-            return thing.tags.contains("Reply") ? String(localized: "Reply") : nil
-        case "Snapchat":
-            if thing.tags.contains("Memory") { return String(localized: "Memory") }
-            return thing.tags.contains("Conversation")
-                ? String(localized: "Conversation") : nil
         default:          return nil
         }
     }
@@ -383,28 +307,15 @@ struct BandRow: View {
     private var identityAvatarURL: String? { Self.identityAvatarURL(thing) }
 
     static func identityAvatarURL(_ thing: Thing) -> String? {
-        // A Telegram chat with one person leads with their face (prd §1575),
-        // never the channel mark below. Read off the handle the row already
-        // holds, so a conversation landed before faces has one too.
-        if thing.source == "Telegram",
-           thing.sourceRef?.hasPrefix(TelegramMessages.refPrefix) == true {
-            return thing.authorHandle.map(TelegramMessages.face(handle:))
-        }
         guard let avatar = thing.authorAvatarURL, !avatar.isEmpty else { return nil }
         return faceSources.contains(thing.source) ? avatar : nil
     }
 
     /// **WHO A THING IS BY, as one picture (prd §1865).** A followed
-    /// account's face, else — on a network that draws posts, where a notice
-    /// leads with the liked picture — its author's avatar. Nil for a thing
-    /// by no one: a move, a mail, a page. A chat asks `ChatFaceMark`, which
-    /// also draws a face kept as bytes. Activity's row leads with this face,
-    /// its app on the corner.
+    /// account's face. Nil for a thing by no one: a move, a mail, a page.
+    /// Activity's row leads with this face, its app on the corner.
     static func personFace(_ thing: Thing) -> String? {
-        if let avatar = identityAvatarURL(thing) { return avatar }
-        guard SocialRoom.drawsPosts(thing.source),
-              let avatar = thing.authorAvatarURL, !avatar.isEmpty else { return nil }
-        return avatar
+        identityAvatarURL(thing)
     }
 
     /// An RSS row leads with its PUBLISHER's mark — Reuters, a blog — the way
@@ -550,8 +461,6 @@ struct BandRow: View {
 
     private var titleText: String {
         if let money = titleMoney { return money.title }
-        // A chat with people says its last message (prd §1641).
-        if ChatFace.isPersonChat(thing), let said = ChatFace.sentence(thing) { return said }
         return StoredTitle.said(thing.title)
     }
 
@@ -581,9 +490,6 @@ struct BandRow: View {
     /// One definition; the `Group` below only switches on it.
     private enum Leader: Equatable {
         case avatar(String)
-        /// A chat's face with no address: its stored bytes, else its
-        /// initial (`ChatStoredFace`, prd §1660).
-        case chatFace
         /// A watched wallet's face (`WalletFace`, prd §1551).
         case wallet(String)
         case initial(String, email: String?)
@@ -636,10 +542,7 @@ struct BandRow: View {
     /// notice leads with the liked picture — its author's avatar.
     private var personFace: String? {
         guard groupedSource != nil else { return nil }
-        if let avatar = identityAvatarURL { return avatar }
-        guard SocialRoom.drawsPosts(thing.source),
-              let avatar = thing.authorAvatarURL, !avatar.isEmpty else { return nil }
-        return avatar
+        return identityAvatarURL
     }
 
     /// The trailing thumbnail fills the row's head; the lead stays a mark's size.
@@ -648,12 +551,6 @@ struct BandRow: View {
     }
 
     private var leader: Leader {
-        // A chat with people leads with who it's with, whichever row draws it
-        // (prd §1615): Snapchat's conversations stand on this row.
-        if ChatFace.isPersonChat(thing) {
-            if let url = ChatFace.url(thing) { return .avatar(url) }
-            return .chatFace
-        }
         if let avatar = identityAvatarURL {
             // Whose post this is, when several accounts are followed.
             return .avatar(avatar)
@@ -746,40 +643,10 @@ struct BandRow: View {
     /// this check.
     var body: some View {
         if thing.isLive {
-            if ChatFace.isPersonChat(thing), let said = ChatFace.lastMessage(thing) {
-                chatRow(said)
-            } else {
-                // A source's own look (prd §1645, `FeedLook`), else the band.
-                let look = feedLook
-                if look != .plain { lookRow(look) } else { liveBody }
-            }
+            // A source's own look (prd §1645, `FeedLook`), else the band.
+            let look = feedLook
+            if look != .plain { lookRow(look) } else { liveBody }
         }
-    }
-
-    /// **A CHAT IS ITS LAST MESSAGE, IN A BUBBLE (prd §1642, user,
-    /// 2026-11-01: "what if the telegram messages looked like chat bubbles";
-    /// of the mock, "it would need to have same indent, so remove 'climbing
-    /// crew 9:58' and only one bubble").** Who it's with leads, as every row's
-    /// lead does (§1615), and one bubble stands on the rows' text edge in the
-    /// sheet's own fills: yours in the tint, theirs in the faint fill. No
-    /// name or time above it, and never a run.
-    private func chatRow(_ said: (text: String, mine: Bool)) -> some View {
-        HStack(alignment: .center, spacing: DS.Space.s3) {
-            if groupedSource == nil {
-                leaderView
-                    .frame(width: DS.Mark.row, height: DS.Mark.row)
-            }
-            // The last message's picture when it is a photo and the read
-            // kept it (prd §1660); the word "Photo" when it did not.
-            if let photo = ChatFace.lastPhoto(thing), let pixels = StoredPixels.probe(thing) {
-                ChatPhotoBubble(thing: thing, pixels: pixels, photo: photo)
-            } else {
-                DSChatBubble(feedText: said.text, fromSelf: said.mine)
-            }
-        }
-        .frame(minHeight: DSFeed.headHeight)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(titleText))
     }
 
     @ViewBuilder private var liveBody: some View {
@@ -1006,9 +873,6 @@ struct BandRow: View {
             WalletFace(address: addr, size: DS.Face.rowCircle, circular: true)
         case .initial(let sender, let email):
             SenderInitial(sender: sender, size: DS.Face.rowCircle, email: email)
-        case .chatFace:
-            ChatStoredFace(thing: thing, size: DS.Face.rowCircle)
-                .appCorner(thing.isFlagged ? nil : thing.source)
         case .brand(let mark):
             BridgeIcon(name: mark, size: DS.Face.rowCircle, circular: true)
         case .carried(let mark):
@@ -2124,10 +1988,6 @@ struct PhotoWell: View {
     /// fill mode (prd §910): a screenshot keeps its top, a photograph its
     /// centre. Ignored by the sized (square) mode, which is a mark.
     var anchor: Alignment = .center
-    /// Read a connected folder's image off the folder when the heal has not
-    /// kept its picture yet (prd §1376). The sheet's well only: a grid tile
-    /// asking would walk the folder once per tile.
-    var readsFolder = false
     @State private var image: UIImage?
     /// The snapshot hide is `PrivacyCover`'s window since 2026-09-05, and this
     /// guard is deliberately KEPT rather than deleted with the root
@@ -2220,15 +2080,9 @@ struct PhotoWell: View {
             }
             return
         }
-        // A connected folder's image the heal has not reached (prd §1376):
-        // the sheet reads it now, so it draws while you look.
-        if let ref = thing.sourceRef, ref.hasPrefix("files:") {
-            if readsFolder, await FilesIngest.fillPicture(thing),
-               let stored = await StoredPixels.prepared(for: thing) {
-                withAnimation(DS.Motion.standard) { image = stored.image }
-            }
-            return
-        }
+        // A connected folder's image that never kept its bytes: Files left
+        // the catalogue (money only, 2026-12-19), so there is nothing to read.
+        if let ref = thing.sourceRef, ref.hasPrefix("files:") { return }
         // Only a Photos asset is left, and it is named by its reference. The
         // stored bytes above are read first because a thing with NO reference
         // can carry them: a note's picture (prd §974) drew the placeholder
@@ -2351,16 +2205,10 @@ struct ExcerptRow: View {
 
     @ViewBuilder private var liveBody: some View {
         // ONE ANATOMY (prd §744): the excerpt is the line, clamped at `lines`.
-        // A chat with people is who it's with over its last message (§1615).
-        let personChat = ChatFace.isPersonChat(thing)
-        DSFeedRow(name: personChat ? ChatFace.name(thing) : thing.title,
-                  line: DSFeed.line(personChat ? ChatFace.lastLine(thing) : excerpt),
-                  lineLines: personChat ? 1 : lines) {
-            if personChat {
-                ChatFaceMark(thing: thing)
-            } else {
-                BridgeIcon(name: thing.source, size: DS.Mark.row)
-            }
+        DSFeedRow(name: thing.title,
+                  line: DSFeed.line(excerpt),
+                  lineLines: lines) {
+            BridgeIcon(name: thing.source, size: DS.Mark.row)
         } trailing: {
             // No age and no length (prd §902): a count is not a fact you
             // decide on, and the day header says when.
@@ -2373,380 +2221,10 @@ struct ExcerptRow: View {
             }
         }
     }
-
-    /// "24 turns" for a conversation with an agent, "24 messages" for one with
-    /// a person.
-    ///
-    /// The split reads `AgentSheet.assistant(for:)` rather than a source list
-    /// of its own, so the word this row uses and the word the sheet uses can
-    /// never disagree — and a fifth agent seat gets the right noun the day its
-    /// speaker label lands. A Snapchat thread and an imported DM are the other
-    /// half: they carry a `messageCount` too, and "turns" is the wrong word for
-    /// people talking.
-    ///
-    /// Never drawn for a count of 1: "1 turn" over a single-prompt Gemini row
-    /// is chrome restating the row's own existence.
-    static func lengthLabel(count: Int, source: String) -> String {
-        AgentSheet.assistant(for: source) != nil
-            ? String(localized: "\(count) turns")
-            : String(localized: "\(count) messages")
-    }
 }
 
 
-// MARK: - Bluesky — the post card (shaped feeds, 2026-07-13)
-
-/// In its own room a post reads as a post: the author leads (avatar + handle
-/// + time), the text sits unclamped (ingest stores one 80-char title line),
-/// and an attached image rides at card width — the 26pt thumb is All's
-/// rhythm, not the post's. Same card surface; no new colors.
-struct PostCard: View {
-    let thing: Thing
-    /// Show the post WHOLE rather than clamped (2026-08-18, prd §396a).
-    ///
-    /// Off by default, and on in the X room. The clamp below is right for a
-    /// LIVE social room, where a row is a glance at something still happening
-    /// and the sheet is one tap away — but an imported archive is not a feed.
-    /// Its rows are the person's own sentences, written years ago, and the
-    /// words are the entire content of the room: a post cut at six lines with
-    /// no way to see that it was cut is the room failing at the one thing it
-    /// exists for.
-    ///
-    /// Deliberately NOT flipped on for the live social rooms in the same
-    /// pass. Their rows carry fetched media, quote cards and engagement lines
-    /// that an archive row does not, so unclamping there changes the rhythm of
-    /// a scrolling feed rather than finishing a record — a separate decision,
-    /// on separate evidence.
-    var whole: Bool = false
-
-    /// Who the post is by — `SocialRoomSource.author(of:)`, which is where the
-    /// three copies of this became one (prd §756). The empty-handle fallback
-    /// lives there.
-    /// On Activity, where a row is its title alone (prd §1497).
-    @Environment(\.dsTitleOnly) private var titleOnly
-    private var author: String { SocialRoomSource.author(of: thing) }
-
-    /// The words themselves (2026-07-27, the room's own catch-up with the
-    /// sheet's 2026-07-16 ruling) — the full post, never the row's 80-character
-    /// `title`, in a room whose entire content IS the words. One copy since prd
-    /// §756: `SocialRoomSource.words(of:)`.
-    private var words: String { SocialRoomSource.words(of: thing) }
-
-    /// How many lines the words get — nil for all of them.
-    ///
-    /// A LADDER, not a switch, because "the whole post" means two different
-    /// sizes of object in the same room. A TWEET is bounded — 280 characters —
-    /// so showing one whole costs a tall row and finishes a thought. A
-    /// LONG-FORM post is not bounded in any useful way (`note-tweet.js` holds
-    /// essays, and prd §375 is the pass that started importing them intact),
-    /// and drawing four thousand characters inline would hand one row the
-    /// entire scroll. So: whole up to a tweet, a generous excerpt past it, and
-    /// the sheet for the rest.
-    ///
-    /// **Measured in CHARACTERS, not lines**, and the threshold is not 280.
-    /// The archive importer's `clean` expanded every t.co shortening back to its real
-    /// URL, so the STORED text of a 280-character tweet with three links can
-    /// run past 500 while saying exactly as much as it always did. `wholeChars`
-    /// is set well clear of that: the failure to avoid is a real tweet landing
-    /// on the wrong rung, and the cost of being generous is one tall row.
-    private var clamp: Int? {
-        guard whole else { return 6 }
-        return words.count <= Self.wholeChars ? nil : Self.longformLines
-    }
-
-    /// The ceiling for "this is a tweet, show it all". See `clamp`.
-    static let wholeChars = 600
-    /// What a post PAST that ceiling gets — an excerpt with real substance,
-    /// still a row rather than a wall, with the sheet holding the rest.
-    static let longformLines = 24
-
-
-    /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
-    /// re-evaluates a LEAF view's body on the model's own observation,
-    /// independent of the parent that made it, so a guard in the parent's
-    /// `ForEach` closure cannot protect a row already in the tree. The
-    /// original body moved to `liveBody`; everything it reads now sits behind
-    /// this check.
-    var body: some View {
-        if thing.isLive { liveBody }
-    }
-
-    @ViewBuilder private var liveBody: some View {
-        // ONE ANATOMY (prd §744): the person is the name, at the same 17pt and
-        // the same 26pt lead as every row, so the words sit on the column's one
-        // left edge. The words, the quote and the media are the row's content.
-        //
-        // **SAY EVERY FACT ONCE (prd §915).** A notice's words name the person
-        // — "mia and 2 others liked your repost" — so a name line above them
-        // said mia twice, one row apart. When the sentence names its author
-        // and fits the name slot, it IS the name; the quote and the media
-        // still ride below. `SocialRoom.rowSentence` is the rule.
-        let ownWords = SocialRoomSource.hasOwnWords(thing)
-        let sentence = SocialRoom.rowSentence(words: words, author: author, notice: !ownWords)
-        // **A WORDLESS PICTURE SAYS NOTHING (2026-11-23).** A channel post or
-        // archive post that is only a picture is titled the media's word
-        // ("Photo", "Video") so a list has something to read; over the
-        // picture itself that word is a caption saying "this is a photo".
-        let wordlessPicture = !ownWords && thing.quote == nil
-            && (thing.tags.contains("Photo") || thing.tags.contains("Video"))
-            && (!thing.imageURLs.isEmpty || !(thing.previewImageURL ?? "").isEmpty
-                || StoredPixels.probe(thing) != nil)
-        // **EVERY ACTIVITY ROW IS ONE HEIGHT (prd §1810).** A notice's one
-        // picture ("rui liked your video") rode under the sentence and made
-        // the row twice as tall as its neighbours; on Activity it rides the
-        // trailing edge at the lead's size. A post's own words, quote and
-        // pictures stay under it.
-        let trails: String? = titleOnly && sentence != nil && thing.quote == nil
-            && thing.parent == nil && thing.imageURLs.count <= 1
-            ? thing.previewImageURL.flatMap { $0.isEmpty ? nil : $0 } : nil
-        DSFeedRow(name: sentence ?? author,
-                  face: thing.authorAvatarURL.flatMap { $0.isEmpty ? nil : $0 },
-                  trailingBesideLine: trails != nil) {
-            if let avatar = thing.authorAvatarURL, !avatar.isEmpty {
-                RemoteThumb(urlString: avatar, size: DS.Face.rowCircle,
-                            fallback: thing.source, circular: true)
-                    .appCorner(thing.source)
-            } else {
-                BridgeIcon(name: thing.source, size: DS.Mark.row)
-            }
-        } trailing: {
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                if let why = SocialThread.contextLabel(for: thing) {
-                    Text(why)
-                        .dsText(.label15)
-                        .foregroundStyle(DS.legibleInk(for: thing.source) ?? DS.textTertiary)
-                        .lineLimit(1)
-                }
-                if thing.mark == .doing {
-                    Text("Doing").dsText(.label15).foregroundStyle(DS.pickInk)
-                }
-            }
-            if let trails {
-                RemoteThumb(urlString: trails, size: DS.Mark.row, fallback: thing.source)
-            }
-        } below: {
-            if trails == nil {
-            VStack(alignment: .leading, spacing: DS.Space.s2) {
-                if let parent = thing.parent {
-                    ReplyingToLine(parent: parent)
-                }
-                if sentence == nil, !wordlessPicture {
-                    Text(words)
-                        .dsText(.body20).foregroundStyle(DS.textPrimary)
-                        .lineLimit(clamp)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let quote = thing.quote {
-                    SocialQuoteCard(card: quote, source: thing.source, walkable: false)
-                }
-                if thing.imageURLs.count > 1 {
-                    PostImageGrid(urls: thing.imageURLs)
-                } else if let media = thing.previewImageURL, !media.isEmpty {
-                    PostMedia(urlString: media)
-                } else if let stored = StoredPixels.probe(thing) {
-                    GeometryReader { geo in
-                        StoredPicture(thing, size: stored) { image in
-                            Image(uiImage: image)
-                                .resizable().scaledToFill()
-                        }
-                        .frame(width: geo.size.width, height: geo.size.height)
-                    }
-                    .frame(height: 160)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-                    .overlay(alignment: .bottomLeading) {
-                        if thing.tags.contains("Video") {
-                            VideoMark(size: 26).padding(DS.Space.s2)
-                        }
-                    }
-                }
-                if let line = SocialLikers.shared.roll(for: thing.sourceRef)?.line {
-                    Text(line)
-                        .dsText(.label15)
-                        .foregroundStyle(DS.textTertiary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .padding(.top, DS.Space.hair)
-            }
-        }
-    }
-}
-
-/// The post THIS one answers — "Replying to @alice", above the words
-/// (2026-07-27). The room's own copy of `ThingSheetView`'s private
-/// `replyingToRow`, with one deliberate difference: **in a row it is a
-/// LABEL, not a door.**
-///
-/// It shipped as a `Button` carrying its own `.sheet(isPresented:)` — a
-/// second presentation anchored INSIDE a `List` row, competing with
-/// `FeedScreen`'s single `.sheet(item: $feedSheet)` for the same presenting
-/// controller. Tapping the row then started the thing sheet and the row's
-/// own sheet modifier tore it back down mid-transition: the sheet rose part
-/// way and closed again ("opening fc feed items doesn't work — it opens half
-/// way and closes", 2026-07-28). Farcaster wore it worst because nearly every
-/// cast it lands has a parent (channel casts, mentions, and likes are mostly
-/// replies), so nearly every fc row grew the extra sheet.
-///
-/// `FeedSheetRoute`'s doc comment already recorded this exact failure once —
-/// five sibling `.sheet` modifiers on this screen made the first tap silently
-/// self-dismiss, which is why the screen has exactly ONE. A row is not the
-/// place to reopen that: rows keep one gesture with one meaning (ruling
-/// 2026-07-16) — TAP opens the thing sheet — and walking into the parent
-/// lives in that sheet, where `ThingSheetView.replyingToRow` routes through
-/// the sheet's own single `walkingTo` presentation and works today.
-struct ReplyingToLine: View {
-    let parent: SocialCard
-
-    var body: some View {
-        HStack(spacing: DS.Space.s1) {
-            Image(systemName: "arrowshape.turn.up.left")
-                .accessibilityHidden(true)
-                .dsText(.label15).foregroundStyle(DS.textTertiary)
-            Text("Replying to @\(SocialThread.shortHandle(parent.handle))")
-                .dsText(.label15).foregroundStyle(DS.textTertiary)
-            Spacer(minLength: 0)
-        }
-        // Context, not a control: the row's own tap owns the whole card, and
-        // a nested tap target here would beat it on the line it covers.
-        .allowsHitTesting(false)
-    }
-}
-
-/// A post's attached images at card width, when there's more than one —
-/// `PostMedia` above handles the single-image case. A 2×2 grid, capped
-/// visually at four cells with a "+N" overlay on the last one when there
-/// are more (mirrors `ImageMosaicHero`'s tiling, at post-card scale).
-struct PostImageGrid: View {
-    let urls: [String]
-    var height: CGFloat = 160
-
-    private var shown: [String] { Array(urls.prefix(4)) }
-    private var overflow: Int { max(0, urls.count - 4) }
-
-    var body: some View {
-        let columns = shown.count == 1 ? 1 : 2
-        let rows = max(1, Int(ceil(Double(shown.count) / Double(columns))))
-        GeometryReader { geo in
-            let gap: CGFloat = 4
-            let cellW = (geo.size.width - gap * CGFloat(columns - 1)) / CGFloat(columns)
-            let cellH = (geo.size.height - gap * CGFloat(rows - 1)) / CGFloat(rows)
-            VStack(spacing: gap) {
-                ForEach(0..<rows, id: \.self) { r in
-                    HStack(spacing: gap) {
-                        ForEach(0..<columns, id: \.self) { c in
-                            let idx = r * columns + c
-                            if idx < shown.count {
-                                ZStack {
-                                    RemoteArt(urlString: shown[idx], width: cellW, height: cellH,
-                                              cornerRadius: DS.Radius.card)
-                                    if idx == 3, overflow > 0 {
-                                        RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
-                                            .fill(.black.opacity(0.45))
-                                        Text("+\(overflow)")
-                                            .dsText(.heading20)
-                                            .foregroundStyle(DS.overArtInk)
-                                    }
-                                }
-                            } else {
-                                Color.clear.frame(width: cellW, height: cellH)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .frame(height: height)
-    }
-}
-
-/// A person's own consecutive replies, read top-to-bottom as one thought
-/// (item 6 of the 2026-07-27 social pass) — `ThreadFold.replies` groups a
-/// chain of self-replies under its root `Thing`; this is that chain's card.
-/// The header (face, name, time) is the root's, same anatomy as `PostCard`;
-/// each reply is a plain line under a connecting rule, oldest to newest —
-/// the order the person actually wrote it in, not the feed's newest-first.
-struct SocialThreadCard: View {
-    let head: Thing
-    /// Handed down plain from `FeedScreen`'s fold, same render pass — wrapped
-    /// into `.keyed` right below for the `ForEach`, so identity diffing never
-    /// re-reads a stored property off a model a heal might have deleted
-    /// between the fold and this body evaluating (`ThingRowKeying`'s rule).
-    let replies: [Thing]
-    /// Show every post in the chain WHOLE — `PostCard.whole`'s flag, on the
-    /// card a thread folds into (2026-08-18, prd §396a).
-    ///
-    /// It matters MORE here than on a single post, not less: a thread is one
-    /// argument split across posts, and clamping each of them turns it into a
-    /// column of opening sentences that never reaches its own conclusion. Each
-    /// part is a bounded tweet, so whole means whole — the same ladder, since
-    /// the head of a chain can be a long-form post.
-    var whole: Bool = false
-
-    /// `PostCard.author`'s answer, from the one copy (prd §756).
-    private var author: String { SocialRoomSource.author(of: head) }
-
-    /// `PostCard.words`' answer, from the one copy (prd §756).
-    private func words(_ thing: Thing) -> String { SocialRoomSource.words(of: thing) }
-
-    /// `PostCard.clamp`'s ladder, read through that type's own constants so
-    /// the two cards can never disagree about how long a tweet is.
-    private func clamp(_ text: String) -> Int? {
-        guard whole else { return 6 }
-        return text.count <= PostCard.wholeChars ? nil : PostCard.longformLines
-    }
-
-    var body: some View {
-        // ONE ANATOMY (prd §744), as `PostCard`. The 2pt rule that ran down the
-        // replies is gone with it: it was a line, and nothing in this app draws
-        // a line (§8). The replies are paragraphs of the same post, spaced.
-        DSFeedRow(name: author,
-                  face: head.authorAvatarURL.flatMap { $0.isEmpty ? nil : $0 }) {
-            if let avatar = head.authorAvatarURL, !avatar.isEmpty {
-                RemoteThumb(urlString: avatar, size: DS.Face.rowCircle,
-                            fallback: head.source, circular: true)
-                    .appCorner(head.source)
-            } else {
-                BridgeIcon(name: head.source, size: DS.Mark.row)
-            }
-        } trailing: {
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                if let why = SocialThread.contextLabel(for: head) {
-                    Text(why)
-                        .dsText(.label15)
-                        .foregroundStyle(DS.legibleInk(for: head.source) ?? DS.textTertiary)
-                        .lineLimit(1)
-                }
-            }
-        } below: {
-            VStack(alignment: .leading, spacing: DS.Space.s2) {
-                if let parent = head.parent {
-                    ReplyingToLine(parent: parent)
-                }
-                let headWords = words(head)
-                Text(headWords)
-                    .dsText(.body20).foregroundStyle(DS.textPrimary)
-                    .lineLimit(clamp(headWords))
-                    .fixedSize(horizontal: false, vertical: true)
-                ForEach(replies.keyed) { item in
-                    if item.thing.isLive {
-                        let part = words(item.thing)
-                        Text(part)
-                            .dsText(.body20).foregroundStyle(DS.textPrimary)
-                            .lineLimit(clamp(part))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                if head.imageURLs.count > 1 {
-                    PostImageGrid(urls: head.imageURLs)
-                } else if let media = head.previewImageURL, !media.isEmpty {
-                    PostMedia(urlString: media)
-                }
-            }
-            .padding(.top, DS.Space.hair)
-        }
-    }
-}
+// MARK: - Video posters
 
 /// Is this picture a VIDEO's poster frame? (2026-08-06.)
 ///
@@ -2811,76 +2289,6 @@ struct VideoMark: View {
             .background(Circle().fill(.black.opacity(0.55)))
             .allowsHitTesting(false)
             .accessibilityLabel(Text("Video"))
-    }
-}
-
-/// A post's attached image at card width. RemoteImageLoader's bytes, not
-/// RemoteThumb's shell (that's a fixed-size thumb): a dead URL COLLAPSES the
-/// block — the card just becomes a text post, never a gray hole (the
-/// RemoteThumb honesty rule at a size where a placeholder would dominate the
-/// card). The `.task` stays attached in EVERY state (review 2026-07-13):
-/// parked inside the non-failed branch, a recycled row that once failed would
-/// drop its own retry path and stay text-only for the session. Same reason
-/// load() resets the previous URL's image/failure first — RemoteThumb's
-/// recycled-row rule, kept here too.
-struct PostMedia: View {
-    let urlString: String
-    var height: CGFloat = 160
-    @State private var image: UIImage?
-    @State private var failed = false
-
-    var body: some View {
-        Group {
-            if failed || RemoteImageLoader.isDead(urlString) {
-                // Collapsed — the card reads as a text post.
-                Color.clear.frame(height: 0)
-            } else if let image {
-                // The known scaledToFill leak (CLAUDE.md): pin the image
-                // inside a GeometryReader so its intrinsic size never
-                // inflates the row.
-                GeometryReader { geo in
-                    Image(uiImage: image)
-                        .resizable().scaledToFill()
-                        .frame(width: geo.size.width, height: geo.size.height)
-                }
-                .frame(height: height)
-                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-                // Only over a picture that actually arrived: marking the
-                // placeholder or the collapsed dead-URL state would claim a
-                // video for a block with nothing in it.
-                .overlay(alignment: .bottomLeading) {
-                    if PosterFrame.isVideo(urlString) {
-                        VideoMark(size: 26).padding(DS.Space.s2)
-                    }
-                }
-            } else {
-                DS.fillFaint
-                    .frame(height: height)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-            }
-        }
-        .task(id: urlString) { await load() }
-    }
-
-    private func load() async {
-        // A recycled row: drop the previous post's state before the new URL
-        // resolves — a transient failure was an answer for THAT appearance.
-        image = nil
-        failed = false
-        if RemoteImageLoader.isDead(urlString) { return }
-        // Card width is ~1080px at 3×; 640 was soft at display size.
-        if let hit = RemoteImageLoader.cachedImage(urlString: urlString, targetSide: 1080) {
-            image = hit; return
-        }
-        switch await RemoteImageLoader.load(urlString: urlString, targetSide: 1080) {
-        case .image(let thumb, let fresh):
-            if fresh { withAnimation(DS.Motion.standard) { image = thumb } }
-            else { image = thumb }
-        case .transientFailure:
-            failed = !Task.isCancelled
-        case .dead:
-            failed = true
-        }
     }
 }
 

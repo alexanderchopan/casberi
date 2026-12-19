@@ -684,7 +684,7 @@ extension FeedScreen {
         guard inFeed else { return Self.thingAir }
         // The app's own shape: on the Feed `rowShape` answers the room's.
         switch Shape(source: thing.source) {
-        case .social, .x, .instagram, .tiktok, .snapchat, .chat, .telegram: return Self.thingAir
+        case .chat: return Self.thingAir
         default: return Self.rowAir
         }
     }
@@ -998,12 +998,7 @@ extension FeedScreen {
                                  words: Text(verbatim: ""))
                 }
             }
-            roomScopeSection
         }
-        // The room's own share door stands under whatever leads — the cover
-        // here, or the tiles a kind-tiled room drew before calling this —
-        // and above the first day, in every room that offers one.
-        roomShareDoor(groups.flatMap { $0.1 })
         ForEach(window.shown, id: \.0) { label, rows in
             daySection(label, rows, nextEventID: nextEventID, boundary: boundary,
                        replies: replies, coarse: coarse.contains(label),

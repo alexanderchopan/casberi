@@ -25,6 +25,9 @@ REGISTRY="Casberi/Casberi/Model/NetworkReach.swift"
 # hosts used only in seeded sample content. Adding a host here is a conscious
 # "this is not a call this app makes for your data."
 KNOWN_NON_REACH=(
+  # Casberi's source and licence, and other projects' issues, opened in the
+  # browser; nothing is fetched from it.
+  github.com
   # Block explorers & app permalinks — opened in the browser on tap
   etherscan.io basescan.org arbiscan.io optimistic.etherscan.io
   polygonscan.com solscan.io revoke.cash robinhoodchain.blockscout.com
@@ -383,7 +386,7 @@ tail_disclosed() {
 imap_hosts() {
   grep -rohE '"imap\.[a-z0-9.-]+"' --include="*.swift" \
     --exclude="$(basename "$REGISTRY")" \
-    Casberi/Casberi Casberi/Shared | tr -d '"' | sort -u
+    "${@:-Casberi/Casberi}" Casberi/Shared | tr -d '"' | sort -u
 }
 
 # Check B's source of truth: the chain table every Alchemy URL is built from.
@@ -441,11 +444,13 @@ if [[ "${1:-}" == "--self-test" ]]; then
 
   # Check C on the real bug: an IMAP host the registry never named must fail,
   # and the same host declared must pass. The scan itself is exercised against
-  # the real tree below (it must find the three mail hosts) — a membership
-  # test that runs over an empty host list passes for the wrong reason, which
-  # is precisely how this gap survived a year of green audits.
-  found=$(imap_hosts | wc -l | tr -d ' ')
-  (( found >= 1 )) || { echo "self-test ✗ the IMAP scan found no hosts at all"; fails=1; }
+  # a fixture (no mail server is left in the tree since the app became
+  # money-only) — a membership test over an empty host list passes for the
+  # wrong reason.
+  FIXTURE=$(mktemp -d); printf 'let h = "imap.example.com"\n' > "$FIXTURE/a.swift"
+  imap_hosts "$FIXTURE" | grep -qx 'imap.example.com' \
+    || { echo "self-test ✗ the IMAP scan misses a mail host"; fails=1; }
+  rm -rf "$FIXTURE"
   REGISTRY_REAL="$REGISTRY"; REGISTRY=$(mktemp)
   printf '"imap.gmail.com"\n' > "$REGISTRY"
   undeclared=$(printf 'imap.gmail.com\nimap.example.com\n' \

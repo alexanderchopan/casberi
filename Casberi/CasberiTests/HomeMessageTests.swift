@@ -100,14 +100,6 @@ struct HomeMessageTests {
 
     // MARK: What happened, and when (2026-12-15)
 
-    @Test func aCountIsTodaysOrNothing() {
-        let now = Date(timeIntervalSince1970: 1_800_000_000)
-        #expect(HomeMessage.count("signed_up", series: [1, 52], read: now, now: now)?.hasPrefix("signed_up · 52") == true)
-        #expect(HomeMessage.count("signed_up", series: [1, 52], read: now.addingTimeInterval(-3 * 86_400), now: now) == nil)
-        #expect(HomeMessage.count("signed_up", series: [1, 0], read: now, now: now) == nil)
-        #expect(HomeMessage.count("signed_up", series: [1, 52], read: nil, now: now) == nil)
-    }
-
     @Test func anAskIsNotRepeatedUnderItself() {
         #expect(HomeMessage.under("Payment failed", "Grace Hopper — Subscription payment failed") == "Grace Hopper")
         #expect(HomeMessage.under("Payment failed", "Payment failed · $49.00 · Ada") == "$49.00 · Ada")
@@ -117,10 +109,6 @@ struct HomeMessageTests {
     @Test func namesBecomeNews() {
         #expect(HomeMessage.stage("Linea", tags: ["Watchlist", "Stage 0"])?.contains("Stage 0") == true)
         #expect(HomeMessage.stage("Linea", tags: ["Watchlist"]) == nil)
-        #expect(HomeMessage.aws("api — Alarm", ref: "aws:alarm:api:ALARM:1", tags: []) != HomeMessage.aws("api — Cleared", ref: "aws:alarm:api:OK:1", tags: []))
-        #expect(HomeMessage.aws("deploy", ref: "aws:pipeline:1", tags: ["Deploy", "Succeeded"]) == nil)
-        #expect(HomeMessage.released("rich 13.9.4", tags: ["Release"]) != nil)
-        #expect(HomeMessage.released("fold-tools 1.0", tags: ["Deprecated"]) == nil)
     }
 
     /// A day kept as noon is never a time nobody set.
@@ -138,15 +126,5 @@ struct HomeMessageTests {
         #expect(when(at(11, 0), event: true, allDay: true) == String(localized: "Tomorrow"))
         #expect(when(at(12, 12)) == at(12, 12).formatted(.dateTime.weekday(.wide)))
         #expect(when(at(9, 12)) == nil)
-    }
-
-    @Test func onlyAFreshRunningSessionTypes() {
-        let now = Date.now
-        let ref = FeedLook.cloudSessionPrefix + "1"
-        #expect(HomeMessage.isWorking(ref: ref, tags: ["Running"], moved: now, now: now))
-        #expect(!HomeMessage.isWorking(ref: ref, tags: ["Running"], moved: now.addingTimeInterval(-7200), now: now))
-        #expect(!HomeMessage.isWorking(ref: ref, tags: ["Completed"], moved: now, now: now))
-        // A photo tagged Running is a run, not an agent.
-        #expect(!HomeMessage.isWorking(ref: nil, tags: ["Running"], moved: now, now: now))
     }
 }

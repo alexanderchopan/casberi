@@ -1,80 +1,11 @@
 import SwiftUI
 
-/// A POST, A MAIL AND AN ARTICLE IN THE ROOM'S FRAME (prd §1188, the design
-/// canvas "Thing sheets, the Apple pass", Reading and messages): the title is
-/// who or what it is from — the person, the sender, the publication — and the
-/// box says the one thing big: the post's words, the subject, the headline.
-/// A long headline or subject moves into the box, where it can take lines the
-/// title row cannot.
+/// AN ARTICLE IN THE ROOM'S FRAME (prd §1188, the design canvas "Thing
+/// sheets, the Apple pass", Reading): the title is the publication, and the
+/// box says the one thing big: the headline. A long headline moves into the
+/// box, where it can take lines the title row cannot.
 
-// MARK: - A post
-
-/// A post in the room's frame (prd §1188, re-laid by §1192): its picture
-/// fills the box when it has one, with who and when over its foot; else the
-/// person stands in it — their face, handle, network and time, and what the
-/// network counted. The words are never in the box: they stand whole, once,
-/// under the tiles.
-/// The post sheet's facts and parts (prd §1397): its title, its face, its
-/// picture, its counts. The box that drew them stood over the tiles until
-/// the centred head took the person and the picture went under them.
-@MainActor enum PostSheetBox {
-
-    /// The title row's name: the author's own name, else the handle.
-    static func title(_ thing: Thing) -> String {
-        // A channel's post is the CHANNEL's (prd §1637): a forward keeps its
-        // source on `postAuthor`, which the forward line names instead.
-        if let channel = TelegramPost.channelName(thing) { return channel }
-        let name = (thing.postAuthor ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !name.isEmpty { return name }
-        let handle = SocialThread.shortHandle(thing.authorHandle ?? thing.source)
-        // YOUR OWN POST is not titled "you" over "@you" (the sweep): your
-        // name, else what the post says first.
-        if ChatBubbles.isMine(handle) {
-            if DemoMode.isActive { return HomeScope.demoName }
-            if let yours = ProfileStore.shared.name, !yours.isEmpty { return yours }
-            let first = SocialSheetSource.words(for: thing)
-                .split(whereSeparator: \.isNewline).first.map(String.init)?
-                .trimmingCharacters(in: .whitespaces) ?? ""
-            if !first.isEmpty { return first }
-        }
-        return handle
-    }
-
-    /// The picture the box leads with, when the post has one.
-    static func leadPicture(_ thing: Thing) -> String? {
-        let first = thing.imageURLs.first ?? thing.previewImageURL
-        guard let url = first, !url.isEmpty, !RemoteImageLoader.isDead(url) else { return nil }
-        return url
-    }
-
-    /// Whether the picture fills the box (and so stands down below).
-    static func picturesTheBox(_ thing: Thing) -> Bool {
-        leadPicture(thing) != nil || (thing.imageURLs.isEmpty && thing.previewImageData != nil)
-    }
-
-    /// The author's face at the centred head's size (prd §1397): the ramp's
-    /// own tier, named here, so the face-ramp audit can read it (a `size`
-    /// parameter resolves to no tier in this file).
-    @ViewBuilder static func face(_ thing: Thing) -> some View {
-        if let avatar = thing.authorAvatarURL, !avatar.isEmpty {
-            RemoteThumb(urlString: avatar, size: DS.Face.sheet, fallback: thing.source, circular: true)
-        } else {
-            BridgeIcon(name: thing.source, size: DS.Face.sheet, circular: true)
-        }
-    }
-
-    /// The same face beside the left head's line (prd §1740), at the row's
-    /// tier; spelled out so the face-ramp audit reads the tier.
-    @ViewBuilder static func rowFace(_ thing: Thing) -> some View {
-        if let avatar = thing.authorAvatarURL, !avatar.isEmpty {
-            RemoteThumb(urlString: avatar, size: DS.Face.row, fallback: thing.source, circular: true)
-        } else {
-            BridgeIcon(name: thing.source, size: DS.Face.row, circular: true)
-        }
-    }
-}
-
-// MARK: - A mail
+// MARK: - An article
 
 struct ArticleSheetBox: View {
     let thing: Thing

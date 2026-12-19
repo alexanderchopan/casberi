@@ -175,13 +175,6 @@ enum DayBrief {
             return Lead(full: String(localized: "you were mentioned"),
                         short: String(localized: "you were mentioned"))
         }
-        // A repo you star shipped a major version.
-        if let release = landed.first(where: {
-            $0.source == "GitHub" && $0.tags.contains(GitHubFeedFetch.majorReleaseTag)
-        }) {
-            return Lead(full: clamp(release.title),
-                        short: String(localized: "a major release"))
-        }
         // Money actually moved (a settled fill, a transfer). This is the ONE
         // place a count is the fact rather than a tally, which is exactly why
         // it's the short form: "1 transaction" beats a half-truncated title.

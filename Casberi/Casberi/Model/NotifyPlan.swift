@@ -988,22 +988,15 @@ enum NotifyDigest {
 
     /// Seats whose own iOS app already pushes the person about what Casberi
     /// reads from them. They are named AFTER the seats that have no lock
-    /// screen of their own (a watched wallet, a feed, a devnet), because that
+    /// screen of their own (a watched wallet), because that
     /// is news the person cannot get anywhere else. Ordering only: nothing is
     /// dropped for being here. Every name must be a catalog seat, which
     /// `notify-selftest.sh` checks against `BridgeCatalog.swift`.
     static let hasOwnApp: Set<String> = [
-        "Gmail", "iCloud Mail", "Calendar", "Reminders",
-        "ChatGPT", "Claude", "Gemini", "Grok",
         "Coinbase", "Kraken", "Binance", "Gemini Exchange",
         // Safe left with its seat (prd §1975): Casberi is your Safe now.
         "Apple Wallet", "ether.fi",
-        "GitHub", "GitLab", "Linear", "Notion", "Slack", "Trello", "Jira",
-        "Sentry", "Vercel", "PagerDuty", "Cloudflare", "App Store Connect", "Stripe",
-        "YouTube",
-        "Todoist", "Pinterest", "Day One",
-        "Telegram", "Bluesky", "Instagram", "Snapchat", "TikTok", "X",
-        "Steam", "Dropbox", "Twitch", "Substack",
+        "App Store Connect", "Stripe",
     ]
 
     /// The id every batch shares a prefix with; the app and its newest item

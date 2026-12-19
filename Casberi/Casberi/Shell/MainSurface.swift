@@ -485,19 +485,9 @@ struct MainSurface: View {
         // rooms are never behind the lone lead seat's unmarked tap. No row is
         // added — the mount below is unchanged — and a room with no faces
         // keeps §754's one seat and no capsule.
-        //
-        // **EXCEPT IN A SOCIAL ROOM (prd §956, user: "when a social room is
-        // open, like Farcaster here, we can't have the X room showing", then
-        // "to reach X, the person should have to swipe or open the tray").**
-        // A social room's faces are that network's people, and X lit between
-        // Farcaster's seat and Farcaster's faces read as if they were X's.
-        // On the phone the capsule draws nothing since §959 moved the faces
-        // into the room (§1044): venues are a swipe or the tray. Where the rail stands, a folder the rail's chip springs is the
-        // rail's own navigation and keeps its rooms.
-        let socialRoom = FeedScreen.isSocialRoom(filter.source)
-        let openVenues = socialRoom && !showsRail ? [] : folderVenues
+        let openVenues = folderVenues
         let facesShow = roomFacesShow
-        let venues = openVenues.isEmpty && facesShow && !socialRoom ? restingVenues : openVenues
+        let venues = openVenues.isEmpty && facesShow ? restingVenues : openVenues
         if !venues.isEmpty || facesShow {
             // BESIDE THE FACE, never under it (prd §935). The capsule stood
             // above the strip; with the strip in the tray (§930) it fell onto
@@ -711,8 +701,6 @@ struct MainSurface: View {
             FeedScreen(source: Pinboard.room, isActive: true, inSheet: !HomeRoute.pushes)
         case .contacts(let query):
             ContactsPage(query: query)
-        case .calendars:
-            CalendarsPage()
         case .license(let name):
             LicensePage(name: name)
         case .walletbeatDirectory:
@@ -1391,22 +1379,6 @@ struct MainSurface: View {
         -> (labels: [String], venues: [String: [String]], sources: [String]) {
         var ordered = walked
         var seen = Set(ordered)
-        // A KEYED AGENT earns its chip by being CONNECTED, not by having
-        // landed anything (prd §842, `LiveRoomSources`), appended after the
-        // corpus sources so the learned sort below still decides real order,
-        // and through the SAME `earnsRoom` gate the corpus walk uses: a
-        // retired seat (`Corpus.retiredSources`, prd §638) that is still
-        // connected on an older install must not earn a chip by this door
-        // after losing it by the other. Its room is real
-        // the moment the key is, because the Chat tile is what fills it — and
-        // waiting for the first conversation meant waiting for a door that
-        // only exists inside the room you could not reach.
-        for bridge in store.bridges where bridge.status == .connected
-            && LiveRoomSources.keyedAgent(bridge.name)
-            && Corpus.earnsRoom(bridge.name)
-            && seen.insert(bridge.name).inserted {
-            ordered.append(bridge.name)
-        }
         // EVERY OTHER CONNECTED SEAT KEEPS A ROOM, EMPTY (prd §1036): the
         // room holds its settings door (§1033) and Apps gives a connected row
         // no other way in. Skipped when a landed source already resolves to
@@ -2088,16 +2060,6 @@ struct MainSurface: View {
         .onChange(of: filter.source, initial: true) { _, _ in
             _ = BridgeCatalog.category(forSource: filter.source)
         }
-        // A scope taken while its own folder is shut re-opens it, or §357's
-        // exit is behind a tap nobody knows to make.
-        .onChange(of: chrome.personScope) { _, scope in
-            // Not in a social room (prd §956): its capsule is up with the faces
-            // and their All, which is the scope's exit, and the folder would
-            // lay the sibling networks beside that network's people.
-            guard scope != nil, !FeedScreen.isSocialRoom(filter.source),
-                  let category = currentCategory else { return }
-            chrome.openFolder = .category(category)
-        }
         // Where each folded chip reopens (prd §351, generalizing 2026-08-10).
         // Keyed off `filter.source` itself rather than written inside
         // `go(to:)`, so EVERY route into a category room counts: a chip tap, a
@@ -2198,22 +2160,7 @@ struct MainSurface: View {
                 return
             }
             CategoryFold.remember(source)
-            // A person scope belongs to ONE network, so it dies with the room
-            // (prd §362) — unlike the wallet scope, which spans its category on
-            // purpose. Carried into the next room it would match no row there and
-            // paint an empty feed with nothing able to explain why. Here rather
-            // than in `go(to:)` because a swipe and a deep link move the source
-            // too, and a scope that survives one of the three doors is worse than
-            // one that survives none.
-            chrome.personScope = nil
-            // An agent's Chat tile belongs to that agent, and every room opens
-            // on All (prd §815, §841): carried across, swiping
-            // from Bankr into Claude's room lands you in a keyboard, which is
-            // not a room you opened to look something up in. §840 documented
-            // this reset and never wrote it — the comment was here, the line
-            // was not.
-            chrome.agentScope = .all
-            // The Notes room opens on All too (prd §969).
+            // Every room opens on All (prd §969).
             chrome.notesScope = .all
             chrome.notesFolder = nil
             chrome.workScope = .all
@@ -2222,7 +2169,6 @@ struct MainSurface: View {
                 chrome.mediaScope = scope
             }
             chrome.landingMediaScope = nil
-            chrome.socialScope = .all
             // Unless a door asked for the room's follow list (prd §1118).
             if let room = chrome.landingFollowing, ShellChrome.roomName(room) == source {
                 chrome.pickFollowing(room)
@@ -2230,7 +2176,6 @@ struct MainSurface: View {
             chrome.landingFollowing = nil
             // And the Tokens room's packs.
             chrome.tokensScope = .watchlist
-            chrome.freshHandles = []
         }
         // A room asking to move to another room — the Markets switcher. See
         // `ShellChrome.sourceRequest` for why it takes this hop instead of
@@ -3174,12 +3119,6 @@ struct MainSurface: View {
                 }
             }
             // Hands the room back its whole query once the slide is over.
-            // The rail's first read: `onChange` is edge-triggered, so without
-            // this the strip is empty until something else lands (2026-09-11).
-            .task(id: filter.source) {
-                guard filter.source == "GitHub" else { return }
-                GitHubWatchStore.shared.refresh(context: modelContext)
-            }
             .task(id: filter.source) { await releaseSwipeBudget() }
             // The room's own width, stated (prd §805 — see `body`). This is
             // the shell's width MINUS the two columns that are reserved
@@ -3385,16 +3324,6 @@ struct MainSurface: View {
             // raw count was neither free nor able to change past the query's
             // own 400-row bound. See `corpusRevision`.
             .onChange(of: corpusRevision) { _, _ in
-                // The GitHub rail's membership, re-read on a corpus change
-                // and only while that room is the one showing (2026-09-11). A
-                // watch IS a `Thing` here, unlike every other rail's in-memory
-                // roster, so reading it from the rail's own body would put a
-                // `FetchDescriptor` on the body path — §628's ruling, and
-                // §646's crash one room over. The room gate is what keeps this
-                // off the other fifty rooms' corpus changes.
-                if filter.source == "GitHub" {
-                    GitHubWatchStore.shared.refresh(context: modelContext)
-                }
                 // One walk for the whole watcher — every derivation below
                 // reads this binding rather than asking `feedThings` again.
                 let surfaced = feedThings

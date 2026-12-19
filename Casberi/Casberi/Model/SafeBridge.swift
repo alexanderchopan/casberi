@@ -1097,9 +1097,9 @@ enum SafeBridge {
         for c in confs {
             guard let owner = (c["owner"] as? String)?.lowercased() else { continue }
             // Safe stamps microseconds (6 fractional digits) — the exact shape
-            // `ClaudeImport.parseDate` already handles tolerantly, rather than
+            // `ISODate.parse` already handles tolerantly, rather than
             // a second ISO8601 formatter pair here that would drift from it.
-            signedAt[owner] = ClaudeImport.parseDate(c["submissionDate"] as? String)
+            signedAt[owner] = ISODate.parse(c["submissionDate"] as? String)
                 ?? Date.distantPast
         }
         return owners.map { owner in
@@ -1246,7 +1246,7 @@ enum SafeBridge {
             trackPending(ref: ref, seg: chain.seg, safeAddress: safeAddress,
                          ownerAddress: candidate.viaPhone ? nil : candidate.viaOwner,
                          have: have, required: required, yourTurn: yourTurn,
-                         submittedAt: ClaudeImport.parseDate(tx["submissionDate"] as? String),
+                         submittedAt: ISODate.parse(tx["submissionDate"] as? String),
                          descriptionText: description, nonce: tx["nonce"] as? Int,
                          unsignedOwners: outstanding, safeNonce: currentNonce)
         }
@@ -1299,7 +1299,7 @@ enum SafeBridge {
         let facts = await prefetchFacts(chain: chain, txs: fresh)
         for row in fresh {
             guard let hash = (row["safeTxHash"] as? String)?.lowercased(),
-                  let executedAt = ClaudeImport.parseDate(row["executionDate"] as? String)
+                  let executedAt = ISODate.parse(row["executionDate"] as? String)
             else { continue }
             let landed = await landOutcome(context: context, chain: chain, hash: hash, tx: row,
                                            executed: true, safeAddress: safeAddress,
@@ -1679,8 +1679,8 @@ enum SafeBridge {
         let facts: TokenFacts
         if let prefetched { facts = prefetched } else { facts = await prefetchFacts(chain: chain, txs: [tx]) }
         let description = describe(tx, chain: chain, safeAddress: safeAddress, facts: facts)
-        let elapsed = ClaudeImport.parseDate(tx["submissionDate"] as? String).map { start -> String in
-            let end = executed ? (ClaudeImport.parseDate(tx["executionDate"] as? String) ?? .now) : .now
+        let elapsed = ISODate.parse(tx["submissionDate"] as? String).map { start -> String in
+            let end = executed ? (ISODate.parse(tx["executionDate"] as? String) ?? .now) : .now
             return elapsedPhrase(end.timeIntervalSince(start))
         }
         let title: String

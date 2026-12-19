@@ -103,17 +103,11 @@ enum ScopeTileGlyph {
     /// Media's Read (prd §1204): a book, freed when the Reading category
     /// folded into Media. Highlights' highlighter went with its tile.
     static let read         = "book"
-    /// Social's To you (prd §1086): what is addressed to you — the system's
-    /// one person, never `person.2` (Accounts, a list of people).
-    static let toYou        = "person"
     /// You's Notes place (prd §1136): the tray's Notes door.
     static let notes        = "note.text"
     /// You's Settings place (prd §1136, §1136k): the system's gear. It was
     /// Sources, wearing `link`, for an afternoon (§1136a).
     static let settings     = "gearshape"
-    /// The calendars you subscribe to (prd §1136e, §1137): Search's calendar
-    /// hits and the Calendars page's subscribed rows.
-    static let calendars    = "calendar"
     /// Settings' Cards (prd §1166): the cards your card apps read.
     static let cards        = "creditcard"
     /// The Wallet's Spending list (prd §1201, §1232): what you bought, by
@@ -151,19 +145,6 @@ extension MediaScope: DSTileScope {
     }
 }
 
-/// The Social room's tiles (prd §1086). Follow wears Watch's eye, as
-/// Reading's and the Wallet's do: following a person is watching them
-/// privately (§801's "never write through a session").
-extension SocialScope: DSTileScope {
-    var glyph: String {
-        switch self {
-        case .all:    return ScopeTileGlyph.all
-        case .toYou:  return ScopeTileGlyph.toYou
-        case .follow: return ScopeTileGlyph.watch
-        }
-    }
-}
-
 /// The Notes room's tiles (prd §969). Conformed here for the reason every
 /// other scope enum is — `NotesScope` stays Foundation-only so a harness can
 /// compile it whole.
@@ -185,18 +166,6 @@ extension PrivyHomeFeed.Section: DSTileScope {
         switch self {
         case .apps:     return ScopeTileGlyph.apps
         case .activity: return ScopeTileGlyph.activity
-        }
-    }
-}
-
-/// The agent rooms' two halves (prd §840). Conformed here for the reason every
-/// other scope enum is — `AgentRoomScope` stays Foundation-only so a harness
-/// can compile it whole.
-extension AgentRoomScope: DSTileScope {
-    var glyph: String {
-        switch self {
-        case .all:  return ScopeTileGlyph.all
-        case .new:  return ScopeTileGlyph.new
         }
     }
 }

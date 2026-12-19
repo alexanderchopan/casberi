@@ -22,7 +22,7 @@ enum ProbeHooks {
     /// This is a denylist, so it FAILS OPEN: a new keyed probe leaks until its
     /// flag lands here. Add the flag in the same commit as the probe.
     private static let secretArgKeys: Set<String> = [
-        "-byokKey", "-tokenBridge", "-wcProjectID", "-ghClientID",
+        "-tokenBridge", "-wcProjectID", "-ghClientID",
         // A Setup Token claims a bank connection; an Access URL IS one (prd §1663).
         "-simplefinConnect",
         // Safe's API key — a JWT over our own developer account's quota
@@ -77,13 +77,12 @@ enum ProbeHooks {
         "-mailBridge",
     ]
 
-    /// `-byokKey venice:vk-abc` → `-byokKey venice:‹redacted›`, but
-    /// `-byokKey sk-ant-x:y` → `-byokKey ‹redacted›`.
+    /// `-tokenBridge Stripe:sk-abc` → `-tokenBridge Stripe:‹redacted›`, but
+    /// `-tokenBridge sk-x:y` → `-tokenBridge ‹redacted›`.
     ///
     /// A prefix survives ONLY when it's a name we can VERIFY isn't a secret —
-    /// a real `AgentProvider` case, a real `BridgeCatalog` offer. Trusting the
-    /// first colon instead would leak: `-byokKey` also takes a bare key (bare =
-    /// anthropic), `-wcProjectID` has no prefix grammar at
+    /// a real `BridgeCatalog` offer. Trusting the
+    /// first colon instead would leak: `-wcProjectID` has no prefix grammar at
     /// all, and any of those values containing a colon would print everything
     /// before it — half the credential this function exists to hide.
     private static func redactedValue(for flag: String, _ value: String) -> String {
@@ -95,7 +94,6 @@ enum ProbeHooks {
         let prefix = String(value[value.startIndex..<colon])
         let prefixIsKnownName: Bool
         switch flag {
-        case "-byokKey":     prefixIsKnownName = AgentProvider(rawValue: prefix) != nil
         case "-tokenBridge": prefixIsKnownName = BridgeCatalog.offers.contains { $0.name == prefix }
         default:             prefixIsKnownName = false
         }
@@ -117,174 +115,6 @@ enum ProbeHooks {
         return out
     }
 
-    /// `-appleReceiptProbe` — the measurement behind one question: can Apple's
-    /// receipt mails name the app behind a charge the Wallet reads as "Apple"?
-    ///
-    ///   • `YES` reads the mail ALREADY LANDED (the newest 20 of each inbox,
-    ///     which is all ingest ever fetches — old receipts are not in it).
-    ///   • `fetch` or `fetch:<mailbox>` asks each connected mail account for
-    ///     the newest 300 mails whose From names Apple (`EXAMINE`, read-only,
-    ///     `INBOX` unless a mailbox is named — Gmail's archive is
-    ///     `[Gmail]/All Mail`), decodes them exactly as ingest would, and
-    ///     lands NOTHING.
-    ///   • `-appleReceiptShape <n>` adds the content-free layout of the first
-    ///     `n` mails the reader refused (`AppleReceipts.skeleton`), which is
-    ///     how an unread format gets described without logging the mail.
-    ///
-    /// The log never carries a subject, an address, an order id or a card's
-    /// digits: a class of subject, counts, and — for a line the reader fully
-    /// recognised — the app's name and its price.
-    @MainActor
-    private static func appleReceiptReport(spec: String, context: ModelContext) async {
-        struct Seen {
-            var date: Date?
-            var subject: String
-            var sender: String?
-            var text: String?
-            /// The fetch mode's extra columns, already formatted.
-            var extra: String
-        }
-        let day = DateFormatter()
-        day.locale = Locale(identifier: "en_US_POSIX")
-        day.dateFormat = "yyyy-MM-dd"
-        func money(_ amount: Double, _ mark: String) -> String { mark + String(format: "%.2f", amount) }
-
-        var seen: [Seen] = []
-        let fetching = spec.lowercased().hasPrefix("fetch")
-        if fetching {
-            let mailbox = spec.firstIndex(of: ":").map { String(spec[spec.index(after: $0)...]) } ?? "INBOX"
-            var connected = 0
-            for provider in MailProvider.allCases where provider.connected {
-                guard let password = TokenVault.get(provider.passwordKey) else { continue }
-                connected += 1
-                var uids = Set<String>()
-                for domain in AppleReceipts.senderDomains.sorted() {
-                    do {
-                        let mails = try await IMAPClient.probeSearch(
-                            host: provider.host, user: provider.address, password: password,
-                            mailbox: mailbox, from: domain, limit: 300)
-                        for mail in mails where uids.insert(mail.message.uid).inserted {
-                            let auth = (mail.authenticationResults ?? "").lowercased()
-                            var dkim = auth.isEmpty ? "none" : (auth.contains("dkim=pass") ? "other" : "no-pass")
-                            if auth.contains("dkim=pass") {
-                                for key in ["header.i=@", "header.d="] {
-                                    guard let r = auth.range(of: key) else { continue }
-                                    let host = auth[r.upperBound...].prefix { $0.isLetter || $0.isNumber || $0 == "." || $0 == "-" }
-                                    if AppleReceipts.isAppleSender("x@" + String(host)) { dkim = "pass" }
-                                }
-                            }
-                            seen.append(Seen(
-                                date: mail.message.date, subject: mail.message.subject,
-                                sender: mail.message.fromAddress, text: mail.message.body,
-                                extra: " | plain:\(mail.hasPlainPart ? "y" : "n") | cut:\(mail.cut ? "y" : "n")"
-                                    + " | chars:\(mail.message.body?.count ?? 0) | dkim:\(dkim)"))
-                        }
-                    } catch {
-                        NSLog("appleReceipt| %@ search FAILED in the mailbox asked for: %@",
-                              provider.rawValue, String(describing: error))
-                    }
-                }
-            }
-            if connected == 0 { NSLog("appleReceipt| fetch: no mail account is connected (see -mailBridge)") }
-        } else {
-            let members = MailProvider.allCases.map(\.source)
-            let d = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { members.contains($0.source) },
-                                           sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-            for thing in ((try? context.fetch(d)) ?? []).live {
-                seen.append(Seen(date: thing.capturedAt, subject: thing.title,
-                                 sender: thing.authorEmail, text: thing.content, extra: ""))
-            }
-        }
-
-        // The exact sender gate, here as in the reader: the server's FROM
-        // search is a substring, and a landed mail is anybody's.
-        let scanned = seen.count
-        seen = seen.filter { AppleReceipts.isAppleSender($0.sender) }
-        var receipts: [AppleReceipts.Receipt] = []
-        var apps = Set<String>()
-        var parsed = 0
-        var shapesLeft = UserDefaults.standard.string(forKey: "appleReceiptShape").map { Int($0) ?? 3 } ?? 0
-        for (index, mail) in seen.enumerated() {
-            let text = mail.text ?? ""
-            let shape = AppleReceipts.shape(subject: mail.subject)
-            let receipt = AppleReceipts.receipt(sender: mail.sender, subject: mail.subject,
-                                                text: text, date: mail.date ?? .distantPast)
-            let lines = receipt?.lines ?? []
-            let skeleton = AppleReceipts.skeleton(text).joined(separator: "\n")
-            let hasApp = !lines.isEmpty || skeleton.range(of: "(^|\\n)app\\b", options: .regularExpression) != nil
-            let hasPrice = !lines.isEmpty || skeleton.contains("<price>")
-            let hasRenews = lines.contains { $0.renews != nil }
-                || skeleton.contains("renews") || skeleton.contains("renewal")
-            NSLog("appleReceipt| %@ | subject-shape:%@ | lines:%d | fields:app %@, price %@, renews %@%@",
-                  mail.date.map(day.string(from:)) ?? "undated", shape.rawValue, lines.count,
-                  hasApp ? "y" : "n", hasPrice ? "y" : "n", hasRenews ? "y" : "n", mail.extra)
-            if let receipt, mail.date != nil {
-                parsed += 1
-                receipts.append(receipt)
-                for line in lines {
-                    apps.insert(line.app)
-                    NSLog("appleReceiptLine| %@ | %@ | %@ | %@",
-                          mail.date.map(day.string(from:)) ?? "undated", line.app, line.item ?? "-",
-                          money(line.amount, line.symbol))
-                }
-            } else if shapesLeft > 0 {
-                shapesLeft -= 1
-                for row in AppleReceipts.skeleton(text) {
-                    NSLog("appleReceiptShape| %d | %@", index, row)
-                }
-            }
-        }
-
-        // The answer: what the Wallet reads as Apple, against what was read.
-        let wallet = SubscriptionsReading.sources
-        let wd = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { wallet.contains($0.source) },
-                                        sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        let things = ((try? context.fetch(wd)) ?? []).live
-        let found = SubscriptionsSource.found(from: things, now: .now)
-        let items = Subscriptions.compose(found: found, bills: SubscriptionsSource.bills(from: things, now: .now),
-                                          manual: SubscriptionStore.shared.all, now: .now)
-        func word(_ m: AppleReceipts.Match) -> String {
-            switch m {
-            case .app(let name): return name
-            case .ambiguous:     return "ambiguous"
-            case .none:          return "-"
-            }
-        }
-        var subscriptions = 0, subscriptionsMatched = 0
-        for item in items where AppleReceipts.isAppleBilling(merchant: item.name) {
-            guard let amount = item.amount else { continue }
-            subscriptions += 1
-            // The charge the match is dated by: the newest one seen.
-            let last = found.filter { Subscriptions.key($0.series.merchant) == item.id }
-                .map(\.series.last.date).max()
-            let match = last.map {
-                AppleReceipts.match(amount: amount, currency: item.currency, at: $0, in: receipts)
-            } ?? .none
-            if case .app = match { subscriptionsMatched += 1 }
-            NSLog("appleReceiptMatch| %@ | %@", money(amount, item.currency + " "), word(match))
-        }
-        // Every App Store subscription shares the one merchant, so several of
-        // them are ONE series to the Wallet (or none, when their dates do not
-        // hold a cadence). The charges themselves are the finer count.
-        var charges = 0, chargesMatched = 0, chargesAmbiguous = 0
-        for thing in things where thing.kind == .transaction {
-            guard let merchant = thing.transferCounterparty, AppleReceipts.isAppleBilling(merchant: merchant),
-                  let amount = thing.priceValue, let currency = thing.priceCurrency,
-                  !thing.tags.contains("Refund") else { continue }
-            charges += 1
-            let match = AppleReceipts.match(amount: abs(amount), currency: currency,
-                                            at: thing.capturedAt, in: receipts)
-            if case .app = match { chargesMatched += 1 }
-            if match == .ambiguous { chargesAmbiguous += 1 }
-            NSLog("appleReceiptCharge| %@ | %@ | %@", day.string(from: thing.capturedAt),
-                  money(abs(amount), currency + " "), word(match))
-        }
-        NSLog("appleReceiptProbe: mode=%@ scanned=%d apple-sender=%d parsed=%d unparsed=%d apps=%d",
-              fetching ? "fetch" : "landed", scanned, seen.count, parsed, seen.count - parsed, apps.count)
-        NSLog("appleReceiptProbe: apple subscriptions=%d matched=%d | apple charges=%d matched=%d ambiguous=%d",
-              subscriptions, subscriptionsMatched, charges, chargesMatched, chargesAmbiguous)
-    }
-
     static func runAll(context: ModelContext) {
         NSLog("[Casberi] probeArgs: %@",
               redactedArgs(Array(ProcessInfo.processInfo.arguments.dropFirst()))
@@ -298,27 +128,6 @@ enum ProbeHooks {
     private struct Hook {
         let key: String
         let run: @MainActor (String, ModelContext) -> Void
-    }
-
-    /// `-chatgptProbe` / `-claudeProbe` (prd §1623, §1624): signed in, then
-    /// one question in a new chat, logged with the answer's length and first
-    /// 60 characters.
-    @MainActor
-    private static func chatPageProbe(_ tag: String, _ page: AgentChatPage, seat: WebSession.Seat,
-                                      _ value: String, timeout: Double = AgentChatPage.wholeReplyTimeout) async {
-        try? await Task.sleep(for: .seconds(3))
-        let signedIn = await page.signedIn()
-        NSLog("%@| signedIn=%@ | stored=%@", tag, signedIn ? "yes" : "no", WebSession.signedIn(seat) ? "yes" : "no")
-        guard signedIn, value.uppercased() != "YES" else { return }
-        let started = Date()
-        switch await page.ask(value, firstQuestion: value, timeout: timeout) {
-        case .success(let reply):
-            NSLog("%@| reply | chars=%d | seconds=%.0f | %@", tag, reply.count,
-                  Date().timeIntervalSince(started), String(reply.prefix(60)))
-        case .failure(let failure):
-            NSLog("%@| failed=%@ | seconds=%.0f", tag, "\(failure)", Date().timeIntervalSince(started))
-        }
-        NSLog("%@| page | %@", tag, await page.debugState())
     }
 
     private static let hooks: [Hook] = [
@@ -665,377 +474,6 @@ enum ProbeHooks {
                 NSLog("reachCard| (no card — the ledger is empty)")
             }
         },
-        // `-chatgptImport <path>` imports a conversations.json from disk.
-        Hook(key: "chatgptImport") { path, context in
-            guard let data = FileManager.default.contents(atPath: path) else { return }
-            let summary = ChatGPTImport.run(data: data, context: context)
-            NSLog("ChatGPT probe: %d imported, %d skipped, failed=%d",
-                  summary.imported, summary.skipped, summary.failed ? 1 : 0)
-        },
-        // `-claudeImport <path>` imports a Claude conversations.json from disk.
-        Hook(key: "claudeImport") { path, context in
-            guard let data = FileManager.default.contents(atPath: path) else { return }
-            let summary = ClaudeImport.run(data: data, context: context)
-            NSLog("Claude probe: %d imported, %d skipped, failed=%d",
-                  summary.imported, summary.skipped, summary.failed ? 1 : 0)
-        },
-        // `-geminiImport <path>` imports a Google Takeout MyActivity.json
-        // (Gemini Apps) from disk.
-        Hook(key: "geminiImport") { path, context in
-            guard let data = FileManager.default.contents(atPath: path) else { return }
-            let summary = GeminiImport.run(data: data, context: context)
-            NSLog("Gemini probe: %d imported, %d skipped, failed=%d",
-                  summary.imported, summary.skipped, summary.failed ? 1 : 0)
-        },
-        // `-xLiveProbe YES` — the live-notifications read, phase by phase
-        // (prd §701): X's own internal GraphQL API, read with cookies
-        // obtained through the in-app sign-in (`XLiveLoginSheet`), never the
-        // paid public API §280 declined. Reports whether cookies are stored,
-        // the raw HTTP status, the top-level JSON keys, any GraphQL
-        // `errors[]`, and the first few parsed entries — the measure tool for
-        // a bridge authored against a rotating, undocumented API and never
-        // run live (see `XLiveNotifications`'s own UNMEASURED note): a future
-        // stale query id or rotated feature flag is a one-launch diagnosis
-        // instead of a silently empty room.
-        Hook(key: "xLiveProbe") { _, _ in
-            Task { @MainActor in await XLiveNotifications.diagnose() }
-        },
-        // `-xFollowingProbe YES|get` [`-xFollowingQueryID <id>`] — ONE read
-        // of the Following timeline (`HomeLatestTimeline`) with the live X
-        // session, no transaction-id header, no paging (2026-10-27). Logs
-        // status, rate-limit headers and entry counts by kind, never a post
-        // (`Model/XLiveFollowingProbe.swift`).
-        Hook(key: "xFollowingProbe") { spec, _ in
-            let override = UserDefaults.standard.string(forKey: "xFollowingQueryID")
-            Task { @MainActor in await XLiveFollowingProbe.run(mode: spec, queryOverride: override) }
-        },
-        // `-igLiveSession "<sessionid>:<csrftoken>:<ds_user_id>"` — store an
-        // Instagram web session lifted from a browser, exactly as the in-app
-        // sign-in would (prd §726; a session door, three cookies wide). Split on the LAST two colons: a `sessionid` carries `%3A`
-        // rather than a literal colon, but nothing here should depend on that.
-        // On `secretArgKeys`, so `probeArgs:` never echoes it.
-        Hook(key: "igLiveSession") { spec, _ in
-            let parts = spec.split(separator: ":").map(String.init)
-            guard parts.count >= 3 else {
-                NSLog("[Casberi] igLive| -igLiveSession wants sessionid:csrftoken:ds_user_id")
-                return
-            }
-            let user = parts[parts.count - 1], csrf = parts[parts.count - 2]
-            let session = parts.dropLast(2).joined(separator: ":")
-            InstagramLiveAuth.store(sessionID: session, csrfToken: csrf, userID: user)
-            NSLog("[Casberi] igLive| session stored for user id %@", user)
-        },
-        // `-igLiveProbe YES` — the Instagram live read, link by link (prd
-        // §726): stored / signed in as / inbox status and its `message` /
-        // stories parsed / first three / saved status / first three. The
-        // measure tool for a bridge authored against Meta's undocumented web
-        // API with no live session on any build host — every silence has a
-        // name here (`InstagramLive.Failure`) so "connected and empty" is a
-        // one-launch diagnosis.
-        Hook(key: "igLiveProbe") { _, _ in
-            Task { @MainActor in await InstagramLive.diagnose() }
-        },
-        // `-liveMessages x|instagram|telegram[,…]|both|all|off` — flip the
-        // live messages switches (prd §1244, §1575) as the account pages do,
-        // so the next sweep or `-xLiveProbe`/`-igLiveProbe`/
-        // `-telegramMessagesProbe` reads the inbox. The probes print shapes
-        // and names, never a message.
-        Hook(key: "liveMessages") { spec, _ in
-            let words = Set(spec.lowercased().split(separator: ",").map(String.init))
-            let on: Set<LiveMessages.Seat> =
-                words.contains("all") ? Set(LiveMessages.Seat.allCases)
-                : words.contains("both") || words.contains("yes") ? [.x, .instagram]
-                : Set(words.compactMap(LiveMessages.Seat.init(rawValue:)))
-            for seat in LiveMessages.Seat.allCases {
-                UserDefaults.standard.set(on.contains(seat), forKey: seat.defaultsKey)
-            }
-            NSLog("[Casberi] liveMessages: %@", LiveMessages.Seat.allCases
-                .map { "\($0.rawValue)=\(on.contains($0) ? "on" : "off")" }.joined(separator: " "))
-        },
-        // `-telegramMessagesProbe YES` — read your Telegram chats through the
-        // signed-in TDLib session (prd §1575), landing nothing, and log the
-        // shape: where the sign-in stands, chats listed and read, and per
-        // conversation its kind and line count. Never a message.
-        Hook(key: "telegramMessagesProbe") { _, _ in
-            Task {
-                NSLog("[Casberi] telegramDM| configured=%@ signedIn=%@",
-                      TelegramClient.configured ? "yes" : "no", TelegramClient.signedIn ? "yes" : "no")
-                let reading = await TelegramMessagesRead.read(newest: [:], remember: false)
-                NSLog("[Casberi] telegramDM| step=%@ listed=%d read=%d conversations=%d failure=%@",
-                      String(describing: TelegramClient.shared.step), reading.chatsListed,
-                      reading.chatsRead, reading.conversations.count, reading.failure ?? "none")
-                for c in reading.conversations {
-                    // The face and the picture by SIZE only (prd §1660).
-                    NSLog("[Casberi] telegramDM| %@ | lines=%d | handle=%@ | face=%@ | picture=%d",
-                          c.isGroup ? "group" : "one", c.lines.count, c.handle == nil ? "no" : "yes",
-                          c.avatar != nil ? "url" : c.avatarData.map { "\($0.count)B" } ?? "none",
-                          c.picture?.count ?? 0)
-                }
-            }
-        },
-        // `-tiktokLiveSession "<cookie header>"` — store a TikTok web session
-        // lifted from a signed-in browser, exactly as the in-app sign-in would
-        // (prd §731). Refused unless it holds `sessionid`. On `secretArgKeys`.
-        Hook(key: "tiktokLiveSession") { spec, _ in
-            let jar = spec.split(separator: ";").compactMap { part -> (name: String, value: String)? in
-                let kv = part.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
-                return kv.count == 2 ? (name: kv[0], value: kv[1]) : nil
-            }
-            guard let header = TikTokLiveFeed.cookieHeader(jar) else {
-                NSLog("[Casberi] tiktokLive| -tiktokLiveSession wants a cookie header holding sessionid")
-                return
-            }
-            TikTokLiveAuth.store(cookieHeader: header)
-            NSLog("[Casberi] tiktokLive| session stored (%d cookies)", jar.count)
-        },
-        // `-tiktokLiveProbe YES` — the TikTok live read, link by link (prd
-        // §731): cookie names / signed in as / inbox status and body code /
-        // notices parsed / first three / one raw notice / a group scan. The
-        // measure tool for the notice shapes no build host has seen — a like,
-        // a comment, a follow.
-        Hook(key: "tiktokLiveProbe") { _, _ in
-            Task { @MainActor in await TikTokLive.diagnose() }
-        },
-        // `-threadsLiveSession "<cookie header>"` — store a threads.com session
-        // lifted from a signed-in browser, exactly as the in-app sign-in would
-        // (prd §1131). Refused unless it holds `sessionid` and `ds_user_id`.
-        // On `secretArgKeys`.
-        Hook(key: "threadsLiveSession") { spec, _ in
-            let jar = spec.split(separator: ";").compactMap { part -> (name: String, value: String)? in
-                let kv = part.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
-                return kv.count == 2 ? (name: kv[0], value: kv[1]) : nil
-            }
-            guard let header = ThreadsLiveFeed.cookieHeader(jar) else {
-                NSLog("[Casberi] threadsLive| -threadsLiveSession wants a cookie header holding sessionid and ds_user_id")
-                return
-            }
-            ThreadsLiveAuth.store(cookieHeader: header)
-            NSLog("[Casberi] threadsLive| session stored (%d cookies)", jar.count)
-        },
-        // `-threadsLiveProbe YES` — the Threads live read, link by link (prd
-        // §1131): cookie names / page status, token and viewer / query status
-        // and outcome / rows parsed / first three / one raw row. The measure
-        // tool for the notice shapes no account here has shown yet.
-        Hook(key: "threadsLiveProbe") { _, _ in
-            Task { @MainActor in await ThreadsLive.diagnose() }
-        },
-        // `-xPersonProbe <handle>` — your years with one person (2026-08-18,
-        // prd §396), line by line: one `xPerson|` per year, then the card's
-        // own sentence.
-        //
-        // It exists because an EMPTY card has five causes that render as one
-        // silence, and only one of them is a bug: the handle is spelled
-        // differently in the archive than you typed it, `fetchFaces` has never
-        // run so no liked post names an author, this person really does appear
-        // fewer than `XPerson.minimumSightings` times (the common case — most
-        // handles in a long archive appear once), the room was never imported,
-        // or the join stopped reaching `parent`. The per-kind counts are what
-        // separate them: replies at 0 with mentions non-zero is the join, and
-        // liked at 0 across every handle is the face pass.
-        //
-        // One NSLog per line — a joined multi-line message gets truncated by
-        // the log reader (the `-todayProbe` lesson).
-        Hook(key: "xPersonProbe") { handle, context in
-            let all = (try? context.fetch(FetchDescriptor<Thing>(
-                predicate: #Predicate<Thing> { $0.source == "X" }))) ?? []
-            let rows = XPersonSource.rows(all, handle: handle)
-            NSLog("xPerson| handle=%@ room=%d matched=%d", handle, all.count, rows.count)
-            guard let person = XPersonSource.compose(all, handle: handle) else {
-                NSLog("xPerson| no card — under %d sightings, or nothing matched",
-                      XPerson.minimumSightings)
-                return
-            }
-            NSLog("xPerson| replies=%d mentions=%d liked=%d span=%d silent=%d",
-                  person.replies, person.mentions, person.liked,
-                  person.span, person.silent)
-            for year in person.years {
-                NSLog("xPersonYear| %@ replies=%d mentions=%d liked=%d",
-                      XPerson.plainYear(year.year), year.replies, year.mentions, year.liked)
-            }
-            NSLog("xPerson| headline=%@", XPerson.headline(person, handle: handle))
-            NSLog("xPerson| note=%@", XPerson.note(person))
-        },
-        // `-dayoneImport <path>` imports a Day One export — the unzipped FOLDER
-        // (which brings the photographs) or the `.json` on its own.
-        //
-        // `dropped` and `with photos` are reported beside the landed count and
-        // are the two facts a bare total cannot carry (prd §398): a truncated
-        // import and a complete one read identically, and so do a run that
-        // found the pictures and one whose `photos/` was never reachable.
-        Hook(key: "dayoneImport") { path, context in
-            Task { @MainActor in
-                let url = URL(fileURLWithPath: path)
-                let isFolder = (try? url.resourceValues(forKeys: [.isDirectoryKey]))?
-                    .isDirectory == true
-                guard let json = isFolder ? DayOneImport.findJSON(inFolder: url) : url,
-                      let data = FileManager.default.contents(atPath: json.path) else {
-                    NSLog("Day One probe: no .json at %@", path)
-                    return
-                }
-                let summary = await DayOneImport.run(
-                    data: data, context: context,
-                    exportRoot: isFolder ? url : url.deletingLastPathComponent())
-                NSLog("Day One probe: %d imported, %d skipped, %d dropped, %d with photos, failed=%d",
-                      summary.imported, summary.skipped, summary.dropped,
-                      DayOneImport.thumbnailed(source: "Day One", context: context),
-                      summary.failed ? 1 : 0)
-            }
-        },
-        // `-journalImport <path>` imports an unzipped Apple Journal export folder.
-        Hook(key: "journalImport") { path, context in
-            Task { @MainActor in
-                let summary = await JournalImport.run(folder: URL(fileURLWithPath: path), context: context)
-                NSLog("Journal probe: %d imported, %d skipped, %d dropped, %d with photos, failed=%d",
-                      summary.imported, summary.skipped, summary.dropped,
-                      DayOneImport.thumbnailed(source: "Apple Journal", context: context),
-                      summary.failed ? 1 : 0)
-            }
-        },
-        // `-telegramChannelProbe <@handle|t.me link>` resolves a public
-        // channel and reports what the parse actually got, one NSLog per fact
-        // (the `-todayProbe` truncation lesson).
-        //
-        // It exists because an empty Telegram room has FIVE causes that render
-        // as one silence and only the last is a bug: the name is not a channel
-        // at all (a group, a user, a typo — `standing` says which), the
-        // channel turned its web preview off, the host did not answer, the
-        // channel genuinely has not posted, or the page's markup moved under
-        // the parser. This is scrape-grade with no contract (prd §456), so
-        // that last one is a real and recurring risk.
-        Hook(key: "telegramChannelProbe") { raw, _ in
-            Task { @MainActor in
-                let handle = TelegramChannel.normalizeHandle(raw)
-                guard TelegramChannel.isValidHandle(handle) else {
-                    NSLog("telegramChannel: %@ → REFUSED (not a channel name Telegram could serve)", handle)
-                    return
-                }
-                guard let url = URL(string: TelegramChannel.previewURL(for: handle)),
-                      let data = await FeedFetch.data(url, as: "Telegram"),
-                      let html = String(data: data, encoding: .utf8) else {
-                    NSLog("telegramChannel: %@ → UNREACHABLE (no preview answered)", handle)
-                    return
-                }
-                guard let channel = TelegramChannel.parse(html, handle: handle) else {
-                    // The preview refused it; the LANDING page says why.
-                    var verdict = "unknown"
-                    if let landing = URL(string: "https://t.me/" + handle),
-                       let body = await FeedFetch.data(landing, as: "Telegram"),
-                       let text = String(data: body, encoding: .utf8) {
-                        verdict = "\(TelegramChannel.standing(text))"
-                    }
-                    NSLog("telegramChannel: %@ → NOT A FOLLOWABLE CHANNEL (%@)", handle, verdict)
-                    return
-                }
-                NSLog("telegramChannel: %@ | title=%@ | avatar=%@ | %d posts",
-                      channel.handle, channel.title,
-                      channel.avatarURL == nil ? "none" : "yes", channel.posts.count)
-                let dated = channel.posts.filter { $0.date != nil }.count
-                let pictures = channel.posts.filter { $0.photoURL != nil }.count
-                NSLog("telegramChannel: dated=%d/%d | pictures=%d | videos=%d | forwards=%d",
-                      dated, channel.posts.count, pictures,
-                      channel.posts.filter(\.hasVideo).count,
-                      channel.posts.filter { $0.forwardedFrom != nil }.count)
-                for post in channel.posts.suffix(5) {
-                    NSLog("telegramPost| %@ | %@ | photo=%@ | %@",
-                          post.ref,
-                          post.date.map { IngestSupport.isoString($0) } ?? "UNDATED",
-                          post.photoURL == nil ? "no" : "yes",
-                          String(post.text.prefix(80)))
-                }
-            }
-        },
-        // `-snapchatImport <path>` imports an unzipped Snapchat data export
-        // folder (chat_history.json + memories_history.json, at the root or
-        // one level down). Lands metadata only — the memories' pictures are
-        // the separate `-snapchatMedia` pass, exactly as in the UI.
-        Hook(key: "snapchatImport") { path, context in
-            Task { @MainActor in
-                let summary = await SnapchatImport.run(folder: URL(fileURLWithPath: path),
-                                                       context: context)
-                NSLog("Snapchat probe: %d chats, %d healed, %d memories, %d skipped, failed=%d",
-                      summary.chats, summary.healed, summary.memories,
-                      summary.skipped, summary.failed ? 1 : 0)
-                NSLog("Snapchat probe: %d awaiting pictures, %d dropped by cap",
-                      SnapchatImport.pendingMediaCount(context: context),
-                      summary.dropped)
-            }
-        },
-        // `-snapchatMedia <limit|YES>` runs the memories' picture fetch over
-        // whatever is already landed. The one probe that can tell a dead
-        // 7-day export window (every POST fails) from a working one — a
-        // landed count alone can't, since a metadata-only import looks
-        // identical either way.
-        Hook(key: "snapchatMedia") { spec, context in
-            Task { @MainActor in
-                let limit = Int(spec) ?? 300
-                let outcome = await SnapchatImport.fetchMedia(limit: limit, context: context)
-                NSLog("Snapchat media probe: %d fetched, %d failed, expired=%d, %d still waiting",
-                      outcome.fetched, outcome.failed, outcome.expired ? 1 : 0,
-                      SnapchatImport.pendingMediaCount(context: context))
-            }
-        },
-        // `-tiktokImport <path>` imports a TikTok export — the
-        // `user_data_tiktok.json` file itself, or a folder holding it. Logs
-        // each category on its OWN line for the Instagram reason: what you
-        // MADE (your captions, your comments) is text and what you TAPPED
-        // (saves, likes) is a bare link, so one total can't tell an export
-        // with no text half from an import that failed.
-        //
-        // Lands metadata only. Giving those links their real faces is the
-        // separate `-tiktokFaces` pass, exactly as in the UI.
-        Hook(key: "tiktokImport") { path, context in
-            Task { @MainActor in
-            let summary = await TikTokImport.run(file: URL(fileURLWithPath: path), context: context)
-            NSLog("TikTok probe: saved=%d liked=%d posts=%d comments=%d",
-                  summary.saved, summary.liked, summary.posts, summary.comments)
-            NSLog("TikTok probe: %d imported, %d skipped, failed=%d, %d awaiting faces",
-                  summary.imported, summary.skipped, summary.failed ? 1 : 0,
-                  TikTokImport.pendingFaceCount(context: context))
-            NSLog("TikTok probe: %d dropped by cap", summary.dropped)
-            }
-        },
-        // `-tiktokFaces <limit|YES>` runs the oEmbed face pass over whatever is
-        // already landed: caption, creator and poster art per saved video.
-        //
-        // The one probe that can tell "the endpoint stopped answering the form
-        // we send" from "there was nothing left to name" — a landed count
-        // can't, since an import with no faces fetched looks identical either
-        // way. `unreachable` is only claimed when every attempt failed, since
-        // one deleted video legitimately answers 400 on its own.
-        Hook(key: "tiktokFaces") { spec, context in
-            Task { @MainActor in
-                let limit = Int(spec) ?? 200
-                let outcome = await TikTokImport.fetchFaces(limit: limit, context: context)
-                NSLog("TikTok faces probe: %d named, %d gone, %d missed, unreachable=%d, %d still waiting",
-                      outcome.named, outcome.gone, outcome.missed,
-                      outcome.unreachable ? 1 : 0,
-                      TikTokImport.pendingFaceCount(context: context))
-            }
-        },
-        // `-bookmarksImport <path>` imports a Netscape Bookmark File Format
-        // export (.html) from Safari or Chrome — lands ALL entries headlessly
-        // (the UI's Reading-List-only split is a person's choice, not a probe's).
-        Hook(key: "bookmarksImport") { path, context in
-            guard let data = FileManager.default.contents(atPath: path),
-                  let parsed = BookmarksImport.parse(data: data) else { return }
-            let summary = BookmarksImport.land(parsed.entries, context: context)
-            NSLog("Bookmarks probe: %d imported, %d skipped, failed=%d, readingList=%d",
-                  summary.imported, summary.skipped, summary.failed ? 1 : 0, parsed.readingListCount)
-        },
-        // `-trelloKey <key>` stores Trello's API key — the FIRST of its two
-        // credentials. Declared BEFORE `-tokenBridge "Trello:<token>"`, since
-        // hooks run in list order and the token's sync reads a stored key.
-        Hook(key: "trelloKey") { spec, _ in
-            let key = spec.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !key.isEmpty else { return }
-            if key == "clear" {
-                TrelloAuth.clear()
-                NSLog("[Casberi] trelloKey: cleared")
-            } else {
-                TrelloAuth.setKey(key)
-                NSLog("[Casberi] trelloKey: stored (%d chars)", key.count)
-            }
-        },
         // `-tokenBridge "<Name>:<token>"` connects a token bridge headlessly.
         Hook(key: "tokenBridge") { spec, context in
             guard let colon = spec.firstIndex(of: ":"),
@@ -1087,50 +525,10 @@ enum ProbeHooks {
                 }
             }
         },
-        // `-trelloProbe YES` reports Trello's read phase by phase with the
-        // STORED credentials — the measure tool for a bridge authored against
-        // the docs and never run live (see `TrelloAuth`'s UNMEASURED note).
-        Hook(key: "trelloProbe") { _, _ in
-            Task { @MainActor in await TrelloAuth.diagnose() }
-        },
-        // Jira takes THREE credentials too, so it takes three hooks — the two
-        // below are declared BEFORE `-jiraProbe` and before the `-tokenBridge
-        // "Jira:<token>"` line a launch would also pass, because hooks run in
-        // list order and a request can only be built once all three have
-        // landed (the `-ascKeyID`/`-trelloKey` rule).
-        //
-        // `-jiraDomain <site>.atlassian.net` — the site, normalized the same
-        // way a pasted address-bar URL is (see `JiraAuth.normalizedDomain`).
-        Hook(key: "jiraDomain") { value, _ in
-            JiraAuth.setDomain(value)
-            NSLog("[Casberi] jiraDomain: set")
-        },
-        // `-jiraEmail <email>` — the Atlassian account a token gets minted
-        // for; Basic auth needs it on every request.
-        Hook(key: "jiraEmail") { value, _ in
-            JiraAuth.setEmail(value)
-            NSLog("[Casberi] jiraEmail: set")
-        },
-        // `-jiraProbe YES` walks the Jira read phase by phase with the STORED
-        // credentials (connect the token via `-tokenBridge "Jira:<token>"`) —
-        // the measure tool for a bridge authored against the docs and never
-        // run live (see `JiraAuth`'s UNMEASURED note).
-        Hook(key: "jiraProbe") { _, _ in
-            Task { @MainActor in await JiraAuth.diagnose() }
-        },
-        // `-cloudflareProbe YES` walks the Cloudflare read phase by phase with
-        // the STORED token (connect first via `-tokenBridge "Cloudflare:<t>"`).
-        // The `-kalshiBookProbe` lesson: an empty Cloudflare room has five
-        // causes — no token, a refused token, a token missing a permission, an
-        // account with no zones, and the healthy common case where everything
-        // is simply current — and all five render as the same one sentence.
-        Hook(key: "cloudflareProbe") { _, _ in
-            Task { @MainActor in await CloudflareFetch.diagnose() }
-        },
         // App Store Connect takes THREE credentials, so it takes three hooks —
         // and they are declared BEFORE `-ascProbe` because hooks run in list
         // order and a token can only be signed once all three have landed
-        // (the `-trelloKey`/`-posthogHost` rule).
+        // (hooks run in list order).
         //
         // `-ascKeyID <id>` — the ten characters printed beside the key.
         Hook(key: "ascKeyID") { value, _ in
@@ -1177,61 +575,6 @@ enum ProbeHooks {
         // round, which is the single likeliest mistake with this credential.
         Hook(key: "ascProbe") { _, _ in
             Task { @MainActor in await ASCIngest.diagnose() }
-        },
-        // AWS takes THREE credentials, App Store Connect's shape — declared
-        // BEFORE `-awsProbe` since hooks run in list order and a signed
-        // request needs all three.
-        //
-        // `-awsKey <accessKeyID|clear>` — the access key ID (not a secret by
-        // itself; kept off `secretArgKeys` for App Store Connect's Key ID
-        // reason, so it stays visible in `probeArgs:` for diagnosing a 401).
-        Hook(key: "awsKey") { value, _ in
-            let id = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            if id == "clear" {
-                AWSAuth.clear()
-                NSLog("[Casberi] awsKey: cleared")
-            } else {
-                AWSAuth.setAccessKeyID(id)
-                NSLog("[Casberi] awsKey: access key ID set")
-            }
-        },
-        // `-awsSecret <secretKey|clear>` — the secret access key, real
-        // credential material, so it IS on `secretArgKeys`.
-        Hook(key: "awsSecret") { value, _ in
-            let secret = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            if secret == "clear" {
-                TokenVault.delete(AWSAuth.secretVaultKey)
-                NSLog("[Casberi] awsSecret: cleared")
-            } else {
-                TokenVault.set(secret, for: AWSAuth.secretVaultKey)
-                NSLog("[Casberi] awsSecret: stored (%d chars)", secret.count)
-            }
-        },
-        // `-awsRegion <region>` — plain text, defaults to us-east-1 if never
-        // set. Cost Explorer always reads us-east-1 regardless (a real AWS
-        // rule, not something this overrides).
-        Hook(key: "awsRegion") { value, _ in
-            AWSAuth.region = value.trimmingCharacters(in: .whitespacesAndNewlines)
-            NSLog("[Casberi] awsRegion: %@", AWSAuth.region)
-        },
-        // `-awsProbe YES` walks the AWS read phase by phase with the STORED
-        // key pair — the `-ascProbe` lesson: an empty AWS room
-        // has several causes (no key pair, a refused key pair, an IAM policy
-        // that can see some services and not others, a genuinely quiet
-        // account, or shape drift in a doc-derived field map) and only the
-        // last is a bug. See `AWSIngest.diagnose`.
-        Hook(key: "awsProbe") { _, _ in
-            Task { @MainActor in await AWSIngest.diagnose() }
-        },
-        // `-awsRoomProbe YES` — the AWS room head's reading (the stored
-        // standing, then the card's own rank/headline/resource line). Spends
-        // nothing — it composes off `AWSState.standing` exactly as the room
-        // does, so it needs no key and works against whatever the last real
-        // sync left behind.
-        Hook(key: "awsRoomProbe") { _, _ in
-            for line in AWSRoomSource.probeLines() {
-                NSLog("[Casberi] awsRoom| %@", line)
-            }
         },
         // The WALLET-RIDING room heads (2026-08-10, prd §349). Each rides the
         // watched wallets — no key, no account — so each is probed by landing
@@ -1321,19 +664,6 @@ enum ProbeHooks {
                 }
             }
         },
-        // `-cloudflareRunwayProbe YES` — what the Cloudflare room LEADS with
-        // (2026-08-03, prd §296): the estate snapshot, then the card's own
-        // headline, then one `cfRunwayRow|` line per deadline. One NSLog per
-        // line (the `-todayProbe` truncation lesson). Reads the corpus and the
-        // stored snapshot only — no network, so it costs nothing and works
-        // against whatever the last real sync left behind.
-        Hook(key: "cloudflareRunwayProbe") { _, context in
-            Task { @MainActor in
-                for line in CloudflareRunwaySource.probeLines(context: context) {
-                    NSLog("[Casberi] cfRunway| %@", line)
-                }
-            }
-        },
         // `-privacyProbe YES` reads the STORED Privacy key (connect first via
         // `-tokenBridge "Privacy:<key>"`) and NSLogs the RAW transactions
         // shape — HTTP status, envelope keys, count, and the first txn's
@@ -1351,58 +681,6 @@ enum ProbeHooks {
         // token, a balance, or an amount.
         Hook(key: "wiseProbe") { _, _ in
             Task { await WiseFetch.probe() }
-        },
-        // `-posthogHost <host>` / `-posthogProject <id>` — the two settings a
-        // fresh connect would pick by hand, so a headless run can reach the
-        // scoped reads. Declared BEFORE `-posthogProbe`: hooks run in list
-        // order, and the probe must read a configured account.
-        Hook(key: "posthogHost") { host, _ in
-            PostHogAccount.host = host
-            NSLog("[Casberi] posthogHost: %@", host)
-        },
-        Hook(key: "posthogProject") { id, _ in
-            PostHogAccount.projectID = id
-            NSLog("[Casberi] posthogProject: %@", id)
-        },
-        // `-posthogWatch "<event[,event]>"` — watch metrics headlessly, so a
-        // probe run has something to read (the watch IS the thing, so this is
-        // the same act the omnibox performs).
-        Hook(key: "posthogWatch") { spec, context in
-            for name in spec.split(separator: ",") {
-                PostHogWatch.add(String(name).trimmingCharacters(in: .whitespaces),
-                                 context: context)
-            }
-            NSLog("[Casberi] posthogWatch: %@",
-                  PostHogWatch.watchedEvents(context: context).joined(separator: ","))
-        },
-        // `-posthogProbe YES` reads the STORED PostHog key (connect first via
-        // `-tokenBridge "PostHog:<key>"` plus `-posthogProject`) and NSLogs
-        // the RAW shapes — per-endpoint status, resolved projects, annotation
-        // count, and each watched metric's series/total/next-rung — the
-        // measure tool for an UNMEASURED API. Reads only.
-        Hook(key: "posthogProbe") { _, context in
-            Task { await PostHogIngest.probe(context: context) }
-        },
-        // `-posthogSeed "<event>:<c,c,c>[|total]"` — plant a metric's reading
-        // without a live project, so the roster disc, the milestone ring, the
-        // crossing and the SILENCE branch all verify headlessly. Silence
-        // otherwise needs a real event to really stop firing for two days,
-        // which no probe can wait for.
-        Hook(key: "posthogSeed") { spec, _ in
-            let parts = spec.split(separator: "|", maxSplits: 1)
-            guard let head = parts.first, let colon = head.lastIndex(of: ":") else { return }
-            let event = String(head[head.startIndex..<colon])
-            let series = head[head.index(after: colon)...]
-                .split(separator: ",").map { Int($0.trimmingCharacters(in: .whitespaces)) ?? 0 }
-            var metric = PostHogState.get(event)
-            metric.series = series
-            metric.total = parts.count > 1 ? (Int(parts[1]) ?? series.reduce(0, +))
-                                           : series.reduce(0, +)
-            metric.fetchedAt = .now
-            PostHogState.set(event, metric)
-            NSLog("[Casberi] posthogSeed: %@ days=%d total=%d next=%@",
-                  event, series.count, metric.total,
-                  PostHogIngest.formatted(PostHogMilestone.next(after: metric.total)))
         },
         // `-stripeProbe YES` reads the STORED Stripe key (connect first via
         // `-tokenBridge "Stripe:<rk_live_…>"`) and NSLogs the RAW shapes —
@@ -1464,15 +742,6 @@ enum ProbeHooks {
         Hook(key: "dodoPaymentsRoomProbe") { _, context in
             for line in DodoPaymentsRoomSource.probeLines(context: context) {
                 NSLog("[Casberi] dodoRoom| %@", line)
-            }
-        },
-        // `-posthogRoomProbe YES` — the same for PostHog's head. Pairs with
-        // `-posthogSeed "<event>:<c,c,c>[|total]"`, which plants a reading, so
-        // the whole card — discs, ring, silence ordering — verifies with no
-        // account and no network at all.
-        Hook(key: "posthogRoomProbe") { _, context in
-            for line in PostHogRoomSource.probeLines(context: context) {
-                NSLog("[Casberi] posthogRoom| %@", line)
             }
         },
         // `-walletbeatWatch "<name[,name]>"` — watch wallets by DISPLAY NAME
@@ -2003,175 +1272,6 @@ enum ProbeHooks {
                 NSLog("[Casberi] appleWalletBalance| (none read on this device)")
             }
         },
-        // `-pinterestUser <username|name/board>` adds a Pinterest follow headlessly.
-        Hook(key: "pinterestUser") { name, context in
-            PinterestStore.shared.add(name)
-            Task { @MainActor in
-                let n = await PinterestIngest.refresh(context: context)
-                NSLog("Pinterest probe: %@ new things", n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-bskyHandle <handle>` connects Bluesky headlessly (appends, so a
-        // comma-separated list watches several — dedupes, safe to re-fire).
-        Hook(key: "bskyHandle") { handle, context in
-            for h in handle.split(separator: ",") { BlueskyStore.shared.add(String(h)) }
-            Task { @MainActor in
-                let n = await BlueskyIngest.refresh(context: context)
-                NSLog("Bluesky probe: %@ new things", n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-bskyFeed <query|at-uri>` follows a Bluesky FEED headlessly and
-        // syncs (2026-07-16). A bare
-        // word searches the feed directory and takes the top hit; an at-uri
-        // follows that feed exactly.
-        Hook(key: "bskyFeed") { query, context in
-            Task { @MainActor in
-                let feed = await BlueskyIngest.followFeed(query)
-                let n = await BlueskyIngest.refresh(context: context)
-                NSLog("Bluesky feed probe: %@ followed, %@ new things",
-                      feed?.name ?? "NONE", n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-followsProbe "Bluesky:<handle>"` reads that account's
-        // follow graph and reports what came back (2026-07-16, prd 87) — the
-        // read behind the "Who they follow" picker, headless. It WATCHES
-        // NOBODY: the graph is a read, and the taps that watch are the
-        // person's, so a probe that imported would be testing a path the app
-        // doesn't have. `truncated` is the honesty check — the sheet's "first
-        // N" line is only true if this says so.
-        Hook(key: "followsProbe") { spec, _ in
-            let parts = spec.split(separator: ":", maxSplits: 1).map(String.init)
-            guard parts.count == 2 else {
-                NSLog("followsProbe: expected \"Bluesky:<handle>\", got %@", spec)
-                return
-            }
-            Task { @MainActor in
-                let graph = await SocialFollows.graph(source: parts[0], handle: parts[1])
-                // `reachable` is the one that can't be inferred from the count:
-                // 0 people means "follows nobody" ONLY if the read got through.
-                NSLog("followsProbe %@ @%@: %d follows, truncated=%@, reachable=%@",
-                      parts[0], parts[1], graph.people.count,
-                      graph.truncated ? "YES" : "no",
-                      graph.reachable ? "yes" : "NO")
-                // A count alone can't tell a hydrated row from an empty one —
-                // the picker needs a face and a name per person, so print what
-                // the rows would actually wear.
-                let faces = graph.people.filter { $0.avatarURL != nil }.count
-                let named = graph.people.filter { $0.displayName != $0.handle }.count
-                NSLog("followsProbe hydration: %d with a face, %d with a display name",
-                      faces, named)
-                for p in graph.people.prefix(3) {
-                    NSLog("followsProbe · %@ (@%@) face=%@",
-                          p.displayName, p.handle, p.avatarURL ?? "nil")
-                }
-            }
-        },
-        // `-starterPackProbe "<query>"` searches Bluesky starter packs and
-        // reads the first hit's members (item 4, 2026-07-27) — the read
-        // behind `StarterPackImportSheet`, headless. Both
-        // `app.bsky.graph.searchStarterPacks` and `.getList` are keyless;
-        // this is the live re-measure the standing discipline calls for
-        // before leaning on a new keyless endpoint in a release build.
-        Hook(key: "starterPackProbe") { query, _ in
-            Task { @MainActor in
-                let packs = await BlueskyStarterPacks.search(query)
-                NSLog("starterPackProbe %@: %d packs", query, packs.count)
-                for pack in packs.prefix(3) {
-                    NSLog("starterPackProbe · %@ (by @%@)", pack.name, pack.creatorHandle)
-                }
-                guard let first = packs.first else { return }
-                let members = await BlueskyStarterPacks.members(of: first)
-                let faces = members.filter { $0.avatarURL != nil }.count
-                NSLog("starterPackProbe first pack \"%@\": %d members, %d with a face",
-                      first.name, members.count, faces)
-                for m in members.prefix(3) {
-                    NSLog("starterPackProbe member · %@ (@%@)",
-                          m.displayName ?? m.handle, m.handle)
-                }
-            }
-        },
-        // `-inboundProbe YES` reports the INBOUND half's state (2026-07-31) — which accounts are marked yours, how many of
-        // your own recent posts are eligible for the likes/replies reads, how
-        // many followers each ledger has recorded, and what actually landed
-        // wearing each inbound marker. One NSLog per line (the `-todayProbe`
-        // truncation lesson).
-        //
-        // The one check that the whole half works: a count of landed things
-        // alone can't tell "nobody replied" from "the read never ran", and
-        // first-sight follower seeding makes a silent pass the CORRECT first
-        // result — so the ledger size is what says the read happened.
-        Hook(key: "inboundProbe") { _, context in
-            Task { @MainActor in
-                for (source, prefix, mine) in [
-                    ("Bluesky", "bsky:",
-                     BlueskyStore.shared.accounts.filter(\.mine).map(\.handle)),
-                ] {
-                    let landed = IngestSupport.thingsByRef(context, source: source)
-                    NSLog("inbound %@: %d marked mine%@", source, mine.count,
-                          mine.isEmpty ? "" : " — " + mine.joined(separator: ", "))
-                    for handle in mine {
-                        let own = SocialInbound.ownRecentPosts(landed, handle: handle,
-                                                               refPrefix: prefix)
-                        let key = BlueskyStore.followerLedgerKey(handle)
-                        let ledger = SocialInbound.FollowerLedger(key: key)
-                        // Whether the eligible posts came from the preferred
-                        // window or the §331 fallback. Both are correct; the
-                        // difference is worth printing because an account whose
-                        // newest post is months old used to be read as "no
-                        // eligible posts" and now is read at all — so a run
-                        // saying `outside the window` is the fallback doing its
-                        // job, not a stale corpus.
-                        let cutoff = Date.now.addingTimeInterval(-SocialInbound.ownPostWindow)
-                        let stale = own.allSatisfy { $0.capturedAt <= cutoff }
-                        NSLog("inbound %@ @%@: %d own posts eligible%@, %d followers recorded%@",
-                              source, handle, own.count,
-                              own.isEmpty ? "" : (stale ? " (all outside the 7d window — newest-first fallback)" : ""),
-                              ledger.seen.count,
-                              ledger.isFirstSight ? " (FIRST SIGHT — next pass can land)" : "")
-                    }
-                    let live = landed.values.filter(\.isLive)
-                    for marker in ["reply", "follow", "recast"] {
-                        NSLog("inbound %@ %@: %d landed", source, marker,
-                              live.filter { $0.socialContext == marker }.count)
-                    }
-                }
-            }
-        },
-        // `-likersProbe YES` dumps WHO liked your posts (2026-08-07, prd §330)
-        // — one `liker|` line per post the inbound read has a roll for: the
-        // names it resolved, the total behind them, whether that total is a
-        // floor (the page was full), and the line the row actually draws.
-        //
-        // It exists because an empty roll book has FIVE causes that all render
-        // as a post with no "Liked by" line, and only the last is a bug: no
-        // account is marked `mine`; the first sync of a new account has landed
-        // no own posts yet, so `ownRecentPosts` is empty and the read never ran
-        // (`-inboundProbe` reports that count); nobody has liked anything
-        // inside `ownPostWindow`; the only liker was YOU (self-likes are
-        // dropped from the names on purpose); or the node answered
-        // `reactionsByCast` and then refused every `userDataByFid`, which is
-        // the one that means something is broken — and it is invisible from the
-        // outside, since a roll with no resolvable name is deliberately never
-        // written at all.
-        //
-        // Prints the whole book, not just this source's, because the two arms
-        // reach it by different roads — Bluesky's names ride the like itself,
-        // Farcaster's cost a lookup each — so a book holding one network's
-        // rolls and not the other's is the shape of the bug this fixed.
-        Hook(key: "likersProbe") { _, _ in
-            Task { @MainActor in
-                let rolls = SocialLikers.shared.rolls
-                NSLog("likersProbe: %d posts with a roll (cap %d, names %d each)",
-                      rolls.count, SocialLikers.rollCap, SocialLikers.nameCap)
-                for (ref, roll) in rolls.sorted(by: { $0.value.when > $1.value.when }) {
-                    NSLog("liker| %@ named=%@ total=%d%@ when=%@ line=%@",
-                          ref, roll.handles.joined(separator: ","),
-                          roll.total, roll.atLeast ? " (floor — page was full)" : "",
-                          ISO8601DateFormatter().string(from: roll.when),
-                          roll.line ?? "NONE")
-                }
-            }
-        },
         // `-socialProbe Bluesky` reports what the enrichment
         // actually landed across that source's corpus (2026-07-16) — how many
         // posts carry their full text, pictures, a quote, a parent, a context
@@ -2216,175 +1316,6 @@ enum ProbeHooks {
                 if let replying = all.first(where: { $0.parent != nil }) {
                     NSLog("socialProbe replyThing: casberi://thing/%@",
                           replying.id.uuidString)
-                }
-            }
-        },
-        // `-bskyMentions <handle>` watches MENTIONS of a Bluesky account
-        // (adding it if new) and syncs — posts naming them land as things.
-        Hook(key: "bskyMentions") { name, context in
-            let h = BlueskyStore.normalize(name)
-            BlueskyStore.shared.add(h)
-            BlueskyStore.shared.setMentions(true, for: h)
-            Task { @MainActor in
-                let added = await BlueskyIngest.refresh(context: context)
-                NSLog("Bluesky mentions probe: %@ new things",
-                      added.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-bskyReposts <handle>` watches what a Bluesky account REPOSTS
-        // (adding it if new) and syncs — reposted posts land stamped with the
-        // repost's time. Costs no extra request: reposts ride the same author
-        // feed the account's own posts arrive on. Reports resurfaced beside
-        // landed, the `-fcLikes` rule.
-        Hook(key: "bskyReposts") { name, context in
-            let h = BlueskyStore.normalize(name)
-            BlueskyStore.shared.add(h)
-            BlueskyStore.shared.setRecasts(true, for: h)
-            Task { @MainActor in
-                let added = await BlueskyIngest.refresh(context: context)
-                NSLog("Bluesky reposts probe: %@ new things, %d resurfaced",
-                      added.map(String.init) ?? "FAILED", BlueskyIngest.resurfaced)
-            }
-        },
-        // `-bskyMine <handle>` marks a watched Bluesky account as YOURS and
-        // syncs — same inbound half, same silent first-sight seeding as
-        // `-fcMine`.
-        Hook(key: "bskyMine") { name, context in
-            let h = BlueskyStore.normalize(name)
-            BlueskyStore.shared.add(h)
-            BlueskyStore.shared.setMine(true, for: h)
-            Task { @MainActor in
-                let added = await BlueskyIngest.refresh(context: context)
-                NSLog("Bluesky mine probe: %@ new things, %d resurfaced",
-                      added.map(String.init) ?? "FAILED", BlueskyIngest.resurfaced)
-            }
-        },
-        // `-bskyHealProbe YES` runs the delete-sync reconcile headlessly over
-        // already-watched accounts/feeds and NSLogs how many stale posts it
-        // removed. `force: true` bypasses heal's own hourly throttle.
-        Hook(key: "bskyHealProbe") { _, context in
-            Task { @MainActor in
-                let n = await BlueskyIngest.heal(context: context, force: true)
-                NSLog("Bluesky heal probe: %d removed", n)
-            }
-        },
-        // `-bskyReplies "at://…"` fetches a post's thread by its at-uri (a
-        // Bluesky thing's sourceRef is "bsky:<at-uri>") and NSLogs the count
-        // + first line (the sheet's replies section, headless).
-        Hook(key: "bskyReplies") { uri, _ in
-            Task { @MainActor in
-                let replies = await BlueskyIngest.replies(uri: uri)
-                NSLog("Bluesky replies probe: %d replies%@", replies.count,
-                      replies.first.map { " — @\($0.handle): \(String($0.text.prefix(60)))" } ?? "")
-            }
-        },
-        // `-sentryHost <host>` — the host to read against (declare it BEFORE
-        // `-tokenBridge "Sentry:<token>"`: hooks run in list order, and the
-        // token's validation must see the host already set). `-sentryOrg
-        // <slug>` picks the organization without driving the picker, which is
-        // the only way to reach a connected state headlessly.
-        Hook(key: "sentryHost") { spec, _ in
-            SentryAccount.host = spec
-            NSLog("sentryHost: %@", SentryAccount.host)
-        },
-        Hook(key: "sentryOrg") { spec, _ in
-            SentryAccount.org = spec.trimmingCharacters(in: .whitespaces)
-            NSLog("sentryOrg: %@", SentryAccount.org)
-        },
-        // `-sentryProbe YES` — the read phase by phase, plus one `sentryIssue|`
-        // line per issue. See `SentryIngest.diagnose` for the six causes of an
-        // empty room that this separates.
-        Hook(key: "sentryProbe") { _, _ in
-            Task { @MainActor in await SentryIngest.diagnose() }
-        },
-        // `-vercelProbe YES` — the read phase by phase, plus one
-        // `vercelDeploy|` line per deployment naming whether it would land.
-        Hook(key: "vercelProbe") { _, _ in
-            Task { @MainActor in await VercelFetch.diagnose() }
-        },
-        // `-pagerdutyProbe YES` — the read phase by phase, plus one
-        // `pdIncident|` line per incident carrying BOTH timestamps, since a
-        // missing `resolved_at` is what silently turns "resolved after 41 min"
-        // into a bare "Resolved".
-        Hook(key: "pagerdutyProbe") { _, _ in
-            Task { @MainActor in await PagerDutyIngest.diagnose() }
-        },
-        // `-packageWatch "<npm|pypi>:<name[,name]>"` — watch packages and sync.
-        // Splits on the FIRST colon, so a scoped npm name keeps its own
-        // characters intact (`npm:@vercel/og`).
-        Hook(key: "packageWatch") { spec, context in
-            let parts = spec.split(separator: ":", maxSplits: 1).map(String.init)
-            guard parts.count == 2,
-                  let registry = PackageRegistry(rawValue: parts[0].lowercased()) else {
-                NSLog("packageWatch: expected \"<npm|pypi>:<name[,name]>\", got %@", spec)
-                return
-            }
-            for raw in parts[1].split(separator: ",") {
-                PackageStore.shared.add(registry, String(raw).trimmingCharacters(in: .whitespaces))
-            }
-            Task { @MainActor in
-                let n = await PackageIngest.refresh(registry, context: context)
-                NSLog("packageWatch: %@ | %@ | %@ in", registry.displayName,
-                      PackageStore.shared.list(registry).joined(separator: ","),
-                      n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-packageProbe <npm|pypi>` — one `packageRow|` line per watched
-        // package with its latest version, the version we already knew, and
-        // whether a date could be read at all. The `date=` field is what
-        // separates "nothing has been released" from shape drift.
-        Hook(key: "packageProbe") { spec, context in
-            guard let registry = PackageRegistry(rawValue: spec.lowercased()) else {
-                NSLog("packageProbe: expected npm or pypi, got %@", spec)
-                return
-            }
-            Task { @MainActor in await PackageIngest.diagnose(registry, context: context) }
-        },
-        // `-hfWatch "<author[,author]>"` — watch Hugging Face orgs/people and
-        // sync. `-hfPapers YES|NO` switches Daily Papers (declare it BEFORE
-        // this hook: hooks run in list order, and the sync must see the
-        // flag already set).
-        Hook(key: "hfPapers") { spec, _ in
-            HuggingFaceStore.shared.dailyPapers = !(spec.lowercased() == "no" || spec == "0")
-        },
-        Hook(key: "hfWatch") { spec, context in
-            for raw in spec.split(separator: ",") {
-                HuggingFaceStore.shared.add(String(raw).trimmingCharacters(in: .whitespaces))
-            }
-            Task { @MainActor in
-                let n = await HuggingFaceIngest.refresh(context: context)
-                NSLog("hfWatch: %@ | papers=%@ | %@ in",
-                      HuggingFaceStore.shared.authors.joined(separator: ","),
-                      HuggingFaceStore.shared.dailyPapers ? "YES" : "NO",
-                      n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-hfProbe YES` — what the seat actually HOLDS, one NSLog per row (a
-        // joined multi-line message gets truncated by the log reader — the
-        // `-todayProbe` lesson). A landed count alone can't separate "this org
-        // has published nothing new" from "the read never ran", and it can't
-        // show whether a paper kept its abstract, which is the one field
-        // nothing on any screen displays (enrichedText is retrieval-only).
-        Hook(key: "hfProbe") { _, context in
-            Task { @MainActor in
-                // `refreshWaiting`, not `refresh` — a `-hfWatch` in the SAME
-                // launch is still in flight here, and the plain guard would
-                // hand this 0 and let it dump an empty corpus (see the
-                // function's own note). So one launch can carry the whole
-                // test, rather than the trap being documented around.
-                let n = await HuggingFaceIngest.refreshWaiting(context: context)
-                NSLog("hfProbe: %@ new | watching %d | papers=%@",
-                      n.map(String.init) ?? "FAILED",
-                      HuggingFaceStore.shared.authors.count,
-                      HuggingFaceStore.shared.dailyPapers ? "YES" : "NO")
-                let rows = (try? context.fetch(
-                    FetchDescriptor<Thing>(predicate: #Predicate { $0.source == "Hugging Face" })
-                )) ?? []
-                for thing in rows.filter(\.isLive).sorted(by: { $0.capturedAt > $1.capturedAt }).prefix(30) {
-                    NSLog("hfRow| %@ | ref=%@ | abstract=%d chars | image=%@",
-                          thing.title, thing.sourceRef ?? "-",
-                          thing.enrichedText?.count ?? 0,
-                          thing.previewImageURL == nil ? "NO" : "YES")
                 }
             }
         },
@@ -2525,20 +1456,6 @@ enum ProbeHooks {
                 } else {
                     NSLog("Price probe: FAILED (no price or identity found)")
                 }
-            }
-        },
-        // `-userSearch "bluesky:<query>"` runs the find-a-person search and
-        // logs the hits — headless test of the search endpoint.
-        Hook(key: "userSearch") { spec, _ in
-            guard let colon = spec.firstIndex(of: ":") else { return }
-            let which = String(spec[..<colon]).lowercased()
-            let query = String(spec[spec.index(after: colon)...])
-            Task { @MainActor in
-                let hits = await UserSearch.bluesky(query)
-                NSLog("User search probe (%@ '%@'): %d hits%@", which, query, hits.count,
-                      hits.isEmpty ? "" : " — " + hits.map {
-                          "\($0.displayName) @\($0.handle)"
-                      }.joined(separator: ", "))
             }
         },
         // `-clearWallets YES` empties the watch list. The only way to test a
@@ -4618,29 +3535,6 @@ enum ProbeHooks {
                 NSLog("SOL name probe: %@ -> %@", spec, address ?? "UNRESOLVED")
             }
         },
-        // `-sheetShapeProbe YES` — CAN THE DEMO REACH EVERY SHEET ANATOMY?
-        //
-        // Five anatomies decide what a thing sheet IS, each by a DATA test
-        // over the record: `SocialSheet` (post/person/save/transcript),
-        // `NoteSheet` (entry/note), `AgentSheet`
-        // (conversation/grant), `PurchaseStage` (receipt/watch) and
-        // `WorkStage`. A shape no demo row can reach is a feature a
-        // first-time opener cannot see, and nothing else in the tree can
-        // notice: the rows are all present, every static check passes, and
-        // the room renders — the sheet just quietly takes a weaker branch.
-        //
-        // Found by hand four times before this existed, always the same
-        // shape and never by a check: `.person` was unreachable because no
-        // demo row set `socialContext == "follow"`, and `.note` because the
-        // vault's rows wore `demo:obsidian:N` refs while `isNamed` asks
-        // `ObsidianLink.relativePath` for an `obsidian:` one — the identical
-        // ref-shape miss CLAUDE.md already records for Peer, Privacy Pools
-        // and Cloudflare. This is that hand-check, mechanised.
-        //
-        // Counts, never a verdict: the probe reports what the corpus can
-        // reach and `verify.sh` decides what a gap is. A shape legitimately
-        // absent (no watched Trello card, say) is a seeding decision, not a
-        // bug this file can rule on.
         // `-floorProbe YES` — THE STATE THAT SITS UNDER A CONTROL'S MINIMUM.
         //
         // The quietest demo failure there is. A control that gates on a count
@@ -4681,8 +3575,6 @@ enum ProbeHooks {
             var rows: [(String, String, Int, Int, Bool)] = []
             rows.append(("wallet.addresses", "the wallet face rail + per-row wallet names",
                          WalletStore.shared.addresses.count, 2, true))
-            rows.append(("bluesky.accounts", "Bluesky's face rail",
-                         BlueskyStore.shared.accounts.count, 2, true))
             rows.append(("addressbook.entries", "the address book's filter field",
                          AddressBook.shared.all.count, 9, false))
             // A sparkline needs two points to be a line at all. The pulse
@@ -4694,67 +3586,14 @@ enum ProbeHooks {
             TokenPulse.shared.reseedDemoIfNeeded()
             let closes = TokenPulse.shared.pulses.values.map(\.closes.count).max() ?? 0
             rows.append(("token.closes", "the token sparkline", closes, 2, true))
-            let series = PostHogState.all().values.map(\.series.count).max() ?? 0
-            rows.append(("posthog.series", "the PostHog metric card", series, 14, true))
             // The post image GRID, as opposed to a single image.
             let images = things.map(\.imageURLs.count).max() ?? 0
-            rows.append(("post.imageURLs", "PostCard's image grid", images, 2, true))
-            // A vault note long enough to earn a read time.
-            let words = things.filter { $0.source == "Obsidian" }
-                .map { ($0.enrichedText ?? "").split(whereSeparator: \.isWhitespace).count }
-                .max() ?? 0
-            rows.append(("vault.words", "NoteSheet's read-time reading", words, 100, true))
-
+            rows.append(("post.imageURLs", "a post's image grid", images, 2, true))
             NSLog("[Casberi] floor| %d controls checked", rows.count)
             for (name, gates, got, need, required) in rows {
                 let verdict = got >= need ? "ok" : (required ? "UNDER" : "under (optional)")
                 NSLog("[Casberi] floor| %@ = %d (need %d) %@ — %@",
                       name, got, need, verdict, gates)
-            }
-        },
-        Hook(key: "sheetShapeProbe") { _, context in
-            let things = ((try? context.fetch(FetchDescriptor<Thing>())) ?? []).live
-            var census: [String: Int] = [:]
-            for thing in things {
-                if let s = SocialSheetSource.shape(for: thing) {
-                    census["social.\(s.rawValue)", default: 0] += 1
-                }
-                if let s = NoteSheetSource.shape(for: thing) {
-                    census["note.\(s.rawValue)", default: 0] += 1
-                }
-                if let s = AgentSheetSource.shape(for: thing) {
-                    census["agent.\(s.rawValue)", default: 0] += 1
-                }
-                if let r = PurchaseStageSource.reading(for: thing) {
-                    census["purchase.\(r.archetype.rawValue)", default: 0] += 1
-                }
-                if !thing.facts.isEmpty {
-                    census["life.facts", default: 0] += 1
-                }
-                // Work's anatomy is keyed by FACE, not by a shape enum — the
-                // face is what changes the layout (prose, code, money, a star
-                // rating), so counting readings alone would report coverage
-                // while three of the four faces went undrawn. `WorkStage.Row`
-                // is built inline in `ThingSheetView`, so this mirrors it —
-                // exactly the drift `verify.sh`'s step has to watch.
-                let workRow = WorkStage.Row(
-                    source: thing.source, sourceRef: thing.sourceRef, title: thing.title,
-                    tags: thing.tags, mark: thing.mark.rawValue,
-                    projectField: thing.authorHandle,
-                    hasPrice: thing.priceValue != nil && thing.priceCurrency != nil)
-                if let reading = WorkStage.reading(workRow) {
-                    census["work.\(reading.face.rawValue)", default: 0] += 1
-                }
-                // The money receipt (§363/§369) — nine sources, one anatomy.
-                if MoneyReceiptSource.receipt(for: thing) != nil {
-                    census["money.receipt", default: 0] += 1
-                }
-            }
-            NSLog("[Casberi] sheetShape| corpus=%d anatomies=%d", things.count, census.count)
-            // One NSLog per line — a joined multi-line message gets truncated
-            // by the log reader (the `-todayProbe` lesson).
-            for (key, n) in census.sorted(by: { $0.key < $1.key }) {
-                NSLog("[Casberi] sheetShape| %@ = %d", key, n)
             }
         },
         // `-corpusDupeProbe YES` reports any sourceRef the corpus holds TWICE.
@@ -5301,58 +4140,6 @@ enum ProbeHooks {
                 }
             }
         },
-        // `-connectPhotos YES` runs the real Photos connect+ingest.
-        Hook(key: "connectPhotos") { _, context in
-            Task { @MainActor in
-                guard let n = await ScreenshotIngest.connectAndIngest(context: context) else {
-                    NSLog("Photos probe: FAILED (access denied)"); return
-                }
-                NSLog("Photos probe: connected, %d in", n)
-            }
-        },
-        // `-connectReminders YES` runs the real Reminders connect through
-        // `BridgeConnect`, so the SEAT reads connected (prd §993's empty lead
-        // is gated on it). It writes a second `BridgeStore` to the saved
-        // seats, so relaunch to see it. Grant first with `simctl privacy
-        // <udid> grant reminders com.casberi.app`, or the ask blocks.
-        Hook(key: "connectReminders") { _, context in
-            guard let offer = BridgeCatalog.offer(forSource: "Reminders") else {
-                NSLog("Reminders probe: FAILED (no offer)"); return
-            }
-            BridgeConnect.connect(offer, store: BridgeStore(), context: context) { ok in
-                NSLog("Reminders probe: %@", ok ? "connected" : "FAILED (access denied)")
-            }
-        },
-        // `-reingestPhotos YES` calls the bare re-scan BridgeRefresh now
-        // uses (no permission request) — headless test that a photo added
-        // AFTER connect is picked up on the next pass (report 2026-07-09).
-        // `-photoHealProbe YES` runs the Photos HEAL directly — the additive
-        // pass that OCRs, thumbnails and retitles (§218) — then `pruneDeleted`,
-        // the deletion-sync pass (prd §231, 2026-07-30). `-reingestPhotos` only
-        // LANDS assets; OCR has always lived here, which is why a landing probe
-        // alone leaves every row still saying "Screenshot". Logs what the pass
-        // did, then every screenshot's title and how many OCR characters back
-        // it — the one view that separates "OCR found nothing" (wordless, so
-        // the row should be a picture) from "the retitle didn't fire".
-        Hook(key: "photoHealProbe") { _, context in
-            Task { @MainActor in
-                let r = await ScreenshotIngest.heal(context: context)
-                let pruned = ScreenshotIngest.pruneDeleted(context: context)
-                NSLog("[Casberi] photoHeal: thumbed=%d ocred=%d pruned=%d",
-                      r.thumbed, r.ocred, pruned)
-                let shots = (try? context.fetch(FetchDescriptor<Thing>(
-                    predicate: #Predicate { $0.source == "Photos" },
-                    sortBy: [SortDescriptor(\.capturedAt, order: .reverse)]))) ?? []
-                for t in shots.prefix(12) {
-                    NSLog("[Casberi] photoHealRow| ocr=%d title=%@",
-                          t.content.count, t.title)
-                }
-            }
-        },
-        Hook(key: "reingestPhotos") { _, context in
-            let n = ScreenshotIngest.ingest(context: context)
-            NSLog("Photos re-ingest probe: %d new", n)
-        },
         // `-visionProbe YES` — DOES THE MODEL ACTUALLY TAKE A PICTURE
         // (2026-09-22). The screenshot passes hand the model the shot itself
         // on iOS 27 (`ScreenshotVision`), and nothing else here can exercise
@@ -5801,138 +4588,6 @@ enum ProbeHooks {
                       assetAlive ? "YES" : "NO")
             }
         },
-        // `-filesRevealProbe YES|"<title prefix>"` — the folder door on a
-        // folder-picked file (2026-08-19, prd §408): what the sheet's "From"
-        // row SAYS, and where pressing it would land.
-        //
-        // Bare `YES` takes the newest Files thing; a prefix picks one by title
-        // (`-openThing`'s rule — a UUID changes every install, a title
-        // doesn't). One NSLog per fact rather than a joined line (the
-        // `-todayProbe` truncation lesson).
-        //
-        // IT EXISTS BECAUSE THE URL IS UNMEASURED. iOS publishes no public API
-        // that reveals a file, so this rides the Files app's own
-        // `shareddocuments://` scheme — and a wrong PATH and an unclaimed
-        // SCHEME both end the same way from outside (the person lands
-        // somewhere that isn't their folder), while only one of them is
-        // fixable here. `claimed` is ground truth, `inSet` is what the verb is
-        // gated on, and `url` is the exact string handed to LaunchServices, so
-        // one launch separates all three. A missing door has four causes and
-        // three are healthy: no folder connected, the bookmark stopped
-        // resolving, the row belongs to another bridge (Dropbox lands `.file`
-        // rows whose bytes are not on this device), or the scheme is
-        // unclaimed — which on Mac Catalyst is the correct answer.
-        //
-        // Delayed for `HandOffState`'s reason: the set it reads is written by
-        // the first foreground pass, which has not run when `runAll` fires.
-        Hook(key: "filesRevealProbe") { spec, context in
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(2))
-                let scheme = FilesLocation.revealScheme
-                let claimed = URL(string: "\(scheme)://").map {
-                    UIApplication.shared.canOpenURL($0)
-                } ?? false
-                NSLog("[Casberi] filesReveal| scheme=%@ claimed=%@ inSet=%@",
-                      scheme, claimed ? "YES" : "NO",
-                      HandOffState.installedSchemes.contains(scheme) ? "YES" : "NO")
-                NSLog("[Casberi] filesReveal| connected=%@ folderName=%@ resolves=%@",
-                      FilesStore.shared.connected ? "YES" : "NO",
-                      FilesStore.shared.folderName.isEmpty ? "(none)" : FilesStore.shared.folderName,
-                      FilesStore.shared.folderURL()?.path ?? "(unresolvable)")
-                var descriptor = FetchDescriptor<Thing>(
-                    predicate: #Predicate { $0.source == "Files" },
-                    sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-                descriptor.fetchLimit = 300
-                let files = ((try? context.fetch(descriptor)) ?? []).filter(\.isLive)
-                let prefix = (spec == "YES" || spec.isEmpty) ? "" : spec.lowercased()
-                let rows = prefix.isEmpty
-                    ? Array(files.prefix(5))
-                    : files.filter { $0.title.lowercased().hasPrefix(prefix) }
-                guard !rows.isEmpty else {
-                    NSLog("[Casberi] filesReveal| no Files thing%@ in the corpus",
-                          prefix.isEmpty ? "" : " whose title starts with \(spec)")
-                    return
-                }
-                for thing in rows {
-                    NSLog("[Casberi] filesRow| %@ · ref=%@", thing.title,
-                          thing.sourceRef ?? "(none)")
-                    // The "From" row this probe used to print is DELETED
-                    // (prd §736) and so is the phrase it printed — the folder
-                    // is the DISC's word now, so `discs=` below is where you
-                    // read it ("Receipts", not "Files").
-                    NSLog("[Casberi] filesRow|   url=%@",
-                          FilesIngest.revealURL(for: thing.sourceRef)?.absoluteString ?? "(none)")
-                    let discs = VerbDerivation.verbs(for: thing)
-                        .map { VerbDial.dialLabel(for: $0) }.joined(separator: ", ")
-                    NSLog("[Casberi] filesRow|   discs=%@", discs.isEmpty ? "(none)" : discs)
-                }
-            }
-        },
-        // `-mailOpenProbe YES|"<subject prefix>"` — the message door on a mail
-        // thing (2026-09-15, prd §735): what the sheet's "From" row SAYS, and
-        // where pressing it would land.
-        //
-        // IT EXISTS BECAUSE ONE HALF IS UNMEASURED, and only one. Gmail's arm
-        // is an ordinary `https` URL and a documented search operator, so it
-        // can be read by eye; Apple Mail's `message:` is an archived scheme,
-        // so this is the `-filesRevealProbe` situation exactly — `claimed` is
-        // ground truth, `inSet` is what the door is gated on, and `url` is the
-        // exact string handed to LaunchServices, so one launch separates all
-        // three. A missing door has four causes and three are healthy: the
-        // envelope carried no `Message-ID`, the row predates the column and
-        // its UID has fallen out of the server's recent window, the source
-        // isn't a mail bridge, or the scheme is unclaimed — which on a device
-        // with no Mail account is the correct answer.
-        //
-        // Delayed for `HandOffState`'s reason: the set it reads is written by
-        // the first foreground pass, which has not run when `runAll` fires.
-        Hook(key: "mailOpenProbe") { spec, context in
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(2))
-                let scheme = MailLocation.openScheme
-                let claimed = URL(string: "\(scheme)://").map {
-                    UIApplication.shared.canOpenURL($0)
-                } ?? false
-                NSLog("[Casberi] mailOpen| scheme=%@ claimed=%@ inSet=%@",
-                      scheme, claimed ? "YES" : "NO",
-                      HandOffState.installedSchemes.contains(scheme) ? "YES" : "NO")
-                // Scoped by SOURCE, not by kind: `Thing.kind` mirrors to
-                // CloudKit as bytes and no predicate in this codebase reads
-                // it, where plain string equality is the shape SwiftData is
-                // proven on here (CLAUDE.md's `tags.contains` rule).
-                let icloud = MailProvider.icloud.source
-                let gmail = MailProvider.gmail.source
-                var descriptor = FetchDescriptor<Thing>(
-                    predicate: #Predicate { $0.source == icloud || $0.source == gmail },
-                    sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-                descriptor.fetchLimit = 300
-                let mail = ((try? context.fetch(descriptor)) ?? [])
-                    .filter { $0.isLive && $0.kind == .mail }
-                let prefix = (spec == "YES" || spec.isEmpty) ? "" : spec.lowercased()
-                let rows = prefix.isEmpty
-                    ? Array(mail.prefix(5))
-                    : mail.filter { $0.title.lowercased().hasPrefix(prefix) }
-                guard !rows.isEmpty else {
-                    NSLog("[Casberi] mailOpen| no mail thing%@ in the corpus",
-                          prefix.isEmpty ? "" : " whose subject starts with \(spec)")
-                    return
-                }
-                for thing in rows {
-                    NSLog("[Casberi] mailRow| %@ · source=%@ · ref=%@",
-                          thing.title, thing.source, thing.sourceRef ?? "(none)")
-                    NSLog("[Casberi] mailRow|   messageID=%@",
-                          thing.mailMessageID ?? "(none)")
-                    NSLog("[Casberi] mailRow|   url=%@",
-                          MailLocation.messageURL(source: thing.source,
-                                                  messageID: thing.mailMessageID,
-                                                  schemes: HandOffState.installedSchemes)?
-                            .absoluteString ?? "(none)")
-                    let discs = VerbDerivation.verbs(for: thing)
-                        .map { VerbDial.dialLabel(for: $0) }.joined(separator: ", ")
-                    NSLog("[Casberi] mailRow|   discs=%@", discs.isEmpty ? "(none)" : discs)
-                }
-            }
-        },
         // `-topicMapProbe YES` — the Photos feed's OCR treemap (2026-07-30),
         // headless. Runs the `ocrTopics` backfill first (reads the OCR text
         // already on each shot — no PHAsset walk), then composes
@@ -6032,197 +4687,11 @@ enum ProbeHooks {
                 NSLog("[Casberi] roomInsightSweep: done (%d sources)", sources.count)
             }
         },
-        // `-photoBackfill YES|reset` walks one batch BACKWARDS through the
-        // library — the 2026-07-25 fix for "older screenshots never show".
-        // `reset` restarts the walk first, so a second run re-lands from the
-        // top of the library instead of reporting an already-finished cursor.
-        // A numeric spec sets the batch size, so the walk itself can be
-        // stepped on a small library ("-photoBackfill 2" three times).
-        Hook(key: "photoBackfill") { spec, context in
-            if spec.lowercased().hasPrefix("reset") { ScreenshotIngest.resetBackfill() }
-            let limited = ScreenshotIngest.accessIsLimited
-            let batch = Int(spec.split(separator: " ").last.map(String.init) ?? "") ?? 200
-            let n = ScreenshotIngest.backfill(context: context, batch: batch)
-            let held = ((try? context.fetch(FetchDescriptor<Thing>(
-                predicate: #Predicate { $0.source == "Photos" }))) ?? [])
-                .filter { $0.kind == .screenshot }.count
-            NSLog("Photos backfill probe: %d landed · %d in corpus · %@ · access=%@",
-                  n, held,
-                  ScreenshotIngest.backfillDone ? "walked to the end" : "more to walk",
-                  limited ? "LIMITED" : (ScreenshotIngest.hasAccess ? "full" : "none"))
-        },
-        // `-ghWatchPerson "<username|@username|profile URL>"` — watch a GitHub
-        // person headlessly (prd §519). Declared BEFORE `-ghPeopleProbe`:
-        // hooks run in list order, so one launch can watch somebody and then
-        // report the pass that reads them. NSLogs the PARSE separately from
-        // the LOOKUP, because they fail for opposite reasons — a refused parse
-        // means the string was a repo URL or an impossible login (nothing was
-        // requested), a failed lookup means GitHub said no such account.
-        Hook(key: "ghWatchPerson") { spec, context in
-            let q = spec.trimmingCharacters(in: .whitespaces)
-            guard let parsed = GitHubLinks.personLogin(from: q) else {
-                NSLog("ghWatchPerson: %@ → REFUSED by the parse (a repo URL, a foreign host, or not a login)", q)
-                return
-            }
-            NSLog("ghWatchPerson: %@ → login=%@", q, parsed)
-            guard let token = TokenVault.get(TokenBridge.github.tokenKey) else {
-                NSLog("ghWatchPerson: no stored token — connect via -tokenBridge \"GitHub:<token>\""); return
-            }
-            Task { @MainActor in
-                guard let resolved = await GitHubPersonWatch.resolve(q, token: token) else {
-                    NSLog("ghWatchPerson: %@ → GitHub has no such account (or the token was refused)", parsed)
-                    return
-                }
-                guard let thing = GitHubPersonWatch.add(resolved, context: context) else {
-                    NSLog("ghWatchPerson: %@ → already watched", resolved.login); return
-                }
-                NSLog("ghWatchPerson: watching %@ (login=%@ face=%@) → %@",
-                      thing.title, resolved.login,
-                      resolved.avatarURL == nil ? "none" : "yes",
-                      GitHubLinks.personRef(resolved.login))
-            }
-        },
-        // `-ghPeopleProbe YES` — the watched-people activity pass, phase by
-        // phase (prd §519). One NSLog per person (the `-todayProbe`
-        // truncation lesson).
-        //
-        // It exists because `0 landed` is the HEALTHY answer here and has FIVE
-        // causes that render as one silence: nobody watched, no token, the
-        // only person watched is YOU with the contributions feed already
-        // reading you (so this pass correctly reads nothing), a genuinely
-        // quiet account, or GitHub refusing the events endpoint. Only the last
-        // is a bug. The `fetching=` line is what separates the third from the
-        // rest in a single launch.
-        Hook(key: "ghPeopleProbe") { _, context in
-            Task { @MainActor in
-                let watched = GitHubPersonWatch.watchedPeople(context: context)
-                let feeds = GitHubFeeds.enabledFromDefaults()
-                NSLog("ghPeople| watched=%d [%@] contributionsFeed=%@",
-                      watched.count, watched.joined(separator: ", "),
-                      feeds.contains(.contributions) ? "on" : "off")
-                guard let token = TokenVault.get(TokenBridge.github.tokenKey) else {
-                    NSLog("ghPeople| no stored token — connect via -tokenBridge \"GitHub:<token>\""); return
-                }
-                guard let identity = await GitHubFeedFetch.login(token: token) else {
-                    NSLog("ghPeople| token REFUSED by GitHub — nothing can be read"); return
-                }
-                let fetching = GitHubLinks.activityLogins(
-                    watched: watched, ownLogin: identity.login,
-                    contributionsOn: feeds.contains(.contributions))
-                NSLog("ghPeople| you=%@ fetching=%d [%@]%@",
-                      identity.login, fetching.count, fetching.joined(separator: ", "),
-                      fetching.count < watched.count
-                        ? " (your own account is already read by the contributions feed)" : "")
-                for login in fetching {
-                    let rows = await GitHubFeedFetch.eventsProbe(login: login, token: token)
-                    NSLog("ghPersonRow| %@ → %@", login,
-                          rows.map { "\($0.count) events, newest: \($0.first ?? "—")" }
-                            ?? "UNREADABLE (GitHub refused /users/\(login)/events)")
-                }
-            }
-        },
-        // `-ghFeeds "stars,releases,gists"` sets which GitHub feeds are on
-        // (comma list of feed keys or titles) — headless staging of the picker.
-        Hook(key: "ghFeeds") { spec, _ in
-            let names = spec.split(separator: ",")
-                .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
-            let feeds = Set(GitHubFeed.allCases.filter {
-                names.contains($0.rawValue.lowercased()) || names.contains($0.title.lowercased())
-            })
-            GitHubFeeds.shared.set(feeds)
-            NSLog("GitHub feeds probe: enabled %@",
-                  feeds.map(\.rawValue).sorted().joined(separator: ", "))
-        },
-        // `-ghFeedProbe "<feed>"` fetches one GitHub feed with the stored token
-        // and logs the count — a bogus token logs FAILED (the honest 401 path),
-        // no real token needed to verify the plumbing.
-        Hook(key: "ghFeedProbe") { name, _ in
-            let key = name.trimmingCharacters(in: .whitespaces).lowercased()
-            guard let feed = GitHubFeed.allCases.first(where: {
-                $0.rawValue.lowercased() == key || $0.title.lowercased() == key
-            }) else { NSLog("GitHub feed probe: unknown feed %@", name); return }
-            guard let token = TokenVault.get(TokenBridge.github.tokenKey) else {
-                NSLog("GitHub feed probe: no token — connect GitHub first"); return
-            }
-            Task { @MainActor in
-                guard let identity = await GitHubFeedFetch.login(token: token) else {
-                    NSLog("GitHub feed probe (%@): FAILED — token rejected", feed.rawValue); return
-                }
-                let things = await GitHubFeedFetch.fetch(feed, login: identity.login, token: token)
-                NSLog("GitHub feed probe (%@): %@", feed.rawValue,
-                      things.map { "\($0.count) things" } ?? "FAILED")
-            }
-        },
-        // `-githubRateLimitProbe YES` — the rate-limit crossing, phase by
-        // phase (2026-08-09). Reads the STORED token, hits `/user` (the same
-        // call `login(token:)` makes every refresh — no extra request), and
-        // NSLogs the two headers plus the bucket decision, then whether a
-        // Thing would land. An empty/quiet result has three causes and only
-        // one is a bug: no token, GitHub didn't answer the two headers at
-        // all (would be a real drift — they've been stable and documented for
-        // years), or the budget is simply nowhere near the floor.
-        Hook(key: "githubRateLimitProbe") { _, _ in
-            guard let token = TokenVault.get(TokenBridge.github.tokenKey) else {
-                NSLog("[Casberi] githubRateLimitProbe: no stored token — connect via -tokenBridge \"GitHub:<token>\"")
-                return
-            }
-            Task {
-                let (_, status, response) = await IngestSupport.getJSONResponse(
-                    "https://api.github.com/user", auth: "Bearer \(token)")
-                guard let response else {
-                    NSLog("[Casberi] githubRateLimitProbe: HTTP %d — unreachable, no response to read headers from", status)
-                    return
-                }
-                let remainingText = response.value(forHTTPHeaderField: "X-RateLimit-Remaining") ?? "(absent)"
-                let limitText = response.value(forHTTPHeaderField: "X-RateLimit-Limit") ?? "(absent)"
-                let resetText = response.value(forHTTPHeaderField: "X-RateLimit-Reset") ?? "(absent)"
-                NSLog("[Casberi] githubRateLimitProbe: HTTP %d remaining=%@ limit=%@ reset=%@",
-                      status, remainingText, limitText, resetText)
-                if let remaining = Int(remainingText), let limit = Int(limitText) {
-                    NSLog("[Casberi] githubRateLimitProbe: low=%@ (floor=%.0f%% of %d = %d)",
-                          GitHubRateLimit.isLow(limit: limit, remaining: remaining) ? "YES" : "no",
-                          GitHubRateLimit.lowFraction * 100, limit,
-                          Int(Double(limit) * GitHubRateLimit.lowFraction))
-                }
-                if let alert = GitHubRateLimit.checkLow(response) {
-                    NSLog("[Casberi] githubRateLimitProbe: WOULD LAND → %@", alert.title)
-                } else {
-                    NSLog("[Casberi] githubRateLimitProbe: nothing to land (not low, or this crossing already alerted)")
-                }
-            }
-        },
-        // `-ghGraphDemo YES` seeds a synthetic contribution year and
-        // fake-connects GitHub so the contribution graph renders on the
-        // simulator (no real account needed). The graph leads the GitHub SOURCE
-        // FEED now (moved off Home 2026-07-18), so pair with `-feedSource GitHub`
-        // to see it. Screenshot/staging only.
-        Hook(key: "ghGraphDemo") { _, _ in
-            UserDefaults.standard.set(true, forKey: "ghGraphDemo")
-            if TokenVault.get(TokenBridge.github.tokenKey) == nil {
-                TokenVault.set("demo", for: TokenBridge.github.tokenKey)
-            }
-            CorpusSignal.shared.bump()
-            NSLog("GitHub graph demo: seeded + connected GitHub (shows in the GitHub source feed)")
-        },
-        // `-ghDeviceProbe YES` runs the GitHub device-flow start request and
-        // logs the outcome — with no client id it logs the honest unavailable
-        // line (the setup screen shows paste-only in that state).
-        Hook(key: "ghDeviceProbe") { _, _ in
-            Task { @MainActor in
-                guard GitHubDeviceFlow.isAvailable else {
-                    NSLog("GitHub device probe: no client id — paste flow only")
-                    return
-                }
-                let code = await GitHubDeviceFlow.start()
-                NSLog("GitHub device probe: user_code=%@ interval=%d",
-                      code?.userCode ?? "nil (start failed)", code?.interval ?? 0)
-            }
-        },
         // `-wipeAccessProbe YES` runs the Delete-access internals (the
         // vault-wide credential wipe) and logs before/after state —
         // the tray's confirm is the same code with consent in front.
         Hook(key: "wipeAccessProbe") { _, _ in
-            let sampled = [TokenBridge.todoist.tokenKey, AgentProvider.anthropic.vaultKey]
+            let sampled = [TokenBridge.stripe.tokenKey]
             let before = sampled.filter { TokenVault.get($0) != nil }.count
             TokenVault.deleteAll()
             let after = sampled.filter { TokenVault.get($0) != nil }.count
@@ -6328,147 +4797,6 @@ enum ProbeHooks {
             context.saveHonestly()
             NSLog("Seed-thing cleanup probe: deleted %d", litter.count)
         },
-        // `-healPhotos YES` runs the screenshot heal sweep (thumbnails + OCR)
-        // then `pruneDeleted` (prd §231 deletion sync) and logs the counts.
-        // `-healPhotos seed-dangling` first plants a screenshot thing with a
-        // ref no asset will ever match — the removal path, end to end. NOTE
-        // pruneDeleted's `found.isEmpty` safety guard: on a sim with no REAL
-        // screenshot assets the library read is empty, so the dangling seed
-        // only prunes when at least one live asset also exists (the guard
-        // treats a wholly-empty read as a Photos hiccup, not a mass delete).
-        Hook(key: "healPhotos") { spec, context in
-            Task { @MainActor in
-                if spec == "seed-dangling" {
-                    let ghost = Thing(kind: .screenshot, title: "Screenshot",
-                                      source: "Photos",
-                                      sourceRef: "phasset:DEAD-BEEF-PROBE/L0/001")
-                    context.insert(ghost)
-                    context.saveHonestly()
-                    NSLog("Photos heal probe: dangling thing seeded")
-                }
-                let auth = PHPhotoLibrary.authorizationStatus(for: .readWrite)
-                let r = await ScreenshotIngest.heal(context: context)
-                let pruned = ScreenshotIngest.pruneDeleted(context: context)
-                let all = ((try? context.fetch(FetchDescriptor<Thing>(
-                    predicate: #Predicate { $0.source == "Photos" }))) ?? [])
-                    .filter { $0.kind == .screenshot }
-                NSLog("Photos heal probe: auth=%d, %d thumbed, %d OCRed, %d pruned, %d/%d have stored thumbs, %d carry text",
-                      auth.rawValue, r.thumbed, r.ocred, pruned,
-                      all.filter { $0.previewImageData != nil }.count, all.count,
-                      all.filter { !$0.content.isEmpty }.count)
-            }
-        },
-        // `-twitchAuth YES` starts the device flow headlessly: NSLogs the
-        // code for the person to approve at twitch.tv/activate, polls up to
-        // five minutes, then runs the first sync. Sim verification only.
-        Hook(key: "twitchAuth") { _, context in
-            Task { @MainActor in
-                guard let code = await TwitchAuth.startDeviceFlow() else {
-                    NSLog("Twitch probe: device flow FAILED"); return
-                }
-                NSLog("Twitch probe: enter code %@ at twitch.tv/activate", code.userCode)
-                let ok = await TwitchAuth.poll(code, attempts: 60)
-                guard ok else { NSLog("Twitch probe: NOT approved"); return }
-                let n = await TwitchIngest.refresh(context: context)
-                NSLog("Twitch probe: connected, %@ live", n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-obsidianVault <path>` points the vault at a folder headlessly
-        // (an in-sandbox path needs no security scope — sim testing only).
-        Hook(key: "obsidianVault") { path, context in
-            guard ObsidianStore.shared.setVault(url: URL(fileURLWithPath: path)) else {
-                NSLog("Obsidian probe: bookmark FAILED"); return
-            }
-            Task { @MainActor in
-                let n = await ObsidianIngest.refresh(context: context)
-                NSLog("Obsidian probe: %@ new", n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-obsidianProbe YES` — one vault pass, reported job by job, plus one
-        // `obsidianNote|` line PER note the pass touched (the `-todayProbe`
-        // truncation lesson: a joined multi-line NSLog gets cut by the log
-        // reader mid-document).
-        //
-        // It exists because a landed count of 0 is the HEALTHY answer for a
-        // vault already in, and it has five other causes that render the same
-        // way: nothing new, everything capped out and waiting for the next
-        // pass, notes sitting un-downloaded in iCloud Drive, a one-time reader
-        // repair still draining, or a walk that returned nothing at all. Only
-        // the last is a bug, and only the phase lines can tell them apart.
-        Hook(key: "obsidianProbe") { _, context in
-            Task { @MainActor in
-                guard ObsidianStore.shared.connected else {
-                    NSLog("obsidian| NOT CONNECTED — no vault picked"); return
-                }
-                guard let report = await ObsidianIngest.pass(context: context) else {
-                    NSLog("obsidian| UNREADABLE — vault moved, renamed, or permission lost")
-                    return
-                }
-                NSLog("obsidian| vault=%@ walked=%d", ObsidianStore.shared.vaultName, report.walked)
-                NSLog("obsidian| landed=%d reread=%d pruned=%d", report.landed,
-                      report.reread, report.pruned)
-                NSLog("obsidian| pending=%d notDownloaded=%d prunePassed=%@",
-                      report.pending, report.notDownloaded, report.prunePassed ? "YES" : "NO")
-                NSLog("obsidian| repairing=%@ repairDone=%@",
-                      report.repairing ? "YES" : "NO", report.repairDone ? "YES" : "NO")
-                let descriptor = FetchDescriptor<Thing>(
-                    predicate: #Predicate<Thing> { $0.source == "Obsidian" })
-                let notes = ((try? context.fetch(descriptor)) ?? []).filter(\.isLive)
-                NSLog("obsidian| corpus=%d", notes.count)
-                for note in notes.prefix(40) {
-                    // `words` is the retrieval body's length, and it is the
-                    // field to read first: `content` looking right proves only
-                    // that the excerpt landed, while a nil body means the
-                    // reader never reached this note and nothing on any screen
-                    // would show it.
-                    NSLog("obsidianNote| %@ words=%d tags=%@ links=%d open=%@",
-                          note.title,
-                          (note.enrichedText ?? "").count,
-                          note.tags.isEmpty ? "-" : note.tags.joined(separator: ","),
-                          note.wikilinks.count,
-                          ObsidianLink.openURL(vault: ObsidianStore.shared.vaultName,
-                                               sourceRef: note.sourceRef)?.absoluteString ?? "none")
-                }
-            }
-        },
-        // `-filesFolder <path>` points the Files bridge at a folder headlessly
-        // (an in-sandbox path needs no security scope — sim testing only).
-        Hook(key: "filesFolder") { path, context in
-            guard FilesStore.shared.setFolder(url: URL(fileURLWithPath: path)) else {
-                NSLog("Files probe: bookmark FAILED"); return
-            }
-            Task { @MainActor in
-                let n = await FilesIngest.refresh(context: context)
-                NSLog("Files probe: %@ new", n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-filesHealProbe YES` runs the Files HEAL directly — the pass that
-        // thumbnails and OCRs the image files a sync already landed (2026-07-27,
-        // the same split `-photoHealProbe` exercises for Photos: landing alone
-        // leaves every image row saying just its byte size). Logs what the pass
-        // did, then each image's OCR character count and current title — the
-        // same pairing that separates "OCR found nothing" from "the retitle
-        // didn't fire".
-        Hook(key: "filesHealProbe") { _, context in
-            Task { @MainActor in
-                let r = await FilesIngest.heal(context: context)
-                // `pending` is the fact no screen shows and the one that
-                // separates the two ways this pass does nothing: an image
-                // whose bytes are not on this device yet (a download was
-                // requested; try again after it lands) from one that was
-                // read and had nothing to give. A row reading `thumb=no`
-                // beside a non-zero `pending` is iCloud, not a broken heal.
-                NSLog("[Casberi] filesHeal: thumbed=%d ocred=%d pending=%d",
-                      r.thumbed, r.ocred, r.pending)
-                let files = (try? context.fetch(FetchDescriptor<Thing>(
-                    predicate: #Predicate { $0.source == "Files" },
-                    sortBy: [SortDescriptor(\.capturedAt, order: .reverse)]))) ?? []
-                for t in files.prefix(12) {
-                    NSLog("[Casberi] filesHealRow| ocr=%d thumb=%@ title=%@",
-                          t.content.count, t.previewImageData != nil ? "yes" : "no", t.title)
-                }
-            }
-        },
         // `-voiceNoteFile <path to audio>` keeps a voice note under `You`
         // from a file, as Stop would with the mic's recording (prd §987): the
         // simulator has no microphone, so this is how a sweep gets a note
@@ -6534,142 +4862,6 @@ enum ProbeHooks {
                 }
             }
         },
-        // `-dropboxFolder <path>` points the Dropbox bridge at a folder
-        // headlessly and syncs it — but only once the OAuth token is already
-        // in the Keychain (PKCE needs a real browser hop, so unlike
-        // `-filesFolder` this can't complete a fresh connect on its own:
-        // connect once by hand in the simulator, then this probe can drive
-        // that same connection on every later headless run). Blank ("") means
-        // Dropbox's own root path.
-        Hook(key: "dropboxFolder") { path, context in
-            DropboxStore.shared.setFolder(path == "root" ? "" : path)
-            Task { @MainActor in
-                let n = await DropboxIngest.refresh(context: context)
-                NSLog("Dropbox probe: %@ new (folder=%@)", n.map(String.init) ?? "FAILED",
-                      DropboxStore.shared.folderPath.isEmpty ? "root" : DropboxStore.shared.folderPath)
-            }
-        },
-        // `-dropboxProbe YES` re-syncs the ALREADY-connected, already-scoped
-        // folder — the repeat-run form, exercising the delta cursor
-        // (`list_folder/continue`) instead of `-dropboxFolder`'s fresh
-        // `list_folder` reset.
-        Hook(key: "dropboxProbe") { _, context in
-            Task { @MainActor in
-                let n = await DropboxIngest.refresh(context: context)
-                NSLog("Dropbox probe: %@ new", n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-slackProbe YES` re-syncs the ALREADY-connected session (mentions
-        // of you via `search.messages`) — a connect can't be scripted, since
-        // PKCE needs a live human tap through Slack's real consent screen;
-        // connect once by hand in the simulator, then this probe re-syncs on
-        // every later headless run.
-        Hook(key: "slackProbe") { _, context in
-            Task { @MainActor in
-                let n = await SlackIngest.refresh(context: context)
-                NSLog("Slack probe: %@ new", n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-fileverseSync YES` runs the Fileverse seat's pass at mount and
-        // logs its counts (`fileverse|`, prd §1346): portals, live files,
-        // landed, re-read, pruned, failed. Nothing is printed of a doc.
-        Hook(key: "fileverseSync") { _, context in
-            Task { @MainActor in _ = await FileverseLive.pass(context: context) }
-        },
-        // `-webSessionProbe YES` reads each web sign-in that replaced a key
-        // (prd §1584: Notion, Steam) with the stored session and
-        // logs `webSession|` per seat — stored, verified, the count each read
-        // answers. Never a cookie or a title. Unmeasured until a person signs
-        // in on the phone and this runs.
-        Hook(key: "webSessionProbe") { _, _ in
-            Task { @MainActor in await WebSession.probe() }
-        },
-        // `-museProbe YES|"<question>"` asks muse.ai's own page whether this
-        // jar is signed in, and with a question, sends it into the person's
-        // Muse chat the way the composer does (prd §1619). Logs `museProbe|`
-        // with the reply's length and its first 60 characters, never more.
-        Hook(key: "museProbe") { value, _ in
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(3))
-                let signedIn = await MuseWeb.shared.signedIn()
-                NSLog("museProbe| signedIn=%@ | stored=%@", signedIn ? "yes" : "no",
-                      WebSession.signedIn(.muse) ? "yes" : "no")
-                guard signedIn, value.uppercased() != "YES" else { return }
-                NSLog("museProbe| before | %@", await MuseWeb.shared.debugTail())
-                let started = Date()
-                switch await MuseWeb.shared.ask(value) {
-                case .success(let reply):
-                    NSLog("museProbe| reply | chars=%d | seconds=%.0f | %@", reply.count,
-                          Date().timeIntervalSince(started), String(reply.prefix(60)))
-                case .failure(let failure):
-                    NSLog("museProbe| failed=%@ | seconds=%.0f", "\(failure)", Date().timeIntervalSince(started))
-                }
-                NSLog("museProbe| page | %@", await MuseWeb.shared.debugTail())
-            }
-        },
-        // `-chatgptProbe YES|"<question>"` — `-museProbe` for ChatGPT (prd
-        // §1623): signed in, then one question in a new chat, logged as
-        // `chatgptProbe|` with the answer's length and first 60 characters.
-        Hook(key: "chatgptProbe") { value, _ in
-            Task { @MainActor in await chatPageProbe("chatgptProbe", ChatGPTWeb.shared, seat: .chatgpt, value) }
-        },
-        // `-claudeCodeCloudProbe YES` — read your Claude Code cloud sessions
-        // with the claude.ai sign-in and land them (prd §1625); logs
-        // `claudeCodeCloud|` with how many are new and how many stand in each
-        // state, never a title.
-        Hook(key: "claudeCodeCloudProbe") { _, context in
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(3))
-                let added = await ClaudeCodeCloudIngest.refresh(context: context)
-                let rows = IngestSupport.thingsByRef(context, source: ClaudeCodeCloud.source)
-                    .filter { $0.key.hasPrefix("claudecode:cloud:") }.values
-                var states: [String: Int] = [:]
-                for row in rows {
-                    for state in ["Needs you", "Running", "Failed", "Completed"] where row.tags.contains(state) {
-                        states[state, default: 0] += 1
-                    }
-                }
-                NSLog("claudeCodeCloud| added=%@ | rows=%d | failure=%@ | %@",
-                      added.map(String.init) ?? "nil", rows.count, ClaudeCodeCloudIngest.lastFailure ?? "-",
-                      states.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))
-            }
-        },
-        // `-claudeCodeCloudSample YES` — land four cloud sessions, one in each
-        // state, through the real ingest, so the session rows can be seen on
-        // a simulator with no claude.ai sign-in (logs `claudeCodeCloudSample|`).
-        Hook(key: "claudeCodeCloudSample") { value, context in
-            Task { @MainActor in
-                let now = Date.now
-                func at(_ hours: Double) -> String {
-                    ISO8601DateFormatter().string(from: now.addingTimeInterval(-hours * 3600))
-                }
-                func raw(_ id: String, _ title: String, running: Bool, category: String,
-                         needs: String = "", detail: String, started: Double, moved: Double) -> [String: Any] {
-                    ["id": id, "title": title, "worker_status": running ? "running" : "idle",
-                     "created_at": at(started), "updated_at": at(moved),
-                     "config": ["sources": [["type": "git_repository", "url": "https://github.com/quillmark/quillmark"]]],
-                     "external_metadata": ["post_turn_summary": ["status_category": category,
-                                                                  "needs_action": needs,
-                                                                  "status_detail": detail]]]
-                }
-                let sessions = [
-                    raw("cse_sample1", "Migrate the export to the new renderer", running: false, category: "need_input",
-                        needs: "Should I run the full migration on main?", detail: "", started: 30, moved: 2),
-                    raw("cse_sample2", "Chase the sync race on launch", running: true, category: "completed",
-                        detail: "Reproducing with 200 launches", started: 1, moved: 0.1),
-                    raw("cse_sample3", "Footnotes in the PDF export", running: false, category: "failed",
-                        detail: "Tests fail on the footnote fixture", started: 50, moved: 26),
-                    raw("cse_sample4", "Tidy the settings code", running: false, category: "completed",
-                        detail: "Merged to main; nothing left", started: 80, moved: 72),
-                ].compactMap(ClaudeCodeCloud.session)
-                    // `running`: the one still working, alone, as Home's
-                    // Agents draws it (an ask moves the app to Needs you).
-                    .filter { value != "running" || $0.state == .running }
-                let added = ClaudeCodeCloudIngest.land(sessions, context: context)
-                NSLog("claudeCodeCloudSample| added=%d | %@", added,
-                      sessions.map(\.state.rawValue).joined(separator: ","))
-            }
-        },
         // `-txCryptoSample YES` — a crypto day set on Transactions built by the
         // ingest's own row builders (steady rows, 2026-12-10): mints, private
         // receives, swaps with a bare leg and an approval, repeated sends, a
@@ -6703,80 +4895,6 @@ enum ProbeHooks {
                 _ = context.saveHonestly()
                 NSLog("txCryptoSample| added=%d wallet=%@", added, wallet)
             }
-        },
-        // `-grokProbe YES|"<question>"` — the same for Grok (prd §1626), and
-        // then the SHAPE of the chat's JSON (keys and the last response's
-        // fields, never words), what Grok's reader was checked against.
-        Hook(key: "grokProbe") { value, _ in
-            Task { @MainActor in
-                await chatPageProbe("grokProbe", GrokWeb.shared, seat: .grok, value, timeout: 60)
-                guard let id = GrokWeb.shared.lastChatID else {
-                    NSLog("grokProbe| shape | no chat id"); return
-                }
-                let js = "const id = \"\(id)\";\n" + GrokWeb.conversationJS
-                guard let text = await GrokWeb.shared.read(js) as? String,
-                      let json = try? JSONSerialization.jsonObject(with: Data(text.utf8)) else {
-                    NSLog("grokProbe| shape | unreadable"); return
-                }
-                func shape(_ value: Any?, depth: Int = 0) -> String {
-                    if let d = value as? [String: Any] {
-                        guard depth < 2 else { return "{…\(d.count)}" }
-                        return "{" + d.keys.sorted().map { "\($0):\(shape(d[$0], depth: depth + 1))" }.joined(separator: ",") + "}"
-                    }
-                    if let a = value as? [Any] { return "[\(a.count)×\(shape(a.last, depth: depth + 1))]" }
-                    if let s = value as? String { return "str\(s.count)" }
-                    if value is NSNumber { return "\(value!)" }
-                    return value == nil ? "nil" : "?"
-                }
-                NSLog("grokProbe| shape | %@", shape(json))
-            }
-        },
-        // `-geminiProbe YES` — what gemini.google.com shows this jar (prd
-        // §1627): signed in or not, and the page's own markers, never words.
-        Hook(key: "geminiProbe") { value, _ in
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(3))
-                defer {
-                    if value.uppercased() != "YES" {
-                        Task { @MainActor in
-                            let started = Date()
-                            switch await GeminiWeb.ask(value, firstQuestion: value) {
-                            case .success(let reply):
-                                NSLog("geminiProbe| reply | chars=%d | seconds=%.0f | %@", reply.count,
-                                      Date().timeIntervalSince(started), String(reply.prefix(60)))
-                            case .failure(let failure):
-                                NSLog("geminiProbe| failed=%@ | seconds=%.0f", "\(failure)", Date().timeIntervalSince(started))
-                            }
-                        }
-                    }
-                }
-                let signedIn = await GeminiWeb.signedIn()
-                let state = await GeminiWeb.page.run("""
-                    const labels = [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).filter(l => /account|sign/i.test(l)).slice(0, 6);
-                    const signIn = document.querySelectorAll('a[href*="accounts.google.com"]').length;
-                    return location.host + location.pathname + ' signInLinks=' + signIn + ' labels=' + labels.join('/') + ' editor=' + !!document.querySelector('.ql-editor');
-                    """) as? String
-                NSLog("geminiProbe| signedIn=%@ | stored=%@ | %@", signedIn ? "yes" : "no",
-                      WebSession.signedIn(.gemini) ? "yes" : "no", state ?? "no page")
-            }
-        },
-        // `-claudeSessionProbe YES` — what claude.ai answers this jar's
-        // `/api/account`, status and error code only.
-        Hook(key: "claudeSessionProbe") { _, _ in
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(3))
-                let state = await ClaudeWeb.shared.read("""
-                    const r = await fetch('/api/account', { credentials: 'include' });
-                    const t = await r.text();
-                    const code = (t.match(/"error_code":"([a-z_]+)"/) || [])[1] || '-';
-                    return location.host + location.pathname + ' status=' + r.status + ' code=' + code + ' title=' + document.title.slice(0, 40);
-                    """) as? String
-                NSLog("claudeSessionProbe| %@", state ?? "no page")
-            }
-        },
-        // `-claudeProbe YES|"<question>"` — the same for Claude (prd §1624).
-        Hook(key: "claudeProbe") { value, _ in
-            Task { @MainActor in await chatPageProbe("claudeProbe", ClaudeWeb.shared, seat: .claude, value) }
         },
         // `-acornsSession "<bearer>"` stores an Acorns bearer lifted from a
         // signed-in browser session — a session door, for the usual
@@ -6840,52 +4958,6 @@ enum ProbeHooks {
             RocketMoneyAuth.clear()
             NSLog("rocket| credential and captured operations cleared")
         },
-        // `-steamBridge "<key>:<profile>"` connects Steam headlessly.
-        Hook(key: "steamBridge") { spec, context in
-            let parts = spec.split(separator: ":", maxSplits: 1).map(String.init)
-            guard parts.count == 2 else { return }
-            TokenVault.set(parts[0], for: SteamBridge.tokenKey)
-            SteamBridge.profile = parts[1]
-            Task { @MainActor in
-                let n = await SteamIngest.refresh(context: context)
-                NSLog("Steam probe: %@ new", n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-mailBridge "<icloud|gmail>:<address>:<app-password>"` connects a
-        // mail account headlessly.
-        Hook(key: "mailBridge") { spec, context in
-            let parts = spec.split(separator: ":", maxSplits: 2).map(String.init)
-            guard parts.count == 3,
-                  var provider = MailProvider.allCases.first(where: {
-                      $0.bridgeID == parts[0] || $0.rawValue.lowercased().contains(parts[0].lowercased())
-                  }) else { return }
-            provider.address = parts[1]
-            TokenVault.set(parts[2], for: provider.passwordKey)
-            Task { @MainActor in
-                let n = await MailIngest.refresh(provider, context: context)
-                NSLog("Mail probe (%@): %@ new", provider.rawValue, n.map(String.init) ?? "FAILED")
-            }
-        },
-        // `-appleReceiptProbe YES|fetch[:<mailbox>]` — CAN Apple's receipt
-        // mails name the app behind an "Apple" charge? A measurement; see
-        // `appleReceiptReport` and `Model/AppleReceipts.swift`.
-        Hook(key: "appleReceiptProbe") { spec, context in
-            Task { @MainActor in await appleReceiptReport(spec: spec, context: context) }
-        },
-        // `-mailHealProbe <icloud|gmail>` runs the delete-sync reconcile
-        // headlessly against the ALREADY-connected provider (no credential
-        // on the command line) and NSLogs how many stale rows it removed.
-        // `force: true` bypasses heal's own hourly throttle so a probe run
-        // always actually checks.
-        Hook(key: "mailHealProbe") { spec, context in
-            guard let provider = MailProvider.allCases.first(where: {
-                $0.bridgeID == spec || $0.rawValue.lowercased().contains(spec.lowercased())
-            }) else { return }
-            Task { @MainActor in
-                let n = await MailIngest.heal(provider, context: context, force: true)
-                NSLog("Mail heal probe (%@): %d removed", provider.rawValue, n)
-            }
-        },
         // `-seedMailBody YES` lands one mail thing with a realistic long,
         // multi-paragraph, unicode-bearing plain-text body (the shape
         // `MailMIME.plainText` hands back from a real message) — so the
@@ -6919,68 +4991,6 @@ enum ProbeHooks {
             context.insert(t)
             context.saveHonestly()
             NSLog("seedMailBody: landed")
-        },
-        // `-rssFeed <url>` follows a feed and syncs — headless bridge test.
-        //
-        // Reports the address's own VERDICT beside the count (2026-08-16):
-        // "0 new things" has always had two very different causes, and a
-        // pasted page that publishes no feed at all is one of them — the case
-        // this probe would most likely be run to check.
-        Hook(key: "rssFeed") { url, context in
-            let followed = RSSStore.shared.normalized(url)
-            RSSStore.shared.add(url)
-            Task { @MainActor in
-                // `waitForInFlight`, or a launch whose foreground sweep is
-                // still going reports 0 for a feed it never read.
-                let n = await RSSIngest.refresh(context: context, waitForInFlight: true)
-                let verdict = followed.map { FeedFreshness.noFeedFound(at: $0) ? "NO FEED AT THAT ADDRESS" : "is a feed" }
-                NSLog("RSS probe: %@ new things | %@", n.map(String.init) ?? "FAILED",
-                      verdict ?? "not a web address")
-            }
-        },
-        // `-feedFollow "<Substack|YouTube|Podcasts>:<name[,name]>"` —
-        // follow one or more names on a feed-follow bridge and sync, NSLogging
-        // each entry's resolved feed URL and learned title.
-        //
-        // The feed-follow bridges had NO headless door at all until now
-        // (2026-08-06), which is not a small gap: they are some of the app's
-        // most-used seats, and the resolver bug `YouTubeFollowRepair` exists to
-        // clean up — every `@handle` follow landing a stranger's channel —
-        // could not have been caught by any automated run, because nothing
-        // could follow a channel without a person tapping. The resolved URL
-        // and the learned title are logged together on purpose: that pairing
-        // is the whole tell. A wrong resolution still produces a real feed
-        // with real videos, and the only thing that reads as wrong is a title
-        // that isn't the name you typed.
-        Hook(key: "feedFollow") { spec, context in
-            // Split on the FIRST colon: a Substack input can be a URL and
-            // carry its own (the `-startFollow` rule).
-            guard let colon = spec.firstIndex(of: ":") else {
-                NSLog("feedFollow: expected \"<Kind>:<name[,name]>\"")
-                return
-            }
-            let kindName = String(spec[spec.startIndex..<colon]).trimmingCharacters(in: .whitespaces)
-            guard let kind = FeedFollowKind(rawValue: kindName) else {
-                NSLog("feedFollow: unknown kind %@ — one of %@", kindName,
-                      FeedFollowKind.allCases.map(\.rawValue).joined(separator: "/"))
-                return
-            }
-            let names = String(spec[spec.index(after: colon)...])
-                .split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }
-            for name in names where !name.isEmpty {
-                kind.store.add(FeedFollowEntry(input: kind.normalize(name)))
-            }
-            Task { @MainActor in
-                let n = await FeedFollowIngest.refresh(kind, context: context)
-                NSLog("feedFollow: %@ | %@ %@ in", kind.source,
-                      n.map(String.init) ?? "FAILED", kind.noun)
-                for entry in kind.store.entries {
-                    NSLog("feedFollowRow| %@ | input=%@ | title=%@ | feed=%@",
-                          kind.source, entry.input,
-                          entry.title.isEmpty ? "(unlearned)" : entry.title,
-                          entry.feedURL.isEmpty ? "(unresolved)" : entry.feedURL)
-                }
-            }
         },
         // `-feedHealthProbe YES` — every tracked feed's HTTP record, one
         // `feedHealth|` line each (the `-todayProbe` truncation lesson).
@@ -7056,77 +5066,9 @@ enum ProbeHooks {
                       r.enriched, r.failed, r.considered, r.backedOff ? "YES" : "NO")
             }
         },
-        // `-ytRepairProbe YES|force` — re-resolve every YouTube follow and
-        // report which ones were pointing at the WRONG channel (2026-08-05,
-        // `YouTubeFollowRepair`). `force` ignores the done flag and the
-        // per-entry ledger, which is the only way to re-run it once it has
-        // retired itself.
-        //
-        // `wrong=0` is the healthy answer and it has two causes worth telling
-        // apart, which is why `unresolved` is printed beside it: every follow
-        // verified correct, or YouTube answered none of the channel pages (it
-        // serves a throttled client a plain 404, so a silent pass looks
-        // exactly like a clean one).
-        Hook(key: "ytRepairProbe") { spec, context in
-            Task { @MainActor in
-                let force = spec.lowercased() == "force"
-                guard let r = await YouTubeFollowRepair.run(context: context, force: force) else {
-                    NSLog("ytRepairProbe: already done — pass `force` to re-run")
-                    return
-                }
-                NSLog("ytRepairProbe: checked=%d wrong=%d pruned=%d unresolved=%d done=%@",
-                      r.checked, r.wrong, r.pruned, r.unresolved, r.done ? "YES" : "NO")
-            }
-        },
-        // `-ytChannelProbe <@handle|url|id>` — what a typed YouTube name
-        // resolves to, and the feed that id actually serves.
-        //
-        // Two lines, because the bug this exists for lived entirely between
-        // them: resolution succeeded, a real feed came back, real videos
-        // landed — under a channel the person never chose. Printing the id
-        // beside the feed's own `<title>` is what makes a wrong answer
-        // readable at all.
-        Hook(key: "ytChannelProbe") { spec, _ in
-            Task { @MainActor in
-                let input = spec.trimmingCharacters(in: .whitespaces)
-                guard let id = await FeedFetch.resolveYouTubeChannelID(input) else {
-                    NSLog("ytChannelProbe: %@ → UNRESOLVED (page unreachable, throttled, or no canonical link)",
-                          input)
-                    return
-                }
-                NSLog("ytChannelProbe: %@ → %@", input, id)
-                let feed = "https://www.youtube.com/feeds/videos.xml?channel_id=\(id)"
-                guard let url = URL(string: feed),
-                      let data = await FeedFetch.data(url, as: "YouTube") else {
-                    NSLog("ytChannelProbe: feed UNREACHABLE — %@", feed)
-                    return
-                }
-                let parsed = FeedParser.parse(data)
-                NSLog("ytChannelProbe: feed title=%@ | %d entries | views=%@",
-                      parsed.title.isEmpty ? "(none)" : parsed.title, parsed.items.count,
-                      parsed.items.first?.viewCount.map(String.init) ?? "none")
-            }
-        },
-        // `-ytShorts <limit|YES>` — classify landed YouTube rows as Short or
-        // video (2026-08-06, `YouTubeShorts`), one `ytShort|` line each.
-        //
-        // `unclear` is the column that matters: a row YouTube declines to
-        // answer about is NOT recorded, so it is asked again later — and a
-        // pass that is all-unclear means the `/shorts/<id>` discriminator has
-        // moved, which otherwise shows up as a room where nothing is ever
-        // tagged and nothing is ever wrong.
-        Hook(key: "ytShorts") { spec, context in
-            Task { @MainActor in
-                let limit = Int(spec.trimmingCharacters(in: .whitespaces))
-                let r = await YouTubeShorts.sweep(context: context, limit: limit, trace: true)
-                NSLog("ytShorts: asked=%d shorts=%d videos=%d unclear=%d considered=%d backedOff=%@",
-                      r.asked, r.shorts, r.videos, r.unclear, r.considered,
-                      r.backedOff ? "YES" : "NO")
-            }
-        },
         // `-seedVizDemo YES` — plants everything the ROOM HEADS need so each
         // visualization can be photographed from an account that isn't
-        // connected to Cloudflare, Stripe or PostHog and holds no DeFi
+        // connected to Stripe and holds no DeFi
         // position (2026-08-04, the website's visualization gallery).
         //
         // It is a marketing tool and says so: the wallet half rides
@@ -7148,11 +5090,9 @@ enum ProbeHooks {
             let all = (try? context.fetch(FetchDescriptor<Thing>())) ?? []
             if clearing {
                 var gone = 0
-                for t in all where (t.sourceRef ?? "").hasPrefix("vizdemo:")
-                    || (t.sourceRef ?? "").hasPrefix("cloudflare:") {
+                for t in all where (t.sourceRef ?? "").hasPrefix("vizdemo:") {
                     context.delete(t); gone += 1
                 }
-                CloudflareEstateStore.clear()
                 StripeState.set(StripeState.Balance())
                 UserDefaults.standard.set(false, forKey: "viz.demo")
                 context.saveHonestly()
@@ -7167,42 +5107,6 @@ enum ProbeHooks {
                 context.insert(make()); landed += 1
             }
             func days(_ n: Double) -> Date { .now.addingTimeInterval(n * 86_400) }
-
-            // Cloudflare — the four deadline shapes the room ranks, each with
-            // the real `dueAt` the rail is drawn from.
-            // Refs are the bridge's OWN shapes ("cloudflare:cert:<zoneID>",
-            // ":domain:<name>", ":token"), because `CloudflareRunwaySource`
-            // reads the kind off the ref rather than the title — a `vizdemo:`
-            // ref would land rows that the card then refuses to draw.
-            var estate = CloudflareEstate()
-            estate.zoneNames = ["zone-a": "yoursite.com", "zone-b": "staging.yoursite.com"]
-            estate.autoRenew = ["yoursite.com": true]
-            estate.zonesSeen = 2
-            estate.zonesCovered = 2
-            CloudflareEstateStore.save(estate)
-
-            let cf: [(String, String, String, Double)] = [
-                ("cloudflare:cert:zone-a", "yoursite.com — TLS certificate expires in 12 days",
-                 "Certificates normally renew on their own about a month out. Seeing this means the renewal hasn't happened yet.", 12),
-                ("cloudflare:domain:yoursite.com", "yoursite.com renews in 44 days",
-                 "Set to renew automatically — which still fails if the card behind it has expired.", 44),
-                ("cloudflare:token", "Your Cloudflare API token expires in 21 days",
-                 "When it lapses, Casberi stops reading your Cloudflare account.", 21),
-                ("cloudflare:cert:zone-b", "staging.yoursite.com — TLS certificate expires in 3 days",
-                 "Cloudflare isn't serving this domain while it's in this state.", 3),
-            ]
-            for (i, row) in cf.enumerated() {
-                seed(row.0) {
-                    let t = Thing(kind: .reminder, title: row.1,
-                                  content: "https://dash.cloudflare.com/",
-                                  source: "Cloudflare",
-                                  capturedAt: .now.addingTimeInterval(Double(-i) * 900),
-                                  tags: ["Deadline"], sourceRef: row.0)
-                    t.summary = row.2
-                    t.dueAt = days(row.3)
-                    return t
-                }
-            }
 
             // Stripe — money moving, which is the doctrine's one standing
             // exception to "a count is never a thing".
@@ -7260,27 +5164,7 @@ enum ProbeHooks {
             }
             context.saveHonestly()
 
-            // PostHog — one climbing metric and one that stopped, since the
-            // room's whole ranking rule is that a silent metric leads.
-            var shipped = PostHogState.get("signed_up")
-            shipped.series = [41, 52, 48, 63, 71, 68, 94]
-            shipped.total = 9_420
-            shipped.fetchedAt = .now
-            PostHogState.set("signed_up", shipped)
-            // The watch row IS the watch (the TokenWatch precedent), so the
-            // roster only draws metrics that have one — a reading alone is
-            // invisible.
-            for event in ["signed_up", "checkout_completed"] {
-                PostHogWatch.add(event, context: context)
-            }
-
-            var quiet = PostHogState.get("checkout_completed")
-            quiet.series = [22, 19, 24, 17, 0, 0, 0]
-            quiet.total = 3_180
-            quiet.fetchedAt = .now
-            PostHogState.set("checkout_completed", quiet)
-
-            NSLog("[Casberi] seedVizDemo: landed %d things; wallet books ON; posthog seeded", landed)
+            NSLog("[Casberi] seedVizDemo: landed %d things; wallet books ON", landed)
         },
         // `-viProbe "<label,label>"` runs the Visual Intelligence label→corpus
         // matcher headlessly — the exact function the iOS 26 system query
@@ -7350,12 +5234,6 @@ enum ProbeHooks {
         // `stripeHead` — the §219 failure this probe exists to catch,
         // committed by the probe itself. (The runway line shipped with
         // that hole on 2026-08-03 and is fixed here too.)
-        note("runway", source == "Cloudflare"
-             ? CloudflareRunwaySource.compose(things: things).map {
-                $0.items.isEmpty
-                    ? "quiet · \($0.next.map { n in CloudflareRunway.quietHeadline(days: n.days) } ?? "—")"
-                    : "\(CloudflareRunway.headline(items: $0.items, span: $0.span)) · \($0.items.count) rows"
-             } : nil)
         note("stripeHead", source == "Stripe"
              ? StripeRoomSource.compose(things: things).map {
                 "\(StripeRoom.headline($0)) · \($0.total) deadlines"
@@ -7379,10 +5257,6 @@ enum ProbeHooks {
              ? DodoPaymentsRoomSource.compose(things: things).map {
                 "\(DodoPaymentsRoom.headline($0)) · \($0.currencies.count) currencies"
                 + " · \($0.disputes.count) disputes · \($0.retryTotal) retries"
-             } : nil)
-        note("posthogHead", source == "PostHog"
-             ? PostHogRoomSource.compose(things: things).map {
-                "\(PostHogRoom.headline($0)) · \($0.metrics.count) metrics"
              } : nil)
         note("walletbeatHead", source == WalletbeatRoomSource.source
              ? WalletbeatRoomSource.compose(things: things).map {
@@ -7431,10 +5305,7 @@ enum ProbeHooks {
         // `shapedSections`, so it is printed after them and the `leader`
         // below still names the right winner only because every head above
         // answers nil for these rooms.
-        let echo = JournalRoomSource.sources.contains(source)
-            ? OnThisDay.find(in: things.filter {
-                $0.kind == .note && !Corpus.isImportReceipt($0) })
-            : nil
+        let echo: OnThisDay.Echo? = nil
         note("anniversary", echo.map { "\($0.label) → \($0.thing.title)" })
         // 3. the treemap
         let map = FeedInsight.topicMap(source: source, things: things)

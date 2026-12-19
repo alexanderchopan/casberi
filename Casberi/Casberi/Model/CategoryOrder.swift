@@ -74,7 +74,7 @@ enum CategoryOrder {
         // order. Earlier orders (Day first, prd §1151 and §1343; Notes after
         // it, §1347) are the record; a stored order is carried over by
         // `reconcile`'s renames.
-        "Wallet", "Build", "Agents", "Social", "Media", "Life",
+        "Wallet", "Build", "Social", "Media", "Life",
     ]
 
     /// The order in force — the stored one reconciled against `defaultOrder`,

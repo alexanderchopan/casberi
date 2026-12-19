@@ -52,7 +52,7 @@ ROLL_DIRS = ["Casberi/Casberi/Screens", "Casberi/Casberi/Design",
 FEED_ROWS = {
     "BandRow": ROWS, "ReadingRow": ROWS, "ExcerptRow": ROWS, "MediaRow": ROWS,
     "TokenRow": ROWS, "CompanyRow": ROWS,
-    "PostCard": ROWS, "SocialThreadCard": ROWS, "AppReviewRow": ROWS,
+    "AppReviewRow": ROWS,
     "TakeawayCard": ROWS,
     "WalletbeatWalletRow": "Casberi/Casberi/Screens/WalletbeatRow.swift",
     "WalletbeatNewsRow": "Casberi/Casberi/Screens/WalletbeatRow.swift",
@@ -179,7 +179,7 @@ def check_complete(feedscreen: str) -> list[str]:
     non-row — so the list above cannot silently fall short."""
     src = strip_comments(feedscreen)
     built = set()
-    for fn in ("private func shapedRow(", "private func socialRow("):
+    for fn in ("private func shapedRow(",):
         i = src.find(fn)
         if i < 0:
             return [f"FeedScreen: `{fn}` is gone — completeness cannot be proven"]
@@ -310,7 +310,6 @@ def self_test() -> None:
             print(f"  ✗ self-test: {label}"); sys.exit(1)
         print(f"  ok   {label}")
     fs = ("    private func shapedRow(_ t: Thing) {\n  BandRow(thing: t)\n  NEWROW\n}\n"
-          "    private func socialRow(_ t: Thing) {\n  PostCard(thing: t)\n}\n"
           "    private func other() {}\n")
     for label, src, should_fail in [
         ("every constructed row is listed", fs.replace("NEWROW", ""), False),

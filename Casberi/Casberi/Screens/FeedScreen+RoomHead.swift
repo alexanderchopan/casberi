@@ -79,7 +79,7 @@ extension FeedScreen {
         let revision = source == "All"
             ? Corpus.revision(in: modelContext)
             : Corpus.revision(in: modelContext, source: source)
-        return [source, filter.tag, selectedWallet ?? "", chrome.personScope ?? "",
+        return [source, filter.tag, selectedWallet ?? "",
                 // Bridge state is the one input a corpus revision cannot see —
                 // `sourceHead` reads a Stripe balance, PostHog readings, an ASC
                 // standing, none of which is a `Thing`. A pull is when somebody
@@ -308,91 +308,6 @@ extension FeedScreen {
         SwipeClock.mark("heads", detail: "rows=\(rows.count)")
     }
 
-    /// The agent whose room this is, and whose key is present (prd §840).
-    ///
-    /// Held in `@State` and resolved in `onAppear`, never read in a body:
-    /// `AgentKey.configured` walks the Keychain on its first read per
-    /// `TokenVault.generation`, and a Keychain read inside a body is build
-    /// 525's defect (CLAUDE.md).
-    ///
-    /// **nil where there is no key, which is the §83 half.** An imported
-    /// ChatGPT export gives that room rows without giving it anything to ask
-    /// with, so the room draws no tiles at all and stays the list it already
-    /// was. A Chat tile over a seat that cannot answer is a dead control.
-    ///
-    /// **The demo stands every agent's room as a keyed one.** It pours the
-    /// rows of a connected account, and a connected agent's room has these
-    /// tiles; reading the real Keychain there drew them on whichever room the
-    /// device happened to hold a key for and on no other. A send with no key
-    /// is refused out loud (`AgentAnswerFailure.noKey`), so the tile is not
-    /// dead.
-    func resolveRoomAgent() {
-        let candidates = DemoMode.isActive ? AgentProvider.allCases : AgentKey.configured
-        // THE AGENTS ROOM (prd §1054): the agent New talks to is the one the
-        // menu picked, and none with no pick — New then asks which.
-        if source == RoomAccounts.agentsRoom {
-            let picked = selectedSeat?.name
-            roomAgent = candidates.first { $0.agent == picked }
-            return
-        }
-        roomAgent = candidates.first { $0.agent == source }
-    }
-
-    /// The agents that can answer in the Agents room — a key, or every one
-    /// in the demo (`resolveRoomAgent`'s reason) — among the connected seats.
-    var answeringAgents: [AgentProvider] {
-        guard source == RoomAccounts.agentsRoom else { return [] }
-        let candidates = DemoMode.isActive ? AgentProvider.allCases : AgentKey.configured
-        let seats = Set(RoomAccounts.connected(in: source, names: connectedSeatNames).map(\.name))
-        return candidates.filter { seats.contains($0.agent) }
-    }
-
-    /// Whether the room is an agent room: one agent's, or the Agents room
-    /// while any agent there can answer.
-    ///
-    /// **An app picked in the menu is that app's page (2026-12-06).** Where
-    /// the pick cannot answer (Claude Code: Casberi reads its sessions and
-    /// never writes one), New would have opened a chat with some other agent
-    /// on its page, so the page draws no tiles, as it does off the demo.
-    var agentRoomShown: Bool {
-        roomAgent != nil || (selectedSeat == nil && !answeringAgents.isEmpty)
-    }
-
-    /// New in the Agents room: straight in on the picked agent, on the one
-    /// agent that can answer, or a question when there are several.
-    func startNewConversation() {
-        if roomAgent == nil {
-            let answering = answeringAgents
-            guard answering.count == 1 else { askingWhichAgent = true; return }
-            pickAgent(answering[0])
-        }
-        if let roomAgent { chrome.beginConversation(with: roomAgent.agent) }
-        withAnimation(DS.Motion.standard) { chrome.agentScope = .new }
-    }
-
-    /// Pick an agent in the Agents room's menu.
-    func pickAgent(_ provider: AgentProvider) {
-        guard let seat = RoomAccounts.seats(for: source).first(where: { $0.name == provider.agent })
-        else { return }
-        chrome.mergedScope[source] = RoomAccounts.scopeID(seat)
-        roomAgent = provider
-    }
-
-    /// The agent room's two tiles (prd §840). One tile is never drawn — the
-    /// grid's own rule (§752) and §83's: All alone offers no choice.
-    var agentTiles: DSScopeTiles<AgentRoomScope>? {
-        guard agentRoomShown else { return nil }
-        return DSScopeTiles(sections: AgentRoomScope.allCases,
-                            active: roomAgent == nil ? .all : chrome.agentScope,
-                            attention: []) { picked in
-            if picked == .new, source == RoomAccounts.agentsRoom {
-                startNewConversation()
-                return
-            }
-            withAnimation(DS.Motion.standard) { chrome.agentScope = picked }
-        }
-    }
-
     /// Everything the room draws ABOVE its rows — the source chrome, the
     /// per-source heroes and heads, the ledes.
     ///
@@ -473,7 +388,6 @@ extension FeedScreen {
     }
 
     enum SourceHead {
-        case runway(CloudflareRunway)
         // Stripe's head came back with its kind tiles in its scopes slot (prd
         // §816, reversing §815's deletion).
         case stripe(StripeRoom)
@@ -484,7 +398,6 @@ extension FeedScreen {
         // `DodoPaymentsRoom`'s type doc for why Stripe's identical refusal
         // still stands.
         case dodoPayments(DodoPaymentsRoom)
-        case posthog(PostHogRoom)
         // Walletbeat (prd §419) — the only head here whose subject is not the
         // person's own data at all, but somebody else's review of the software
         // they use. It reads stored ratings beside the landed rows.
@@ -537,9 +450,6 @@ extension FeedScreen {
         var quietLine: String? {
             let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
             switch self {
-            case .runway(let room):
-                guard room.items.isEmpty, let next = room.next else { return nil }
-                return CloudflareRunway.quietHeadline(days: next.days)
             case .stripe(let room):
                 return room.items.isEmpty ? StripeRoom.headline(room) : nil
             case .polar(let room):
@@ -554,24 +464,17 @@ extension FeedScreen {
             case .cardSpend(let room, _):
                 return room.months.isEmpty && room.currencies.count <= 1
                     ? CardSpendRoom.headline(room, mask: mask) : nil
-            case .posthog, .walletbeat, .l2beat:
+            case .walletbeat, .l2beat:
                 return nil
             }
         }
     }
 
-    /// Which rooms may lead with an anniversary: the two journals, over their
-    /// entries, which is every row they have. Snapchat's memories room was the
-    /// other and left in prd §832 — it leads with its newest thing.
-    ///
-    /// The import receipt is excluded for the reason every aggregate over these
-    /// rooms excludes it (`Corpus.isImportReceipt`): "3 years ago today" over
-    /// our own note about a sync is the app reminiscing about itself.
+    /// Which rooms may lead with an anniversary: none since the two journals
+    /// left with their apps (money only, 2026-12-19). Snapchat's memories room
+    /// was the other and left in prd §832.
     func journalAnniversary(visible: [Thing]) -> OnThisDay.Echo? {
-        guard JournalRoomSource.sources.contains(source) else { return nil }
-        return OnThisDay.find(in: visible.live.filter {
-            $0.kind == .note && !Corpus.isImportReceipt($0)
-        })
+        nil
     }
 
     /// True when this room draws no `SourceHead`, so a card that would
@@ -590,16 +493,12 @@ extension FeedScreen {
     /// per-source head is one case here rather than an edit to five gates.
     private func sourceHead(_ visible: [Thing], for headSource: String? = nil) -> SourceHead? {
         switch headSource ?? source {
-        case "Cloudflare":
-            return CloudflareRunwaySource.compose(things: visible).map { .runway($0) }
         case "Stripe":
             return StripeRoomSource.compose(things: visible).map { .stripe($0) }
         case "Polar":
             return PolarRoomSource.compose(things: visible).map { .polar($0) }
         case DodoPaymentsRoomSource.source:
             return DodoPaymentsRoomSource.compose(things: visible).map { .dodoPayments($0) }
-        case "PostHog":
-            return PostHogRoomSource.compose(things: visible).map { .posthog($0) }
         case WalletbeatRoomSource.source:
             return WalletbeatRoomSource.compose(things: visible).map { .walletbeat($0) }
         case L2beatRoomSource.source:

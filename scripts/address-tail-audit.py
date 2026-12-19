@@ -48,9 +48,6 @@ ALLOWED = {
         "head-and-tail": (1, "isAutoName RECOGNISES the pre-2026-08-12 placeholder books on disk still hold; it draws nothing"),
         "hand-tail": (1, "isAutoName RECOGNISES the …-four placeholder (to 2026-10-26) books on disk still hold; it draws nothing"),
     },
-    "AgentAnswer.swift": {
-        "hand-tail": (1, "a stored API key's hint (…3kQA) — a secret's tail, not an address or an id"),
-    },
     "L2beatDirectory.swift": {
         "id-literal": (1, "L2BEAT's own prose, quoted as published (`0x00…0074`), not an id the app shortened"),
     },
@@ -151,7 +148,6 @@ def self_test() -> bool:
         "Casberi/Casberi/Model/WalletStore.swift":
             'AddressTail.short(address)\nif name == "…\\(address.suffix(4))" { return true }\n'
             'return name == "\\(address.prefix(6))…\\(address.suffix(4))"\n',
-        "Casberi/Casberi/Model/AgentAnswer.swift": 'return "…" + key.suffix(4)\n',
         "Casberi/Casberi/Model/L2beatDirectory.swift": '"a precompile (0x00…0074), after which"\n',
         "Casberi/Casberi/Model/Good.swift":
             'let s = AddressTail.short(a)\nlet t = String(text.prefix(80)) + "…"\n'
@@ -184,10 +180,10 @@ def self_test() -> bool:
                                                            'let y = 1 // "…" + a.suffix(4)\n'}) == [])
 
     grown = dict(base)
-    grown["Casberi/Casberi/Model/AgentAnswer.swift"] += 'return "…" + other.suffix(4)\n'
-    expect("an allowance that grew is a finding", any("AgentAnswer" in x for x in audit(grown)))
+    grown["Casberi/Casberi/Model/WalletStore.swift"] += 'return "…" + other.suffix(4)\n'
+    expect("an allowance that grew is a finding", any("WalletStore" in x for x in audit(grown)))
     stale = dict(base)
-    stale["Casberi/Casberi/Model/AgentAnswer.swift"] = "return AddressTail.short(key)\n"
+    stale["Casberi/Casberi/Model/WalletStore.swift"] = "return AddressTail.short(key)\n"
     expect("a stale allowance is a finding", any("lower the allowance" in x for x in audit(stale)))
     gone = dict(base)
     del gone["Casberi/Casberi/Model/L2beatDirectory.swift"]

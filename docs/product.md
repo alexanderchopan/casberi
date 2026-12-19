@@ -20,9 +20,14 @@ scattered across apps and wallets; Casberi holds your money and shows what is
 new in the apps you use, on your phone, with no server of its own.
 
 - **For:** builders who use crypto, and crypto users who build: their own
-  money and the apps they work in. Not a team tool, not a trading terminal.
-  An app earns a place in the catalogue by keeping that person posted or
-  private; lifestyle apps (fitness, music, learning) are out.
+  money, wherever it is, and the money they earn. Not a team tool, not a
+  trading terminal.
+- **Money only (2026-12-19):** an app earns a place in the catalogue only if
+  it is about money: wallets, cards, banks, exchanges, what you earn (Stripe,
+  Polar, Dodo Payments, App Store Connect) and what keeps your money safe
+  (Walletbeat, ETHBEAT). Contacts stays because Send reads it.
+  Every other app left, so each Home and feed decision is made for one
+  product, not two.
 - **The loop:** things land, you read them, you move money. Asking a model is
   not the loop.
 - **Platforms:** iPhone and iPad. The Mac is not shipped.
@@ -149,8 +154,7 @@ One scroll and the only root.
   head lists the newest moves.
 - **Then what is new:** each app's newest thing, of any day, grouped by category; a
   category's name is a word, not a door (categories have no page on the phone),
-  and the section pill takes you to any of them. Life holds the day's calendars and
-  to-dos, your notes and Life's apps, as one section. No You section closes
+  and the section pill takes you to any of them. Life holds your notes. No You section closes
   Home (2026-12-09): a thing with no category is not news. An app's row is one bubble
   holding its icon, its name and its newest thing, as a notification does
   (2026-12-14), and opens the app's page. Each app's newest thing
@@ -770,35 +774,12 @@ its connect page. Every app's page says, in one line under its tiles, what it
 reads; a card app (MetaMask Card, Plasma One, ether.fi) has no page of its own,
 so its Connect opens the Wallet's, saying it follows the accounts added there.
 
-**Six categories, in this order:** Wallet · Build (code, shipping, monitoring,
-revenue) · Agents · Social (networks, people, mail) · Media · Life (calendars,
-to-dos, the apps you write in, files). On Home there is no Day or Notes
-section: Life is one section, what is coming first (calendars, to-dos), then each
-other Life app's newest, your notes included.
+**Categories, in this order:** Wallet · Build (what you earn: Stripe, Polar,
+Dodo Payments, App Store Connect) · Social (Contacts) · Media (Walletbeat,
+ETHBEAT) · Life (your notes). On Home there is no Day section;
+Life is your notes.
 
-**Following on GitHub** is private (nobody is followed or notified). A typed
-word searches: organisations first (one named exactly the word leads), then
-repos, then people; an organisation opens its repos, and only a tapped repo or
-person is followed. `owner/repo`, a link or `@login` follows at once. A
-followed repo brings its releases and its open issues and pull requests, or its
-releases alone: "Releases only" is each repo's choice, on its page, and the
-follow trays' switch is what a new follow starts with. At most 20 repos (the
-first by name) bring issues and pull requests; a repo past that says so on its
-page.
-
-**Claude Code sessions in the cloud** are rows that say what Claude says of
-them, never a bubble: the session's name over Claude's read, and its state at
-the edge while it is not done (Needs you, Failed, Running), which also leads
-the row in place of the app's mark. On Claude Code's page the sessions not done
-stand above the days, under their state; one that needs you or failed is in
-Home's Needs you. A session is dated by its last move, and a tap opens it on
-claude.ai (the Claude app, if installed).
-Claude Code sessions imported from the folder draw the same way: the
-session's name over your first ask, never your bubble. A ChatGPT, Claude, Grok
-or Gemini conversation that also lives on its site (an export's id, or a chat
-asked through your web session) has "Open in <site>" on its sheet.
-
-**The count.** The website says "100+ apps": the catalogue (83), plus what the
+**The count.** The catalogue (27), plus what the
 Wallet integrates without a catalogue entry: the protocols it reads (Aave,
 Morpho, Uniswap, Hyperliquid, Aerodrome, Spark), the protocols Move runs
 through (Across, CoW, Relay, Safe, Railgun, Privacy Pools, Aztec, zk.money,
@@ -821,8 +802,7 @@ under a thing is a guess.
 - **Every app has one account page:** what it is, the one way to connect, and
   its settings once connected. A connect lands you on the app's page.
 - **Kinds of door:** a key you paste, a sign-in on the web (read-only), an OAuth
-  flow, a file import, a system permission (Photos, Calendar, Health, Apple
-  Wallet).
+  flow, a file import, a system permission (Apple Wallet, Contacts).
 - **A new app** is not done until its hosts are declared and it is on the
   website's catalogue.
 - An app that cannot yet prove its reading says what it doesn't know, on its
@@ -852,11 +832,21 @@ holds.
 
 Declined or removed, and not coming back without a new decision:
 - **An ask or answer from a model.** The on-device model reads (OCR,
-  embeddings); keyed agents and Apple Intelligence answer only in the composer.
+  embeddings); no model answers in a shipping build (Private Cloud Compute
+  waits on its entitlement, `AskModel.entitled`).
+- **Every app that is not about money,** cut 2026-12-19 (identity and focus):
+  social networks and mail (Telegram, X, Bluesky, Instagram, Threads,
+  Snapchat, TikTok, Gmail, iCloud Mail), media (YouTube, Twitch, Podcasts,
+  Steam, Pinterest, Photos, RSS, Substack, Bookmarks), life (Calendar,
+  Reminders, Cal.com, Calendly, Todoist, Notion, Apple Journal, Day One,
+  Obsidian, Fileverse, Files, Dropbox), build tools (GitHub, GitLab, Hugging
+  Face, Linear, PostHog, Slack, Trello, Jira, Cloudflare, Sentry, Vercel,
+  PagerDuty, npm, PyPI, AWS), NerdWallet (a news feed, not your money) and every keyed agent (ChatGPT, Claude, Claude
+  Code, Gemini, Venice, OpenRouter, Grok, NEAR AI, Muse, your own model). The
+  Day section went with Calendar and Reminders. Casberi's own Notes stay.
 - **Markets** (prices, alerts, market search) beyond the watchlist.
 - **Devnets and testnets** (Frames, Vibenet, Hegotá, Altana, Logos, Aztec's
   testnet).
-- **Social networks beyond Bluesky** as live networks (Nostr, Farcaster cut).
 - **Lifestyle apps,** cut 2026-12-05: Apple Health, Strava, Garmin, Apple Music,
   Spotify, Duolingo, Kindle, Raindrop, Readwise; and Bankr, Radicle, Splits,
   ETH Validators. **Peer as an app** went too; Send's cash-out through Peer

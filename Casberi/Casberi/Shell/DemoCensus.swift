@@ -218,10 +218,6 @@ enum DemoCensus {
             })
         }
         // Shape-based heads the insight reader does not reach.
-        out.append(Surface(name: "awsRoom", gate: .required) {
-            AWSRoomSource.compose(things: all.filter { $0.source == "AWS" }) != nil
-                ? .ok("composed") : .empty("compose returned nil")
-        })
         out.append(Surface(name: "walletbeat.cards", gate: .required) {
             let n = WalletbeatState.cards().count
             return n > 0 ? .ok("\(n) cards") : .empty("no wallet cards read")
@@ -280,35 +276,6 @@ enum DemoCensus {
         out.append(Surface(name: "wallet.actingParties", gate: .required) {
             let lines = await WalletActingParties.probeLines()
             return lines.isEmpty ? .empty("no lines") : .ok(lines.first ?? "")
-        })
-
-        // ── Social: rosters and the inbound half ──────────────────────────
-        for source in ["Bluesky"] where sources.contains(source) {
-            out.append(Surface(name: "social.\(source)", gate: .required) {
-                let rows = all.filter { $0.source == source }
-                let text = rows.filter { !($0.postText ?? "").isEmpty }.count
-                let images = rows.filter { !$0.imageURLs.isEmpty }.count
-                let quotes = rows.filter { $0.quote != nil }.count
-                let replies = rows.filter { $0.parent != nil }.count
-                let channels = rows.filter { $0.channelName != nil }.count
-                let detail = "rows=\(rows.count) text=\(text) images=\(images) quotes=\(quotes) replies=\(replies) channels=\(channels)"
-                return (text > 0 && images > 0 && quotes > 0 && replies > 0) ? .ok(detail) : .empty(detail)
-            })
-        }
-        out.append(Surface(name: "social.inbound", gate: .required) {
-            let bsky = BlueskyStore.shared.accounts.filter(\.mine).map(\.handle)
-            guard !bsky.isEmpty else { return .empty("no account marked mine") }
-            var own = 0
-            for h in bsky {
-                own += SocialInbound.ownRecentPosts(IngestSupport.thingsByRef(context, source: "Bluesky"),
-                                                    handle: h, refPrefix: "bsky:").count
-            }
-            return own > 0 ? .ok("mine bsky=\(bsky.count) ownPosts=\(own)")
-                           : .empty("mine bsky=\(bsky.count) but no own posts eligible")
-        })
-        out.append(Surface(name: "social.likers", gate: .required) {
-            let n = SocialLikers.shared.rolls.count
-            return n > 0 ? .ok("\(n) posts with a roll") : .empty("no post has a likers roll")
         })
 
         // ── Sheets: what the newest row of each kind OFFERS ───────────────

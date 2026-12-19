@@ -28,6 +28,9 @@ struct SettingsRows: View {
     /// the person turns iCloud sync on.
     @AppStorage("icloud.sync") private var icloudSync = false
     @AppStorage(OpenOn.key) private var opensOn = OpenOn.wallet.rawValue
+    /// Private Cloud Compute answering the composer (prd §833) — the switch
+    /// the deleted Apple Intelligence seat page held, now a row that flips.
+    @AppStorage(AskModel.enabledKey) private var appleIntelligenceOn = false
     /// The highest round number the corpus has been congratulated for, so a
     /// crossing is celebrated once and never re-celebrated on the next open.
     @AppStorage("settings.thingsRung") private var celebratedRung = 0
@@ -223,12 +226,12 @@ struct SettingsRows: View {
     /// A corpus passing a round number is a real crossing, and this is the one
     /// screen that states the count — so the lock gives one bounce the first
     /// time we can say it, then never again for that rung. The ladder is
-    /// `PostHogMilestone`'s (1-2-5 × powers of ten from 100), reused rather
+    /// `MilestoneLadder`'s (1-2-5 × powers of ten from 100), reused rather
     /// than reinvented for the same reason it exists there: "every 1,000" is
     /// noise for a large corpus and unreachable for a new one. Nothing is
     /// claimed if nothing was crossed — an open with no new rung is silent.
     private func markMilestone() {
-        let rung = PostHogMilestone.reached(thingCount)
+        let rung = MilestoneLadder.reached(thingCount)
         guard rung > celebratedRung else { return }
         celebratedRung = rung
         rungBounce += 1
@@ -313,7 +316,7 @@ struct SettingsRows: View {
                     value: LanguageStore.shared.summary,
                     badge: ("globe", DS.textPrimary),
                     action: { open(.language) { languageOpen = true } }),
-        ] + nodesRows + [
+        ] + nodesRows + appleIntelligenceRows + [
             // "YOUR KEY" IS GONE FROM THIS SCREEN (prd §871, user: "we have a
             // setting in settings for 'your key'. why do we really need it
             // there? For every other thing, the user goes and connects on the
@@ -384,6 +387,22 @@ struct SettingsRows: View {
                             : mine == 1 ? String(localized: "1 of yours") : String(localized: "\(mine) of yours"),
                         badge: ("server.rack", DS.textPrimary),
                         action: { DSHaptic.selection(); openNodes() })]
+    }
+
+    /// Apple Intelligence on Private Cloud Compute answers the composer only
+    /// when turned on (prd §833). Drawn only where it can answer
+    /// (`AskModel.cloudAvailable`), so the row is never a dead control.
+    private var appleIntelligenceRows: [RowSpec] {
+        guard AskModel.cloudAvailable else { return [] }
+        return [RowSpec(title: "Apple Intelligence",
+                        value: appleIntelligenceOn ? String(localized: "On") : String(localized: "Off"),
+                        trail: .flips,
+                        badge: ("apple.intelligence", DS.textPrimary),
+                        flip: ((String(localized: "Off"), String(localized: "On")), appleIntelligenceOn),
+                        action: {
+                            DSHaptic.tap()
+                            withAnimation(DS.Motion.standard) { appleIntelligenceOn.toggle() }
+                        })]
     }
 
     private var allRows: [RowSpec] {
@@ -513,6 +532,7 @@ struct SettingsRows: View {
         case "Support": "questionmark.circle"
         case "Licenses": "doc.text"
         case "Nodes": "server.rack"
+        case "Apple Intelligence": "apple.intelligence"
         default: "sparkles"
         }
     }

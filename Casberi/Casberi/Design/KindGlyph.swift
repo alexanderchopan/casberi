@@ -232,7 +232,6 @@ enum BridgeGlyph {
         case "acorns":    return "chart.line.uptrend.xyaxis"
         case "privy":     return "square.stack.3d.up"
         case "rocket money": return "arrow.triangle.2.circlepath"
-        case "nerdwallet": return "newspaper"
         // The unstake queue's whole subject is waiting, then collecting — an
         // hourglass says that where a generic coin or chain glyph wouldn't.
         case "ether.fi":  return "hourglass"

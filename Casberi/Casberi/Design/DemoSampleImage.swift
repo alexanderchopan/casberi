@@ -3,8 +3,8 @@ import UIKit
 extension UIImage {
     /// Sample things carry bundled pictures. Each demo shot has its own asset
     /// (sample:demo-shot-5 → sample-screenshot-5), and every other picture the
-    /// demo shows is keyed by its SUBJECT (sample:pic-ig-save-3 →
-    /// sample-pic-ig-save-3), so no two rows ever draw the same image.
+    /// demo shows is keyed by its SUBJECT (sample:pic-privy-lantern →
+    /// sample-pic-privy-lantern), so no two rows ever draw the same image.
     /// An unknown ref resolves to nothing — a missing picture is a bug
     /// `DemoPictureTests` names, never a stand-in photo.
     static func demoSample(for ref: String) -> UIImage? {

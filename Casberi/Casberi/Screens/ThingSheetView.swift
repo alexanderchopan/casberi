@@ -119,14 +119,6 @@ struct ThingSheetView: View {
     @State private var nextEntry: KeyedThing?
 
     @State private var counterpartyDraft = ""
-    /// A post/cast's thread (2026-07-14) — fetched live from the source's
-    /// public API when the sheet opens a social thing (Bluesky);
-    /// the section renders only when replies exist (no dead section, no
-    /// spinner theater).
-    @State private var replies: [SocialReply] = []
-    /// Walking the thread in-app (2026-07-16) — the parent this post answers,
-    /// opened as a post sheet rather than kicked out to the browser.
-    @State private var walkingTo: SocialCard?
     /// Whoever is behind a tapped face — a person's profile card, or the
     /// address card for a wallet (prd §369 amendment).
     ///
@@ -142,7 +134,6 @@ struct ThingSheetView: View {
 
     /// Where a tapped face leads.
     enum FaceTarget: Identifiable {
-        case person(SocialProfile)
         case address(AddressBook.Entry)
         /// The person behind an address, when Contacts knows more of them
         /// than the address (prd §1774).
@@ -160,23 +151,16 @@ struct ThingSheetView: View {
         /// Track a subscription, filled in from a charge that repeats (prd
         /// §1181) — a case here for the reason `remind` is one.
         case track(String)
-        /// Follow this page's site, the Reading tray opened on its host (§1184).
-        case followSite(String)
-        /// Follow a video's channel, Media's tray opened on it (§1186).
-        case followChannel(seat: String, name: String)
         /// What you follow that brought this in, its own page (prd §1325).
         case followed(String, Following.Room)
 
         var id: String {
             switch self {
-            case .person(let profile): return "person:\(profile.id)"
             case .address(let entry):  return "address:\(entry.id)"
             case .contact(let contact): return "contact:\(contact.id)"
             case .addTo(let address): return "addTo:\(address)"
             case .remind(let ordinal, _): return "remind:\(ordinal)"
             case .track(let name): return "track:\(name)"
-            case .followSite(let host): return "followSite:\(host)"
-            case .followChannel(let seat, let name): return "followChannel:\(seat):\(name)"
             case .followed(let id, let room): return "followed:\(room.rawValue):\(id)"
             }
         }
@@ -202,10 +186,6 @@ struct ThingSheetView: View {
     /// re-evaluated many times per open. Recomputed when `safeCheck` answers,
     /// since a Safe receipt's stamp and its signer sentence both read it.
     @State private var moneyReceipt: MoneyReceipt?
-    /// A PagerDuty trigger whose incident has since resolved (sheet sweep,
-    /// 2026-10-16): the receipt states the incident's NEWEST state, read once
-    /// per open from the resolution row the bridge lands beside it.
-    @State private var incidentResolved = false
     @State private var moneySays: MoneyCommentary?
     /// The last three with this party and how many there are in all (prd
     /// §1181), read with the receipt, never in a body (§628).
@@ -318,16 +298,6 @@ struct ThingSheetView: View {
     /// The content's measured height (prd §886) — the sheet opens exactly this
     /// tall, capped by the system at its full height. nil until measured.
     @State private var fittedHeight: CGFloat?
-    /// HOW IT LANDED (prd §363, 2026-08-12) — the block that replaced the spec
-    /// table's one social row. Composed on open and again when the live
-    /// engagement read answers, so the numbers are the freshest the app has.
-    @State private var reception: SocialReception?
-    /// This person's posts already in the corpus — the `.person` shape's
-    /// second half, and the thing a profile card structurally cannot know.
-    /// Keyed, not raw (`ThingRowKeying.swift`): a snapshot held in `@State`.
-    @State private var personPosts: [KeyedThing] = []
-    /// A Telegram channel post's siblings, newest first (prd §1637).
-    @State private var channelPosts: [KeyedThing] = []
     /// How often you've paid this merchant (prd §364). Held in `@State` and
     /// read once on open rather than computed in `body`: it is a corpus fetch,
     /// and a computed property here would run it on every graph update the
@@ -359,25 +329,13 @@ struct ThingSheetView: View {
             return
         }
         let hasMedia = thing.kind == .screenshot
-            // A folder-picked image opens at the same height as a screenshot
-            // now that it draws in the same frame (prd §365).
-            || FilesIngest.isStoredPicture(thing.sourceRef)
-            // A folder-picked VIDEO for the height, and only the height
-            // (2026-08-17). It is deliberately absent from the `framedShot`
-            // test below — a video draws its own player, and the floating
-            // frame's tap opens the PHOTO viewer, which would freeze it into
-            // the one still we happened to poster it with.
-            || FilesIngest.isVideoRef(thing.sourceRef)
             || !(thing.previewImageURL ?? "").isEmpty
             // Any charted link — token, stock, PostHog metric. This read
             // Token and Stock only, so a Kalshi market (a seat since deleted)
             // opened half-height with its verbs below the fold (found 2026-07-27 when
             // the three copies of this chain were folded into ThingChart).
             || ThingChart.kind(for: thing) != nil
-            // A quoted post is a card the height of a small paragraph — the
-            // same "tall thing" the detent rule was written for, so it opens
-            // full-height rather than starting its verbs below the fold.
-            || thing.quote != nil
+
             // An article opens near-full like the page it is (prd §882): its
             // head is the room's cover and its words start under it.
             || ThingContentView.readsAsArticle(thing)
@@ -466,16 +424,14 @@ struct ThingSheetView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // EVERY SHAPE QUESTION, ANSWERED ONCE PER PASS (prd §718). Each
                 // name below is a computed property that re-derives from the
-                // record on every read, and three of them chain: `agentShape`
-                // asks `workReading`, which asks `purchaseReading`. The body
+                // record on every read, and they chain: `workReading` asks
+                // `purchaseReading`. The body
                 // read them about sixty times between the head, the content
                 // gate and the trailing blocks, so one sheet present ran the
                 // same derivation dozens of times per frame of its rise — the
                 // §646 cost, on the sheet. Shadowing under the SAME names keeps
                 // every call site and every self-test pin unchanged; the
                 // helpers outside the body still read the properties.
-                let socialShape = self.socialShape
-                let drawsSocialBody: Bool = socialShape == .post || socialShape == .notice
                 let noteShape = self.noteShape
                 let walletbeatShape = self.walletbeatShape
                 let l2beatShape = self.l2beatShape
@@ -486,17 +442,13 @@ struct ThingSheetView: View {
                 let framedChain: String? = l2beatShape == .chain ? L2beatWatch.chainID(from: thing) : nil
                 let framedWallet: String? = walletbeatShape == .wallet ? WalletbeatWatch.walletID(from: thing) : nil
                 let drawsFramedCheck: Bool = framedChain != nil || framedWallet != nil || privyApp != nil
-                let isPerson: Bool = socialShape == .person
-                let framesOwnTiles: Bool = drawsFramedCheck || isPerson
+                let framesOwnTiles: Bool = drawsFramedCheck
                     || l2beatShape != nil || walletbeatShape != nil
                 let purchaseReading = self.purchaseReading
                 let workReading = self.workReading
-                let agentShape = self.agentShape
-                let agentConversation = agentShape == .conversation ? self.agentConversation : nil
                 let linkOnlyBody = self.linkOnlyBody
                 let framedShot: Bool = moneyReceipt == nil
-                    && (thing.kind == .screenshot
-                        || FilesIngest.isStoredPicture(thing.sourceRef))
+                    && thing.kind == .screenshot
                 // THE ARTICLE HEAD (prd §882) — drawn exactly where the generic
                 // title block would have been, so every shape ahead of it in
                 // the chain below still wins, and the content view is told to
@@ -510,17 +462,11 @@ struct ThingSheetView: View {
                     && moneyReceipt == nil && !framedShot) || verticalHead
                 let chartHead: Bool = ThingChart.kind(for: thing) != nil
                 let readsAsArticle: Bool = !mediaHead && ThingContentView.readsAsArticle(thing)
-                    && moneyReceipt == nil && !framedShot && !isSocialPost
-                let ownShape: Bool = socialShape == .person || purchaseReading != nil
-                    || workReading != nil
-                let ownReading: Bool = agentConversation != nil || l2beatShape != nil
+                    && moneyReceipt == nil && !framedShot
+                let ownShape: Bool = purchaseReading != nil || workReading != nil
+                let ownReading: Bool = l2beatShape != nil
                     || privyApp != nil || walletbeatShape != nil || noteShape != nil
                 let articleHead: Bool = readsAsArticle && !ownShape && !ownReading
-                // THE POST HEAD (prd §884) — a post that leads with its person
-                // gets the article head's shape: who, the pink day, the words.
-                let postHead: Bool = isSocialPost
-                    && SocialSheetSource.eyebrowLeadsWithPerson(thing, shape: socialShape)
-                    && moneyReceipt == nil && !framedShot && !verticalHead
                 // A MOMENT (prd §892): an event, a workout, a reminder — its
                 // head, its title, and WHEN, which the sheet never drew.
                 // A chain's DEADLINE (an unlock, a name's expiry, a vote
@@ -528,26 +474,22 @@ struct ThingSheetView: View {
                 // sweep, 2026-10-16): it lands here once it is no receipt.
                 let momentHead = (thing.kind == .event || thing.kind == .reminder || isWalletMoment)
                     && moneyReceipt == nil
-                    && ThingChart.kind(for: thing) == nil && !articleHead && !postHead
+                    && ThingChart.kind(for: thing) == nil && !articleHead
                 // A CONVERSATION, A MAIL, A CHAT (prd §894): the shared head,
                 // the dial under it, the words after — they are read for pages.
                 let mailHead = thing.kind == .mail && moneyReceipt == nil
-                    && !articleHead && !postHead && !momentHead && noteShape == nil
-                let transcriptHead = socialShape == .transcript
-                let talkHead = agentConversation != nil || mailHead || transcriptHead
+                    && !articleHead && !momentHead && noteShape == nil
+                let talkHead = mailHead
                 // ANYTHING ELSE (prd §1191): the sheet's last arm, in the
                 // room's frame with its own tiles.
-                let boxedByShape: Bool = moneyReceipt != nil || framedShot || isPerson
-                    || purchaseReading != nil || workReading != nil || agentConversation != nil
+                let boxedByShape: Bool = moneyReceipt != nil || framedShot
+                    || purchaseReading != nil || workReading != nil
                     || drawsFramedCheck || l2beatShape != nil || walletbeatShape != nil
                     || noteShape != nil
-                let boxedByHead: Bool = chartHead || mailHead || transcriptHead || momentHead
-                    || postHead || mediaHead || articleHead
+                let boxedByHead: Bool = chartHead || mailHead || momentHead
+                    || mediaHead || articleHead
                 let plainHead: Bool = !boxedByShape && !boxedByHead
-                // A notice in its own frame draws the post it is about there,
-                // between the head and the tiles (prd §1636).
-                let noticeFramed: Bool = plainHead && socialShape == .notice
-                let ownHead: Bool = articleHead || postHead || framedShot || moneyReceipt != nil
+                let ownHead: Bool = articleHead || framedShot || moneyReceipt != nil
                     || mediaHead || chartHead
                     || workReading != nil
                     || (purchaseReading.map { $0.archetype != .watch } ?? false)
@@ -582,12 +524,6 @@ struct ThingSheetView: View {
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.top, DS.Space.s6)
                     .settleIn()
-                }
-                if !postHead, let parent = thing.parent {
-                    replyingToRow(parent)
-                        .padding(.horizontal, DS.Space.s4)
-                        .padding(.top, DS.Space.s2)
-                        .settleIn(delay: 0.04)
                 }
                 // The stage (B1, 2026-07-16; extended 2026-07-21 to Moved and
                 // Swapped): a wallet transfer/move/swap or a screenshot leads
@@ -789,12 +725,6 @@ struct ThingSheetView: View {
                     // the title's line half (§915) with the day; the tiles;
                     // then the picture at the box's size under them.
                     shotFrame
-                } else if socialShape == .person {
-                    // A PERSON, not a link to one (prd §363). The title slot
-                    // held "@alice started following you" at display size and
-                    // the body held a link preview of their profile page; the
-                    // face and the handle were on the record the whole time.
-                    personFrame
                 } else if let purchaseReading {
                     // The purchase receipt / watched-product card (prd §364).
                     // It REPLACES the title block for the same reason the Work
@@ -871,13 +801,10 @@ struct ThingSheetView: View {
                         .padding(.horizontal, DSRoomChassis.inset)
                         .padding(.top, DS.Space.s6)
                         .settleIn(delay: 0.1)
-                        .task(id: thing.id) { readIncidentResolved() }
                     VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
                         .padding(.top, DSRoomChassis.leadGap)
                         .settleIn(delay: 0.08)
                     dialResult
-                } else if let agentConversation {
-                    agentFrame(agentConversation)
                 } else if drawsFramedCheck {
                 // A chain, a wallet or an app's wallet in the room's frame
                 // (prd §1187), each drawing its own tiles.
@@ -921,8 +848,6 @@ struct ThingSheetView: View {
                         .settleIn(delay: 0.06)
                 } else if mailHead {
                     mailFrame
-                } else if transcriptHead {
-                    transcriptFrame
                 } else if momentHead, thing.kind == .event,
                           !thing.factList.contains(where: { $0.action == .metric }),
                           // ONLY A SLOT IN A DAY (sheet sweep, 2026-10-16): a
@@ -1005,14 +930,10 @@ struct ThingSheetView: View {
                         .padding(.top, DSRoomChassis.leadGap)
                         .settleIn(delay: 0.07)
                     dialResult
-                } else if postHead {
-                    postFrame
                 } else if mediaHead {
                     mediaFrame
                 } else if articleHead {
                     articleFrame
-                } else if socialShape == .notice {
-                    noticeFrame
                 } else {
                     plainFrame
                 }
@@ -1054,7 +975,7 @@ struct ThingSheetView: View {
                 // with no gift link that page is the account's orders list,
                 // the same URL on every order in the corpus.
                 let shapeHasBody: Bool = moneyReceipt == nil && !framedShot
-                    && socialShape != .person && noteShape == nil
+                    && noteShape == nil
                     && walletbeatShape == nil && l2beatShape == nil && privyApp == nil
                     && purchaseReading == nil
                 // A reminder with a due date says it in its head (§892).
@@ -1062,27 +983,15 @@ struct ThingSheetView: View {
                     && thing.dueAt != nil
                 let wordsDiffer: Bool = thing.content.trimmingCharacters(in: .whitespacesAndNewlines)
                     != thing.title.trimmingCharacters(in: .whitespacesAndNewlines)
-                let hasWords: Bool = drawsSocialBody || agentShape == .conversation
-                    || (!linkOnlyBody && thing.kind != .event && wordsDiffer)
+                let hasWords: Bool = !linkOnlyBody && thing.kind != .event && wordsDiffer
                 let contentShown: Bool = shapeHasBody && !dueInHead && hasWords
-                // A post's frame and a notice's draw their own body, in
-                // their own order (prd §1636).
-                if contentShown && !mediaHead && !postHead && !noticeFramed {
+                if contentShown && !mediaHead {
                     sheetContent(articleHead: articleHead, mailHead: mailHead, chartHead: chartHead)
                         .environment(\.linkInBox, plainHead)
                         // A work item's words stand on its title's column.
                         .padding(.horizontal, workReading == nil ? 0 : WorkStageView.hang)
                         .padding(.top, DS.Space.s3)
                         .settleIn(delay: 0.12)
-                }
-                // What the record knows about this chat, in words — the block
-                // that takes the spec table's `From — from your session` with
-                // it (prd §367).
-                if let agentConversation {
-                    AgentReceiptCard(reading: agentConversation)
-                        .padding(.horizontal, DS.Space.s4)
-                        .padding(.top, DS.Space.s6)
-                        .settleIn(delay: 0.16)
                 }
                 // The voice player, which is the ONE thing the generic content
                 // view drew correctly for this category — kept, because a
@@ -1091,19 +1000,6 @@ struct ThingSheetView: View {
                     ThingContentView(thing: thing)
                         .padding(.top, DS.Space.s3)
                         .settleIn(delay: 0.1)
-                }
-                // HOW IT LANDED (prd §363) — what the network reported, who
-                // liked it, and one sentence saying how it got here. It stands
-                // where the spec table stood and takes that table's `From` row
-                // with it, so the two can never say the same thing twice.
-                // A person's box already says how they came (prd §1187).
-                if let reception, !isPerson {
-                    // A post's counts and likers stand under its words
-                    // (prd §1636); the foot keeps how it got here.
-                    SocialReceptionCard(reception: postHead ? reception.footnotes : reception)
-                        .padding(.horizontal, postHead ? DSRoomChassis.leadInset : DS.Space.s4)
-                        .padding(.top, DS.Space.s6)
-                        .settleIn(delay: 0.16)
                 }
                 // HOW IT LANDED, for a note (prd §366) — how long it is, how
                 // long it takes to read, and one sentence saying where it came
@@ -1174,8 +1070,8 @@ struct ThingSheetView: View {
                 // The "Name this address?" block is deleted (prd §1350): the
                 // verb row's Save names the address, and the block said so twice.
                 let headDrawsTiles: Bool = moneyReceipt != nil || framedShot || articleHead
-                    || noteShape != nil || (talkHead && !transcriptHead) || momentHead || mediaHead
-                    || workReading != nil || framesOwnTiles || postHead || chartHead || plainHead
+                    || noteShape != nil || talkHead || momentHead || mediaHead
+                    || workReading != nil || framesOwnTiles || chartHead || plainHead
                 let purchaseAllowsDial: Bool = purchaseReading == nil || purchaseReading?.archetype == .watch
                 if !headDrawsTiles && purchaseAllowsDial {
                     // The disc dial, standardized across every sheet
@@ -1193,7 +1089,7 @@ struct ThingSheetView: View {
                     // already plain grey, so the dial changes their shape,
                     // not their weight.
                     VerbDial(thing: thing, verbs: sheetVerbs,
-                             onVerb: runVerb, onName: nil, keep: sheetKeep)
+                             onVerb: runVerb, onName: nil)
                         .padding(.top, DS.Space.s6)
                         .settleIn(delay: 0.2)
                     dialResult
@@ -1202,18 +1098,6 @@ struct ThingSheetView: View {
                 // conversation you can carry on. "Ask about this", "Copy as
                 // context" and the Pin chip are gone — the first two were the
                 // agent bar and the Copy disc said twice, and Pin is a disc now.
-                if !replies.isEmpty {
-                    // One replies renderer (2026-07-16) — the thing sheet and
-                    // the in-app walker show a reply identically, however deep
-                    // you are. Here a tap OPENS the walker (this sheet has no
-                    // navigation stack of its own); inside the walker the same
-                    // tap pushes. The section doesn't know which — it just
-                    // reports the card.
-                    SocialRepliesSection(replies: replies, source: thing.source,
-                                         open: { walkingTo = $0 })
-                        .padding(.horizontal, DS.Space.s4)
-                        .padding(.top, DS.Space.s4)
-                }
                 // THAT DAY (prd §366) — the corpus answering a question the
                 // journal app this entry came from structurally cannot.
                 if !sameDayThings.isEmpty {
@@ -1299,9 +1183,6 @@ struct ThingSheetView: View {
                 keptNoteBand
             } else if shareAtFoot, !inPane {
                 shareFootBand
-            } else if let reply = Self.chatReplyURL(thing) {
-                // A chat's way on, where it can be answered (prd §1635).
-                ChatReplyPill(network: thing.source) { openURL(reply) }
             }
         }
         // In the pane the note's three keys are the pane's header row (prd
@@ -1386,18 +1267,6 @@ struct ThingSheetView: View {
         .toolbar(onBack != nil || inlineRest ? .hidden : .automatic, for: .navigationBar)
         .onAppear {
             streamRelated()
-            if let channel = TelegramPost.channelName(thing) {
-                let id = thing.id
-                channelPosts = SocialSheetSource
-                    .recentPosts(by: channel, source: thing.source, context: modelContext, limit: 4)
-                    .filter { $0.id != id }
-                    .prefix(3)
-                    .map { $0 }
-                    .keyed
-            }
-            // An X Following post you opened is kept past its days (prd §1582).
-            XLiveFollowing.noteOpened(thing)
-            Task { replies = await SocialThread.replies(for: thing) }
             // The note anatomies (prd §366). All of it is synchronous and
             // scoped: one bounded fetch for an entry, and nothing at all for a vault note (its graph is
             // already read below). No request, no new field, no CloudKit
@@ -1448,34 +1317,11 @@ struct ThingSheetView: View {
                 previousEntry = sides.previous.map(KeyedThing.init)
                 nextEntry = sides.next.map(KeyedThing.init)
             }
-            // HOW IT LANDED (prd §363), in two passes and deliberately so: the
-            // stored snapshot composes in the first frame so the block never
-            // pops in a beat late, and the LIVE read replaces it the moment it
-            // answers. `engagement(for:)` returns nil for every source without
-            // a live counts API (X, Instagram, TikTok, Snapchat), so an
-            // archive costs no request and simply keeps its own numbers —
-            // wearing the date that says so.
             // How often this merchant has been paid (prd §364) — a corpus read,
             // so it happens once here rather than in `body`.
             if purchaseReading?.archetype == .receipt {
                 purchaseRecurrence = PurchaseStageSource.recurrence(
                     for: thing, context: modelContext)
-            }
-            if let shape = socialShape {
-                reception = SocialSheetSource.reception(
-                    for: thing, shape: shape, live: nil, context: modelContext)
-                Task {
-                    guard let live = await SocialThread.engagement(for: thing),
-                          thing.isLive else { return }
-                    reception = SocialSheetSource.reception(
-                        for: thing, shape: shape, live: live, context: modelContext)
-                }
-                if shape == .person, let handle = thing.authorHandle, !handle.isEmpty {
-                    personPosts = SocialSheetSource
-                        .recentPosts(by: handle, source: thing.source,
-                                     context: modelContext)
-                        .keyed
-                }
             }
             // The deadline hiding in a screenshot's own OCR text (prd §282).
             // Scoped to the kinds whose text is machine-read and therefore
@@ -1569,17 +1415,10 @@ struct ThingSheetView: View {
             }
             Button("Cancel", role: .cancel) { identityTarget = nil }
         }
-        // Walking the thread in-app (2026-07-16) — the parent this post
-        // answers, or a reply under it. A read: no consent gate, the standing
-        // rule for the thread section it grew out of.
-        .dsOneSheet(item: $walkingTo, pushes: { _ in pushesHere }) { card in
-            SocialPostSheet(post: card, source: thing.source)
-        }
         // Whoever is behind a tapped face — a person theirs to watch from
         // here, or the address card for a wallet (prd §369 amendment).
         .dsOneSheet(item: $faceTarget, pushes: { _ in pushesHere }) { target in
             switch target {
-            case .person(let profile): SocialProfileCard(profile: profile)
             case .address(let entry):  AddressCard(entry: entry)
             // No Send or Pay from here: this sheet stands under the person's,
             // and its own Send tile is the door to Move (prd §1774).
@@ -1591,18 +1430,8 @@ struct ThingSheetView: View {
                     .environment(chrome)
             case .remind(_, let text):
                 NoteRemindTray(note: thing, item: text)
-            case .followChannel(let seat, let name):
-                FollowTrackTray(room: .media, seat: seat, initialQuery: name)
-                    .environment(chrome)
-                    .environment(bridges)
-                    .environment(\.modelContext, modelContext)
             case .followed(let id, let room):
                 FollowingSheet(id: id, room: room)
-                    .environment(chrome)
-                    .environment(bridges)
-                    .environment(\.modelContext, modelContext)
-            case .followSite(let host):
-                ReadingFindSheet(initialQuery: host)
                     .environment(chrome)
                     .environment(bridges)
                     .environment(\.modelContext, modelContext)
@@ -1709,16 +1538,9 @@ struct ThingSheetView: View {
         // bridge said after ` — ` — the game, the board, the verb — is one
         // quiet line under it, never inside the head with a dash.
         let seam = TitleSeam.split(thing.title)
-        let words = isSocialPost ? postWords : seam.name
-        let rung = Self.titleRung(for: words)
+        let rung = Self.titleRung(for: seam.name)
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            Group {
-                if isSocialPost {
-                    Text(linkedWords(words))
-                } else {
-                    Text(seam.name)
-                }
-            }
+            Text(seam.name)
             .dsText(rung.style)
             .foregroundStyle(DS.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
@@ -1726,7 +1548,7 @@ struct ThingSheetView: View {
                    alignment: .leading)
             // The words are what people copy a phrase out of — every rung.
             .textSelection(.enabled)
-            if !isSocialPost, let line = seam.line {
+            if let line = seam.line {
                 Text(verbatim: line)
                     .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
@@ -1783,85 +1605,11 @@ struct ThingSheetView: View {
     /// wants.
     private static let readingMeasure: CGFloat = 560
 
-    /// The post's own words — the full text when the record carries it, else
-    /// the title (posts landed before `postText` existed, until a refresh heals
-    /// them). Never a permalink.
-    /// One definition (prd §363) — `SocialSheetSource.words` is what the
-    /// shape decision itself measured, so the sheet can never set as a hero
-    /// something the classifier didn't count as words.
-    private var postWords: String {
-        SocialSheetSource.words(for: thing)
-    }
-
-    /// The post's words with their URLs live (2026-08-02). A post that says
-    /// "read this: example.com/thing" was printing that address as inert
-    /// characters — the one door the writer actually put in their own sentence,
-    /// and the sheet's "Open" verb can only ever offer the FIRST link it finds,
-    /// so a post with two carried one and swallowed the other.
-    ///
-    /// Only in the SHEET, never in a feed row: a row is a read with one
-    /// gesture (ruling 2026-07-16), so a second tap target inside it would be
-    /// the same half-open trap the sibling-`.sheet` bug was.
-    ///
-    /// Colour is the whole signal — no underline, which would be a hairline
-    /// through running text. `openURL` comes from the environment, so an inline
-    /// link inherits the same "leaving is a verb" wrapper Composer installs for
-    /// the agent's Stack that every `.openURL` verb here already gets.
-    ///
-    /// The body moved to `ProseLinks` (2026-08-12) when the same treatment
-    /// reached every other prose surface — one definition, so a post's links
-    /// and a note's links can't drift apart.
-    private func linkedWords(_ words: String) -> AttributedString {
-        ProseLinks.rendered(words)
-    }
-
-    /// The post this one answers, above the words, where every client puts it.
-    ///
-    /// A CARD since prd §363, not the label it was: "Replying to @alice" names
-    /// a person and withholds the sentence, so a reply read as a non sequitur
-    /// unless you already remembered the conversation — and the parent's own
-    /// words were on the record the whole time. A tap still walks into it.
-    private func replyingToRow(_ parent: SocialCard) -> some View {
-        ReplyingToCard(parent: parent, source: thing.source) { walkingTo = parent }
-    }
-
-    /// The post it answers is one of yours: a handle you marked yours.
-    private func parentIsYours(_ parent: SocialCard) -> Bool {
-        !parent.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            // The demo's own handle is "you"; a real one is a domain.
-            && (FeedScreen.socialMyHandles.contains(SocialToYou.normalized(parent.handle)) || parent.handle == "you")
-    }
-
     // MARK: - Eyebrow (source icon · kind · age)
 
     private var eyebrow: some View {
         HStack(spacing: DS.Space.s2) {
-            // A social post leads with the PERSON who said it — their face and
-            // handle, not the network's mark (the hue wash already names the
-            // network). The feed rows lead with faces; the sheet should too
-            // (2026-07-14). Everything else keeps the source mark + kind tag.
-            // Every social shape EXCEPT a transcript: a conversation's
-            // `authorHandle` is the thread's own name (Instagram's DM import
-            // stamps the title there), so wearing it as "@Chat with Sarah"
-            // would introduce a conversation as a person. A transcript keeps
-            // the source line it always had.
-            if SocialSheetSource.eyebrowLeadsWithPerson(thing, shape: socialShape) {
-                // The face, and whether it is a DOOR (prd §363). It leads with
-                // the person on every social source now, not just the three
-                // with a profile API — an archived tweet introducing itself as
-                // "Note · 3y ago" was the sheet forgetting who wrote it. Where
-                // there is no avatar (an X archive stamps a handle and no
-                // picture) the source's own mark stands in, so the line is
-                // never a naked handle.
-                socialFace
-                // WHY this post is here rides the sentence when there's a
-                // reason worth stating ("@dwr · in /design · 2h ago") — a
-                // liked cast, a channel cast, and your own post used to read
-                // identically (2026-07-16).
-                Text(eyebrowLine)
-                    .dsText(.label15)
-                    .foregroundStyle(DS.textTertiary)
-            } else {
+            Group {
                 // The source's own mark names the wash above it — the 6px dot
                 // died with the hue ruling (2026-07-10). BridgeIcon falls back
                 // to the glyph-on-hue circle for sources without a bundled
@@ -1903,49 +1651,6 @@ struct ThingSheetView: View {
                     sourceLine
                 }
             }
-        }
-    }
-
-    /// The author's face, a door where a door can lead somewhere (prd §363).
-    ///
-    /// Split out of the eyebrow because it now has four combinations rather
-    /// than one — avatar or mark, door or label — and spelling them inline
-    /// made the eyebrow's own `if` unreadable.
-    @ViewBuilder private var socialFace: some View {
-        if facesAreDoors {
-            // The face is a door to the person (2026-07-16) — tap it and you
-            // can watch them, wherever you met them.
-            Button {
-                openAuthorProfile()
-            } label: {
-                faceMark
-            }
-            .buttonStyle(PressSpring())
-            .dsHover()
-            // A bare face: the only control here with no word in it.
-            .accessibilityLabel(Text("Open profile"))
-            .dsTooltip(String(localized: "Open profile"))
-        } else {
-            faceMark
-        }
-    }
-
-    /// The author's profile card — the eyebrow face's door, and the post
-    /// head's (prd §884).
-    private func openAuthorProfile() {
-        faceTarget = .person(SocialProfile(
-            source: thing.source, handle: thing.authorHandle ?? "",
-            displayName: nil, bio: nil, avatarURL: thing.authorAvatarURL))
-    }
-
-    @ViewBuilder private var faceMark: some View {
-        if let avatar = thing.authorAvatarURL, !avatar.isEmpty {
-            RemoteThumb(urlString: avatar, size: DS.Face.badge,
-                        fallback: thing.source, circular: true)
-                .coinFlip(trigger: thing.id)
-        } else {
-            BridgeIcon(name: thing.source, size: DS.Face.badge, circular: true)
-                .coinFlip(trigger: thing.id)
         }
     }
 
@@ -2056,26 +1761,6 @@ struct ThingSheetView: View {
             after()
         }
     }
-
-    /// The social anatomy this thing wears, or nil for none (prd §363).
-    ///
-    /// This REPLACED `isSocialPost`, which asked `SocialThread.isSocial` — a
-    /// set of three source names — and so refused the treatment to X,
-    /// Instagram, TikTok and Snapchat, every one of which stamps the same
-    /// fields. `SocialSheet.shape` asks about the RECORD instead.
-    private var socialShape: SocialSheet.Shape? {
-        SocialSheetSource.shape(for: thing)
-    }
-
-    /// A thing whose words are the hero. The title slot, the reading measure
-    /// and the content route all key off this.
-    private var isSocialPost: Bool { socialShape == .post }
-
-    /// A thing whose body is a social one — pictures and the card for the post
-    /// (prd §704). A NOTICE joins a post here and DELIBERATELY NOT in
-    /// `isSocialPost` above: its hero is the notice sentence on `title`, not
-    /// the post's words, which is the whole difference between the two shapes.
-    private var drawsSocialBody: Bool { socialShape == .post || socialShape == .notice }
 
     // MARK: - The note anatomies (prd §366)
 
@@ -2515,7 +2200,7 @@ struct ThingSheetView: View {
         Image(systemName: glyph)
             .dsGlyph(.feature, weight: .regular)
             .foregroundStyle(DS.textPrimary)
-            .frame(width: AgentDestinationKeys.side, height: AgentDestinationKeys.side)
+            .frame(width: AgentWideKey.side, height: AgentWideKey.side)
             .background(DS.surfaceRaised, in: Circle())
             .dsTapTarget(Circle())
             .dsHover()
@@ -2580,7 +2265,7 @@ struct ThingSheetView: View {
     /// The replies under a note's head, in one line: its words come after.
     @ViewBuilder private var noteDial: some View {
         VerbDial(thing: thing, verbs: sheetVerbs,
-                 onVerb: runVerb, onName: nil, keep: sheetKeep, line: true)
+                 onVerb: runVerb, onName: nil, line: true)
             .padding(.top, DS.Space.s6)
         dialResult
     }
@@ -2716,45 +2401,6 @@ struct ThingSheetView: View {
         return sender.contains("@") ? sender : nil
     }
 
-    /// "Ada" out of "Chat with Ada" or "Messages with Ada", "Climbing" out
-    /// of "Messages in Climbing" (`LiveMessages.chatName`, prd §1660).
-    static func chatName(_ title: String) -> String {
-        LiveMessages.chatName(title)
-    }
-
-    /// "Telegram · 6,310 messages", or "@mia · 6,310 messages" where the
-    /// person has a handle of their own (prd §1635): the face's badge
-    /// already names the network.
-    static func chatLine(_ thing: Thing) -> String {
-        let lead = chatHandle(thing).map { "@" + $0 } ?? thing.source
-        guard let n = thing.messageCount, n > 0 else { return lead }
-        return "\(lead) · " + String(localized: "\(n) messages")
-    }
-
-    /// A person chat's other person's handle, when the read stamped one that
-    /// is a handle and not their name again.
-    static func chatHandle(_ thing: Thing) -> String? {
-        guard ChatFace.isPersonChat(thing), let handle = thing.authorHandle,
-              !handle.isEmpty, handle.count <= 32, handle != chatName(thing.title),
-              handle.allSatisfy({ ($0.isLetter || $0.isNumber) && $0.isASCII || $0 == "_" || $0 == "." })
-        else { return nil }
-        return handle
-    }
-
-    /// Where a chat is answered (prd §1635, §2032): a live Telegram
-    /// one-to-one opens in Telegram's app when it is on this phone, with or
-    /// without a public username; without the app a username opens on the
-    /// web. Anything else draws no pill — a group's chat has no link, your
-    /// Saved Messages need no reply, and the demo's people are made up.
-    static func chatReplyURL(_ thing: Thing) -> URL? {
-        guard !DemoMode.isActive, ChatFace.isPersonChat(thing),
-              let ref = thing.sourceRef, thing.title != String(localized: "Saved Messages")
-        else { return nil }
-        let handle = chatHandle(thing).flatMap { TelegramChannel.isValidHandle($0) ? $0 : nil }
-        return TelegramMessages.replyURL(ref: ref, handle: handle,
-                                         appInstalled: HandOffState.installedSchemes.contains("tg"))
-    }
-
     /// The body, with the two per-source facts the renderer needs (prd §399):
     /// is this really markdown, and does `[[this]]` mean anything here.
     ///
@@ -2810,29 +2456,6 @@ struct ThingSheetView: View {
             guard let item = NoteReminders.item(at: ordinal, in: tickedBody ?? thing.content) else { return }
             faceTarget = .remind(ordinal: ordinal, text: item)
         } : nil)
-    }
-
-    /// Whether the face in the eyebrow is a DOOR. Only the three networks with
-    /// a profile lookup behind them: `SocialProfileCard`'s one real verb is
-    /// Watch, and on X or an Instagram export it can never succeed — a control
-    /// that opens a card whose only action is impossible is the dead control
-    /// the honesty law bans (the same reasoning `SocialRepliesSection` already
-    /// applies to a GitHub commenter's avatar).
-    private var facesAreDoors: Bool { SocialThread.isSocial(thing.source) }
-
-    /// The author's handle without Bluesky's ".bsky.social" tail — the name
-    /// the person knows.
-    private var authorShortHandle: String {
-        SocialThread.shortHandle(thing.authorHandle ?? "")
-    }
-
-    /// "@dwr · in /design · 2h ago" — who, why (when there's a why), when.
-    private var eyebrowLine: String {
-        let age = "\(shortTime(thing.capturedAt)) ago"
-        guard let why = SocialThread.contextPhrase(for: thing) else {
-            return "@\(authorShortHandle) · \(age)"
-        }
-        return "@\(authorShortHandle) · \(why) · \(age)"
     }
 
     // MARK: - Spec table (Gallery's graft — labels change per kind)
@@ -3232,53 +2855,10 @@ struct ThingSheetView: View {
             }
     }
 
-    /// THE FOURTH TILE ON EVERY OTHER SHEET (prd §1184): Follow the person
-    /// behind a post (the profile card's own act, `SocialPeople.watch`), or
-    /// the site behind a page you do not follow yet (Reading's tray, opened on
-    /// its host). Nil when you already do, or there is no one to follow.
-    private var sheetKeep: VerbDial.Keep? {
-        if SocialThread.isSocial(thing.source), let handle = thing.authorHandle, !handle.isEmpty,
-           !SocialPeople.isWatched(handle: handle, source: thing.source) {
-            let profile = SocialProfile(source: thing.source, handle: handle, displayName: nil,
-                                        bio: nil, avatarURL: thing.authorAvatarURL)
-            return VerbDial.Keep(label: String(localized: "Follow"), glyph: ScopeTileGlyph.watch,
-                                 whole: String(localized: "Follow \(PostSheetBox.title(thing))")) {
-                guard SocialPeople.watch(profile) else {
-                    chrome.flash(String(localized: "Already following @\(profile.shortHandle)."))
-                    return
-                }
-                chrome.flash(String(localized: "Following @\(profile.shortHandle)."), tone: .success)
-                Task { await SocialPeople.sync(source: profile.source, context: modelContext) }
-            }
-        }
-        guard thing.kind == .link, bridges != nil,
-              let page = thing.externalLink ?? (thing.content.hasPrefix("http") ? thing.content : nil),
-              let host = ReadingRoom.host(of: page) else { return nil }
-        let followed = Set(RSSStore.shared.feeds.compactMap { ReadingRoom.host(of: $0.url) })
-        guard !ReadingRoom.covered(host, by: followed),
-              RoomAccounts.roomSources(RoomAccounts.readingRoom).contains(thing.source) else { return nil }
-        return VerbDial.Keep(label: String(localized: "Follow"), glyph: ScopeTileGlyph.subscriptions) {
-            faceTarget = .followSite(host)
-        }
-    }
-
     /// Where a media thing plays: its page.
     private var mediaLink: URL? {
         let raw = thing.externalLink ?? thing.content
         return raw.hasPrefix("http") ? URL(string: raw) : nil
-    }
-
-    /// The fourth tile (prd §1186): a video or a podcast Follows its
-    /// channel, Media's tray opened on the name, while you don't follow it.
-    private var mediaKeep: VerbDial.Keep? {
-        guard MediaSheetBox.isVideo(thing) || thing.source == "Podcasts",
-              let channel = thing.authorHandle?.trimmingCharacters(in: .whitespaces), !channel.isEmpty,
-              bridges != nil,
-              !FollowingReading.shared.items(for: .media).contains(where: {
-                  $0.name.caseInsensitiveCompare(channel) == .orderedSame }) else { return nil }
-        return VerbDial.Keep(label: String(localized: "Follow"), glyph: ScopeTileGlyph.subscriptions) {
-            faceTarget = .followChannel(seat: thing.source, name: channel)
-        }
     }
 
     /// The shelf's header names what it lists, never the artist or channel
@@ -3726,42 +3306,10 @@ struct ThingSheetView: View {
         return PurchaseStageSource.reading(for: thing)
     }
 
-    /// The agent anatomy, when this row has one (prd §367).
-    ///
-    /// Sibling to `moneyReceipt` and `workReading`, and gated behind BOTH for
-    /// the same reason they are gated behind each other: a row wears one
-    /// anatomy. (Cursor was the case that mattered — its runs sat in the Agents
-    /// category and were drawn by the Work receipt — until the seat was
-    /// deleted, prd §1049.)
-    private var agentShape: AgentSheet.Shape? {
-        guard thing.isLive, moneyReceipt == nil, workReading == nil else { return nil }
-        return AgentSheetSource.shape(for: thing)
-    }
-
-    /// The conversation reading. Computed once per body evaluation and handed
-    /// to the head, the turns and the receipt, so the three can never disagree
-    /// about how many turns there were.
-    private var agentConversation: AgentSheet.Conversation? {
-        guard agentShape == .conversation else { return nil }
-        return AgentSheetSource.conversation(for: thing)
-    }
-
     /// The primitives `WorkStage` reads. Built once so the reading and the
     /// clause detail below can't be derived from two different snapshots.
     private var workRow: WorkStage.Row {
-        var row = WorkStage.Row(thing)
-        if incidentResolved, !row.tags.contains("Resolved") { row.tags.append("Resolved") }
-        return row
-    }
-
-    /// Whether this PagerDuty trigger's incident has a resolution row.
-    private func readIncidentResolved() {
-        guard thing.isLive, thing.source == "PagerDuty",
-              let ref = thing.sourceRef, ref.hasPrefix("pagerduty:incident:") else { return }
-        let resolved = PagerDutyShape.resolvedRef(id: String(ref.dropFirst("pagerduty:incident:".count)))
-        var d = FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == resolved })
-        d.fetchLimit = 1
-        incidentResolved = ((try? modelContext.fetch(d)) ?? []).contains(where: \.isLive)
+        WorkStage.Row(thing)
     }
 
     /// The box's small line, minus a qualifier that only restates the due
@@ -3953,22 +3501,6 @@ struct ThingSheetView: View {
         return Verb(label: "Dropbox", icon: "arrow.up.forward.app", action: .openURL(url))
     }
 
-    /// THE DOOR BACK TO THE CHAT (2026-12-06): an agent conversation that
-    /// also lives on its site (an export's id, a chat asked through your
-    /// web session) opens there, where it carries on. Scoped to the four
-    /// agent sites, never by "there is an `externalLink`" (`episodeVerb`).
-    private var agentChatVerb: Verb? {
-        guard thing.isLive, thing.kind == .chat,
-              let raw = thing.externalLink?.trimmingCharacters(in: .whitespacesAndNewlines),
-              let url = URL(string: raw), url.scheme == "https",
-              let host = url.host,
-              let name = ["chatgpt.com": "ChatGPT", "claude.ai": "Claude",
-                          "grok.com": "Grok", "gemini.google.com": "Gemini"][host]
-        else { return nil }
-        return Verb(label: String(localized: "Open in \(name)"), icon: "arrow.up.forward.app",
-                    action: .openURL(url))
-    }
-
     private var xPostVerb: Verb? {
         guard thing.isLive, thing.kind == .note,
               thing.source == "X",
@@ -4002,88 +3534,6 @@ struct ThingSheetView: View {
         return out
     }
 
-    /// A person in the room's frame (prd §1187): the handle is the title,
-    /// the face leads the box, then the tiles and what of theirs you have.
-    @ViewBuilder
-    private var personFrame: some View {
-        // In the room's frame since prd §1187: the handle is the
-        // title, the face leads the box, then the tiles and what
-        // of theirs you already have.
-        let handle = thing.authorHandle ?? ""
-        // WHO THEY ARE (prd §1651, amends §1397 for a follow): the face, the
-        // name, the handle and when, their own bio; the tiles under it.
-        PersonSheetHead(thing: thing, onFace: {
-            faceTarget = .person(SocialProfile(
-                source: thing.source, handle: handle,
-                displayName: nil, bio: thing.summary,
-                avatarURL: thing.authorAvatarURL))
-        })
-            .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
-            .settleIn(delay: 0.06)
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil,
-                 keep: sheetKeep)
-            .padding(.top, DS.Space.s6)
-            .settleIn(delay: 0.08)
-        dialResult
-        if !personPosts.isEmpty {
-            MoneyHistoryRows(title: String(localized: "Lately"), rows: personPosts,
-                             onOpen: { walkingToScope = .none; walkingToNote = KeyedThing($0) })
-                .padding(.top, DS.Space.s6)
-                .settleIn(delay: 0.12)
-        }
-    }
-
-    /// An agent chat in the room's frame (prd §1191): its title, the box of
-    /// what you asked and the reply's first words, the tiles (Continue
-    /// fourth), then the turns.
-    @ViewBuilder
-    private func agentFrame(_ reading: AgentSheet.Conversation) -> some View {
-        // THE CENTRED HEAD (prd §1398): the agent's mark, the conversation's
-        // name, the app with the day; the tiles; the opening turns under them.
-        SheetPartyHead(name: reading.hero, day: thing.capturedAt,
-                       line: BridgeCatalog.seatName(forSource: thing.source)) {
-            BridgeIcon(name: thing.source, size: DS.Face.row, circular: true)
-        }
-            .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
-            .settleIn(delay: 0.06)
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil,
-                 keep: continueKeep(reading), line: true)
-            .padding(.top, DSRoomChassis.leadGap)
-            .settleIn(delay: 0.08)
-        dialResult
-        AgentChatBox(thing: thing, reading: reading)
-            .padding(.horizontal, DSRoomChassis.inset)
-            .padding(.top, DS.Space.s6)
-            .settleIn(delay: 0.1)
-    }
-
-    /// A chat with a person in the room's frame (prd §1191): the person, the
-    /// box of how much, the tiles, then the chat whole (§1580).
-    @ViewBuilder
-    private var transcriptFrame: some View {
-        // THE CENTRED HEAD (prd §1398): the app's mark, the chat's name, the
-        // app with the day; the tiles; the network and the count under them,
-        // and the chat whole below (prd §1580).
-        // Who it's with leads, the network its badge, and the count rides the
-        // head's line (prd §1615): the row under the tiles that said
-        // "Telegram · 6,310 messages" beside a second logo is deleted.
-        // A chat whose messages carry their times dates them there, so the
-        // head's day goes (prd §1635).
-        SheetPartyHead(name: Self.chatName(thing.title),
-                       day: LiveMessagesLanding.sentTimes(thing).isEmpty ? thing.capturedAt : nil,
-                       line: Self.chatLine(thing)) {
-            if ChatFace.isPersonChat(thing) {
-                ChatFaceMark(thing: thing, size: DS.Face.row, badge: true)
-            } else {
-                BridgeIcon(name: thing.source, size: DS.Face.row, circular: true)
-            }
-        }
-            .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
-            .settleIn(delay: 0.06)
-        // The conversation comes next, the tiles after it (prd §1651): the
-        // body's own dial draws them under the chat.
-    }
-
     /// Anything else in the room's frame (prd §1191): its title, the box of
     /// the thing (its picture, the title's line half, its words — never its
     /// site), the tiles.
@@ -4108,48 +3558,9 @@ struct ThingSheetView: View {
         ThingSheetBox(thing: thing, headed: true)
             .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.top, DS.Space.s6)
-            // A document's first page, read once and kept (prd §1192).
-            .task(id: thing.id) {
-                guard FileFirstPage.applies(thing) else { return }
-                _ = await FileFirstPage.readAndKeep(thing)
-            }
-        VerbDial(thing: thing, verbs: plainVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep)
+        VerbDial(thing: thing, verbs: plainVerbs, onVerb: runVerb, onName: nil)
             .padding(.top, DSRoomChassis.leadGap)
             .settleIn(delay: 0.08)
-        dialResult
-    }
-
-    /// A NOTICE IN THE ONE FRAME (prd §1386, the 2026-10-17 design audit:
-    /// the sheet was titled "X", drew X three times and a lone "Today"). Its
-    /// sentence is its name (§915), the box is the person it is from — face,
-    /// handle, the app and when, the post box's own person shape — then the
-    /// post it is about, drawn as a post, and the tiles under it (§1636).
-    @ViewBuilder
-    private var noticeFrame: some View {
-        // THE CENTRED HEAD (prd §1397): the person it is from, the
-        // sentence as the name, the handle and the app with the day.
-        SheetPartyHead(name: TitleSeam.split(thing.title).name, day: thing.capturedAt,
-                       line: "@\(SocialThread.shortHandle(thing.authorHandle ?? "")) · \(thing.source)",
-                       onFace: facesAreDoors ? openAuthorProfile : nil) {
-            PostSheetBox.rowFace(thing)
-        }
-            .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
-            .settleIn(delay: 0.06)
-        // THE POST IT IS ABOUT, AS A POST (prd §1636): its face and handle,
-        // the words whole in reading type, its pictures — then the tiles.
-        // Under the tiles as grey context it was the least of the sheet.
-        if let quote = thing.quote {
-            SocialQuoteCard(card: quote, source: thing.source, full: true)
-                .padding(.horizontal, DSRoomChassis.leadInset)
-                .padding(.top, DS.Space.s6)
-                .settleIn(delay: 0.08)
-        }
-        SocialPostContent(thing: thing, parts: [.pictures])
-            .padding(.top, DS.Space.s3)
-            .settleIn(delay: 0.1)
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep)
-            .padding(.top, DSRoomChassis.leadGap)
-            .settleIn(delay: 0.12)
         dialResult
     }
 
@@ -4414,15 +3825,12 @@ struct ThingSheetView: View {
     /// The thing's own content. A charted row is handed the sheet's tiles to
     /// stand under its boxed price (prd §1188).
     private func sheetContent(articleHead: Bool, mailHead: Bool, chartHead: Bool) -> some View {
-        // WHAT THE BOX ALREADY DREW (the redundancy sweep, 2026-10-16): an
-        // agent chat's opening turns; the plain frame's picture, words and a
-        // contact's face are added by `PlainBoxDrawn`, which reads the frame
-        // from `linkInBox`. A chat with a person draws none of its messages in
-        // the box (prd §1580).
-        let agentConversation = self.agentConversation
-        var drawn = SheetBoxDrawn()
-        if let agentConversation { drawn.firstTurns = AgentChatBox.turnsDrawn(agentConversation) }
-        return ThingContentView(thing: thing, agent: agentConversation,
+        // WHAT THE BOX ALREADY DREW (the redundancy sweep, 2026-10-16): the
+        // plain frame's picture, words and a contact's face are added by
+        // `PlainBoxDrawn`, which reads the frame from `linkInBox`. A chat with
+        // a person draws none of its messages in the box (prd §1580).
+        let drawn = SheetBoxDrawn()
+        return ThingContentView(thing: thing,
                                 articleArt: !articleHead,
                                 mailSender: !mailHead)
             .environment(\.priceHeadDrawn, chartHead)
@@ -4433,111 +3841,12 @@ struct ThingSheetView: View {
 
     @ViewBuilder
     private func chartTiles(keep: VerbDial.Keep?) -> some View {
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: keep ?? sheetKeep)
+        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: keep)
         dialResult
     }
 
     /// A picture under the tiles (prd §1397): a post's, an article's.
     static let sheetArtHeight: CGFloat = 200
-
-    /// A post's sheet READS LIKE THE POST (prd §1636, amends §1397 for a
-    /// post): the person on one line, what it answers, the words in reading
-    /// type with their links, the pictures at their own shape, the post it
-    /// quotes, how it landed — and only then the tiles, and the rest of the
-    /// thread under them. The centred head stood the tiles between who said
-    /// it and what they said.
-    @ViewBuilder
-    private var postFrame: some View {
-        // What a reply answers stands over the person who answered it (prd
-        // §1651): the conversation reads top to bottom.
-        if let parent = thing.parent {
-            Group {
-                if parentIsYours(parent) {
-                    // Your own words, on your side, as Home sets them.
-                    YourWordsReply(words: parent.text) { walkingTo = parent }
-                        .padding(.trailing, HomeSlipPaper.margin)
-                        .padding(.leading, HomeSlipPaper.short)
-                } else {
-                    replyingToRow(parent)
-                        .padding(.horizontal, DSRoomChassis.leadInset)
-                }
-            }
-            .padding(.top, onBack == nil ? DS.Space.s8 : DS.Space.s4)
-        }
-        // **THE POST IS ONE BUBBLE, SAID TO YOU (owner, 2026-12-15):** who,
-        // the words, the pictures and how it landed. Its insides keep the
-        // rows' column; the bubble reaches the bubbles' edge past them.
-        VStack(alignment: .leading, spacing: 0) {
-        PostSheetHead(thing: thing, name: PostSheetBox.title(thing),
-                      onFace: facesAreDoors ? openAuthorProfile : nil)
-                        .settleIn(delay: 0.06)
-        // Whose post a channel's forward repeats, over its words (prd §1637).
-        if let forwarded = TelegramPost.forwardedFrom(thing) {
-            TelegramForwardLine(name: forwarded)
-                .padding(.horizontal, DSRoomChassis.leadInset)
-                .padding(.top, DS.Space.s4)
-                .settleIn(delay: 0.07)
-        }
-        let words = SocialSheetSource.words(for: thing)
-        if !words.isEmpty {
-            // A short post at the size it reads at on its own (prd §1651).
-            Text(ProseLinks.rendered(words))
-                .dsText(PostWords.isDisplay(words) ? .heading28 : .reading20)
-                .fontWeight(PostWords.isDisplay(words) ? .semibold : .regular)
-                .foregroundStyle(DS.textPrimary)
-                .textSelection(.enabled)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, DSRoomChassis.leadInset)
-                .padding(.top, DS.Space.s4)
-                .settleIn(delay: 0.08)
-        }
-        // With neither, its empty stack left a gap over the counts.
-        if thing.quote != nil || thing.previewImageURL != nil || !thing.imageURLs.isEmpty || thing.previewImageData != nil {
-            SocialPostContent(thing: thing, parts: [.pictures, .quote])
-                .padding(.top, DS.Space.s4)
-                .settleIn(delay: 0.1)
-        }
-        // A channel post's views, as the page worded them (prd §1637).
-        if let views = TelegramPost.views(thing) {
-            TelegramViewsLine(views: views)
-                .padding(.horizontal, DSRoomChassis.leadInset)
-                .padding(.top, DS.Space.s3)
-                .settleIn(delay: 0.11)
-        }
-        // How it landed, under the post (prd §1636): the counts with their
-        // nouns and who liked it. The foot keeps how it got here.
-        if let landing = reception?.landing, !landing.isEmpty {
-            SocialReceptionCard(reception: landing, inline: true)
-                .padding(.horizontal, DSRoomChassis.leadInset)
-                .padding(.top, DS.Space.s3)
-                .settleIn(delay: 0.12)
-        }
-        }
-        .padding(.vertical, DS.Space.s4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            DSBubble.told(HomeSlipPaper.corner).fill(DSBubble.quiet)
-                .padding(.horizontal, HomeSlipPaper.margin)
-        }
-        .padding(.top, thing.parent != nil ? DSBubble.gap : (onBack == nil ? DS.Space.s6 : DS.Space.s4))
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep)
-            .padding(.top, DS.Space.s4)
-            .settleIn(delay: 0.14)
-        dialResult
-        SocialPostContent(thing: thing, parts: [.thread])
-            .padding(.top, DS.Space.s6)
-        // The channel's other posts, its subscribers trailing (prd §1637).
-        // "More posts": the head above already names the channel, and its
-        // name beside the count was cut to "More from Crimp &…".
-        if !channelPosts.isEmpty, TelegramPost.isChannelPost(thing) {
-            MoneyHistoryRows(title: String(localized: "More posts"), rows: channelPosts,
-                             trailing: TelegramPost.subscribers(thing)
-                                .map { String(localized: "\($0) subscribers") },
-                             onOpen: { walkingToScope = .none; walkingToNote = KeyedThing($0) })
-                .padding(.top, DS.Space.s6)
-                .settleIn(delay: 0.16)
-        }
-    }
 
     /// A mail in the room's frame (prd §1188): the sender is the title, the
     /// subject leads the box, then the tiles, then the message.
@@ -4571,11 +3880,6 @@ struct ThingSheetView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.top, DS.Space.s6)
-        if let attached = thing.factList.first(where: { $0.label == MailIngest.attachedLabel })?.value {
-            DSStamp(word: attached, glyph: "paperclip")
-                .padding(.horizontal, DSRoomChassis.leadInset)
-                .padding(.top, DS.Space.s2)
-        }
     }
 
     /// An article in the room's frame (prd §1188): the publication is the
@@ -4598,13 +3902,12 @@ struct ThingSheetView: View {
         // the picture. It goes to the sheet's foot, as a note's page keeps
         // it (`shareFootBand`); the pane keeps its header row.
         let verbs = sheetVerbs
-        let keep = sheetKeep
-        if verbs.isEmpty && keep == nil && !inPane {
+        if verbs.isEmpty && !inPane {
             Color.clear.frame(height: 0)
                 .onAppear { shareAtFoot = true }
                 .onDisappear { shareAtFoot = false }
         } else {
-            VerbDial(thing: thing, verbs: verbs, onVerb: runVerb, onName: nil, keep: keep, line: true)
+            VerbDial(thing: thing, verbs: verbs, onVerb: runVerb, onName: nil, line: true)
                 .padding(.top, DSRoomChassis.leadGap)
                 .settleIn(delay: 0.08)
         }
@@ -4659,8 +3962,7 @@ struct ThingSheetView: View {
         MediaSheetLead(thing: thing, onOpen: mediaOpen, onGround: { mediaGround = $0 })
             .padding(.top, [.video, .vertical].contains(MediaSheetLead.kind(of: thing)) ? 0 : (onBack == nil ? DS.Space.s2 : 0))
             .settleIn(delay: 0.06)
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil,
-                 keep: mediaKeep)
+        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
             .padding(.top, DS.Space.s6)
             .settleIn(delay: 0.08)
             .task(id: thing.id) { readMediaMore() }
@@ -4700,11 +4002,10 @@ struct ThingSheetView: View {
         return { openURL(url) }
     }
 
-    /// The checkups and the person whose one link is their source's own page
-    /// (prd §1187), so its tile says the place.
+    /// The checkups whose one link is their source's own page (prd §1187),
+    /// so its tile says the place.
     private var landsAtSource: Bool {
-        l2beatShape != nil || walletbeatShape != nil || socialShape == .person
-            || isSocialPost
+        l2beatShape != nil || walletbeatShape != nil
     }
 
     private var sheetVerbs: [Verb] {
@@ -4724,7 +4025,7 @@ struct ThingSheetView: View {
             // the link is the reviewer's or the network's own page.
             derived[0] = Verb(label: thing.source, icon: "arrow.up.right", action: first.action)
         }
-        let extras = [joinVerb, episodeVerb, xPostVerb, agentChatVerb, dropboxVerb].compactMap { $0} + privyVerbs
+        let extras = [joinVerb, episodeVerb, xPostVerb, dropboxVerb].compactMap { $0} + privyVerbs
         guard !extras.isEmpty else { return derived }
         return Array((extras + derived).prefix(4))
     }
@@ -4777,8 +4078,8 @@ struct ThingSheetView: View {
     /// **WHERE IT CAME FROM, ONE TAP AWAY (prd §1325, user: "today when you
     /// click 'more' it's kind of confusing").** The names on a thing, each a
     /// door to that source's own page, which holds its controls: the feed or
-    /// channel you follow (its sheet, Stop following), the person (their card,
-    /// Unfollow), the wallet, then the app. Sources keeps
+    /// channel you follow (its sheet, Stop following), the contact, the
+    /// wallet, then the app. Sources keeps
     /// the full lists; this is the way in from what you are reading.
     @ViewBuilder
     private var fromCard: some View {
@@ -4788,9 +4089,7 @@ struct ThingSheetView: View {
         let said = fromHeadWords
         let fresh: (String) -> Bool = { !said.contains(SheetRepeat.normalized($0)) }
         let app = fromApp.flatMap { fresh($0) ? $0 : nil }
-        let person = fromPerson.flatMap {
-            fresh($0.shortHandle) && fresh("@\($0.shortHandle)") ? $0 : nil }
-        let contact = person == nil ? fromContact.flatMap { fresh($0.title) ? $0 : nil } : nil
+        let contact = fromContact.flatMap { fresh($0.title) ? $0 : nil }
         // A transfer's header already draws its wallet (prd §1349), and a
         // receipt's box names it in its Wallet fact.
         let wallet = moneyHasPerson ? nil : fromWallet.flatMap { fresh($0.name) ? $0 : nil }
@@ -4799,11 +4098,10 @@ struct ThingSheetView: View {
         // state for a title instead.
         let follow = fromFollow
         Group {
-            if follow != nil || person != nil || contact != nil || wallet != nil || app != nil {
+            if follow != nil || contact != nil || wallet != nil || app != nil {
                 SheetCard(name: String(localized: "From")) {
                     VStack(alignment: .leading, spacing: 0) {
                         if let item = follow, let room = fromRoom { fromFollowRow(item, room, named: fresh(item.name)) }
-                        if let person { fromPersonRow(person) }
                         if let contact { fromContactRow(contact) }
                         if let wallet { fromWalletRow(wallet) }
                         if let app { fromAppRow(app) }
@@ -4823,14 +4121,13 @@ struct ThingSheetView: View {
         var out: [String] = [thing.title, seam.name, seam.line ?? ""]
         // Every box but a framed picture's and a chart's names its app in
         // its label ("Polar · Today", "Safe", "Gmail · Today, 9:33 AM").
-        let pictured = thing.kind == .screenshot || FilesIngest.isStoredPicture(thing.sourceRef)
+        let pictured = thing.kind == .screenshot
         if !pictured, ThingChart.kind(for: thing) == nil {
             out += [thing.source, BridgeCatalog.seatName(forSource: thing.source)]
         }
         if ThingSheetBox.carriesTitle(thing) { out.append(ThingSheetBox.frameTitle(thing)) }
         if let handle = thing.authorHandle, !handle.isEmpty {
-            let short = SocialThread.shortHandle(handle)
-            out += [short, "@\(short)"]
+            out += [handle, "@\(handle)"]
         }
         if MediaSheetBox.isMedia(thing) { out.append(seam.line ?? "") }
         if let sender = Self.mailSender(thing) { out.append(SenderInitial.displayName(of: sender)) }
@@ -4867,14 +4164,6 @@ struct ThingSheetView: View {
         return seat.isEmpty ? nil : seat
     }
 
-    /// The person behind a post: their card, which follows and unfollows.
-    private var fromPerson: SocialProfile? {
-        guard thing.isLive, SocialThread.isSocial(thing.source),
-              let handle = thing.authorHandle, !handle.isEmpty else { return nil }
-        return SocialProfile(source: thing.source, handle: handle, displayName: nil,
-                             bio: nil, avatarURL: thing.authorAvatarURL)
-    }
-
     /// A named contact behind anything else: everything with them.
     private var fromContact: PivotQuery? {
         guard thing.isLive else { return nil }
@@ -4902,17 +4191,6 @@ struct ThingSheetView: View {
             } else {
                 BridgeIcon(name: item.seat, size: DS.Mark.row)
             }
-        }
-    }
-
-    private func fromPersonRow(_ profile: SocialProfile) -> some View {
-        let following = SocialPeople.isWatched(handle: profile.handle, source: profile.source)
-        let line = following ? String(localized: "Following") : String(localized: "Not following")
-        return sourceDoor(title: "@\(profile.shortHandle)", line: line) {
-            faceTarget = .person(profile)
-        } lead: {
-            RemoteThumb(urlString: profile.avatarURL ?? "", size: DS.Face.row,
-                        fallback: thing.source, circular: true)
         }
     }
 
@@ -5096,65 +4374,6 @@ struct ThingSheetView: View {
     /// things, and the shelf may not have finished — a copy verb that silently
     /// omits the related list depending on scroll timing is worse than one
     /// that spends a bounded fetch.
-
-    // MARK: - Ask about this (2026-08-06)
-
-    /// The agent, reachable from a thing (2026-08-06). Until now the keyed
-    /// agent had exactly ONE door — the composer — so the moment you were most
-    /// likely to have a question about something ("what else do I have on
-    /// this?") was the one moment you had to leave, reopen the agent, and type
-    /// the subject back in yourself.
-    ///
-    /// It hands the ask to `ShellChrome` rather than answering here: one
-    /// answer surface, one conversation, one place a keyed answer can be kept
-    /// — a second answer renderer inside a sheet would fork all three. With a
-    /// key configured it runs the keyed arc (free on-device answer first, the
-    /// keyed one straight after); without one it is an ordinary ask, which is
-    /// still the useful verb it names.
-    ///
-    /// One chip, not a disc: the dial holds the verbs that DO something to
-    /// this thing, and this one leaves it to go somewhere else.
-    /// CARRY THIS CONVERSATION ON, on the person's own key (2026-08-20).
-    ///
-    /// An imported chat is the one row in this corpus that was a live
-    /// conversation somewhere else and became a dead record here: §367 made the
-    /// sheet finally DRAW it, and reading it is still all you can do. This is
-    /// the verb that was missing — the turns become the keyed agent's history,
-    /// so the next thing you say lands in the chat it belongs to rather than in
-    /// an empty one.
-    ///
-    /// **Three conditions, and each one is the difference between a real verb
-    /// and a dead control.** A key must be configured (there is no free path
-    /// for this — the on-device model holds no conversation of its own). The
-    /// transcript must have parsed into real exchanges, so a row whose speaker
-    /// labels we cannot read never offers to continue a conversation it cannot
-    /// see. And Bankr is excluded upstream by `AgentAnswer` itself, which
-    /// answers from a wallet rather than from turns somebody handed it.
-    ///
-    /// It seeds the ask with the conversation's own PENDING question when the
-    /// transcript ends on one — the clamp keeps the oldest end, so this is a
-    /// question that really was left hanging — and otherwise opens the composer
-    /// empty for the person to type. It never invents a question.
-    @ViewBuilder
-    private func continueKeep(_ reading: AgentSheet.Conversation) -> VerbDial.Keep? {
-        guard thing.isLive, AgentKey.isConfigured else { return nil }
-        let paired = AgentSheet.exchanges(reading.turns)
-        guard !paired.history.isEmpty else { return nil }
-        // Carry it on with your agent (prd §632's chip, the fourth tile since
-        // §1191): the conversation so far as the agent's history.
-        return VerbDial.Keep(label: String(localized: "Continue"), glyph: "arrow.turn.down.right") {
-            DSHaptic.tap()
-            dismiss()
-            chrome.ask(
-                paired.pending ?? "",
-                withKey: true,
-                seedHistory: paired.history.map {
-                    AgentTurn(question: $0.question, answer: $0.answer)
-                },
-                seedSystem: AgentSheet.continuationInstructions(
-                    source: thing.source, cut: reading.cut))
-        }
-    }
 
     private var liveLinkedNotes: [KeyedThing] {
         linkedNotes.filter { $0.thing.isLive }
@@ -5524,17 +4743,6 @@ struct ThingSheetView: View {
             verbResult = nil
             translateText = thing.postText ?? thing.content
             showTranslate = true
-        case .showInFiles:
-            do {
-                // No success line: the Files app is now in front of the
-                // person, so a sentence in the sheet behind it is written for
-                // nobody. Only the failure has a reader.
-                try await HandOff.showInFiles(thing)
-                verbResult = nil
-            } catch {
-                verbResult = error.localizedDescription
-                verbResultIsError = true
-            }
         case .sendTo(let address):
             // Move rises over the place this sheet came from, Send filled,
             // on the network the row moved on.

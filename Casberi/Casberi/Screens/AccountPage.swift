@@ -308,8 +308,6 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                 // lands on the key sheet's `NavigationStack`, which is the
                 // same position this page's own `.sheet` occupies.
                 AccountDoorHost { AccountKeySheet(name: name) { keySheet() } }
-            case .profile(let profile):
-                SocialProfileCard(profile: profile)
             case .thing(let id):
                 AccountThingSheet(id: id)
             case .card(let id):
@@ -974,18 +972,16 @@ extension AccountPage {
 }
 
 enum AccountPageSheet: Identifiable {
-    /// Whether it pushes inside a sheet's stack (prd §1238): a profile, a
-    /// thing, Track and the key do (§1247); a card asks its page
+    /// Whether it pushes inside a sheet's stack (prd §1238): a thing, Track and the key do (§1247); a card asks its page
     /// (`cardPushes`), and the browser is the system's, so it rises.
     var pushes: Bool {
         switch self {
-        case .key, .profile, .thing, .track: return true
+        case .key, .thing, .track: return true
         default: return false
         }
     }
 
     case key
-    case profile(SocialProfile)
     case thing(id: UUID)
     /// A screen only the adopting seat can compose, keyed by whatever it
     /// names its own rows with (`AccountPage.cardSheet`).
@@ -998,7 +994,6 @@ enum AccountPageSheet: Identifiable {
         switch self {
         case .key: "key"
         case .track: "track"
-        case .profile(let p): "profile:\(p.id)"
         case .thing(let id): "thing:\(id.uuidString)"
         case .card(let id): "card:\(id)"
         case .web(let url): "web:\(url.absoluteString)"

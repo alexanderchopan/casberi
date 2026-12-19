@@ -185,8 +185,8 @@ for e in NetworkReach.endpoints where !e.directWhenRefused.isEmpty {
         check(e.hosts.contains { NetworkReach.matches(host: h, declared: $0) }, "\(e.service)'s fallback host \(h) is one of its hosts")
     }
 }
-for name in ["X notifications", "Instagram live", "TikTok live", "Gmail", "iCloud Mail",
-             "GitHub", "Bluesky", "Privy", "Connect a wallet", "Token prices"] {
+for name in ["Stripe", "Wise", "App Store Connect", "Walletbeat",
+             "Privy", "Connect a wallet", "Token prices"] {
     check(NetworkReach.endpoint(forService: name)?.throughTor == false, "\(name) is not routed through Tor")
 }
 
@@ -200,7 +200,7 @@ compile_and_run() {
     "$TMP/run"
 }
 compile_and_run "$SRC" || { echo "✗ the rule fails its own self-test"; exit 1; }
-echo "  ok   wallets through Tor on their own circuits, refusers and Feed apps direct"
+echo "  ok   wallets through Tor on their own circuits, refusers and signed-in apps direct"
 
 mutate() {
     local name="$1" perl_expr="$2"

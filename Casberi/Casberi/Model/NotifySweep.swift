@@ -302,12 +302,10 @@ enum NotifySweep {
         if ref.hasPrefix("wallet:defi:") || ref.hasPrefix("hyperliquid:risk:") {
             return .positionAtRisk
         }
-        // — Running low: a key/balance/quota crossed under its own floor
-        //   (2026-08-09) — OpenRouter credits, a Bitrefill balance, a Stripe
-        //   payout runway, a GitHub rate limit. Four different bridges, one
-        //   kind, since the news reads the same regardless of which number.
-        if ref.hasPrefix("openrouter:credits:low:") || ref.hasPrefix("bitrefill:balance:low:")
-            || ref.hasPrefix("stripe:runway:low:") || ref.hasPrefix("github:ratelimit:low:") {
+        // — Running low: a balance crossed under its own floor (2026-08-09) —
+        //   a Bitrefill balance, a Stripe payout runway. One kind, since the
+        //   news reads the same regardless of which number.
+        if ref.hasPrefix("bitrefill:balance:low:") || ref.hasPrefix("stripe:runway:low:") {
             return .runningLow
         }
         // — Privacy Pools: the two status flips, and only those. A deposit and

@@ -4,11 +4,10 @@
 # a free-text answer's prose.
 #
 #   Casberi/Casberi/Model/AnswerFigure.swift        — compiled WHOLE, unmodified,
-#                                                     sourceMixLine and faces included
+#                                                     sourceMixLine included
 #                                                     (moved from TodayBrief, 2026-10-01)
 #   Casberi/Casberi/Model/KeptAskComposers.swift    — dailyBars, contactSheetLine,
 #                                                     runwayAxis, sourceMapLine
-#   Casberi/Casberi/Model/SocialBridge.swift        — the person gate (extracted)
 #   Casberi/Shared/Thing.swift                      — the receipt rule (extracted)
 #   Casberi/Casberi/Shell/RootShell.swift           — drift guards on the call site
 #
@@ -71,12 +70,11 @@ FIGURE="Casberi/Casberi/Model/AnswerFigure.swift"
 COMPOSERS="Casberi/Casberi/Model/KeptAskComposers.swift"
 THING="Casberi/Shared/Thing.swift"
 ROOTSHELL="Casberi/Casberi/Shell/RootShell.swift"
-SOCIAL="Casberi/Casberi/Model/SocialBridge.swift"
 PANEL="Casberi/Casberi/Model/AgentPanel.swift"
 PANELFIGS="Casberi/Casberi/Model/AgentPanelFigures.swift"
 RENDERER="Casberi/Casberi/GenUI/GenRenderer.swift"
 
-for f in "$FIGURE" "$COMPOSERS" "$THING" "$ROOTSHELL" "$SOCIAL" "$PANEL" "$PANELFIGS" "$RENDERER"; do
+for f in "$FIGURE" "$COMPOSERS" "$THING" "$ROOTSHELL" "$PANEL" "$PANELFIGS" "$RENDERER"; do
   [[ -f "$f" ]] || { print "✗ missing source $f"; exit 1; }
 done
 
@@ -200,8 +198,8 @@ grep -qE '^\s*static func sourceMixLine\(' "$FIGURE" \
   || { print "✗ AnswerFigure.sourceMixLine is gone — the mix half is dead"; exit 1; }
 grep -qE '^\s*static func dailyBars\(' "$COMPOSERS" \
   || { print "✗ KeptAskComposers.dailyBars is no longer reachable — the bars half is dead"; exit 1; }
-# The four rungs added 2026-08-16. Each was file-private before that pass and
-# `faces` had no caller AT ALL, so re-privatising one is a one-word change that
+# The rungs added 2026-08-16. Each was file-private before that pass, so
+# re-privatising one is a one-word change that
 # silently drops the ladder back to where it started — the answer still paints,
 # just never with that figure again.
 grep -qE '^\s*static func contactSheetLine\(' "$COMPOSERS" \
@@ -210,9 +208,6 @@ grep -qE '^\s*static func runwayAxis\(' "$COMPOSERS" \
   || { print "✗ KeptAskComposers.runwayAxis is no longer reachable — the time rung is dead"; exit 1; }
 grep -qE '^\s*static func sourceMapLine\(' "$COMPOSERS" \
   || { print "✗ KeptAskComposers.sourceMapLine is no longer reachable — the board rung is dead"; exit 1; }
-grep -qE '^\s*static func faces\(' "$FIGURE" \
-  || { print "✗ AnswerFigure.faces is gone — the people rung is dead, and this"; \
-       print "  figure has already spent one release orphaned with no caller at all."; exit 1; }
 grep -qE '^\s*static func dialLine\(' "$COMPOSERS" \
   || { print "✗ KeptAskComposers.dialLine is gone — the clock rung is dead"; exit 1; }
 
@@ -241,9 +236,9 @@ grep -q 'rows.filter { $0.dueAt != nil }' "$TMP/figure.nc.swift" \
        print "  onto the marker and read as all due this instant."; exit 1; }
 
 # ── Extract the shipped logic ───────────────────────────────────────────────
-python3 - "$COMPOSERS" "$THING" "$TMP/extracted.swift" "$SOCIAL" "$PANEL" "$PANELFIGS" <<'PY'
+python3 - "$COMPOSERS" "$THING" "$TMP/extracted.swift" "$PANEL" "$PANELFIGS" <<'PY'
 import sys
-composers, thing, out, social, panel, panelfigs = sys.argv[1:7]
+composers, thing, out, panel, panelfigs = sys.argv[1:6]
 
 def grab(path, signature):
     """The whole declaration whose line contains `signature`, brace-matched
@@ -331,15 +326,6 @@ extension Array where Element == Thing {
     grabline(thing, "static let bulkImportSources"),
     grab(thing, "static func importReceiptRef"),
     grab(thing, "static func isImportReceipt"),
-    "}\n",
-    # The person gate, shipped — `faces` refuses a source that names a
-    # masthead rather than a human, and that set is maintained in one place for
-    # exactly this distinction. A stub here would let the roster drift back to
-    # drawing "The Verge" as somebody in your life.
-    "enum SocialThread {",
-    grabline(social, "static let sources: Set<String>"),
-    grabline(social, "static let contextSources: Set<String>"),
-    grabline(social, "static func hasContext"),
     "}\n",
     # The dial, shipped. Its mark arithmetic has been covered by
     # `agent-panel-selftest` since §339 and is NOT re-tested here — what this
@@ -429,16 +415,11 @@ func due(_ source: String, _ inDays: Int) -> Thing {
     Thing(capturedAt: daysAgo(1), source: source,
           dueAt: cal.date(byAdding: .day, value: inDays, to: now))
 }
-func person(_ handle: String, _ n: Int) -> Thing {
-    Thing(capturedAt: daysAgo(n), source: "Bluesky",
-          authorHandle: handle, authorAvatarURL: "https://x/\(handle).jpg")
-}
-
 // 1 — PICTURES. Every fixture in this section is one where the rungs BELOW it
 // would also have drawn; a ladder tested on sets only one rung can answer
 // proves the floors and nothing about the order.
 let shots = [pic("Photos", 1, "a"), pic("Photos", 1, "b"),
-             pic("Bluesky", 2, "c"), pic("Bluesky", 2, "d")]
+             pic("Stripe", 2, "c"), pic("Stripe", 2, "d")]
 check("four pictures → the sheet leads", comp(AnswerFigure.line(for: shots, now: now)) == "ContactSheet")
 check("three pictures → it yields to the rung below",
       comp(AnswerFigure.line(for: Array(shots.prefix(3)), now: now)) != "ContactSheet")
@@ -460,27 +441,6 @@ check("one dot per deadline",
 let oneDated = [due("Reminders", 2), thing("GitHub", 1), thing("GitHub", 2), thing("Notion", 1)]
 check("one deadline among undated rows → no rail at all",
       comp(AnswerFigure.line(for: oneDated, now: now)) != "Runway")
-
-// 3 — PEOPLE.
-let people = [person("mira", 1), person("mira", 2), person("sam", 1), person("lena", 3)]
-check("three people → the roster leads", comp(AnswerFigure.line(for: people, now: now)) == "Faces")
-check("the busiest person leads it",
-      (AnswerFigure.line(for: people, now: now) ?? "").contains("mira|"))
-// A MASTHEAD IS NOT A PERSON. `authorHandle` is stamped by RSS, Substack,
-// Podcasts and YouTube too, where it holds a publication — the roster's gate is
-// `SocialThread.hasContext`, extracted from the shipped set rather than stubbed
-// so this can't drift back to drawing "The Verge" as somebody in your life.
-let bylines = [Thing(capturedAt: daysAgo(1), source: "RSS", authorHandle: "The Verge"),
-               Thing(capturedAt: daysAgo(1), source: "RSS", authorHandle: "Ars"),
-               Thing(capturedAt: daysAgo(2), source: "Substack", authorHandle: "Platformer"),
-               Thing(capturedAt: daysAgo(2), source: "Substack", authorHandle: "Garbage Day")]
-check("RSS/Substack bylines are not a roster",
-      comp(AnswerFigure.line(for: bylines, now: now)) != "Faces")
-// YOU are excluded: every social bridge stamps your own handle on your own
-// posts, so an unfiltered roster ranks you first in every corpus.
-let withYou = [person("you", 1), person("you", 2), person("mira", 1), person("sam", 2)]
-check("your own handle doesn't count toward the roster",
-      comp(AnswerFigure.line(for: withYou, now: now)) != "Faces")
 
 // 4/5 — the same question at two scales. This is the eight-row fixture that
 // used to test the miniature, moved here: at six hits the board is what should
@@ -780,10 +740,6 @@ mutate "pictures rung skipped" \
 # on the marker — a chart claiming everything you matched is due this second.
 mutate "the deadline filter dropped" \
   's/let dated = rows.filter { \$0.dueAt != nil }/let dated = rows.filter { _ in true }/'
-# The people rung demoted — the roster this pass un-orphaned goes straight back
-# to having no caller, and nothing anywhere says so.
-mutate "people rung skipped" \
-  's/^        if let roster = faces(rows) { return roster }$/        if false, let roster = faces(rows) { return roster }/'
 # The two WHERE scales swapped: the miniature would answer sets big enough for
 # the board, silently dropping every room past the third.
 mutate "the miniature ranked above the board" \

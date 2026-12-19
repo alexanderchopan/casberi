@@ -90,17 +90,9 @@ extension FeedScreen {
                                       trailing: DSRoomChassis.inset))
         }
         }
-        if !pageUnderActivity { roomScopeSection }
         if subscriptions {
-            // An app's page lists its own kind (prd §1813): sites on RSS and
-            // Substack, channels and shows on the rest.
-            let sites = selectedSeat.map { FollowByName.landing(for: $0.name) == .reading }
-            if !pageUnderActivity || sites != false {
-                followingSections(.reading, verb: String(localized: "Follow a site"))
-            }
-            if !pageUnderActivity || sites != true {
-                followingSections(.media, verb: String(localized: "Follow a channel or show"))
-            }
+            followingSections(.reading)
+            followingSections(.media)
         } else {
             groupedSections(liftingCover(days, id: cover?.id), nextEventID: nextEventID,
                             boundary: boundaryThingID(in: days),

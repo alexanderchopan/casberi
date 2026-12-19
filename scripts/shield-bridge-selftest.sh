@@ -510,7 +510,7 @@ grep -q 'try await coSend(\["from": coSigner, "to": asset.portal, "data": deposi
   || { echo "✗ the co-signer's deposit is not the co-signer's own send of the plain deposit (prd §1720)"; exit 1; }
 ! grep -q '6641be24\|depositToAztecPrivateFor(' "$APP" "$WIRE" \
   || { echo "✗ a deposit-for call is written: only Shield's router may make one (NotTrustedForwarder, prd §1720)"; exit 1; }
-grep -q 'personalSignDigest(message), signer: account' "$APP" \
+grep -q 'PersonalSign.digest(message), signer: account' "$APP" \
   || { echo "✗ the co-signer's sign-in is not checked against the message Casberi wrote (prd §1720)"; exit 1; }
 MOVEAZ="Casberi/Casberi/Screens/MoveAztecPrivate.swift"
 awk '/if !standing.sanctioned, let found = await signersRead\?\.first \{/{a=NR} /if theirs.eligible, !theirs.sanctioned \{/{b=NR} /viaCoSigner = found/{c=NR} END{exit !(a && b && c && a<b && b<c)}' "$MOVEAZ" \

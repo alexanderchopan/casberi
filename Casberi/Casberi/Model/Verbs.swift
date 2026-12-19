@@ -16,7 +16,6 @@ struct Verb: Identifiable {
         case approve                  // S10: the person's yes — IS the consent
         case deny                     // S10: the person's no
         case translate                // read: system Translation sheet over the thing's own text
-        case showInFiles              // read hand-off: the Files app, at the folder this file is in
         /// The address card for one of YOUR watched wallets (prd §736) — the
         /// only destination in this enum that never leaves the app, and the
         /// reason it is a case rather than a `.openURL`: the place a wallet
@@ -66,7 +65,6 @@ struct Verb: Identifiable {
         case .approve:        return "Approve"
         case .deny:           return "Deny"
         case .translate:      return "Translate"
-        case .showInFiles:    return "Files"
         case .openAddress:    return "Wallet"
         case .edit:           return "Edit"
         case .claimZkMoney:   return "zk.money"
@@ -180,45 +178,7 @@ enum VerbDerivation {
                let receipt = webLink(thing.externalLink), receipt.host() == "etherscan.io" {
                 out.append(Verb(label: String(localized: "Explorer"), icon: "arrow.up.right", action: .openURL(receipt)))
             }
-            // A video, an episode or a stream PLAYS (sheet sweep,
-            // 2026-10-16): its one door is the item itself, in its app or on
-            // its page, and the word says what that door does. The app's
-            // front door (no per-item link) is not Play: it opens the app.
-            if thing.source == "Twitch",
-                      let url = Capture.detectWebURL(in: thing.content) ?? twitchChannel(thing.authorHandle) {
-                // A stream's door is its channel — the page Twitch publishes
-                // for every login, so the handle alone names a real place.
-                out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(url)))
-            } else if thing.source == "Podcasts",
-                      let url = Capture.detectWebURL(in: thing.content) {
-                out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(url)))
-            } else if thing.source == "YouTube",
-                      let video = YouTubeShorts.videoID(in: thing.content),
-                      HandOffState.installedSchemes.contains("youtube"),
-                      let app = URL(string: "youtube://www.youtube.com/watch?v=\(video)") {
-                // Watch it in the app rather than the browser (2026-08-06).
-                //
-                // Gated on the scheme, so it is never a disc that does
-                // nothing — the screenshot verb's rule, and for the same
-                // reason: an unclaimed scheme is refused ASYNCHRONOUSLY by
-                // LaunchServices and neither `UIApplication.open`'s completion
-                // nor SwiftUI's `openURL` reports it (measured 2026-07-16 for
-                // `wc:`). Without the app installed the row keeps "Open link"
-                // below, which is the right door then.
-                //
-                // The PATH grammar is unmeasured — no device here has the
-                // YouTube app — and it fails safe: YouTube claims the scheme
-                // (that is what the gate proves), so the worst case is its
-                // home screen instead of this video, which is exactly the
-                // promise the label makes and no more. The video id is
-                // validated to YouTube's own 11-character shape before it is
-                // interpolated.
-                // Play, in the app (one door: the web page of the same video
-                // was a second disc onto the same thing).
-                out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(app)))
-            } else if thing.source == "YouTube", let web = Capture.detectWebURL(in: thing.content) {
-                out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(web)))
-            } else if let url = Capture.detectWebURL(in: thing.content.isEmpty ? thing.title : thing.content)
+            if let url = Capture.detectWebURL(in: thing.content.isEmpty ? thing.title : thing.content)
                         ?? webLink(thing.externalLink) {
                 // An article whose body is stored keeps its page on
                 // `externalLink`, so the door reads there too (sheet sweep,
@@ -308,10 +268,8 @@ enum VerbDerivation {
             // one onto a card about nobody.
             //
             // A store read inside this function, which runs off the main actor
-            // in GenUI composition: the `ObsidianStore.shared.vaultName`
-            // precedent below, and the same grade — an in-memory scan of a
-            // watch list capped in the single digits, never the disk read the
-            // Files arm's own comment refuses.
+            // in GenUI composition — an in-memory scan of a watch list capped
+            // in the single digits, never a disk read.
             if let stored = thing.walletAddress,
                let name = WalletStore.shared.displayName(forStored: stored) {
                 out.append(Verb(label: WalletStore.isAutoName(name, for: stored)
@@ -334,58 +292,7 @@ enum VerbDerivation {
                 out.append(Verb(label: "Open in Photos", icon: "photo", action: .openURL(url)))
             }
         case .file:
-            // A folder-picked picture opens its viewer from the picture itself,
-            // as a screenshot does — no Zoom disc (prd §885).
-            // The folder it is saved in, in the Files app (2026-08-19, prd
-            // §408 — user: "would be great to be able to press here and it
-            // takes you to folder where the file is saved").
-            //
-            // A folder-picked file had NO door at all: the corpus held the
-            // row, the sheet drew it, and the file itself — sitting in a
-            // folder the person picked, two taps away in another app — was
-            // reachable from Casberi only by remembering where it was. Every
-            // other bridge in this app whose rows exist somewhere else offers
-            // that door (a cast's thread, a note's vault, a transaction's
-            // explorer); this was the one that didn't.
-            //
-            // Scoped to the Files source, not to the kind: Dropbox lands
-            // `.file` rows too and its bytes are not on this device, so the
-            // Files app has nothing to show for one. Gated on the scheme so it
-            // is never a disc that does nothing — the screenshot verb's rule,
-            // and the reason is the same measured one: an unclaimed scheme is
-            // refused ASYNCHRONOUSLY by LaunchServices and neither
-            // `UIApplication.open`'s completion nor SwiftUI's `openURL`
-            // reports it. On Mac Catalyst nothing claims it, so the verb
-            // simply isn't there.
-            //
-            // The URL is built at TAP time, not here: this function runs off
-            // the main actor inside GenUI composition and is called per row by
-            // the feed's context-menu builder (prd §260), while resolving the
-            // bookmark is a `FilesStore` read. The gate is three string tests
-            // and a set lookup, which is what that context can afford.
-            //
-            // THE WORD IS THE FOLDER since 2026-09-15 (prd §736): "Show in
-            // Receipts", not "Show in Files". `walletVerbs`' "Explorer" ruling
-            // (2026-08-04) one step more specific — the glyph says it opens
-            // something, the word says where you land — and it is what lets
-            // the spec table's "From — in Receipts" row be deleted rather than
-            // merely wired up: the fact that row carried is the only thing it
-            // had, and the button now carries it.
-            //
-            // `FilesStore.shared.folderName` is an in-memory string (the
-            // `ObsidianStore.shared.vaultName` read below is the precedent),
-            // never `folderURL()` — resolving the bookmark is the disk read
-            // this function's own comment above refuses. It falls back to the
-            // app's name when the folder has none, so the disc always says a
-            // real destination.
-            if thing.source == "Files",
-               FilesLocation.components(ref: thing.sourceRef) != nil,
-               HandOffState.installedSchemes.contains(FilesLocation.revealScheme) {
-                let folder = FilesLocation.folderName(
-                    ref: thing.sourceRef, connectedFolder: FilesStore.shared.folderName)
-                out.append(Verb(label: folder.map { "Show in \($0)" } ?? "Show in Files",
-                                icon: "folder", action: .showInFiles))
-            }
+            break
         case .note:
             // A note's next action: it becomes a reminder (S4 — captures
             // become outcomes). The write confirms; copy follows.
@@ -405,29 +312,6 @@ enum VerbDerivation {
             // list of its own: that set already means exactly "rows that came
             // in by the archive-load door", and it is what every other
             // aggregate over these rooms narrows by.
-            // A vault note opens in the app that OWNS it (2026-08-06).
-            //
-            // Obsidian is the one source in this app whose rows the person also
-            // has an editor for, and the corpus was a dead end: a note found
-            // here could be read here and nowhere else, with the app that owns
-            // it one tap away. Both halves of the URL are already stored — the
-            // vault's folder name and the note's path inside it — so this
-            // costs no field and no request.
-            //
-            // FIRST among this kind's verbs, because for a note it is the
-            // strongest thing you can do with it, and gated on the scheme so
-            // it is never a disc that does nothing (the screenshot verb's
-            // rule: an unclaimed scheme is refused ASYNCHRONOUSLY by
-            // LaunchServices and neither `UIApplication.open`'s completion nor
-            // SwiftUI's `openURL` reports it). Without Obsidian installed the
-            // note keeps the verbs below, which is the right set then.
-            if thing.source == "Obsidian",
-               HandOffState.installedSchemes.contains("obsidian"),
-               let vault = ObsidianLink.openURL(vault: ObsidianStore.shared.vaultName,
-                                                sourceRef: thing.sourceRef) {
-                out.append(Verb(label: "Open in Obsidian", icon: "book.closed",
-                                action: .openURL(vault)))
-            }
             // A note you wrote EDITS (prd §981, user: "that should be the
             // button instead of reminders"): the first disc reopens the note
             // sheet with its words, and Reminders gives up its seat — a note
@@ -453,25 +337,14 @@ enum VerbDerivation {
                 }
             }
         case .chat, .mail, .file, .voice:
-            // A social post opens its own thread on the network — the specific
-            // permalink (thing.content), so it lands on the cast, not the
-            // network's front door. Prepended, so it survives the cap and the
+            // A post with its own words opens in its app, at its permalink
+            // (thing.content). Prepended, so it survives the cap and the
             // generic "Open in <source>" hand-off below stands down.
-            //
-            // A network with no thread reader (X's Following timeline lands
-            // its posts as `.chat`) opens the post in its app: the `postText`
-            // test is `SocialSheet.Facts.ownPost`'s, which no conversation
-            // stamps. Without it the post's sheet had no door to the post
-            // (user, 2026-11-02: "they don't open with a 'open on X'").
             if thing.kind == .chat,
-               let url = URL(string: thing.content), url.scheme?.hasPrefix("http") == true {
-                if SocialThread.isSocial(thing.source) {
-                    out.append(Verb(label: "Open thread", icon: "bubble.left.and.bubble.right",
-                                    action: .openURL(url)))
-                } else if !(thing.postText ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    out.append(Verb(label: "Open in \(thing.source)", icon: "arrow.up.right",
-                                    action: .openURL(url)))
-                }
+               let url = URL(string: thing.content), url.scheme?.hasPrefix("http") == true,
+               !(thing.postText ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                out.append(Verb(label: "Open in \(thing.source)", icon: "arrow.up.right",
+                                action: .openURL(url)))
             }
             // Copy and Translate are for a body of words a person reads — a
             // post, a message, a mail, a voice note's words (sheet sweep,
@@ -587,15 +460,6 @@ enum VerbDerivation {
         // millimetre apart, one landing on the message and one on the inbox,
         // is the menu brief §12 bans — and the Gmail exception exists to
         // guarantee a door, which this already is.
-        let mailDoor: URL? = thing.kind == .mail
-            ? MailLocation.messageURL(source: thing.source,
-                                      messageID: thing.mailMessageID,
-                                      schemes: HandOffState.installedSchemes)
-            : nil
-        if let mailDoor, let app = MailLocation.appName(source: thing.source) {
-            out.append(Verb(label: "Open in \(app)", icon: "envelope.open",
-                            action: .openURL(mailDoor)))
-        }
 
         // The front door, for everything else — and for a mail whose envelope
         // never carried a usable `Message-ID`. "Open in Gmail" is the whole
@@ -608,7 +472,7 @@ enum VerbDerivation {
             if case .openURL = $0.action { return true } else { return false }
         })
         if let url = sourceURL(thing.source),
-           !handsOffAlready || (thing.source == "Gmail" && mailDoor == nil) {
+           !handsOffAlready {
             out.append(Verb(label: "Open in \(thing.source)", icon: "arrow.up.right",
                             action: .openURL(url)))
         }
@@ -706,7 +570,7 @@ enum VerbDerivation {
     /// where Copy and Translate offered to carry a dump nobody reads.
     static func readsAsWords(_ thing: Thing) -> Bool {
         if Corpus.isImportReceipt(thing) || isAlert(thing) { return false }
-        if thing.kind == .chat, !SocialThread.isSocial(thing.source), thing.postText == nil {
+        if thing.kind == .chat, thing.postText == nil {
             // A transcript: one `.chat` row holding a conversation's lines.
             let lines = thing.content.split(separator: "\n", omittingEmptySubsequences: true)
             if lines.count > 2 { return false }
@@ -721,13 +585,6 @@ enum VerbDerivation {
               raw.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
               let url = URL(string: raw), url.host() != nil else { return nil }
         return url
-    }
-
-    /// A Twitch login's channel page.
-    private static func twitchChannel(_ handle: String?) -> URL? {
-        guard let handle = handle?.trimmingCharacters(in: .whitespaces), !handle.isEmpty,
-              handle.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "_" }) else { return nil }
-        return URL(string: "https://www.twitch.tv/\(handle.lowercased())")
     }
 
     /// Everything the three scans below read off a thing, as PLAIN VALUES.
@@ -1092,33 +949,6 @@ enum HandOff {
         try await jump(thing, to: URL(string: "x-apple-reminderkit://"))
     }
 
-    /// Open the Files app at the folder a folder-picked file is saved in
-    /// (2026-08-19, prd §408).
-    ///
-    /// NOT `jump`: that copies the thing's words first, because neither
-    /// Calendar's nor Reminders' scheme can carry text and the clipboard is
-    /// what makes those hops useful. Here the destination IS the whole verb —
-    /// the folder is what was asked for — and quietly replacing the person's
-    /// clipboard on the way is a side effect nothing on screen promised.
-    ///
-    /// The failure is worth a sentence rather than a silence: an unreachable
-    /// folder means the bookmark stopped resolving (the folder was moved,
-    /// renamed or unshared), which is a real thing the person can act on, and
-    /// it is indistinguishable from a tap that did nothing.
-    @MainActor
-    static func showInFiles(_ thing: Thing) async throws {
-        // Build 256: a detached Task runs LATER than it was created, so this
-        // row can already be deleted by the time this line does (prd §297).
-        guard thing.isLive else { return }
-        guard let url = FilesIngest.revealURL(for: thing.sourceRef),
-              UIApplication.shared.canOpenURL(url) else {
-            throw HandOffError.folderUnreachable
-        }
-        guard await UIApplication.shared.open(url) else {
-            throw HandOffError.folderUnreachable
-        }
-    }
-
     /// Open Calendar ON a date read out of a thing's own text — the hand-off
     /// half of `ScreenshotFacts` (prd §282, 2026-08-02). Same contract as
     /// `addToCalendar`: the words go on the clipboard FIRST and
@@ -1158,17 +988,12 @@ enum HandOff {
 
     enum HandOffError: LocalizedError {
         case unavailable
-        case folderUnreachable
         var errorDescription: String? {
             switch self {
             case .unavailable:
                 // The copy DID happen — say so, because it's the half the
                 // person can still use.
                 return String(localized: "Copied — couldn't open the app")
-            case .folderUnreachable:
-                // Nothing was copied on this path, so the sentence claims
-                // nothing beyond what failed.
-                return String(localized: "Couldn't open the folder in Files")
             }
         }
     }

@@ -33,8 +33,8 @@ struct RootShell: View {
     /// modifier chain: six `||` operands there put `RootShell`'s body past
     /// the type-checker's limit the day the note sheet joined them.
     private var modalUp: Bool {
-        composerOpen || chrome.noteOpen || chrome.docToRead != nil || deepLinkThing != nil
-            || deepLinkPerson != nil || safeAsk != nil || !onboarded || ClaimReceived.shared.opened != nil
+        composerOpen || chrome.noteOpen || deepLinkThing != nil
+            || safeAsk != nil || !onboarded || ClaimReceived.shared.opened != nil
     }
     @State private var deepLinkThing: Thing?
     /// Open a thing by one of the shell's own doors — Spotlight,
@@ -47,14 +47,10 @@ struct RootShell: View {
         if thing.isLive { ActivitySeen.shared.mark(thing.id) }
         if FeedScreen.opensAsPage(thing) {
             chrome.editNote(thing.id, typing: false)
-        } else if FeedScreen.opensAsDocPage(thing) {
-            withAnimation(DS.Motion.standard) { chrome.docToRead = thing.id }
         } else {
             deepLinkThing = thing
         }
     }
-    /// `casberi://person/<Source>/<handle>` — the profile card, by name.
-    @State private var deepLinkPerson: SocialProfile?
     /// The claim link that opened the app, bound by name so the sheet
     /// audit can read its presentation.
     @Bindable private var claimReceived = ClaimReceived.shared
@@ -112,42 +108,11 @@ struct RootShell: View {
     /// The last answer's grounding — a follow-up ("which ones were from
     /// Sam?") searches inside it instead of the whole corpus (2026-07-10).
     @State private var lastAnswerHits: [Thing] = []
-    /// WHICH QUESTION `lastAnswerHits` was retrieved for (prd §843).
-    ///
-    /// Reusing those hits is §67's whole point — the BYOK retry asks the SAME
-    /// question over the SAME evidence the on-device answer saw. It stops
-    /// being that the moment the question differs, and a typed ask on a keyed
-    /// seat never runs `answer()` at all (`stayKeyed` calls `answerWithKey`
-    /// directly), so the agent was handed whatever the LAST question had
-    /// retrieved. Measured: "what is my balance" answered about who is around,
-    /// because the previous ask had pulled rows about people.
-    @State private var lastAnswerQuery = ""
     /// Whether the last answer was a NAMED ask, and if so whether it
     /// synthesized (2026-07-22, §176) — enables the "and bbc?" ellipsis
     /// follow-up to re-run the same shape with a new entity. nil = the last
     /// answer wasn't a named ask, so the ellipsis stays off.
     @State private var lastNamedAskSynth: Bool?
-    /// A keyed conversation's prior turns (2026-07-21) — threaded into the
-    /// next "Try with your key" so a keyed follow-up is understood in
-    /// context, the same way the on-device model's own session is. Clears
-    /// when the agent lowers (`onLowerAgent`), same lifecycle as every other
-    /// per-conversation composer state.
-    @State private var keyedHistory: [AgentTurn] = []
-    /// The conversation `keyedHistory` belongs to (prd §839) — minted on its
-    /// first answer, cleared wherever the history is. It is the identity of
-    /// the landed row, so a second answer updates the first one's thing
-    /// instead of leaving a row per turn.
-    @State private var keyedConversationID: UUID?
-    /// WHOSE conversation `keyedHistory` is (prd §840).
-    ///
-    /// `keyedHistory` is one list and the ask path threads it into whatever
-    /// provider answers, which was harmless while every keyed ask came from
-    /// the one composer. It stops being harmless the moment each agent has a
-    /// room you can ask from: chat with Bankr, walk to Venice's room and ask
-    /// there, and Venice is handed Bankr's conversation as its own history —
-    /// one agent's words sent to another agent, which is a leak before it is
-    /// a bug. A provider change starts a new conversation instead.
-    @State private var keyedProvider: AgentProvider?
     /// iPad (2026-07-25). The floating agent cluster lives in THIS ZStack,
     /// which is deliberately outside `MainSurface`'s safe-area insets (ruling
     /// 6 — the bar rides every screen this app can push, not just the feed),
@@ -199,18 +164,6 @@ struct RootShell: View {
     /// (`RoomDoor`'s own distinction): the two differ wherever the catalog
     /// brands a seat more fully than its bridge stamps it, and the wrong one
     /// lands on a room that can never hold a row.
-    /// The librarian probe's two counts, out of the body's expression: the
-    /// filter inline was the line the type-checker gave up on once the shell's
-    /// chain grew (2026-10-18).
-    private static func librarianCounts(_ all: [Thing]) -> (weak: Int, threads: Int) {
-        var weak = 0, threads = 0
-        for t in all where t.isLive {
-            if t.kind == .screenshot, t.ocrAt != nil, !t.content.isEmpty, ScreenshotNaming.isWeak(t.title) { weak += 1 }
-            if ThreadDigest.wants(t) { threads += 1 }
-        }
-        return (weak, threads)
-    }
-
     @MainActor
     private func openRoomIfRequested() {
         guard let room = UserDefaults.standard.string(forKey: "openRoom"),
@@ -371,49 +324,6 @@ struct RootShell: View {
             }
         }
         #endif
-        // An agent's ROOM asked a question (prd §840). It is served here and
-        // not in the room because `keyedAnswerDocument` is private to the
-        // shell and is the one funnel every ask goes through — §377's lesson
-        // about a second door that drifts from the first.
-        //
-        // The room is given no answer back when one ARRIVES: the exchange
-        // LANDS (§839) and the row the chat surface already draws updates
-        // itself. What does come back is `roomAskSource` while it is in
-        // flight — cleared in a `defer`, so a thrown or cancelled ask cannot
-        // strand the surface spinning — and `roomAskFailed` when it is
-        // refused, because §840 discarded the `Result` and ate the question
-        // in silence (§83, §841).
-        //
-        // A room asked to start fresh (prd §841). The history and the id live
-        // here, so this is the only place that can end a conversation — the
-        // same act `onLowerAgent` performs for the composer.
-        .onChange(of: chrome.roomNewConversation) { _, _ in
-            keyedHistory = []
-            keyedConversationID = nil
-        }
-        .onChange(of: chrome.roomAsk) { _, ask in
-            guard let ask else { return }
-            chrome.roomAsk = nil
-            // The provider reset lives in `keyedAnswerDocument` now (prd
-            // §841), so BOTH doors get it — §840 had it here only, and the
-            // composer's door went on handing one agent's turns to the next.
-            chrome.roomAskSource = ask.source
-            Task { @MainActor in
-                defer { chrome.roomAskSource = nil }
-                // `freshEvidence` because this ask did not come through
-                // `answer()`, so `lastAnswerHits` belongs to whatever the
-                // COMPOSER last asked — a different question entirely (§841).
-                let outcome = await keyedAnswerDocument(ask.question,
-                                                        provider: ask.provider,
-                                                        freshEvidence: true)
-                // A refusal is SAID and the question handed back. Discarding
-                // this was §840's silent-failure hole.
-                if case .failure(let why) = outcome {
-                    chrome.roomAskFailed = ask.source
-                    chrome.flash(why.line)
-                }
-            }
-        }
         // A surface requested an ask (the weekend cover) — open the composer;
         // it consumes the query once it mounts (prd 54).
         .onChange(of: chrome.askRequest) { _, request in
@@ -730,12 +640,6 @@ struct RootShell: View {
                     // time. `Corpus.renamedSources` carries the prefix pair now
                     // and `SourceRename.sweep` above rewrites both at EVERY
                     // launch. `migrationsCurrent` stays 9, for §647's reason.
-                    if migrationsStored < 4 {
-                        // One-time heal (2026-07-28): Day One backslash-escapes
-                        // markdown-special punctuation ("4\.8"); the import never
-                        // undid that until now. Re-clean what's already landed.
-                        _ = DayOneImport.healEscapedText(context: modelContext)
-                    }
                     if migrationsStored < 5 {
                         // One-time re-write (prd §277, 2026-08-02): keychain
                         // accessibility is fixed when an item is ADDED, so keys
@@ -993,22 +897,6 @@ struct RootShell: View {
                 }
                 NSLog("[Casberi] saveLink: %@ (%@)", thing.title, content)
             }
-            // `-firstPageProbe "<title prefix>|<pdf path>"` stamps a PDF's first
-            // page and count on a file thing, as the sheet's own read would
-            // (prd §1192): the demo's files have no bytes to read.
-            if let raw = UserDefaults.standard.string(forKey: "firstPageProbe"),
-               let bar = raw.firstIndex(of: "|") {
-                let prefix = String(raw[..<bar])
-                let url = URL(fileURLWithPath: String(raw[raw.index(after: bar)...]))
-                let all = (try? modelContext.fetch(FetchDescriptor<Thing>())) ?? []
-                if let thing = all.first(where: { $0.title.hasPrefix(prefix) }) {
-                    let ok = FileFirstPage.keep(pdfAt: url, on: thing)
-                    modelContext.saveHonestly()
-                    NSLog("[Casberi] firstPageProbe: %@ %@", thing.title, ok ? "kept" : "unreadable")
-                } else {
-                    NSLog("[Casberi] firstPageProbe: no match for %@", prefix)
-                }
-            }
             // `-openThing "<title prefix>"` opens the newest thing whose title
             // starts with the prefix — the sheet-by-content route for headless
             // sheet checks (a UUID changes every install; a title doesn't).
@@ -1147,8 +1035,8 @@ struct RootShell: View {
             // the ledger's own recorder first, one host of them undeclared, so
             // the merged rows and the finding can be seen on a fresh install.
             if UserDefaults.standard.bool(forKey: "seedReceipts") {
-                for (host, count) in [("api.zerion.io", 214), ("public.api.bsky.app", 88),
-                                      ("api.github.com", 41), ("api.anthropic.com", 3),
+                for (host, count) in [("api.zerion.io", 214), ("api.web3.bio", 88),
+                                      ("api.stripe.com", 41), ("api.anthropic.com", 3),
                                       ("tracker.example.net", 2)] {
                     for _ in 0..<count { NetworkLedger.shared.record(host: host) }
                 }
@@ -1369,347 +1257,6 @@ struct RootShell: View {
                     NSLog("[Casberi] answerProbe(\"%@\") %dms →\n%@", q, ms, doc.joined(separator: "\n"))
                 }
             }
-            // Debug hooks for the BYO-key path: `-byokKey <key>` stores a key
-            // headlessly — an optional "provider:" prefix picks the agent
-            // ("venice:vk-…"; bare keys stay Anthropic), "clear" removes every
-            // provider's key. `-byokProbe "<query>"` runs the keyed answer
-            // path and logs the doc — with a bogus key it verifies the honest
-            // failure path without spending anything.
-            if let raw = UserDefaults.standard.string(forKey: "byokKey") {
-                if raw == "clear" {
-                    AgentProvider.allCases.forEach { AgentKey.clear($0) }
-                } else if let colon = raw.firstIndex(of: ":"),
-                          let provider = AgentProvider(rawValue: String(raw[..<colon])) {
-                    AgentKey.set(String(raw[raw.index(after: colon)...]), for: provider)
-                } else {
-                    AgentKey.set(raw, for: .anthropic)
-                }
-                let active = AgentKey.active
-                NSLog("[Casberi] byokKey: configured=%d provider=%@ hint=%@",
-                      AgentKey.isConfigured ? 1 : 0, active?.rawValue ?? "none",
-                      active.map { AgentKey.hint($0) } ?? "")
-            }
-            // `-ownModel "<address>[|<model>[|<key>]]"` — connect Your own
-            // model headlessly (prd §1478): the address is parsed by the
-            // page's own rule and CHECKED against the server (`/v1/models`),
-            // the model is chosen (or the server's only one), the key kept
-            // only if given; `clear` forgets the seat. NSLogs `ownModel|`
-            // with the parsed base, the check's outcome and the list, so a
-            // probe can read a real server's answer. The key is never logged.
-            // Pair with `-byokProbe` for a question; `-ownModelToolless YES`
-            // clears the tool-less memory first, so a refusal can be seen
-            // again.
-            if UserDefaults.standard.bool(forKey: "ownModelToolless") {
-                OwnModel.forgetToolless()
-                NSLog("[Casberi] ownModel| toolless memory cleared")
-            }
-            if let raw = UserDefaults.standard.string(forKey: "ownModel") {
-                if raw == "clear" {
-                    // As Disconnect does: the seat leaves the store too, or
-                    // the page draws Disconnect under "Not connected".
-                    AgentKey.clear(.ownModel)
-                    bridges.remove(OwnModel.seatID)
-                    NSLog("[Casberi] ownModel| cleared configured=%d",
-                          AgentKey.isConfigured(.ownModel) ? 1 : 0)
-                } else {
-                    let parts = raw.split(separator: "|", maxSplits: 2,
-                                          omittingEmptySubsequences: false).map(String.init)
-                    let address = parts[0]
-                    let typedModel = parts.count > 1 ? parts[1] : ""
-                    let key = parts.count > 2 ? parts[2] : ""
-                    let parsed = OwnModel.parse(address)
-                    // `if let`, never `guard … return`: a return here leaves
-                    // the whole hook runner and skips every hook below it.
-                    if let base = parsed.url { Task { @MainActor in
-                        let outcome = await AgentAnswer.checkOwnModel(
-                            base: base, key: key.isEmpty ? nil : key, typedModel: typedModel)
-                        var model = typedModel
-                        if case .connected(let list) = outcome {
-                            if model.isEmpty, list.count == 1 { model = list[0] }
-                            OwnModel.setAddress(address)
-                            if !key.isEmpty { AgentKey.set(key, for: .ownModel) }
-                            AgentKey.activate(.ownModel)
-                            AgentModelStore.set(model.isEmpty ? nil : model, for: .ownModel)
-                            bridges.registerConnected(
-                                id: OwnModel.seatID, name: OwnModel.name,
-                                proof: String(localized: "At \(OwnModel.hostLine(base))"),
-                                can: ["Answers on your own server — only when you tap.",
-                                      OwnModel.privacyLine])
-                            NSLog("[Casberi] ownModel| base=%@ http=%d connected models=%@ chosen=%@ configured=%d active=%@",
-                                  base.absoluteString, OwnModel.isPlainHTTP(base) ? 1 : 0,
-                                  list.joined(separator: ","), model,
-                                  AgentKey.isConfigured(.ownModel) ? 1 : 0,
-                                  AgentKey.active?.rawValue ?? "none")
-                        } else {
-                            NSLog("[Casberi] ownModel| base=%@ failed=%@ line=%@",
-                                  base.absoluteString, String(describing: outcome),
-                                  outcome.line ?? OwnModel.Check.unreachableLine(host: OwnModel.hostLine(base)))
-                        }
-                    } } else {
-                        NSLog("[Casberi] ownModel| address=%@ refused=%@",
-                              address, parsed.refusal ?? "invalid")
-                    }
-                }
-            }
-            // Debug hook: `-agentModel "<provider>:<model id>"` (or `clear`)
-            // pins which model a provider answers with, so a model choice is
-            // exercisable headlessly. Declared BEFORE every probe below —
-            // hooks run in list order and each must read a store that is
-            // already seeded.
-            AgentModelStore.seedFromLaunchArgs()
-            if let q = UserDefaults.standard.string(forKey: "byokProbe") {
-                Task {
-                    await EmbeddingIndex.indexPending(context: modelContext)
-                    let start = Date()
-                    let outcome = await keyedAnswerDocument(q)
-                    let ms = Int(Date().timeIntervalSince(start) * 1000)
-                    switch outcome {
-                    case .success(let answer):
-                        // `rounds` is the field that separates the two shapes
-                        // this path can now take — a single-shot summary of
-                        // what it was handed, or a real tool loop that went
-                        // looking. They produce identical-looking documents,
-                        // so a doc dump alone cannot tell them apart.
-                        // `model=` is what was ASKED FOR and `answered=` what
-                        // really wrote it (2026-08-23, prd §459). They differ
-                        // for two reasons that a single field could not tell
-                        // apart — the router chose (`openrouter/auto`), or the
-                        // pin is dead and the fallback chain stepped in — and
-                        // the second is a silent failure with a working answer
-                        // on top of it, so it has to be visible somewhere.
-                        NSLog("[Casberi] byokProbe(\"%@\") %dms model=%@ answered=%@ rounds=%d searchedWeb=%d pagesRead=%d images=%d →\n%@",
-                              q, ms, (AgentKey.active?.model ?? "none"),
-                              answer.model ?? "(not reported)", answer.toolRounds,
-                              answer.searchedWeb ? 1 : 0, answer.pagesRead, answer.imagesSeen,
-                              answer.doc.joined(separator: "\n"))
-                    case .failure(let failure):
-                        NSLog("[Casberi] byokProbe(\"%@\") %dms failed=%@ → \"%@\"",
-                              q, ms, String(describing: failure), failure.line)
-                    }
-                    // The receipt for whatever just happened, printed right
-                    // after it — a keyed probe that answers and a keyed probe
-                    // that fails both spend something, and the difference
-                    // between them is exactly what this ledger exists to show.
-                    for entry in AgentSpend.shared.snapshot() {
-                        NSLog("[Casberi] agentSpend| %@ requests=%d toolRounds=%d tokens=%@ model=%@",
-                              entry.provider, entry.requests, entry.toolRounds,
-                              entry.tokenLine ?? "(not reported)", entry.model ?? "-")
-                    }
-                }
-            }
-            // Debug hook: `-spendProbe YES` dumps the key-spend ledger without
-            // asking anything — one `agentSpend|` line per provider (the
-            // `-todayProbe` truncation lesson). The only way to read what a
-            // key has been spent on across launches, since the counts persist
-            // and the answer path that writes them does not re-run.
-            if UserDefaults.standard.bool(forKey: "spendProbe") {
-                let entries = AgentSpend.shared.snapshot()
-                NSLog("[Casberi] spendProbe: providers=%d requests=%d",
-                      entries.count, AgentSpend.shared.totalRequests)
-                for entry in entries {
-                    // `appCost` is what THIS APP's own generations cost and
-                    // `reported` what the KEY has spent on everything — the two
-                    // numbers whose confusion is the reason this ledger exists
-                    // (2026-08-23, prd §459). `appCostFor` is the coverage: a
-                    // total priced for 3 of 40 requests is not a cheap month,
-                    // and only this line separates the two readings.
-                    NSLog("[Casberi] agentSpend| %@ requests=%d toolRounds=%d tokens=%@ cacheRead=%@ cacheWrite=%@ model=%@ reported=%@ appCost=%@ appCostFor=%@",
-                          entry.provider, entry.requests, entry.toolRounds,
-                          entry.tokenLine ?? "(not reported)",
-                          entry.cachedInputTokens.map(String.init) ?? "(not reported)",
-                          entry.cacheWriteTokens.map(String.init) ?? "(not reported)",
-                          entry.model ?? "-",
-                          entry.reportedUSD.map { String(format: "$%.4f", $0) } ?? "-",
-                          entry.appCostUSD.map { String(format: "$%.4f", $0) } ?? "(not priced)",
-                          entry.appCostRequests.map(String.init) ?? "0")
-                }
-                // The month's ceiling beside the counts it governs (2026-08-20).
-                // Printed even when unset, because "no cap" and "a cap we
-                // couldn't evaluate" are different states that both leave the
-                // librarian running, and only the second is worth chasing.
-                NSLog("[Casberi] agentBudget| cap=%@ spentThisMonth=%@ baseline=%@ month=%@ pauses=%d",
-                      AgentBudget.monthlyCap.map { AgentBudget.usd($0) } ?? "none",
-                      AgentBudget.spentThisMonth.map { AgentBudget.usd($0) } ?? "(unknown)",
-                      AgentBudget.baseline.map { AgentBudget.usd($0.usd) } ?? "(none)",
-                      AgentBudget.baseline?.month ?? "-",
-                      AgentBudget.pausesLibrarian(AgentBudget.measurableProvider) ? 1 : 0)
-            }
-            // Debug hook: `-agentBudgetCap <usd|clear>` sets the monthly
-            // ceiling headlessly, so the pause branch is exercisable without
-            // waiting for a real month of spending to accumulate. Declared
-            // BEFORE `-librarianProbe` — hooks run in list order, and the
-            // probe must read a store that is already seeded.
-            if let raw = UserDefaults.standard.string(forKey: "agentBudgetCap") {
-                AgentBudget.monthlyCap = raw == "clear" ? nil : Double(raw)
-                NSLog("[Casberi] agentBudgetCap: cap=%@ spent=%@ pauses=%d",
-                      AgentBudget.monthlyCap.map { AgentBudget.usd($0) } ?? "none",
-                      AgentBudget.spentThisMonth.map { AgentBudget.usd($0) } ?? "(unknown)",
-                      AgentBudget.pausesLibrarian(AgentBudget.measurableProvider) ? 1 : 0)
-            }
-            // Debug hook: `-webFetchProbe "<url>[,<url>]"` runs the page-reading
-            // policy (`AgentWebFetch.fetchable`) over URLs WITHOUT asking
-            // anything or spending a token — one `webFetch|` line per candidate
-            // saying whether it would be shown to the agent and, when it
-            // wouldn't, that it was refused. It exists because the whole
-            // feature is invisible from outside: a link the policy drops and a
-            // link the model simply chose not to read produce byte-identical
-            // answers, and only this separates them.
-            if let raw = UserDefaults.standard.string(forKey: "webFetchProbe") {
-                let candidates = raw == "corpus"
-                    ? (try? modelContext.fetch(FetchDescriptor<Thing>()))?
-                        .prefix(400).compactMap { ThingLinks.canonicalLink($0.content) } ?? []
-                    : raw.components(separatedBy: ",")
-                NSLog("[Casberi] webFetchProbe: tool=%@ maxUses=%d maxContentTokens=%d candidates=%d",
-                      AgentWebFetch.toolType, AgentWebFetch.maxUses,
-                      AgentWebFetch.maxContentTokens, candidates.count)
-                var shown = 0
-                for candidate in candidates {
-                    let verdict = AgentWebFetch.fetchable(candidate)
-                    if verdict != nil { shown += 1 }
-                    NSLog("[Casberi] webFetch| %@ → %@",
-                          String(candidate.prefix(120)), verdict == nil ? "REFUSED" : "shown")
-                }
-                NSLog("[Casberi] webFetchProbe: shown=%d refused=%d",
-                      shown, candidates.count - shown)
-            }
-            // Debug hooks for OpenRouter's routing policy (2026-08-23, prd
-            // §459). `-orPrivateRouting YES|NO` and `-orWebSearch YES|NO` set
-            // the two toggles headlessly; `-orRoutingProbe YES` reports what
-            // the next request's body would actually carry.
-            //
-            // The probe exists because every one of these decisions is
-            // INVISIBLE from outside. A privately-routed answer and an
-            // ordinary one are byte-identical; a fallback chain that saved a
-            // dead pin looks exactly like a pin that was never dead; a
-            // screenshot withheld because the model is text-only looks exactly
-            // like a screenshot the model ignored. This prints the decisions
-            // themselves — and it spends NOTHING: no request, no key needed,
-            // pure policy over stored state.
-            if let raw = UserDefaults.standard.string(forKey: "orPrivateRouting") {
-                AgentOpenRouter.privateRouting = (raw as NSString).boolValue
-            }
-            if let raw = UserDefaults.standard.string(forKey: "orWebSearch") {
-                AgentOpenRouter.webSearch = (raw as NSString).boolValue
-            }
-            if UserDefaults.standard.bool(forKey: "orRoutingProbe") {
-                let model = AgentProvider.openrouter.model
-                let librarianModel = AgentProvider.openrouter.model(for: .librarian)
-                NSLog("[Casberi] orRoutingProbe: configured=%d askModel=%@ librarianModel=%@",
-                      AgentKey.isConfigured(.openrouter) ? 1 : 0, model, librarianModel)
-                NSLog("[Casberi] orRouting| privateRouting=%d body=%@",
-                      AgentOpenRouter.privateRouting ? 1 : 0,
-                      AgentOpenRouter.providerPreferences(
-                        privateRouting: AgentOpenRouter.privateRouting)
-                        .map { String(describing: $0) } ?? "(none sent)")
-                NSLog("[Casberi] orRouting| webSearch=%d plugins=%@",
-                      AgentOpenRouter.webSearch ? 1 : 0,
-                      AgentOpenRouter.webSearchPlugins(webSearch: AgentOpenRouter.webSearch)
-                        .map { String(describing: $0) } ?? "(none sent)")
-                NSLog("[Casberi] orRouting| fallbackChain=%@ cacheControl=%d",
-                      AgentOpenRouter.fallbackChain(model)?.joined(separator: " → ")
-                        ?? "(none — auto already routes)",
-                      AgentOpenRouter.honoursCacheControl(model) ? 1 : 0)
-                // The facts half. `seesImages` here is the RESOLVED answer the
-                // answer path uses, so a stale-facts bug (a pin changed under
-                // remembered facts) shows as `facts=(none)` beside a pinned
-                // model rather than as a screenshot silently going missing.
-                let facts = AgentModelFacts.current(.openrouter)
-                NSLog("[Casberi] orRouting| facts=%@ seesImages=%d free=%d librarianFree=%d pausesLibrarian=%d",
-                      facts.map { "\($0.id) prompt=\($0.promptUSDPerMillion.map { String(format: "$%.2f/M", $0) } ?? "-")" }
-                        ?? "(none — auto, or the pin changed under them)",
-                      AgentModelFacts.seesImages(.openrouter) ? 1 : 0,
-                      AgentModelFacts.isFree(.openrouter) ? 1 : 0,
-                      AgentModelFacts.isFree(.openrouter, task: .librarian) ? 1 : 0,
-                      AgentBudget.pausesLibrarian(.openrouter) ? 1 : 0)
-            }
-            // Debug hook: `-agentCreditsProbe YES` runs OpenRouter's free
-            // key-check read (`/v1/auth/key`, no tokens billed) with the
-            // STORED key and NSLogs the credit-crossing decision (2026-08-09)
-            // — the measure tool for a bridge that has never been checked
-            // against a live key on this build host. An empty result has
-            // three causes and only one is a bug: no OpenRouter key stored,
-            // the key was rejected (same failure `-byokProbe` would show),
-            // or the key genuinely carries no `limit` (an unlimited/free-tier
-            // key — OpenRouter's own documented meaning for an absent field,
-            // not a read failure).
-            if UserDefaults.standard.bool(forKey: "agentCreditsProbe") {
-                if !AgentKey.isConfigured(.openrouter) {
-                    NSLog("[Casberi] agentCreditsProbe: no OpenRouter key stored — connect via -byokKey \"openrouter:<key>\"")
-                } else if let key = TokenVault.get(AgentProvider.openrouter.vaultKey) {
-                    Task {
-                        let outcome = await AgentAnswer.check(key, provider: .openrouter)
-                        NSLog("[Casberi] agentCreditsProbe: key check → %@", String(describing: outcome))
-                        if let limit = OpenRouterCredits.limit, let remaining = OpenRouterCredits.remaining {
-                            NSLog("[Casberi] agentCreditsProbe: limit=$%.2f remaining=$%.2f bucket=%@ (floor=%@)",
-                                  limit, remaining, OpenRouterCredits.bucket ?? "none",
-                                  limit >= OpenRouterCredits.largeLimitFloor
-                                    ? "$\(OpenRouterCredits.lowAbsoluteFloor) absolute"
-                                    : "\(Int(OpenRouterCredits.lowFraction * 100))% relative")
-                        } else {
-                            NSLog("[Casberi] agentCreditsProbe: no `limit` on this key (unlimited/free-tier — OpenRouter's own meaning) or unreadable")
-                        }
-                        await MainActor.run {
-                            let existing = IngestSupport.existingSourceRefs(modelContext)
-                            if let thing = OpenRouterCredits.drainPending(context: modelContext, existing: existing) {
-                                NSLog("[Casberi] agentCreditsProbe: WOULD LAND → %@", thing.title)
-                            } else {
-                                NSLog("[Casberi] agentCreditsProbe: nothing to land (not low, or already alerted this crossing)")
-                            }
-                        }
-                    }
-                }
-            }
-            // Debug hook: `-librarianProbe YES` reports whether the keyed
-            // librarian (prd §282's passes, run on a key) is reachable and how
-            // much work is waiting — WITHOUT spending anything. `-librarianProbe
-            // run` actually runs the catch-up pass, which bills real money, so
-            // it is a different word rather than a flag: a probe that spends
-            // on every headless run is one nobody can safely put in a sweep.
-            //
-            // The state line is the point. An empty result here has four
-            // causes that render as one silence — no key, the toggle off, an
-            // on-device model doing the work for free (the healthy case, and
-            // NOT a bug), or genuinely nothing left to organize.
-            if let mode = UserDefaults.standard.string(forKey: "librarianProbe") {
-                Task { @MainActor in
-                    let all = (try? modelContext.fetch(FetchDescriptor<Thing>())) ?? []
-                    let (weak, threads) = Self.librarianCounts(all)
-                    NSLog("[Casberi] librarianProbe: onDevice=%d keyed=%d enabled=%d provider=%@ weakTitles=%d undigested=%d",
-                          AgentLibrarian.deviceCanDoIt ? 1 : 0, AgentLibrarian.canRun ? 1 : 0,
-                          AgentLibrarian.isEnabled ? 1 : 0,
-                          AgentKey.active?.rawValue ?? "none", weak, threads)
-                    guard mode == "run" else { return }
-                    let caught = await AgentLibrarian.catchUp(context: modelContext)
-                    NSLog("[Casberi] librarianProbe: named=%d digested=%d → \"%@\"",
-                          caught.named, caught.digested, caught.line)
-                }
-            }
-            // Debug hook: `-modelsProbe YES` asks every CONFIGURED provider
-            // what models it offers and logs one `agentModel|` line each (plus
-            // the count, since a list of 300 can't be logged whole). It exists
-            // because a pinned model id fails as a `providerError(404)` that
-            // the composer words as ordinary trouble — this is the read that
-            // says whether the pin is still real.
-            if UserDefaults.standard.bool(forKey: "modelsProbe") {
-                Task {
-                    for provider in AgentKey.configured {
-                        guard let key = TokenVault.get(provider.vaultKey) else { continue }
-                        let models = await AgentModels.list(provider: provider, key: key)
-                        guard let models else {
-                            NSLog("[Casberi] agentModel| %@ UNREADABLE (keeping pin %@)",
-                                  provider.rawValue, provider.defaultModel)
-                            continue
-                        }
-                        let pinLives = models.contains { $0.id == provider.defaultModel }
-                        NSLog("[Casberi] agentModel| %@ count=%d using=%@ chosen=%@ pinStillReal=%d",
-                              provider.rawValue, models.count, provider.model,
-                              AgentModelStore.chosen(provider) ?? "-", pinLives ? 1 : 0)
-                        for model in models.prefix(40) {
-                            NSLog("[Casberi] agentModelRow| %@ %@", provider.rawValue, model.id)
-                        }
-                    }
-                }
-            }
             // Debug hook: `-ellipsisProbe "<q1>|<q2>"` runs two asks in
             // sequence through the REAL answer path (§176) — q1 sets the
             // named-ask shape, then q2 (a bare "and bbc?") exercises the
@@ -1861,36 +1408,6 @@ struct RootShell: View {
                           OEmbed.enrichedText(embed) ?? "-")
                 }
             }
-            // Debug hook: `-instagramCaptions <n|YES>` runs the caption heal
-            // (prd §245 amendment) over imported saves/likes and NSLogs one
-            // line per row plus a summary. A numeric spec first FORGETS the
-            // attempt ledger, so a pass can be re-walked in one session
-            // instead of every row it already gave up on staying skipped.
-            //
-            // Three counts, not one: "considered" separates "nothing needed
-            // doing" from "we tried and got nothing", and `backedOff` says
-            // the host pushed back — which is the one outcome that means stop
-            // rather than retry, and the reason this probe exists at all.
-            // Walk it against a real library before trusting `perPass`/`pace`.
-            if let spec = UserDefaults.standard.string(forKey: "instagramCaptions") {
-                Task { @MainActor in
-                    if Int(spec) != nil { InstagramCaptions.forgetFailures() }
-                    let report = await InstagramCaptions.heal(context: modelContext) { line in
-                        NSLog("[Casberi] instagramCaption| %@", line)
-                    }
-                    NSLog("[Casberi] instagramCaptions: considered=%d enriched=%d failed=%d backedOff=%@",
-                          report.considered, report.enriched, report.failed,
-                          report.backedOff ? "YES" : "NO")
-                    // The covers, counted apart (2026-08-18, prd §395): a page
-                    // can answer with its words and no picture, and a picture
-                    // can fail to download from a page that read perfectly, so
-                    // one number could not tell those two apart. `held` against
-                    // the cap is what separates "no new covers" from "the cap
-                    // is full", which look identical from outside.
-                    NSLog("[Casberi] instagramCovers: stored=%d held=%d/%d",
-                          report.covered, report.coversHeld, InstagramCaptions.coverCap)
-                }
-            }
             // Debug hook: `-toolAnswer "<query>"` runs the tool-calling agent
             // path (AnswerTools) in isolation — the model searches the corpus
             // via tools and answers, logging the prose and the ids it grounded
@@ -1955,9 +1472,6 @@ struct RootShell: View {
         }
         .sheet(item: $deepLinkThing) { thing in
             rootPresented(ThingSheetView(thing: thing))
-        }
-        .sheet(item: $deepLinkPerson) { person in
-            rootPresented(SocialProfileCard(profile: person).dsRaisedStack())
         }
         // A claim link opening the app (docs/specs/claim-links-spec.md):
         // yours opens its own sheet, someone's offers to claim it.
@@ -2876,18 +2390,9 @@ struct RootShell: View {
 
             // THE NOTE SHEET (prd §969) — its own view, one identifier here.
             noteLayer
-            docLayer
         }
     }
 
-    /// A Fileverse doc's page (prd §1346): the note page's layer, read-only.
-    @ViewBuilder private var docLayer: some View {
-        if chrome.docToRead != nil && !NoteHost.sheetStands(chrome: chrome, route: sceneState.route) {
-            FileverseDocLayer(chrome: chrome)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-                .zIndex(3)
-        }
-    }
 
     /// THE NOTE SHEET (prd §969): the composer's shape with the ask's parts
     /// gone, hosted as the agent is — a layer, never a system sheet — so it
@@ -2943,10 +2448,6 @@ struct RootShell: View {
     }
 
     /// casberi:// routing — one place, used by onOpenURL and the debug hook.
-    /// Also the landing spot for a FILE handed in via AirDrop / Share Sheet
-    /// ("Open in Casberi") — `.onOpenURL` fires for both, and the app only
-    /// registers one document type (`.opml`, Info.plist), so a file URL here
-    /// is always that.
     /// Raise a page made from words over wherever the shell stands; over a
     /// sheet still closing, a second one is refused, so it waits.
     private func openPage(_ q: PivotQuery) {
@@ -2974,13 +2475,8 @@ struct RootShell: View {
             ClaimReceived.shared.open(url.absoluteString)
             return
         }
-        if url.isFileURL {
-            guard url.pathExtension.lowercased() == "opml" else { return }
-            sceneState.route.path = []
-            PendingOPMLFile.shared.url = url
-            sceneState.route.openSetup(forOffer: "RSS")
-            return
-        }
+        // No file opens here: the app registers no document type.
+        if url.isFileURL { return }
         let answered: Set<String> = ["home", "feed", "account", "apps", "settings", "room", "note",
                                      "everything", "person", "thing", "pair"]
         guard let host = url.host(), answered.contains(host) else { return }
@@ -3059,20 +2555,6 @@ struct RootShell: View {
         // (2026-10-01; dark since prd §697b). Nothing mints either any more,
         // and an old link falls to `default` and opens nothing, as it did
         // while they were gated.
-        // casberi://person/<Source>/<handle> — the profile card for one person
-        // on one network (2026-07-16). In the app it's reached by tapping a
-        // face; this is the same card by name, so the screen sweep can reach it
-        // headlessly like every other surface.
-        case "person":
-            let parts = url.pathComponents.filter { $0 != "/" }
-            // `hasPersonRoom`, not `isSocial` (2026-08-18, prd §396): this
-            // route opens a room composed entirely out of the corpus, so it
-            // works for an X handle even though nothing about X can be
-            // fetched.
-            if parts.count == 2, SocialThread.hasPersonRoom(parts[0]) {
-                deepLinkPerson = SocialProfile(source: parts[0], handle: parts[1],
-                                               displayName: nil, bio: nil, avatarURL: nil)
-            }
         case "thing":
             sceneState.filter.source = "All"
             let part = url.pathComponents.filter { $0 != "/" }.first
@@ -3113,21 +2595,11 @@ struct RootShell: View {
     // MARK: - Screens
 
     /// The agent, full screen (docs/archive/agent-brief.md ruling 3) — the composer's
-    /// entire existing pipeline (byok, lastAnswerHits, GenStream),
+    /// entire existing pipeline (lastAnswerHits, GenStream),
     /// unchanged, now hosted as a persistent ZStack layer instead of a sheet.
     private var agentSurface: some View {
         Composer(isOpen: .constant(true), draft: $draft, embedded: true,
                  answer: answerDocument,
-                 // `freshEvidence: false` — the composer's ask IS the BYOK
-                 // retry (§67: the same question over the same evidence the
-                 // on-device answer saw), so reusing `lastAnswerHits` is the
-                 // point here. Only a ROOM ask asks for fresh evidence,
-                 // because it never went through `answer()` (prd §841).
-                 answerWithKey: { query, provider, onProse in
-                     await keyedAnswerDocument(query, provider: provider,
-                                               freshEvidence: false,
-                                               onProseDoc: onProse)
-                 },
                  knownSources: { bridges.bridges.map(\.name) },
                  // Fixed 2026-07-20 — this was hardcoded nil, silently
                  // dropping the "meets you where you are" lead chip since
@@ -3144,30 +2616,8 @@ struct RootShell: View {
                      return (try? modelContext.fetch(FetchDescriptor<Thing>(
                          predicate: #Predicate { $0.id == uuid })))?.first
                  },
-                 // The agents catalog (prd §550, the terminal's "+" key since
-                 // §581). Lowers the agent FIRST — a catalog rising under a
-                 // risen agent is the sources-tray-under-the-panel bug this
-                 // file already records, and the whole point of the door is
-                 // that you go and do it.
-                 //
-                 // `openCategory` rather than a category-carrying route node:
-                 // `HomeRoute.Node.apps` is pushed from ten places and the
-                 // value is consumed once, on arrival, which is exactly the
-                 // shape `openOffer` already has for the empty feed's pile.
-                 onOpenAgents: {
-                     composerOpen = false
-                     sceneState.route.openCategory = BridgeCatalog.agentsCategory
-                     sceneState.route.present(.apps)
-                 },
-                 // Lowering the composer ENDS the conversation (prd §839):
-                 // the next question opens a new one, so the id goes with the
-                 // history. The thing already landed — it is upserted on every
-                 // answer, not written here — so nothing is lost by a person
-                 // who swipes the app away instead of using this door.
                  onLowerAgent: {
                      composerOpen = false
-                     keyedHistory = []
-                     keyedConversationID = nil
                  })
             .environment(\.genProjectTap) { name in
                 // The apps answer's catalog door: "@apps" routes to the Apps
@@ -3558,11 +3008,6 @@ struct RootShell: View {
         // both instruments — two would be the second-copy drift this codebase
         // keeps paying for, and here the copies would disagree about which
         // channel painted first.
-        // WHOSE EVIDENCE THIS IS, stamped ONCE at the top (prd §843). Every
-        // one of the twenty-odd `lastAnswerHits = …` writes below happens
-        // inside this call and therefore belongs to THIS query — stamping
-        // them individually is the list that goes stale on the twenty-first.
-        lastAnswerQuery = query
         AppSignposts.beginAsk()
         defer { AppSignposts.endAsk() }
         #if DEBUG
@@ -4225,188 +3670,6 @@ struct RootShell: View {
                                        "is", "are", "do", "did", "my"]
         guard !queryWords.contains(firstWord) else { return nil }
         return q
-    }
-
-    /// The BYO-key retry (prd §67) — the same question over the SAME evidence
-    /// the on-device answer saw (`lastAnswerHits`), synthesized by the person's
-    /// own agent key (Claude, ChatGPT, Gemini, Venice and the rest), device→API
-    /// direct. `onProseDoc` paints each growing chunk as it streams in, the
-    /// same live contract `answer`/`streamSynthesis` already give the
-    /// composer (2026-07-21) — defaulted so the headless `-byokProbe` hook
-    /// needs no change.
-    ///
-    /// nil means the key or the network failed and the composer words that; an
-    /// empty grounding gets an honest line instead, because a stronger model
-    /// can't change what's here. A non-empty `keyedHistory` (a keyed
-    /// follow-up within the same open conversation) threads prior turns in;
-    /// a landed answer whose model named which things it drew on paints the
-    /// same grounded "Found" row the on-device lookup path does, via
-    /// `modelDoc` — plain prose when it named none.
-    private func keyedAnswerDocument(_ query: String,
-                                     provider explicitProvider: AgentProvider? = nil,
-                                     freshEvidence: Bool = false,
-                                     onProseDoc: @escaping ([String]) -> Void = { _ in })
-    async -> Result<KeyedAnswer, AgentAnswerFailure> {
-        // An agent only re-reads the same evidence, so an empty match gets
-        // the honest line instead.
-        let provider = explicitProvider ?? AgentKey.active
-        // **A DIFFERENT AGENT IS A DIFFERENT CONVERSATION, AND THIS IS THE
-        // PLACE THAT DECIDES IT (prd §841).** §840 put this reset on the ROOM's
-        // door only, which left the composer's door — this function, reached
-        // from `Composer.answerWithKey` with whatever key is active — handing
-        // the previous agent's turns to the next one and then UPSERTING the
-        // answer onto that agent's row. Chat in Bankr's room, raise the
-        // composer with Claude active, and Claude is sent Bankr's conversation
-        // and its reply written into a row whose `source` stays "Bankr": a row
-        // in Bankr's room full of "Claude:" lines, which `AgentSheet.turns`
-        // cannot attribute and renders under the READER's name (§363).
-        //
-        // It sits above the history read, which is the whole correction —
-        // §840's version assigned `keyedProvider` AFTER `synthesize` had
-        // already been handed `keyedHistory`.
-        if keyedProvider != provider {
-            keyedHistory = []
-            keyedConversationID = nil
-            keyedProvider = provider
-        }
-        // **THE EVIDENCE IS THIS QUESTION'S, or the last answer's, and a room
-        // ask must say which (prd §841).** `lastAnswerHits` is written by
-        // `answer()`, which has just retrieved for the SAME query — that is
-        // what makes reusing it the BYOK retry's whole point (§67: the same
-        // question over the same evidence). A room ask does not go through
-        // `answer()`, so it would inherit whatever the composer last looked
-        // at: ask Venice "summarise my week" after a composer ask about Sam
-        // and Venice is sent five of Sam's emails as the evidence — rows this
-        // question never selected, to a third party — and it never recovers,
-        // because the room path writes `lastAnswerHits` back to nothing.
-        // **AND IT MUST BE THIS QUESTION'S EVIDENCE (prd §843).** The query
-        // match is the real guard and `freshEvidence` is the room's explicit
-        // one: §841 fixed the room door by declaring intent, which left the
-        // COMPOSER door — where a typed ask on a keyed seat goes straight to
-        // `answerWithKey` without `answer()` ever running — reusing the
-        // previous question's rows. Both doors are safe now for one reason
-        // rather than two.
-        let sameQuestion = lastAnswerQuery == query
-        let hits = (!freshEvidence && sameQuestion && !lastAnswerHits.isEmpty)
-            ? lastAnswerHits : retrieve(query)
-        // The corpus tools (2026-08-06) — the whole corpus flattened, the same
-        // snapshot the on-device tool path already builds.
-        let reader = provider.map { AccountReaders.ID.agent($0.rawValue) }
-            ?? AccountReaders.ID.device
-        let corpus = toolSnapshot(terms: Retriever.contentTerms(query), reader: reader)
-        // The honest line used to fire whenever the local retrieval came back
-        // empty. With tools it fires only for a genuinely empty corpus — an
-        // empty retrieval is now exactly the case where a second,
-        // differently-worded search is most likely to find something, which is
-        // the whole reason the model has tools.
-        //
-        // A FAILURE, NOT AN ANSWER (2026-10-24). This returned `.success` with
-        // "Nothing matches that — a bigger model won't help", and the composer
-        // took it for the agent's own reply: the success tick, the keyed badge,
-        // the conversation marked keyed — over a request that never went out.
-        // A tester with nothing kept read it as the seat being broken ("my
-        // logs show nothing"). The failure line names the agent and says what
-        // to do.
-        //
-        // YOUR OWN MODEL IS ALWAYS ASKED (prd §1531, a tester: "asking it
-        // anything does nada"). It is a model you run, not a librarian over
-        // your things: a question nothing kept matches is still a question,
-        // and it answers from what it knows (`AgentAnswer.openInstructions`).
-        guard !hits.isEmpty || provider == .ownModel
-                || !corpus.isEmpty else {
-            return .failure(.nothingKept(agent: provider?.agent ?? String(localized: "your agent")))
-        }
-        // CARRYING AN IMPORTED CONVERSATION ON (2026-08-20). A sheet that
-        // asked to continue a chat handed over its turns; they become this
-        // conversation's history exactly once, here — the only place a keyed
-        // answer is composed — and are cleared so the next question somebody
-        // types cannot inherit somebody else's chat.
-        var seedSystem = ""
-        if !chrome.askSeedHistory.isEmpty {
-            keyedHistory = chrome.askSeedHistory
-            seedSystem = chrome.askSeedSystem ?? ""
-            chrome.askSeedHistory = []
-            chrome.askSeedSystem = nil
-            // Carrying an imported chat on starts a NEW conversation (prd
-            // §839), never an edit of the one handed over: those turns came
-            // out of somebody's export, this one is yours, and upserting onto
-            // the imported row would rewrite a record of what that export
-            // actually said.
-            keyedConversationID = UUID()
-        }
-        let outcome = await AgentAnswer.synthesize(
-            query: query,
-            candidates: candidates(hits, terms: Retriever.contentTerms(query),
-                                   reader: reader),
-            history: keyedHistory,
-            provider: provider, corpus: corpus,
-            systemPrefix: seedSystem,
-            onPartial: { partial in onProseDoc(self.proseDoc(partial)) })
-        guard case .success(let result) = outcome else {
-            guard case .failure(let failure) = outcome else { return .failure(.empty) }
-            return .failure(failure)
-        }
-        keyedHistory.append(AgentTurn(question: query, answer: result.text))
-        // THE CONVERSATION BECOMES A THING (prd §839) — what gives a keyed
-        // seat a room, and therefore a dock chip and a door that is not three
-        // taps into Accounts. Upserted on every answer against one id, so the
-        // row grows with the conversation rather than one row per turn.
-        //
-        // After `keyedHistory.append`, so the landing sees the turn that just
-        // settled; before the doc is composed, so a person who closes the app
-        // while reading still has it. `provider` is the one that ANSWERED —
-        // `explicitProvider ?? AgentKey.active`, resolved above — never the
-        // one that happened to be active when the composer opened.
-        if let provider {
-            let id = keyedConversationID ?? UUID()
-            keyedConversationID = id
-            keyedProvider = provider
-            AgentConversationLanding.record(turns: keyedHistory, provider: provider,
-                                            conversationID: id, in: modelContext)
-        }
-        let picks = result.picks.filter { hits.indices.contains($0) }
-        // Grounding rows now come from two places, and the tool hits LEAD: a
-        // thing the model went and found is by construction one the local
-        // retrieval missed, so it is the more informative row — and burying it
-        // under the candidates it already had would hide the only visible
-        // evidence that the tool loop did anything at all.
-        let toolHits = things(forIDs: result.toolHitIDs)
-        // No `tag:`/`in:` here — `keyedAnswerDocument` never resolves a topic
-        // tile the way the on-device lookup route does, and `modelDoc` skips
-        // that tile entirely whenever `tag` is nil, so there's no corpus
-        // fetch to make for it.
-        let doc: [String]
-        if toolHits.isEmpty {
-            doc = picks.isEmpty ? proseDoc(result.text)
-                                : modelDoc(insight: result.text, hits: hits, picks: picks)
-        } else {
-            // `modelDoc` reads `picks` as indices into the array it is handed,
-            // so the two sets merge into one array first — de-duped, since a
-            // thing can be both retrieved locally and returned by a tool and
-            // must not appear twice under one answer.
-            var merged = toolHits
-            var seen = Set(toolHits.map(\.id))
-            for index in picks where hits.indices.contains(index) {
-                let thing = hits[index]
-                if seen.insert(thing.id).inserted { merged.append(thing) }
-            }
-            doc = modelDoc(insight: result.text, hits: merged, picks: Array(merged.indices))
-        }
-        // `pagesRead` was MISSING here from the day §415 shipped (fixed
-        // 2026-08-23). `AgentAnswerResult` counted it, `KeyedAnswer` carried a
-        // field for it, the composer threaded it through four call sites and the
-        // badge had a sentence for one page and another for several — and this
-        // one constructor never passed it, so it defaulted to 0 and "read 1
-        // saved page" could not appear on any answer, ever. The whole
-        // observability half of a feature, invisible, with every other half in
-        // place. `-byokProbe` reports it off `AgentAnswerResult` directly, which
-        // is why the probe could show a page read while the app could not.
-        return .success(KeyedAnswer(doc: doc, searchedWeb: result.searchedWeb,
-                                    imagesSeen: result.imagesSeen,
-                                    pagesRead: result.pagesRead,
-                                    toolRounds: result.toolRounds,
-                                    model: result.model,
-                                    verification: result.verification))
     }
 
     /// The corpus flattened to a plain `Sendable` snapshot for the tool-calling

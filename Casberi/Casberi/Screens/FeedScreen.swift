@@ -144,10 +144,6 @@ struct FeedScreen: View {
     @State var titleScrolledOff = false
     /// Which page put the bar's title there, so only it takes it away.
     @State var bandTitleOwner = UUID()
-    /// The room's own share card, raised by the door under its tiles
-    /// (docs/specs/social-spec.md section 6, item 3). Presented from the screen's
-    /// root, never from the row that asks for it.
-    @State var roomShare: RoomShareCard.Input?
     /// A Notes folder's card (prd §1021), from the folder's long press.
     @State var folderShare: FolderShareCard.Input?
     /// The days whose tiny arrivals are open in Transactions (`WalletDust`).
@@ -522,30 +518,16 @@ struct FeedScreen: View {
     /// The account the Accounts list's Rename is naming, and the draft.
     @State var walletNaming: String?
     @State var walletNameDraft = ""
-    /// Whether this device holds a GitHub key — the Watch tile's gate (prd
-    /// §1031), so a demo seat with no key never draws a verb that cannot
-    /// act (§83). Read in a `.task`, never a body (a Keychain read, §628).
-    @State var githubKeyed = false
-    private var githubLandingKey: String { "\(source)|\(isActive)" }
-    private func landGitHubWatch() async {
-        guard source == "GitHub" else { return }
-        githubKeyed = TokenBridge.github.connected
-        guard isActive, chrome.connectLanding == source else { return }
-        chrome.connectLanding = nil
-        guard githubKeyed else { return }
-        try? await Task.sleep(for: .milliseconds(700))
-        guard !Task.isCancelled, feedSheet == nil else { return }
-        feedSheet = .githubWatch
-    }
+    private var landingKey: String { "\(source)|\(isActive)" }
 
     /// TRACK, ONCE, AFTER A FIRST CONNECT (prd §1164): an app you can hold a
     /// plan with raises Track a subscription on its own price, once per app
     /// ever (`SubscriptionPlans.shouldAsk`), and never over a plan already
     /// tracked. Free plans count, so it asks for a price, never whether you
-    /// pay. GitHub's next step is its watch tray (§1030), so it is not asked
-    /// there. Keyed on `isActive` for `landGitHubWatch`'s reason.
+    /// pay. Keyed on `isActive` so it runs when the page becomes the active
+    /// one (the pager mounts neighbours).
     func landSubscriptionAsk() async {
-        guard isActive, source != "GitHub", chrome.connectLanding == source else { return }
+        guard isActive, chrome.connectLanding == source else { return }
         chrome.connectLanding = nil
         let tracked = SubscriptionsReading.shared.items.map(\.name) + SubscriptionStore.shared.all.map(\.name)
         guard SubscriptionPlans.shouldAsk(source, tracked: tracked) else { return }
@@ -557,7 +539,7 @@ struct FeedScreen: View {
 
     /// **A SERVICE DOOR LANDS HERE** (`ShellChrome.serviceDoor`): a plan's
     /// sheet in the Wallet, a follow's where it is read, asked for from the service's
-    /// other page. Keyed on `isActive` for `landGitHubWatch`'s reason (the
+    /// other page. Keyed on `isActive` for `landSubscriptionAsk`'s reason (the
     /// pager mounts neighbours). The room reads its own tile's reading first
     /// when the id is not in it yet, and a door whose destination is gone, or
     /// that outlived `serviceDoorLife`, is dropped unanswered (prd §83).
@@ -785,12 +767,6 @@ struct FeedScreen: View {
     /// away, stamping a junk key) — this page never sees another room's name.
     @State var newSince: Date?
     @State var visitFrozen = false
-    /// The agent whose room this is, when its key is present (prd §840) —
-    /// resolved in `onAppear` by `resolveRoomAgent`, never in a body.
-    @State var roomAgent: AgentProvider?
-    /// New was tapped in the Agents room with no agent picked and several
-    /// that can answer (prd §1054).
-    @State var askingWhichAgent = false
     /// The Feed's Day section reads its own rows (prd §1343): the Feed's
     /// list carries none of what is ahead, and the section is all ahead.
     @State var dayFeedRows: [Thing] = []
@@ -815,7 +791,6 @@ struct FeedScreen: View {
     /// tile's `.task` (`loadWalletMarkets`), never in a body (§628). Raw
     /// model refs, so every reader takes `.live` first.
     @State var walletMarketsRows: [Thing] = []
-    @State private var openPerson: SocialProfile?
     /// prd 43h: Reduce Motion is law — the hand-rolled moves (row entrances)
     /// fall back to plain state changes under it.
     @Environment(\.accessibilityReduceMotion) var reduceMotion
@@ -1173,14 +1148,10 @@ struct FeedScreen: View {
             || (debouncedAllSnapshot.map { !$0.isEmpty } ?? false)
             || (sourceRoomFallbackSnapshot.map { !$0.isEmpty } ?? false)
             || Corpus.hasSurfaced(things, room: source)
-        // `roomAgent != nil` joins the two liveness doors for §841's reason:
-        // an agent room with no conversation yet still has a Chat tile, which
-        // is the whole way to give it one. Without it the room is replaced
-        // before `keepsChromeWhenEmpty` is ever consulted.
         // The Notes room is never replaced either (prd §969, §979): its New
         // tile is how an empty one stops being empty, and the generic state
         // told a first-time writer to open the catalog instead.
-        if !roomHasContent && !agentRoomShown
+        if !roomHasContent
             && !Pinboard.isPinnedRoom(source) && !walletKeepsChrome && source != "All"
             && source != RoomAccounts.dayRoom && !pinnedPage {
             AnyView(Group {
@@ -1194,15 +1165,7 @@ struct FeedScreen: View {
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets())
             })
-        // **`|| roomAgent != nil` OR THIS CHAIN FALLS THROUGH BOTH ARMS AND
-        // RENDERS A BLACK SCREEN (prd §845).** §842 added `roomAgent == nil`
-        // to the first arm so an agent room would stop being replaced by the
-        // generic empty state — and that is only half a move: it took the room
-        // OUT of the empty arm without putting it INTO a drawing one, so a
-        // connected agent with no conversation yet matched nothing here at all.
-        // Reported the moment the dock fix worked: *"i press the bankr tile i
-        // just see a black screen"*.
-        } else if roomHasContent || agentRoomShown || Pinboard.isPinnedRoom(source)
+        } else if roomHasContent || Pinboard.isPinnedRoom(source)
                     || walletKeepsChrome || source == "All"
                     || source == RoomAccounts.dayRoom || pinnedPage {
             // Derived ONCE per render and threaded into everything below
@@ -1268,16 +1231,10 @@ struct FeedScreen: View {
     /// generic state is the right answer after all — the rooms that land rows
     /// but can legitimately have none of them in view.
     private var keepsChromeWhenEmpty: Bool {
-        // **AN AGENT ROOM'S TILES ARE HOW IT STOPS BEING EMPTY (prd §841).**
-        // Without this the generic state replaces the whole room the
-        // moment its last conversation is deleted, taking the Chat tile
-        // with it — so the one control that could start another is gone,
-        // and the room is the dead end §538 was written about.
-        agentRoomShown
-            // A person, repo or board picked from the control IN the room
-            // (prd §959): the generic state would take that control with it,
-            // and its one door leaves the room.
-            || roomScopePicked
+        // A person, repo or board picked from the control IN the room
+        // (prd §959): the generic state would take that control with it,
+        // and its one door leaves the room.
+        roomScopePicked
             // An app picked from a merged room's menu, the same reason
             // (prd §1065): an exchange lands no rows, only a balance, and the
             // generic state took its balance, its tiles and the menu that
@@ -2052,19 +2009,7 @@ struct FeedScreen: View {
                     }
                 }
             }
-            resolveRoomAgent()
         }
-        // A key added from Accounts must light the Chat tile without leaving
-        // the room (prd §841). Accounts is PRESENTED, not pushed (§796), so
-        // the feed never unmounts and `onAppear` does not fire again — add an
-        // OpenAI key and the ChatGPT room kept no Chat tile until you left and
-        // came back, and removing one left the tile live, which is the dead
-        // control §83 bans. `registerConnected` moves `bridges`, so that is
-        // the signal; `AgentKey.configured` is memoised on `TokenVault
-        // .generation`, so re-asking is a dictionary hit.
-        .onChange(of: bridges.bridges.count) { _, _ in resolveRoomAgent() }
-        // The Agents room's menu decides whom New talks to (prd §1054).
-        .onChange(of: chrome.mergedScope[source]) { _, _ in resolveRoomAgent() }
         .onDisappear { if visitFrozen { leave() } }
         .onChange(of: isActive) { _, now in
             if now { land() } else { leave() }
@@ -2122,38 +2067,6 @@ struct FeedScreen: View {
     /// Pushes, sheets and the landings that raise them.
     private func listPresentations(_ base: AnyView) -> AnyView {
         AnyView(base
-        // The destination below leaves the seat's column clear
-        // (`DSDock.seatClearance`). This push does not run through
-        // `HomeRoute.path`, so `MainSurface`'s resolver — where every other
-        // pushed screen gets this line — never sees it; the seat floats over
-        // it just the same, wearing the face rather than the back door.
-        // The social roster's own door (item 2, 2026-07-27) — a face pushes
-        // the person room, not the quick-glance tray `SocialProfileCard`
-        // still serves everywhere else.
-        .navigationDestination(item: $openPerson) { profile in
-            PersonRoomScreen(profile: profile)
-                .dsIf(!inPresentedSheet) { $0.dsSeatClearance() }
-                .dsDemoMarkClearance()
-                .dsSheetStep()
-        }
-        // …asked for by the shell's face rail now (prd §362), which is where the
-        // faces live since they became a filter. It hands the request down
-        // rather than pushing itself, because THIS screen owns the destination:
-        // routing it through `RootShell` instead would have presented
-        // `SocialProfileCard` — the quick-glance tray — where the roster has
-        // always pushed the fuller `PersonRoomScreen`, a silent downgrade of the
-        // one door this change had to keep intact.
-        .onChange(of: chrome.personRequest) { _, person in
-            guard isActive, let person else { return }
-            // The phone raises the person room (prd §1132: nothing pushes);
-            // the Mac keeps the push.
-            #if targetEnvironment(macCatalyst)
-            openPerson = person
-            #else
-            feedSheet = .person(source: person.source, handle: person.handle)
-            #endif
-            chrome.personRequest = nil
-        }
         // A raised sheet owns the keyboard (Mac, 2026-07-31 — see
         // `ShellChrome.canWalk`). It matters most where the detail pane
         // ISN'T: a Mac window narrower than `PadLayout.minWidthForPane` opens
@@ -2189,12 +2102,8 @@ struct FeedScreen: View {
         // and the room's card land, or the tray's rise is refused mid-dismiss.
         // A method, not an inline closure: this chain sits at the type-checker's
         // limit, and the inline form tipped it over.
-        .task(id: githubLandingKey) { await landGitHubWatch() }
-        .task(id: githubLandingKey) { await landSubscriptionAsk() }
+        .task(id: landingKey) { await landSubscriptionAsk() }
         .task(id: serviceDoorKey) { await landServiceDoor() }
-        .sheet(item: $roomShare) { input in
-            ShareTray(room: input)
-        }
         .sheet(item: $folderShare) { input in
             ShareTray(folder: input)
         }
@@ -2224,11 +2133,6 @@ struct FeedScreen: View {
             }
         }
         .modifier(NoteDeleteDialog(note: $deletingNote, onDelete: deleteNote))
-        .modifier(WhichAgentDialog(open: $askingWhichAgent, agents: answeringAgents) { provider in
-            pickAgent(provider)
-            chrome.beginConversation(with: provider.agent)
-            withAnimation(DS.Motion.standard) { chrome.agentScope = .new }
-        })
         .modifier(NoteTrashSheet(open: $trashOpen, onRecover: recoverNote,
                                  onErase: { NoteTrash.shared.erase($0) }))
         .modifier(NoteFolderAlert(prompt: $folderPrompt, draft: $folderDraft,
@@ -2252,24 +2156,6 @@ struct FeedScreen: View {
     /// How far the next section's name has pushed the pinned header up,
     /// read by the header alone so a push redraws one row, not the Feed.
     @State var pinPush = PinnedHeaderPush()
-}
-
-/// Which agent New talks to, when the Agents room has no pick (prd §1054).
-/// A modifier for `NoteDeleteDialog`'s reason: the chain is long.
-private struct WhichAgentDialog: ViewModifier {
-    @Binding var open: Bool
-    let agents: [AgentProvider]
-    let onPick: (AgentProvider) -> Void
-
-    func body(content: Content) -> some View {
-        content.confirmationDialog(String(localized: "Start a conversation with"),
-                                   isPresented: $open, titleVisibility: .visible) {
-            ForEach(agents) { provider in
-                Button(provider.agent) { onPick(provider) }
-            }
-            Button(String(localized: "Cancel"), role: .cancel) {}
-        }
-    }
 }
 
 /// The confirmation for a note's Delete. A MODIFIER rather than an inline

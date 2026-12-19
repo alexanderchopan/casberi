@@ -45,7 +45,6 @@ INSIGHT="Casberi/Casberi/Model/FeedInsight.swift"
 # The cover and the two post cards — §756's three readers of one answer.
 LEDE="Casberi/Casberi/Screens/FeedLedeCard.swift"
 ROWS="Casberi/Casberi/Screens/ShapedRows.swift"
-SOCSRC="Casberi/Casberi/Model/SocialRoomSource.swift"
 # FeedScreen is split across files (prd §718). Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
@@ -53,7 +52,7 @@ FEED="$FEED_DIR/FeedScreen.swift"
 cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+*.swift > "$FEED"
 RENDER="Casberi/Casberi/GenUI/GenRenderer.swift"
 for f in "$HEALTH" "$SOURCE" "$ARTICLE" "$BODY" "$CONTENT" "$INSIGHT" "$FEED" "$RENDER" \
-         "$LEDE" "$ROWS" "$SOCSRC"; do
+         "$LEDE" "$ROWS"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -212,35 +211,9 @@ grep -A1 'if source != Pinboard.room, coverDeclines(thing) {' "$FEED" | grep -q 
        echo "  rooms) — an older card would sit above a newer consent card"; exit 1; }
 _veto=$(awk '/private func coverDeclines\(/{f=1} f{print} f&&/^    }$/{exit}' "$TMP/feed.nocomment")
 case "$_veto" in
-  *"guard standsAlone(thing) else { return false }"*) ;;
+  *"standsAlone(thing)"*) ;;
   *) echo "✗ coverDeclines no longer starts from standsAlone (prd §756) — a consent"; \
      echo "  card's verbs would be buried under a cover of the same thing."; exit 1;;
-esac
-case "$_veto" in
-  *"SocialRoom.drawsPosts(thing.source)"*) ;;
-  *) echo "✗ coverDeclines no longer lets a POST through (prd §756) — the rooms whose"; \
-     echo "  newest thing is nearly always a post are exactly the ones the user asked"; \
-     echo "  to cover."; exit 1;;
-esac
-case "$_veto" in
-  *"SocialRoomSource.standsAlone(thing)"*) ;;
-  *) echo "✗ coverDeclines decides what a post is by its SOURCE alone (prd §756) — a"; \
-     echo "  like, a follow or an approval landed in a social room is not a post, and"; \
-     echo "  the answer must come from rowKind (§489/§396a)."; exit 1;;
-esac
-# THE COVER DRAWS A POST AS A POST (prd §756): the author's face, the author's
-# name, the whole postText. Each half fails invisibly — a cover under the wrong
-# face still looks like a cover.
-case "$(cat "$TMP/lede.nocomment")" in
-  *"RemoteThumb(urlString: avatar"*) ;;
-  *) echo "✗ the cover no longer leads a post with the author's picture (prd §756/§744)"; \
-     echo "  — it would attribute the post to the network instead of the person."; exit 1;;
-esac
-_words=$(awk '/private var words: String/{f=1} f{print} f&&/^    }$/{exit}' "$TMP/lede.nocomment")
-case "$_words" in
-  *"SocialRoomSource.words(of: thing)"*) ;;
-  *) echo "✗ the cover sets a post's 80-character title as its headline (prd §756) —"; \
-     echo "  titleLine()'s clamp is built for a row with no room, and the cover has it."; exit 1;;
 esac
 grep -q 'Text(words)' "$TMP/lede.nocomment" \
   || { echo "✗ the cover's title block no longer draws \`words\` (prd §756) — the post"; \
@@ -302,19 +275,6 @@ grep -vE 'minHeight: hugs \? nil : box,' "$TMP/lede.nocomment" | grep -qE 'minHe
 grep -qE 'fillsLead|holdsLead|fillsTheBox|shortFit' "$TMP/lede.nocomment" "$TMP/feed.nocomment" \
   && { echo "✗ a switch that lets a cover shrink is back (prd §904 deleted fillsLead,"; \
        echo "  holdsLead, fillsTheBox and shortFit — one height, every room)"; exit 1; }
-# ONE COPY OF THE POST'S TWO FACTS (prd §756, the §396a class). Three readers
-# now — the cover and the two post cards — and the two that existed before
-# carried the same lines under a comment saying they were the same lines.
-grep -q 'static func author(of thing: Thing)' "$SOCSRC" \
-  || { echo "✗ SocialRoomSource no longer owns the author line (prd §756)"; exit 1; }
-grep -q 'static func words(of thing: Thing)' "$SOCSRC" \
-  || { echo "✗ SocialRoomSource no longer owns the post's words (prd §756)"; exit 1; }
-for f in "$TMP/rows.nocomment" "$TMP/lede.nocomment"; do
-  grep -q 'postText ?? ""' "$f" \
-    && { echo "✗ $(basename "$f" .nocomment) unpacks postText by hand again (prd §756) —"; \
-         echo "  that is the third copy of a two-line answer, which is how §396a's bug"; \
-         echo "  reached three rooms. Read SocialRoomSource.words(of:)."; exit 1; }
-done
 grep -q 'leaderboard' "$TMP/feed.nocomment" \
   && { echo "✗ FeedScreen's code still mentions a leaderboard (prd §723)"; exit 1; }
 # THE SHAPED ROOMS COVER TOO (prd §732). §723 reached only `bundledSections`;
@@ -330,14 +290,12 @@ grep -qE '\b(ListeningLede|ReadingLede|listeningLedeSection|readingLedeSection)\
   || { echo "✗ a headless room no longer covers its newest thing (prd §732)"; exit 1; }
 # The music rooms' own cover check is deleted with `musicSections` (prd §1055):
 # Apple Music and Spotify fold into Media, whose plain path covers its newest.
-# Every picture-grid room leads with its newest thing, lifted out ABOVE the
-# grid (`newestLead`): X and Instagram since prd §821, Snapchat and Telegram
-# since §832, and Photos' and Files' own pages again (folded into Media and
-# Life by §1059, reachable from Library by §1418). No grid declines the cover
-# any more.
+# The picture-grid page (Photos', reachable from Library by §1418) leads with
+# its newest thing, lifted out ABOVE the grid (`newestLead`). No grid declines
+# the cover any more.
 grep -qE 'cover: heroShown \|\| !(memoryTiles|tiles|photoTiles|imageTiles)\.isEmpty' "$FEED" \
   && { echo "✗ a picture grid declines the cover again (prd §832)"; exit 1; }
-[ "$(grep -c 'let (cover, uncovered) = newestLead(visible, heroShown: heroShown)' "$FEED")" -eq 5 ] \
+[ "$(grep -c 'let (cover, uncovered) = newestLead(visible, heroShown: heroShown)' "$FEED")" -eq 1 ] \
   || { echo "✗ a picture-grid room no longer leads with its newest thing above the grid (prd §821, §832)"; exit 1; }
 grep -q 'photoGridSection' "$FEED" \
   && { echo "✗ a room draws one grid of every picture it holds again — the tiles stand under the rows' day headers since prd §910"; exit 1; }
@@ -366,8 +324,6 @@ grep -q 'dayPill' "$ROWS" \
   && { echo "✗ the tile wears a day pill again — the day header says when (prd §910, §746)"; exit 1; }
 grep -q 'LinearGradient(colors: \[.clear, .black.opacity(0.65)\]' "$ROWS" \
   && { echo "✗ the tile's caption rides a scrim over the picture again (prd §910)"; exit 1; }
-grep -q 'if thing.source == "Files", Self.isCameraName(thing.title) { return nil }' "$FEED" \
-  || { echo "✗ a camera-named file captions its tile with IMG_4021 again (prd §910)"; exit 1; }
 # THE COVER STANDS ABOVE THE FIRST DAY IN EVERY ROOM (prd §906). The day-grouped
 # rooms draw it from `groupedSections`, before the days; the All feed from
 # `bundledSections`, before the first divider; `daySection` only lifts the
@@ -408,16 +364,10 @@ case "$_hero" in
        echo "  have not drawn in the feed since §362, so this suppresses the cover in"; \
        echo "  every social room and puts nothing in its place."; exit 1;;
 esac
-# THE ANNIVERSARY, moved here from `journal-room-selftest.sh` when the journal
-# head it outranked was deleted (prd §832). It may lead only a journal room —
-# widen it and a nostalgia card covers something time-critical — and a text
-# anniversary must draw words, or it suppresses the cover and draws nothing.
-grep -q 'guard JournalRoomSource.sources.contains(source) else { return nil }' "$FEED" \
-  || { echo "✗ the anniversary is no longer scoped to the journal rooms (§398)"; exit 1; }
+# A text anniversary must draw words (the journal rooms that could lead with one
+# left with money-only, 2026-12-19; the hero is still drawn by GenRenderer).
 grep -q 'if echo.thing.previewImageData != nil { picture } else { words }' Casberi/Casberi/GenUI/GenRenderer.swift \
   || { echo "✗ OnThisDayHero no longer falls back to words — a text anniversary would draw an empty slot"; exit 1; }
-grep -qE 'static let sources: Set<String> = \[[^]]*"Obsidian"' Casberi/Casberi/Model/JournalRoomSource.swift \
-  && { echo "✗ Obsidian joined the journal rooms — its dates are file edits"; exit 1; }
 for gone in Model/AgentRoom Model/AgentRoomSource Screens/AgentRoomCard Model/JournalRoom Screens/JournalRoomCard; do
   if [ -e "Casberi/Casberi/$gone.swift" ]; then
     echo "✗ $gone is back (prd §832) — the chat and journal rooms lead with their newest thing"; exit 1
@@ -439,8 +389,8 @@ grep -q 'FeedRoomHealthSource.standing(for: source)' "$FEED" \
 grep -q 'route.pushBridge(destination)' "$TMP/feed.nocomment" \
   || { echo "✗ the health note is a label again — the one useful response is to"; \
        echo "  open the followed list, and nothing else on screen offers it"; exit 1; }
-# All four feed-following rooms, or a bridge silently loses the note.
-for room in RSS Substack YouTube Podcasts; do
+# The feed-following room, or the bridge silently loses the note.
+for room in RSS; do
   grep -q "\"$room\"" "$SOURCE" \
     || { echo "✗ $room is not in FeedRoomHealthSource — its room can never say"; \
          echo "  that one of its feeds stopped answering"; exit 1; }

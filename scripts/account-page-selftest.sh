@@ -45,14 +45,13 @@ NOTES="Casberi/Casberi/Model/AccountNotes.swift"
 ENFORCE="Casberi/Casberi/Model/AccountReadersEnforce.swift"
 PAGE="Casberi/Casberi/Screens/AccountPage.swift"
 TOKEN="Casberi/Casberi/Screens/TokenSetupScreen.swift"
-HANDLE="Casberi/Casberi/Screens/HandleSetupScreen.swift"
 DETAIL="Casberi/Casberi/Screens/BridgeDetailScreen.swift"
 DISCONNECT="Casberi/Casberi/Screens/BridgeDisconnectSection.swift"
 ROOT="Casberi/Casberi/Shell/RootShell.swift"
 TOKENS="Casberi/Casberi/Design/DesignTokens.swift"
 SETTINGS="Casberi/Casberi/Screens/AccountDetailSheet.swift"
 
-for f in "$SHAPE" "$READERS" "$NOTES" "$ENFORCE" "$PAGE" "$TOKEN" "$HANDLE" "$DETAIL" \
+for f in "$SHAPE" "$READERS" "$NOTES" "$ENFORCE" "$PAGE" "$TOKEN" "$DETAIL" \
          "$DISCONNECT" "$ROOT" "$TOKENS" "$SETTINGS"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
@@ -76,7 +75,6 @@ PY
 strip_comments "$SHAPE"      > "$TMP/shape-bare.swift"
 strip_comments "$PAGE"       > "$TMP/page-bare.swift"
 strip_comments "$TOKEN"      > "$TMP/token-bare.swift"
-strip_comments "$HANDLE"     > "$TMP/handle-bare.swift"
 strip_comments "$DETAIL"     > "$TMP/detail-bare.swift"
 strip_comments "$DISCONNECT" > "$TMP/disconnect-bare.swift"
 strip_comments "$ROOT"       > "$TMP/root-bare.swift"
@@ -85,7 +83,7 @@ strip_comments "$ROOT"       > "$TMP/root-bare.swift"
 # Wiring the compiled files cannot prove about themselves.
 
 # 1. The three migrated screens build on the chassis and on nothing older.
-for f in "$TMP/token-bare.swift" "$TMP/handle-bare.swift" "$TMP/detail-bare.swift"; do
+for f in "$TMP/token-bare.swift" "$TMP/detail-bare.swift"; do
   grep -q 'AccountPage(' "$f" \
     || { echo "✗ ${f:t} does not build on AccountPage"; exit 1; }
   for old in 'BridgeSetupPage(' 'BridgeSetupHeader(' 'BridgeConnectedState(' 'RoomDoor(' \
@@ -96,7 +94,7 @@ for f in "$TMP/token-bare.swift" "$TMP/handle-bare.swift" "$TMP/detail-bare.swif
 done
 
 # 2. ONE removal verb, "Remove", on every migrated screen and on the chassis.
-for f in "$TMP/page-bare.swift" "$TMP/token-bare.swift" "$TMP/handle-bare.swift" "$TMP/detail-bare.swift"; do
+for f in "$TMP/page-bare.swift" "$TMP/token-bare.swift" "$TMP/detail-bare.swift"; do
   grep -qE '"(Unfollow|Unfollow|Stop following|Stop following)"' "$f" \
     && { echo "✗ ${f:t} carries a second removal verb — §639: the verb is Remove, everywhere"; exit 1; }
 done
@@ -113,7 +111,7 @@ for bad in 'dsWell(' 'DSSlabDoor(' 'DSSlabButton(' 'surfaceListRow' 'dsTapCard()
   grep -qF "$bad" "$TMP/page-bare.swift" \
     && { echo "✗ AccountPage draws $bad — §639: no cards, no slabs (\"looks like a SaaS tool\")"; exit 1; }
 done
-grep -q 'DSSlabField(' "$TMP/token-bare.swift" && grep -q 'DSSlabField(' "$TMP/handle-bare.swift" \
+grep -q 'DSSlabField(' "$TMP/token-bare.swift" \
   || { echo "✗ an adopter lost its act field — the one filled element, always first"; exit 1; }
 
 # 4. The key never reaches the page. The chassis draws WHERE the key lives and
@@ -157,7 +155,7 @@ PY
 # inside a sheet's stack); still exactly one.
 sheets=$(grep -cE '\.sheet\(|\.dsOneSheet\(' "$TMP/page-bare.swift" || true)
 [[ "$sheets" -eq 1 ]] || { echo "✗ AccountPage has $sheets presentations — one screen, one sheet"; exit 1; }
-for f in "$TMP/token-bare.swift" "$TMP/handle-bare.swift" "$TMP/detail-bare.swift"; do
+for f in "$TMP/token-bare.swift" "$TMP/detail-bare.swift"; do
   grep -q '\.sheet(' "$f" \
     && { echo "✗ ${f:t} presents a sheet of its own beside the chassis's — the sibling-sheet trap"; exit 1; }
 done
@@ -190,10 +188,6 @@ grep -q 'AccountReaders.readable(things, by: reader).map' "$TMP/root-bare.swift"
   || { echo "✗ RootShell.candidates no longer filters by reader — the answer path ignores the allow-list"; exit 1; }
 grep -q 'let all = AccountReaders.readable((try? modelContext.fetch(descriptor)) ?? \[\]' "$TMP/root-bare.swift" \
   || { echo "✗ RootShell.toolSnapshot no longer filters by reader — a search tool would hand back the hidden rows"; exit 1; }
-grep -q 'reader: reader)' "$TMP/root-bare.swift" \
-  || { echo "✗ the keyed synthesize no longer names its agent as the reader"; exit 1; }
-grep -q 'AccountReaders.ID.agent(\$0.rawValue)' "$TMP/root-bare.swift" \
-  || { echo "✗ the keyed reader id is not derived from the provider"; exit 1; }
 # The MCP door's own filter went with the door (2026-10-01).
 
 # 11. The disconnect is the SHARED one, worn plain — never a second dialog.

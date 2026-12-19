@@ -35,17 +35,13 @@ extension FeedScreen {
         // Frames settle in with a touch of scale so the art reads as
         // arriving, not sliding.
         case .media:    .init(dx: 0, dy: 10, scale: 0.97, step: 0.035)
-        case .social, .x, .instagram, .tiktok: .init(dx: 0, dy: 12, scale: 0.98, step: 0.035)
         default:        .init(dx: 0, dy: 8, scale: 1, step: 0.028)
         }
     }
 
-    /// Live right now, from the source's own current-live set (Twitch
-    /// refreshes it every foreground) — never inferred from row age.
-    func isLive(_ thing: Thing) -> Bool {
-        thing.source == "Twitch"
-            && thing.sourceRef.map { TwitchIngest.liveRefs.contains($0) } ?? false
-    }
+    /// Live right now. Twitch's broadcast set was the only one, and it left
+    /// with its app (money only, 2026-12-19), so nothing is.
+    func isLive(_ thing: Thing) -> Bool { false }
 
     /// Float any live rows to the top of the NEWEST group (2026-07-21) — a
     /// stream on right now isn't a chronological row. Scoped to Twitch (the
@@ -117,21 +113,6 @@ extension FeedScreen {
     func standsAlone(_ thing: Thing) -> Bool {
         guard thing.modelContext != nil else { return false }
         if thing.kind == .approval && thing.mark != .done { return true }  // consent card
-        // A POST CARD NEVER MERGES, IN ANY OF THE SEVEN ROOMS THAT DRAW ONE
-        // (2026-08-26, prd §489) — and the answer is DERIVED from the same
-        // `rowKind` that picks the anatomy, never spelled beside it.
-        //
-        // That derivation is the fix. §396a happened because `shapedRow` and
-        // this function answered "is this a post" in two places and drifted; it
-        // was then repaired for X alone, and Instagram and Telegram went on
-        // drawing post cards squeezed into a merged run of bare rows — a card
-        // by anatomy with no card under it — in rooms nobody had reported.
-        // Two more instances of one bug, in a registry the two new cases never
-        // joined. There is now nothing to join: if `rowKind` says card, this
-        // says card.
-        if SocialRoom.drawsPosts(thing.source) {
-            return SocialRoomSource.standsAlone(thing)
-        }
         if shape == .chat && thing.mark == .doing { return true }          // TakeawayCard
         if TokenPulse.shared.pulse(for: thing) != nil { return true }      // TokenRow fat anatomy
         if StockWatch.symbol(of: thing) != nil { return true }             // its twin for a stock
@@ -440,39 +421,6 @@ extension FeedScreen {
             }
     }
 
-    /// One row in any of the seven post rooms (2026-08-26, prd §489).
-    ///
-    /// The anatomy is `SocialRoom.rowKind`'s answer and nothing else — this
-    /// function has no rules of its own, and that is the contract. Adding a
-    /// branch here re-opens the drift the table closed: the rule belongs in
-    /// `SocialRoom`, where a harness can reach it and where `standsAlone` reads
-    /// the same answer.
-    ///
-    /// `thing` is already liveness-guarded by `shapedRow`, which is the only
-    /// caller.
-    @ViewBuilder
-    private func socialRow(_ thing: Thing, replies: [String: [Thing]],
-                           index: Int, nextEventID: UUID?,
-                           imageOnly: Bool, wideArt: Bool) -> some View {
-        let kids = replies[thing.id.uuidString] ?? []
-        switch SocialRoomSource.rowKind(thing, hasReplies: !kids.isEmpty) {
-        case .band:
-            BandRow(thing: thing,
-                    emphasized: thing.id == nextEventID,
-                    live: false,
-                    imageOnly: imageOnly,
-                    wideArt: wideArt)
-        case .excerpt(let lines):
-            ExcerptRow(thing: thing, lines: lines)
-        case .reading:
-            ReadingRow(thing: thing)
-        case .post(let whole):
-            PostCard(thing: thing, whole: whole)
-        case .thread(let whole):
-            SocialThreadCard(head: thing, replies: kids, whole: whole)
-        }
-    }
-
     @ViewBuilder
     private func shapedRow(_ thing: Thing, nextEventID: UUID?, index: Int = 0,
                            imageOnly: Bool = false,
@@ -582,25 +530,6 @@ extension FeedScreen {
             case .ledger: BandRow(thing: thing, moneyColumn: true, rippleIndex: index)
             case .notes:  ExcerptRow(thing: thing, lines: 3)
             case .chat:   ExcerptRow(thing: thing, lines: 2)
-            // THE SEVEN POST ROOMS, ONE BRANCH (2026-08-26, prd §489).
-            //
-            // This was five hand-rolled branches — `.social`, `.x`,
-            // `.telegram`, `.instagram`, and `.plain` standing in for TikTok
-            // and Nostr because neither had a case at all — each re-spelling
-            // the same four decisions in its own dialect. The rules moved to
-            // `SocialRoom.rowKind`, which is Foundation-only and therefore the
-            // first time any of them can be compiled and mutation-proved by a
-            // harness; nothing inside this file could ever be reached by one.
-            //
-            // Every row's own reasoning travelled with it — a follower is a
-            // person, a comment is not a post, an archive draws its words
-            // whole — and is now written once in `SocialRoom` beside the source
-            // it governs, rather than four times in four places that agreed
-            // only by accident.
-            case .social, .x, .telegram, .instagram, .tiktok:
-                socialRow(thing, replies: replies, index: index,
-                          nextEventID: nextEventID,
-                          imageOnly: imageOnly, wideArt: wideArt)
             case .appStoreConnect:
                 if thing.tags.contains("Review") {
                     AppReviewRow(thing: thing)
@@ -642,7 +571,6 @@ extension FeedScreen {
                 } else {
                     L2beatNewsRow(thing: thing, watchedChains: l2beatWatchedIDs)
                 }
-            case .bookmarks: ReadingRow(thing: thing)
             default:
                 // Perishables show their clock everywhere (ruling 2026-07-09):
                 // the next event's countdown and a stream's Live state ride

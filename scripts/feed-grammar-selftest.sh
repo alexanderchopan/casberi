@@ -177,9 +177,7 @@ guards() {
   grep -q -- 'DSFeed.more' <<< "$R" \
     && echo "a fold counts its members again (prd §902)"
 
-  # The demo's stream is not poured live.
-  grep -q -- 'TwitchIngest.seedDemo(\[\])' <<< "$D" \
-    || echo "the demo pours its Twitch stream live again — the live hero takes the cover slot"
+  return 0
 }
 
 echo "▶ drift guards"
@@ -227,7 +225,5 @@ mutate "the door forgets its count" feed \
   's/olderRow\(hidden: window\.hidden\)/olderRow(hidden: 0)/'
 mutate "rows doubled again" feed \
   's/static let rowAir: CGFloat = DS\.Space\.s1/static let rowAir: CGFloat = DS.Space.s2/'
-mutate "the demo stream live again" demo \
-  's/TwitchIngest\.seedDemo\(\[\]\)/TwitchIngest.seedDemo(["demo:twitch:0"])/'
 
 echo "✓ feed grammar holds (prd §900, §902)"

@@ -44,73 +44,11 @@ enum BridgeRouter {
         /// (an account without CardPointers+), which `.token`'s
         /// `finishesOnConnect` would dismiss straight past.
         case cardPointers
-        case huggingFace
-        case icloudMail
-        case gmail
-        case rss
-        case chatgpt
-        case instagram
-        case claude
-        /// Claude Code (2026-08-08) — an import like the three chat seats, but
-        /// of a folder that is already on this machine rather than of a file
-        /// somebody has to request and wait for.
-        case claudeCode
-        case gemini
-        case venice
-        /// Apple's model on Private Cloud Compute answering the composer
-        /// (prd §833) — a switch, not a key.
-        case appleIntelligence
-        case openRouter
-        case grok
-        case nearAI
-        case muse
-        /// The person's own OpenAI-compatible server (prd §1478).
-        case ownModel
-        case bluesky
-        /// Snapchat sits with the social seats but behaves like the ChatGPT
-        /// imports — Snap exposes no readable API, so its screen is a file
-        /// pick, not a handle field.
-        case snapchat
-        /// TikTok, same shape as Snapchat and for a harder reason: no RSS ever,
-        /// a Display API that reads only your own posts, and an EEA-only
-        /// portability API. The export is the whole door (prd §279).
-        case tiktok
-        /// X, the same file-pick shape and the hardest reason of the three:
-        /// the free API tier was discontinued for new developers on
-        /// 2026-02-06 and there is no keyless read left at any price worth
-        /// taking. The archive is the only door (prd §280).
-        case x
-        /// Threads (prd §1131): a sign-in inside this app, Instagram's live
-        /// door on threads.com, with no export act.
-        case threads
-        case pinterest
-        case steam
-        case obsidian
-        case files
-        case dropbox
         case acorns
         case rocketMoney
         // Privy Home (prd §803c) — a web sign-in, one account.
         case privy
-        // Fileverse (prd §1346) — a web sign-in; the portals' keys are kept.
-        case fileverse
-        case twitch
-        case slack
-        case substack
-        case nerdwallet
-        case youtube
-        case podcasts
-        case telegram
-        case dayOne
-        case appleJournal
-        case bookmarks
         case token(TokenBridge)
-        /// PostHog is a TokenBridge for its key and seat id, but a WATCH LIST
-        /// on screen — so it needs its own Destination rather than riding
-        /// `.token`. As `.token` it inherited `finishesOnConnect == true` and
-        /// the raised sheet dismissed itself the moment the first watched
-        /// metric registered the seat (review, 2026-07-27).
-        case posthog
         /// Apple Wallet (prd §313) — FinanceKit. Its own Destination rather
         /// than `.token` because it has no token at all: consent is Apple's
         /// own per-account prompt, and the screen must state the entitlement's
@@ -129,12 +67,6 @@ enum BridgeRouter {
         /// true` and dismiss the raised sheet the moment the token
         /// registered the seat.
         case polar
-        /// Sentry is a TokenBridge for its token and seat id, but its screen
-        /// resolves a HOST and an ORGANIZATION before it can read anything —
-        /// so it takes its own Destination for PostHog's reason: riding
-        /// `.token` would give it `finishesOnConnect == true` and drop the
-        /// sheet the moment the token was stored, with no org picked yet.
-        case sentry
         /// App Store Connect is a TokenBridge for its vault slot and seat id,
         /// but it takes THREE credentials (a `.p8`, a key ID, an issuer ID)
         /// and its connected state lists the apps it can see — so it takes its
@@ -142,11 +74,6 @@ enum BridgeRouter {
         /// `finishesOnConnect == true` and drop the raised sheet the moment
         /// the key was stored, with no key ID entered yet.
         case appStoreConnect
-        /// AWS is a TokenBridge for its secret key's vault slot and seat id,
-        /// but it takes a THREE-field credential (access key ID, secret key,
-        /// region) and its connected state shows what's standing — so it
-        /// takes its own Destination for App Store Connect's exact reason.
-        case aws
         /// Wise is a TokenBridge for its token and seat id, but its screen
         /// RESOLVES a profile before it can read anything — Sentry's exact
         /// shape, and its exact reason: riding `.token` would finish the
@@ -157,11 +84,6 @@ enum BridgeRouter {
         /// SimpleFIN CLAIMS the pasted token for an Access URL and checks it
         /// with one read before keeping it — Wise's reason (prd §1663).
         case simplefin
-        /// npm and PyPI share one screen and one ingest, parameterised by
-        /// registry — the `.exchange(venue)` shape. They are watch lists, so
-        /// they must not ride `.token` (they have no token at all) and must
-        /// not finish on connect: the first package usually wants a second.
-        case packages(PackageRegistry)
         /// Every wallet transaction, day by day (2026-07-20) — the page behind
         /// the Wallet feed's "See all". Carries the feed's wallet scope so the
         /// door doesn't silently widen it; nil is every watched wallet.
@@ -251,28 +173,10 @@ enum BridgeRouter {
         /// deciding you were done. Those stay up until they're closed.
         var finishesOnConnect: Bool {
             switch self {
-            case .token, .steam, .obsidian, .files, .dropbox, .threads, .privy, .fileverse, .twitch, .slack,
-                 .icloudMail, .gmail, .exchange,
-                 // Grok is `OpenRouterSetupScreen` structurally (its own
-                 // doc-comment says so) and was missed here when it landed
-                 // 2026-07-31 — so a verified key left the raised sheet sitting
-                 // there, alone among the agent seats (audit, 2026-07-31).
-                 .venice, .appleIntelligence, .openRouter, .grok, .nearAI, .muse, .ownModel,
+            case .token, .privy, .exchange,
                  // Tacit's Add is one tap and lands on its Wallet page.
-                 .tacit,
-                 .chatgpt, .claude, .claudeCode, .gemini,
-                 .dayOne, .appleJournal, .bookmarks:
+                 .tacit:
                 true
-            // Snapchat is an import, but NOT a one-shot: landing the export
-            // is the first of two acts, and the second (fetching the
-            // memories' pictures, against links that expire) only appears
-            // once the first has run. Dismissing on connect would close the
-            // sheet on the button the person still needs.
-            // TikTok is the same two-act shape: the export lands, then the
-            // saved videos are given their real faces. Same reason not to
-            // dismiss — the second button only exists once the first has run.
-            case .snapchat, .tiktok:
-                false
             default:
                 false
             }
@@ -289,63 +193,17 @@ enum BridgeRouter {
             case .walletbeat:     "walletbeat"
             case .l2beat:         "l2beat"
             case .cardPointers:   "cardpointers"
-            case .huggingFace:    "huggingface"
-            case .icloudMail:     "icloudmail"
-            case .gmail:          "gmail"
-            case .rss:            "rss"
-            case .chatgpt:        "gpt"
-            case .claude:         "claude"
-            case .claudeCode:     "claudecode"
-            case .gemini:         "gemini"
-            case .venice:         "venice"
-            case .appleIntelligence: "appleintelligence"
             case .tacit:          TacitAccount.seatID
-            case .openRouter:     "openrouter"
-            case .grok:           "grok"
-            case .nearAI:         "nearai"
-            case .muse:           "muse"
-            case .ownModel:       OwnModel.seatID
-            case .bluesky:        "bsky"
-            // Missing when Instagram landed (2026-07-31) — this switch has no
-            // `default`, so its absence was a build break, and a seat with no
-            // id can't resolve `destination(forID:)` either.
-            case .instagram:      "instagram"
-            case .snapchat:       "snapchat"
-            case .x:              "x"
-            case .threads:        "threads"
-            case .tiktok:         "tiktok"
-            case .pinterest:      "pinterest"
-            case .steam:          "steam"
-            case .obsidian:       "obsidian"
-            case .files:          "files"
-            case .dropbox:        "dropbox"
             case .acorns:         AcornsLive.seatID
             case .rocketMoney:    RocketMoneyLive.seatID
             case .privy:          PrivyHomeFeed.seatID
-            case .fileverse:      FileverseAuth.seatID
-            case .twitch:         "twitch"
-            case .slack:          "slack"
-            case .substack:       "substack"
-            case .nerdwallet:     NerdWalletBridge.seatID
-            case .youtube:        "youtube"
-            case .podcasts:       "podcasts"
-            case .telegram:       "telegram"
-            case .dayOne:         "dayone"
-            case .appleJournal:   "journal"
-            case .bookmarks:      "bookmarks"
             case .token(let b):   b.bridgeID
             case .appleWallet:    AppleWalletBridge.seatID
-            case .posthog:        TokenBridge.posthog.bridgeID
             case .stripe:         TokenBridge.stripe.bridgeID
             case .polar:          TokenBridge.polar.bridgeID
-            case .sentry:         TokenBridge.sentry.bridgeID
             case .appStoreConnect: TokenBridge.appStoreConnect.bridgeID
-            case .aws:             TokenBridge.aws.bridgeID
             case .wise:            TokenBridge.wise.bridgeID
             case .simplefin:       TokenBridge.simplefin.bridgeID
-            // The registry's own raw value IS the seat id ("npm", "pypi"), so
-            // the Row and this can't drift apart — `.exchange`'s rule.
-            case .packages(let r): r.bridgeID
             case .walletHistory(let scope): "wallethistory:\(scope ?? "all")"
             case .nftCollection(let wallet, let collection, _): "nftcollection:\(wallet):\(collection)"
             case .walletConnection: "walletconnection"
@@ -399,63 +257,18 @@ enum BridgeRouter {
         Row(offer: "Walletbeat", id: "walletbeat", destination: .walletbeat),
         Row(offer: "ETHBEAT",     id: "l2beat",     destination: .l2beat),
         Row(offer: "CardPointers", id: "cardpointers", destination: .cardPointers),
-        Row(offer: "Hugging Face", id: "huggingface", destination: .huggingFace),
-        Row(offer: "iCloud Mail", id: "icloudmail",  destination: .icloudMail),
-        Row(offer: "Gmail",       id: "gmail",       destination: .gmail),
-        Row(offer: "RSS",       id: "rss",    destination: .rss),
-        Row(offer: "ChatGPT",   id: "gpt",    destination: .chatgpt),
-        Row(offer: "Instagram", id: "instagram", destination: .instagram),
-        Row(offer: "Claude",    id: "claude", destination: .claude),
-        Row(offer: "Claude Code", id: "claudecode", destination: .claudeCode),
-        Row(offer: "Gemini",    id: "gemini", destination: .gemini),
-        Row(offer: "Venice",    id: "venice", destination: .venice),
-        Row(offer: "Apple Intelligence", id: "appleintelligence", destination: .appleIntelligence),
-        Row(offer: "OpenRouter", id: "openrouter", destination: .openRouter),
-        Row(offer: "Grok",       id: "grok",   destination: .grok),
-        Row(offer: "NEAR AI",    id: "nearai", destination: .nearAI),
-        Row(offer: "Muse",       id: "muse",   destination: .muse),
-        Row(offer: OwnModel.name, id: OwnModel.seatID, destination: .ownModel),
-        Row(offer: "Bluesky",   id: "bsky",   destination: .bluesky),
-        Row(offer: "Snapchat",  id: "snapchat", destination: .snapchat),
-        Row(offer: "TikTok",    id: "tiktok",   destination: .tiktok),
-        Row(offer: "X",         id: "x",        destination: .x),
-        Row(offer: "Threads",   id: "threads",  destination: .threads),
-        Row(offer: "Pinterest", id: "pinterest", destination: .pinterest),
-        Row(offer: "Steam",     id: "steam",  destination: .steam),
-        Row(offer: "Obsidian",  id: "obsidian", destination: .obsidian),
-        Row(offer: "Files",     id: "files",  destination: .files),
-        Row(offer: "Dropbox",   id: "dropbox", destination: .dropbox),
         Row(offer: "Acorns", id: AcornsLive.seatID, destination: .acorns),
         Row(offer: "Rocket Money", id: RocketMoneyLive.seatID, destination: .rocketMoney),
         Row(offer: "Privy", id: PrivyHomeFeed.seatID, destination: .privy),
-        Row(offer: "Fileverse", id: FileverseAuth.seatID, destination: .fileverse),
-        Row(offer: "Twitch",    id: "twitch", destination: .twitch),
-        Row(offer: "Slack",    id: "slack",   destination: .slack),
-        Row(offer: "Substack",  id: "substack", destination: .substack),
-        Row(offer: "NerdWallet", id: NerdWalletBridge.seatID, destination: .nerdwallet),
-        Row(offer: "YouTube",   id: "youtube",  destination: .youtube),
-        Row(offer: "Podcasts",  id: "podcasts", destination: .podcasts),
-        Row(offer: "Telegram",  id: "telegram", destination: .telegram),
-        Row(offer: "Day One",   id: "dayone", destination: .dayOne),
-        Row(offer: "Apple Journal", id: "journal", destination: .appleJournal),
-        // Apple Notes never registers a seat (nothing to connect) — the row
-        // exists so Connect routes to the share-path explainer (prd 55).
-        Row(offer: "Bookmarks", id: "bookmarks", destination: .bookmarks),
         Row(offer: "Apple Wallet", id: AppleWalletBridge.seatID, destination: .appleWallet),
-        Row(offer: "PostHog", id: "posthog", destination: .posthog),
         Row(offer: "Stripe", id: "stripe", destination: .stripe),
         Row(offer: "Polar", id: "polar", destination: .polar),
-        Row(offer: "Sentry", id: "sentry", destination: .sentry),
         Row(offer: "App Store Connect", id: "appstoreconnect", destination: .appStoreConnect),
-        Row(offer: "AWS", id: "aws", destination: .aws),
         Row(offer: "Wise", id: "wise", destination: .wise),
         Row(offer: TacitAccount.name, id: TacitAccount.seatID, destination: .tacit),
         Row(offer: "SimpleFIN", id: "simplefin", destination: .simplefin),
-        Row(offer: "npm",  id: "npm",  destination: .packages(.npm)),
-        Row(offer: "PyPI", id: "pypi", destination: .packages(.pypi)),
     ] + TokenBridge.allCases.filter {
-        $0 != .posthog && $0 != .stripe && $0 != .polar && $0 != .sentry
-            && $0 != .appStoreConnect && $0 != .aws
+        $0 != .stripe && $0 != .polar && $0 != .appStoreConnect
             && $0 != .wise && $0 != .simplefin
     }.map {
         Row(offer: $0.rawValue, id: $0.bridgeID, destination: .token($0))
@@ -568,59 +381,18 @@ struct BridgeDestinationView: View {
         case .walletbeat:     WalletbeatScreen()
         case .l2beat:         L2beatScreen()
         case .cardPointers:   CardPointersScreen()
-        case .huggingFace:    HuggingFaceScreen()
-        case .icloudMail:     MailScreen(provider: .icloud)
-        case .gmail:          MailScreen(provider: .gmail)
-        case .rss:            RSSScreen()
-        case .chatgpt:        ChatGPTImportScreen()
-        case .instagram:      InstagramImportScreen()
-        case .claude:         ClaudeImportScreen()
-        case .claudeCode:     ClaudeCodeImportScreen()
-        case .gemini:         GeminiImportScreen()
-        case .venice:         VeniceSetupScreen()
-        case .appleIntelligence: AppleIntelligenceScreen()
-        case .openRouter:     OpenRouterSetupScreen()
-        case .grok:           GrokSetupScreen()
-        case .nearAI:         NearAISetupScreen()
-        case .muse:           MuseSetupScreen()
-        case .ownModel:       OwnModelSetupScreen()
         case .exchange(let venue): ExchangeSetupScreen(venue: venue)
-        case .bluesky:        HandleSetupScreen(bridge: .bluesky)
-        case .snapchat:       SnapchatImportScreen()
-        case .tiktok:         TikTokImportScreen()
-        case .x:              XArchiveImportScreen()
-        case .threads:        ThreadsScreen()
-        case .pinterest:      HandleSetupScreen(bridge: .pinterest)
-        case .steam:          SteamScreen()
-        case .obsidian:       ObsidianScreen()
-        case .files:          FilesScreen()
-        case .dropbox:        DropboxScreen()
         case .acorns:         AcornsScreen()
         case .rocketMoney:    RocketMoneyScreen()
         case .privy:          PrivyScreen()
-        case .fileverse:      FileverseScreen()
-        case .twitch:         TwitchScreen()
-        case .slack:          SlackScreen()
-        case .substack:       HandleSetupScreen(bridge: .substack)
-        case .nerdwallet:     NerdWalletScreen()
-        case .youtube:        HandleSetupScreen(bridge: .youtube)
-        case .podcasts:       HandleSetupScreen(bridge: .podcasts)
-        case .telegram:       HandleSetupScreen(bridge: .telegram)
-        case .dayOne:         DayOneImportScreen()
-        case .appleJournal:   JournalImportScreen()
-        case .bookmarks:      BookmarksImportScreen()
         case .token(let b):   TokenSetupScreen(bridge: b)
         case .appleWallet:    AppleWalletScreen()
-        case .posthog:        PostHogScreen()
         case .stripe:         StripeScreen()
         case .polar:          PolarScreen()
-        case .sentry:         SentryScreen()
         case .appStoreConnect: AppStoreConnectScreen()
-        case .aws:             AWSScreen()
         case .wise:            WiseScreen()
         case .tacit:           TacitScreen()
         case .simplefin:       SimpleFINScreen()
-        case .packages(let r): PackageWatchScreen(registry: r)
         case .walletHistory(let scope): WalletHistoryScreen(scope: scope)
         case .nftCollection(let wallet, let collection, let name):
             WalletNFTCollectionScreen(wallet: wallet, collection: collection, name: name)

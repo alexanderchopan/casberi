@@ -5,23 +5,6 @@ import SwiftData
 // FeedScreen.swift (prd §718). Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
-    /// Is this room's content divided by AUTHOR — the one question the social
-    /// face rail asks (prd §362), answered by the room-shaping taxonomy that
-    /// already owns it rather than by a second list of source names kept in step
-    /// with `Shape` by hand. Internal because `SocialScopeRail` lives in the
-    /// shell and must decide whether to draw before any feed exists; `Shape`
-    /// itself stays private, since nothing outside this file has business
-    /// knowing the other twenty-two cases.
-    static func isSocialRoom(_ source: String) -> Bool {
-        // ASKED OF `SocialRoom`, NOT OF `Shape` (2026-08-26, prd §489). The
-        // rail and the accounts behind it must answer for the same set or the
-        // rail draws faces the room cannot filter to — which is exactly what a
-        // `Shape`-only answer would have produced the moment a network joined
-        // `.social` while `SocialRoomSource.accounts` lacked its case.
-        // One registry, two readers.
-        SocialRoom.hasRoster(source)
-    }
-
     /// Whether a source renders as the PLAIN shape — no bespoke head or
     /// layout of its own — so the demo census can tell "this room leads with
     /// rows because nothing else is defined for it" from a real gap.
@@ -29,21 +12,16 @@ extension FeedScreen {
 
     /// The shape a source takes when its chip is in force.
     enum Shape {
-        case all, photos, wallet, ledger, calendar, gmail, chat, social, reminders, bookmarks, notes, you, media, snapchat, files, instagram, tiktok, x, appStoreConnect, cardPointers, walletbeat, l2beat, telegram, plain
+        case all, photos, wallet, ledger, calendar, chat, reminders, notes, you, media, appStoreConnect, cardPointers, walletbeat, l2beat, plain
 
         /// Rooms whose lead is a GRID of pictures, and which therefore earn the
         /// wide content cap on a regular-width window (2026-08-17).
         ///
         /// Membership is "does this room draw a picture wall", not "does this
-        /// room contain images" — `social` and `x` hold plenty of photos but
-        /// lead with post cards whose words are the content, and widening those
-        /// would stretch a paragraph past the reading measure to no benefit.
-        /// The mixed rooms (Files, Snapchat, Instagram) are in because the grid
-        /// is what sets their width; `x` stays out because its picture half is
-        /// a minority of a room that is overwhelmingly writing.
+        /// room contain images".
         var widensForPictures: Bool {
             switch self {
-            case .photos, .media, .files, .snapchat, .instagram: return true
+            case .photos, .media: return true
             default: return false
             }
         }
@@ -56,7 +34,7 @@ extension FeedScreen {
         /// deadlines). Where nothing can carry the line, the head stands.
         var carriesCover: Bool {
             switch self {
-            case .ledger, .calendar, .gmail, .reminders,
+            case .ledger, .calendar, .reminders,
                  .cardPointers, .walletbeat, .l2beat, .wallet: return false
             default: return true
             }
@@ -65,22 +43,6 @@ extension FeedScreen {
             switch source {
             case "All":                 self = .all
             case "Photos":              self = .photos
-            // Snapchat is the first MIXED room (2026-07-31): memories are
-            // pictures and saved chats are conversations, so it can't be
-            // `.photos` (that would hide the chats) or `.chat` (that would
-            // list the pictures as dated rows, which is exactly what the
-            // export already is and what this app exists to beat). It gets
-            // its own shape: the memories that have their pixels back as a
-            // grid, everything else as rows beneath.
-            case "Snapchat":            self = .snapchat
-            // The second mixed room (2026-08-02): a connected folder holds
-            // images beside PDFs and text files, and `FilesIngest.heal` gives
-            // the images real thumbnails + OCR — which `.plain` then rendered
-            // as filename rows, pixels stored but never drawn (a user pointing
-            // the folder card at a screenshots folder saw a wall of text).
-            // Same split as Snapchat: healed images as a grid, the rest as
-            // rows.
-            case "Files":               self = .files
             // App Store Connect, 2026-08-06 — its own shape for ONE row type:
             // a customer review is somebody else's words about your work, and
             // `.plain` drew it as an 80-character title with the text stored
@@ -121,93 +83,11 @@ extension FeedScreen {
             // (the trailing SYMBOL of `transferAmount`) and belongs in its own
             // pass rather than riding this one.
             //
-            // The LITERALS, like `case "Telegram"` and `case "Instagram"` below
-            // — `demo-selftest.py`'s check F reads this switch to prove every
+            // The LITERALS — `demo-selftest.py`'s check F reads this switch to prove every
             // shape has a seeded source, and it resolves only three
             // indirections by name.
             case "Railgun", "Privacy Pools": self = .ledger
-            case "Calendar", "Cal.com", "Calendly": self = .calendar
-            case "Gmail", "iCloud Mail": self = .gmail
-            // The keyed seats join the three import sources (prd §839): a
-            // conversation you have in the composer lands as a chat thing, so
-            // its room is a chat room. No new shape — the anatomy an imported
-            // conversation already wears is the one a live conversation wants,
-            // and a second shape would be two renderings of one thing.
-            case "ChatGPT", "Claude", "Gemini",
-                 "Venice", "OpenRouter", "Grok", "NEAR AI",
-                 "Muse", "Your own model": self = .chat
-            // Posts read as posts in their own room (2026-07-13) — split from
-            // .chat: a saved conversation is a snippet row, a post is a card.
-            case "Bluesky": self = .social
-            // X, 2026-08-06 — the same ruling as the line above, arriving two
-            // years of somebody's writing late. The room had NO case here at
-            // all, so it fell to `.plain` and drew a `BandRow` per row: an
-            // icon, `titleLine`'s 80-character clamp, a timestamp. In a room
-            // whose entire content is sentences written to be read. The words
-            // were in the store the whole time and on no screen — a post's on
-            // `content`, a liked post's on `enrichedText`, which is
-            // retrieval-only by the 2026-07-15 ruling.
-            //
-            // Its OWN case rather than joining `.social`, because `.social`
-            // means something different by a `.link`: there it is an article a
-            // post shared (`ReadingRow`), here it is a post somebody else
-            // wrote and you liked — a post, and it reads as one. Sharing the
-            // case would also hand X's room the Farcaster/Bluesky roster head,
-            // which reads its accounts out of `BlueskyStore` for anything that
-            // isn't Farcaster.
-            // Instagram, 2026-08-18 (prd §395) — the LAST photo app in this
-            // app still drawing as text, and the one where it cost most. It
-            // had no case here at all, so it fell to `.plain`: a `BandRow` per
-            // row, a 26pt leader square and `titleLine`'s 80-character clamp,
-            // in a room whose own importer has written 480pt thumbnails since
-            // §310 explicitly because "Instagram is a photo app, and its room
-            // was a wall of text". The pixels were stored and never drawn at
-            // any size worth looking at — the §283 Files failure and the §313 X
-            // failure, both again, in the room they were both compared to.
-            //
-            // Its OWN case rather than joining `.x`: that room's grid holds
-            // your own wordless posts alone, and this one has to hold saves
-            // that arrived with no picture at all until `InstagramCaptions`
-            // fetched one. Sharing the case would also hand this room X's head.
-            // The LITERAL, like `case "X"` and `case "Snapchat"` beside it —
-            // `demo-selftest.py`'s check F reads this switch to prove every
-            // shape has a seeded source, and it resolves exactly two
-            // indirections by name (App Store Connect, the media
-            // predicate). A third would make this room's shape unverifiable
-            // rather than verified, which is the worse half of both options.
-            case "Instagram":           self = .instagram
-            // TikTok, 2026-08-26 (prd §489) — the SECOND room with no case
-            // here, found by auditing the other seven rather than by a report,
-            // because nobody had opened it lately. A room of saved videos drew
-            // one `BandRow` per row: a 26pt leader square and `titleLine`'s
-            // 80-character clamp over what is, before `TikTokImport.fetchFaces`
-            // has run, the raw share URL. The cover art the face pass fetches
-            // was stored on `previewImageURL` and drawn at no size at all.
-            //
-            // Its own case rather than joining `.instagram`: that room's rows
-            // carry `postText` and read as post cards, and TikTok's carry none
-            // (its caption lands on `enrichedText`, retrieval-only) — see
-            // `SocialRoom.rowKind` for why that makes a post card dishonest
-            // here and a reading row correct.
-            // The LITERAL, like `case "Instagram"` above it —
-            // `demo-selftest.py`'s check F reads this switch to prove every
-            // shape has a seeded source, and it resolves only three
-            // indirections by name.
-            case "TikTok":              self = .tiktok
-            case "X":                   self = .x
-            // Telegram, 2026-08-23 (prd §456) — the first room holding BOTH a
-            // live drip and an import under one source, so it has the widest
-            // row mix in the app: a followed channel's broadcast posts (words,
-            // usually a picture), your Saved Messages (mostly bare links), and
-            // whole conversations as `.chat` rows.
-            //
-            // Its own case rather than `.social`: that one is Farcaster and
-            // Bluesky, whose roster head reads accounts out of `BlueskyStore`
-            // for anything that isn't Farcaster — the same objection that kept
-            // X out. And rather than `.chat`: a channel post is not a message,
-            // and a room of broadcast posts drawn as chat bubbles is the §313
-            // failure wearing the other coat.
-            case "Telegram":            self = .telegram
+            case "Calendar":            self = .calendar
             // CardPointers, 2026-08-26 (prd §487) — the x402 finding again,
             // six rooms later and with the same three symptoms. It had no case
             // here, so `.plain` drew a `BandRow` per offer: one glyph, the
@@ -220,7 +100,7 @@ extension FeedScreen {
             // offer). Its own case rather than `.reminders`, whose band is a
             // one-line fact — an offer is three.
             //
-            // The LITERAL, like `case "Telegram"` above it — `demo-selftest.py`'s
+            // The LITERAL — `demo-selftest.py`'s
             // check F reads this switch to prove every shape has a seeded
             // source, and it resolves only three indirections by name.
             case "CardPointers":        self = .cardPointers
@@ -229,54 +109,11 @@ extension FeedScreen {
             // The LITERAL, for the same reason as `case "Walletbeat"` above —
             // `demo-selftest.py`'s check F reads this switch by name.
             case "ETHBEAT":              self = .l2beat
-            case "Reminders", "Todoist": self = .reminders
-            // This case was written 2026-07-13 for a "Safari" bridge that
-            // never shipped — Safari and Chrome exports merged into ONE
-            // "Bookmarks" offer on 2026-07-28 (prd §224), and the shape below
-            // was never rewired to the source that actually landed. Found
-            // 2026-08-10: the case had gone fully dead (no bridge ever
-            // stamped `source: "Safari"`) while `BookmarksImport.land` had
-            // been stamping `.link` things as "Bookmarks" since it shipped,
-            // silently falling to `.plain`'s generic band row — exactly the
-            // saved-link reading list this shape (`ReadingRow`)
-            // was built for, wearing no Safari branding of its own.
-            case "Bookmarks":           self = .bookmarks
-            // Obsidian joins the notes room — the vault is notes (prd §59).
-            // Files LEFT this group on 2026-08-02 (see `.files` above): the
-            // excerpt row it shared here draws title + text + time and no
-            // image at all, so a connected folder of screenshots rendered as
-            // pure text while its thumbnails sat in the store undrawn.
-            case "Notes", "Day One", "Apple Journal", "Obsidian": self = .notes
+            case "Reminders":           self = .reminders
+            case "Notes":               self = .notes
             case "You":                 self = .you
             // The media room (prd §219, 2026-07-25): art at the medium's own
-            // proportions instead of the All feed's 26pt square. Music is NOT
-            // here — `MusicRow` has led with the cover since 2026-07-11 and is
-            // already this shape by another name.
-            //
-            // PODCASTS STAYS HERE, decided 2026-08-06 rather than allowed to
-            // happen. A per-episode `<itunes:image>` now fills
-            // `previewImageURL`, so overnight every episode row carries art
-            // where it carried none, and the three precedents for splitting a
-            // room off (Snapchat §247, Files §283, X §313) all look like this
-            // one from a distance. They are not: each of those was a room whose
-            // pixels were STORED AND NEVER DRAWN, or whose rows were the wrong
-            // anatomy for what they held. This room was built for art from the
-            // day it shipped — `MediaShape.art(for:)` has declared Podcasts
-            // `.cover` since §219, and `MediaRow` has drawn `previewImageURL`
-            // at 48×48 with the brand glyph standing in on the same 48×48 box.
-            // So the geometry does not move: row height, leading box, byline,
-            // trailing time are all unchanged, and what changes is the CONTENT
-            // of a box the room already reserved. That is a fill, not a
-            // re-shape, and a new `Shape` case would be a second mechanism
-            // saying what this one already says.
-            //
-            // Two knock-ons, both already handled where they live, and both
-            // reasons NOT to build a mixed grid here: `FeedInsight.mosaic`
-            // dedupes tiles by URL, so a show that stamps one cover on every
-            // episode can never fill the 4-tile shelf and the head correctly
-            // declines it; and `MediaShape.freshness` saturation now reaches
-            // podcast art, which is §219's own decay arriving as designed
-            // rather than a new behaviour.
+            // proportions instead of the All feed's 26pt square.
             case _ where MediaShape.isMediaFeed(source): self = .media
             default:                    self = .plain
             }

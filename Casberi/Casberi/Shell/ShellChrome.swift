@@ -750,21 +750,11 @@ final class ShellChrome {
     /// drift apart.
     var walletSections: [WalletSection] = []
 
-
-    /// Which half of an AGENT room is standing (prd §840) — the conversations
-    /// you have had, or the one you are having.
-    ///
-    /// Here rather than in `FeedScreen.@State` for `personScope`'s reason: the
-    /// screen is destroyed on every room change (`.id(filter.source)`), so a
-    /// pick held inside it cannot survive the shell-mounted tiles that set it.
-    /// Cleared on every source change, because All is where a room opens —
-    /// arriving in a keyboard because you were last chatting to a different
-    /// agent is not a room you looked something up in.
-    var agentScope: AgentRoomScope = .all
-
     /// Which of the Notes room's tiles is standing (prd §969, §1127) — All,
-    /// Folders or Voice; never New or Search, which are verbs. Here for `agentScope`'s
-    /// reason, and cleared on every source change like it.
+    /// Folders or Voice; never New or Search, which are verbs. Here rather than
+    /// in `FeedScreen.@State` because the screen is destroyed on every room
+    /// change (`.id(filter.source)`), so a pick held inside it cannot survive
+    /// the shell-mounted tiles that set it. Cleared on every source change.
     var notesScope: NotesScope = .all
 
     /// The folder standing open under the Folders tile (prd §980), by name;
@@ -804,68 +794,12 @@ final class ShellChrome {
     /// row's tap, prd §1099: the note is its page, and the keyboard waits
     /// for a tap on the words). Consumed on read, back to typing.
     var noteFocusOnOpen = true
-    /// A Fileverse doc open on its read-only page (prd §1346), drawn as a
-    /// layer over the shell as the note page is.
-    var docToRead: UUID? = nil
     func editNote(_ id: UUID, typing: Bool = true) {
         noteVoiceOnOpen = false
         noteToEdit = id
         noteFocusOnOpen = typing
         newNote += 1
     }
-
-    /// A question asked from inside an agent's room, for `RootShell` to answer
-    /// (prd §840). The room cannot call the ask path itself: `answerDocument`
-    /// and `keyedAnswerDocument` are private to `RootShell` and injected into
-    /// the composer as closures, so a screen reaching them directly would be a
-    /// second door into the one funnel every ask goes through.
-    ///
-    /// **The room does not wait for the answer, and that is the design.** The
-    /// answer lands as a `Thing` (`AgentConversationLanding`), so the chat
-    /// surface renders from the corpus like every other room and needs no
-    /// answer state of its own — it re-renders when the row updates. `id`
-    /// makes two identical questions two separate asks.
-    var roomAsk: RoomAsk?
-
-    struct RoomAsk: Equatable {
-        let question: String
-        let provider: AgentProvider
-        /// The room that asked, so the pending state can be keyed to it.
-        let source: String
-        let id = UUID()
-    }
-
-    /// WHICH ROOM has a question in flight, so only that room says so
-    /// (prd §841). §840 had a plain `Bool`, which every agent room read: send
-    /// in Bankr's room, swipe to Claude's, and Claude drew "Asking Claude…"
-    /// with its send button disabled for a request Bankr was serving, then
-    /// cleared when Bankr's answer landed. A state that names the room cannot
-    /// be read by a room it is not about (§83).
-    var roomAskSource: String?
-
-    /// The room whose last ask FAILED, so its entry can hand the question back
-    /// (prd §841). Cleared by the entry that consumes it. §840 discarded the
-    /// `Result` entirely, so a question asked with no network was eaten in
-    /// silence — the surface snapped back to the turns it already had, with
-    /// nothing said and nothing to retry.
-    var roomAskFailed: String?
-
-    /// A room asking to START A FRESH CONVERSATION (prd §841) — bumped by the
-    /// chat surface, served by `RootShell`, which is where the history and the
-    /// conversation id live.
-    ///
-    /// §840 cited a `newConversation` in a doc comment and never wrote one, so
-    /// a person who only ever chats from a room could not end a conversation
-    /// at all: every ask upserted onto one ever-growing row, and the whole
-    /// transcript went back as `history` on every turn. The composer's own
-    /// door (`onLowerAgent`) was the only way, and §697b took the composer
-    /// off every surface but this one.
-    var roomNewConversation = 0
-
-    /// When New was last tapped for each agent in the Agents room (prd
-    /// §1054): its thread shows only conversations begun since, so New opens
-    /// on an empty thread, never on the last one.
-    var agentNewAt: [String: Date] = [:]
 
     /// The Work room's standing tile (prd §1057), All or Coming up; cleared
     /// on every source change like `notesScope`.
@@ -876,57 +810,6 @@ final class ShellChrome {
     /// Media's tile waiting for its room to arrive (prd §1204): a door that
     /// still names Reading (a widget, a link) lands on Read.
     var landingMediaScope: MediaScope?
-    /// The Social room's picked tile (prd §1086).
-    var socialScope: SocialScope = .all
-
-    /// Start a new conversation with `agent`, from the Agents room's New.
-    func beginConversation(with agent: String) {
-        roomNewConversation += 1
-        agentNewAt[agent] = .now
-    }
-
-    /// Which watched account a SOCIAL room is scoped to — nil = all of them
-    /// (prd §362, 2026-08-11). The handle as the account's own store spells it
-    /// (`SocialAccount.key`), matched against `Thing.authorHandle`.
-    ///
-    /// **It lives here for the same reason `walletScope` does and clears for the
-    /// opposite one.** Here because `FeedScreen` is destroyed on every room
-    /// change (`.id(filter.source)`), so a scope held in its `@State` cannot
-    /// survive the shell-mounted rail that sets it. Cleared on every source
-    /// change — unlike the wallet scope, which spans its whole category —
-    /// because a person belongs to ONE network: a Farcaster handle carried into
-    /// the Bluesky room matches no row there, and the room would render empty
-    /// with nothing on screen able to explain why. Your wallets are the same
-    /// wallets in every Wallet room; @dwr is not on Bluesky.
-    var personScope: String?
-
-    /// Who has posted in the room you're looking at since you last opened it —
-    /// the face rail's attention ring (prd §362).
-    ///
-    /// Published BY `FeedScreen` and read by the shell, which is the inverse of
-    /// how the rail's membership flows (the shell reads the social stores
-    /// directly). The split is deliberate: membership must be on screen in the
-    /// first frame, so it comes from a synchronous store read, while the ring is
-    /// a fact about the CORPUS measured against this room's own last-visit stamp
-    /// — both of which live in the feed. A ring that is one frame late is a ring
-    /// that is late; a rail that is one frame late is a rail that blinks.
-    var freshHandles: Set<String> = []
-    /// The room's authors, newest post first — which faces a long social rail
-    /// keeps before `+N` (prd §824). Written on landing, beside `freshHandles`.
-    var recentHandles: [String] = []
-
-    /// A person's own room, asked for from outside the feed (prd §362). Set by
-    /// re-tapping the lit face in the social rail — which lives on the shell,
-    /// while the destination it wants lives on `FeedScreen`.
-    ///
-    /// It takes this hop rather than the rail pushing for itself, and NOT for
-    /// the usual "the shell owns the stack" reason: `RootShell` can already
-    /// present a person, but it presents `SocialProfileCard` — the quick-glance
-    /// tray — where the roster has always pushed the fuller `PersonRoomScreen`.
-    /// Routing through the nearest available presenter would have silently
-    /// downgraded the one door this change had to keep intact, so the request
-    /// goes to the screen that owns the right destination.
-    var personRequest: SocialProfile?
 
     /// The crown pour's hue override (prd §159, 2026-07-21). nil = Casberi's
     /// own tint, the permanent field; the Wallet feed sets a scoped wallet's
@@ -978,37 +861,8 @@ final class ShellChrome {
     /// synthesis, prd 54) — RootShell opens the bubble on set; the composer
     /// consumes the query and sends it through the real answer path.
     var askRequest: String?
-    /// The requested ask should run on the person's own key, not just on
-    /// device (2026-08-06). Consumed by the composer alongside `askRequest`,
-    /// which sets its existing `pendingKeyedFollowUp` — so the free on-device
-    /// answer still runs first and the keyed one follows it, exactly as a tap
-    /// on "Ask <agent>" already behaves. A surface asking for a keyed answer
-    /// is asking for the same arc, not a different one.
-    ///
-    /// Reset by the composer on consumption so a later plain `ask` can never
-    /// inherit somebody else's request to spend money.
-    var askWithKey = false
-    /// Prior turns to CARRY IN before the keyed answer runs (2026-08-20) — an
-    /// imported conversation being picked back up, so a follow-up lands in the
-    /// chat it belongs to rather than in an empty one.
-    ///
-    /// Consumed by `RootShell.keyedAnswerDocument`, which is the only place a
-    /// keyed answer is composed and therefore the only place `keyedHistory` can
-    /// be seeded exactly once. Emptied on consumption for the same reason
-    /// `askWithKey` is: one surface's request to spend must never be inherited
-    /// by the next question somebody types.
-    var askSeedHistory: [AgentTurn] = []
-    /// What to tell the model about the conversation it is joining — that it is
-    /// mid-conversation, and (when true) that the transcript is clamped. Kept
-    /// beside the turns rather than derived from them, because the fact that
-    /// turns are MISSING cannot be recovered from the turns that survived.
-    var askSeedSystem: String?
-    func ask(_ query: String, withKey: Bool = false,
-             seedHistory: [AgentTurn] = [], seedSystem: String? = nil) {
+    func ask(_ query: String) {
         askRequest = query
-        askWithKey = withKey
-        askSeedHistory = seedHistory
-        askSeedSystem = seedSystem
     }
 
     /// The agent rose to be TYPED IN, not to deliver something (2026-07-30) —
@@ -1455,10 +1309,9 @@ final class ShellChrome {
         sourceRequest = category
     }
 
-    /// A page opens whole (prd §1812): a door taken on the last visit (To
-    /// you, Coming up, Following) is not where it lands.
+    /// A page opens whole (prd §1812): a door taken on the last visit (Coming
+    /// up, Following) is not where it lands.
     func resetPageDoors() {
-        socialScope = .all
         workScope = .all
         mediaScope = .all
     }

@@ -28,8 +28,6 @@ enum AccountIdentity {
         let held: String? = switch seat {
         case TokenBridge.stripe.bridgeID:  StripeAccount.accountName
         case TokenBridge.polar.bridgeID:   PolarAccount.orgName
-        case TokenBridge.sentry.bridgeID:  SentryAccount.orgName
-        case TokenBridge.posthog.bridgeID: PostHogAccount.projectName
         case TokenBridge.wise.bridgeID:    WiseAuth.profileName
         default: nil
         }
@@ -50,55 +48,10 @@ enum AccountIdentity {
     static let changed = Notification.Name("AccountIdentity.changed")
 }
 
-/// The token bridges' "who am I" (prd §1162): one read per provider that
-/// documents one, on the host the bridge already reads, so nothing new is
-/// reached. Nil where a provider has none (Bitrefill, Privacy, Dodo,
-/// PagerDuty) or the read fails — a missing name draws nothing, never a guess.
+/// The token bridges' "who am I" (prd §1162). None of the kept token
+/// bridges documents one, so a missing name draws nothing, never a guess.
 enum TokenWhoAmI {
     static func name(_ bridge: TokenBridge, token: String) async -> String? {
-        // A web sign-in (prd §1584) asks what its own web app asks.
-        if let seat = bridge.webSeat, let cookie = WebSession.cookie(inCredential: token) {
-            return await WebSession.who(seat, cookie: cookie)
-        }
-        switch bridge {
-        case .github:
-            let me = await IngestSupport.getJSON("https://api.github.com/user", auth: "Bearer \(token)") as? [String: Any]
-            return me?["login"] as? String
-        case .gitlab:
-            let me = await IngestSupport.getJSON("https://gitlab.com/api/v4/user",
-                                                 headers: ["PRIVATE-TOKEN": token]) as? [String: Any]
-            return me?["username"] as? String
-        case .calendly:
-            let me = await IngestSupport.getJSON("https://api.calendly.com/users/me", auth: "Bearer \(token)") as? [String: Any]
-            let resource = me?["resource"] as? [String: Any]
-            return (resource?["name"] as? String) ?? (resource?["email"] as? String)
-        case .notion:
-            let me = await IngestSupport.getJSON("https://api.notion.com/v1/users/me", auth: "Bearer \(token)",
-                                                 headers: ["Notion-Version": "2022-06-28"]) as? [String: Any]
-            let bot = me?["bot"] as? [String: Any]
-            return (bot?["workspace_name"] as? String) ?? (me?["name"] as? String)
-        case .todoist:
-            let me = await IngestSupport.getJSON("https://api.todoist.com/api/v1/user", auth: "Bearer \(token)") as? [String: Any]
-            return (me?["full_name"] as? String) ?? (me?["email"] as? String)
-        case .calcom:
-            let me = await IngestSupport.getJSON("https://api.cal.com/v2/me", auth: "Bearer \(token)",
-                                                 headers: ["cal-api-version": "2026-05-01"]) as? [String: Any]
-            let data = me?["data"] as? [String: Any]
-            return (data?["username"] as? String) ?? (data?["email"] as? String)
-        // The account the token reads, not the person: Cloudflare keys are
-        // scoped to accounts, and the account's name is what its dashboard
-        // leads with. `account_settings:read` is one of the door's four reads.
-        case .cloudflare:
-            let page = await IngestSupport.getJSON("https://api.cloudflare.com/client/v4/accounts?per_page=1",
-                                                   auth: "Bearer \(token)") as? [String: Any]
-            return ((page?["result"] as? [[String: Any]])?.first)?["name"] as? String
-        case .trello:
-            guard let key = TokenVault.get(TrelloAuth.keyVaultKey) else { return nil }
-            let me = await IngestSupport.getJSON("https://api.trello.com/1/members/me",
-                                                 auth: TrelloAuth.header(key: key, token: token)) as? [String: Any]
-            return (me?["fullName"] as? String) ?? (me?["username"] as? String)
-        default:
-            return nil
-        }
+        nil
     }
 }

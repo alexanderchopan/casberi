@@ -108,21 +108,12 @@ enum MacRowHandoff {
         // A screenshot's pixels live in the store, so what makes it peekable
         // is having a ref at all.
         case .screenshot: return thing.sourceRef != nil
-        // A file is peekable only when it is a CONNECTED FOLDER's file, which
-        // is the `files:` ref. `.file` is not one source's kind — Dropbox,
-        // the Snapchat import and the demo corpus all mint them — and for
-        // those there is no document on this disk to open. Enabling Space
-        // over them would trade the scroll key for a message.
-        case .file: return thing.sourceRef?.hasPrefix("files:") == true
         default: return false
         }
     }
 
-    /// What a peek found. Four outcomes rather than an optional, mirroring
-    /// `FilesIngest.MediaResolution`, for its reason: three of these are not
-    /// errors and each says something different. Collapsing them to nil draws
-    /// one silence over a file still coming down from iCloud, a file that has
-    /// moved, and a folder we can no longer reach.
+    /// What a peek found. Outcomes rather than an optional: each says
+    /// something different, and nil would draw one silence over all of them.
     enum Peek {
         /// The row is the right KIND but has no pixels stored yet — a
         /// screenshot the photo heal has not reached. Distinct from
@@ -130,49 +121,27 @@ enum MacRowHandoff {
         /// "still downloading" about a thing that is not downloading is the
         /// dishonest-message class this app's own rules forbid.
         case noPreview
-        /// The URL to preview, and the scoped-access window it needs kept
-        /// open. A connected folder's file is previewed WHERE IT LIVES —
-        /// copying it into a temp directory first would mean reading a
-        /// gigabyte of video into memory to look at its first frame — so the
-        /// handle rides along and the caller holds it until the preview
-        /// closes. A screenshot carries no handle: its pixels come out of the
-        /// store into a temp file that depends on nothing.
-        case ready(URL, FilesMediaHandle?)
-        case notDownloaded
+        /// The URL to preview: a screenshot's pixels come out of the store
+        /// into a temp file that depends on nothing.
+        case ready(URL)
         case missing
         case unreachable
     }
 
-    /// Resolve a row to a file URL Quick Look can open.
-    ///
-    /// Two doors, because the two peekable kinds live in different places. A
-    /// connected folder's file resolves through `FilesIngest.media`, which
-    /// walks the folder inside its own security-scoped window and is the ONLY
-    /// supported way to reach one — a URL rebuilt from the ref's path string
-    /// can standardize differently and silently point at the wrong file
-    /// (`WalkedFile`'s own record). A screenshot has no file at all: its
-    /// pixels live in the store, so they are written to a temp file and
-    /// previewed from there.
+    /// Resolve a row to a file URL Quick Look can open. A screenshot has no
+    /// file at all: its pixels live in the store, so they are written to a
+    /// temp file and previewed from there.
     ///
     /// The temp directory is cleared before each write, so at most one peek
     /// file exists at a time and quitting leaves nothing behind that the
     /// system would not reap anyway.
     static func peek(_ thing: Thing) async -> Peek {
         guard thing.isLive else { return .missing }
-        if thing.kind == .file, let ref = thing.sourceRef, ref.hasPrefix("files:") {
-            switch await FilesIngest.media(for: ref) {
-            case .ready(let handle):
-                return .ready(handle.url, handle)
-            case .notDownloaded: return .notDownloaded
-            case .missing:       return .missing
-            case .unreachable:   return .unreachable
-            }
-        }
         guard let image = StoredPixels.imageNow(for: thing),
               let data = image.pngData() else { return .noPreview }
         let name = safeName(thing.title.isEmpty ? "Screenshot" : thing.title) + ".png"
         guard let url = stage(data: data, named: name) else { return .unreachable }
-        return .ready(url, nil)
+        return .ready(url)
     }
 
     /// The one peek file. Named after the thing, because Quick Look puts the

@@ -1,86 +1,10 @@
 import SwiftUI
 
 /// THE REST OF THE SHEETS IN THE ROOM'S FRAME (prd §1191, the design canvas
-/// "The rest, the Apple pass"): an agent chat, a chat with a person, a
+/// "The rest, the Apple pass"): a chat with a person, a
 /// journal entry, a vault note, and anything else. Every word is the
 /// record's own — the reply's first words, the journal's day — never a
 /// summary written for it.
-
-// MARK: - An agent chat
-
-struct AgentChatBox: View {
-    let thing: Thing
-    let reading: AgentSheet.Conversation
-
-    var body: some View {
-        if thing.isLive {
-            VStack(alignment: .leading, spacing: DS.Space.s3) {
-                HStack(spacing: DS.Space.s2) {
-                    BridgeIcon(name: thing.source, size: DS.Face.row, circular: true)
-                    Text(verbatim: metaLine)
-                        .dsText(.label15)
-                        .foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
-                }
-                if let asked {
-                    Text(verbatim: asked)
-                        .dsText(.heading20)
-                        .foregroundStyle(DS.textPrimary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                if let answer {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: answer.name)
-                            .dsText(.label15)
-                            .foregroundStyle(DS.textSecondary)
-                        Text(verbatim: answer.text)
-                            .dsText(.body20)
-                            .foregroundStyle(DS.textSecondary)
-                            .lineLimit(3)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    /// "Claude Code · casberi · 12 turns · Tuesday".
-    private var metaLine: String {
-        let n = reading.counted ?? reading.turns.count
-        return [thing.source, reading.project, String(localized: "\(n) turns"),
-                FeedScreen.dayWord(thing.capturedAt)]
-            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
-    /// The first thing you asked.
-    private var asked: String? {
-        reading.turns.first { $0.voice == .you }.map { Self.flat($0.text) }
-    }
-
-    /// The reply's first words, in the agent's own name.
-    private var answer: (name: String, text: String)? {
-        reading.turns.first { $0.voice == .assistant }.map { ($0.name, Self.flat($0.text)) }
-    }
-
-    /// How many of the conversation's opening turns this box draws — the
-    /// first ask and the first reply, when they lead it — so the transcript
-    /// under the tiles starts after them (the sweep's P7).
-    static func turnsDrawn(_ reading: AgentSheet.Conversation) -> Int {
-        let ask = reading.turns.firstIndex { $0.voice == .you }
-        let reply = reading.turns.firstIndex { $0.voice == .assistant }
-        var n = 0
-        while n < reading.turns.count, n == ask || n == reply { n += 1 }
-        return n
-    }
-
-    private static func flat(_ text: String) -> String {
-        text.split(whereSeparator: \.isNewline).joined(separator: " ")
-            .trimmingCharacters(in: .whitespaces)
-    }
-}
 
 // MARK: - A journal entry
 
@@ -154,16 +78,12 @@ struct JournalEntryBox: View {
 /// WHAT A SHEET'S BOX ALREADY DREW, handed to the body under the tiles so the
 /// two never draw the same thing (the redundancy sweep, 2026-10-16): the
 /// picture once, a chat's turns once, the words once, a contact's face once.
-/// `postLeadPictureDrawn` was the first of these; this is the rest of them.
 struct SheetBoxDrawn: Equatable {
     /// The box drew the thing's picture.
     var picture = false
     /// The sentences the box set — its statement, its words, its headline. A
     /// body paragraph equal to one of them is not drawn again.
     var words: [String] = []
-    /// An agent chat's opening turns the box drew (the ask and the reply's
-    /// first words), so the transcript under the tiles starts after them.
-    var firstTurns = 0
     /// A contact's face and role line stand in the box; the card under the
     /// tiles is their numbers and addresses alone.
     var person = false
@@ -182,8 +102,7 @@ extension EnvironmentValues {
 
 /// The plain frame's share of `SheetBoxDrawn`: the sheet says it drew the
 /// plain frame through `linkInBox` (prd §1258), so this reads that and adds
-/// what `ThingSheetBox` drew — and tells a post's body its picture is in the
-/// box, as `PostSheetBox` does (a TikTok, a Pinterest pin).
+/// what `ThingSheetBox` drew.
 struct PlainBoxDrawn: ViewModifier {
     let thing: Thing
     let drawn: SheetBoxDrawn
@@ -199,7 +118,6 @@ struct PlainBoxDrawn: ViewModifier {
         }
         return content
             .environment(\.sheetBoxDrawn, all)
-            .environment(\.postLeadPictureDrawn, PostSheetBox.picturesTheBox(thing) || all.picture)
     }
 }
 
@@ -253,10 +171,7 @@ struct ThingSheetBox: View {
 
     var body: some View {
         if thing.isLive {
-            if thing.kind == .file, FileFirstPage.isDocument(thing.sourceRef),
-               thing.previewImageData != nil {
-                documentBox
-            } else if thing.kind == .contact {
+            if thing.kind == .contact {
                 contactBox
             } else {
                 plainBox
@@ -322,9 +237,6 @@ struct ThingSheetBox: View {
             return SheetBoxDrawn(picture: true, words: [thing.summary ?? ""].filter { !$0.isEmpty },
                                  person: true)
         }
-        if thing.kind == .file, FileFirstPage.isDocument(thing.sourceRef), thing.previewImageData != nil {
-            return SheetBoxDrawn(picture: true)
-        }
         var said: [String] = []
         if let s = statement(thing) { said.append(s) }
         if let w = words(thing) { said.append(w) }
@@ -362,62 +274,6 @@ struct ThingSheetBox: View {
             return BridgeCatalog.seatName(forSource: service)
         }
         return nil
-    }
-
-    /// A document (prd §1192): its first page beside what it is — the app,
-    /// the kind, the page count, the folder it is in, and the day.
-    private var documentBox: some View {
-        HStack(alignment: .top, spacing: DS.Space.s4) {
-            PhotoWell(thing: thing)
-                .frame(width: 152)
-                .frame(maxHeight: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget / 2, style: .continuous))
-                .accessibilityLabel(Text("First page"))
-            VStack(alignment: .leading, spacing: DS.Space.s1) {
-                HStack(spacing: DS.Space.s2) {
-                    BridgeIcon(name: thing.source, size: DS.Face.badge, circular: true)
-                    Text(verbatim: thing.source)
-                        .dsText(.label15)
-                        .foregroundStyle(DS.textSecondary)
-                }
-                Text(verbatim: kindWord)
-                    .dsText(.heading20)
-                    .foregroundStyle(DS.textPrimary)
-                    .padding(.top, DS.Space.s2)
-                if let pages = thing.factList.first(where: { $0.label == FileFirstPage.pagesLabel })?.value {
-                    Text(Int(pages) == 1 ? String(localized: "1 page") : String(localized: "\(pages) pages"))
-                        .dsText(.subhead15)
-                        .foregroundStyle(DS.textSecondary)
-                }
-                if let folder {
-                    Text(String(localized: "In \(folder)"))
-                        .dsText(.subhead15)
-                        .foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 0)
-                Text(verbatim: FeedScreen.dayWord(thing.capturedAt))
-                    .dsText(.label15)
-                    .foregroundStyle(DS.textSecondary)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// "PDF", "Pages", "Word": the file's extension, said as a kind.
-    private var kindWord: String {
-        let ext = ((thing.sourceRef ?? thing.title) as NSString).pathExtension
-        return ext.isEmpty ? String(localized: "Document") : ext.uppercased()
-    }
-
-    /// The folder it sits in, when it sits in one.
-    private var folder: String? {
-        guard let ref = thing.sourceRef, let colon = ref.firstIndex(of: ":") else { return nil }
-        let parent = (String(ref[ref.index(after: colon)...]) as NSString).deletingLastPathComponent
-        let name = (parent as NSString).lastPathComponent
-        return name.isEmpty || name == "/" ? nil : name
     }
 
     /// A CONTACT IS ONE CARD (the sweep's contact, "name 3×, face 2×"): the

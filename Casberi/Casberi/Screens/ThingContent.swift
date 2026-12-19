@@ -52,14 +52,12 @@ enum ProseLinks {
 /// it opens full-height) — and each had hand-written its own chain of
 /// `route(from:)` calls. They had already drifted: the detent check listed
 /// Token and Stock but not Kalshi, so a Kalshi market opened half-height with
-/// its verbs below the fold. Adding PostHog would have been a fourth clause in
-/// three places; it's one case here instead.
+/// its verbs below the fold.
 enum ThingChart {
     case token(chain: String, address: String)
     case stock(ticker: String)
     /// A coin followed by its CoinPaprika id (prd §1250).
     case coin(id: String)
-    case postHogMetric(event: String)
     /// A watched token with NO resolvable Dexscreener route but a real
     /// `TokenPulse` entry already in memory (2026-08-11) — currently only
     /// reachable in demo mode, where `DemoSeedAll.rooms()` deliberately omits
@@ -90,12 +88,6 @@ enum ThingChart {
         if let id = CoinFollow.route(from: thing.content) {
             return .coin(id: id)
         }
-        // PostHog can't ride `route(from:)`: a watched metric's content is a
-        // plain project URL, shared verbatim by its annotation, milestone and
-        // silence things — the ref is what separates them.
-        if thing.source == "PostHog", let event = PostHogWatch.event(from: thing) {
-            return .postHogMetric(event: event)
-        }
         // The demo-only fallback above's own reasoning: only reached once
         // every real route has already failed to match, so a genuine
         // Tokens row with a real Dexscreener content URL always takes the
@@ -120,13 +112,6 @@ struct ThingContentView: View {
     /// the body under the tiles never draws it again.
     @Environment(\.sheetBoxDrawn) private var boxDrawn
     let thing: Thing
-
-    /// The conversation reading, when the sheet decided this row is one (prd
-    /// §367). Passed IN rather than recomputed: parsing a 16,000-character
-    /// transcript twice per body evaluation is waste, and — the reason that
-    /// matters — a head and a body that each derive their own reading are two
-    /// places that can disagree about how many turns a chat had.
-    var agent: AgentSheet.Conversation? = nil
 
     /// Whether the article arm draws its picture (prd §882). The sheet's
     /// `ArticleSheetHead` draws an article's picture as the lead, so the sheet
@@ -249,11 +234,6 @@ struct ThingContentView: View {
     /// summaries.
     private enum LinkShape {
         case chart(ThingChart)
-        case release, star
-        /// A video that plays in the sheet (prd §1092): a YouTube link, or a
-        /// Telegram channel's own video post.
-        case youtube(id: String, url: URL)
-        case telegramVideo(post: URL)
         case article(door: URL?)
         case card(URL)
         case art(String)
@@ -280,22 +260,6 @@ struct ThingContentView: View {
     private static func linkShape(for thing: Thing) -> LinkShape {
         if let chart = ThingChart.kind(for: thing) {
             return .chart(chart)
-        } else if thing.source == "GitHub", thing.sourceRef?.hasPrefix("gh:release:") == true {
-            return .release
-        } else if thing.source == "GitHub", thing.starCount != nil || thing.repoLanguage != nil,
-                  // A notification is about a thread, not the repo: its Work
-                  // box names the repo, so no star strip under it (prd §1363).
-                  thing.sourceRef?.hasPrefix("gh:notif:") != true {
-            return .star
-        } else if let url = Capture.detectWebURL(in: thing.content.isEmpty ? thing.title : thing.content),
-                  let id = YouTubeShorts.videoID(in: url.absoluteString) {
-            // Before the article test: a video's page is not its words.
-            return .youtube(id: id, url: url)
-        } else if thing.source == "Telegram", thing.tags.contains("Video"),
-                  let post = URL(string: thing.content),
-                  TelegramChannel.embedURL(postURL: thing.content) != nil {
-            // A channel's own video post: its file plays here (prd §1092).
-            return .telegramVideo(post: post)
         } else if FeedArticleText.hasBody(thing)
                     || FeedArticleText.readableURL(for: thing) != nil {
             return .article(door: Capture.detectWebURL(
@@ -332,27 +296,7 @@ struct ThingContentView: View {
     }
 
     @ViewBuilder private var kindContent: some View {
-        // A POST is a post whatever kind it landed as (prd §363). X files its
-        // own posts as `.note` and its liked posts as `.link`; Instagram and
-        // TikTok file captions and comments as `.note`. Every one of them used
-        // to fall through to the branches below — the bare-text default and
-        // `LinkPreviewCard` — and so drew either the words a second time under
-        // the clamped title, or a preview card of a page that will not
-        // describe itself. Routed on the RECORD's shape, ahead of the kind
-        // switch, so a source that files a post under some third kind
-        // tomorrow is covered the day it lands.
-        //
-        // A NOTICE draws the same body (prd §704): `SocialPostContent` is
-        // pictures + the card for the post — which for a notice is the post it
-        // is ABOUT, in the same `quote` slot. It is deliberately the same view
-        // rather than a second one: a notice's body and a quote-post's body are
-        // the same two objects, and two views drawing them is how they drift.
-        let shape = SocialSheetSource.shape(for: thing)
-        if shape == .post || shape == .notice {
-            SocialPostContent(thing: thing)
-        } else {
-            kindSwitch
-        }
+        kindSwitch
     }
 
     @ViewBuilder private var kindSwitch: some View {
@@ -374,21 +318,9 @@ struct ThingContentView: View {
                     StockChartContent(thing: thing, ticker: ticker)
                 case .coin(let id):
                     CoinChartContent(thing: thing, id: id)
-                case .postHogMetric(let event):
-                    // A watched metric leads with its own curve, and the
-                    // project's annotations land on it as marks, so a spike
-                    // sits beside the deploy that caused it.
-                    PostHogMetricContent(thing: thing, event: event)
                 case .watchedPulse(let ref):
                     TokenPulseChartContent(thing: thing, ref: ref)
                 }
-            case .release:
-                // A release leads with its preview, then its own notes.
-                GitHubReleaseContent(thing: thing)
-            case .star:
-                // A starred / watched repo leads with its preview, then the
-                // language dot and the "since you starred" line.
-                GitHubStarContent(thing: thing)
             case .article(let door):
                 // THE ARTICLE (2026-08-21, prd §455; widened 2026-09-08, §645
                 // pass 1): the sheet draws the words the app holds.
@@ -411,14 +343,6 @@ struct ThingContentView: View {
                 if let door {
                     ArticleDoor(url: door)
                 }
-            case .youtube(let id, let url):
-                // THE VIDEO PLAYS HERE (prd §1092): the poster, then YouTube's
-                // own player once you press play; the way out after it.
-                YouTubeVideoContent(videoID: id, url: url, storedImageURL: thing.previewImageURL)
-            case .telegramVideo(let post):
-                // A channel's video: the poster, then the file itself in
-                // Apple's player, read fresh from the post on the press.
-                TelegramVideoContent(post: post, storedImageURL: thing.previewImageURL)
             case .card(let url):
                 // A sheet whose box already draws the link (prd §1258) names
                 // it under Details; the card would say it twice.
@@ -478,52 +402,18 @@ struct ThingContentView: View {
                     .padding(.bottom, DS.Space.s3)
             }
         case .chat:
-            // Only a real TRANSCRIPT reaches here now (prd §363) — the imports
-            // (ChatGPT, Claude, Snapchat's saved chats, a DM thread) whose
-            // content genuinely is a conversation. A post-kind `.chat` — a
+            // Only a real TRANSCRIPT reaches here now (prd §363) — a chat
+            // whose content genuinely is a conversation. A post-kind `.chat` — a
             // cast, a skeet, a note — is caught by the shape branch above,
             // which is where the 2026-07-16 ruling moved to: a post is one
             // person's words, its pictures and what it quotes, never bubbles
             // around its own permalink.
-            if let agent {
-                // THE CONVERSATION (prd §367). It was on `enrichedText` the
-                // whole time — speaker-prefixed, up to 8,000 characters — and
-                // this branch drew `content`, which is the opening ask and
-                // nothing else. So the sheet you opened to read a chat showed
-                // one line of it, and that line was already clamped into the
-                // title above.
-                //
-                // The `enrichedText` exception is the Obsidian one, stated
-                // there and true here for the same reason: this is not a
-                // payoff fact carved out of a discarded read, it is the thing
-                // itself, clamped further out than the row excerpt.
-                // The turns the box drew (the ask and the reply's first words)
-                // are not drawn again: the transcript starts after them.
-                if agent.turns.count > boxDrawn.firstTurns {
-                    AgentTurnsView(turns: Array(agent.turns.dropFirst(boxDrawn.firstTurns)), cut: agent.cut,
-                                   oneSided: agent.oneSided, source: thing.source)
-                        // The words' column, under the sheet's head (§894).
-                        .padding(.horizontal, DSRoomChassis.leadInset)
-                        .padding(.bottom, DS.Space.s3)
-                } else if !thing.content.isEmpty,
-                          thing.content.trimmingCharacters(in: .whitespacesAndNewlines)
-                            != agent.hero {
-                    // No readable transcript — a chat landed before the
-                    // importers wrote one, or a source whose speaker labels we
-                    // do not know. The ask is what we have, and it is drawn
-                    // once: the hero test is what stops it appearing directly
-                    // under itself on a row whose title IS its ask.
-                    ChatBubbles(text: thing.content)
-                }
-            } else {
-                // The whole chat, oldest first, every message whole (prd
-                // §1580): the box draws none of it, so nothing is cut and
-                // nothing is drawn twice.
-                let rest = SheetRepeat.dropping(thing.content, heads: heads)
-                if !rest.isEmpty {
-                    PersonChatBubbles(text: rest, times: LiveMessagesLanding.sentTimes(thing),
-                                      chatID: thing.id, picture: thing)
-                }
+            // The whole chat, oldest first, every message whole (prd
+            // §1580): the box draws none of it, so nothing is cut and
+            // nothing is drawn twice.
+            let rest = SheetRepeat.dropping(thing.content, heads: heads)
+            if !rest.isEmpty {
+                PersonChatBubbles(text: rest, chatID: thing.id)
             }
         case .voice:
             VoiceContent(transcript: thing.content, sourceRef: thing.sourceRef,
@@ -537,13 +427,7 @@ struct ThingContentView: View {
             // poster heal landed (2026-08-17): a video now carries
             // `previewImageData` like any picture, so the branch below would
             // claim it and draw the file as a still nothing could play.
-            if let ref = thing.sourceRef, FilesIngest.isVideoRef(ref) {
-                FileVideoContent(ref: ref, name: thing.title, note: thing.content,
-                                 poster: StoredPixels.imageNow(for: thing))   // decoded once — prd §626
-            } else if !FileFirstPage.isDocument(thing.sourceRef),
-                      let size = StoredPixels.probe(thing) {   // decoded once, off main — prd §626
-                // A document's stored picture is its first page, drawn in the
-                // sheet's box (prd §1192), never again here as the file.
+            if let size = StoredPixels.probe(thing) {   // decoded once, off main — prd §626
                 StoredPicture(thing, size: size) { image in
                     FilePictureContent(image: image)
                 }
@@ -554,11 +438,6 @@ struct ThingContentView: View {
                 // file drew this chip alone, repeating the title verbatim
                 // under the title.
                 FileChip(name: thing.title, note: thing.content, compact: true)
-            } else if let ref = thing.sourceRef, FilesIngest.isAudioRef(ref) {
-                // Audio leads with its transport, on the same anatomy as the
-                // picture above it: the thing itself first, the name and size
-                // beneath as the quiet line.
-                FileAudioContent(ref: ref, name: thing.title, note: thing.content)
             } else if linkInBox {
                 // In the room's frame the title names the file and the box
                 // says its words (the sweep's P7): only words beyond them.
@@ -1096,166 +975,6 @@ private struct LinkPreviewCard: View {
     }
 }
 
-/// A YouTube video in its sheet (prd §1092): the poster in a 16:9 well with a
-/// play disc, and YouTube's own player in its place once pressed
-/// (`YouTubeEmbedView`) — nothing reaches YouTube before the press. Then one
-/// door out, "Watch on YouTube", which hands to the YouTube app when it
-/// claims the link. The demo reaches nothing (§483): its press says so.
-private struct YouTubeVideoContent: View {
-    let videoID: String
-    let url: URL
-    let storedImageURL: String?
-    @Environment(ShellChrome.self) private var chrome: ShellChrome?
-    @Environment(\.openURL) private var openURL
-    @State private var poster: UIImage?
-    @State private var playing = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ZStack {
-                Color.black
-                if playing {
-                    YouTubeEmbedView(videoID: videoID)
-                } else {
-                    if let poster {
-                        Color.clear.overlay(Image(uiImage: poster).resizable().scaledToFill())
-                    }
-                    Button {
-                        guard !DemoMode.isActive else {
-                            chrome?.flash(String(localized: "Videos play once you leave the demo."))
-                            return
-                        }
-                        DSHaptic.tap()
-                        withAnimation(DS.Motion.standard) { playing = true }
-                    } label: {
-                        Image(systemName: "play.fill")
-                            .dsGlyph(.title, weight: .semibold)
-                            .foregroundStyle(DS.overArtInk)
-                            .frame(width: 64, height: 64)
-                            .dsGlass(cornerRadius: DS.Radius.glass)
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(PressSpring())
-                    .accessibilityLabel(Text("Play video"))
-                }
-            }
-            .aspectRatio(16 / 9, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.bottom, DS.Space.s3)
-            DSDoorRow(icon: "play.rectangle", label: "Watch on YouTube") {
-                openURL(url)
-            }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.bottom, DS.Space.s3)
-        }
-        .task(id: videoID) {
-            poster = await LinkPreviewCard.read(url: url, stored: storedImageURL, maxSide: 1000).image
-        }
-    }
-}
-
-/// A Telegram channel's video post in its sheet (prd §1092). The channel page
-/// the bridge reads names the video but its file link carries a token that
-/// expires, so nothing is stored: the press reads the post's own embed page
-/// (`t.me`, declared) for a fresh file on Telegram's CDN (`telesco.pe`,
-/// declared) and plays it in Apple's player. A video Telegram calls too big
-/// for its web preview has no file there, and the sheet says only the app
-/// can play it. The demo reaches nothing (§483).
-private struct TelegramVideoContent: View {
-    let post: URL
-    let storedImageURL: String?
-    @Environment(ShellChrome.self) private var chrome: ShellChrome?
-    @Environment(\.openURL) private var openURL
-    @State private var poster: UIImage?
-    @State private var player: AVPlayer?
-    @State private var state: Phase = .idle
-
-    private enum Phase: Equatable { case idle, loading, playing, tooBig, unreachable }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ZStack {
-                Color.black
-                if let player, state == .playing {
-                    VideoPlayer(player: player)
-                } else {
-                    if let poster {
-                        Color.clear.overlay(Image(uiImage: poster).resizable().scaledToFill())
-                    }
-                    if state == .loading {
-                        DSSpinner(size: .small)
-                    } else {
-                        Button { playTelegramFile() } label: {
-                            Image(systemName: "play.fill")
-                                .dsGlyph(.title, weight: .semibold)
-                                .foregroundStyle(DS.overArtInk)
-                                .frame(width: 64, height: 64)
-                                .dsGlass(cornerRadius: DS.Radius.glass)
-                                .contentShape(Circle())
-                        }
-                        .buttonStyle(PressSpring())
-                        .accessibilityLabel(Text("Play video"))
-                    }
-                }
-            }
-            .aspectRatio(16 / 9, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.bottom, DS.Space.s3)
-            if let line = line {
-                Text(line)
-                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                    .padding(.horizontal, DS.Space.s4)
-                    .padding(.bottom, DS.Space.s3)
-            }
-            DSDoorRow(icon: "paperplane", label: "Watch in Telegram") {
-                openURL(post)
-            }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.bottom, DS.Space.s3)
-        }
-        .task(id: post) {
-            poster = await LinkPreviewCard.read(url: post, stored: storedImageURL, maxSide: 1000).image
-        }
-        .onDisappear { player?.pause() }
-    }
-
-    private var line: String? {
-        switch state {
-        case .tooBig: String(localized: "Telegram plays this video only in its app.")
-        case .unreachable: String(localized: "Couldn't reach Telegram to play this.")
-        default: nil
-        }
-    }
-
-    private func playTelegramFile() {
-        guard !DemoMode.isActive else {
-            chrome?.flash(String(localized: "Videos play once you leave the demo."))
-            return
-        }
-        guard let embed = TelegramChannel.embedURL(postURL: post.absoluteString) else { return }
-        DSHaptic.tap()
-        state = .loading
-        Task { @MainActor in
-            guard let data = await FeedFetch.data(embed, as: "Telegram"),
-                  let html = String(data: data, encoding: .utf8) else {
-                state = .unreachable
-                return
-            }
-            guard let src = TelegramChannel.videoSource(in: html), let url = URL(string: src) else {
-                state = .tooBig
-                return
-            }
-            NetworkLedger.shared.record(url, as: "Telegram")
-            let p = AVPlayer(url: url)
-            player = p
-            withAnimation(DS.Motion.standard) { state = .playing }
-            p.play()
-        }
-    }
-}
-
 /// The way out to the page, AFTER the words (2026-09-12, prd §709).
 ///
 /// One row in the app's own door grammar (`DSDoorRow`), naming the host, so
@@ -1458,9 +1177,6 @@ struct PersonChatBubbles: View {
     var times: [Date] = []
     /// The chat's id, for "N new"; nil marks nothing.
     var chatID: UUID? = nil
-    /// The chat whose stored picture is its LAST message's (prd §1660):
-    /// that one bubble draws the photo. nil draws every photo as its word.
-    var picture: Thing? = nil
     @State private var expanded = false
     /// When the chat was opened before this time, read once on appear.
     @State private var seenBefore: Date?
@@ -1619,16 +1335,8 @@ struct PersonChatBubbles: View {
                         .padding(.leading, DS.Space.s3)
                         .padding(.top, index == start || stamped.contains(index) ? 0 : DS.Space.s2)
                 }
-                Group {
-                    if index == all.count - 1, let photo = lastPhoto(message),
-                       let picture, let pixels = StoredPixels.probe(picture) {
-                        ChatPhotoBubble(thing: picture, pixels: pixels, photo: photo,
-                                        namesSender: false, onTextEdge: false)
-                    } else {
-                        DSChatBubble(attributed: Self.bubbleText(message), fromSelf: message.mine,
-                                     glyph: message.glyph, joinsAbove: !opens, joinsBelow: !closes)
-                    }
-                }
+                DSChatBubble(attributed: Self.bubbleText(message), fromSelf: message.mine,
+                             glyph: message.glyph, joinsAbove: !opens, joinsBelow: !closes)
                     .padding(.top, opens && !stamped.contains(index) && !(named && message.name != nil)
                              && index != start ? DS.Space.s2 : 0)
             }
@@ -1640,13 +1348,6 @@ struct PersonChatBubbles: View {
             seenBefore = ChatSeen.seen(chatID)
             ChatSeen.mark(chatID)
         }
-    }
-
-    /// The last message as a photo, when it is one (prd §1660).
-    private func lastPhoto(_ message: Message) -> ChatFace.LastPhoto? {
-        guard message.media == String(localized: "Photo") else { return nil }
-        return ChatFace.LastPhoto(mine: message.mine, sender: message.name,
-                                  caption: Self.media(message.words)?.caption)
     }
 
     /// The day and time over a message, as the sheet's head draws them; where
@@ -2035,203 +1736,6 @@ private struct TimedTranscript: View {
     private func ink(_ i: Int) -> Color {
         guard playing, let current else { return DS.textSecondary }
         return i == current ? DS.textPrimary : DS.textSecondary
-    }
-}
-
-/// A video file sitting in the connected folder, with a player (2026-08-17).
-///
-/// The audio sibling below, one medium over, and it reuses that whole resolve:
-/// the fresh-walk lookup, the four-case answer and the handle that holds the
-/// folder's security scope open for the player's lifetime. Only the surface
-/// differs, because a waveform is the wrong picture of a video — this draws
-/// the frames.
-///
-/// It leads with the POSTER while the resolve is in flight rather than an
-/// empty box, so the sheet opens on the same pixels the row was showing a
-/// moment ago and the player takes their place. `VideoPlayer` renders its own
-/// transport, so there is no play button of ours to keep honest here — until
-/// it exists there is simply a still, which claims nothing.
-///
-/// VALUES, never the `Thing`, for the same two reasons `FileAudioContent`
-/// gives: no held model to guard, and nothing to trap on when the folder's
-/// prune deletes this row with the sheet open.
-private struct FileVideoContent: View {
-    let ref: String
-    let name: String
-    let note: String
-    let poster: UIImage?
-
-    @State private var handle: FilesMediaHandle?
-    @State private var player: AVPlayer?
-    @State private var status: Status = .resolving
-
-    private enum Status { case resolving, ready, notDownloaded, missing, unreachable }
-
-    private var line: String? {
-        switch status {
-        case .resolving, .ready: return nil
-        case .notDownloaded: return String(localized: "Still downloading from iCloud — it'll play once the file is here.")
-        case .missing: return String(localized: "This file isn't in the folder anymore.")
-        case .unreachable: return String(localized: "Can't reach the folder right now.")
-        }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if let player {
-                    VideoPlayer(player: player)
-                        .aspectRatio(16 / 9, contentMode: .fit)
-                } else if let poster {
-                    // The frame the grid already drew — the sheet opens on it
-                    // rather than on a hole, and the player replaces it in
-                    // place.
-                    Image(uiImage: poster)
-                        .resizable().scaledToFit()
-                } else {
-                    // No poster and no player: a video whose heal hasn't run
-                    // yet, or one AVFoundation couldn't read a frame from.
-                    // Nothing is drawn — an empty frame with a glyph in it
-                    // would be a picture of a video we do not have.
-                    Color.clear.frame(height: 0)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.bottom, DS.Space.s3)
-
-            if let line {
-                Text(line)
-                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                    .padding(.horizontal, DS.Space.s4)
-                    .padding(.bottom, DS.Space.s3)
-            }
-            FileChip(name: name, note: note, compact: true)
-        }
-        .task(id: ref) { await resolve() }
-        .onDisappear {
-            // Order matters: the player stops reading the file BEFORE the
-            // scope that made it readable is given back.
-            player?.pause()
-            player = nil
-            handle?.release()
-            handle = nil
-        }
-    }
-
-    /// Resolves, and while the file is still coming down from iCloud waits
-    /// for it and resolves again, so the player takes the poster's place in
-    /// the open sheet — the line's "it'll play once the file is here" is a
-    /// promise this loop keeps. Closing the sheet cancels the wait.
-    private func resolve() async {
-        while !Task.isCancelled {
-            switch await FilesIngest.media(for: ref) {
-            case .ready(let resolved):
-                handle?.release()
-                handle = resolved
-                player = AVPlayer(url: resolved.url)
-                status = .ready
-                return
-            case .notDownloaded:
-                status = .notDownloaded
-                guard await FilesIngest.waitForDownload(of: ref) else { return }
-            case .missing: status = .missing; return
-            case .unreachable: status = .unreachable; return
-            }
-        }
-    }
-}
-
-/// An audio file sitting in the connected folder, with a transport
-/// (2026-08-17).
-///
-/// A folder's m4a landed as `kind: .file` like everything else and drew a chip
-/// naming a file nothing could open — while the app has had a working player
-/// the whole time, gated to `kind == .voice` and to `VoiceCapture`'s own
-/// directory. This is that same transport pointed at a file the person
-/// already has, and it adds no new stored field, no request and no copy.
-///
-/// The player lives HERE and not on the feed row on purpose: a row is a read
-/// with ONE gesture (ruling 2026-07-16), and a second control inside a row is
-/// the half-opening-sheet class this codebase has already paid for.
-///
-/// VALUES, never the `Thing` — so there is no held model to guard (the
-/// build-188 leaf rule) and nothing here can trap on a row the folder's own
-/// prune deletes while this sheet is open.
-private struct FileAudioContent: View {
-    let ref: String
-    let name: String
-    let note: String
-
-    /// Kept apart from `status` because the handle outlives the frame that
-    /// made it: it holds the folder's security scope open for as long as the
-    /// transport can be used, and `onDisappear` is what balances that.
-    @State private var handle: FilesMediaHandle?
-    @State private var status: Status = .resolving
-
-    private enum Status { case resolving, ready, notDownloaded, missing, unreachable }
-
-    /// What a non-playable file says. Four outcomes reach here and three of
-    /// them are not errors, so each gets its own sentence rather than one
-    /// silence over all of them — the honesty rule's no-fake-status half, on
-    /// the screen where the only alternative is a play button that does
-    /// nothing.
-    private var line: String? {
-        switch status {
-        case .resolving, .ready: return nil
-        case .notDownloaded: return String(localized: "Still downloading from iCloud — it'll play once the file is here.")
-        case .missing: return String(localized: "This file isn't in the folder anymore.")
-        case .unreachable: return String(localized: "Can't reach the folder right now.")
-        }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if case .ready = status, let handle {
-                // No transcript: a file from a folder carries no words of its
-                // own, and this app does not transcribe what it did not
-                // record. The waveform and the transport are the content.
-                VoiceContent(transcript: "", fileURL: handle.url)
-            }
-            if let line {
-                Text(line)
-                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                    .padding(.horizontal, DS.Space.s4)
-                    .padding(.bottom, DS.Space.s3)
-            }
-            // Compact in every state, not just the playable one — the chip
-            // must not restyle itself when the resolve lands, or opening the
-            // sheet reads as the layout jumping.
-            FileChip(name: name, note: note, compact: true)
-        }
-        .task(id: ref) { await resolve() }
-        .onDisappear {
-            handle?.release()
-            handle = nil
-        }
-    }
-
-    /// Waits out an iCloud download and resolves again, as the video
-    /// sibling does — the transport appears in the open sheet when the bytes
-    /// land, and closing the sheet cancels the wait.
-    private func resolve() async {
-        while !Task.isCancelled {
-            switch await FilesIngest.media(for: ref) {
-            case .ready(let resolved):
-                // A `.task(id:)` re-run releases the previous window rather than
-                // leaking it — nested scopes are refcounted, so an unbalanced
-                // start is a real leak and not a no-op.
-                handle?.release()
-                handle = resolved
-                status = .ready
-                return
-            case .notDownloaded:
-                status = .notDownloaded
-                guard await FilesIngest.waitForDownload(of: ref) else { return }
-            case .missing: status = .missing; return
-            case .unreachable: status = .unreachable; return
-            }
-        }
     }
 }
 
@@ -3184,331 +2688,6 @@ private struct ChartTiles: View {
         }
     }
 }
-
-/// A watched PostHog metric: its 30-day curve with the project's annotations
-/// marked on it, the milestone it's chasing, and the ring's own progress.
-///
-/// The milestone line is the one place this bridge lets a COUNT be the
-/// headline, and it earns it by being a moment rather than a tally — so it
-/// rolls (`CountUpText`) instead of just appearing, the same acknowledgement
-/// the app gives every other number that took work to reach. Tapping a mark
-/// names the annotation it belongs to; nothing is drawn that isn't read.
-private struct PostHogMetricContent: View {
-    let thing: Thing
-    let event: String
-
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.colorScheme) private var scheme
-    @State private var reading = PostHogState.Metric()
-    /// The annotations already in the corpus — the refresh landed them as
-    /// Things minutes ago, so re-fetching them over the network on every sheet
-    /// open bought a round trip and a chance to disagree with the feed.
-    @State private var annotations: [(date: Date, title: String)] = []
-    @State private var tappedMark: String?
-
-    /// The series as a chart. Counts are not prices, but the shape is the
-    /// same fact — one value per sample — so it draws through the plot every
-    /// other curve in the app uses rather than growing a second chart stack.
-    /// A counts series legitimately starts at zero, which `TokenChart.from`
-    /// rejects (a price that starts at 0 has no meaningful change), so the
-    /// zero-start case falls back to a flat change rather than no chart.
-    private var chart: TokenChart? {
-        let closes = reading.series.map(Double.init)
-        guard closes.count >= 2, let last = closes.last else { return nil }
-        return TokenChart.from(closes: closes)
-            ?? TokenChart(closes: closes, price: last, change: 0)
-    }
-
-    /// Annotations that fall inside the drawn window, placed at their own day.
-    /// Ids are STABLE across body evaluations — a fresh `UUID()` each time made
-    /// `TokenChartPlot`'s `ForEach` tear down and replay every mark's landing
-    /// animation on each re-render (review, 2026-07-27). Capped like the
-    /// wallet's own mark set, so a busy timeline can't stipple the curve.
-    private var marks: [TokenChartMark] {
-        let days = reading.series.count
-        guard days >= 2 else { return [] }
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
-        return annotations.prefix(10).compactMap { note in
-            let back = calendar.dateComponents(
-                [.day], from: calendar.startOfDay(for: note.date), to: today).day ?? 0
-            guard back >= 0, back < days else { return nil }
-            return TokenChartMark(id: markID(note.title, back), x: Double(days - 1 - back),
-                                  label: note.title)
-        }
-    }
-
-    /// A stable id per (note, day) pair — derived, not minted.
-    private func markID(_ title: String, _ back: Int) -> UUID {
-        var hasher = Hasher()
-        hasher.combine(title)
-        hasher.combine(back)
-        let value = UInt64(bitPattern: Int64(hasher.finalize()))
-        return UUID(uuid: (UInt8(truncatingIfNeeded: value), UInt8(truncatingIfNeeded: value >> 8),
-                           UInt8(truncatingIfNeeded: value >> 16), UInt8(truncatingIfNeeded: value >> 24),
-                           UInt8(truncatingIfNeeded: value >> 32), UInt8(truncatingIfNeeded: value >> 40),
-                           UInt8(truncatingIfNeeded: value >> 48), UInt8(truncatingIfNeeded: value >> 56),
-                           0, 0, 0, 0, 0, 0, 0, 0))
-    }
-
-    private var accent: Color {
-        TokenChartStyle.accent(change: chart?.change ?? 0, scheme: scheme)
-    }
-
-    // Corollary 5, which this view was missing (2026-08-14) — the only
-    // `Thing`-holding leaf in this file without it, while every sibling chart
-    // view (`TokenChartContent`, `TokenPulseChartContent`, `StockChartContent`)
-    // has carried one since build 188. SwiftUI re-evaluates a leaf's body on
-    // the MODEL'S OWN observation, through this view's own attribute node, so
-    // no guard in the parent that built it can protect a row already in the
-    // tree.
-    //
-    // It slipped the liveness audit's check 5 rather than being exempted:
-    // that check clears a struct when `isLive`/`.live` appears anywhere
-    // inside it, and this struct carries a `.filter(\.isLive)` on its
-    // ANNOTATIONS fetch — an unrelated collection. A guard on one array
-    // reading as a guard on the stored model is the same shape as the
-    // per-identifier tightening the held-Thing check already needed.
-    var body: some View {
-        if thing.isLive { liveBody }
-    }
-
-    @Environment(\.priceBoxTiles) private var boxTiles
-
-    @ViewBuilder private var liveBody: some View {
-        // In the room's frame (prd §1188), as a price is: the metric in the
-        // box, the sheet's tiles under it. It drew none, so a watched metric
-        // had no Share (sheet sweep, 2026-10-16).
-        if let tiles = boxTiles {
-            metric
-                .dsRoomBox()
-                .onAppear(perform: load)
-            tiles(nil)
-                .padding(.top, DSRoomChassis.leadGap)
-        } else {
-            metric
-                .padding(.horizontal, DS.Space.s4)
-                .padding(.bottom, DS.Space.s3)
-                .onAppear(perform: load)
-        }
-    }
-
-    private var metric: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s3) {
-            header
-            if let chart {
-                TokenChartPlot(chart: chart, accent: accent, marks: marks,
-                               onTapMark: { tappedMark = $0.label })
-            }
-            if let tappedMark {
-                Text(tappedMark)
-                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-            }
-            milestoneLine
-        }
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            // The window's own total, not the all-time one — the number the
-            // curve above it actually draws.
-            Text(PostHogIngest.formatted(reading.series.suffix(7).reduce(0, +)))
-                .dsText(.heading24).monospacedDigit()
-                .foregroundStyle(DS.textPrimary)
-            Text("\(event) · last 7 days")
-                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-        }
-    }
-
-    /// "728 of 1,000" — where this metric stands on the ladder. Absent until a
-    /// total is read: an unread total is a fact we don't have, and a ring at
-    /// zero would claim one.
-    @ViewBuilder private var milestoneLine: some View {
-        if reading.total > 0 {
-            let next = PostHogMilestone.next(after: reading.total)
-            HStack(spacing: DS.Space.s2) {
-                MetricDisc(series: reading.series,
-                           progress: PostHogMilestone.progress(reading.total),
-                           change: chart?.change, size: 34)
-                VStack(alignment: .leading, spacing: 2) {
-                    CountUpText(text: PostHogIngest.formatted(reading.total))
-                        .dsText(.body20).monospacedDigit()
-                        .foregroundStyle(DS.textPrimary)
-                    Text("all time · next \(PostHogIngest.formatted(next))")
-                        .dsText(.label15).foregroundStyle(DS.textTertiary)
-                }
-                Spacer(minLength: 0)
-            }
-        }
-    }
-
-    /// Everything here is already on device — the reading from the bridge's
-    /// own state, the annotations from the corpus the refresh landed them in.
-    /// No network, so the sheet paints immediately and can never show a
-    /// different timeline than the feed behind it.
-    private func load() {
-        reading = PostHogState.get(event)
-        let prefix = "posthog:annotation:"
-        var descriptor = FetchDescriptor<Thing>(
-            predicate: #Predicate {
-                $0.source == "PostHog" && ($0.sourceRef?.starts(with: prefix) ?? false)
-            },
-            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        descriptor.fetchLimit = 25
-        annotations = ((try? modelContext.fetch(descriptor)) ?? [])
-            .filter(\.isLive)
-            .map { (date: $0.capturedAt, title: $0.title) }
-    }
-}
-
-/// A starred (or watched) repo: its link preview, then the language dot and —
-/// for stars — "since you starred", the stargazer count the day you saved it
-/// against where it is now. The anchor is stored at ingest; the current count
-/// is fetched live (and simply omitted if the fetch can't reach it).
-/// Not private (2026-07-21): `compact(_:)` and `languageColor(_:)` are also
-/// what the GitHub feed row's trailing star/language enrichment reuses
-/// (ShapedRows.swift) — one star-formatting and one Linguist-color table, not
-/// two copies drifting apart.
-struct GitHubStarContent: View {
-    let thing: Thing
-    @State private var currentStars: Int?
-
-    /// The star-time anchor — only when the record really carries one.
-    private var since: (stars: Int, date: Date)? {
-        guard let c = thing.starCount, c > 0 else { return nil }
-        return (c, thing.capturedAt)
-    }
-
-    /// "owner/repo" parsed from the repo's html_url.
-    private var repoPath: String? {
-        GitHubLinks.repoPath(fromWebURL: thing.content)
-    }
-
-    /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
-    /// re-evaluates a LEAF view's body on the model's own observation,
-    /// independent of the parent that made it, so a guard in the parent's
-    /// `ForEach` closure cannot protect a row already in the tree. The
-    /// original body moved to `liveBody`; everything it reads now sits behind
-    /// this check.
-    var body: some View {
-        if thing.isLive { liveBody }
-    }
-
-    @ViewBuilder private var liveBody: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s3) {
-            if let url = URL(string: thing.content) {
-                LinkPreviewCard(url: url, storedImageURL: thing.previewImageURL)
-            }
-            metaRow
-        }
-        .padding(.horizontal, DS.Space.s4)
-        .padding(.bottom, DS.Space.s3)
-        .task { await loadCurrent() }
-    }
-
-    @ViewBuilder private var metaRow: some View {
-        let language = thing.repoLanguage
-        if (language?.isEmpty == false) || since != nil {
-            HStack(spacing: DS.Space.s3) {
-                if let language, !language.isEmpty {
-                    HStack(spacing: 5) {
-                        Circle().fill(Self.languageColor(language))
-                            .frame(width: 9, height: 9)
-                        Text(language)
-                            .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-                    }
-                }
-                Spacer(minLength: 0)
-                sinceLine
-            }
-        }
-    }
-
-    @ViewBuilder private var sinceLine: some View {
-        if let since {
-            HStack(spacing: 5) {
-                Image(systemName: "star.fill")
-                    .accessibilityHidden(true)
-                    .dsText(.label15).foregroundStyle(DS.textTertiary)
-                if let now = currentStars, now != since.stars {
-                    let delta = now - since.stars
-                    Text("\(Self.compact(since.stars)) → \(Self.compact(now))")
-                        .dsText(.subhead15).foregroundStyle(DS.textPrimary).monospacedDigit()
-                    Text(delta > 0 ? "+\(Self.compact(delta)) since you starred"
-                                   : "since you starred")
-                        .dsText(.label15)
-                        .foregroundStyle(delta > 0 ? DS.confirmInk : DS.textTertiary)
-                } else {
-                    Text("\(Self.compact(since.stars)) when you starred")
-                        .dsText(.subhead15).foregroundStyle(DS.textTertiary).monospacedDigit()
-                }
-            }
-        }
-    }
-
-    private func loadCurrent() async {
-        guard since != nil, let path = repoPath,
-              let token = TokenVault.get(TokenBridge.github.tokenKey) else { return }
-        currentStars = await GitHubFeedFetch.repoStars(path: path, token: token)
-    }
-
-    /// "8.4k", "1.2M" — GitHub's own compact star form.
-    static func compact(_ n: Int) -> String {
-        switch n {
-        case 1_000_000...: return String(format: "%.1fM", Double(n) / 1_000_000)
-        case 1_000...:     return String(format: "%.1fk", Double(n) / 1_000)
-        default:           return "\(n)"
-        }
-    }
-
-    /// GitHub Linguist's colour for a language (`DataInk.language`).
-    static func languageColor(_ language: String) -> Color {
-        DataInk.language(language)
-    }
-}
-
-/// A release: its link preview, then its own notes — read fresh when the
-/// sheet opens (2026-07-16), the `enrichedText`-is-retrieval-only rule means
-/// this can't be stored, so it follows the star-count/social-engagement
-/// precedent instead: live, and simply absent if the fetch can't reach it.
-private struct GitHubReleaseContent: View {
-    let thing: Thing
-    @State private var notes: String?
-
-    /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
-    /// re-evaluates a LEAF view's body on the model's own observation,
-    /// independent of the parent that made it, so a guard in the parent's
-    /// `ForEach` closure cannot protect a row already in the tree. The
-    /// original body moved to `liveBody`; everything it reads now sits behind
-    /// this check.
-    var body: some View {
-        if thing.isLive { liveBody }
-    }
-
-    @ViewBuilder private var liveBody: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s3) {
-            if let url = URL(string: thing.content) {
-                LinkPreviewCard(url: url, storedImageURL: thing.previewImageURL)
-            }
-            if let notes {
-                Text(ProseLinks.rendered(notes))
-                    .dsText(.body20).foregroundStyle(DS.textSecondary)
-                    .lineLimit(10)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(.horizontal, DS.Space.s4)
-        .padding(.bottom, DS.Space.s3)
-        .task { await load() }
-    }
-
-    private func load() async {
-        guard let token = TokenVault.get(TokenBridge.github.tokenKey) else { return }
-        notes = await GitHubFeedFetch.releaseBody(thing: thing, token: token)
-    }
-}
-
-
 
 private struct LinkInBoxKey: EnvironmentKey {
     static let defaultValue = false

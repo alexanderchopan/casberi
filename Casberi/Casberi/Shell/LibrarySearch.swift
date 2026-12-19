@@ -43,10 +43,8 @@ struct LibrarySearch: View {
     /// A taken suggestion flies into the field (prd §1208l).
     @Namespace private var tokenSpace
     /// What the search reads beyond the names it knows (prd §1171), read
-    /// when the field is first focused, never in a body (§628): your notes
-    /// and the phone's calendars.
+    /// when the field is first focused, never in a body (§628): your notes.
     @State private var noteCorpus: [Thing] = []
-    @State private var phoneCalendars: [PhoneCalendar] = []
     @State private var bounceTick = 0
 
     var body: some View {
@@ -540,14 +538,6 @@ struct LibrarySearch: View {
     /// every app you could add, under its own category.
     private var kindHits: [Hit] {
         var hits: [Hit] = []
-        for cal in phoneCalendars {
-            hits.append(Hit(id: "cal:" + cal.id, group: RoomAccounts.lifeRoom, name: cal.title, line: cal.account,
-                            mark: .dot(cal.color)) { landInSettings(.calendars) })
-        }
-        for cal in CalendarSubscriptionStore.shared.calendars {
-            hits.append(Hit(id: "calsub:" + cal.id.uuidString, group: RoomAccounts.lifeRoom, name: cal.displayName,
-                            mark: .glyph(ScopeTileGlyph.calendars)) { landInSettings(.calendars) })
-        }
         for room in Following.Room.allCases {
             let group = switch room {
             case .reading, .media: "Media"   // one category since prd §1204
@@ -965,7 +955,6 @@ struct LibrarySearch: View {
                                        sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
         d.fetchLimit = 2_000
         noteCorpus = ((try? context.fetch(d)) ?? []).filter { $0.isLive && Pinboard.inRoom($0) }
-        phoneCalendars = PhoneCalendar.readable(context)
         // The last reading of every wallet, never a fetch: the demo's own
         // fixture, else each wallet's stored sample (`WalletPortfolio`).
         let portfolio = DemoMode.isActive

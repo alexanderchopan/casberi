@@ -40,39 +40,19 @@ extension FeedScreen {
     /// What re-reads the tile: a refresh, or the follow lists changing.
     func followingKey(_ room: Following.Room) -> String {
         let lists: Int = switch room {
-        case .reading: RSSStore.shared.feeds.count &+ FeedFollowStore.substack.entries.count &* 31
-        case .media:   FeedFollowStore.youtube.entries.count &+ FeedFollowStore.podcasts.entries.count &* 31
-                           &+ PinterestStore.shared.follows.count &* 961
-        case .work:    GitHubWatchStore.shared.watches.count
-                           &+ PackageStore.shared.watched.values.reduce(0) { $0 + $1.count } &* 31
-                           &+ HuggingFaceStore.shared.authors.count &* 961
+        case .reading: RSSStore.shared.feeds.count
+        case .media, .work: 0
         }
         return "\(room.rawValue):\(chrome.refreshPulse):\(lists)"
     }
 
-    /// The list: the verb first, then every thing followed, the busiest this
-    /// month first. A row opens its sheet; a follow read from an account
-    /// (Twitch) opens too, without Stop tracking.
-    ///
-    /// `verb` names the first row where one room lists two kinds (Media's
-    /// sites and its channels, prd §1204), so the two rows say which is which.
+    /// The list: every thing followed, the busiest this month first. A row
+    /// opens its sheet. No verb row since the cut apps left (money only,
+    /// 2026-12-19): nothing can be followed, so nothing offers to.
     @ViewBuilder
-    func followingSections(_ room: Following.Room, verb: String? = nil) -> some View {
+    func followingSections(_ room: Following.Room) -> some View {
         let items = followingItems(room)
         Section {
-            DSDoorRow(icon: "plus", title: Text(verbatim: verb ?? room.verb)) {
-                // On an app's page the verb is that app's (prd §1813): the
-                // tray its + row raised from the section.
-                if pageUnderActivity, let seat = selectedSeat {
-                    followByName(seat.name)
-                } else {
-                    feedSheet = .followingAdd(room)
-                }
-            }
-            .listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.rowInset,
-                                      bottom: 0, trailing: DSRoomChassis.rowInset))
-            .feedRowBackground()
-            .listRowSeparator(.hidden)
             ForEach(items) { item in
                 Button {
                     feedSheet = .following(item.id, room)
@@ -92,28 +72,8 @@ extension FeedScreen {
         .task(id: "followingProbe:\(room.rawValue):\(items.count)") { followingProbe(room) }
     }
 
-    /// The tray a room's verb raises. Reading's is its Follow tray, which
-    /// lands the person back on the list it added to.
-    @ViewBuilder
-    func followingAddTray(_ room: Following.Room, seat: String? = nil) -> some View {
-        switch room {
-        case .reading:
-            ReadingFindSheet()
-        case .media:
-            FollowTrackTray(room: .media, seat: seat)
-        case .work:
-            FollowTrackTray(room: .work, seat: seat) {
-                // GitHub keeps its own tray (§1030): one sheet at a time.
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(450))
-                    watchOnGitHub()
-                }
-            }
-        }
-    }
-
-    /// `-followingSheet add|<name>` — with a room's tile open, raise its verb's
-    /// tray or one followed thing's sheet once the tile has read (DEBUG;
+    /// `-followingSheet <name>` — with a room's tile open, raise one followed
+    /// thing's sheet once the tile has read (DEBUG;
     /// NSLogs `followingSheet:`), because a `simctl` capture has no tap.
     func followingProbe(_ room: Following.Room) {
         #if DEBUG
@@ -123,9 +83,7 @@ extension FeedScreen {
         let items = FollowingReading.shared.items(for: room)
         NSLog("[Casberi] followingSheet: %@ (%@, %d: %@)", raw, room.rawValue, items.count,
               items.map(\.name).joined(separator: ", "))
-        if raw == "add" {
-            feedSheet = .followingAdd(room)
-        } else if let item = items.first(where: { $0.name.localizedCaseInsensitiveCompare(raw) == .orderedSame }) {
+        if let item = items.first(where: { $0.name.localizedCaseInsensitiveCompare(raw) == .orderedSame }) {
             feedSheet = .following(item.id, room)
         }
         #endif

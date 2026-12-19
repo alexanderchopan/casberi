@@ -90,9 +90,8 @@ grep -q 'private var rowWalk: WalkScope' "$TMP/feed.nocomment" \
 grep -q 'detail.present(thing, walk: walk)' "$TMP/feed.nocomment" \
   || { echo "✗ the iPad pane is handed no scope — the doors would vanish on"; \
        echo "  exactly the device with room to draw them"; exit 1; }
-# The four narrowings the fetch cannot rebuild must all reach `narrowed`.
-for narrowing in 'Pinboard.isPinnedRoom(source)' 'selectedWallet != nil' \
-                 'chrome.personScope != nil'; do
+# The narrowings the fetch cannot rebuild must all reach `narrowed`.
+for narrowing in 'Pinboard.isPinnedRoom(source)' 'selectedWallet != nil'; do
   grep -qF -- "$narrowing" "$TMP/feed.nocomment" \
     || { echo "✗ rowWalk does not consider $narrowing — a room narrowed by it"; \
          echo "  would draw doors onto rows its own list is hiding"; exit 1; }

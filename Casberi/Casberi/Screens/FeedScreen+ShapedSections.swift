@@ -45,27 +45,10 @@ extension FeedScreen {
         // delete under it); `isLive(_:)` is the Twitch broadcast set. Both,
         // in that order.
         let liveStream = visible.first { $0.isLive && isLive($0) }
-        // The social room's own head (item 5, 2026-07-27) — faces, ringed on
-        // fresh activity, beat `FeedHeatmap`'s pre-existing "Casting
-        // activity"/"Posting activity" density grid for Farcaster/Bluesky
-        // (corrected 2026-07-27: the grid was winning this exact priority
-        // chain silently, so the roster built for item 5 had never actually
-        // rendered — a density grid says nothing a face with a ring doesn't
-        // already say better).
-        // ONE DISPATCH (2026-08-26, prd §489). This was a
-        // `source == "Farcaster" ? … : BlueskyStore…` ternary, which is not a
-        // lookup but a coin flip with two faces: any third network reaching it
-        // would have been handed Bluesky's watched accounts. See
-        // `SocialRoomSource.accounts(for:)`, which `MainSurface` now reads too,
-        // so the rail above the room and the roster inside it can never name
-        // two different sets of people.
-        let rosterAccounts: [SocialAccount] = liveStream == nil
-            ? SocialRoomSource.accounts(for: source)
-            : []
         // THE PER-SOURCE HEADS — the rooms whose lede can only come from that
         // room's own model, because the registries below are pure over `Thing`
-        // and these facts aren't in the corpus: Cloudflare's certificate dates,
-        // Stripe's balance, PostHog's metric readings all live in bridge state.
+        // and these facts aren't in the corpus: Stripe's balance lives in
+        // bridge state.
         //
         // Gathered into ONE term rather than one `let` per card (2026-08-04).
         // Each gate below re-states every predecessor by hand, so three
@@ -131,16 +114,10 @@ extension FeedScreen {
         // and since 2026-07-31 what an Instagram export's own captions and
         // comments are about. When there's too little text to say anything it
         // returns nil and the next card down takes the head.
-        // X, Instagram and TikTok lead with their newest thing and nothing
-        // else (prd §821, `SocialRoom.leadsWithNewest`): neither registry
-        // figure below may claim them. Their registry entries are
-        // deleted too; this keeps a re-added one from taking the slot back.
-        let figuresMayLead = !SocialRoom.leadsWithNewest(source)
-        let topicMap = figuresMayLead && liveStream == nil && sourceHead == nil && anniversary == nil
-            && rosterAccounts.isEmpty
+        let topicMap = liveStream == nil && sourceHead == nil && anniversary == nil
             ? heads?.topicMap : nil
-        let distribution = figuresMayLead && liveStream == nil && sourceHead == nil && anniversary == nil
-            && topicMap == nil && rosterAccounts.isEmpty
+        let distribution = liveStream == nil && sourceHead == nil && anniversary == nil
+            && topicMap == nil
             ? heads?.distribution : nil
         // The art wall (`FeedInsight.mosaic`) and the year heatmap
         // (`FeedHeatmap`) stood here and were DELETED in prd §832: every room
@@ -157,17 +134,6 @@ extension FeedScreen {
         // `ledeMinRows` deep, never a row that `standsAlone`). Nothing new was
         // built for it; the board was standing in the slot.
         //
-        // **`rosterAccounts` IS NOT A HEAD, AND HAS NOT BEEN SINCE §362 (prd
-        // §755, user: "we want the most recent post to be big, like it is on
-        // the all screen and that pattern should be on every screen").** It
-        // belongs in every gate ABOVE — it suppresses the topic map, the
-        // mosaic, the distribution and the heatmap, which is the whole job the
-        // branch below keeps doing — but it draws NOTHING, so a term meaning
-        // "a head card is on the page" may not carry it. It did, and the cost
-        // was that every social room with two or more accounts drew no head
-        // AND no cover: the suppression was written when the faces were a card
-        // in the feed, and they left for the shell in §362, then for the dock's
-        // own capsule in §753. The room went a month with an empty slot.
         // **A PAGE UNDER ACTIVITY DRAWS NO COVER (prd §1812, user: "we are
         // getting rid of the cards too on app pages … that way it looks
         // consistent").** Activity draws none (§1807), so a category's or an
@@ -201,7 +167,7 @@ extension FeedScreen {
         // launch by a feed that draws none of them (`roomBody`'s doc, PERF
         // 2026-10-17). A new arm goes in `AnyView(Group { … })` too.
         switch shape {
-        case .photos, .files:
+        case .photos:
             AnyView(Group {
                 // AN APP'S OWN PAGE KEEPS ITS GRID (user, 2026-10-29: "another
                 // example of a poor page is the photos room"). §1059 deleted
@@ -215,91 +181,6 @@ extension FeedScreen {
                 let days = chronoGroups(uncovered)
                 groupedSections(days, nextEventID: nextEventID, boundary: boundaryThingID(in: days),
                                 isTile: Self.isMediaTile, tileShape: .square)
-            })
-        case .snapchat:
-            AnyView(Group {
-                // The memories whose pictures actually came back tile; everything
-                // else — saved chats, videos (never fetched, see `SnapchatImport`),
-                // and memories whose 7-day download window closed before anyone
-                // pressed Get pictures — reads as rows. The split is the honest
-                // one: a tile promises a picture, so a row with no pixels stays a
-                // dated entry rather than a grey well pretending to be a photograph.
-                //
-                // The newest thing leads, above everything (prd §832, X's rule §821),
-                // and the split is PER DAY (prd §910): a day's memories tile under its
-                // header, its other things row beneath them. Kind used to stand
-                // above time here — every picture in the export first, then the
-                // rest by day.
-                let (cover, uncovered) = newestLead(visible, heroShown: heroShown)
-                if let cover { Section { ledeListRow(cover) } }
-                let days = chronoGroups(uncovered)
-                groupedSections(days, nextEventID: nextEventID, boundary: boundaryThingID(in: days),
-                                isTile: Self.isMemoryTile, tileShape: .square)
-            })
-        case .telegram:
-            AnyView(Group {
-                // The mixed room's fourth instance, and the widest: a followed
-                // channel's wordless pictures tile, while its captioned posts, your
-                // Saved Messages and whole imported conversations read as rows —
-                // per day, under the day's header (prd §910).
-                // The newest thing leads, above the grid (prd §832, X's rule §821).
-                let (cover, uncovered) = newestLead(visible, heroShown: heroShown)
-                if let cover { Section { ledeListRow(cover) } }
-                let telegramDays = chronoGroups(uncovered)
-                groupedSections(telegramDays, nextEventID: nextEventID,
-                                boundary: boundaryThingID(in: telegramDays),
-                                isTile: Self.isTelegramPhotoTile, tileShape: .square)
-            })
-        case .x:
-            AnyView(Group {
-                // The mixed room's third instance (2026-08-13, prd §375), and the
-                // one that had to wait for the importer: until a wordless picture
-                // post landed as a PICTURE rather than as the t.co shortlink
-                // standing in for it, this room had no tiles to draw — every
-                // photograph in it was a row whose words were a shortened URL.
-                //
-                // Same honesty rule as Snapchat's and Files': a tile promises a
-                // picture, so only a post with pixels and nothing to say becomes
-                // one. A photograph with a caption stays a post card, because the
-                // caption is the post — extracting its picture into a grid would
-                // separate the two halves of one thing.
-                // THE NEWEST THING LEADS, above the grid (prd §821): the cover is
-                // lifted out of the room first, so a picture wall never declines it.
-                let (cover, uncovered) = newestLead(visible, heroShown: heroShown)
-                if let cover { Section { ledeListRow(cover) } }
-                // A THREAD READS AS A THREAD (2026-08-18, prd §396). The archive
-                // has named a self-reply's parent since §308, and until this pass
-                // the only place that fact reached was `enrichedText` — retrieval
-                // text, drawn by nothing — so a twelve-post thread was one
-                // findable argument and twelve unreadable rows. Same fold the
-                // social rooms have used since 2026-07-27, on the same field.
-                //
-                // Instagram deliberately does NOT fold below: only X's archive
-                // names a parent post, which is §309's standing split between what
-                // generalises across the import rooms and what is one export's own
-                // fact.
-                //
-                // The fold runs BEFORE the tile split since prd §910 (it used to
-                // run on the rows the split left), so a wordless picture you posted
-                // into your own thread folds under the thread, which is where it
-                // was said, rather than tiling on its own.
-                let (roomThings, threadReplies) = foldThreadReplies(uncovered)
-                let days = chronoGroups(roomThings)
-                groupedSections(days, nextEventID: nextEventID,
-                                boundary: boundaryThingID(in: days), replies: threadReplies,
-                                isTile: Self.isXPhotoTile, tileShape: .square)
-            })
-        case .instagram:
-            AnyView(Group {
-                // The mixed room's fourth instance (2026-08-18, prd §395), on
-                // Snapchat's, Files' and X's terms: what has pixels AND nothing to
-                // say tiles, everything else reads as rows — per day (prd §910).
-                // The newest thing leads, above the grid (prd §821) — X's rule.
-                let (cover, uncovered) = newestLead(visible, heroShown: heroShown)
-                if let cover { Section { ledeListRow(cover) } }
-                let days = chronoGroups(uncovered)
-                groupedSections(days, nextEventID: nextEventID, boundary: boundaryThingID(in: days),
-                                isTile: Self.isInstagramPhotoTile, tileShape: .square)
             })
         case .wallet:
             AnyView(Group {
@@ -530,14 +411,6 @@ extension FeedScreen {
                 AnyView(Group {
                     mediaRoomSections(visible, nextEventID: nextEventID, heroShown: heroShown)
                 })
-            } else if source == RoomAccounts.socialRoom {
-                AnyView(Group {
-                    socialRoomSections(visible, nextEventID: nextEventID, heroShown: heroShown)
-                })
-            } else if agentRoomShown {
-                AnyView(Group {
-                    agentRoomSections(visible, nextEventID: nextEventID, heroShown: heroShown)
-                })
             } else {
                 AnyView(Group {
                     // Threads fold BEFORE day-grouping (item 6, 2026-07-27): a
@@ -550,24 +423,18 @@ extension FeedScreen {
                     // (The merged Social and Media rooms draw their own
                     // sections since prd §1086 and §1204.)
                     let rows = visible
-                    let (roomThings, threadReplies): ([Thing], [String: [Thing]]) =
-                        SocialRoom.foldsThreads(source) ? foldThreadReplies(rows) : (rows, [:])
+                    let (roomThings, threadReplies): ([Thing], [String: [Thing]]) = (rows, [:])
                     // Live-first in a source's own room (2026-07-21): a stream
                     // that's on RIGHT NOW is the one row whose relevance isn't
                     // chronological, so it leads its group. No-op for sources
                     // with no live set.
                     let days = chronoDays(roomThings)
-                    // A room with no head covers its newest thing (prd §732). A
-                    // post or thread card declines it (`standsAlone`): the newest
-                    // post already draws at card size.
-                    // Pinterest's pins tile under their day at 2:3 (the picture
-                    // rooms' grid, prd §910); a pin with no image stays a row.
-                    let pins = source == "Pinterest"
+                    // A room with no head covers its newest thing (prd §732).
                     groupedSections(days, nextEventID: nextEventID, boundary: boundaryThingID(in: days),
                                     replies: threadReplies,
                                     cover: heroShown ? nil : ledeThingID(in: days),
-                                    isTile: pins ? Self.isPinTile : nil,
-                                    tileShape: pins ? .pin : .square,
+                                    isTile: nil,
+                                    tileShape: .square,
                                     scopeControl: true)
                 })
             }
@@ -622,112 +489,6 @@ extension FeedScreen {
             return (nil, live)
         }
         return (cover, live.filter { (thing: Thing) -> Bool in thing.id != id })
-    }
-
-    /// An agent's room (prd §840): the cover, the two tiles, then either the
-    /// conversations you have had or the one you are having.
-    ///
-    /// It follows `DSRoomChassis.Head`'s geometry exactly rather than inventing
-    /// its own — cover, `contentGap`, tiles, `leadGap`, content — because the
-    /// tiles are one control in one place in every room that has them (§752,
-    /// user: *"that is a template. we follow it in all rooms, so the buttons
-    /// can't be in different places on each screen"*).
-    ///
-    /// **The cover stands on BOTH tiles, so the tiles never move** (user,
-    /// 2026-09-19: *"i think when you chat the buttons shouldn't have
-    /// moved"*). §840's first build drew it on All only, reasoning that on
-    /// Chat the room IS the conversation — which put the tiles at two
-    /// different heights depending on which one was picked, the exact thing
-    /// §752's template rule exists to prevent. The cost is that a
-    /// conversation's opening question reads twice on Chat, as a title card and as the first turn. That is the
-    /// cheaper of the two, because one is a repetition and the other is
-    /// furniture that walks.
-    @ViewBuilder
-    private func agentRoomSections(_ visible: [Thing], nextEventID: UUID?,
-                                   heroShown: Bool) -> some View {
-        let chatting = chrome.agentScope == .new && roomAgent != nil
-        // The thread and the entry are the agent's own: its source, not the
-        // Agents room's (prd §1054).
-        let agentSource = roomAgent?.agent ?? source
-        let days = chronoDays(visible)
-        let coverID = heroShown ? nil : ledeThingID(in: days)
-        let coverThing: Thing? = coverID.flatMap { id in
-            visible.first(where: { (thing: Thing) -> Bool in thing.isLive && thing.id == id })
-        }
-        // THE LEAD SLOT. On Chat the thread fills it; on All the cover does,
-        // or — with no conversation to cover — the room's own empty state
-        // (§862). One slot, one height, so the tiles below never move (§841).
-        let leadHeld = chatting || coverThing != nil || visible.isEmpty
-        if chatting, roomAgent != nil {
-            Section {
-                AgentChatThread(source: agentSource)
-                    .feedRowBackground()
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: DS.Space.s2, leading: DSRoomChassis.inset,
-                                              bottom: DSRoomChassis.leadGap,
-                                              trailing: DSRoomChassis.inset))
-            }
-        } else if let coverThing {
-            Section {
-                ledeListRow(coverThing)
-            }
-        } else if agentRoomShown, visible.isEmpty {
-            // AN EMPTY ROOM STILL HOLDS THE LEAD SLOT (user, 2026-09-20: "the
-            // buttons are on the top until you press chat"). With no cover the
-            // tiles rode up to the top edge on All and dropped 316pt on Chat —
-            // §841's walking furniture and §752's banned top control, through
-            // the one state §841 never drew. Same well, same height as the
-            // thread, holding what would fill it (§769).
-            //
-            // Through `emptyLeadRow` since §862, for the height: this arm
-            // spelled the box as `leadHeight` INSIDE `dsRoomHeadBlock`, which
-            // adds `2 × s4` of its own — so the empty lead stood 30pt taller
-            // than the cover it stands in for, and the tiles still moved,
-            // by less. `FeedLedeCard` subtracts that padding; the helper is
-            // the one place either of them says so.
-            Section {
-                emptyLeadRow(headline: DSProse.text("Nothing asked yet"),
-                             words: Text("Your conversations appear here"))
-            }
-        }
-        if let agentTiles {
-            Section {
-                agentTiles
-                    .feedRowBackground()
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: leadHeld ? 0 : DS.Space.s2,
-                                              leading: DSRoomChassis.inset,
-                                              bottom: DSRoomChassis.leadGap,
-                                              trailing: DSRoomChassis.inset))
-            }
-        }
-        // Under the tiles, as every merged room's menu is (prd §1054).
-        roomScopeSection
-        if chatting, let roomAgent {
-            // The composer row, BELOW the tiles — where the list would be.
-            Section {
-                AgentChatEntry(source: agentSource, provider: roomAgent)
-                    .feedRowBackground()
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.inset,
-                                              bottom: DS.Space.s3, trailing: DSRoomChassis.inset))
-            }
-        } else if !visible.isEmpty {
-            // The tiles STAY over an empty list — `keepsChromeWhenEmpty`
-            // (§538, §769): the Chat tile is how this room stops being empty,
-            // so hiding it exactly when there is nothing here would take away
-            // the one control that helps. What is NOT here any more is the
-            // skeleton that used to draw under them: the lead above the tiles
-            // carries the empty state, and drawing it twice said the same
-            // nothing on both sides of one control.
-            let rest: [(String, [Thing])] = coverID.map { id in
-                days.map { label, rows in
-                    (label, rows.filter { (thing: Thing) -> Bool in !(thing.isLive && thing.id == id) })
-                }
-                .filter { !$0.1.isEmpty }
-            } ?? days
-            groupedSections(rest, nextEventID: nextEventID, boundary: boundaryThingID(in: rest))
-        }
     }
 
     /// The live thing behind a cover id, against this render's rows — liveness
@@ -796,32 +557,6 @@ extension FeedScreen {
         }
     }
 
-    /// The door to a room's own share card — a week on GitHub
-    /// (`RoomShareCard.doorLabel`). One row in the rows' column,
-    /// under the tiles, never at the top of the screen (prd §752). The tap
-    /// copies the rows' bare facts out, so the sheet never holds a `Thing`.
-    ///
-    /// `card` names the app whose card it is when the room is a category and
-    /// the page is one app's (GitHub's page in Build, prd §1060, §1813).
-    @ViewBuilder func roomShareDoor(_ visible: [Thing], card: String? = nil) -> some View {
-        let source = card ?? self.source
-        if let label = RoomShareCard.doorLabel(source: source), !visible.isEmpty {
-            Section {
-                // A verb, so it answers on your side (`DSReplyActs`).
-                DSReplyActs(acts: [.init(String(localized: String.LocalizationValue(label))) {
-                    // The ROOM's rows, read on the tap: most rooms lift their
-                    // newest thing out of the day groups to draw it as the
-                    // cover, so the groups this door stands in are missing
-                    // exactly the row a week card most needs.
-                    let rows = self.visible.filter(\.isLive)
-                        .map { RoomShareCard.Input.Row(at: $0.capturedAt, title: $0.title) }
-                    roomShare = RoomShareCard.Input(source: source, rows: rows)
-                }], largest: 0)
-                .walletRepliesRow()
-            }
-        }
-    }
-
     /// A SOURCE room's day grouping, memoized (PERF 2026-08-01, prd §263).
     ///
     /// The All room's grouping has been memoized since §258; every OTHER room
@@ -842,7 +577,7 @@ extension FeedScreen {
     /// consistently, and `filter.tag` — the one input that moves it between
     /// them — is part of the key.
     func chronoDays(_ roomThings: [Thing]) -> [(String, [Thing])] {
-        let days = Self.liftingLiveSessions(chronoPastDays(roomThings))
+        let days = chronoPastDays(roomThings)
         // **A CALENDAR'S ROOM SHOWS WHAT IS AHEAD (user, 2026-10-31: "Yes, show
         // upcoming").** `dayGroups` drops future days because a feed reads
         // from today back and Home's Coming up lane held the rest (2026-07-19);
@@ -866,34 +601,6 @@ extension FeedScreen {
         let today = String(localized: "Today")
         guard let first = days.first, first.0 == today else { return aheadDays + days }
         return [first] + aheadDays + days.dropFirst()
-    }
-
-    /// **A SESSION THAT IS NOT DONE STANDS ABOVE THE DAYS (2026-12-06).** A
-    /// Claude Code cloud session is dated when it started, so one waiting on
-    /// you sat under that day with the finished ones ("Should I run it?"
-    /// under Nov 22). Waiting, broken and working sessions lead, each under
-    /// its state's word, newest first; the days keep the finished ones.
-    static func liftingLiveSessions(_ days: [(String, [Thing])]) -> [(String, [Thing])] {
-        var lifted: [FeedLook.Tone: [Thing]] = [:]
-        var found = false
-        let rest: [(String, [Thing])] = days.map { label, rows in
-            (label, rows.filter { (thing: Thing) -> Bool in
-                guard thing.isLive, FeedLook.isCloudSession(thing.sourceRef),
-                      let state = FeedLook.sessionState(thing.tags) else { return true }
-                lifted[state.tone, default: []].append(thing)
-                found = true
-                return false
-            })
-        }
-        guard found else { return days }
-        let order: [(FeedLook.Tone, String)] = [(.waiting, String(localized: "Needs you")),
-                                                (.failed, String(localized: "Failed")),
-                                                (.neutral, String(localized: "Running"))]
-        let head = order.compactMap { tone, word -> (String, [Thing])? in
-            guard let rows = lifted[tone], !rows.isEmpty else { return nil }
-            return (word, rows.sorted { $0.capturedAt > $1.capturedAt })
-        }
-        return head + rest.filter { !$0.1.isEmpty }
     }
 
     /// What starts after today, soonest first, within five weeks.
@@ -942,10 +649,6 @@ extension FeedScreen {
     @ViewBuilder
     func sourceHeadCard(_ sourceHead: SourceHead, visible: [Thing]) -> some View {
         switch sourceHead {
-        case .runway(let runway):
-            CloudflareRunwayCard(runway: runway) { item in
-                openBySourceRef(item.id, in: visible)
-            }
         case .stripe(let room):
             StripeRoomCard(room: room) { item in
                 openBySourceRef(item.id, in: visible)
@@ -964,10 +667,6 @@ extension FeedScreen {
                 }
             } onOpenRetry: { retry in
                 openBySourceRef(retry.id, in: visible)
-            }
-        case .posthog(let room):
-            PostHogRoomCard(room: room) { event in
-                openBySourceRef(PostHogWatch.metricRef(event), in: visible)
             }
         case .cardPointers(let room):
             // No callback since §487: the head stopped naming a single

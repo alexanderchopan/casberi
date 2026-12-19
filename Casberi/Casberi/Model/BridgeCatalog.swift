@@ -126,9 +126,6 @@ enum BridgeCatalog {
     /// ever existed, unfiltered by platform. `offers` (below) is what every
     /// screen actually reads.
     static let allOffers: [Offer] = [
-        Offer(name: "Photos",      tagline: "",            group: "Photos",    connectable: true),
-        Offer(name: "Calendar",    tagline: "",               group: "Schedule",  connectable: true),
-        Offer(name: "Reminders",   tagline: "",                   group: "Schedule",  connectable: true),
         Offer(name: "Wallet",      tagline: "",          group: "Wallet",    connectable: true,
               alsoReads: ["Aave", "Morpho", "Uniswap", "Hyperliquid", "Aerodrome", "Spark"],
               alsoMoves: ["Across", "CoW", "Safe", "Railgun", "Privacy Pools", "Aztec", "zk.money", "Olla", "Nymis", "Kohaku", "Tor"],
@@ -260,18 +257,6 @@ enum BridgeCatalog {
         // the two are never confused for one another.
         Offer(name: "Gemini Exchange", tagline: "", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 7, 27)),
-        Offer(name: "Gmail",       tagline: "",                  group: "Mail",      connectable: true,
-              needsSetup: true),
-        Offer(name: "iCloud Mail", tagline: "",      group: "Mail",      connectable: true,
-              needsSetup: true),
-        Offer(name: "ChatGPT",     tagline: "", group: "Agent",     connectable: true,
-              needsSetup: true),
-        Offer(name: "Claude",      tagline: "", group: "Agent",     connectable: true,
-              needsSetup: true),
-        Offer(name: "Claude Code", tagline: "", group: "Agent", connectable: true,
-              needsSetup: true, added: day(2026, 8, 8)),
-        Offer(name: "Gemini",      tagline: "", group: "Agent",     connectable: true,
-              needsSetup: true),
         // Markets is deleted (prd §1529, user: "i do want to cut it"); its
         // rows and defaults go through `SourceRename.sweepRetiredSeats`.
         // (Peer was an offer here from 2026-07-17 until 2026-12-05: its reader
@@ -338,89 +323,8 @@ enum BridgeCatalog {
         // conduct, not by the credential (unlike every other keyed bridge).
         Offer(name: "Privacy.com", tagline: "",         group: "Wallet",  connectable: true,
               needsSetup: true, added: day(2026, 7, 22)),
-        Offer(name: "Venice",      tagline: "Private answers with your key",         group: "Agent",     connectable: true,
-              needsSetup: true),
-        // Apple Intelligence (prd §833): Apple's own model on Private Cloud
-        // Compute answering the composer — no key, no account, no bill, so it
-        // is the one agent here a person can turn on in a tap, and the first
-        // chat most people will have. Named for what people recognise; never
-        // "Siri", which it is not, and never Apple's logo, which we may not
-        // draw (`BridgeGlyph` uses the system's `apple.intelligence` symbol).
-        Offer(name: "Apple Intelligence", tagline: "No key needed", group: "Agent", connectable: true,
-              needsSetup: true, added: day(2026, 9, 19), needsPrivateCloud: true),
-        // 1Claw (the agents' vault, 2026-07-17, prd 111) left the catalog on
-        // 2026-09-06 with the Markets seats (prd §638).
-        // OpenRouter (2026-07-24): a sixth agent key, one API routed across
-        // 400+ models. It never pins one model — it rides OpenRouter's own
-        // `openrouter/auto` router, so the answer's capabilities stay
-        // honestly text-only/no-search rather than claiming whatever the
-        // picked model might not have.
-        Offer(name: "OpenRouter",  tagline: "One key, whichever model fits",         group: "Agent",     connectable: true,
-              needsSetup: true, added: day(2026, 7, 24)),
-        // Grok (2026-07-31, prd §242): a seventh agent key. The eventual
-        // reason for it isn't "a seventh model" — it would be the only
-        // provider that could ever see X, which none of this app's own
-        // bridges can read at all (closed API, no keyless path) — but that
-        // search is UNBUILT (three docs fetches disagreed on xAI's current
-        // wire shape; see the doc comment on `AgentProvider`), so nothing
-        // user-facing claims it. What ships today is the same honest BYOK
-        // contract every agent here keeps.
-        // The credits line is MEASURED, not boilerplate (2026-07-31): xAI has
-        // no free tier, and a key on a team without credits answers 200 to
-        // the key check but 403 to every real request. Gemini's API *does*
-        // have a free tier, so someone who added that key for nothing would
-        // reasonably expect the same here and be wrong. Same shape as
-        // Privacy.com's "Requires a paid Privacy plan" — a cost precondition
-        // belongs in the offer, not discovered after connecting.
-        Offer(name: "Grok",        tagline: "Grok, signed in as you",         group: "Agent",     connectable: true,
-              needsSetup: true, added: day(2026, 7, 31)),
-        Offer(name: "NEAR AI",     tagline: "Answers it can prove it wrote",       group: "Agent",     connectable: true,
-              needsSetup: true, added: day(2026, 9, 20)),
-        Offer(name: "Muse",        tagline: "Meta's agent, in your own chat",       group: "Agent",     connectable: true,
-              needsSetup: true, added: day(2026, 9, 20)),
-        // The person's own OpenAI-compatible server (prd §1478): Ollama, LM
-        // Studio, llama.cpp, vLLM, Open WebUI — an address, an optional key,
-        // a model. Generic glyph, no brand mark: it is nobody's product.
-        Offer(name: "Your own model", tagline: "A model you run, at an address you give", group: "Agent", connectable: true,
-              needsSetup: true, added: day(2026, 10, 23)),
-        Offer(name: "GitHub",      tagline: "", group: "Work",      connectable: true,
-              needsSetup: true),
-        Offer(name: "GitLab",      tagline: "",     group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 8)),
-        // Work, not Agent (2026-08-03): the Agent group is BYO-key seats that
-        // answer a question. This one publishes nothing and answers nothing —
-        // it's a release feed for the hub AI ships on, which is the GitHub
-        // seat's job three rows up, so it sits beside it.
-        Offer(name: "Hugging Face", tagline: "",       group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 3)),
-        Offer(name: "Linear",      tagline: "",             group: "Work",      connectable: true,
-              needsSetup: true),
-        Offer(name: "Notion",      tagline: "",                group: "Notes",     connectable: true,
-              needsSetup: true),
-        Offer(name: "PostHog",     tagline: "",      group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 7, 27)),
-        Offer(name: "Slack",       tagline: "",                  group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 7, 28)),
-        Offer(name: "Trello",      tagline: "",             group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 3)),
-        Offer(name: "Jira",        tagline: "",            group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 8)),
-        Offer(name: "Cloudflare",  tagline: "",    group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 3)),
-        Offer(name: "Sentry",      tagline: "",     group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 4)),
-        Offer(name: "Vercel",      tagline: "",         group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 4)),
-        Offer(name: "PagerDuty",   tagline: "",   group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 4)),
-        Offer(name: "npm",         tagline: "",    group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 4)),
-        Offer(name: "PyPI",        tagline: "",     group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 4)),
         Offer(name: "App Store Connect", tagline: "",           group: "Work",      connectable: true,
               needsSetup: true, added: day(2026, 8, 6)),
-        Offer(name: "AWS",         tagline: "", group: "Work",      connectable: true,
-              needsSetup: true, added: day(2026, 8, 30)),
         Offer(name: "Stripe",      tagline: "",             group: "Work",      connectable: true,
               needsSetup: true, added: day(2026, 7, 31)),
         Offer(name: "Polar",       tagline: "Sales and subscribers",             group: "Work",      connectable: true,
@@ -429,147 +333,6 @@ enum BridgeCatalog {
         // and Polar, never the One Wallet's money.
         Offer(name: "Dodo Payments", tagline: "", group: "Work",      connectable: true,
               needsSetup: true, added: day(2026, 8, 30)),
-        Offer(name: "YouTube",     tagline: "",                    group: "Watching",  connectable: true,
-              needsSetup: true),
-        Offer(name: "Cal.com",     tagline: "",            group: "Schedule",  connectable: true,
-              needsSetup: true),
-        Offer(name: "Calendly",    tagline: "",             group: "Schedule",  connectable: true,
-              needsSetup: true),
-        Offer(name: "Todoist",     tagline: "",               group: "Schedule",  connectable: true,
-              needsSetup: true),
-        Offer(name: "Pinterest",   tagline: "",       group: "Images",    connectable: true,
-              needsSetup: true),
-        Offer(name: "Apple Journal", tagline: "",              group: "Notes",     connectable: true,
-              needsSetup: true),
-        Offer(name: "Day One",     tagline: "Import your journal",                   group: "Notes",     connectable: true,
-              needsSetup: true),
-        Offer(name: "RSS",         tagline: "Any site with a feed",                  group: "Reading",   connectable: true,
-              needsSetup: true),
-        // Telegram RETURNS (prd §456, 2026-08-23), reversing §57's 2026-07-14
-        // removal. That ruling weighed three doors and cut the seat because
-        // all three failed; what it did not weigh is that a public CHANNEL is
-        // not a chat — it is broadcast media with a public web page, so it
-        // reads the way Substack does, with no server and no MTProto. The
-        // export import is the second door, and the reason the two share one
-        // seat rather than two tiles.
-        Offer(name: "Telegram",    tagline: "",                group: "Network",   connectable: true,
-              needsSetup: true, added: day(2026, 8, 23)),
-        Offer(name: "Bluesky",     tagline: "",             group: "Network",   connectable: true,
-              needsSetup: true),
-        // Network, beside the open protocols — and the opposite of them
-        // (2026-07-31, prd §245). Bluesky connects with a name
-        // because its posts are public; Instagram has no keyless read at
-        // all, so it connects by IMPORT, the ChatGPT grade. The summary states
-        // the split the export itself has rather than letting "your saves"
-        // imply a caption we never receive: what you MADE arrives as text,
-        // what you TAPPED arrives as a named link. Saying that here is the
-        // honesty rule — the alternative is a seat that reads as full search
-        // over your saves and isn't.
-        Offer(name: "Instagram",   tagline: "", group: "Network", connectable: true,
-              needsSetup: true, added: day(2026, 7, 31)),
-        // Instagram's live door on threads.com (prd §1130, §1131). Meta's
-        // Threads API needs a server and App Review and carries no
-        // notifications, so this signs in on the web the way Instagram does.
-        // No export act: the live read is the whole seat.
-        Offer(name: "Threads",     tagline: "", group: "Network", connectable: true,
-              needsSetup: true, added: day(2026, 10, 5)),
-        // The second import-grade social seat, beside Instagram (2026-07-31, prd
-        // §246). Snapchat has no keyless read either — and less than no read:
-        // Login Kit's entire scope list is a display name, a Bitmoji avatar
-        // and a user id, so a connect-by-name seat could only ever say
-        // "connected" and land nothing. The export is the one door, and the
-        // copy names what the export honestly holds.
-        Offer(name: "Snapchat",    tagline: "Import your saved chats and memories",  group: "Network",   connectable: true,
-              needsSetup: true, added: day(2026, 7, 31)),
-        // The third import-grade social seat (2026-08-02, prd §279), and the
-        // one that overturns a ruling this app made twice: §36 and §244 both
-        // declined TikTok because the export lands 1–4 days stale, which is
-        // fatal for a FEED and irrelevant for an IMPORT — the same reasoning
-        // Instagram and Snapchat shipped on the day §244 was written.
-        //
-        // The tagline leads with the deadline because the deadline is the
-        // pitch: TikTok makes you wait up to four days and then gives you four
-        // days to act. The summary states the export's own split (§245's rule)
-        // AND the one thing this import does that Instagram's can't — TikTok's
-        // oEmbed endpoint is live and keyless, so a bare saved link can be
-        // given back its caption, its creator and its cover.
-        Offer(name: "TikTok",      tagline: "", group: "Network", connectable: true,
-              needsSetup: true, added: day(2026, 8, 2)),
-        // The fourth import-grade social seat, and the one with the least
-        // choice behind it (2026-08-02, prd §280). Instagram and TikTok at
-        // least have a theoretical API; X discontinued its free tier for new
-        // developers on 2026-02-06 and now charges per post read, so there is
-        // no keyless door and no cheap one. The archive is all of it.
-        //
-        // §280's "no keyless door and no cheap one" is SUPERSEDED for the
-        // LIVE half by prd §701 (2026-09-11) — this record stays exactly as
-        // written, because the reasoning about the PAID API is still right
-        // and the ledger is append-only. What changed: the account page's
-        // "Connect for live notifications" action reads X's own internal web
-        // client with the person's own browser-session cookies, obtained via
-        // an in-app sign-in — never the paid public API this entry declined,
-        // and a door that exists for exactly one account at a time. The
-        // archive stays the only bulk-history import; nothing here is
-        // "unlocked", it is a second, narrower door beside the first.
-        //
-        // The summary names the BOOKMARKS GAP in its own line. That is not
-        // hedging — bookmarks are the pile an X user would most expect this
-        // seat to hold, they have never been in the export, and an offer that
-        // let "your saves" imply them would be selling something it can't
-        // deliver. §245's rule, applied to the one absence that matters here.
-        Offer(name: "X",           tagline: "",     group: "Network",   connectable: true,
-              needsSetup: true, added: day(2026, 8, 2)),
-        Offer(name: "Steam",       tagline: "",           group: "Games",     connectable: true,
-              needsSetup: true),
-        Offer(name: "Obsidian",    tagline: "",        group: "Notes",     connectable: true,
-              needsSetup: true),
-        // Fileverse (prd §1339, §1346) — your encrypted dDocs, opened on the
-        // phone with keys read off Fileverse's own sign-in. Read-only.
-        Offer(name: "Fileverse", tagline: "Your encrypted docs", group: "Notes", connectable: true,
-              needsSetup: true, added: day(2026, 10, 16)),
-        // Any folder, not just an Obsidian vault (2026-07-27) — Files
-        // generalizes the same "point at a folder" mechanism past Markdown to
-        // whatever's inside: receipts, scans, a Downloads folder redirected to
-        // iCloud Drive. NOT the Notes group (user ruling, 2026-07-27): Notes'
-        // other three members are all genuinely writing/journaling tools, and
-        // a picked folder's contents are unpredictable — it fits the Life
-        // category's personal-life miscellany better (the same reasoning that
-        // put HomeKit there). Own "Storage" group so its detail-page eyebrow
-        // reads honestly ("Storage · Files", not "Notes · Files").
-        Offer(name: "Files",       tagline: "Any folder you point it at",                  group: "Storage",   connectable: true,
-              needsSetup: true, added: day(2026, 7, 27)),
-        // Storage, beside Files (2026-07-27): the same "point at a folder"
-        // idea, reading Dropbox's own API instead of a local bookmark — so it
-        // works without the Dropbox app installed, and Dropbox's own delta
-        // cursor makes a delete arrive as news instead of something a re-walk
-        // has to infer. Scoped to the folder you name ONLY — never a shared
-        // link, never "shared with me" — the reasoning the user gave for
-        // building this at all: a stranger sharing something with you can
-        // never make it appear here.
-        Offer(name: "Dropbox",     tagline: "", group: "Storage", connectable: true,
-              needsSetup: true, added: day(2026, 7, 27)),
-        Offer(name: "Twitch",      tagline: "",        group: "Watching",  connectable: true,
-              needsSetup: true),
-        Offer(name: "Substack",    tagline: "",                group: "Reading",   connectable: true,
-              needsSetup: true),
-        // READING (prd §1049, built §1052), reversing §780c's Wallet: news
-        // has no dollar figure, so it cannot sit in the One Wallet, and
-        // finance is its topic, not its kind. See `NerdWalletBridge` for why
-        // it is one switch and not a follow list.
-        Offer(name: "NerdWallet",  tagline: "Personal-finance news", group: "Reading",  connectable: true,
-              needsSetup: true, added: day(2026, 9, 15)),
-        // Reading group (2026-07-28, prd §224, corrected same
-        // day from an initial Notes placement) — both are import-only, no
-        // live read. Safari has no bookmarks API at all, and Chrome's own
-        // export never includes its separate Reading List store. Both
-        // browsers write the SAME file format though (Netscape Bookmark File
-        // Format), so one offer, one parser, one screen covers both —
-        // Safari's Reading List rides along as a folder inside that same
-        // file, for free.
-        Offer(name: "Bookmarks",   tagline: "Import from Safari and Chrome",                 group: "Reading",   connectable: true,
-              needsSetup: true, added: day(2026, 7, 28)),
-        Offer(name: "Podcasts",    tagline: "",                       group: "Listening", connectable: true,
-              needsSetup: true),
         Offer(name: "Contacts",    tagline: "",         group: "People",    connectable: true),
     ]
 
@@ -675,39 +438,27 @@ enum BridgeCatalog {
         // Life's apps and standing in Life's slot (`HomeScope.feedCategories`).
         // The Notes ROOM is `Pinboard.room` ("Your notes", §975), never a
         // category. Fitness and Learning went with their last apps.
+        // MONEY ONLY (user ruling 2026-12-19): every app that is not about
+        // money left the catalogue. Build keeps the four that show money you
+        // earn, Media the readers of money news, Social Contacts (Send's To
+        // list reads it). Agents went whole.
         ("Wallet",  "Wallet",      ["Wallet"]),
-        ("Build",   "GitHub",      ["Work"]),
-        ("Agents",  "Claude",      ["Agent"]),
-        ("Social",  "Bluesky",     ["Network", "People", "Mail"]),
+        ("Build",   "Stripe",      ["Work"]),
+        ("Social",  "Contacts",    ["Network", "People", "Mail"]),
         // MEDIA HOLDS READING (prd §1204): what you read, watch and listen
         // to. The groups keep their own names, so a reading app's page still
         // says "Reading".
-        ("Media",   "YouTube",     ["Watching", "Listening", "Games", "Images", "Photos", "Reading", "Saves"]),
-        ("Life",    "Calendar",    ["Schedule", "Notes", "Storage"]),
+        ("Media",   "Walletbeat",     ["Watching", "Listening", "Games", "Images", "Photos", "Reading", "Saves"]),
+        ("Life",    "Notes",    ["Schedule", "Notes", "Storage"]),
     ]
 
     static func category(of offer: Offer) -> String {
         categories.first { $0.groups.contains(offer.group) }?.name ?? "Life"
     }
 
-    /// The Agents category's name, DERIVED from the table above rather than
-    /// spelled a second time (prd §550 — the agent's empty-chat link lands the
-    /// catalog filtered to it).
-    ///
-    /// A category name is an ordinary string that doubles as a join key (a
-    /// kept `category:…` ask resolves through it), so a rename must move every
-    /// reader at once; a literal in another file is exactly the drift §326
-    /// records when Mail's fold silently orphaned `category:Mail`. Nil when no
-    /// category owns the `Agent` group, which every caller must treat as "no
-    /// filter" rather than as an error — the catalog is still perfectly usable
-    /// unfiltered.
-    static var agentsCategory: String? {
-        categories.first { $0.groups.contains("Agent") }?.name
-    }
-
     /// The category that holds the apps you write in (Life since the six
-    /// categories, 2026-12-05; Notes from prd §1347), derived for
-    /// `agentsCategory`'s reason: Library's folder for it leads with the
+    /// categories, 2026-12-05; Notes from prd §1347), derived from the table
+    /// rather than spelled a second time: Library's folder for it leads with the
     /// Notes page. Never the Notes room's id, which is `Pinboard.room` (§975).
     static var notesCategory: String? {
         categories.first { $0.groups.contains("Notes") }?.name
@@ -925,35 +676,19 @@ enum BridgeSetupMode {
 
     // MARK: - Which seat is which (the screens' own `mode:` literals, gathered)
 
-    /// A sign-in on the provider's page — the OAuth seats, and GitHub while
-    /// its device-flow client id ships. Every one is a `.signIn` on its own
+    /// A sign-in on the provider's page. Every one is a `.signIn` on its own
     /// screen; `catalog-mode-audit.py` holds the two in step.
-    /// X, Instagram and TikTok sign in since §701/§726/§731 — each keeps its
-    /// export as a second act, but the word on the catalogue is the first door.
-    static let signInSeats: Set<String> = ["Dropbox", "Slack", "Twitch", "CardPointers", "GitHub", "X",
-        "Instagram", "TikTok", "Threads", "Acorns", "Rocket Money", "Privy", "Fileverse",
-        // A sign-in that replaced a pasted key (prd §1584).
-        "Notion", "Steam", "OpenRouter",
-        // Muse signs in on muse.ai, as Beeper connects it (prd §1619), and
-        // ChatGPT on chatgpt.com (§1623), Claude on claude.ai (§1624), Grok
-        // on grok.com (§1626) and Gemini on gemini.google.com (§1627): no key,
-        // no export.
-        "Muse", "ChatGPT", "Claude", "Grok", "Gemini",
+    static let signInSeats: Set<String> = ["CardPointers", "Acorns", "Rocket Money", "Privy",
         // Tacit's sign-in is your co-signer's wallet signing Tacit's own
         // message, each time the account is opened; no key is kept.
         "Tacit"]
 
-    /// A one-time export you point at. Instagram and Snapchat were missed in
-    /// this list's first life (2026-07-31) and TikTok would have been missed
-    /// the same way; the audit is why that cannot recur. (Instagram and TikTok
-    /// moved to `signInSeats` with their live doors, prd §726/§731.)
-    static let importSeats: Set<String> = ["Claude Code",
-        "Day One", "Apple Journal", "Bookmarks",
-        "Snapchat"]
+    /// A one-time export you point at. No app is one since money only.
+    static let importSeats: Set<String> = []
 
     /// A system permission or a folder on this device, behind a setup screen
     /// (the pure one-tap grants have no screen and are `mode == nil`).
-    static let onDeviceSeats: Set<String> = ["Apple Wallet", "Files", "Obsidian"]
+    static let onDeviceSeats: Set<String> = ["Apple Wallet"]
 
     /// Reads the wallets already watched — no connection of its own (§515):
     /// `WalletSeatStanding.seats`, by offer name (that table is by seat id and
@@ -968,13 +703,5 @@ enum BridgeSetupMode {
         "MetaMask Card", "ether.fi", "Plasma One"]
 
     /// A handle, an address, a feed URL — public reads, no key.
-    static let noAccountSeats: Set<String> = ["Wallet", "YouTube",
-        "RSS", "Substack", "Podcasts", "Pinterest", "Bluesky",
-        "Telegram", "Hugging Face",
-        "npm", "PyPI", "Walletbeat", "ETHBEAT", "ENS",
-        "NerdWallet",
-        // No key and no account — Apple's model, turned on (prd §833).
-        "Apple Intelligence",
-        // An address, and a key only if the server asks (prd §1478).
-        "Your own model"]
+    static let noAccountSeats: Set<String> = ["Wallet", "Walletbeat", "ETHBEAT", "ENS"]
 }

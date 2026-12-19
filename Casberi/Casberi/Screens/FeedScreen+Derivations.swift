@@ -95,8 +95,6 @@ extension FeedScreen {
     func liveVisible(rawOverride: [Thing]? = nil) -> [Thing] {
         let base = rawOverride.map { Pinboard.isPinnedRoom(source) ? notesOrder($0) : Corpus.surfaced($0, room: source) }
             ?? feedThings
-        // Resolved once, not per row (prd §1079).
-        let people = socialScopeMembers
         // The Wallet's scope too (docs/specs/wallet-perf-spec.md B3): its four reads
         // (the app picked, the room, Following's list, the address) were
         // resolved again for every row, and the app pick builds a set over
@@ -145,7 +143,6 @@ extension FeedScreen {
                 && (filter.tag == "All" || thing.tags.contains(filter.tag))
                 && walletAllows(thing)
                 && (leftOut.isEmpty || !FollowedNews.isFollowedRow(thing, followed: leftOut))
-                && personScopeAllows(thing, people: people)
                 && notesScopeAllows(thing)
                 // Privy's display choices (prd §803e): hidden apps, and empty
                 // apps nobody uses unless the person asked to see them.
@@ -292,27 +289,6 @@ extension FeedScreen {
         }
         guard let scope = selectedWallet else { return { _ in true } }
         return { wallet.scopeMatches($0.walletAddress, scope: scope) }
-    }
-
-    /// The per-person scope (prd §362, 2026-08-11) — the social rail's own
-    /// filter, the exact counterpart of `walletScopeTest` above, and gated the
-    /// same way for the same reason: on the ROOM, never on the scope's nil-ness.
-    /// The scope is cleared on every source change (`MainSurface`), so this gate
-    /// is belt-and-braces rather than the primary defence — but it is the one
-    /// that holds if a room is entered before that clear lands, and an ungated
-    /// compare against `authorHandle` would empty every non-social room, where
-    /// that field is nil on essentially every row.
-    ///
-    /// The merged Social room scopes to a PERSON across networks (prd §1079):
-    /// `people` is the picked person's (network, handle) pairs, resolved once
-    /// by the caller.
-    private func personScopeAllows(_ thing: Thing, people: Set<FollowedPeople.Member>?) -> Bool {
-        if let people {
-            guard let handle = thing.authorHandle else { return false }
-            return people.contains(FollowedPeople.Member(source: thing.source, handle: handle))
-        }
-        guard SocialRoom.hasRoster(source), let scope = chrome.personScope else { return true }
-        return thing.authorHandle == scope
     }
 
     var filterLabel: String {

@@ -105,8 +105,8 @@ struct IntroCover: View {
         return all.filter { !landers.contains($0) } + landers.filter { all.contains($0) }
     }
 
-    private static let landers = ["Photos", "Calendar", "Gmail",
-                                  "GitHub", "Notion", "Wallet"]
+    private static let landers = ["Coinbase", "Apple Wallet", "Stripe",
+                                  "Kraken", "Wise", "Wallet"]
 
     // MARK: - The pile
     //

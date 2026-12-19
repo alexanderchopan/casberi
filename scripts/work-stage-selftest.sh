@@ -363,15 +363,6 @@ deny "WorkStage imported SwiftUI — it must stay Foundation-only" '^import Swif
 deny "WorkStage imported SwiftData — it must stay Foundation-only" '^import SwiftData'
 deny "WorkStage reached for Thing directly — it takes primitives (Row)" '\bThing\b'
 
-# The three bridges this pass taught to stamp their project must keep doing it,
-# or `project` silently answers nil forever and the slab row just disappears.
-for pair in "VercelBridge:project" "SentryBridge:issue.project" "PagerDutyBridge:incident.service"; do
-  file="$ROOT/Casberi/Casberi/Model/${pair%%:*}.swift"
-  want="${pair##*:}"
-  grep -qE "thing\.authorHandle = ${want//./\\.}" "$file" \
-    || { print -u2 "work-stage-selftest: drift — ${pair%%:*} stopped stamping its project"; exit 1; }
-done
-
 # Stripe's stable facets and its price stamp — both invisible from outside.
 grep -qE 'tags: \[shaped\.tag\] \+ shaped\.facets' "$ROOT/Casberi/Casberi/Model/StripeBridge.swift" \
   || { print -u2 "work-stage-selftest: drift — Stripe stopped landing its facet tags"; exit 1; }

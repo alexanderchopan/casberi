@@ -64,6 +64,15 @@ enum SeatWebStore {
         }
     }
 
+    /// Money only (2026-12-19): the stores of the seats that left with their
+    /// apps (X, Instagram and Threads, TikTok, and Duolingo's before them).
+    /// Called once, by `SourceRename.sweepRetiredSeats`.
+    @MainActor static func removeCutSeatStores() {
+        for id in deletedStores + [Seat.x.id, Seat.meta.id, Seat.tiktok.id] {
+            Task { @MainActor in try? await WKWebsiteDataStore.remove(forIdentifier: id) }
+        }
+    }
+
     private static let retiredKey = "seatWebStore.sharedRetired.v1"
 
     /// Whether `record` (a registrable domain, as WebKit names it) is one a

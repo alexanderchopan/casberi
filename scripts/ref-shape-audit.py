@@ -78,12 +78,8 @@ CONSUMER = re.compile(r'hasPrefix\(\s*"([^"\n]+)"\s*\)')
 # has, and it fails here rather than sitting as a comment nobody re-reads. The
 # namespace is now governed by `source-alias-audit.py`'s checks H and I instead.
 KNOWN_UNPRODUCED = {
-    # `BlueskyIngest.followFeed` reads what the PERSON pasted — a feed's
-    # at:// URI — not a stored ref, so nothing in the tree produces it by
-    # design. Until prd §1070 the demo's Bluesky posts stored raw at:// URIs
-    # as content, which this audit counted as a producer; real ingest stores
-    # the bsky.app permalink, and so does the demo now.
-    "at://": "a pasted Bluesky feed URI, the person's input, never a stored ref (prd §1070)",
+    # Server-sent-events framing (`CardPointersWire.unframe`), not a ref.
+    "data:": "an SSE line prefix in a response body, never a stored ref",
     # The `-serviceDoor` DEBUG hook's own argument syntax (prd §1113): it
     # names a door to take, never a stored ref, so nothing produces it.
     "plan:": "the -serviceDoor DEBUG hook's own argument, never a stored ref (prd §1113)",

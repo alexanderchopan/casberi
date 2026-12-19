@@ -6,15 +6,9 @@
 # compile the whole file unmodified: no stubs, no copy, no drift between what
 # is tested and what runs.
 #
-# Why it exists: every failure here renders as a perfectly ordinary capsule.
-# An agent silently missing from the row (a stale recency entry outranking a
-# configured one, or a slot arithmetic that drops instead of overflowing) looks
-# exactly like a key that was never configured. A non-total order reshuffles
-# the row between two opens over identical state, which reads as the app being
-# broken and destroys the one property the capsule needs — being in the same
-# place every time. And a device segment that says "iPhone" on a Mac is a claim
-# about where the answer runs, on the one control whose job is to say where the
-# answer runs, on a platform `verify.sh` gates every pass.
+# Why it exists: a device label that says "iPhone" on a Mac or iPad is a
+# claim about where the answer runs. (The agent keys and their split
+# arithmetic left with the bring-your-own-key agent, 2026-12-19.)
 #
 # Mutation-proven: each assertion block below is followed by a mutation that
 # must break it. A check that cannot fail proves nothing.
@@ -49,136 +43,6 @@ func check(_ ok: Bool, _ what: String) {
     if !ok { print("  ✗ \(what)"); failures += 1 }
 }
 
-// ---- split: the shown/overflow arithmetic -------------------------------
-let three = ["anthropic", "openai", "google"]
-
-// No keys: the capsule is the device pill alone.
-let none = AskDestination.split(configured: [], recent: [])
-check(none.shown.isEmpty && none.overflow.isEmpty, "no configured providers yields nothing")
-
-// Under the slot count: everything shows, nothing overflows.
-let one = AskDestination.split(configured: ["google"], recent: [])
-check(one.shown == ["google"] && one.overflow.isEmpty, "a single provider shows")
-
-let two = AskDestination.split(configured: ["anthropic", "google"], recent: [])
-check(two.shown == ["anthropic", "google"] && two.overflow.isEmpty, "two providers both show")
-
-// Over the slot count: the rest OVERFLOW — they are never dropped. A provider
-// that vanishes because a third key was added is a key you cannot spend.
-let over = AskDestination.split(configured: three, recent: [])
-check(over.shown.count == AskDestination.agentSlots, "shown is capped at the slot count")
-check(over.shown == ["anthropic", "openai"], "canonical order fills the slots with no history")
-check(over.overflow == ["google"], "the remainder overflows rather than disappearing")
-check(Set(over.shown + over.overflow) == Set(three), "every configured provider is reachable")
-
-// Recency leads, and the rest keep canonical order behind it.
-let recent = AskDestination.split(configured: three, recent: ["google"])
-check(recent.shown == ["google", "anthropic"], "the most recent agent leads")
-check(recent.overflow == ["openai"], "the displaced one overflows")
-
-// DISPLAY ORDER IS FIXED (2026-09-02, user: "i don't like how these chips
-// change position it is confusing b/c the phone is first but isn't the one
-// that is active"). `split` decides membership from recency; `display` puts
-// the survivors back where they always sit. A key that moves under the thumb
-// makes you read the whole row before every tap.
-let declared = ["anthropic", "google", "openai"]
-check(AskDestination.display(["google", "anthropic"], configured: declared)
-        == ["anthropic", "google"],
-      "display restores declared order whatever the pick was")
-check(AskDestination.display(["openai", "google", "anthropic"], configured: declared)
-        == declared,
-      "a fully shuffled row comes back in declared order")
-let promoted = AskDestination.split(configured: declared, recent: [], active: "openai")
-check(AskDestination.display(promoted.shown + promoted.overflow, configured: declared)
-        == declared,
-      "the active agent keeps its position — the fill says it is chosen, not the place")
-check(AskDestination.display(["ghost", "google"], configured: declared)
-        == ["google", "ghost"],
-      "an unknown destination sorts last and is never dropped")
-
-let recentTwo = AskDestination.split(configured: three, recent: ["google", "openai"])
-check(recentTwo.shown == ["google", "openai"], "two recents fill both slots in recency order")
-check(recentTwo.overflow == ["anthropic"], "canonical order survives in the overflow")
-
-// A STALE recency entry — a key that was cleared — is dropped, never shown.
-// Otherwise the capsule offers a segment pointed at a credential that does not
-// exist: a dead control that also reaches a live host.
-let stale = AskDestination.split(configured: ["anthropic"], recent: ["venice", "grok"])
-check(stale.shown == ["anthropic"], "a cleared key is not resurrected by the ledger")
-check(stale.overflow.isEmpty, "and does not linger in the overflow")
-
-// A duplicate cannot draw twice (two segments, one destination).
-let dupe = AskDestination.split(configured: ["anthropic", "anthropic", "google"], recent: ["google", "google"])
-check(dupe.shown == ["google", "anthropic"], "duplicates collapse")
-check(dupe.overflow.isEmpty, "and do not pad the overflow")
-
-// TOTAL ORDER: the same inputs must produce byte-identical output every call.
-// A capsule that reshuffles between opens is the failure this guards.
-var stable = true
-let first = AskDestination.split(configured: three, recent: ["openai"])
-for _ in 0..<50 {
-    let again = AskDestination.split(configured: three, recent: ["openai"])
-    if again.shown != first.shown || again.overflow != first.overflow { stable = false }
-}
-check(stable, "the split is deterministic across repeated calls")
-
-// ---- FIND JOINS THE ROW (prd §575) --------------------------------------
-// Find is a segment of this capsule now rather than a solid tint capsule of
-// its own, so the row is device + Find + agents and one agent slot had to go.
-// The failure this pins is silent in both directions: too many slots and the
-// row overflows its own edge with the last segment half-drawn, too few and a
-// configured key drops into a menu for no reason.
-check(AskDestination.slots(findShown: false) == AskDestination.agentSlots,
-      "without Find the row keeps its two agent slots")
-check(AskDestination.slots(findShown: true) == AskDestination.agentSlotsWithFind,
-      "with Find the row makes room by giving up one")
-check(AskDestination.slots(findShown: true) < AskDestination.slots(findShown: false),
-      "Find costs a slot rather than being free")
-// NOTHING BECOMES UNREACHABLE. The displaced agent overflows into the menu,
-// whose items send identically to a segment — the whole reason the overflow
-// exists. A slot count that DROPPED one would be a key you cannot spend.
-let withFind = AskDestination.split(configured: three, recent: [],
-                                    slots: AskDestination.slots(findShown: true))
-check(withFind.shown.count == 1, "one agent shows beside Find")
-check(Set(withFind.shown + withFind.overflow) == Set(three),
-      "every configured provider is still reachable with Find in the row")
-
-// slots: 0 is a real answer (every agent overflows), never a crash.
-let zero = AskDestination.split(configured: three, recent: [], slots: 0)
-check(zero.shown.isEmpty && zero.overflow == three, "zero slots overflows everything")
-
-// ---- active: the destination the ask is actually going to ---------------
-// The capsule fills the active segment, so an active agent folded into the
-// overflow menu is a mark nobody can see — which is the whole bug this
-// parameter exists for, one layer down.
-//
-// ACTIVE BEATS RECENCY, and the fixture says so by disagreeing with it: with
-// `recent: ["openai"]` alone the row would read openai, anthropic — so this
-// case fails if `active` is ignored AND passes every other rule here, which
-// is the only way it tests the rule it names.
-let activeLeads = AskDestination.split(configured: three, recent: ["openai"], active: "google")
-check(activeLeads.shown == ["google", "openai"], "the active agent leads even the most recent one")
-check(activeLeads.overflow == ["anthropic"], "recency still orders behind it")
-
-// ORDERING, NEVER INCLUSION: an active raw value that is not configured is
-// dropped exactly as a stale recency entry is — otherwise it mints a segment
-// pointed at a credential that does not exist (§83, at a live host).
-let activeStale = AskDestination.split(configured: ["anthropic"], recent: [], active: "grok")
-check(activeStale.shown == ["anthropic"], "an unconfigured active agent mints no segment")
-check(activeStale.overflow.isEmpty, "and does not linger in the overflow")
-
-// One list, so the active agent cannot also draw as its own recency entry.
-let activeDupe = AskDestination.split(configured: three, recent: ["google"], active: "google")
-check(activeDupe.shown == ["google", "anthropic"], "the active agent is not listed twice")
-check(activeDupe.overflow == ["openai"], "nor padded into the overflow")
-
-// A resting capsule (no ask in flight, no keyed conversation) is EXACTLY what
-// it was before this parameter existed.
-let resting = AskDestination.split(configured: three, recent: ["openai"], active: nil)
-let restingBefore = AskDestination.split(configured: three, recent: ["openai"])
-check(resting.shown == restingBefore.shown && resting.overflow == restingBefore.overflow,
-      "no active destination leaves the order untouched")
-
 // ---- the device names itself --------------------------------------------
 check(AskDestination.deviceLabel(isMac: false, isPad: false) == "iPhone", "phone says iPhone")
 check(AskDestination.deviceLabel(isMac: false, isPad: true) == "iPad", "pad says iPad")
@@ -186,19 +50,6 @@ check(AskDestination.deviceLabel(isMac: true, isPad: false) == "Mac", "mac says 
 // isMac wins: Catalyst reports a pad idiom in some configurations, and a Mac
 // labelled "iPad" is the same wrong claim one step quieter.
 check(AskDestination.deviceLabel(isMac: true, isPad: true) == "Mac", "mac beats pad")
-
-// ---- the recency ledger --------------------------------------------------
-let suite = UserDefaults(suiteName: "ask-destination-selftest")!
-AskDestination.forget(suite)
-check(AskDestination.recent(suite).isEmpty, "an unwritten ledger reads empty")
-AskDestination.used("google", suite)
-AskDestination.used("openai", suite)
-check(AskDestination.recent(suite) == ["openai", "google"], "newest first")
-AskDestination.used("google", suite)
-check(AskDestination.recent(suite) == ["google", "openai"], "re-asking promotes rather than duplicating")
-for i in 0..<20 { AskDestination.used("p\(i)", suite) }
-check(AskDestination.recent(suite).count <= 8, "the ledger is bounded")
-AskDestination.forget(suite)
 
 if failures == 0 { print("  ok   AskDestination — every assertion") }
 exit(failures == 0 ? 0 : 1)
@@ -233,53 +84,12 @@ PYEOF
   print "  ok   mutation caught — $label"
 }
 
-mutate "display leaves the pick promoted, so keys move under the thumb" \
-       "let ra = rank[a.element] ?? Int.max, rb = rank[b.element] ?? Int.max" \
-       "let ra = a.offset, rb = b.offset"
-mutate "an unknown destination is sorted first instead of last" \
-       "?? Int.max, rb = rank[b.element] ?? Int.max" \
-       "?? Int.min, rb = rank[b.element] ?? Int.min"
-
-mutate "the remainder is dropped instead of overflowing" \
-       "return (Array(ordered.prefix(slots)), Array(ordered.dropFirst(slots)))" \
-       "return (Array(ordered.prefix(slots)), [])"
-mutate "recency is ignored, so a key pasted long ago outranks the agent you use" \
-       "for raw in recent where configured.contains(raw) && !seen.contains(raw) {" \
-       "for raw in [String]() where configured.contains(raw) && !seen.contains(raw) {"
-mutate "a cleared key is still offered" \
-       "for raw in recent where configured.contains(raw) && !seen.contains(raw) {" \
-       "for raw in recent where !seen.contains(raw) {"
-mutate "duplicates draw twice" \
-       "for raw in configured where !seen.contains(raw) {" \
-       "for raw in configured {"
-mutate "the active agent is not promoted, so the marked segment can hide in the overflow" \
-       "if let active, configured.contains(active) {" \
-       "if let active, active.isEmpty, configured.contains(active) {"
-mutate "an active agent whose key was cleared still mints a segment" \
-       "if let active, configured.contains(active) {" \
-       "if let active, true {"
-mutate "the slot count changes" \
-       "static let agentSlots = 2" \
-       "static let agentSlots = 1"
-mutate "Find is free, so the row overflows its own trailing edge" \
-       "static let agentSlotsWithFind = 1" \
-       "static let agentSlotsWithFind = 2"
-mutate "the slot count ignores Find" \
-       "findShown ? agentSlotsWithFind : agentSlots" \
-       "agentSlots"
 mutate "a Mac claims to be an iPhone" \
        'if isMac { return String(localized: "Mac") }' \
        'if false { return String(localized: "Mac") }'
 mutate "iPad is reported as iPhone" \
        'return isPad ? String(localized: "iPad") : String(localized: "iPhone")' \
        'return String(localized: "iPhone")'
-mutate "re-asking duplicates the ledger entry instead of promoting" \
-       "var list = recent(defaults).filter { \$0 != raw }" \
-       "var list = recent(defaults)"
-mutate "the ledger grows without bound" \
-       "defaults.set(Array(list.prefix(recentCap)), forKey: recentKey)" \
-       "defaults.set(list, forKey: recentKey)"
-
 # ---- drift guards: the wiring the compiled file cannot prove -------------
 # Comments are stripped first: this file DOCUMENTS the rules by naming the very
 # things it must not do ("never a hardcoded iPhone", "there is no send button"),
@@ -318,76 +128,11 @@ guard_absent() {
   else print "  ok   $what"; fi
 }
 
-# ---- THE SWITCHER IS IN THE FOOT ----------------------------------------
-# The user's own ruling (2026-09-03: "i like the switcher at the footer").
-# Above the words it was a picker for a decision most people make once, and it
-# made the head of the screen a control rather than an answer.
-guard "the destination keys are mounted in the foot" "$WORK/composer.nc" \
-      'AgentDestinationKeys\('
-guard "the foot holds the keys and the verb on one row" "$WORK/composer.flat" \
-      'AgentDestinationKeys\(.*footSlot'
-# EVERY CONFIGURED AGENT GETS A KEY. §578 retired the overflow menu because a
-# scroller has no width budget; nothing here may reintroduce a cap.
-guard "the keys scroll rather than folding into a menu" "$WORK/terminal.nc" \
-      'ScrollView\(.horizontal'
-guard_absent "no slot cap returns to the keys" "$WORK/terminal.nc" \
-      'AskDestination\.(split|slots)\('
-# THE "+" IS THE OFFER. A destination-shaped hole rather than a banner — it
-# needs no dismissal and can never be a dead control.
-guard "an empty agent list offers the catalog as a key" "$WORK/terminal.nc" \
-      'onAddAgent'
-
-# ---- THE SEND ACTUALLY SENDS (prd §579, the shipped dead control) --------
-# `askWithKey()` re-asks `currentQuestion`, which is empty until a `commit()`
-# has run — so routing a DRAFT there did nothing on the first message of every
-# conversation and asked the PREVIOUS question on every one after it.
-# `askDirectly()` is the draft-send. A dead control renders as a perfectly
-# ordinary armed blue pill, so this is guarded rather than remembered.
-guard "the send routes the draft through askDirectly" "$WORK/composer.nc" \
-      'FootVerb\(title: String\(localized: "Send"\), tone: .tint\) \{ askDirectly\(\) \}'
-askwithkey_calls=$(grep -c 'askWithKey()' "$WORK/composer.nc")
-if [[ $askwithkey_calls -ne 2 ]]; then
-  print -u2 "  ✗ drift: askWithKey has $askwithkey_calls sites, expected 2 (its definition and the deferred retry)"
-  exit 1
-fi
-print "  ok   askWithKey keeps exactly one caller, the deferred keyed follow-up"
-
-# ---- ONE PICKER, ONE HANDLER (prd §579) ---------------------------------
-# Two pickers were two copies of one handler and they had already drifted (one
-# cleared `askProvider`, the other did not). Counting them would have worked and
-# still described a rule kept in two places; one function both callers reach is
-# the stronger answer, and this is that they reach it.
-picker_handlers=$(grep -c 'AskDestination.used(' "$WORK/composer.nc")
-if [[ $picker_handlers -ne 1 ]]; then
-  print -u2 "  ✗ drift: AskDestination.used has $picker_handlers sites, expected 1 (pickAgent; the device key is gone, prd §1483)"
-  exit 1
-fi
-print "  ok   the one pick goes through one handler, and only that"
-
-# ---- A PICK MID-WAIT RE-ADDRESSES (prd §580) ----------------------------
-# The one resend that is safe, and the reason is the change of ADDRESS: one
-# question asked of somebody else, with the key you pressed as the consent.
-# The foot must NOT test `readdressed` itself: `pickAgent` already does, and a
-# test in front of it returned before the pick was recorded — which left a
-# mid-wait switch out of `chosenAgent` and off the recency ledger.
-guard "the foot's key calls one picker and lets it re-address" "$WORK/composer.flat" \
-      'onAgent: \{ provider in pickAgent\(provider\) \}'
-guard "the picker is what re-addresses a running question" "$WORK/composer.flat" \
-      'guard !readdressed\(to: provider\) else \{ return \}'
-
 # ---- THE KEYCHAIN IS NOT READ PER KEYSTROKE (prd §579) ------------------
-# `AgentKey.configured` is seven decrypting Keychain round trips; the foot's
-# body reads `draft`, so a direct read there fires on every character typed.
-guard_absent "the foot reads the mirror, never the Keychain" "$WORK/composer.nc" \
-      'providers: AgentKey\.configured'
-guard "the foot reads the mirrored key list" "$WORK/composer.nc" \
-      'providers: configuredAgents'
-mirror_writes=$(grep -c 'configuredAgents = ' "$WORK/composer.nc")
-if [[ $mirror_writes -lt 3 ]]; then
-  print -u2 "  ✗ drift: the key mirror is written $mirror_writes times, expected at least 3"
-  exit 1
-fi
-print "  ok   the key mirror refreshes at the raise and both settles"
+# The foot's body reads `draft`, so a Keychain read there fires on every
+# character typed.
+guard_absent "the foot reads no key from the Keychain" "$WORK/composer.nc" \
+      'AgentKey\.configured'
 
 # ---- THE FOOT IS ONE KEY (prd §973) -------------------------------------
 # The verb changes and the key stays, so a glyph that changes MORPHS (§867)
@@ -452,23 +197,13 @@ guard "the foot names its destination" "$WORK/composer.nc" \
 # THE WAIT CLOCK IS DERIVED, NEVER STORED. `askWaitSeconds` is written once,
 # by `closeWaitBeat`, when an ask SETTLES — so a live wait read it as nil and
 # the counter sat on "0" for the whole minute (reported 2026-09-03).
-guard "the elapsed time is derived from the start, not from stored state" \
-      "$WORK/composer.flat" 'now.timeIntervalSince\(started\)'
-guard_absent "the wait no longer reads a figure written at the settle" \
-      "$WORK/composer.nc" 'elapsed: askWaitSeconds'
 guard "the line takes its ground from AskSubject, never its own words" \
-      "$WORK/composer.nc" 'AskSubject.ground\(forAgent: activeAskAgent'
-guard "an unchosen mark stands down" "$WORK/terminal.nc" \
-      'opacity\(provider == active \? 1 : 0.38\)'
-guard "an unchosen mark loses its colour" "$WORK/terminal.nc" \
-      'saturation\(provider == active \? 1 : 0\)'
+      "$WORK/composer.nc" 'AskSubject.ground\(forAgent: nil'
 # NO FLIP ON A TOGGLE (2026-09-03, user: "i don't like how the icons flip
 # eihter, tit's too much"). `coinFlip` is for a mark that becomes the subject
 # of a screen ONCE; on a row you tap to switch back and forth it fires every
 # time, twice if you change your mind. The press already has a spring and a
 # haptic, and the state is carried by the mark and by the line above it.
-guard_absent "the destination keys do not flip" "$WORK/terminal.nc" \
-      'coinFlip\('
 # NO RETRY ON A LIVE JOB (§580): a second identical job on an agent that can act
 # can act twice.
 # The foot draws ONE key and `footVerb` chooses what it says (prd §973), so
@@ -565,4 +300,4 @@ guard_absent "nothing paints the surface blue" "$WORK/composer.nc" \
 guard_absent "the tint flag is gone with the blue ground (prd §1385)" \
       "$WORK/composer.nc" 'askOnTint'
 
-print "  ok   AskDestination — 16 mutations, 61 drift guards"
+print "  ok   AskDestination — assertions, mutations and drift guards"

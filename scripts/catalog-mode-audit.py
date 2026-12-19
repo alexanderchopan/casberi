@@ -15,14 +15,13 @@ Checks, all static:
   B. `TokenSetupScreen` covers every `TokenBridge` case: `.pasteKey`, except
      GitHub, which is `.signIn` (its device-flow id ships), and every case
      `TokenBridge.webSeat` names, which signs in on the web (prd §1584).
-  C. `HandleSetupScreen` covers every `HandleBridge` case: `.noAccount`.
   D. Every name in the catalogue's five seat sets is a real offer (a renamed
      seat leaves a dead entry otherwise — the source-alias lesson).
   E. Nothing a screen declares is `nil` in the catalogue: a seat WITH a screen
      is never the one-tap case.
   F. Every connectable seat that needs setup is ASSERTED by something — a
      literal screen, an expression screen's `EXPRESSION_SEATS` entry, or the
-     `TokenBridge`/`HandleBridge` sweeps. Without it the eight expression-named
+     `TokenBridge` sweep. Without it the eight expression-named
      screens were merely "skipped, and said so", which left 14 seats resting on
      `Offer.mode`'s `.pasteKey` FALLBACK with nothing agreeing: add a keyless
      registry entry or a new devnet and its row says "Add key", silently. That
@@ -41,18 +40,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG = "Casberi/Casberi/Model/BridgeCatalog.swift"
 SCREENS = "Casberi/Casberi/Screens"
 TOKENS = "Casberi/Casberi/Model/TokenBridges.swift"
-HANDLES = "Casberi/Casberi/Screens/HandleSetupScreen.swift"
 
 # The seats each EXPRESSION-NAMED screen draws — the ones whose `AccountPage`
 # name is `venue.display`, `provider.source`, `registry.displayName` or an
 # identity constant, so no regex can read them off the call. The screen's own
 # `mode:` literal is still read from source; only WHICH seats it covers is
-# stated here. `HandleSetupScreen` is absent on purpose: check C sweeps the
-# whole `HandleBridge` enum, which is stronger than a list.
+# stated here.
 EXPRESSION_SEATS = {
     "ExchangeSetupScreen.swift": ["Binance", "Coinbase", "Kraken", "Gemini Exchange"],
-    "MailScreen.swift": ["Gmail", "iCloud Mail"],
-    "PackageWatchScreen.swift": ["npm", "PyPI"],
 }
 
 SET_NAMES = {
@@ -124,8 +119,11 @@ def screen_declarations(root):
             elif fn in EXPRESSION_SEATS:
                 for seat in EXPRESSION_SEATS[fn]:
                     found.append((fn, seat, mode.group(1)))
-            elif fn == os.path.basename(HANDLES):
-                pass  # check C sweeps the whole enum, which is stronger
+            elif fn == "TokenSetupScreen.swift":
+                # One page for every `TokenBridge` case, so its literal mode is
+                # checked against each of them.
+                for seat in enum_names(read(root, TOKENS), "TokenBridge"):
+                    found.append((fn, seat, mode.group(1)))
             else:
                 unresolved.append(fn)
     return found, sorted(set(unresolved))
@@ -180,22 +178,13 @@ def run(root):
         if want != expect:
             problems.append("B  TokenBridge `%s`: screen says .%s, catalogue says .%s" % (n, expect, want))
 
-    # C. HandleBridge seats.
-    for n in enum_names(read(root, HANDLES), "HandleBridge"):
-        if n not in offers:
-            continue
-        want = catalog_mode(n, offers, sets)
-        if want != "noAccount":
-            problems.append("C  HandleBridge `%s`: screen says .noAccount, catalogue says .%s" % (n, want))
-
     # F. NOTHING RESTS ON THE FALLBACK UNCHECKED. `Offer.mode` returns
     #    `.pasteKey` for any connectable seat that needs setup and is in none of
     #    the five sets, so a seat nothing else asserts wears "Add key" on the
     #    strength of a default. Every one must be named by a screen (literal or
-    #    through EXPRESSION_SEATS) or swept by B / C.
+    #    through EXPRESSION_SEATS) or swept by B.
     asserted = {name for _, name, _ in found}
     asserted |= set(enum_names(read(root, TOKENS), "TokenBridge"))
-    asserted |= set(enum_names(read(root, HANDLES), "HandleBridge"))
     # Naming a seat in one of the five sets IS an assertion — that is where
     # `Offer.mode` reads it from. Only the seats that reach the final
     # `return .pasteKey` need a second voice.
@@ -223,7 +212,7 @@ def self_test():
     """Each mutation is applied to a COPY of the tree and must be flagged."""
     def copy_tree():
         d = tempfile.mkdtemp(prefix="catalog-mode-")
-        for rel in (CATALOG, TOKENS, HANDLES):
+        for rel in (CATALOG, TOKENS):
             os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
             shutil.copy(os.path.join(ROOT, rel), os.path.join(d, rel))
         os.makedirs(os.path.join(d, SCREENS), exist_ok=True)
@@ -251,17 +240,17 @@ def self_test():
         print("  ok   flags  %s" % new.strip()[:70])
 
     mutate(os.path.join(SCREENS, "StripeScreen.swift"), "mode: .pasteKey", "mode: .signIn", "A")
-    mutate(CATALOG, '"Dropbox", "Slack"', '"Slack"', "A")
-    mutate(CATALOG, '"Dropbox", "Slack"', '"Dropbox", "Slack", "Stripe"', "B")
-    mutate(CATALOG, '"Pinterest", "Bluesky",', '"Pinterest",', "C")
-    mutate(CATALOG, '"Dropbox", "Slack"', '"Dropbox", "Slack", "Nobody"', "D")
-    mutate(os.path.join(SCREENS, "StripeScreen.swift"), 'name: "Stripe"', 'name: "Photos"', "E")
+    mutate(CATALOG, '"Rocket Money", "Privy", ', '"Rocket Money", ', "A")
+    mutate(CATALOG, '        "Tacit"]', '        "Tacit", "Stripe"]', "A")
+    mutate(CATALOG, '        "Tacit"]', '        "Tacit", "Privacy.com"]', "B")
+    mutate(CATALOG, '        "Tacit"]', '        "Tacit", "Nobody"]', "D")
+    mutate(os.path.join(SCREENS, "StripeScreen.swift"), 'name: "Stripe"', 'name: "Contacts"', "E")
     # F, both ways: a seat no screen and no sweep names, and an expression
     # screen whose mode drifts from the catalogue (which check A can only see
     # BECAUSE the expression table resolves it — this is the case that used to
     # be silently "skipped").
-    mutate(CATALOG, 'Offer(name: "Trello"', 'Offer(name: "Trelloo"', "F")
-    mutate(os.path.join(SCREENS, "MailScreen.swift"), "mode: .pasteKey", "mode: .noAccount", "A")
+    mutate(CATALOG, 'Offer(name: "Privacy.com"', 'Offer(name: "Privacy.comm"', "F")
+    mutate(os.path.join(SCREENS, "ExchangeSetupScreen.swift"), "mode: .pasteKey", "mode: .noAccount", "A")
     print("catalog-mode-audit: self-test OK")
 
 

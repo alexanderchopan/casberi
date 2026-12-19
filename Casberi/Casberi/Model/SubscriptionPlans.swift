@@ -21,17 +21,10 @@ enum SubscriptionPlans {
     /// Catalogue apps you can hold a plan with. Names are `BridgeCatalog`
     /// offer names exactly; `subscriptions-selftest.sh` fails on one the
     /// catalogue does not hold.
-    static let apps: Set<String> = [
-        "Acorns", "Calendly", "Cal.com", "CardPointers", "ChatGPT", "Claude",
-        "Cloudflare", "Coinbase", "Day One", "Dropbox", "Gemini", "GitHub",
-        "GitLab", "Grok", "Hugging Face", "Jira", "Linear", "Notion", "Obsidian",
-        "PagerDuty", "PostHog", "Rocket Money", "Sentry", "Slack",
-        "Snapchat", "Substack", "Telegram", "Todoist", "Trello", "Twitch",
-        "Venice", "Vercel", "X", "YouTube",
-    ]
+    static let apps: Set<String> = ["Acorns", "CardPointers", "Coinbase", "Rocket Money"]
 
     /// The tray's opening list, A–Z (prd §995): the services most people hold
-    /// a plan with, catalogue apps among them so the list reads whole.
+    /// a plan with.
     static let popular: [Service] = [
         .init(name: "1Password", site: "1password.com"),
         .init(name: "Adobe Creative Cloud", site: "adobe.com"),

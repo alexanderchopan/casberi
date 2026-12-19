@@ -5,6 +5,12 @@ import SwiftData
 import FoundationModels
 #endif
 
+/// What a screenshot is called before anything names it, and the mark the
+/// renaming below looks for.
+enum ScreenshotTitle {
+    static let placeholder = "Screenshot"
+}
+
 /// Naming a screenshot the heuristic couldn't (prd §282, 2026-08-02).
 ///
 /// `ScreenshotTitle.from` picks the first OCR line with three or more words,
@@ -94,9 +100,6 @@ enum ScreenshotNaming {
     /// that cost, while this needs only the `content` an earlier pass already
     /// wrote — the same split, and the same reasoning, as
     /// `ScreenshotTopics.healTopics`.
-    /// Rows per foreground when the KEY would answer — each is a paid call.
-    static let keyedPerPass = 3
-
     /// Rows per foreground when the phone's own model answers (2026-09-22).
     /// It was 3 for both, which priced a free, on-device inference like a
     /// paid one: a burst of twenty screenshots read "Screenshot" across seven
@@ -107,8 +110,8 @@ enum ScreenshotNaming {
     @MainActor
     @discardableResult
     static func sweep(context: ModelContext, limit: Int? = nil) async -> Int {
-        guard AgentLibrarian.available, !sweeping else { return 0 }
-        let limit = limit ?? (onDeviceNames ? onDevicePerPass : keyedPerPass)
+        guard OnDeviceModel.isAvailable, !sweeping else { return 0 }
+        let limit = limit ?? onDevicePerPass
         sweeping = true
         defer { sweeping = false }
 
@@ -160,29 +163,19 @@ enum ScreenshotNaming {
         return named
     }
 
-    /// A short title for a screenshot, from its OCR text. nil when neither
-    /// engine could name it.
+    /// A short title for a screenshot, from its OCR text, by the on-device
+    /// model. nil when it is unavailable or declines (NONE).
     ///
-    /// The on-device model answers whenever it exists, and its nil is FINAL
-    /// (2026-08-06): it returns nil both for "unavailable" and for a
-    /// deliberate NONE, and paying a key to second-guess a correct decline is
-    /// spending money to make the app worse. The key is reached only where
-    /// there is no local model at all — which is the whole case
-    /// `AgentLibrarian` exists for.
-    /// Whether `name` answers on the phone rather than on the key.
-    static var onDeviceNames: Bool { OnDeviceModel.isAvailable }
-
     /// `image` is the screenshot itself, shown to the model alongside its text
     /// on iOS 27 (`ScreenshotVision`). nil everywhere else, and nil is the old
-    /// behaviour exactly — the keyed librarian never sees it either, since a
-    /// picture posted to somebody's API is a different promise from a title.
+    /// behaviour exactly.
     static func name(text: String, image: CGImage? = nil, source: String? = nil) async -> String? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), OnDeviceModel.isAvailable {
             return await ScreenshotNameModel.name(text: text, image: image)
         }
         #endif
-        return await AgentLibrarian.name(text: text, source: source)
+        return nil
     }
 }
 

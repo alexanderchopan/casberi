@@ -58,28 +58,12 @@ CHECKS = [
         "is reached about six times per row per body evaluation",
     ),
     (
-        "Casberi/Casberi/Model/TwitchBridge.swift",
-        "if let cached = liveRefsCache { return cached }",
-        None,
-        "TwitchIngest.liveRefs rebuilding its Set on every access",
-        "two feed readers reach it per row per body evaluation, in EVERY room "
-        "rather than only Twitch's",
-    ),
-    (
         "Casberi/Shared/Thing.swift",
         "guard let flags = securityFlag else { return false }",
         None,
         "isFlagged answering through securityFlags",
         "securityFlags allocates a split, a map and a filter — on a corpus where "
         "almost nothing is flagged, almost every one of those was to prove a negative",
-    ),
-    (
-        "Casberi/Casberi/Screens/ShapedRows.swift",
-        "StoredPixels.probe(thing)",
-        None,
-        "PostCard.liveBody decoding previewImageData itself",
-        "an external-storage file read plus a fresh, undecoded UIImage per body "
-        "evaluation, in the rooms that carry pictures",
     ),
     (
         "Casberi/Casberi/Screens/ThingContent.swift",
@@ -101,16 +85,6 @@ CHECKS = [
         "every row that scrolls into view, to fill a menu nobody has pressed",
     ),
     (
-        "Casberi/Casberi/Model/OPMLImport.swift",
-        "RSSStore.shared.add(\n            contentsOf:",
-        r"if RSSStore\.shared\.add\(feed\.url, title: feed\.title\)",
-        "OPMLImport.land following a reader's export one feed at a time",
-        "every `feeds` mutation persists the whole array (a JSONEncoder pass plus "
-        "a defaults write) and re-scans it linearly, so a 300-feed file is tens of "
-        "thousands of Feed encodings synchronously on the main thread with the "
-        "account sheet on screen",
-    ),
-    (
         "Casberi/Casberi/Model/RSSIngest.swift",
         "store.resolve(resolutions)",
         # `feeds` carries `didSet { persist() }`, so a setter per feed is a
@@ -122,14 +96,6 @@ CHECKS = [
         "N encodes of an N-element array and N defaults writes before a row is "
         "drawn — the import's cost, paid again on every visit",
     ),
-    (
-        "Casberi/Casberi/Model/FeedFollowBridges.swift",
-        "store.resolve(resolutions)",
-        r"store\.set(FeedURL\(resolvedFeedURL|Title\(parsed\.title)",
-        "FeedFollowIngest.refresh persisting the follow list once per follow (prd §722)",
-        "the same shape as RSS's, on the four feed-follow seats — `entries` "
-        "carries `didSet { persist() }` too",
-    ),
     # (The RSS page's roster and its week read went with prd §1118: what you
     # follow is listed in Reading, read by `FollowingReading`, pinned below.)
     (
@@ -139,17 +105,6 @@ CHECKS = [
         "the follow tiles' read realizing every column of four thousand rows (prd §722, §1118)",
         "run on every refresh of three rooms' tiles and every Subscriptions "
         "sheet, on the main thread, for the busiest seats in the app",
-    ),
-    (
-        "Casberi/Casberi/Screens/RSSScreen.swift",
-        "let written = await Task.detached(priority: .utility)",
-        # Built the whole OPML document and wrote it to disk synchronously,
-        # from onAppear and again on every change to the followed list.
-        r"try\? data\.write\(to: url, options: \.atomic\)\n        exportURL = url",
-        "refreshExportURL building and writing the export on the main thread (prd §722)",
-        "a document the length of the person's whole reader export, plus a file "
-        "write, in front of the first frame — read only by a ShareLink that is "
-        "not drawn until the URL exists",
     ),
     (
         "Casberi/Casberi/Model/BridgeHealth.swift",
@@ -198,12 +153,9 @@ DECODE_ALLOWED = {
 # which re-decoded every visible picture on main after every foreground).
 # Each assignment line must be followed, within three lines, by its forget.
 FORGETS = [
-    ("Casberi/Casberi/Model/InstagramCaptions.swift", "thing.previewImageData = thumb"),
-    ("Casberi/Casberi/Model/SnapchatImport.swift", "thing.previewImageData = data"),
     ("Casberi/Casberi/Model/ImportMedia.swift", "thing.previewImageData = data"),
     ("Casberi/Casberi/Model/ContactsIngest.swift", "thing.previewImageData = data"),
     ("Casberi/Casberi/Model/ContactsIngest.swift", "thing.previewImageData = nil"),
-    ("Casberi/Casberi/Model/LiveMessagesLanding.swift", "thing.previewImageData = picture"),
 ]
 # And the flush must NOT come back to the sweep: it is the cost this replaced.
 NO_SWEEP_FLUSH = ("Casberi/Casberi/Shell/RootShell.swift", "StoredPixels.flush()")
@@ -309,17 +261,12 @@ def self_test():
          lambda t: t.replace(
              'SharedStore.groupDefaults?.double(forKey: "widget.lastSeen")',
              'UserDefaults(suiteName: SharedStore.appGroup)?.double(forKey: "widget.lastSeen")')),
-        ("liveRefs rebuilds its Set",
-         "Casberi/Casberi/Model/TwitchBridge.swift",
-         lambda t: t.replace("if let cached = liveRefsCache { return cached }", "")),
         ("isFlagged allocates again",
          "Casberi/Shared/Thing.swift",
          lambda t: t.replace("guard let flags = securityFlag else { return false }", "")),
         ("a row decodes previewImageData in its body",
          "Casberi/Casberi/Screens/ShapedRows.swift",
-         lambda t: t.replace(
-             "} else if let stored = StoredPixels.probe(thing) {",
-             "} else if let stored = thing.previewImageData, let _ = UIImage(data: stored) {")),
+         lambda t: t + "\nfunc body() { _ = thing.previewImageData.flatMap { previewImageData in UIImage(data: previewImageData) } }\n"),
         ("legibleInk solves on every call again",
          "Casberi/Casberi/Design/AppIconTile.swift",
          lambda t: t.replace("if let hit = inkMemo[key] { return hit }", "")),
@@ -344,26 +291,8 @@ def self_test():
              "RowVerbMenu(thing: thing, room: source, run: { run($0, on: $1) }, onDelete: askDeleteNote,",
              "let verbs = VerbDerivation.verbs(for: thing)\n"
              "                if let v = verbs.first { Button { run(v, on: thing) } label: { Text(v.label) } }")),
-        ("OPML import lands one feed at a time again",
-         "Casberi/Casberi/Model/OPMLImport.swift",
-         lambda t: t.replace(
-             "        summary.added = RSSStore.shared.add(\n"
-             "            contentsOf: feeds.map { (url: $0.url, title: $0.title) })\n"
-             "        summary.skipped = feeds.count - summary.added",
-             "        for feed in feeds {\n"
-             "            if RSSStore.shared.add(feed.url, title: feed.title) {\n"
-             "                summary.added += 1\n"
-             "            } else {\n"
-             "                summary.skipped += 1\n"
-             "            }\n"
-             "        }")),
         ("the RSS sync persists the follow list once per feed again",
          "Casberi/Casberi/Model/RSSIngest.swift",
-         lambda t: t.replace(
-             "        store.resolve(resolutions)",
-             "        for r in resolutions { store.setTitle(parsed.title, for: r.id) }")),
-        ("the feed-follow sync persists its list once per follow again",
-         "Casberi/Casberi/Model/FeedFollowBridges.swift",
          lambda t: t.replace(
              "        store.resolve(resolutions)",
              "        for r in resolutions { store.setTitle(parsed.title, for: r.id) }")),
@@ -371,19 +300,6 @@ def self_test():
          "Casberi/Casberi/Model/FollowingReading.swift",
          lambda t: t.replace(
              "        d.propertiesToFetch = [\\.source, \\.authorHandle, \\.sourceRef, \\.capturedAt, \\.content,\n                               \\.authorAvatarURL]\n", "")),
-        ("the OPML export is built and written on the main thread again",
-         "Casberi/Casberi/Screens/RSSScreen.swift",
-         lambda t: t.replace(
-             "            let written = await Task.detached(priority: .utility) { () -> URL? in\n"
-             "                let data = OPMLImport.export(feeds)",
-             "            let written: URL? = {\n"
-             "                let data = OPMLImport.export(feeds)").replace(
-             "                return url\n"
-             "            }.value\n"
-             "            exportURL = written",
-             "        let url = FileManager.default.temporaryDirectory.appendingPathComponent(\"casberi-feeds.opml\")\n"
-             "        try? data.write(to: url, options: .atomic)\n"
-             "        exportURL = url")),
         ("BridgeHealth decodes its whole book per call again",
          "Casberi/Casberi/Model/BridgeHealth.swift",
          lambda t: t.replace("        if let cache { return cache }\n", "")),

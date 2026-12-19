@@ -51,7 +51,7 @@ need() { grep -qF -- "$2" <<< "$(strip "$1")" || { echo "✗ $3"; echo "   (miss
 bare=$(strip "$REFRESH" | awk '/Task \{ @MainActor in[[:space:]]*$/ && !/landingTask/ {t=NR; next} t && NR==t+1 && /await BridgeRefresh.stagger\(/ {n++} {t=0} END{print n+0}')
 [[ "$bare" == "0" ]] || { echo "✗ $bare sweep slot(s) in BridgeRefresh run as a bare Task — their saves are not coalesced"; exit 1; }
 slots=$(strip "$REFRESH" | grep -c 'BridgeRefresh.landingTask { @MainActor in' || true)
-(( slots >= 40 )) || { echo "✗ only $slots landingTask slots in BridgeRefresh — the sweep's slots stopped going through the coalescer"; exit 1; }
+(( slots >= 15 )) || { echo "✗ only $slots landingTask slots in BridgeRefresh — the sweep's slots stopped going through the coalescer"; exit 1; }
 need "$REFRESH" 'await SaveCoalescer.$landing.withValue(true) { await work() }' \
   "landingTask no longer raises the task-local — every slot's save is immediate again"
 need "$ROOT_SHELL" 'SaveCoalescer.flushNow()' \

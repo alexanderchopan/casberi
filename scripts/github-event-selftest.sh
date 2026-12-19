@@ -43,52 +43,12 @@ cd "$(dirname "$0")/.."
 SHAPE="Casberi/Casberi/Model/GitHubEventShape.swift"
 # The one title seam (prd §915): a row's title is `object — qualifier`.
 SEAM="Casberi/Casberi/Model/TitleSeam.swift"
-FEEDS="Casberi/Casberi/Model/GitHubFeeds.swift"
-for f in "$SHAPE" "$FEEDS"; do
+for f in "$SHAPE"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
 TMP=$(mktemp -d /tmp/github-event-selftest.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
-
-# A COMMENT-STRIPPED copy for every negative guard: `GitHubFeeds.swift` names
-# `contributionLine` in the prose explaining where it went (the Obsidian/Cursor
-# lesson).
-strip() {
-  python3 - "$1" <<'PY'
-import re, sys
-for line in open(sys.argv[1]).read().split("\n"):
-    if line.strip().startswith("//"):
-        continue
-    print(re.sub(r'\s//(?!/).*$', '', line))
-PY
-}
-strip "$FEEDS" > "$TMP/feeds.stripped"
-
-# --- drift guards -----------------------------------------------------------
-# Facts the compiled functions cannot prove: a perfect shape is worthless if
-# the feed builder does not read it, or reads it and drops a field.
-
-grep -q 'GitHubEventShape.row(type: type, repo: repo, payload: payload)' "$TMP/feeds.stripped" \
-  || { echo "✗ eventThing no longer reads GitHubEventShape — the wording is unproven again"; exit 1; }
-grep -q 'title: shape.title, content: shape.url' "$TMP/feeds.stripped" \
-  || { echo "✗ eventThing reads the shape and lands something else as the title or the door"; exit 1; }
-grep -q 't.summary = shape.body' "$TMP/feeds.stripped" \
-  || { echo "✗ eventThing drops the body — the pull request's words never reach the sheet"; exit 1; }
-# NEGATIVE, from the stripped copy: ONE wording. A second `contributionLine`
-# beside the shape is how two rows about one event come to read differently.
-grep -q 'contributionLine' "$TMP/feeds.stripped" \
-  && { echo "✗ contributionLine is back in GitHubFeeds — the wording now lives in two places"; exit 1; }
-# ONE ceiling. The feed's clamp delegates here; a second literal is a second rule.
-grep -q 'GitHubEventShape.clamp(text)' "$TMP/feeds.stripped" \
-  || { echo "✗ GitHubFeeds.clampBody no longer delegates to GitHubEventShape.clamp"; exit 1; }
-grep -q '4000' "$TMP/feeds.stripped" \
-  && { echo "✗ GitHubFeeds carries its own body ceiling again beside GitHubEventShape.bodyCap"; exit 1; }
-# The notification body read is BOUNDED, and the token goes to GitHub's host only.
-grep -q 'bodyTargets.prefix(notificationBodyCap)' "$TMP/feeds.stripped" \
-  || { echo "✗ the notification body read is no longer capped — 30 requests a sweep on the busiest feed"; exit 1; }
-grep -q 'apiURL.hasPrefix("\\(api)/")' "$TMP/feeds.stripped" \
-  || { echo "✗ the notification body read sends the bearer token wherever subject.url points"; exit 1; }
 
 # --- the driver -------------------------------------------------------------
 cat > "$TMP/main.swift" <<'SWIFT'

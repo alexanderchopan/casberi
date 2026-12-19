@@ -33,7 +33,7 @@ Start with `product.md` (what Casberi is and what each surface does) and `design
 
 | Folder | What it holds |
 | --- | --- |
-| `hooks/` | `index.md` is the one-line index of every DEBUG launch hook, imported by `.claude/CLAUDE.md`. The rest are per-area build records: wallet, bridges, design, system, agent, social, rooms, imports, devnets. |
+| `hooks/` | `index.md` is the one-line index of every DEBUG launch hook, imported by `.claude/CLAUDE.md`. The rest are per-area build records: wallet, bridges, design, system, agent, rooms, devnets. |
 | `specs/` | Feature specs. The security-relevant ones: `signing-safety-spec.md`, `safe-wallet-spec.md`, `signer-spec.md`, `aztec-security-model.md`. |
 | `store/` | The App Store page's text, read and applied by `scripts/asc-copy.py` and checked by `scripts/catalog-sync.sh`. |
 | `archive/` | Superseded specs and session handoffs, kept because code comments and the ledger cite them. Not current. |

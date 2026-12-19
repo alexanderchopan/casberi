@@ -177,19 +177,8 @@ extension FeedScreen {
     /// What is waiting on the person now, newest first (`WorkAsk`, prd §1080).
     private func workAsks(_ visible: [Thing]) -> [Thing] {
         let now = Date.now
-        return visible.filter { $0.isLive && WorkAsk.needsYou(WorkStage.Row($0), at: $0.capturedAt, now: now,
-                                                                    answered: GitHubUnread.answered) }
+        return visible.filter { $0.isLive && WorkAsk.needsYou(WorkStage.Row($0), at: $0.capturedAt, now: now) }
             .sorted { $0.capturedAt > $1.capturedAt }
-    }
-
-    /// GitHub's own tray (§1031) once GitHub is connected, which a repo's
-    /// lookup needs; else its page, where it connects.
-    func watchOnGitHub() {
-        if connectedSeatNames.contains("GitHub") {
-            feedSheet = .githubWatch
-        } else if let destination = BridgeRouter.destination(forOffer: "GitHub") {
-            route.openAccount(destination)
-        }
     }
 
     /// The Work room: the newest thing, All · Coming up · Watching, the menu,
@@ -262,13 +251,6 @@ extension FeedScreen {
                                       bottom: DSRoomChassis.leadGap,
                                       trailing: DSRoomChassis.inset))
         }
-        }
-        if !pageUnderActivity { roomScopeSection }
-        // An app's own share card stands on its page, under its doors (the
-        // week on GitHub, `RoomShareCard`): lost when GitHub's room folded
-        // into Work (prd §1060), so the card had no door (#519, #524).
-        if Self.sectionCapNow == nil, chrome.workScope == .all, let seat = selectedSeat {
-            roomShareDoor(visible, card: seat.source ?? seat.name)
         }
         if watching {
             followingSections(.work)

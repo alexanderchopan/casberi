@@ -40,9 +40,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DETAILS="Casberi/Casberi/Model/EventDetails.swift"
-INGEST="Casberi/Casberi/Model/ScheduleIngest.swift"
 SHEET="Casberi/Casberi/Screens/ThingSheetView.swift"
-for f in "$DETAILS" "$INGEST" "$SHEET"; do
+for f in "$DETAILS" "$SHEET"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -57,41 +56,6 @@ trap 'rm -rf "$TMP"' EXIT
 # behaviour it replaced (the Maps search on a URL, `event.url` winning over the
 # join link), so a guard grepping raw source fires against the prose explaining
 # the fix. Earned on the Obsidian/Cursor guards before it, twice.
-python3 - "$INGEST" "$TMP/ingest.bare" <<'PY'
-import re, sys
-src = open(sys.argv[1]).read()
-src = re.sub(r'^[ \t]*//.*$', '', src, flags=re.M)   # whole-line comments
-src = re.sub(r'(?<![:/])//.*$', '', src, flags=re.M) # trailing comments
-open(sys.argv[2], 'w').write(src)
-PY
-BARE="$TMP/ingest.bare"
-
-grep -q 'ConferenceLink.best(url:' "$BARE" \
-  || { echo "✗ ScheduleIngest no longer looks for a join link — every meeting loses its Join disc"; exit 1; }
-# The link must WIN over event.url, or a Meet link found in the notes is
-# overwritten by the invite's web page and the disc opens the wrong thing.
-grep -q 'let link = join ?? event.url' "$BARE" \
-  || { echo "✗ the join link no longer takes precedence over event.url"; exit 1; }
-grep -q 'setFacts(thing, eventFacts(event, join: join))' "$BARE" \
-  || { echo "✗ eventFacts is no longer passed the promoted link — it would draw the join URL twice"; exit 1; }
-grep -q 'setFacts(thing, reminderFacts(reminder))' "$BARE" \
-  || { echo "✗ reminders stopped carrying facts — location and start date are dropped again"; exit 1; }
-grep -q 'ConferenceLink.locationURL(place)' "$BARE" \
-  || { echo "✗ whereFact no longer asks whether the location is a link — a URL would go to Maps"; exit 1; }
-grep -q 'setEnriched(thing, participantText(event))' "$BARE" \
-  || { echo "✗ the organizer is out of the retrieval text again — 'the review Ana called' finds nothing"; exit 1; }
-# A cancelled meeting is the one addition that fixes a WRONG row rather than a
-# missing one, and it is invisible from outside: the row looks like any other
-# upcoming event.
-grep -q 'case .canceled' "$BARE" \
-  || { echo "✗ a cancelled meeting no longer says so — it lands as an ordinary upcoming event"; exit 1; }
-grep -q 'first(where: \\.isCurrentUser)' "$BARE" \
-  || { echo "✗ the RSVP fact no longer reads YOUR row — it would report somebody else's reply"; exit 1; }
-# Status is a FACT and must never become a tag: `addTag` only ever appends, so
-# an un-cancelled meeting would wear "Cancelled" forever.
-grep -qE 'addTag\((statusWord|rsvpWord)' "$BARE" \
-  && { echo "✗ status/RSVP became a TAG — tags only append, so the word would outlive the state"; exit 1; }
-
 python3 - "$SHEET" "$TMP/sheet.bare" <<'PY'
 import re, sys
 src = open(sys.argv[1]).read()

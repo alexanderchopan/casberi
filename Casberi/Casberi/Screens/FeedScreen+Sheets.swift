@@ -34,29 +34,10 @@ extension FeedScreen {
         /// would rise part way and close again (ruling 2026-07-28). Carries only
         /// value types, so no `Thing` and no liveness question.
         case nftPicks(address: String, label: String)
-        /// Your years with one person, opened from the room's own board
-        /// (2026-08-18, prd §396). Routed here for the standing reason every
-        /// case above it is: the board lives inside this List's rows, and a
-        /// `.sheet` on a row resolves to the same presenting controller as
-        /// this one — the half-open-then-close bug (ruling 2026-07-28).
-        /// Carries a handle and a source, so no `Thing` and no liveness
-        /// question.
-        case person(source: String, handle: String)
-        /// Everyone a social room's face row leaves behind its `+N` (prd §824),
-        /// routed here since the row moved into the room (§959): a `.sheet`
-        /// inside a List row tears this screen's own sheet down mid-rise.
-        case socialFaces
         /// One thing followed, by its id and room (prd §1118).
         case following(String, Following.Room)
-        /// A room's verb for what you follow: Reading's Follow tray, Media's
-        /// track tray, Work's watch tray (prd §1118).
-        case followingAdd(Following.Room, seat: String? = nil)
-        /// Subscribe to a calendar, from an empty Coming up (prd §1137).
-        case calendarSubscribe
         /// The Feed's sections in order, from its Reorder tile (prd §1345).
         case feedOrder
-        /// Social's Follow (prd §1086).
-        case socialFollow
         /// The Wallet's Follow (prd §1090), the Watch tile since prd §1105.
         case walletFollow
         /// One place's charges, from its Places row (2026-12-07).
@@ -81,9 +62,6 @@ extension FeedScreen {
         /// Track a subscription, opened on one app: raised once on the
         /// arrival a first connect made (prd §1164).
         case subscriptionTrack(String)
-        /// GitHub's watch tray (prd §1030): raised once on the arrival a
-        /// connect made, and from the room's Watch tile (§1031).
-        case githubWatch
         /// One EIP-7702 delegation, from Permissions (prd §1594). Values only.
         case delegation(WalletDelegation)
         /// What Nymis read about one address, from Threats' Privacy (prd §1701).
@@ -102,12 +80,8 @@ extension FeedScreen {
             case .token(let r): "token:\(r.id)"
             case .walletToken(let symbol): "walletToken:\(symbol)"
             case .walletHolding(let h): "walletHolding:\(h.id)"
-            case .socialFaces: "socialFaces"
             case .following(let id, let room): "following:\(room.rawValue):\(id)"
-            case .followingAdd(let room, let seat): "followingAdd:\(room.rawValue):\(seat ?? "")"
-            case .calendarSubscribe: "calendarSubscribe"
             case .feedOrder: "feedOrder"
-            case .socialFollow: "socialFollow"
             case .walletFollow: "walletFollow"
             case .spendingPlace(let name): "spendingPlace:\(name)"
             case .walletTokens: "walletTokens"
@@ -121,8 +95,6 @@ extension FeedScreen {
             case .subscriptionAdd: "subscriptionAdd"
             case .subscriptionTrack(let app): "subscriptionTrack:\(app)"
             case .nftPicks(let address, _): "nftPicks:\(address)"
-            case .person(let source, let handle): "person:\(source):\(handle)"
-            case .githubWatch: "githubWatch"
             case .delegation(let d): "delegation:\(d.delegate)"
             case .nymisReading(let address, _): "nymis:\(address)"
             case .beatReading(let kind): "beat:\(kind.rawValue)"
@@ -224,10 +196,6 @@ extension FeedScreen {
         openThing(thing)
     }
 
-    // THE YEAR GRAPH LEFT THIS ROOM (user ruling, 2026-09-11) — see the room
-    // head's own note below. It draws on the GitHub ACCOUNT PAGE now
-    // (`TokenSetupScreen`), where facts about the account live.
-
     /// What each `FeedSheetRoute` presents.
     ///
     /// Extracted from the `.sheet(item:)` closure for `roomHead`'s reason
@@ -261,20 +229,11 @@ extension FeedScreen {
     func pushesInSheet(_ route: FeedSheetRoute) -> Bool { inSheet }
 
     /// A route pushed inside the app sheet: the same view, drawn as a page
-    /// (`dsInPane`: no grabber, no detents), the person room without the
-    /// stack it brings when it rises on its own.
+    /// (`dsInPane`: no grabber, no detents).
     @ViewBuilder
     func pushedSheetContent(_ route: FeedSheetRoute) -> some View {
-        Group {
-            if case .person(let source, let handle) = route {
-                PersonRoomScreen(profile: SocialProfile(
-                    source: source, handle: handle,
-                    displayName: nil, bio: nil, avatarURL: nil))
-            } else {
-                sheetContent(route)
-            }
-        }
-        .environment(\.dsInPane, true)
+        sheetContent(route)
+            .environment(\.dsInPane, true)
     }
 
     @ViewBuilder
@@ -309,10 +268,6 @@ extension FeedScreen {
         case .walletHolding(let holding):
             // The verb runs once this sheet has gone (§872).
             WalletHoldingSheet(holding: holding, open: { feedSheet = .thing($0, walk: .none) }) { walletDo($0) }
-        case .socialFaces:
-            socialFacesTray
-        case .socialFollow:
-            SocialFollowSheet()
         case .walletFollow:
             WalletFollowSheet(landsOnClose: true)
         case .spendingPlace(let name):
@@ -368,14 +323,8 @@ extension FeedScreen {
                 .environment(bridges)
         case .following(let id, let room):
             FollowingSheet(id: id, room: room)
-        case .followingAdd(let room, let seat):
-            followingAddTray(room, seat: seat)
-        case .calendarSubscribe:
-            CalendarSubscribeSheet()
         case .feedOrder:
             NavigationStack { CategoryOrderSheet() }
-        case .githubWatch:
-            GitHubWatchTray()
         case .delegation(let d):
             WalletDelegationSheet(delegation: d)
         case .nymisReading(let address, let name):
@@ -386,33 +335,6 @@ extension FeedScreen {
             KnownRiskSheet(risk: risk)
         case .nftPicks(let address, let label):
             WalletNFTPickerSheet(wallet: address, label: label)
-        case .person(let source, let handle):
-            // `dsNavSheet` (prd §560) — this route had no sizing, so a person
-            // room opened into a ~540×620 box on iPad and Mac.
-            NavigationStack {
-                PersonRoomScreen(profile: SocialProfile(
-                    source: source, handle: handle,
-                    displayName: nil, bio: nil, avatarURL: nil))
-                    // The dismiss is declared HERE and not on the screen,
-                    // because `PersonRoomScreen` is also PUSHED (the roster's
-                    // own door, `navigationDestination(item: $openPerson)`) —
-                    // a Done button on the screen itself would appear over a
-                    // pushed room, where it exits nothing.
-                    .dsSheetDismiss { feedSheet = nil }
-            }
-            // Its own stack: a thing opened in it pushes (prd §1315). On the
-            // stack, so a pushed page reads it too.
-            .environment(\.dsInSheetStack, true)
-            .environment(\.dsInSheet, true)
-            .dsNavSheet()
-            // A sheet covers `RootShell`'s haptic listener, and this room is
-            // not a `DSTray` (which carries its own) — so its `DSHaptic` calls
-            // bump a counter nothing is listening to unless one is mounted
-            // here. `RootShell.rootPresented`'s note states the rule: a root
-            // sheet that is not a tray and fires its own haptics needs one.
-            // Only on THIS door — pushed, the room is under the shell's copy
-            // and a second listener would buzz twice.
-            .background(DSHapticSink())
         }
     }
 
@@ -474,34 +396,9 @@ extension FeedScreen {
             chrome.editNote(thing.id, typing: false)
             return
         }
-        if Self.opensAsDocPage(thing) {
-            withAnimation(DS.Motion.standard) { chrome.docToRead = thing.id }
-            return
-        }
-        // A CLAUDE CODE SESSION OPENS WHERE IT RUNS (2026-12-06): the row
-        // already says all Casberi holds of it, and what you do next (answer
-        // it, read the diff) happens in the session, so a sheet was one
-        // tap more for nothing. The Claude app takes the link if installed.
-        if let url = Self.sessionURL(thing) {
-            openExternal(url)
-            return
-        }
         let walk = rowWalk
         guard !detail.present(thing, walk: walk) else { return }
         feedSheet = .thing(thing, walk: walk)
-    }
-
-    /// Whether a tap opens this thing on the Fileverse doc page (prd §1346):
-    /// a doc whose words were read (a row landed before its body has none).
-    static func opensAsDocPage(_ thing: Thing) -> Bool {
-        thing.isLive && thing.source == FileverseLive.source && !(thing.enrichedText ?? "").isEmpty
-    }
-
-    /// A Claude Code cloud session's own page, which a tap opens.
-    static func sessionURL(_ thing: Thing) -> URL? {
-        guard thing.isLive, FeedLook.isCloudSession(thing.sourceRef),
-              let link = thing.externalLink, link.hasPrefix("https://claude.ai/code/") else { return nil }
-        return URL(string: link)
     }
 
     /// Whether a tap opens this thing on the note page (prd §1099).
@@ -523,7 +420,6 @@ extension FeedScreen {
     private var rowWalk: WalkScope {
         WalkScope.feed(source: source, tag: filter.tag,
                        narrowed: Pinboard.isPinnedRoom(source)
-                           || (roomTakesWalletScope && (selectedWallet != nil || walletOnFollowing))
-                           || personScoped)
+                           || (roomTakesWalletScope && (selectedWallet != nil || walletOnFollowing)))
     }
 }

@@ -185,11 +185,11 @@ let asksSuite = "subs-selftest-\(ProcessInfo.processInfo.processIdentifier)"
 let asks = UserDefaults(suiteName: asksSuite)!
 // A pid is reused, and a suite outlives its run: start empty, leave nothing.
 asks.removePersistentDomain(forName: asksSuite)
-check(SubscriptionPlans.shouldAsk("Todoist", tracked: [], defaults: asks), "a first connect of a plan app asks")
+check(SubscriptionPlans.shouldAsk("Coinbase", tracked: [], defaults: asks), "a first connect of a plan app asks")
 check(!SubscriptionPlans.shouldAsk("Photos", tracked: [], defaults: asks), "an app with no plan never asks")
-check(!SubscriptionPlans.shouldAsk("Notion", tracked: ["Notion"], defaults: asks), "a plan already tracked never asks")
-SubscriptionPlans.markAsked("Todoist", defaults: asks)
-check(!SubscriptionPlans.shouldAsk("Todoist", tracked: [], defaults: asks), "an app asks once, ever")
+check(!SubscriptionPlans.shouldAsk("Acorns", tracked: ["Acorns"], defaults: asks), "a plan already tracked never asks")
+SubscriptionPlans.markAsked("Coinbase", defaults: asks)
+check(!SubscriptionPlans.shouldAsk("Coinbase", tracked: [], defaults: asks), "an app asks once, ever")
 
 asks.removePersistentDomain(forName: asksSuite)
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }

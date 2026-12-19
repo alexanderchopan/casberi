@@ -68,8 +68,15 @@ guard "the reception block is drawn by the sheet" \
 # was set at `body20` in `textSecondary` and cut at twelve lines. If a note
 # reaches it again, every entry prints twice — the second time worse — and
 # nothing on screen says so.
-guard "a note never falls through to the generic content view" \
-  'socialShape != \.person && noteShape == nil' "$VIEW"
+python3 - "$VIEW" <<'PY' || fail=1
+import re, sys
+src = open(sys.argv[1]).read()
+m = re.search(r'let shapeHasBody: Bool = (.*?)\n\s*(?://|let )', src, re.S)
+if not m or not re.search(r'&& noteShape == nil\b', m.group(1)):
+    print("  \u2717 a note never falls through to the generic content view")
+    sys.exit(1)
+print("  \u2713 a note never falls through to the generic content view")
+PY
 # …except a voice note, whose player and transcript belong together.
 guard "a voice note keeps its player" \
   'noteShape == \.entry, thing\.kind == \.voice' "$VIEW"
@@ -157,9 +164,8 @@ for block in catalog.split("Offer(")[1:]:
     name = re.search(r'name:\s*"([^"]+)"', block)
     if name and re.search(r'group:\s*"Notes"', block):
         offers.add(name.group(1))
-if not offers:
-    print("  \u2717 no catalog Notes seats found — the group was renamed")
-    sys.exit(1)
+# No catalog app is in the Notes group since money-only (2026-12-19); one that
+# joins it again must still be listed.
 listed = set(re.findall(r'"([^"]+)"', re.search(
     r'static let sources: Set<String> = \[(.*?)\]', source, re.S).group(1)))
 # Notion joined the Notes category (prd §1358) but its rows are pages, read

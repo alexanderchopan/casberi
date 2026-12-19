@@ -108,41 +108,6 @@
         }
       }
     },
-    "NSCalendarsFullAccessUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi reads your events so your day lands as things."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi lee tus eventos para que tu día llegue como cosas."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi は予定を読み込み、あなたの一日を thing として届けます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi는 일정을 읽어 하루가 항목으로 들어오게 해요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi 会读取你的日程，让你的一天作为内容进来。"
-          }
-        }
-      }
-    },
     "NSCameraUsageDescription": {
       "extractionState": "manual",
       "localizations": {
@@ -361,31 +326,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi reaches your own node or your own model at the address you give it, when it is on your network."
+            "value": "Casberi reaches your own node at the address you give it, when it is on your network."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi llega a tu propio nodo o a tu propio modelo en la dirección que le des, cuando está en tu red."
+            "value": "Casberi llega a tu propio nodo en la dirección que le des, cuando está en tu red."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi は、指定されたアドレスにある自分のノードや自分のモデルに、それが同じネットワーク上にあるときに接続します。"
+            "value": "Casberi は、指定されたアドレスにある自分のノードに、それが同じネットワーク上にあるときに接続します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi는 입력한 주소에 있는 내 노드나 내 모델에, 그것이 같은 네트워크에 있을 때 연결해요."
+            "value": "Casberi는 입력한 주소에 있는 내 노드에, 그것이 같은 네트워크에 있을 때 연결해요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "当你自己的节点或你自己的模型在你的网络上时，Casberi 会在你提供的地址连接它。"
+            "value": "当你自己的节点在你的网络上时，Casberi 会在你提供的地址连接它。"
           }
         }
       }
@@ -466,31 +431,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi reads your reminders so your list lands as things, and keeps a reminder you set from a note."
+            "value": "Casberi keeps a reminder you set from a note."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi lee tus recordatorios para que tu lista llegue como cosas, y guarda un recordatorio que creas desde una nota."
+            "value": "Casberi guarda un recordatorio que creas desde una nota."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi はリマインダーを読み込み、あなたのリストを thing として届け、メモから設定したリマインダーを保存します。"
+            "value": "Casberi はメモから設定したリマインダーを保存します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi는 미리 알림을 읽어 목록이 항목으로 들어오게 하고, 메모에서 설정한 미리 알림을 저장해요."
+            "value": "Casberi는 메모에서 설정한 미리 알림을 저장해요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi 会读取你的提醒事项，让你的清单作为内容进来，并保存你从笔记设置的提醒。"
+            "value": "Casberi 会保存你从笔记设置的提醒。"
           }
         }
       }

@@ -4,7 +4,6 @@
 # PostHog feed-room heads (prd §298, 2026-08-04):
 #
 #   Casberi/Casberi/Model/StripeRoom.swift
-#   Casberi/Casberi/Model/PostHogRoom.swift
 #
 # Both are Foundation-only BY DESIGN, so both are compiled WHOLE AND UNMODIFIED
 # rather than extracted — the strongest form of "the harness ran the shipped
@@ -33,9 +32,8 @@ cd "$(dirname "$0")/.."
 STRIPE="Casberi/Casberi/Model/StripeRoom.swift"
 # The runway arithmetic StripeRoom now forwards to.
 SHARED_RUNWAY="Casberi/Casberi/Model/RoomRunway.swift"
-POSTHOG="Casberi/Casberi/Model/PostHogRoom.swift"
 QUIET="Casberi/Casberi/Model/RoomQuiet.swift"
-for f in "$STRIPE" "$POSTHOG" "$QUIET"; do
+for f in "$STRIPE" "$QUIET"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -44,9 +42,7 @@ done
 # `ranked` is worthless if the card draws its own order, and a perfect
 # `position` is worthless if the source never filters the window.
 SRC_STRIPE="Casberi/Casberi/Model/StripeRoomSource.swift"
-SRC_POSTHOG="Casberi/Casberi/Model/PostHogRoomSource.swift"
 CARD_STRIPE="Casberi/Casberi/Screens/StripeRoomCard.swift"
-CARD_POSTHOG="Casberi/Casberi/Screens/PostHogRoomCard.swift"
 # FeedScreen is split across files (prd §718). Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
@@ -58,20 +54,10 @@ grep -q 'items.sort { $0.days < $1.days }' "$SRC_STRIPE" \
   || { echo "✗ Stripe deadlines no longer sort soonest-first — the rail and the rows would disagree about the lead"; exit 1; }
 grep -q 'things.live' "$SRC_STRIPE" \
   || { echo "✗ StripeRoomSource no longer filters live at the boundary (corollary 4)"; exit 1; }
-grep -q 'things.live' "$SRC_POSTHOG" \
-  || { echo "✗ PostHogRoomSource no longer filters live at the boundary (corollary 4)"; exit 1; }
-grep -q 'guard reading.fetchedAt != nil else { unread += 1; continue }' "$SRC_POSTHOG" \
-  || { echo "✗ an unread metric is no longer counted separately — a fresh install would draw empty discs as data"; exit 1; }
-grep -q 'PostHogRoom.ranked(metrics)' "$SRC_POSTHOG" \
-  || { echo "✗ PostHog metrics are no longer ranked — a silent metric would sort by volume it no longer has"; exit 1; }
-grep -q 'room.metrics.prefix(PostHogRoomSource.discCap)' "$CARD_POSTHOG" \
-  || { echo "✗ the PostHog card no longer honours the disc cap"; exit 1; }
 grep -q 'StripeRoom.position(days: item.days, span: span)' "$CARD_STRIPE" \
   || { echo "✗ the Stripe rail no longer places marks through the shipped position()"; exit 1; }
 grep -q 'case .stripe(let room)' "$FEED" \
   || { echo "✗ the Stripe head is no longer rendered from the sourceHead chain"; exit 1; }
-grep -q 'case .posthog(let room)' "$FEED" \
-  || { echo "✗ the PostHog head is no longer rendered from the sourceHead chain"; exit 1; }
 # ONE FIGURE HEIGHT AND ONE ROW CAP FOR EVERY CHART HEAD (prd §751).
 HEADDS="Casberi/Casberi/Design/DSRoomHead.swift"
 grep -q 'static let figureHeight: CGFloat = 56' "$HEADDS" \
@@ -99,8 +85,6 @@ done
 # The §219 failure inverted — see the probe's own comment.
 grep -q 'note("stripeHead"' "$PROBES" \
   || { echo "✗ -roomInsightProbe no longer mirrors the Stripe head; it would report 'leads with NOTHING'"; exit 1; }
-grep -q 'note("posthogHead"' "$PROBES" \
-  || { echo "✗ -roomInsightProbe no longer mirrors the PostHog head; it would report 'leads with NOTHING'"; exit 1; }
 # RoomQuiet.Seat MIRRORS BridgeApp.Status (which lives in a SwiftUI file and so
 # can't be compiled here). A status added there without a case here would fall
 # into `.none` and silently restore the generic "connect an app" copy for the
@@ -266,66 +250,6 @@ check("the headline counts every deadline in the window, not just the drawn ones
         == "9 deadlines ahead")
 
 print("")
-print("PostHog — the ordering, which is the whole judgement")
-func metric(_ name: String, _ series: [Int], total: Int = 500, silent: Bool = false) -> PostHogRoom.Metric {
-    PostHogRoom.Metric(event: name, series: series, total: total,
-                       change: PostHogRoom.change(series), silent: silent)
-}
-let busy = metric("signed_up", Array(repeating: 40, count: 14))
-let quiet = metric("checkout", Array(repeating: 1, count: 14))
-let stopped = metric("deploy", Array(repeating: 0, count: 14), silent: true)
-// A metric that STOPPED is the finding, and it is exactly the one a volume
-// sort buries — it has no volume left.
-check("a silent metric leads a busy one",
-      PostHogRoom.ranked([busy, stopped]).first?.event == "deploy")
-check("otherwise the busiest week leads",
-      PostHogRoom.ranked([quiet, busy]).first?.event == "signed_up")
-check("ties fall back to the name so the roster can't reshuffle",
-      PostHogRoom.ranked([metric("b", [1]), metric("a", [1])]).map(\.event) == ["a", "b"])
-check("this week is the last seven days only",
-      PostHogRoom.week([100, 100, 1, 1, 1, 1, 1, 1, 1]) == 7)
-
-print("")
-print("PostHog — the change may only be claimed when knowable")
-check("under a fortnight there is no claim", PostHogRoom.change(Array(repeating: 5, count: 13)) == nil)
-check("a zero prior week is not an infinite rise",
-      PostHogRoom.change([0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5]) == nil)
-check("a real doubling reads as one",
-      PostHogRoom.change([1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2]).map { abs($0 - 1) < 0.0001 } == true)
-check("a real halving reads negative",
-      (PostHogRoom.change([2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1]) ?? 0) < 0)
-
-print("")
-print("PostHog — words")
-let oneSilent = PostHogRoom(metrics: [stopped, busy], unread: 0)
-check("one silent metric is named",
-      PostHogRoom.headline(oneSilent) == "deploy has stopped firing")
-check("several silent metrics are counted",
-      PostHogRoom.headline(PostHogRoom(metrics: [stopped, metric("x", [0], silent: true)], unread: 0))
-        == "2 metrics have stopped firing")
-check("a single healthy metric is named",
-      PostHogRoom.headline(PostHogRoom(metrics: [busy], unread: 0)) == "Following signed_up")
-check("several healthy metrics are counted",
-      PostHogRoom.headline(PostHogRoom(metrics: [busy, quiet], unread: 0)) == "Following 2 metrics")
-// Never read is not never happened.
-check("a device that has read nothing says so",
-      PostHogRoom.note(PostHogRoom(metrics: [metric("a", [], total: 0)], unread: 2),
-                       nextRung: { _ in 100 }) == "Not read on this device yet")
-check("a metric at zero doesn't claim progress",
-      PostHogRoom.note(PostHogRoom(metrics: [metric("a", [0], total: 0)], unread: 0),
-                       nextRung: { _ in 100 }) == "Nothing counted yet")
-check("the leading metric states its next rung",
-      PostHogRoom.note(PostHogRoom(metrics: [busy], unread: 0), nextRung: { _ in 1000 })
-        == "signed_up is at 500 of 1K")
-check("compact drops a trailing zero", PostHogRoom.compact(1000) == "1K")
-check("compact keeps a real decimal", PostHogRoom.compact(1200) == "1.2K")
-check("compact reaches millions", PostHogRoom.compact(2_000_000) == "2M")
-check("small numbers stay plain", PostHogRoom.compact(940) == "940")
-check("a full roster says nothing", PostHogRoom.coverageNote(shown: 3, total: 3, unread: 0) == nil)
-check("undrawn and unread are named separately",
-      PostHogRoom.coverageNote(shown: 4, total: 6, unread: 2) == "2 more followed · 2 not read yet")
-
-print("")
 print("RoomQuiet — what an empty room says")
 // The case the old copy actively hid: a refused token rendering as a cheerful
 // invitation to connect the thing that is already connected and broken.
@@ -372,10 +296,10 @@ build() {
   # so this file was proven equivalent run-for-run by
   # `scripts/support/harness-opt-probe.sh` before the swap (2026-09-05, 1.5x faster).
   # Re-probe before trusting it again after adding mutations.
-  swiftc -Onone -o "$TMP/rh-selftest" "$1" "$2" "$3" "$SHARED_RUNWAY" "$TMP/main.swift" 2>"$TMP/build.log"
+  swiftc -Onone -o "$TMP/rh-selftest" "$1" "$2" "$SHARED_RUNWAY" "$TMP/main.swift" 2>"$TMP/build.log"
 }
 
-if ! build "$STRIPE" "$POSTHOG" "$QUIET"; then
+if ! build "$STRIPE" "$QUIET"; then
   echo "✗ harness failed to compile against the shipped source"
   grep -E 'error:' "$TMP/build.log" | head -20
   exit 1
@@ -391,10 +315,9 @@ echo "Mutations (each must break something)"
 
 mutate() {
   local name="$1" file="$2" from="$3" to="$4"
-  local a="$TMP/mut-stripe.swift" b="$TMP/mut-posthog.swift" c="$TMP/mut-quiet.swift"
-  cp "$STRIPE" "$a"; cp "$POSTHOG" "$b"; cp "$QUIET" "$c"
+  local a="$TMP/mut-stripe.swift" c="$TMP/mut-quiet.swift"
+  cp "$STRIPE" "$a"; cp "$QUIET" "$c"
   local target="$a"
-  [[ "$file" == "posthog" ]] && target="$b"
   [[ "$file" == "quiet" ]] && target="$c"
   # Literal, via argv — NOT interpolated into a regex. Both the shipped
   # snippets and their replacements are Swift, full of parentheses, slashes and
@@ -412,7 +335,7 @@ PY
   if [[ $? -ne 0 ]] || ! grep -qF -- "$to" "$target"; then
     echo "  ✗ $name — the mutation did not apply (the shipped source moved)"; exit 1
   fi
-  if ! swiftc -Onone -o "$TMP/mut" "$a" "$b" "$c" "$SHARED_RUNWAY" "$TMP/main.swift" 2>/dev/null; then
+  if ! swiftc -Onone -o "$TMP/mut" "$a" "$c" "$SHARED_RUNWAY" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if "$TMP/mut" > /dev/null 2>&1; then
@@ -453,23 +376,6 @@ mutate "the headline counts drawn rows instead of the window" stripe \
 mutate "read-and-zero collapses back into never-read" stripe \
   'var isEmpty: Bool { !balanceRead && items.isEmpty && !stopped }' \
   'var isEmpty: Bool { available == nil && items.isEmpty && !stopped }'
-# §223's whole point: the metric that stopped is the finding.
-mutate "silent metrics no longer lead" posthog \
-  'if a.silent != b.silent { return a.silent }' \
-  'if a.silent != b.silent { return b.silent }'
-# A zero prior week dividing into an infinite rise.
-mutate "a zero prior week divides anyway" posthog \
-  'guard lastWeek > 0 else { return nil }' \
-  'let lastWeek = max(lastWeek, 1)'
-# Fourteen days is the minimum that can support a week-over-week claim.
-mutate "a change claimed on half the series it needs" posthog \
-  'guard series.count >= 14 else { return nil }' \
-  'guard series.count >= 7 else { return nil }'
-# Unread and empty are indistinguishable, and only one of them is a fact.
-mutate "an unread device no longer says so" posthog \
-  'if room.unread > 0, room.metrics.allSatisfy({ $0.series.isEmpty }) {' \
-  'if false {'
-
 # The failure the whole RoomQuiet type exists to stop.
 mutate "a broken bridge falls back to the generic invitation" quiet \
   'case .attention:' \

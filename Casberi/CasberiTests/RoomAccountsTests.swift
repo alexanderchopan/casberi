@@ -54,25 +54,19 @@ struct RoomAccountsTests {
         for room in [CategoryFold.walletRoom, "Markets"] {
             #expect(RoomAccounts.host(ofSource: room) == nil, "\(room) stays its own room")
         }
-        // The networks folded into Social with §1068, so Bluesky has a host now.
-        #expect(RoomAccounts.host(ofSource: "Bluesky")?.room == RoomAccounts.socialRoom)
+        // Contacts is Social's (§1068), the one app left there.
+        #expect(RoomAccounts.host(ofSource: "Contacts")?.room == RoomAccounts.socialRoom)
     }
 
     // MARK: - Media's Read half (prd §1052, folded into Media by §1204)
 
-    /// Reading's apps are Media's Read half: the catalogue's Reading and Saves
-    /// members, A to Z, NerdWallet, L2BEAT and Walletbeat among them, filed
-    /// under Media, and no Wallet or Play app among them.
+    /// Media holds the two readers of money news (money only, 2026-12-19),
+    /// both in its Read half, A to Z, and no Wallet app.
     @Test func readHalfListsReadingsAppsAToZ() {
         let names = RoomAccounts.seats(for: RoomAccounts.readingRoom).map(\.name)
-        for app in ["RSS", "Substack", "Bookmarks",
-                    "NerdWallet", "ETHBEAT", "Walletbeat"] {
-            #expect(names.contains(app), "\(app) is in Media's Read half")
-        }
-        #expect(!names.contains("Safe"))
-        #expect(!names.contains("YouTube"), "a Play app is not Read")
-        #expect(names == names.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
-        #expect(BridgeCatalog.category(forSource: "NerdWallet") == "Media")
+        #expect(names == ["ETHBEAT", "Walletbeat"])
+        #expect(RoomAccounts.seats(for: RoomAccounts.mediaRoom).map(\.name) == names)
+        #expect(BridgeCatalog.category(forSource: "Walletbeat") == "Media")
     }
 
     /// A reading app lands in Media, scoped to it; a share stamped "Reading"
@@ -82,101 +76,46 @@ struct RoomAccountsTests {
         #expect(host.room == RoomAccounts.mediaRoom)
         #expect(host.seat.owns("ETHBEAT"))
         #expect(!host.seat.owns("Walletbeat"))
-        #expect(RoomAccounts.rides(room: RoomAccounts.mediaRoom, source: "RSS"))
+        #expect(RoomAccounts.rides(room: RoomAccounts.mediaRoom, source: "Walletbeat"))
         #expect(RoomAccounts.rides(room: RoomAccounts.mediaRoom, source: RoomAccounts.readingRoom))
-        #expect(!RoomAccounts.rides(room: RoomAccounts.mediaRoom, source: "GitHub"))
+        #expect(!RoomAccounts.rides(room: RoomAccounts.mediaRoom, source: "Stripe"))
         #expect(RoomAccounts.readSources.contains(RoomAccounts.readingRoom))
-        #expect(RoomAccounts.readSources.contains("RSS"))
-        #expect(!RoomAccounts.readSources.contains("YouTube"))
+        #expect(RoomAccounts.readSources.contains("ETHBEAT"))
+        #expect(!RoomAccounts.readSources.contains("Stripe"))
         #expect(!RoomAccounts.mergedRooms.contains(RoomAccounts.readingRoom))
         #expect(BridgeCatalog.category(forSource: RoomAccounts.readingRoom) == "Media")
     }
 
-    // MARK: - Agents (prd §1054)
+    // MARK: - The categories (2026-12-05; money only 2026-12-19)
 
-    /// Every agent is a seat of Agents, keyed or imported, and each agent
-    /// provider's name is one of them — so New's pick always has a seat.
-    @Test func agentsHoldsEveryAgent() {
-        let names = Set(RoomAccounts.seats(for: RoomAccounts.agentsRoom).map(\.name))
-        for provider in AgentProvider.allCases {
-            #expect(names.contains(provider.agent), "\(provider.agent) is in Agents")
-        }
-        #expect(names.contains("Claude Code"))
-        #expect(RoomAccounts.host(ofSource: "Claude")?.room == RoomAccounts.agentsRoom)
-        #expect(AgentRoomScope.new.label == "New")
-    }
-
-    // MARK: - Media (prd §1055)
-
-    /// Media holds the watching, listening, games and pictures apps, Photos
-    /// included (§1050b), and Photos is no longer Life's.
-    @Test func mediaHoldsPhotosAndTheMediaApps() {
-        let names = Set(RoomAccounts.seats(for: RoomAccounts.mediaRoom).map(\.name))
-        for app in ["YouTube", "Twitch", "Podcasts", "Steam", "Pinterest", "Photos"] {
-            #expect(names.contains(app), "\(app) is in Media")
-        }
-        #expect(BridgeCatalog.category(forSource: "Photos") == "Media")
-        #expect(RoomAccounts.host(ofSource: "YouTube")?.room == RoomAccounts.mediaRoom)
-    }
-
-    // MARK: - The six categories (2026-12-05)
-
-    /// Six categories: Wallet, Build, Agents, Social, Media, Life. Day and
-    /// Notes are no categories; their apps file under Life and still stand
-    /// in the Feed's Day and Notes sections (an icon of Day's opens Day, one
-    /// you write in opens Notes, `Pinboard.room`, §975). Life's room holds
-    /// what neither takes. Mail is Social's; Photos is Media's.
-    @Test @MainActor func sixCategories() {
-        #expect(BridgeCatalog.categories.map(\.name) == ["Wallet", "Build", "Agents", "Social", "Media", "Life"])
-        #expect(CategoryOrder.defaultOrder == ["Wallet", "Build", "Agents", "Social", "Media", "Life"])
-        let life = Set(RoomAccounts.seats(for: RoomAccounts.lifeRoom).map(\.name))
-        let day = Set(RoomAccounts.seats(for: RoomAccounts.dayRoom).map(\.name))
-        for app in ["Files", "Dropbox"] {
-            #expect(life.contains(app), "\(app) is in Life")
-        }
-        #expect(day == ["Calendar", "Reminders", "Todoist", "Cal.com", "Calendly"])
-        #expect(day.isDisjoint(with: life), "Day's apps stand in Day, not Life's room")
-        for app in day {
-            #expect(BridgeCatalog.category(forSource: app) == "Life", "\(app) files under Life")
-            #expect(RoomAccounts.host(ofSource: app)?.room == RoomAccounts.dayRoom, "\(app) opens Day")
-            #expect(RoomAccounts.isDaySource(app))
-        }
-        for app in ["Obsidian", "Apple Journal", "Day One", "Notion"] {
-            #expect(!life.contains(app), "\(app) stands in Notes")
-            #expect(BridgeCatalog.category(forSource: app) == "Life", "\(app) files under Life")
-            #expect(RoomAccounts.host(ofSource: app)?.room == Pinboard.room, "\(app) opens Notes")
-        }
-        for app in ["Gmail", "iCloud Mail"] {
-            #expect(BridgeCatalog.category(forSource: app) == "Social", "\(app) files under Social")
-            #expect(RoomAccounts.host(ofSource: app)?.room == RoomAccounts.socialRoom)
-        }
-        #expect(!RoomAccounts.isDaySource("Gmail"))
-        #expect(!life.contains("Photos"))
-        #expect(BridgeCatalog.category(forSource: "Photos") == RoomAccounts.mediaRoom)
+    /// Five categories: Wallet, Build, Social, Media, Life. Agents went with
+    /// its apps, and Life holds no app: your own notes file under it.
+    @Test @MainActor func theCategories() {
+        #expect(BridgeCatalog.categories.map(\.name) == ["Wallet", "Build", "Social", "Media", "Life"])
+        #expect(CategoryOrder.defaultOrder == ["Wallet", "Build", "Social", "Media", "Life"])
+        #expect(RoomAccounts.seats(for: RoomAccounts.lifeRoom).isEmpty)
+        #expect(RoomAccounts.seats(for: RoomAccounts.dayRoom).isEmpty)
+        #expect(BridgeCatalog.category(forSource: "Contacts") == "Social")
+        #expect(RoomAccounts.seats(for: RoomAccounts.socialRoom).map(\.name) == ["Contacts"])
         #expect(BridgeCatalog.notesCategory == "Life")
         #expect(BridgeCatalog.notesCategory != Pinboard.room, "the room's id is not the category (§975)")
         #expect(RoomAccounts.workRoom == "Build")
     }
 
-    /// A stored order from before the six: Work becomes Build, Day and Notes
-    /// become Life at the earliest slot either held, the rest stands.
-    @MainActor @Test func aStoredOrderBecomesTheSix() {
+    /// A stored order from before: Work becomes Build, Day and Notes become
+    /// Life at the earliest slot either held, a category that left (Agents)
+    /// is dropped, the rest stands.
+    @MainActor @Test func aStoredOrderBecomesTheCategories() {
         #expect(CategoryOrder.reconcile(["Media", "Day", "Work", "Notes", "Wallet", "Life", "Agents", "Social"])
-                == ["Media", "Life", "Build", "Wallet", "Agents", "Social"])
+                == ["Media", "Life", "Build", "Wallet", "Social"])
     }
 
     // MARK: - Work (prd §1057)
 
-    /// Every builder seat stays, Dodo Payments moved in from the Wallet
-    /// shelf, and Watching follows only through seats Build holds (prd §1118).
+    /// Build holds the apps that show money you earn.
     @Test func workHoldsEveryBuilderSeat() {
-        let work = Set(RoomAccounts.seats(for: RoomAccounts.workRoom).map(\.name))
-        for app in ["GitHub", "GitLab", "Hugging Face", "Linear", "Jira", "Trello",
-                    "Slack", "Sentry", "Vercel", "PagerDuty", "Cloudflare", "AWS",
-                    "npm", "PyPI", "App Store Connect", "PostHog", "Stripe", "Polar",
-                    "Dodo Payments"] {
-            #expect(work.contains(app), "\(app) is in Build")
-        }
+        let work = RoomAccounts.seats(for: RoomAccounts.workRoom).map(\.name)
+        #expect(work == ["App Store Connect", "Dodo Payments", "Polar", "Stripe"])
         #expect(Set(FollowingReading.seats(.work)).isSubset(of: work))
         #expect(RoomAccounts.host(ofSource: "Dodo Payments")?.room == RoomAccounts.workRoom)
     }
@@ -203,7 +142,6 @@ struct RoomAccountsTests {
     /// Social became one room too (prd §1068).
     @Test func socialIsItsCategory() {
         #expect(RoomAccounts.room(ofCategory: "Social") == RoomAccounts.socialRoom)
-        #expect(SocialRoom.mergedRoom == RoomAccounts.socialRoom)
     }
 
     /// The query, the history screen and the row filter read one list.

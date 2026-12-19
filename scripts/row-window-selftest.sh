@@ -4,7 +4,7 @@
 # a sheet drag ten seconds of wall clock (prd §657, build 539's watchdog):
 #
 #   Casberi/Casberi/Model/RowWindow.swift
-#   Casberi/Casberi/Screens/PersonRoomScreen.swift
+#   Casberi/Casberi/Screens/AccountPage.swift
 #
 # WHY A HARNESS AND NOT A LIVE CHECK. Nothing on this machine can produce the
 # input. The failure needs a corpus with thousands of rows about ONE person (an
@@ -18,7 +18,7 @@
 #   · the opener is drawn when and only when rows were held back (§83: a
 #     control that reveals nothing is a dead control)
 #   · a step opens exactly one more screenful, and the growth stays linear
-#   · the person room draws THROUGH the window, not around it
+#   · the account page draws THROUGH the window, not around it
 #
 # `RowWindow.swift` is Foundation-only by design and is compiled WHOLE AND
 # UNMODIFIED below — the strongest form of "the harness ran the shipped logic".
@@ -29,55 +29,17 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 WINDOW="Casberi/Casberi/Model/RowWindow.swift"
-ROOM="Casberi/Casberi/Screens/PersonRoomScreen.swift"
 # FeedScreen is split across files (prd §718). Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
 cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+*.swift > "$FEED"
 ACCOUNT="Casberi/Casberi/Screens/AccountPage.swift"
-for f in "$WINDOW" "$ROOM" "$FEED" "$ACCOUNT"; do
+for f in "$WINDOW" "$FEED" "$ACCOUNT"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
 # --- drift guards -----------------------------------------------------------
-# The arithmetic below is worthless if the room draws around it. These read the
-# WIRING, which no compiled function can prove about itself.
-#
-# A NEGATIVE sweep reads a COMMENT-STRIPPED copy, and that is not a nicety
-# — this repo has paid for it twice (`category-fold-selftest.sh`'s "the
-# Obsidian/Cursor lesson, third time"; `ondevice-selftest.sh` "earned again
-# here on this guard's first run"). Both files below document §657 by NAMING
-# the shape they must no longer have, so a guard grepping raw source fires on
-# the prose explaining it. The positive greps read the raw file on purpose: a
-# rule spelled only in a comment is not wiring.
-STRIPPED=$(mktemp)
-trap 'rm -f "$STRIPPED"' EXIT
-sed -E 's://.*$::' "$ROOM" > "$STRIPPED"
-
-grep -q 'RowWindow.slice(posts.live, steps: windowSteps)' "$ROOM" \
-  || { echo "✗ the person room no longer slices its rows through RowWindow — the list is unbounded again (prd §657)"; exit 1; }
-grep -q 'ForEach(window.shown.keyed)' "$ROOM" \
-  || { echo "✗ the person room's ForEach no longer draws the window's own rows"; exit 1; }
-grep -qE 'ForEach\((posts|merged)' "$STRIPPED" \
-  && { echo "✗ the person room draws the unwindowed array again — this is build 539's own line"; exit 1; }
-# The SORT runs in `load()`, never in the body. Sorting is n log n
-# stored-property reads on live models, and a sheet drag evaluates the body per
-# offset change. (The memoised merge of posts and onchain moves went with the
-# Farcaster seat, prd §1110; the room is the posts alone, sorted once.)
-grep -qE 'RowWindow.slice\([^)]*sorted' "$STRIPPED" \
-  && { echo "✗ the body sorts the room for itself — sort once in load()"; exit 1; }
-# The opener must be a TAP. `.onAppear` growth is a runaway (the feed's
-# `olderRow` carries the measurement: 12% → 60% of main-thread samples).
-grep -q 'windowSteps += 1' "$ROOM" \
-  || { echo "✗ nothing opens the window — the rows past the first screenful are unreachable"; exit 1; }
-grep -q 'onAppear.*windowSteps' "$STRIPPED" \
-  && { echo "✗ the window grows on appearance — that feeds its own trigger and costs more than it saves"; exit 1; }
-# The opener fires a haptic, and a sheet covers the shell's listener. The
-# `.person` route mounts one; without it the tap is silent on the room's own
-# primary door (`/code-review` finding, 2026-09-08).
-grep -q 'DSHapticSink()' "$FEED" \
-  || { echo "✗ the person-room sheet no longer mounts a haptic listener — Show older's tap would be silent"; exit 1; }
 
 # --- the account-page chassis (prd §710) ------------------------------------
 # The SECOND surface of build 539's class, and the one that reaches 55 screens
@@ -87,11 +49,11 @@ grep -q 'DSHapticSink()' "$FEED" \
 # (hundreds of rows), which is how it was reported; the chassis's own doc
 # already anticipated "a hundred and forty accounts".
 #
-# Read on a COMMENT-STRIPPED copy for the negative, same as the room above —
+# Read on a COMMENT-STRIPPED copy for the negative, a negative guard —
 # this file now documents §710 by naming the shape it must not have.
 ASTRIPPED=$(mktemp)
 sed -E 's://.*$::' "$ACCOUNT" > "$ASTRIPPED"
-trap 'rm -f "$STRIPPED" "$ASTRIPPED"' EXIT
+trap 'rm -f "$ASTRIPPED"' EXIT
 
 grep -q 'RowWindow.slice(active + quiet, steps: windowSteps)' "$ACCOUNT" \
   || { echo "✗ the account page no longer slices its roster through RowWindow — all 55 pages are unbounded inside a draggable sheet again (prd §710)"; exit 1; }
@@ -116,7 +78,7 @@ grep -qF 'AccountPageShape.watchingLabel(rows.filter(\.watched).count)' "$ACCOUN
   || { echo "✗ Watching · N no longer counts the whole roster — a window's own count is not the fact that row states (§83)"; exit 1; }
 
 TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"; rm -f "$STRIPPED" "$ASTRIPPED"' EXIT
+trap 'rm -rf "$TMP"; rm -f "$ASTRIPPED"' EXIT
 
 cat > "$TMP/main.swift" <<'SWIFT'
 import Foundation

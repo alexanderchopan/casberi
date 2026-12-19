@@ -35,7 +35,7 @@ Every check has a `--self-test` proving it can fail. What each one catches is in
 | Demo art | `demo-art/`, `make-demo-art.swift`, `make-demo-avatars.swift`, `wallet-video/` |
 | Performance | `perf.sh`, `main-thread-profile.sh` |
 | Repo upkeep | `repo-sync.sh`, `branch-prune.sh`, `disk-sweep.sh`, `worker-gate.py`, `file-findings.py` |
-| Probes | `wc-handshake.sh`, `wc-wallet/`, `fileverse-probe/`, `direct-swap-record.py` |
+| Probes | `wc-handshake.sh`, `wc-wallet/`, `direct-swap-record.py` |
 
 ## Folders
 

@@ -50,8 +50,7 @@ RAIL="Casberi/Casberi/Design/DSRunwayRail.swift"
 for pair in \
   "Casberi/Casberi/Model/StripeRoom.swift:StripeRoom" \
   "Casberi/Casberi/Model/PolarRoom.swift:PolarRoom" \
-  "Casberi/Casberi/Model/DodoPaymentsRoom.swift:DodoPaymentsRoom" \
-  "Casberi/Casberi/Model/CloudflareRunway.swift:CloudflareRunway"; do
+  "Casberi/Casberi/Model/DodoPaymentsRoom.swift:DodoPaymentsRoom"; do
   f="${pair%%:*}"; n="${pair##*:}"
   grep -q 'RoomRunway.position(days: days, span: span)' "$f" \
     || { echo "✗ $n.position no longer forwards to RoomRunway — a second copy of the clamp is the drift this file exists to end"; exit 1; }
@@ -61,9 +60,7 @@ for pair in \
   fi
 done
 
-# The three rooms that share the ladder and the label (Cloudflare deliberately
-# does not — its span is floored at its own fetch window and rounded to 30-day
-# boundaries, and its label stays days-only so the window reads as the window).
+# The three rooms that share the ladder and the label.
 for pair in \
   "Casberi/Casberi/Model/StripeRoom.swift:StripeRoom" \
   "Casberi/Casberi/Model/PolarRoom.swift:PolarRoom" \
@@ -74,12 +71,6 @@ for pair in \
   grep -q 'RoomRunway.spanLabel(span: span)' "$f" \
     || { echo "✗ $n.spanLabel no longer forwards to RoomRunway"; exit 1; }
 done
-
-# Cloudflare keeps its OWN span and label, and that divergence is deliberate.
-# Guarded so a later tidy-up cannot quietly fold it in: its rail would then be
-# labelled in months and hide that the window is exactly the fetch window.
-grep -q 'guard furthest > 60 else { return 60 }' "Casberi/Casberi/Model/CloudflareRunway.swift" \
-  || { echo "✗ Cloudflare's span no longer floors at its own fetch window"; exit 1; }
 
 # THE RAIL IS SIZED FROM DATA, SO IT ARRIVES (design-motion law), and it is
 # hidden from VoiceOver because every mark is a row below it that speaks.
@@ -115,7 +106,7 @@ check("a deadline far past pins to the start, never off the axis",
 check("a deadline past the span clamps to the end", RoomRunway.position(days: 99, span: 30) == 1)
 check("a zero span can't divide by zero", RoomRunway.position(days: 5, span: 0) == 0)
 check("a negative span can't place anything", RoomRunway.position(days: 5, span: -30) == 0)
-// Cloudflare's case: a row that has already come true belongs at "now".
+// A row that has already come true belongs at "now".
 check("an already-true row pins to now", RoomRunway.position(days: nil, span: 60) == 0)
 check("a nil day on a zero span is still zero", RoomRunway.position(days: nil, span: 0) == 0)
 

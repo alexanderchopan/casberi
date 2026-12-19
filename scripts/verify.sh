@@ -584,27 +584,6 @@ step "Licenses audit"
 "$ROOT/scripts/licenses-audit.py" || fail "a library in Licenses.md has no line, or a line no library — see the output above"
 print -P "%F{green}✓ licenses audit%f"
 
-# AN ACCOUNT MARKED `mine` LANDS ITS OWN REPLIES (2026-09-17). §239's inbound
-# half — who replied to you, who liked your posts — reads through
-# `SocialInbound.ownRecentPosts`, which walks YOUR posts out of the corpus. So
-# what it can see is decided by the account page's landing rule, four files
-# away, and both pages declined replies: Farcaster's `topLevelOnly: true`,
-# Bluesky's `filter=posts_no_replies`. Right for a stranger, and on your own
-# account it meant `landReplies` only ever asked about top-level posts — so
-# every answer to anything you said in a THREAD, which is where nearly all
-# conversation on either network happens, had no source at all. Two
-# correct-looking filters, nothing failing to compile, and no other check here
-# could see it. This pins both filters to the `mine` flag, and pins the two
-# reads that the fix could have broken the other way: `ownRecentPosts` still
-# filtering on a nil `socialContext` (else a reply sent to YOU reads as a post
-# of yours), and `repliesReceived` still keyed on that marker (else your own
-# replies, which now land unmarked, would notify you about yourself).
-step "Social inbound audit"
-"$ROOT/scripts/social-inbound-audit.py" --self-test >/dev/null \
-  || fail "the social-inbound audit's own self-test failed — the check is broken, not the code"
-"$ROOT/scripts/social-inbound-audit.py" || fail "an account marked mine does not land its own replies — see the output above"
-print -P "%F{green}✓ social inbound audit%f"
-
 # The catalogue row's verb and the setup screen's mode chip are ONE fact (prd
 # §653): a dark row says its price — Allow / Sign in / Add key / Import /
 # Connect — from `Offer.mode`, and each screen passes its own `mode:` literal.
@@ -1677,7 +1656,6 @@ harness "Key-shape self-test" "key-shape self-test" "scripts/key-shape-selftest.
 # Your own model (prd §1478): the address rule (http only to a local host, /v1
 # appended, no guessed port), the connect check's status codes, the tool-less
 # memory keyed by address and model, and the answer path's wiring (`OwnModel`).
-harness "Own-model self-test" "own-model self-test" "scripts/own-model-selftest.sh" "the own-model self-test failed — run scripts/own-model-selftest.sh"
 
 # Address safety (`Model/AddressSafety.swift`). Both functions are pure and
 # both fail SILENTLY: a checksum check that answers `unavailable` for
@@ -1774,12 +1752,10 @@ harness "WalletConnect-picker self-test" "wallet-connect-plan self-test" "script
 # and clamp, plus ChatGPT's GRAPH walk, which must recover conversation order
 # rather than dictionary order. A transcript in the wrong order still reads as
 # a transcript.
-harness "Chat-import self-test" "chat-import self-test" "scripts/chatimport-selftest.sh" "the chat-import self-test failed — run scripts/chatimport-selftest.sh"
 
 # Claude Code import (`ClaudeCodeSession`, compiled WHOLE — Foundation-only by
 # design, which is why it is a separate type from the SwiftData landing beside
 # it).
-harness "Claude Code import self-test" "claude code self-test" "scripts/claudecode-selftest.sh" "the Claude Code import self-test failed — run scripts/claudecode-selftest.sh"
 
 
 # Pure-logic self-test for the X work (prd §280). Static, no build, no
@@ -1800,7 +1776,6 @@ harness "X pure-logic self-test" "X pure-logic self-test" "scripts/x-selftest.sh
 # hundred, a year printed as a quantity. It also carries the negative guard that
 # keeps `og:image`'s SIGNED url out of `previewImageURL` — art that 404s within
 # the week, which is precisely what §245 measured and refused.
-harness "Instagram pure-logic self-test" "Instagram pure-logic self-test" "scripts/instagram-selftest.sh" "the Instagram logic self-test failed — run scripts/instagram-selftest.sh"
 
 # The Telegram channel parse (prd §429) — the one read in this tree with NO
 # CONTRACT AT ALL behind it: `t.me/s/<channel>` is somebody's web page, not a
@@ -1816,39 +1791,28 @@ harness "Instagram pure-logic self-test" "Instagram pure-logic self-test" "scrip
 # this post". It also carries the negative guard keeping the view count out:
 # the page publishes it PRE-ROUNDED ("12.6M"), so landing it in an Int would
 # fabricate precision on the one figure that looks most like a fact.
-harness "Telegram pure-logic self-test" "Telegram pure-logic self-test" "scripts/telegram-selftest.sh" "the Telegram logic self-test failed — run scripts/telegram-selftest.sh"
 # TikTok's live door (prd §731): a read must never mark the inbox read, a dead
 # session is a 200 whose body says "Login expired", and the notices' prefix must
 # sit inside `tiktok:` and in Corpus.liveRefPrefixes.
-harness "TikTok live self-test" "TikTok live self-test" "scripts/tiktok-live-selftest.sh" "the TikTok live self-test failed — run scripts/tiktok-live-selftest.sh"
 # Threads' live door (prd §1131): a read never sends the page's mark-seen
 # mutation, a stale query id is found again rather than read as a refusal, and
 # only a refusal clears the session.
-harness "Threads live self-test" "Threads live self-test" "scripts/threads-live-selftest.sh" "the Threads live self-test failed — run scripts/threads-live-selftest.sh"
 # X's notices carry their own time and a landed aggregate is rewritten when its
 # sentence grows (prd §741): every magnitude a time can arrive in, and the rule
 # for when a stored notice moves. A notice stamped with the sweep's clock reads
 # "minutes ago" for a like from hours ago, and nothing on screen can tell.
-harness "X live self-test" "X live self-test" "scripts/x-live-selftest.sh" "the X live self-test failed — run scripts/x-live-selftest.sh"
 # Your X Following timeline (prd §1582): an ad lands as a post, a reply thread
 # lands a stranger's root, your own posts come back as news, a stale post is
 # landed and pruned on every read, an opened post is pruned, or the "New post"
 # notices land beside the posts that replace them.
-harness "X Following self-test" "X Following self-test" "scripts/x-following-selftest.sh" "the X Following self-test failed — run scripts/x-following-selftest.sh"
 # The X and Instagram DM reads (prd §1244): a message request lands beside your
 # conversations, your own lines carry your name or a one-to-one is titled with
 # yourself, Instagram's microseconds date a chat decades away, a second read
 # doubles a transcript — each renders as an ordinary row. Also holds the
 # switches, the no-mark-read rule and the probes' no-words rule.
-harness "Live messages self-test" "live messages self-test" "scripts/live-messages-selftest.sh" "the live messages self-test failed — run scripts/live-messages-selftest.sh"
 # Telegram's chats through TDLib (prd §1575): a login code from the service
 # account lands in the corpus, a channel or a bot reads as somebody you talk
 # to, a service line lands as a message. Also the switch and no-write rules.
-harness "Telegram messages self-test" "telegram messages self-test" "scripts/telegram-messages-selftest.sh" "the Telegram messages self-test failed — run scripts/telegram-messages-selftest.sh"
-# Fileverse (prd §1346, §1355): the dDoc read path — Yjs's integration rule,
-# the doc decryption and the chain read, held to recorded vectors, so a reader
-# that reorders racing edits fails here instead of rewriting someone's words.
-harness "Fileverse self-test" "Fileverse self-test" "scripts/fileverse-selftest.sh" "the Fileverse self-test failed — run scripts/fileverse-selftest.sh"
 # Privy Home (prd §803c) — an email account read as a wallet, a "deprecated"
 # refresh token stored, a millisecond date in the year 57000, and every empty
 # wallet re-read each pass on the shared Zerion allowance.
@@ -1871,26 +1835,20 @@ harness "Seat holdings self-test" "seat holdings" "scripts/seat-holdings-selftes
 # Muse through the person's own muse.ai chat (prd §1619) — the reply is every
 # assistant message after the one sent, once the page goes quiet, and only the
 # question is ever typed into it: never a saved thing, never a log line.
-harness "Muse thread self-test" "Muse thread self-test" "scripts/muse-thread-selftest.sh" "the Muse thread self-test failed — run scripts/muse-thread-selftest.sh"
 # ChatGPT through the person's own chatgpt.com (prd §1623) — the answer is the
 # current node once finished and newer than the question, the session's
 # bearer never leaves the page, and only the question is typed in.
-harness "ChatGPT thread self-test" "ChatGPT thread self-test" "scripts/chatgpt-thread-selftest.sh" "the ChatGPT thread self-test failed — run scripts/chatgpt-thread-selftest.sh"
 # Claude through the person's own claude.ai (prd §1624) — the answer is the
 # last message once stopped and newer than the question, its text and never
 # its thinking, and only the question is typed in.
-harness "Claude thread self-test" "Claude thread self-test" "scripts/claude-thread-selftest.sh" "the Claude thread self-test failed — run scripts/claude-thread-selftest.sh"
 # Claude Code's cloud sessions (prd §1625) — state, line and repo are
 # Claude's own, the read is GETs inside claude.ai's page, and nothing logs.
-harness "Claude Code cloud self-test" "Claude Code cloud self-test" "scripts/claude-code-cloud-selftest.sh" "the Claude Code cloud self-test failed — run scripts/claude-code-cloud-selftest.sh"
 # Grok through the person's own grok.com (prd §1626) — the answer is the last
 # response once not partial and newer than the question; grok.com only, never
 # x.com, and only the question is typed in.
-harness "Grok thread self-test" "Grok thread self-test" "scripts/grok-thread-selftest.sh" "the Grok thread self-test failed — run scripts/grok-thread-selftest.sh"
 # Gemini through the person's own gemini.google.com (prd §1627) — the answer
 # is the newest model-response once there is one more than before; only the
 # question is typed in, and the sheet never clears Google's cookies.
-harness "Gemini thread self-test" "Gemini thread self-test" "scripts/gemini-thread-selftest.sh" "the Gemini thread self-test failed — run scripts/gemini-thread-selftest.sh"
 
 # The onboarding fork's card ordering (prd §422) — the screen where a new
 # person decides whether to keep the app, so every failure here is expensive
@@ -1953,18 +1911,6 @@ harness "Safe gateway self-test" "safe gateway self-test" "scripts/safe-gateway-
 # sentence, and the Safe reader's own cases keeping priority.
 harness "Clear-signing self-test" "clear-signing self-test" "scripts/clearsign-selftest.sh" "the clear-signing self-test failed — run scripts/clearsign-selftest.sh --self-test"
 
-# "Is this address a feed?" — the discriminator every RSS follow hangs off
-# (2026-08-16), from a user report of following a site that publishes none.
-# Every failure it catches is invisible to a build, a screen sweep AND a landed
-# count, because the address answers 200 with zero failures: a follow that can
-# never produce a post reading as perfectly healthy forever (§83), a web page's
-# own `<title>` adopted as the feed's name, a real-but-empty feed sending an
-# eight-request crawl off its host on every refresh, and a crawl cut short by
-# its own time budget muting a good address for a week. It also guards the two
-# bounds — a per-candidate timeout and a total crawl budget — that keep one
-# slow host from pinning the whole bridge, which is the reported symptom.
-harness "RSS discovery self-test" "RSS discovery self-test" "scripts/rss-discovery-selftest.sh" "the RSS discovery self-test failed — run scripts/rss-discovery-selftest.sh"
-harness "NerdWallet self-test" "NerdWallet self-test" "scripts/nerdwallet-selftest.sh" "the NerdWallet self-test failed — run scripts/nerdwallet-selftest.sh"
 harness "Rocket Money read-only self-test" "rocket money self-test" "scripts/rocketmoney-selftest.sh" "the Rocket Money read-only self-test failed — run scripts/rocketmoney-selftest.sh"
 
 # Pure-logic self-test for the Cloudflare DNS change detector (prd §296). Same
@@ -1973,7 +1919,6 @@ harness "Rocket Money read-only self-test" "rocket money self-test" "scripts/roc
 # failure in `diffDNS` is a silent wrong answer that renders perfectly — a
 # partial read reporting live records as deleted, a proxy flag flipped off
 # passing as no change, a second change to a record deduping into the first.
-harness "Cloudflare pure-logic self-test" "cloudflare self-test" "scripts/cloudflare-selftest.sh" "the Cloudflare logic self-test failed — run scripts/cloudflare-selftest.sh"
 
 # (Circle x402's harness, `x402-selftest.sh`, ran between here and the App
 # Store Connect one from 2026-08-06 until 2026-09-06 — deleted with the seat's
@@ -1988,16 +1933,6 @@ harness "Cloudflare pure-logic self-test" "cloudflare self-test" "scripts/cloudf
 # claim set: `iss` and `sub` are mutually exclusive in Apple's token spec, and
 # getting it wrong is a 401 indistinguishable from a wrong key.
 harness "App Store Connect pure-logic self-test" "app store connect self-test" "scripts/appstoreconnect-selftest.sh" "the App Store Connect logic self-test failed — run scripts/appstoreconnect-selftest.sh"
-
-# AWS (2026-08-30) — Signature Version 4 is the single most consequential
-# piece of arithmetic in this bridge: a wrong canonical request or HMAC chain
-# order produces a well-formed Authorization header AWS refuses with a 401
-# indistinguishable from a wrong key, and there is no live account to catch
-# that against. `scripts/support/aws-sigv4-vectors.py` is a SECOND,
-# independent implementation of the published algorithm this harness checks
-# the shipped Swift against. It also enforces the conduct guard: the bridge
-# may issue only Describe*/List*/Get* actions, mechanically, not by memory.
-harness "AWS pure-logic self-test" "aws self-test" "scripts/aws-selftest.sh" "the AWS logic self-test failed — run scripts/aws-selftest.sh"
 
 # Polar (2026-08-30) — Stripe's exact room-head shape applied to a second
 # Merchant of Record. Neither bridge has ever run against a live account, and
@@ -2138,7 +2073,6 @@ harness "Legible-ink self-test" "legible-ink self-test" "scripts/legible-ink-sel
 # Every one of those renders perfectly. So do the failures this guards against
 # now: a save classified as a post sets a URL as somebody's sentence, and a
 # 2019 archive's counts shown with no date read as numbers just measured.
-harness "Social sheet self-test" "social sheet self-test" "scripts/social-sheet-selftest.sh" "the social sheet self-test failed — run scripts/social-sheet-selftest.sh"
 
 # What anatomy a social ROOM's rows wear (prd §489, 2026-08-26) — the sheet's
 # guard above, one level out, and for a stronger reason: until this pass these
@@ -2150,7 +2084,6 @@ harness "Social sheet self-test" "social sheet self-test" "scripts/social-sheet-
 # merges" was repaired for X and never carried to Instagram or Telegram. Its
 # last block is the one that matters — every catalog `Network` seat must resolve
 # in `SocialRoom.table`, so the ninth network cannot ship without a room.
-harness "Social room self-test" "social room self-test" "scripts/social-room-selftest.sh" "the social room self-test failed — run scripts/social-room-selftest.sh"
 
 # One row per object in Work and Reading (prd §1079): which links NAME a PR, an
 # issue, an incident or an article, and which are dashboards and messages that
@@ -2167,9 +2100,7 @@ harness "Work ask self-test" "work ask self-test" "scripts/work-ask-selftest.sh"
 # Coming up's DayDated and its self-test went with them).
 harness "Needs-you self-test" "needs-you self-test" "scripts/needs-you-selftest.sh" "the needs-you self-test failed — run scripts/needs-you-selftest.sh"
 harness "Reading room self-test" "reading room self-test" "scripts/reading-room-selftest.sh" "the reading room self-test failed — run scripts/reading-room-selftest.sh"
-harness "Social to-you self-test" "social to-you self-test" "scripts/social-toyou-selftest.sh" "the social to-you self-test failed — run scripts/social-toyou-selftest.sh"
 harness "Wallet makeover self-test" "wallet makeover self-test" "scripts/wallet-makeover-selftest.sh" "the wallet makeover self-test failed — run scripts/wallet-makeover-selftest.sh"
-harness "YouTube player self-test" "youtube player self-test" "scripts/youtube-player-selftest.sh" "the YouTube player self-test failed — run scripts/youtube-player-selftest.sh"
 
 # Markets' watchlist and alerts (prd §1081): when an alert fires and turns
 # itself off, which line a row says, and a heat map that fills its box.
@@ -2181,7 +2112,6 @@ harness "Tray search self-test" "tray search" "scripts/tray-search-selftest.sh" 
 
 # The Social room's faces, one per person across networks (prd §1079): joined
 # only by the Addresses index, never by a handle or a display name.
-harness "Followed people self-test" "followed people self-test" "scripts/followed-people-selftest.sh" "the followed people self-test failed — run scripts/followed-people-selftest.sh"
 
 # An event's enrichment (`Model/EventDetails.swift`, 2026-08-14) — which link
 # in an invite is the way to JOIN the call, and how a collapsed series says it
@@ -2204,7 +2134,6 @@ harness "Calendar self-test" "calendar self-test" "scripts/calendar-selftest.sh"
 # reported as a file you were sent, or the inverse — a PDF sent
 # `Content-Disposition: inline`, which is extremely common — silently reporting
 # nothing attached. All three render as a perfectly ordinary row.
-harness "MIME self-test" "MIME self-test" "scripts/mailmime-selftest.sh" "the MIME self-test failed — run scripts/mailmime-selftest.sh"
 
 # What a NOTE thing sheet shows (prd §366, 2026-08-12) — the category whose
 # whole job is to show you words and which showed the fewest of them. Same
@@ -2258,8 +2187,6 @@ harness "Work sheet self-test" "Work sheet self-test" "scripts/work-stage-selfte
 # YOU. It also holds the clamp clause honest in both directions — an 84-turn
 # chat must say what it is missing, and a chat that was never clamped must not
 # claim turns went missing that never existed.
-harness "Agent sheet self-test" "agent sheet self-test" "scripts/agent-sheet-selftest.sh" "the agent sheet self-test failed — run scripts/agent-sheet-selftest.sh"
-harness "Agent landing self-test" "agent landing self-test" "scripts/agent-landing-selftest.sh" "the agent landing self-test failed — run scripts/agent-landing-selftest.sh"
 
 # What a PURCHASE sheet says (prd §368, 2026-08-12) — the shopping category's
 # receipt, and the card behind a product you're only watching. Same class as
@@ -2309,7 +2236,6 @@ harness "Wallet-NFT pure-logic self-test" "wallet-nft self-test" "scripts/wallet
 harness "Wallet action-mark self-test" "wallet action mark" "scripts/wallet-action-mark-selftest.sh" "the wallet action-mark self-test failed — run scripts/wallet-action-mark-selftest.sh"
 harness "Protocol-mark self-test" "protocol mark" "scripts/protocol-mark-selftest.sh" "the protocol-mark self-test failed — run scripts/protocol-mark-selftest.sh"
 
-harness "Obsidian pure-logic self-test" "obsidian self-test" "scripts/obsidian-selftest.sh" "the Obsidian logic self-test failed — run scripts/obsidian-selftest.sh"
 
 # The folder door on a folder-picked file (prd §408, 2026-08-19). Every failure
 # it catches renders as a perfectly ordinary row: a ref that walks upward
@@ -2321,7 +2247,6 @@ harness "Obsidian pure-logic self-test" "obsidian self-test" "scripts/obsidian-s
 # drift guards cover the half the pure file cannot: the scheme is declared,
 # probed and GATED, both verb dispatchers run it, and the hand-off does not
 # quietly take the pasteboard on the way out.
-harness "Files-location pure-logic self-test" "files-location self-test" "scripts/files-location-selftest.sh" "the Files-location self-test failed — run scripts/files-location-selftest.sh"
 
 # The message door on a mail thing (prd §735) — the same request as the folder
 # door above, one bridge over: the sheet's "From — in your inbox" row is a row
@@ -2340,7 +2265,6 @@ harness "Files-location pure-logic self-test" "files-location self-test" "script
 # before it, the envelope parser still reads field 10, the Apple scheme is
 # declared, probed and GATED while Gmail's `https` arm is deliberately not, and
 # the front door stands down where the message door exists.
-harness "Mail-location pure-logic self-test" "mail-location self-test" "scripts/mail-location-selftest.sh" "the Mail-location self-test failed — run scripts/mail-location-selftest.sh"
 
 # The connected folder's byte reads must open the security scope THEMSELVES
 # (2026-09-04). A picked folder's file is readable only inside an active
@@ -2352,7 +2276,6 @@ harness "Mail-location pure-logic self-test" "mail-location self-test" "scripts/
 # detached task and the scope went with it, leaving every read below unscoped —
 # and nothing here could see it, because on the simulator a picked folder is
 # usually in-sandbox and needs no scope at all.
-harness "Files security-scope self-test" "files-scope self-test" "scripts/files-scope-selftest.sh" "the Files security-scope self-test failed — run scripts/files-scope-selftest.sh"
 
 # The reading rooms, past §312 (prd §455, 2026-08-23). Every failure it catches
 # renders as a perfectly ordinary room and none is visible to a build: a health
@@ -2430,7 +2353,6 @@ harness "Feed-walk self-test" "feed-walk self-test" "scripts/feed-walk-selftest.
 # the wrong rows paints a plausible feed about somebody else. It also guards the
 # one rule that is counter-intuitive: a notification's face is the REPOSITORY's
 # owner, so it may never answer "whose is this".
-harness "GitHub row-tag pure-logic self-test" "github-rowtag self-test" "scripts/github-rowtag-selftest.sh" "the GitHub row-tag self-test failed — run scripts/github-rowtag-selftest.sh"
 # The GitHub person watch (prd §519). What a pasted string ADDRESSES, which no
 # build and no screen sweep can see and which fails as a watch that looks like
 # it worked: a repo URL read as its owner watches somebody nobody asked for, a
@@ -2440,7 +2362,6 @@ harness "GitHub row-tag pure-logic self-test" "github-rowtag self-test" "scripts
 # `activityLogins`, whose two directions are each a silent failure: drop your
 # own account unconditionally and watching yourself reads nothing forever;
 # never drop it and one endpoint is read twice every sweep.
-harness "GitHub person-watch pure-logic self-test" "github-person self-test" "scripts/github-person-selftest.sh" "the GitHub person self-test failed — run scripts/github-person-selftest.sh"
 # What a GitHub EVENTS row says (prd §909). `GitHubFeeds.swift` touches `Thing`
 # and no harness can compile it, which is how "Opened a pull request in
 # owner/repo" — no title, no body, a door to the repo's README — shipped
@@ -2453,7 +2374,6 @@ harness "GitHub event-shape pure-logic self-test" "github-event self-test" "scri
 # The pushes GitHub's events feed has not listed (2026-12-08: 14 hours behind
 # on pushes, measured). A gap never read, a push landed twice, or a read past
 # what the feed vouches for all render as an ordinary room.
-harness "GitHub push-gap pure-logic self-test" "github-push-gap self-test" "scripts/github-push-gap-selftest.sh" "the GitHub push-gap self-test failed — run scripts/github-push-gap-selftest.sh"
 
 # The Wei/Gwei name services (prd §597). Nothing on this host can register a
 # name, so this is the ONLY proof the encodings are right — and every failure
@@ -2681,13 +2601,9 @@ harness "Sweep-clock self-test" "sweep-clock self-test" "scripts/sweep-clock-sel
 # and the sweep that surfaces it.
 harness "Bridge-health self-test" "bridge-health self-test" "scripts/bridge-health-selftest.sh" "the bridge-health self-test failed — run scripts/bridge-health-selftest.sh"
 
-harness "Sentry pure-logic self-test" "sentry self-test" "scripts/sentry-selftest.sh" "the Sentry logic self-test failed — run scripts/sentry-selftest.sh"
 
-harness "Vercel pure-logic self-test" "vercel self-test" "scripts/vercel-selftest.sh" "the Vercel logic self-test failed — run scripts/vercel-selftest.sh"
 
-harness "PagerDuty pure-logic self-test" "pagerduty self-test" "scripts/pagerduty-selftest.sh" "the PagerDuty logic self-test failed — run scripts/pagerduty-selftest.sh"
 
-harness "npm/PyPI pure-logic self-test" "packages self-test" "scripts/packages-selftest.sh" "the package-registry logic self-test failed — run scripts/packages-selftest.sh"
 
 # Apple Wallet / FinanceKit (prd §313). Carries more weight than the other
 # room harnesses: NO SIMULATOR SHIPS FINANCEKIT DATA, so the sweep below can
@@ -2787,7 +2703,6 @@ harness "Followed-since self-test" "followed-since" "scripts/followed-since-self
 # known by its own registrable domain only. Every failure is a wrong door:
 # "Apple Store" opening Apple Music, a provider's domain naming the seat.
 harness "Service identity pure-logic self-test" "service identity" "scripts/service-identity-selftest.sh" "the service identity self-test failed — run scripts/service-identity-selftest.sh"
-harness "Calendar ICS pure-logic self-test" "calendar ICS" "scripts/calendar-ics-selftest.sh" "the calendar ICS self-test failed — run scripts/calendar-ics-selftest.sh"
 # What you follow, listed where you read it (prd §1118): whose row is which
 # follow's, the thirty-day figure, the cadence, the feed's site and
 # its plan. Every failure is an ordinary list: a YouTube row under the RSS feed
@@ -2825,7 +2740,6 @@ harness "Feed look table self-test" "feed-look" "scripts/feed-look-selftest.sh" 
 # with SYNTHETIC fixtures: proves it fails closed (a non-Apple sender, a lookalike domain,
 # a half-recognised body, a charge matched weeks away or to one of two apps), and that
 # nothing but the probe calls it. It does not prove the real format is handled.
-harness "Apple receipts fail-closed self-test" "apple receipts" "scripts/apple-receipts-selftest.sh" "the Apple receipts self-test failed — run scripts/apple-receipts-selftest.sh"
 
 # Pure-logic self-test for the Stripe and PostHog room heads (prd §298). Neither
 # bridge has ever run against a live account from this host, and every failure
@@ -2958,10 +2872,9 @@ harness "Agent-panel pure-logic self-test" "agent-panel self-test" "scripts/agen
 # LIFETIME total, so a baseline that fails to roll over charges January's spend
 # to every later month: the ceiling fires on day one, forever, while the
 # settings row states a confident wrong figure.
-harness "Keyed-agent reach and budget self-test" "agent keyed self-test" "scripts/agent-keyed-selftest.sh" "the keyed-agent self-test failed — run scripts/agent-keyed-selftest.sh"
 # The one seat whose answer carries a proof (prd §848). Pure logic, no key,
 # no network — the curve operation itself is exercised in `CasberiTests`.
-harness "NEAR AI verification self-test" "nearai verify self-test" "scripts/nearai-verify-selftest.sh" "the NEAR AI verification self-test failed — run scripts/nearai-verify-selftest.sh"
+harness "Personal-sign self-test" "personal-sign self-test" "scripts/personal-sign-selftest.sh" "the personal-sign self-test failed — run scripts/personal-sign-selftest.sh"
 
 # Pure-logic self-test for the receipts screen's reach map (prd §300). The
 # card's whole job is to be checkable, so a silent wrong answer here is worse

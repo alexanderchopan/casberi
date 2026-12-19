@@ -97,11 +97,7 @@ ALLOWANCE = {
     # line (a); notifications its no-push ceiling (a). The key card's provider
     # disclosure left with the card (prd §871); the redaction line was deleted
     # (prd §1611).
-    "AccountDetailSheet.swift": (3, "two settings cards; (a)(c)"),
-    # The usage card's two honesty lines (a), the librarian's never-shown line
-    # (a), the budget control's three conditional lines (a)(b), and the Mac
-    # MCP row's one sentence — four separate components in one file.
-    "AgentKeyDetail.swift": (5, "four components; (a)(b)"),
+    "AccountDetailSheet.swift": (2, "two settings cards; (a)(c)"),
     # Who sees what (§967, 2026-12-09): what the ledger does not record (a).
     "NetworkReachScreen.swift": (1, "the ledger's ceiling; (a)"),
     # The watch form and the co-signer block: the second is the one place the
@@ -115,14 +111,12 @@ ALLOWANCE = {
     "ThingContent.swift": (2, "two kinds' blocks; (a)"),
     # Connect form and connected state are exclusive (§315's NOTE_ALLOWANCE
     # shape): the form's region fact, the connected state's arrivals.
-    "AWSScreen.swift": (2, "exclusive states: form / connected"),
     "AppStoreConnectScreen.swift": (2, "exclusive states: form / connected"),
     # The key form refuses a money-moving key; the verdict says the venue
     # confirmed it cannot trade. Exclusive states, both (b).
     "ExchangeSetupScreen.swift": (2, "exclusive states; money (b)"),
     # GitHub's watch form (privacy (c)) and the device-flow scope line are
     # separate forms in one file.
-    "TokenSetupScreen.swift": (2, "separate forms; (c) + a scope"),
 }
 
 # Files other sessions are rewriting as of 2026-09-15; their copy comes under

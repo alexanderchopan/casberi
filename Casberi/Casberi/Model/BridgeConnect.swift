@@ -30,15 +30,6 @@ enum BridgeConnect {
         Task {
             let result: (n: Int, id: String, noun: String, can: String, proof: String?)?
             switch offer.name {
-            case "Photos":
-                result = await ScreenshotIngest.connectAndIngest(context: context)
-                    .map { ($0, "pho", "screenshots", "Reads screenshots you take.", nil) }
-            case "Calendar":
-                result = await ScheduleIngest.connectCalendar(context: context)
-                    .map { ($0, "cal", "events", "Reads your events; adds one when you ask.", nil) }
-            case "Reminders":
-                result = await ScheduleIngest.connectReminders(context: context)
-                    .map { ($0, "rem", "reminders", "Reads your lists; adds one when you ask.", nil) }
             case "Contacts":
                 result = await ContactsIngest.connectAndIngest(context: context)
                     .map { ($0, "contacts", "contacts", "Reads your contacts — their own room, never in All.", nil) }

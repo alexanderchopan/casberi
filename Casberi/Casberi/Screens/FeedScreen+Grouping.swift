@@ -259,63 +259,6 @@ extension FeedScreen {
     /// `@Query` snapshot" (the assumption build 176 disproved). One type now.
     func keyed(_ things: [Thing]) -> [KeyedThing] { things.keyed }
 
-    /// Consecutive self-replies fold into one thread (item 6 of the
-    /// 2026-07-27 social enrichment pass) — a person's own reply chain reads
-    /// top-to-bottom as one card in their room, instead of N separate rows a
-    /// chronological feed would otherwise interleave with everything else.
-    /// Pure over whatever `[Thing]` the caller hands it; called only for
-    /// `shape == .social`, so the mixed All feed is never touched.
-    ///
-    /// `heads` is `things` with every swallowed reply removed — safe to feed
-    /// straight into the existing day-grouped `ForEach` pipeline (same array
-    /// shape, just fewer rows). `byHeadID` maps a head's `id.uuidString` to
-    /// its ordered replies (oldest first, the order a thread was written
-    /// in) — plain `[Thing]`, re-wrapped into a `KeyedThing` only at the
-    /// point `SocialThreadCard` renders them, since these ride a side
-    /// dictionary rather than a `ForEach`'s own diffed array.
-    func foldThreadReplies(_ things: [Thing]) -> (heads: [Thing], byHeadID: [String: [Thing]]) {
-        var bySourceRef: [String: Thing] = [:]
-        for t in things {
-            if let ref = t.sourceRef { bySourceRef[ref] = t }
-        }
-        var childrenOfRoot: [String: [Thing]] = [:]
-        var swallowed: Set<UUID> = []
-        for t in things {
-            guard let handle = t.authorHandle, !handle.isEmpty,
-                  let parentRef = t.parent?.ref,
-                  let parent = bySourceRef[parentRef],
-                  parent.authorHandle == handle,
-                  // One network's thread: the merged Social room hands this
-                  // every network at once (prd §1079), and a handle is only
-                  // a person within its own network.
-                  parent.source == t.source
-            else { continue }
-            // Walk to the chain's ROOT so a three-deep thread groups under
-            // its first post rather than nesting a thread of threads. Capped
-            // defensively — a real reply chain is never this deep, but
-            // nothing here guarantees the data can't cycle.
-            var root = parent
-            var hops = 0
-            while hops < 32,
-                  let grandparentRef = root.parent?.ref,
-                  let grandparent = bySourceRef[grandparentRef],
-                  grandparent.authorHandle == handle,
-                  grandparent.source == t.source {
-                root = grandparent
-                hops += 1
-            }
-            childrenOfRoot[root.id.uuidString, default: []].append(t)
-            swallowed.insert(t.id)
-        }
-        guard !swallowed.isEmpty else { return (things, [:]) }
-        let heads = things.filter { !swallowed.contains($0.id) }
-        var byHeadID: [String: [Thing]] = [:]
-        for (rootID, kids) in childrenOfRoot {
-            byHeadID[rootID] = kids.sorted { $0.capturedAt < $1.capturedAt }
-        }
-        return (heads, byHeadID)
-    }
-
     /// Machine bulk bundles; human captures never do. A screenshot, a voice
     /// note, or anything typed/pasted is one deliberate act each — an RSS
     /// sync or a wallet backfill is one act producing many rows.
@@ -554,31 +497,10 @@ extension FeedScreen {
         return nil
     }
 
-    /// The COVER's veto, which is `standsAlone` minus the posts (prd §756,
-    /// user: "we want the most recent post to be big, like it is on the all
-    /// screen and that pattern should be on every screen").
-    ///
-    /// `standsAlone` answers a different question — does this row draw on a card
-    /// of its own, i.e. does it break the day's run — and it must keep
-    /// answering it for the run layout, so the cover asks its own. §732 made
-    /// them the same answer ("option A": a post card already draws at card
-    /// size, and a second anatomy for the same post is two rhythm-breakers
-    /// stacked), and the user reversed it: a social room's newest thing is
-    /// nearly always a post, so option A left the one room family whose newest
-    /// thing IS the point without the cover every other room has.
-    ///
-    /// The "two anatomies" objection is answered by the cover itself rather
-    /// than by declining: the covered row is LIFTED OUT of its run (§732), so
-    /// the post draws once, and `FeedLedeCard` draws it as a post — the
-    /// author's face, the author's name, the whole `postText` (§756).
-    ///
-    /// Everything else that stands alone still declines: a consent card (its
-    /// verbs would be buried), a token pulse, a chat takeaway, and an approval
-    /// that happens to have landed in a social room.
+    /// The COVER's veto: a row that stands alone (a consent card, whose verbs
+    /// would be buried; a token pulse; a chat takeaway) is never the cover.
     private func coverDeclines(_ thing: Thing) -> Bool {
-        guard standsAlone(thing) else { return false }
-        guard SocialRoom.drawsPosts(thing.source) else { return true }
-        return !SocialRoomSource.standsAlone(thing)
+        standsAlone(thing)
     }
 
     /// Home's rows in category sections, in the person's category order

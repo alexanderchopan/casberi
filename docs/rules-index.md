@@ -38,7 +38,7 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 - **Address-route audit (scripts/address-route-audit.py) — every Wallet service in `NetworkReach` is `throughTor`, or one of eight written exceptions with its reason** → docs/specs/best-wallet-spec.md
 - **Card-spend audit (scripts/card-spend-audit.py) — the three onchain-card seats, and four failures that compile and look right** → docs/verify.md · prd §857
 - **The demo's mark: on the phone "Exit demo" ends the title row (`demoTagOnTitle()`), none on a pushed page; iPad/Mac keep the top pill** → prd §919 · §1389
-- **The demo is one person's life (prd §1026): a topic (`ocrTopics`) in at most two rooms, no room leading three topic rows with one word, and the person's app is Quillmark, never Casberi (`CasberiTests/DemoSpreadTests`); pictures are drawn by `scripts/demo-art/render.py`, one generator per imageset** → prd §1026 · §890
+- **The demo is one person's life (prd §1026): a topic (`ocrTopics`) in at most two rooms, no room leading three topic rows with one word, and the person's app is Quillmark, never Casberi; pictures are drawn by `scripts/demo-art/render.py`, one generator per imageset** → prd §1026 · §890
 - **Move-deck audit (scripts/move-deck-audit.py) — every Move page is a `MoveReceiptDeck`, its keys, scroll, status and facts `MoveDeck.swift`'s; the sentence never under the lines; `move-deck-sweep.sh` lays every deck on one sheet nightly** → prd §1992
 - **Dead-closure audit (scripts/dead-closure-audit.py) — a control calling a closure property nothing ever supplies** → docs/verify.md · prd §669
 - **Way-back audit (scripts/way-back-audit.py) — every screen has a way back: a full-screen cover shows a close control on every branch, no sheet switches its swipe off unlisted, a hidden back button keeps `DSSwipeBack()`** → docs/verify.md
@@ -72,8 +72,7 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 - **Setup-copy audit (scripts/setup-copy-audit.py)** → docs/verify.md · prd §315
 - **Figure self-test (scripts/agent-panel-selftest.sh) — the answer dial's floor and the one money formatter (prd §836)** → docs/verify.md · prd §334 · §836
 - **Room-head self-test (scripts/room-heads-selftest.sh)** → docs/verify.md · prd §298
-- **The social rooms became ONE room (Model/SocialRoom.swift + SocialRoomSource.swift, scripts/social-room-selftest.sh, 2026-08-26)** → docs/hooks/social.md · prd §489
-- **Social's one live network is Bluesky (Nostr, Farcaster and Lightning are cut); `SourceRename.sweepRetiredSeats` drops a cut seat's rows and defaults** → prd §1109 · §1110
+- **Social has no live network (money only, 2026-12-19); `SourceRename.sweepRetiredSeats` drops a cut seat's rows and defaults** → prd §1109 · §1110
 - **Retriever self-test (scripts/retriever-selftest.sh)** → docs/verify.md · prd §318
 - **One row per object in Work and Reading (`Model/ObjectFold.swift`, `object-fold-selftest.sh`): Work folds only on a per-service object URL, never a dashboard; the keys read `content` off the main actor; the sheet lists what folded. Social's faces are people across networks (`FollowedPeople`, `followed-people-selftest.sh`)** → prd §1079
 - **Work's Coming up leads with "Needs you" (`Model/WorkAsk.swift`, `work-ask-selftest.sh`): asks and breakages by stable signal, never the to-do mark, a week at most; `WorkStage.Row(thing)` is the one row builder** → prd §1080
@@ -178,7 +177,7 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 - **A post yields its card to the cover, and the cover draws it AS a post (prd §756, supersedes §732's option A).** → docs/hooks/design.md · prd §756
 - **A term that SUPPRESSES a head is not a head (prd §755).** `heroShown` means a head card is drawn. → docs/hooks/design.md · prd §755
 - **Every pour is ink — `DS.pourInk`, one token.** Colour that says what is happening stays; colour that says where it came from goes → docs/hooks/design.md · prd §524
-- **Six categories** (user, 2026-12-05): Wallet · Build · Agents · Social · Media · Life (`BridgeCatalog`, mirrored on the website; mail is Social's). Day and Notes are Life's Feed sections, built from its calendar and written apps, not categories; `casberi://room/Work` lands on Build → prd §1235 · §1239
+- **Money only** (user, 2026-12-19): every catalogue app is about money; 56 others were cut. Categories Wallet · Build (what you earn) · Social (Contacts) · Media (Walletbeat, ETHBEAT, NerdWallet) · Life (your notes) (`BridgeCatalog`, mirrored on the website). No Day section; Notes is Life's Feed section; `casberi://room/Work` lands on Build → docs/product.md "Money only"
 - **A row that names a place is a BUTTON, or it is deleted — the “From” row is gone from every sheet (prd §736).** → docs/hooks/design.md · prd §736
 - **Every disc on the dial PRESSES (`PressSpring`), a glyph that changes MORPHS (`dsSymbolSwap(icon)` inside `disc`), and a copy marks its own disc for 1.2s (prd §867).** → docs/hooks/design.md · prd §867 · §693
 - **Every `Button` answers the hand (prd §965): a row or a word wears `RowPress`, a disc, chip, face, tile or slab wears `PressSpring`, never `.plain` — `ds-template-audit.py` check D fails a plain Button, the dock, the face door, the tray scrim and the keypad excepted by ratchet** → docs/hooks/design.md · prd §965

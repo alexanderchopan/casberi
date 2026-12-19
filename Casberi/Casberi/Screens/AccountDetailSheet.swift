@@ -52,19 +52,10 @@ struct AccountDetailSheet: View {
     //
     // All three are snapshotted at `onAppear` rather than read in `body`, and
     // for the same reason `notifySettings` is: none of them is observable, and
-    // two of them are not free — `AgentKey.active` is a Keychain read and
     // `NetworkLedger.receiptRows()` flushes and walks the ledger. A body-level
     // read would pay both on every re-render of a tray whose toggles re-render
     // it constantly.
 
-    /// The agent a keyed ask would actually reach, if any — read by the
-    /// privacy home's readers line. It is the only key fact this sheet still
-    /// holds: the key card moved out to the account pages (prd §871).
-    @State private var keyedAgent: AgentProvider?
-    /// Whether the librarian is allowed to spend that key on the app's own
-    /// schedule — which changes the honest sentence from "when you tap" to
-    /// "when you tap, and on its own".
-    @State private var librarianOn = false
     /// The receipts card's own verdict, composed from the ledger exactly as
     /// `NetworkReachScreen` composes it. Nil on an empty ledger, which is
     /// a fresh install and gets the door's standing subtitle instead.
@@ -121,8 +112,6 @@ struct AccountDetailSheet: View {
             accessCount = store.bridges.filter {
                 Self.credentialBacked.contains($0.id) && $0.status == .connected
             }.count
-            keyedAgent = AgentKey.active
-            librarianOn = AgentLibrarian.isEnabled
             reach = NetworkReceiptsInsight.compose(rows: NetworkLedger.shared.receiptRows())
         }
         // The export's other half — the file comes back in whole (dedupe by id).
@@ -338,8 +327,6 @@ struct AccountDetailSheet: View {
         // rather than as a fifth ternary arm, which is what this property's
         // own doc says goes wrong.
         if !icloudSync, SharedStore.syncDisabledByGuard { height += 76 }
-        // The keyed line, which the librarian's fork wraps one line further.
-        if keyedAgent != nil { height += librarianOn ? 76 : 54 }
         return height
     }
 
@@ -489,19 +476,6 @@ struct AccountDetailSheet: View {
                 // checkable.
                 DSStamp(word: String(localized: "Private — nothing routes through Casberi"),
                         weight: .good, glyph: "sparkles")
-                // Only with a key configured — an unkeyed install reads
-                // exactly as it did before. The sentence names the AGENT (who
-                // answers) and the COMPANY (who receives it), because those
-                // differ and the second is the privacy fact. The librarian
-                // fork is not a nicety: with it on, the key is spent on the
-                // app's OWN schedule, so "when you tap" would be false in the
-                // one place a person checks whether that is true.
-                // With the ask gone (2026-10-01; dark since §697b) the key's
-                // only departure from the baseline that this page can state is
-                // the librarian; without it there is none to state (prd §718).
-                if let keyedAgent, librarianOn {
-                    DSFootnote("The librarian sends your things to \(keyedAgent.company) on its own.")
-                }
                 // THE CLAIM'S EVIDENCE (prd §1611): the week's receipts under
                 // the stamp, and the door to them — it was a row in Your data.
                 Button {
