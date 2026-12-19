@@ -40,6 +40,16 @@ extension FeedScreen {
         // What a fresh address was paid moves in from here too (prd §1560):
         // its row appears as "moving in".
         await FreshReceive.shared.check(context: modelContext)
+        // `-claimLinkSample eth|usdc` (DEBUG): a waiting link booked on this
+        // phone's root, nothing sent, and its sheet raised (Copy, Share, Print).
+        #if DEBUG
+        if !Self.claimLinkProbed, let kind = UserDefaults.standard.string(forKey: "claimLinkSample"), !kind.isEmpty {
+            Self.claimLinkProbed = true
+            if let id = ClaimLinks.shared.sample(usdc: kind == "usdc"), let link = ClaimLinks.shared.links.first(where: { $0.id == id }) {
+                feedSheet = .claimLink(link.id)
+            }
+        }
+        #endif
         // Your claim links: waiting, claimed or taken back (claim-links spec).
         await ClaimLinks.shared.look()
         // A note waiting on the ASP is asked again while the section shows
@@ -498,18 +508,18 @@ extension FeedScreen {
         ForEach(ClaimLinks.shared.waiting) { link in
             let nudges = ClaimLink.nudges(link, now: .now)
             let line = nudges ? String(localized: "Link · not claimed for a week") : String(localized: "Link · waiting")
-            let usd = prices["eth"].map { (Double(link.held ?? "0") ?? 0) / 1e18 * $0 }
+            let usd = prices[link.symbol.lowercased()].map { (Double(link.held ?? "0") ?? 0) / pow(10, Double(link.decimals)) * $0 }
             let figure = usd.map { mask ?? WalletValue.exactMoney($0) }
             Button {
                 DSHaptic.selection()
                 feedSheet = .claimLink(link.id)
             } label: {
                 HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-                    walletRowMark("ETH", waiting: true)
+                    walletRowMark(link.symbol, waiting: true)
                         .frame(width: DSRoomChassis.headGlyph)
                         .accessibilityHidden(true)
                     HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                        walletLedgerWords("ETH", fact: line, factInk: nudges ? DS.attentionInk : DS.textSecondary)
+                        walletLedgerWords(link.symbol, fact: line, factInk: nudges ? DS.attentionInk : DS.textSecondary)
                         Spacer(minLength: DS.Space.s2)
                         if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
                     }

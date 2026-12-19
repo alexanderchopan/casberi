@@ -81,7 +81,8 @@ final class PrivateMove {
     var tag: String?
     /// **ANYONE, WITH A LINK (docs/specs/claim-links-spec.md).** The claim
     /// link this send pays: `recipient` is its address, checked unused and
-    /// marked sent just before the relay (`ClaimLinks.ready`). ETH only.
+    /// marked sent just before the relay (`ClaimLinks.ready`). ETH, or USDC
+    /// with ETH beside it for the claim's gas (`linkGas`, 2026-12-18).
     var link: ClaimLink.Link?
     /// The one-time address `tag` was paid at (prd §2054).
     private(set) var paidAt: String?
@@ -285,13 +286,58 @@ final class PrivateMove {
         }
     }
 
-    /// Pays a new claim link: its address is the recipient, in ETH.
+    /// Pays a new claim link: its address is the recipient, in ETH or USDC.
     func payLink() throws {
         let made = try ClaimLinks.shared.make()
         tag = nil
         link = made
         recipient = made.address
-        if symbol != "ETH", options.contains(where: { $0.symbol == "ETH" }) { pick("", of: "ETH") }
+        if !Self.linkHolds(symbol), options.contains(where: { $0.symbol == "ETH" }) { pick("", of: "ETH") }
+    }
+
+    /// What a claim link may hold.
+    static func linkHolds(_ symbol: String) -> Bool { symbol == "ETH" || symbol == "USDC" }
+
+    /// **A USDC LINK CARRIES ITS CLAIM'S GAS (2026-12-18).** The private ETH
+    /// that goes to the link beside the USDC, base units: the claim's gas on
+    /// Ethereum (`ClaimLink.gasBeside`), or to Base what Across carries and
+    /// its sender's deposit (`ClaimLink.awayGasBeside`). Its own relayer fee
+    /// is `quotedFee`. Nil until read (`readLinkGas`), or for another send.
+    private(set) var linkGas: String?
+
+    func readLinkGas() async {
+        guard mode == .send, onEthereum, link != nil, symbol == "USDC", !DemoMode.isActive,
+              let fees = try? await PrivateRPC.fees(network) else {
+            linkGas = nil
+            return
+        }
+        linkGas = away ? ClaimLink.awayGasBeside(homeMaxFee: String(fees.maxFee), depositGas: FreshTx.awayGas)
+            : ClaimLink.gasBeside(maxFee: String(fees.maxFee))
+    }
+
+    /// The ETH beside a USDC link and its withdrawal's relayer fee. Nil until read.
+    var linkGasWithFee: String? {
+        guard let gas = linkGas.flatMap({ Decimal(string: $0) }), let fee = quotedFee.flatMap({ Decimal(string: $0) }) else { return nil }
+        return PrivateMoney.plain(gas + fee)
+    }
+
+    /// What a USDC link takes from your private ETH: its gas and that
+    /// withdrawal's relayer fee, and to Base the USDC's own sender gas. Nil
+    /// until read.
+    var linkGasTotal: String? {
+        guard let gas = linkGas.flatMap({ Decimal(string: $0) }), let fee = quotedFee.flatMap({ Decimal(string: $0) }) else { return nil }
+        var total = gas + fee
+        if away {
+            guard let more = awayGas.flatMap({ Decimal(string: $0) }) else { return nil }
+            total += more
+        }
+        return PrivateMoney.plain(total)
+    }
+
+    /// A USDC link your private ETH can't carry the gas of.
+    var linkGasShort: Bool {
+        guard link != nil, symbol == "USDC", let need = linkGasTotal.flatMap({ Decimal(string: $0) }) else { return false }
+        return (Decimal(string: PrivateMoneyStore.shared.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0) < need
     }
 
     /// **ANY AMOUNT, NOT ONLY THE STEPS (2026-11-25, user: "this private
@@ -815,6 +861,7 @@ final class PrivateMove {
         let token = tokenId
         let started = Date()
         deposited = nil
+        linkGasSent = nil
         paidAt = nil
         do {
             if mode == .send {
@@ -836,12 +883,29 @@ final class PrivateMove {
                     paidAt = deposit
                     NSLog("privateMove| tag | %@ | deposit %@", tag, YourAccount.short(deposit))
                 } else if let made = link {
-                    guard symbol == "ETH" else { stage = .failed(String(localized: "A link holds ETH only")); return }
+                    guard Self.linkHolds(symbol) else { stage = .failed(String(localized: "A link holds ETH or USDC")); return }
+                    if symbol == "USDC", linkGas == nil { await readLinkGas() }
+                    guard symbol == "ETH" || linkGas != nil else {
+                        stage = .failed(String(localized: "Ethereum could not be reached"))
+                        return
+                    }
                     stage = .preparing
-                    let readied = try await ClaimLinks.shared.ready(made, on: destination)
+                    let readied = try await ClaimLinks.shared.ready(made, on: destination, token: symbol == "USDC" ? "USDC" : nil)
                     link = readied
                     recipient = readied.address
                     to = readied.address
+                    // **ITS GAS GOES FIRST (2026-12-18):** a link holding
+                    // USDC and no ETH could be neither claimed nor taken back.
+                    if symbol == "USDC", let gas = linkGas {
+                        stage = .sending
+                        if away {
+                            _ = try await PrivateSendAway.send(amount: gas, symbol: "ETH", to: destination, payee: to) { _ in }
+                        } else {
+                            _ = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: gas, to: to)
+                        }
+                        linkGasSent = readied
+                        NSLog("privateMove| link gas | %@ wei | %@", gas, YourAccount.short(to))
+                    }
                 } else {
                     guard let r = recipient, PrivateMoney.isAddress(r) else { return }
                     to = r
@@ -929,11 +993,17 @@ final class PrivateMove {
             NSLog("privateMove| ethereum | %@ | %@ %@ | %d s", mode == .send ? (balanceToBalance == true ? "balance to balance" : "sent") : "deposited",
                   amount, symbol, Int(Date().timeIntervalSince(started)))
         } catch {
+            // A USDC link whose gas went and whose USDC did not holds ETH.
+            if let sent = linkGasSent { ClaimLinks.shared.gasOnly(sent) }
             PrivateSendSteps.shared.fail(failureWords(error, network: network), from: .privacyPools, complete: true)
             stage = .failed(failureWords(error, network: network))
             NSLog("privateMove| ethereum failed | %@", String(describing: error))
         }
+        linkGasSent = nil
     }
+
+    /// A USDC link whose gas has gone, while its USDC goes.
+    private var linkGasSent: ClaimLink.Link?
 
     private func runSend() async {
         #if DEBUG

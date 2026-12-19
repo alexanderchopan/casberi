@@ -931,6 +931,7 @@ struct FeedScreen: View {
     @MainActor static var subscriptionsProbed = false
     @MainActor static var delegationSheetProbed = false
     @MainActor static var followingProbed = false
+    @MainActor static var claimLinkProbed = false
     #endif
     /// What the Wallet last read you hold, for Markets' "You hold" line.
     @State var held: (byContract: [String: Double], bySymbol: [String: Double]) = ([:], [:])

@@ -22,9 +22,9 @@ commit that builds it edits `product.md` in the same change.
 ## What it is, end to end
 
 1. **Make.** Send's To gains one row, **Anyone, with a link**. Pick the
-   network (Ethereum first, or Base) and the amount (ETH, from your private
-   ETH). The receipt says what leaves, what the link will hold, and the
-   fees, before the hold.
+   network (Ethereum first, or Base) and the amount (ETH or USDC, from your
+   private balance). The receipt says what leaves, what the link will hold,
+   and the fees, before the hold.
 2. **Fund.** Nothing new moves money; the payee is the link's address.
    - **Ethereum:** the existing private send to an address
      (`PrivateOnEthereum.send(token: "ETH", …, to:)`): 0xBow's relayer
@@ -51,6 +51,49 @@ commit that builds it edits `product.md` in the same change.
 6. **Take back.** An unclaimed link can be taken back from its row at any
    time: the phone signs the same transfer to your public account on the
    link's network. After a week unclaimed, its row says so in amber.
+
+## A USDC link (built 2026-12-18, the owner's approval)
+
+A USDC link holds USDC and ETH beside it for its claim's gas, so the
+claimer needs nothing of their own.
+
+- **The ETH goes first.** A link holding USDC and no ETH could be neither
+  claimed nor taken back, so the send withdraws the gas ETH to the link,
+  then the USDC. Should the USDC not go, the link is kept as the ETH link it
+  is (`ClaimLinks.gasOnly`), shown and taken back as one.
+- **How much ETH.** On Ethereum, the claim's gas (90,000: the USDC's
+  transfer and a plain transfer of what is left) at twice today's cap, so a
+  week of rising fees still claims it (`ClaimLink.gasBeside`). To Base the
+  ETH crosses with Across like any send there, and Across carries no less
+  than about 0.00032 ETH (measured 2026-12-18), so the link gets 0.0005 ETH
+  plus its fresh sender's deposit gas (`ClaimLink.awayGasBeside`). What the
+  claim doesn't spend goes to the claimer with the USDC.
+- **Ready says the total.** The receipt adds one fact, "Gas for the claim ·
+  about X ETH" (the ETH beside it and that withdrawal's relayer fee), beside
+  the USDC's relayer fee (and to Base, the USDC's own sender gas and
+  Across). Short of private ETH, the foot says "Needs X private ETH for gas".
+- **The claim** signs two: the USDC to the address (nonce 0), then the ETH
+  its gas left (nonce 1, skipped when nothing is left). The page says what
+  arrived: "25.00 USDC and 0.0003 ETH is on its way to …9f3c."
+- **Take back** signs the same two, to your public account. The link key's
+  signer may send only the network's USDC by `transfer` to your account, or
+  plain ETH to it (`FreshTx.linkBackAllowed`).
+- **The link's format is unchanged** (`v1.<eth|base>.<key>`): the page reads
+  the link address's USDC beside its ETH, so a link says what it holds by
+  what is in it.
+- **Gas is no reason to leave Ethereum out** (decision 2): a USDC link on
+  Ethereum costs about two withdrawals' relayer fees and the claim's gas;
+  the receipt says it.
+
+## Print (built 2026-12-18, the owner's approval)
+
+Once a link is made, Copy and Share gain **Print**: one row that raises the
+system print sheet with a page holding the amount, the link as a QR code,
+"Scan to claim it." and "Anyone holding this card can claim it."
+(`ClaimLinkPrint`, a US Letter PDF, the QR three inches square). The QR is
+drawn only on that page, never on a screen, and never where an address
+shows: Receive stays QR-free, because the owner has several addresses and a
+laptop can't scan a phone.
 
 ## The key
 
@@ -120,6 +163,8 @@ commit that builds it edits `product.md` in the same change.
 ## Decisions (the owner, 2026-12-11)
 
 1. **ETH only in v1.** A USDC link needs ETH beside it for its claim's gas.
+   *Built 2026-12-18 (the owner approved it that day): a USDC link carries
+   that ETH, see "A USDC link".*
 2. **Ethereum and Base, Ethereum first.** Gas is not a reason to leave
    Ethereum out: Casberi makes Ethereum easier to use, because it is the
    world computer.
@@ -134,9 +179,44 @@ commit that builds it edits `product.md` in the same change.
 
 ## Later
 
-- Claim straight into a private account on the page (needs an in-browser
-  prover; Tacit's prover measured 6–9 s on iPhone Safari).
-- USDC links; a QR to print; NFC cards.
+- **Claim straight into a private account, on the page: looked at and not
+  built (2026-12-18).** The idea was a Privacy Pools deposit from the link's
+  key into the claimer's private account, no withdrawal proof needed. What
+  0xBow's v2 SDK (1.1.0, the engine's) says:
+  1. **A v2 deposit is proved.** `prepareDeposit` and `prepareDepositFor`
+     build a witness and a Groth16 proof of the `deposit` circuit before the
+     call (v1's deposit needed none; v2's does). The page would carry
+     snarkjs, the SDK and the circuit: 2.3 MB wasm and a 1.0 MB key, about
+     3.6 MB with the bundle. It is fast (0.2–1.2 s on a simulator, 0.33 s in
+     Node) and could be served from casberi.app under SRI with no new host
+     for the circuit, but it is the in-browser prover download this was
+     ruled not to add.
+  2. **The claimer must already hold a registered v2 account.**
+     `prepareDepositFor({ discoveryData: { evmAddress } })` reads the
+     claimer's viewing key from the keystore on Ethereum and throws
+     `DepositRecipientViewingKeyUnregistered` without one. Registering is an
+     account seed and two transactions, done in Casberi or privacypools.com,
+     not on the page. The SDK's way round it (`allowOutOfBandFallback`)
+     hands back a `noteSecret` the claimer must keep: a sign-up by another
+     name. There is no payment request a recipient can hand out without an
+     account (the SDK's `PaymentRequestService` is the account's own).
+  3. **The ASP is asked, and a refusal returns to the link.** Each deposit
+     carries a ciphertext to 0xBow's ASP key (`getASPPublicKey`, one more
+     host: `api-v2.0xbow.io`), and its review applies. A declined deposit
+     leaves only by ragequit to its depositor, the link's address, where the
+     sender (who knows the key) could take it again.
+  4. **Gas.** A deposit measured 934,403 gas: about 0.0009 ETH at 1 gwei,
+     a fifth of a $5 link, paid from the link before the vetting fee.
+  5. **Ethereum only.** Base has no v2 pool, so a Base link could not.
+  What it would buy: the claimer hidden from the sender too (a deposit
+  names no owner). **Options:** (a) build it for claimers who already have
+  a v2 account, the prover served from casberi.app under SRI and
+  `api-v2.0xbow.io` added to the page's CSP and disclosures, Ethereum
+  links only, the gas said before Claim; (b) "Claim in Casberi": the link
+  opens the app, which already proves, and deposits into your own private
+  account (needs the app, so not the page's promise); (c) leave it, as now.
+  The owner rules.
+- NFC cards.
 - **Claim to Cash App, Venmo and the rest through Peer** (the owner asked,
   2026-12-11): the claimer types a `$cashtag` or `@name`; the page swaps the
   link to USDC on Base and opens a Peer deposit paying that handle, as Send's

@@ -28,5 +28,8 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
   held by its own Content-Security-Policy; ENS names are on-chain only
   (`ccipRead: false`, so a `*.base.eth` name asks for the address instead).
 - The page wears Casberi's look: the logo and Privacy Pools' tile rain as inlined base64 CSS backgrounds (CSP `img-src data:`, no font, so the system font), the rain off under reduced motion. A bare visit lands on a field to paste the whole link, a Claim button and a separate Get Casberi button.
+- A USDC link (2026-12-18): the page reads the link address's USDC beside
+  its ETH on the same node, and claims both, the USDC then the ETH its gas
+  left; the line before Claim and the line after say both figures.
 - No analytics, cookies or storage; the key leaves the address bar on load.
   `scripts/claim-links-selftest.sh` holds all of this.

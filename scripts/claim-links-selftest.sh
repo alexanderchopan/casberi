@@ -5,6 +5,7 @@
 #   Casberi/Casberi/Model/ClaimLink.swift   (compiled whole)
 #   Casberi/Casberi/Model/ClaimLinks.swift  (its signing, read for shape)
 #   Casberi/Casberi/Model/FreshTx.swift     (the one move a link key makes)
+#   Casberi/Casberi/Model/PrivateMove.swift (a USDC link's gas goes first)
 #   website/claim.html, website/claim/claim.js, tools/claim-page/claim.js
 #
 # WHY A HARNESS. A claim link is money behind a URL. Every failure here is
@@ -22,13 +23,14 @@ cd "$(dirname "$0")/.."
 SRC="Casberi/Casberi/Model/ClaimLink.swift"
 STORE="Casberi/Casberi/Model/ClaimLinks.swift"
 FTX="Casberi/Casberi/Model/FreshTx.swift"
+MOVE="Casberi/Casberi/Model/PrivateMove.swift"
 PAGE="website/claim.html"
 BUNDLE="website/claim/claim.js"
 PAGESRC="tools/claim-page/claim.js"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 fail() { print -u2 "✗ $1"; exit 1; }
-for f in "$SRC" "$STORE" "$FTX" "$PAGE" "$BUNDLE" "$PAGESRC"; do [[ -f "$f" ]] || fail "$f not found"; done
+for f in "$SRC" "$STORE" "$FTX" "$MOVE" "$PAGE" "$BUNDLE" "$PAGESRC"; do [[ -f "$f" ]] || fail "$f not found"; done
 
 # ── 1. The link, its states and its arithmetic ─────────────────────────
 cat > "$work/main.swift" <<'SWIFT'
@@ -76,8 +78,26 @@ check(C.sendable(balance: "210000", gas: 21000, maxFee: "10") == nil, "nothing l
 check(C.sendable(balance: "1000000000", gas: 100_001, maxFee: "1") == nil, "gas over the cap is refused")
 check(C.l1FeeCall == "0xf1c7a58b" + String(repeating: "0", count: 62) + "c8", "the oracle asked for 200 bytes")
 
+// A USDC link (2026-12-18): ETH beside it for its claim's gas, and both home.
+check(C.dollars[1] == "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48" && C.dollars[8453] == "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "USDC on Ethereum and Base")
+check(C.gasBeside(maxFee: "1000000000") == "180000000000000", "the claim's gas at twice today's cap rides beside the USDC")
+check(C.gasBeside(maxFee: "0") == nil, "no fee read, no gas figure")
+check(C.awayGasBeside(homeMaxFee: "1000000000", depositGas: 200_000) == "800000000000000",
+      "to Base: what Across carries and the sender's deposit at half again")
+check(C.afterToken(eth: "1000000", gas: 50_000, maxFee: "10") == "500000", "the USDC's transfer is paid from the ETH")
+check(C.afterToken(eth: "1000000", gas: 50_000, maxFee: "10", l1Fee: "500000") == "0", "and Base's L1 fee")
+check(C.afterToken(eth: "400000", gas: 50_000, maxFee: "10") == nil, "too little ETH: the USDC can't move")
+check(C.afterToken(eth: "1000000000", gas: 100_001, maxFee: "1") == nil, "a token transfer over its cap is refused")
+let old = #"{"index":3,"chainId":1,"address":"0x00000000000000000000000000000000000000aa","root":"r","made":0,"state":"waiting"}"#
+let ethLink = try! JSONDecoder().decode(C.Link.self, from: Data(old.utf8))
+check(ethLink.token == nil && ethLink.symbol == "ETH" && ethLink.decimals == 18, "a link kept before USDC reads as ETH")
+var usdcLink = ethLink; usdcLink.token = "USDC"
+let back = try! JSONDecoder().decode(C.Link.self, from: JSONEncoder().encode(usdcLink))
+check(back.symbol == "USDC" && back.decimals == 6, "a USDC link keeps its token")
+
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
-print("  ok   the link reads back, a claim is the key moving, the arithmetic leaves the gas")
+print("  ok   the link reads back, a claim is the key moving, the arithmetic leaves the gas, a USDC link carries its own")
 SWIFT
 xcrun swiftc -Onone "$SRC" "$work/main.swift" -o "$work/t" 2>"$work/err" || { cat "$work/err"; fail "ClaimLink.swift did not compile alone"; }
 "$work/t" || fail "assertions failed against the shipped source"
@@ -97,6 +117,9 @@ mutate "the L1 fee is not left"            's/ - Decimal\(gas\) \* fee - l1/ - D
 mutate "the gas cap is not held"           's/gas > 0, gas <= transferGasCap/gas > 0/'
 mutate "the page moves"                    's|static let page = "https://casberi.app/claim"|static let page = "https://casberi.app/c"|'
 mutate "a week becomes a month"            's/static let nudgeAfter: TimeInterval = 7 \*/static let nudgeAfter: TimeInterval = 30 */'
+mutate "a USDC link's gas has no headroom" 's/Decimal\(claimGas\) \* fee \* 2/Decimal(claimGas) * fee/'
+mutate "the USDC's gas is not paid"        's/let left = have - Decimal\(gas\) \* fee - l1\n        guard left >= 0/let left = have\n        guard left >= 0/'
+mutate "a link forgets it holds USDC"      's/var decimals: Int \{ token == nil \? 18 : 6 \}/var decimals: Int { 18 }/'
 
 # ── 2. The phone signs one thing with a link's key: the way home ───────
 grep -v '^ *///' "$STORE" | grep -c 'FreshTx.Tx(' | grep -qx 1 || fail "ClaimLinks builds a transaction other than FreshTx.Tx(linkBack:)"
@@ -108,7 +131,29 @@ grep -q 'return to.lowercased() == account.lowercased() && (data == "0x" || data
 # The link is derived when shown, never kept: no store of it anywhere.
 [[ $(grep -c 'ClaimLink.url(' "$STORE") == 1 ]] || fail "the link is built somewhere other than ClaimLinks.url"
 ! grep -q 'DefaultsWrite.set.*url\|Thing(.*url' "$STORE" || fail "a link is stored"
+# A USDC link's way home: its USDC's transfer to your account, then its ETH.
+grep -q 'wordAddress(String(d.dropFirst(10).prefix(64))) == account.lowercased(),' "$FTX" || fail "a link key's USDC may go somewhere other than your account"
+grep -q 'chainId == homeChain ? homeUSDC : homeOrigins.first { $0.chainId == chainId && $0.dollarSymbol == "USDC" }?.dollar' "$FTX" \
+  || fail "a link key may transfer a token other than its network's USDC"
+grep -q 'moves.append((usdc, data, "0x0", gas))' "$STORE" && grep -q 'moves.append((nil, "0x", hexValue, gas))' "$STORE" \
+  || fail "take-back does not return both the USDC and the ETH"
+[[ $(grep -n 'moves.append((usdc' "$STORE" | cut -d: -f1) -lt $(grep -n 'moves.append((nil' "$STORE" | cut -d: -f1) ]] || fail "take-back sends the ETH before the USDC (the USDC would have no gas)"
+grep -q 'nonce: "0x" + String(n, radix: 16),' "$STORE" || fail "take-back's moves do not take nonces 0 and 1"
+# The gas goes to the link before its USDC, or a failed USDC send strands nothing.
+gasAt=$(grep -n '_ = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: gas, to: to)' "$MOVE" | head -1 | cut -d: -f1)
+usdcAt=$(grep -n 'let hash = try await PrivateOnEthereum.send(token: token, amount: value, to: to,' "$MOVE" | head -1 | cut -d: -f1)
+[[ -n "$gasAt" && -n "$usdcAt" && "$gasAt" -lt "$usdcAt" ]] || fail "a USDC link's gas is not sent before its USDC"
+grep -q '_ = try await PrivateSendAway.send(amount: gas, symbol: "ETH", to: destination, payee: to)' "$MOVE" || fail "a Base USDC link gets no ETH for its gas"
+grep -q 'if let sent = linkGasSent { ClaimLinks.shared.gasOnly(sent) }' "$MOVE" || fail "a USDC link whose USDC failed is not kept as the ETH it holds"
 print "  ok   a link key signs only its way home, and the link is never kept"
+print "  ok   a USDC link carries its gas first, and take-back returns the USDC then the ETH"
+# Print (2026-12-18): a link's QR is drawn on paper only, never on a screen.
+PRINT="Casberi/Casberi/Screens/ClaimLinkPrint.swift"
+GIVE="Casberi/Casberi/Screens/ClaimLinkViews.swift"
+grep -q 'DSDoorRow(icon: "printer", title: Text("Print")) { ClaimLinkPrint.print(url: url, figure: figure) }' "$GIVE" || fail "the link's share options have no Print"
+grep -q 'UIGraphicsPDFRenderer(bounds: page).pdfData' "$PRINT" && grep -q 'controller.printingItem = pdf' "$PRINT" || fail "the card is not a page sent to the print sheet"
+! grep -qE '(^|[^A-Za-z])Image\(|import SwiftUI' "$PRINT" || fail "the printed card's QR may be drawn on a screen"
+print "  ok   a link prints as a card, its QR on paper only"
 
 # ── 3. The page reads the app's links and reaches what it says ─────────
 grep -qF "/^#?v1\\.(eth|base)\\.([0-9a-f]{64})\$/" "$PAGESRC" || fail "the page no longer reads v1.<eth|base>.<64 lower hex>"
@@ -120,6 +165,11 @@ connect=$(print -r -- "$csp" | grep -o "connect-src [^;]*")
 [[ "$connect" == "connect-src https://ethereum-rpc.publicnode.com https://base-rpc.publicnode.com" ]] || fail "the page reaches more than its two nodes: $connect"
 grep -q "url: 'https://ethereum-rpc.publicnode.com'" "$PAGESRC" && grep -q "url: 'https://base-rpc.publicnode.com'" "$PAGESRC" || fail "the page's nodes are not the CSP's"
 grep -q 'ccipRead: false' "$PAGESRC" || fail "ENS lookups may follow a name to its gateway"
+grep -q "usdc: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'" "$PAGESRC" && grep -q "usdc: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'" "$PAGESRC" \
+  || fail "the page reads another USDC than the app's"
+grep -q 'const TOKEN_GAS_CAP = 100000n' "$PAGESRC" && grep -q 'static let tokenGasCap = 100_000' "$SRC" || fail "the page's USDC gas cap drifted from the app's"
+[[ $(grep -n 'if (plan.token) txs.push' "$PAGESRC" | cut -d: -f1) -lt $(grep -n 'if (plan.value > 0n) txs.push' "$PAGESRC" | cut -d: -f1) ]] \
+  || fail "the page claims a USDC link's ETH before its USDC"
 [[ $(grep -c '<script' "$PAGE") == 1 ]] || fail "the page loads a second script"
 grep -q 'history.replaceState(null, .., location.pathname)' "$PAGESRC" || fail "the key stays in the address bar"
 ! grep -qi 'localStorage\|sessionStorage\|document.cookie' "$PAGESRC" || fail "the page stores something"

@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// **THE LINK, TO GIVE (docs/specs/claim-links-spec.md).** Copy and Share,
-/// never the link printed on the screen: whoever holds it can claim the
-/// money, so it leaves the phone only where you send it.
+/// **THE LINK, TO GIVE (docs/specs/claim-links-spec.md).** Copy, Share and
+/// Print, never the link printed on the screen: whoever holds it can claim
+/// the money, so it leaves the phone only where you send it. Print is a card
+/// with its QR, on paper only (`ClaimLinkPrint`).
 struct ClaimLinkGive: View {
     let url: String
+    /// What it holds ("25 USDC"), for the printed card.
+    let figure: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -13,6 +16,7 @@ struct ClaimLinkGive: View {
                 DSDoorRowLabel(icon: "square.and.arrow.up", title: Text("Share link"))
             }
             .buttonStyle(RowPress())
+            DSDoorRow(icon: "printer", title: Text("Print")) { ClaimLinkPrint.print(url: url, figure: figure) }
             DSFootnote("Anyone with this link can claim it. Send it only to the person it's for.")
         }
     }
@@ -32,7 +36,7 @@ struct ClaimLinkSheet: View {
     private var live: ClaimLink.Link { ClaimLinks.shared.links.first { $0.id == link.id } ?? link }
 
     static func figure(_ link: ClaimLink.Link) -> String {
-        PrivateMoney.figure(link.held ?? "0", decimals: 18, symbol: "ETH")
+        PrivateMoney.figure(link.held ?? "0", decimals: link.decimals, symbol: link.symbol)
     }
 
     var body: some View {
@@ -44,7 +48,7 @@ struct ClaimLinkSheet: View {
                     .foregroundStyle(ClaimLink.nudges(l, now: .now) || failed != nil ? DS.attentionInk : DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if l.state == .waiting {
-                    if let url = ClaimLinks.shared.url(l) { ClaimLinkGive(url: url) }
+                    if let url = ClaimLinks.shared.url(l) { ClaimLinkGive(url: url, figure: Self.figure(l)) }
                     DSDoorRow(icon: "arrow.uturn.backward", title: Text(taking ? "Taking it back…" : "Take it back")) {
                         guard !taking else { return }
                         confirming = true

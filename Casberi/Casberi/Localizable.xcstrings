@@ -315,6 +315,34 @@
         }
       }
     },
+    "A link holds ETH or USDC" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un enlace guarda ETH o USDC"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "リンクに入れられるのはETHかUSDC"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "링크에는 ETH 또는 USDC만 담을 수 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "链接只能装 ETH 或 USDC"
+          }
+        }
+      }
+    },
     "A tacit2: address or a .wei name, privately" : {
       "localizations" : {
         "es" : {
@@ -463,6 +491,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "其在 %1$@ 上的合约已于 %2$@ 安排升级。最早可于 %3$@ 生效。"
+          }
+        }
+      }
+    },
+    "Anyone holding this card can claim it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quien tenga esta tarjeta puede cobrarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このカードを持つ人なら誰でも受け取れます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 카드를 가진 사람은 누구나 받을 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "持有此卡的任何人都可以领取。"
+          }
+        }
+      }
+    },
+    "Casberi link" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enlace de Casberi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberiのリンク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi 링크"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi 链接"
           }
         }
       }
@@ -855,6 +939,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "가득 참 · 자리가 생기면 알림"
+          }
+        }
+      }
+    },
+    "Gas for the claim" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gas para el cobro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "受け取りのガス代"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "수령 가스비"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "领取所需的 Gas"
           }
         }
       }
@@ -1403,6 +1515,34 @@
         }
       }
     },
+    "Needs %@ private ETH for gas" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Necesita %@ ETH privado para el gas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ガス代に非公開ETHが%@必要"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가스비로 비공개 ETH %@ 필요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "需要 %@ 私密 ETH 支付 Gas"
+          }
+        }
+      }
+    },
     "Needs your co-signer" : {
       "localizations" : {
         "es" : {
@@ -1627,6 +1767,34 @@
         }
       }
     },
+    "Print" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Imprimir"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "プリント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "프린트"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打印"
+          }
+        }
+      }
+    },
     "Ready · Finish moving" : {
       "localizations" : {
         "es" : {
@@ -1679,6 +1847,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 Starfish 주소 저장"
+          }
+        }
+      }
+    },
+    "Scan to claim it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Escanéalo para cobrarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "スキャンして受け取る。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "스캔해서 받으세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "扫码领取。"
           }
         }
       }
@@ -3113,6 +3309,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的 %1$@ 在 %2$@ 上。要设为私密，请先移到 Ethereum。"
+          }
+        }
+      }
+    },
+    "in ETH" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "en ETH"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ETHで"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ETH로"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以 ETH 支付"
           }
         }
       }

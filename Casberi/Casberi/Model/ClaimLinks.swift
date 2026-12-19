@@ -13,6 +13,7 @@ import P256K
 ///   someone else is claimed, and you are told.
 /// - **Taken back** (`takeBack`): the whole link less its gas, to your own
 ///   account on the link's network, signed here (`FreshTx.Tx(linkBack:)`).
+///   A USDC link's USDC goes first, then the ETH its gas left.
 /// - **The link itself is never stored.** It is derived from the private
 ///   root each time it is shown, so the book holds addresses and counters
 ///   only, and a new phone walks the keys back (`restore`).
@@ -103,12 +104,13 @@ final class ClaimLinks {
     }
 
     /// Just before the send: `link` checked unused on both networks, or the
-    /// next unused one booked in its place; marked sent on `chainId`.
-    func ready(_ link: ClaimLink.Link, on chainId: Int) async throws -> ClaimLink.Link {
+    /// next unused one booked in its place; marked sent on `chainId`, holding
+    /// `token` ("USDC", or nil for ETH).
+    func ready(_ link: ClaimLink.Link, on chainId: Int, token: String? = nil) async throws -> ClaimLink.Link {
         var link = link
         for _ in 0..<10 {
             if try await !Self.used(link.address) {
-                update(link.id) { $0.sent = .now; $0.chainId = chainId }
+                update(link.id) { $0.sent = .now; $0.chainId = chainId; $0.token = token }
                 return links.first { $0.id == link.id } ?? link
             }
             NSLog("claimLinks| used already | %u", link.index)
@@ -127,11 +129,19 @@ final class ClaimLinks {
         update(link.id) { $0.sent = nil }
     }
 
+    /// A USDC link whose gas went and whose USDC did not: it holds ETH, and
+    /// is shown, read and taken back as an ETH link.
+    func gasOnly(_ link: ClaimLink.Link) {
+        update(link.id) { $0.token = nil }
+        NSLog("claimLinks| gas only | %u", link.index)
+    }
+
     /// Whether anything ever reached or left `address` on either network.
     private static func used(_ address: String) async throws -> Bool {
         for chainId in ClaimLink.networks.map(\.chainId) {
             let (nonce, balance) = try await read(address, on: chainId)
             if nonce != "0" || balance != "0" { return true }
+            if try await read(address, on: chainId, token: "USDC").balance != "0" { return true }
         }
         return false
     }
@@ -152,11 +162,24 @@ final class ClaimLinks {
         PrivateMoney.decimal(hex: try await call(chainId, method, params) as? String ?? "0x0")
     }
 
-    /// The address's nonce and balance at the latest block, decimal.
-    private static func read(_ address: String, on chainId: Int) async throws -> (nonce: String, balance: String) {
+    /// The address's nonce and balance at the latest block, decimal: of
+    /// ETH, or of `token` ("USDC") in its base units.
+    private static func read(_ address: String, on chainId: Int, token: String? = nil) async throws -> (nonce: String, balance: String) {
         async let nonce = decimal(chainId, "eth_getTransactionCount", [address, "latest"])
+        if token != nil {
+            async let held = tokenBalance(address, on: chainId)
+            return try await (nonce, held)
+        }
         async let balance = decimal(chainId, "eth_getBalance", [address, "latest"])
         return try await (nonce, balance)
+    }
+
+    /// `address`'s USDC on `chainId`, base units.
+    private static func tokenBalance(_ address: String, on chainId: Int) async throws -> String {
+        guard let usdc = ClaimLink.dollars[chainId] else { throw Failure.refused("no USDC there") }
+        let data = "0x70a08231" + String(repeating: "0", count: 24) + address.dropFirst(2).lowercased()
+        let raw = try await call(chainId, "eth_call", [["to": usdc, "data": data], "latest"]) as? String ?? "0x0"
+        return PrivateMoney.decimal(hex: raw == "0x" ? "0x0" : raw)
     }
 
     /// One read of every link still worth reading; a link someone claimed
@@ -165,7 +188,7 @@ final class ClaimLinks {
         if links.isEmpty { await restore() }
         let now = Date()
         for link in links where ClaimLink.reads(link, now: now) {
-            guard let (nonce, balance) = try? await Self.read(link.address, on: link.chainId) else { continue }
+            guard let (nonce, balance) = try? await Self.read(link.address, on: link.chainId, token: link.token) else { continue }
             let state = ClaimLink.next(link, nonce: nonce, balance: balance, now: now)
             if state == link.state, state != .waiting || balance == link.held { continue }
             update(link.id) { l in
@@ -175,7 +198,7 @@ final class ClaimLinks {
             }
             NSLog("claimLinks| %@ | %u | %@ wei", state.rawValue, link.index, balance)
             if state == .claimed {
-                let figure = PrivateMoney.figure(link.held ?? "0", decimals: 18, symbol: "ETH")
+                let figure = PrivateMoney.figure(link.held ?? "0", decimals: link.decimals, symbol: link.symbol)
                 await Notifications.outcome(.moveArrived, id: "claimlink:" + link.id, place: String(localized: "Link"),
                                             body: String(localized: "Your link of \(figure) was claimed"))
             }
@@ -198,7 +221,10 @@ final class ClaimLinks {
             }
             if let chainId = usedOn {
                 unused = 0
-                found.append(ClaimLink.Link(index: index, chainId: chainId, address: address, root: root, made: .now, sent: .now))
+                // Holding USDC, it is a USDC link.
+                let usdc = (try? await Self.read(address, on: chainId, token: "USDC").balance).map { $0 != "0" } ?? false
+                found.append(ClaimLink.Link(index: index, chainId: chainId, address: address, root: root, made: .now, sent: .now,
+                                            token: usdc ? "USDC" : nil))
             } else {
                 unused += 1
             }
@@ -212,8 +238,9 @@ final class ClaimLinks {
 
     // MARK: - Taking it back
 
-    /// Sends what `link` holds, less its gas, to your account on its network.
-    /// Returns the transaction's hash.
+    /// Sends what `link` holds, less its gas, to your account on its network:
+    /// a USDC link's USDC first (nonce 0), then the ETH its gas left (nonce
+    /// 1), both sent at once. Returns the first transaction's hash.
     func takeBack(_ link: ClaimLink.Link) async throws -> String {
         guard let account = YourAccountKey.address else { throw Failure.noRoot }
         let root = link.root
@@ -223,10 +250,6 @@ final class ClaimLinks {
             update(link.id) { $0.state = .claimed; $0.settled = .now }
             throw Failure.used
         }
-        // The gas, estimated to your account (a Safe's `receive` runs) and held to the cap.
-        let estimate = try await Self.decimal(chainId, "eth_estimateGas", [["from": link.address, "to": account, "value": "0x1"]])
-        guard let estimated = Int(estimate), estimated > 0 else { throw Failure.refused("no gas estimate") }
-        let gas = min(estimated * 12 / 10 + 1, ClaimLink.transferGasCap)
         let priceRaw = try await Self.decimal(chainId, "eth_gasPrice", [])
         let tipRaw = (try? await Self.decimal(chainId, "eth_maxPriorityFeePerGas", [])) ?? "0"
         let fees = TestnetTx.fees(gasPrice: UInt64(priceRaw) ?? 0, tip: UInt64(tipRaw) ?? 0)
@@ -235,37 +258,84 @@ final class ClaimLinks {
             let raw = try await Self.call(chainId, "eth_call", [["to": ClaimLink.gasOracle, "data": ClaimLink.l1FeeCall], "latest"]) as? String ?? "0x0"
             l1 = PrivateMoney.decimal(hex: raw)
         }
-        guard let value = ClaimLink.sendable(balance: balance, gas: gas, maxFee: String(fees.maxFee), l1Fee: l1),
-              let hexValue = PrivateMoney.hex(value) else { throw Failure.nothingToMove }
-        guard let tx = FreshTx.Tx(linkBack: account, chainId: chainId, nonce: "0x0",
-                                  maxPriorityFeePerGas: "0x" + String(fees.tip, radix: 16),
-                                  maxFeePerGas: "0x" + String(fees.maxFee, radix: 16),
-                                  gas: "0x" + String(gas, radix: 16), value: hexValue) else { throw Failure.refused("not a link's way home") }
+        // The moves home, in nonce order: (to, data, value, gas).
+        var moves: [(to: String?, data: String, value: String, gas: Int)] = []
+        var eth = balance
+        if link.token != nil, let usdc = ClaimLink.dollars[chainId] {
+            let held = try await Self.tokenBalance(link.address, on: chainId)
+            if held != "0" {
+                guard let data = FreshTx.transferData(to: account, amount: held) else { throw Failure.curve }
+                let estimate = try await Self.decimal(chainId, "eth_estimateGas", [["from": link.address, "to": usdc, "data": data]])
+                guard let estimated = Int(estimate), estimated > 0, estimated <= ClaimLink.tokenGasCap else { throw Failure.refused("no gas estimate") }
+                let gas = min(estimated * 12 / 10 + 1, ClaimLink.tokenGasCap)
+                // Its gas is the link's ETH; without enough, nothing moves.
+                guard let left = ClaimLink.afterToken(eth: balance, gas: gas, maxFee: String(fees.maxFee), l1Fee: l1) else {
+                    throw Failure.nothingToMove
+                }
+                moves.append((usdc, data, "0x0", gas))
+                eth = left
+            }
+        }
+        // The ETH, estimated to your account (a Safe's `receive` runs) and held to the cap.
+        let estimate = try await Self.decimal(chainId, "eth_estimateGas", [["from": link.address, "to": account, "value": "0x1"]])
+        guard let estimated = Int(estimate), estimated > 0 else { throw Failure.refused("no gas estimate") }
+        let gas = min(estimated * 12 / 10 + 1, ClaimLink.transferGasCap)
+        if let value = ClaimLink.sendable(balance: eth, gas: gas, maxFee: String(fees.maxFee), l1Fee: l1), let hexValue = PrivateMoney.hex(value) {
+            moves.append((nil, "0x", hexValue, gas))
+        }
+        guard !moves.isEmpty else { throw Failure.nothingToMove }
         let k = try Self.key(link.index, root: root)
         guard SignerKey.ethereumAddress(uncompressedPublicKey: [UInt8](k.publicKey.dataRepresentation))?.lowercased() == link.address.lowercased() else {
             throw Failure.curve
         }
-        let compact = try k.signature(for: HashDigest(tx.signingHash)).compactRepresentation
-        let rs = [UInt8](compact.signature)
-        guard rs.count == 64, let raw = tx.signed(yParity: Int(compact.recoveryId), r: Array(rs[0..<32]), s: Array(rs[32..<64])) else {
-            throw Failure.curve
-        }
-        let hash = "0x" + Keccak256.hexString(Keccak256.hash(raw))
-        // Kept before it goes: a look that finds the nonce moved knows it was this phone.
-        update(link.id) { $0.backTx = hash }
-        do {
-            _ = try await IngestSupport.$torIsolation.withValue(link.address.lowercased()) {
-                try await Self.call(chainId, "eth_sendRawTransaction", [TestnetTx.hex(raw)])
+        var first: String?
+        for (n, move) in moves.enumerated() {
+            guard let tx = FreshTx.Tx(linkBack: account, chainId: chainId, nonce: "0x" + String(n, radix: 16),
+                                      maxPriorityFeePerGas: "0x" + String(fees.tip, radix: 16),
+                                      maxFeePerGas: "0x" + String(fees.maxFee, radix: 16),
+                                      gas: "0x" + String(move.gas, radix: 16), to: move.to, value: move.value, data: move.data)
+            else { throw Failure.refused("not a link's way home") }
+            let compact = try k.signature(for: HashDigest(tx.signingHash)).compactRepresentation
+            let rs = [UInt8](compact.signature)
+            guard rs.count == 64, let raw = tx.signed(yParity: Int(compact.recoveryId), r: Array(rs[0..<32]), s: Array(rs[32..<64])) else {
+                throw Failure.curve
             }
-        } catch FreshSigner.Failure.refused(let why) where why.lowercased().contains("already known") {
-        } catch {
-            update(link.id) { $0.backTx = nil }
-            throw error
+            let hash = "0x" + Keccak256.hexString(Keccak256.hash(raw))
+            // Kept before it goes: a look that finds the nonce moved knows it was this phone.
+            if first == nil { first = hash; update(link.id) { $0.backTx = hash } }
+            do {
+                _ = try await IngestSupport.$torIsolation.withValue(link.address.lowercased()) {
+                    try await Self.call(chainId, "eth_sendRawTransaction", [TestnetTx.hex(raw)])
+                }
+            } catch FreshSigner.Failure.refused(let why) where why.lowercased().contains("already known") {
+            } catch {
+                // The first went and the rest did not: it is back, less what stayed.
+                if n == 0 { update(link.id) { $0.backTx = nil } ; throw error }
+                NSLog("claimLinks| back, the rest stayed | %u | %@", link.index, String(describing: error))
+                break
+            }
         }
         update(link.id) { $0.state = .back; $0.settled = .now }
-        NSLog("claimLinks| back | %u | %@", link.index, hash)
-        return hash
+        NSLog("claimLinks| back | %u | %d moves | %@", link.index, moves.count, first ?? "")
+        return first ?? ""
     }
+
+    #if DEBUG
+    /// `-claimLinkSample eth|usdc`: a link booked under this phone's root and
+    /// marked waiting with a made-up figure. Nothing is sent; `look` finds it
+    /// empty and leaves it waiting. Returns its id.
+    func sample(usdc: Bool) -> String? {
+        guard (try? PrivateRootKey.ensure()) != nil, let made = try? make() else { return nil }
+        update(made.id) { l in
+            l.state = .waiting
+            l.sent = .now
+            l.token = usdc ? "USDC" : nil
+            l.held = usdc ? "25000000" : "10000000000000000"
+        }
+        NSLog("claimLinks| sample | %@ | %@", usdc ? "USDC" : "ETH", AddressTail.short(made.address))
+        return made.id
+    }
+    #endif
 
     static func words(_ error: Error) -> String {
         switch error as? Failure {

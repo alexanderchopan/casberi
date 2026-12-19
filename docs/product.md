@@ -231,10 +231,12 @@ Make private and Bridge live inside those pages.
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or
   privately. Or to **anyone, with a link** (2026-12-11,
-  `docs/specs/claim-links-spec.md`): your private ETH goes to a one-time
-  address whose key is only in the link, on Ethereum (first) or Base, at
-  least $5; they claim it on casberi.app/claim, to an address or an ENS
-  name, with no app. The link is Copy and Share, never printed; a waiting
+  `docs/specs/claim-links-spec.md`): your private ETH or USDC goes to a
+  one-time address whose key is only in the link, on Ethereum (first) or
+  Base, at least $5; a USDC link carries ETH beside it for its claim's gas
+  (2026-12-18), its total said at Ready, and both are claimed and both
+  taken back; they claim it on casberi.app/claim, to an address or an ENS
+  name, with no app. The link is Copy, Share and Print (a page with its QR and amount, through the print sheet, 2026-12-18), never shown on screen; a waiting
   link stands under Private on Home (amber after a week) with Take it back,
   home to your public account; a claim is told. Private by default: From's list leads with Private's places,
   each in its own bubble with what it holds (2026-12-12). On Send and Swap

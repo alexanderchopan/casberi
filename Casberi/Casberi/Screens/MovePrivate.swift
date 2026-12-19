@@ -147,6 +147,12 @@ struct MovePrivateSentence<Head: View>: View {
                 move.recipient = to
                 await move.checkRecipient()
             }
+            // `-movePrivateTo link` pays a new claim link, `-movePrivateToken USDC` in USDC.
+            if move.mode == .send, move.link == nil, UserDefaults.standard.string(forKey: "movePrivateTo") == "link" {
+                try? move.payLink()
+                if let token = UserDefaults.standard.string(forKey: "movePrivateToken") { move.pick(move.amount, of: token) }
+                NSLog("[Casberi] movePrivate: link %@", move.symbol)
+            }
             NSLog("[Casberi] movePrivate: %@ %@", move.mode == .send ? "send" : "deposit", String(describing: move.stage))
             if UserDefaults.standard.bool(forKey: "movePrivateGo"), move.stage == .ready, ready {
                 await move.run()
@@ -167,6 +173,8 @@ struct MovePrivateSentence<Head: View>: View {
         // A dollar send away: the private ETH its gas takes, once the
         // relayer's fee is read (prd §1988).
         .task(id: "\(move.away && move.symbol == "USDC") \(move.quotedFee ?? "")") { await move.readAwayGas() }
+        // A USDC link: the ETH beside it for its claim's gas (2026-12-18).
+        .task(id: "\(move.link != nil && move.symbol == "USDC") \(move.destination)") { await move.readLinkGas() }
         // Done, the move lands in Activity as its own row (prd §1554).
         .onChange(of: doneHash) { _, hash in
             guard let hash else { return }
@@ -372,7 +380,7 @@ struct MovePrivateSentence<Head: View>: View {
                 // **THE LINK, TO GIVE (docs/specs/claim-links-spec.md):**
                 // copied or shared, never printed on the screen.
                 if let link = move.link, let url = ClaimLinks.shared.url(link) {
-                    ClaimLinkGive(url: url)
+                    ClaimLinkGive(url: url, figure: figure)
                 }
                 if move.mode == .deposit {
                     Text(verbatim: approval)
@@ -465,6 +473,16 @@ struct MovePrivateSentence<Head: View>: View {
         // flip to "private balance" a moment later (prd §1988).
         if move.link != nil {
             facts.insert(.init(name: String(localized: "Anyone with the link can claim it"), lead: .symbol("link")), at: 0)
+            // **A USDC LINK CARRIES ITS CLAIM'S GAS (2026-12-18):** the ETH
+            // beside it and that withdrawal's relayer fee, as one figure.
+            if move.symbol == "USDC" {
+                if let gas = move.linkGasWithFee.flatMap({ PrivateMoney.numberUp($0, decimals: 18, places: 6) }) {
+                    facts.append(.init(name: String(localized: "Gas for the claim"),
+                                       value: String(localized: "about \(gas) ETH"), lead: .token("ETH")))
+                } else {
+                    facts.append(.init(name: String(localized: "Gas for the claim"), value: String(localized: "in ETH"), lead: .token("ETH")))
+                }
+            }
         } else if let to = move.recipient, move.tag == nil, !move.away, move.balanceToBalance == false {
             facts.insert(.init(name: String(localized: "Arrives"), value: PrivateMove.isYours(to)
                 ? String(localized: "in your public account") : String(localized: "in their public account"), lead: .none), at: 0)
@@ -827,7 +845,10 @@ struct MovePrivateSentence<Head: View>: View {
     private var blocked: String? {
         // A link: ETH, and at least $5 in it (docs/specs/claim-links-spec.md).
         if move.link != nil, open != .amount {
-            if move.symbol != "ETH" { return String(localized: "A link holds ETH only") }
+            if !PrivateMove.linkHolds(move.symbol) { return String(localized: "A link holds ETH or USDC") }
+            if move.linkGasShort, let need = move.linkGasTotal.flatMap({ PrivateMoney.numberUp($0, decimals: 18, places: 6) }) {
+                return String(localized: "Needs \(need) private ETH for gas")
+            }
             if let price, let units = Decimal(string: move.amount), units > 0,
                NSDecimalNumber(decimal: units * Decimal(price)).doubleValue < ClaimLink.leastUSD {
                 return String(localized: "A link holds at least $5")

@@ -699,22 +699,38 @@ extension FreshTx.Tx {
 extension FreshTx {
     /// What a claim link's key may sign on this phone, and nothing else:
     /// on Ethereum or Base, plain ETH to `account` (your own account), no
-    /// call. The link itself can do anything (that is what a link is); the
-    /// phone only ever takes it back.
+    /// call, or a USDC link's USDC to it (the network's USDC, its
+    /// `transfer` to `account`, no ETH). The link itself can do anything
+    /// (that is what a link is); the phone only ever takes it back.
     static func linkBackAllowed(to: String, data: String, value: String, chainId: Int, account: String) -> Bool {
         guard chainId == 1 || chainId == 8453, PrivateMoney.isAddress(account), PrivateMoney.isAddress(to),
               let carried = TestnetTx.quantity(value) else { return false }
+        if to.lowercased() == linkDollar(chainId) {
+            let d = data.lowercased()
+            guard carried.isEmpty, d.hasPrefix("0xa9059cbb"), d.count == 2 + 8 + 128,
+                  wordAddress(String(d.dropFirst(10).prefix(64))) == account.lowercased(),
+                  let amount = Decimal(string: PrivateMoney.decimal(hex: "0x" + String(d.dropFirst(74)))), amount > 0 else { return false }
+            return true
+        }
         return to.lowercased() == account.lowercased() && (data == "0x" || data.isEmpty) && !carried.isEmpty
+    }
+
+    /// USDC on a link's network: Ethereum's, or Base's.
+    static func linkDollar(_ chainId: Int) -> String? {
+        chainId == homeChain ? homeUSDC : homeOrigins.first { $0.chainId == chainId && $0.dollarSymbol == "USDC" }?.dollar
     }
 }
 
 extension FreshTx.Tx {
     /// A claim link taken back, nil unless `linkBackAllowed`.
+    /// `to` is your account for ETH, or the network's USDC for a USDC link's transfer.
     init?(linkBack account: String, chainId: Int, nonce: String, maxPriorityFeePerGas: String, maxFeePerGas: String,
-          gas: String, value: String) {
-        guard FreshTx.linkBackAllowed(to: account, data: "0x", value: value, chainId: chainId, account: account) else { return nil }
+          gas: String, to: String? = nil, value: String, data: String = "0x") {
+        let to = to ?? account
+        guard FreshTx.linkBackAllowed(to: to, data: data, value: value, chainId: chainId, account: account) else { return nil }
         for q in [nonce, maxPriorityFeePerGas, maxFeePerGas, gas, value] where TestnetTx.quantity(q) == nil { return nil }
+        guard TestnetTx.bytes(data) != nil else { return nil }
         self.init(chainId: chainId, nonce: nonce, maxPriorityFeePerGas: maxPriorityFeePerGas, maxFeePerGas: maxFeePerGas,
-                  gas: gas, to: account, value: value, data: "0x")
+                  gas: gas, to: to, value: value, data: data)
     }
 }

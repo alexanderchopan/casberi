@@ -4,7 +4,9 @@
 // one-time private key that holds the money; it lives in the URL's fragment,
 // which a browser never sends to any server. This page reads it, removes it
 // from the address bar, keeps it in memory only, and signs ONE transaction:
-// the whole balance, less gas, to the address you type.
+// the whole balance, less gas, to the address you type. A USDC link holds
+// USDC and ETH beside it for the gas: the page signs two, the USDC and then
+// the ETH its gas left, both to that address.
 //
 // It talks to an Ethereum node (balances, ENS names) and, for a Base link, a
 // Base node. Nothing else: the page's Content-Security-Policy holds the
@@ -13,15 +15,19 @@
 // Source of website/claim/claim.js (built by tools/claim-page/build.sh, which
 // bundles viem from the engines' own node_modules). Read this file, not the
 // bundle.
-import { createPublicClient, http, isAddress, getAddress, formatEther } from 'viem'
+import { createPublicClient, http, isAddress, getAddress, formatEther, formatUnits, encodeFunctionData, erc20Abi } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { mainnet, base } from 'viem/chains'
 import { normalize } from 'viem/ens'
 
 const NODES = {
-  eth: { chain: mainnet, url: 'https://ethereum-rpc.publicnode.com', name: 'Ethereum', explorer: 'https://etherscan.io/tx/' },
-  base: { chain: base, url: 'https://base-rpc.publicnode.com', name: 'Base', explorer: 'https://basescan.org/tx/' },
+  eth: { chain: mainnet, url: 'https://ethereum-rpc.publicnode.com', name: 'Ethereum', explorer: 'https://etherscan.io/tx/',
+    usdc: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48' },
+  base: { chain: base, url: 'https://base-rpc.publicnode.com', name: 'Base', explorer: 'https://basescan.org/tx/',
+    usdc: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913' },
 }
+// The most a USDC transfer may use. Matches the app (ClaimLink.tokenGasCap).
+const TOKEN_GAS_CAP = 100000n
 // The most a transfer may use: 21,000 to an address; a smart account's
 // `receive` runs too. Matches the app (ClaimLink.transferGasCap).
 const GAS_CAP = 100000n
@@ -46,12 +52,24 @@ export function sendable(balance, gas, maxFeePerGas, l1Fee) {
   return left > 0n ? left : 0n
 }
 
+/** The ETH a USDC link holds once its USDC's transfer is paid; -1n when it
+ *  cannot pay it. Matches the app (ClaimLink.afterToken). */
+export function afterToken(eth, gas, maxFeePerGas, l1Fee) {
+  if (gas <= 0n || gas > TOKEN_GAS_CAP) return -1n
+  const left = eth - gas * maxFeePerGas - l1Fee
+  return left >= 0n ? left : -1n
+}
+
 const $ = (id) => document.getElementById(id)
 const show = (id) => { document.body.dataset.s = id; for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id }
 const eth = (wei) => {
   const s = formatEther(wei)
   const [w, f = ''] = s.split('.')
   return (f ? `${w}.${f.slice(0, 6).replace(/0+$/, '')}`.replace(/\.$/, '') : w) + ' ETH'
+}
+const usd = (units) => {
+  const [w, f = ''] = formatUnits(units, 6).split('.')
+  return (f ? `${w}.${f.slice(0, 2).padEnd(2, '0')}` : w) + ' USDC'
 }
 const tail = (a) => '…' + a.slice(-4)
 
@@ -70,19 +88,22 @@ async function main(fragment = location.hash) {
   $('network').textContent = net.name
   $('nodes').textContent = link.net === 'eth' ? 'an Ethereum node' : 'an Ethereum node and a Base node'
 
-  let balance
+  let balance, dollars
   try {
-    const [nonce, held] = await Promise.all([
+    const [nonce, held, usdcHeld] = await Promise.all([
       client.getTransactionCount({ address: account.address, blockTag: 'latest' }),
       client.getBalance({ address: account.address }),
+      client.readContract({ address: net.usdc, abi: erc20Abi, functionName: 'balanceOf', args: [account.address] }),
     ])
     if (nonce > 0) return show('claimed-already')
-    if (held === 0n) return show('empty')
+    if (held === 0n && usdcHeld === 0n) return show('empty')
     balance = held
+    dollars = usdcHeld
   } catch {
     return show('unreachable')
   }
-  $('amount').textContent = eth(balance)
+  // A USDC link says its USDC; the ETH beside it is its gas.
+  $('amount').textContent = dollars > 0n ? usd(dollars) : eth(balance)
   show('claim')
 
   let target = null, plan = null, asked = 0
@@ -116,8 +137,11 @@ async function main(fragment = location.hash) {
     }
     if (address.toLowerCase() === account.address.toLowerCase()) { resolved.textContent = 'That is the link itself'; return }
     try {
-      const [estimated, fees, l1] = await Promise.all([
+      const token = dollars > 0n
+        ? encodeFunctionData({ abi: erc20Abi, functionName: 'transfer', args: [address, dollars] }) : null
+      const [estimated, tokenEstimated, fees, l1] = await Promise.all([
         client.estimateGas({ account: account.address, to: address, value: 1n }),
+        token ? client.estimateGas({ account: account.address, to: net.usdc, data: token }) : Promise.resolve(0n),
         client.estimateFeesPerGas(),
         link.net === 'base'
           ? client.call({ to: GAS_ORACLE, data: L1_FEE_CALL }).then((r) => BigInt(r.data ?? '0x0'))
@@ -125,11 +149,20 @@ async function main(fragment = location.hash) {
       ])
       if (mine !== asked) return
       const gas = estimated * 12n / 10n + 1n
-      const value = sendable(balance, gas, fees.maxFeePerGas, l1)
-      if (value === 0n) { line.textContent = 'There is too little in this link to pay its gas.'; return }
+      let tokenGas = 0n, ethLeft = balance
+      if (token) {
+        tokenGas = tokenEstimated * 12n / 10n + 1n
+        if (tokenGas > TOKEN_GAS_CAP) tokenGas = TOKEN_GAS_CAP
+        ethLeft = afterToken(balance, tokenGas, fees.maxFeePerGas, l1)
+        if (ethLeft < 0n) { line.textContent = 'There is too little ETH in this link to pay its gas.'; return }
+      }
+      // A USDC link's ETH goes too when its own gas leaves some.
+      const value = sendable(ethLeft, gas, fees.maxFeePerGas, l1)
+      if (!token && value === 0n) { line.textContent = 'There is too little in this link to pay its gas.'; return }
       target = address
-      plan = { gas, value, ...fees }
-      line.textContent = `Gas on ${net.name}: up to ${eth(balance - value)}. ${tail(address)} gets about ${eth(value)}.`
+      plan = { gas, value, token, tokenGas, ...fees }
+      const gets = token ? (value > 0n ? `${usd(dollars)} and about ${eth(value)}` : usd(dollars)) : `about ${eth(value)}`
+      line.textContent = `Gas on ${net.name}: up to ${eth(balance - value)}. ${tail(address)} gets ${gets}.`
       button.disabled = false
     } catch {
       if (mine === asked) line.textContent = `${net.name} didn't answer. Try again in a minute.`
@@ -145,16 +178,23 @@ async function main(fragment = location.hash) {
     field.disabled = true
     button.textContent = 'Claiming…'
     try {
-      const raw = await account.signTransaction({
-        type: 'eip1559', chainId: net.chain.id, nonce: 0, to: target, value: plan.value, gas: plan.gas,
-        maxFeePerGas: plan.maxFeePerGas, maxPriorityFeePerGas: plan.maxPriorityFeePerGas,
-      })
-      const hash = await client.sendRawTransaction({ serializedTransaction: raw })
-      $('sent').textContent = `${eth(plan.value)} is on its way to ${tail(target)}.`
+      const fee = { maxFeePerGas: plan.maxFeePerGas, maxPriorityFeePerGas: plan.maxPriorityFeePerGas }
+      // The USDC first (nonce 0), then the ETH its gas left (nonce 1).
+      const txs = []
+      if (plan.token) txs.push({ to: net.usdc, value: 0n, data: plan.token, gas: plan.tokenGas })
+      if (plan.value > 0n) txs.push({ to: target, value: plan.value, gas: plan.gas })
+      const signed = await Promise.all(txs.map((t, nonce) => account.signTransaction({ type: 'eip1559', chainId: net.chain.id, nonce, ...t, ...fee })))
+      const hash = await client.sendRawTransaction({ serializedTransaction: signed[0] })
+      // The ETH after it: should it not go, the USDC still has.
+      const rest = signed[1] ? client.sendRawTransaction({ serializedTransaction: signed[1] }).catch(() => null) : Promise.resolve(null)
+      const what = plan.token ? (plan.value > 0n ? `${usd(dollars)} and ${eth(plan.value)}` : usd(dollars)) : eth(plan.value)
+      const ethWent = await rest
+      const said = plan.token && plan.value > 0n && !ethWent ? usd(dollars) : what
+      $('sent').textContent = `${said} is on its way to ${tail(target)}.`
       $('explorer').href = net.explorer + hash
       show('done')
       const receipt = await client.waitForTransactionReceipt({ hash, timeout: 180000 }).catch(() => null)
-      if (receipt?.status === 'success') $('sent').textContent = `${eth(plan.value)} is in ${tail(target)}.`
+      if (receipt?.status === 'success') $('sent').textContent = `${said} is in ${tail(target)}.`
     } catch (e) {
       button.textContent = 'Claim'
       field.disabled = false

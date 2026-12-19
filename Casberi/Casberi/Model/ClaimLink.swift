@@ -102,8 +102,13 @@ enum ClaimLink {
         var backTx: String?
         /// When Send started paying it; nil while booked and never sent.
         var sent: Date?
+        /// "USDC" for a USDC link (ETH beside it for the claim's gas); nil
+        /// for an ETH link. `held` is then USDC's base units.
+        var token: String?
 
         var id: String { address.lowercased() }
+        var symbol: String { token ?? "ETH" }
+        var decimals: Int { token == nil ? 18 : 6 }
     }
 
     /// What one read of the link's address says it is now. `nonce` and
@@ -157,6 +162,55 @@ enum ClaimLink {
     static let l1FeeUpperBound = "0xf1c7a58b"
     /// An EIP-1559 transfer is about 120 bytes unsigned; 200 gives room.
     static let transferBytes = 200
+
+    // MARK: - A USDC link (the owner, 2026-12-18)
+
+    /// USDC on each network a link may be on (the page reads the same).
+    static let dollars: [Int: String] = [
+        1: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        8453: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    ]
+
+    /// The gas a USDC transfer may use: about 65,000 to an address that
+    /// never held USDC, held to this.
+    static let tokenGasCap = 100_000
+
+    /// The gas a USDC link's claim spends: the USDC's transfer and a plain
+    /// transfer of the ETH left.
+    static let claimGas = 90_000
+
+    /// **A USDC LINK CARRIES ITS CLAIM'S GAS (decision 1).** On Ethereum,
+    /// ETH beside the USDC for the claim at twice today's cap, so a week of
+    /// rising fees still claims it. What the claim doesn't spend goes with
+    /// it. Wei, decimal; nil for a fee that is not a number.
+    static func gasBeside(maxFee: String) -> String? {
+        guard let fee = Decimal(string: maxFee), fee > 0 else { return nil }
+        return NSDecimalNumber(decimal: Decimal(claimGas) * fee * 2).stringValue
+    }
+
+    /// To Base the ETH crosses with Across too, and Across carries no less
+    /// than about 0.00032 ETH (measured 2026-12-18), so the link gets 0.0005
+    /// ETH: a Base claim's gas many times over, the rest the claimer's.
+    static let awayBeside = "500000000000000"
+
+    /// What the withdrawal for a Base link's ETH takes: `awayBeside` and the
+    /// fresh sender's Across deposit at half again Ethereum's cap.
+    static func awayGasBeside(homeMaxFee: String, depositGas: Int) -> String? {
+        guard let fee = Decimal(string: homeMaxFee), fee > 0, let beside = Decimal(string: awayBeside), depositGas > 0 else { return nil }
+        var gas = Decimal(depositGas) * fee * 3 / 2, up = Decimal()
+        NSDecimalRound(&up, &gas, 0, .up)
+        return NSDecimalNumber(decimal: beside + up).stringValue
+    }
+
+    /// The ETH a USDC link holds once its USDC's transfer is paid (`gas` at
+    /// `maxFee`, and Base's L1 fee); nil when it cannot pay it. Wei, decimal.
+    static func afterToken(eth: String, gas: Int, maxFee: String, l1Fee: String = "0") -> String? {
+        guard let have = Decimal(string: eth), let fee = Decimal(string: maxFee), let l1 = Decimal(string: l1Fee),
+              gas > 0, gas <= tokenGasCap else { return nil }
+        let left = have - Decimal(gas) * fee - l1
+        guard left >= 0 else { return nil }
+        return NSDecimalNumber(decimal: left).stringValue
+    }
 
     /// The oracle call's data for `transferBytes`.
     static var l1FeeCall: String {
