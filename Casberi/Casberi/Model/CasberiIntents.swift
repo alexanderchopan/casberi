@@ -132,9 +132,12 @@ enum IntentCorpus {
     static func corpus() throws -> [Thing] {
         let container = try SharedStore.extensionContainer()
         let context = ModelContext(container)
-        return (try? context.fetch(FetchDescriptor<Thing>(
+        // What Spotlight may hold, and no more (Fable review 2026-12-19):
+        // Shortcuts and Visual Intelligence read without Face ID, so the
+        // wallet's transfers, amounts and counterparties stay out.
+        return ((try? context.fetch(FetchDescriptor<Thing>(
             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)]
-        ))) ?? []
+        ))) ?? []).filter { SpotlightIndex.indexable(source: $0.source) }
     }
 
     static func match(_ query: String, in things: [Thing], limit: Int) -> [Thing] {

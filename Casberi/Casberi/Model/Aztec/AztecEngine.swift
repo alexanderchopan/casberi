@@ -313,7 +313,7 @@ final class AztecEngine: NSObject {
             let detail = (body["text"] as? String)
                 ?? (body["detail"]).flatMap { try? JSONSerialization.data(withJSONObject: $0, options: [.fragmentsAllowed]) }
                     .map { String(decoding: $0, as: UTF8.self) } ?? ""
-            NSLog("aztecEngine| %@ | %@", event, String(detail.prefix(600)))
+            privateLog("aztecEngine| %@ | %@", event, String(detail.prefix(600)))
             // Which chain and rollup the PXE opened on: the reading is kept per rollup.
             if event == "storeBroken" { AztecStoreLog.storage(detail) }
             if event == "pxeReady", let d = body["detail"] as? [String: Any],

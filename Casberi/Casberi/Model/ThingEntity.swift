@@ -107,10 +107,12 @@ struct ThingEntity: AppEntity, IndexedEntity {
         // error ("used before being initialized"). Order is load-bearing here.
         id = thing.id
         subtitle = thing.kind.typeTag + " · " + thing.source
-        content = thing.content
+        content = SecretScan.redacted(thing.content)
         tags = thing.tags
 
-        title = thing.title
+        // Redacted where it is made, not only where it is drawn: Shortcuts
+        // and the semantic index read the property itself.
+        title = SecretScan.redacted(thing.title)
         source = thing.source
         kind = thing.kind
         capturedAt = thing.capturedAt
@@ -146,7 +148,8 @@ struct ThingEntityQuery: EntityStringQuery, EntityPropertyQuery {
         let context = ModelContext(container)
         let ids = Set(identifiers)
         let things = (try? context.fetch(FetchDescriptor<Thing>())) ?? []
-        return things.filter { ids.contains($0.id) }.map(ThingEntity.init)
+        return things.filter { ids.contains($0.id) && SpotlightIndex.indexable(source: $0.source) }
+            .map(ThingEntity.init)
     }
 
     func entities(matching string: String) async throws -> [ThingEntity] {

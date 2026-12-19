@@ -85,7 +85,7 @@ enum ShieldKey {
         do {
             _ = try await PrivateRPC.call(net, "eth_sendRawTransaction", [TestnetTx.hex(raw)])
         } catch FreshSigner.Failure.refused(let why) where why.lowercased().contains("already known") {}
-        NSLog("shieldKey| sent | %@ | gas %d", hash, gas)
+        privateLog("shieldKey| sent | %@ | gas %d", hash, gas)
         return hash
     }
 

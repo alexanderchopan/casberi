@@ -234,7 +234,7 @@ extension ShieldBridge {
                                                       transaction: tx, messageHash: message.key,
                                                       leafIndex: message.index, claimed: false, at: .now)
         AztecAccountStore.shared.addShield(pending)
-        NSLog("shieldBridge| co-signer deposited | %@ | %@ %@", tx, units, asset.symbol)
+        privateLog("shieldBridge| co-signer deposited | %@ | %@ %@", tx, units, asset.symbol)
         return pending
     }
 
@@ -317,7 +317,7 @@ extension ShieldBridge {
                                                           transaction: tx, messageHash: message.key,
                                                           leafIndex: message.index, claimed: false, at: .now)
             AztecAccountStore.shared.addShield(pending)
-            NSLog("shieldBridge| key deposited | %@ | %@ %@", tx, units, asset.symbol)
+            privateLog("shieldBridge| key deposited | %@ | %@ %@", tx, units, asset.symbol)
             return pending
         } catch ShieldKey.Failure.refused(let why) {
             NSLog("shieldBridge| key refused | %@", why)
@@ -559,7 +559,7 @@ extension ShieldBridge {
               let units = body["units"] as? String, let recipient = body["recipient"] as? String else { return }
         AztecAccountStore.shared.addExit(.init(symbol: symbol, amountUnits: units, recipient: recipient, transaction: tx, message: message,
                                                outbox: body["outbox"] as? String, withdrawal: nil, at: .now, unlinked: exitUnlinked, unseen: true))
-        NSLog("shieldBridge| exit kept | %@", tx)
+        privateLog("shieldBridge| exit kept | %@", tx)
     }
 
     /// Your co-signer, when Shield takes a send out by it; its score when not.
@@ -693,7 +693,7 @@ extension ShieldBridge {
             }
             let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: PrivateMoney.plain(short), to: sender.address,
                                                       reason: String(localized: "Claim \(exit.symbol) moved out of Aztec"))
-            NSLog("aztecClaim| gas | %@ | %@ wei | %@", YourAccount.short(sender.address), PrivateMoney.plain(short), tx)
+            privateLog("aztecClaim| gas | %@ | %@ wei | %@", YourAccount.short(sender.address), PrivateMoney.plain(short), tx)
             guard try await FreshSigner.landed(tx, on: network) else {
                 throw Failure(message: String(localized: "Its gas is on its way: claim again in a minute"))
             }
@@ -704,7 +704,7 @@ extension ShieldBridge {
             // Sent: the next one takes a new address, whatever this one does.
             RailgunPocket.senderUsed(sender)
         }
-        NSLog("aztecClaim| claimed | %@ | from %@ to %@", hash, YourAccount.short(sender.address), YourAccount.short(exit.recipient))
+        privateLog("aztecClaim| claimed | %@ | from %@ to %@", hash, YourAccount.short(sender.address), YourAccount.short(exit.recipient))
         AztecAccountStore.shared.markExitWithdrawn(exit.transaction, withdrawal: hash)
         // What is left of its gas goes back once the claim has landed, never
         // while it is pending (the sweep sends from the same address).

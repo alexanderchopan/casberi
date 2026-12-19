@@ -128,7 +128,7 @@ extension AztecUnderway {
             AztecAccountStore.shared.addGas(.init(nonce: move.nonce, amountUnits: move.units, transaction: transaction,
                                                   messageHash: m.key, leafIndex: m.index, claimed: false, at: move.at, kind: move.gasKind))
         }
-        NSLog("aztecEngine| underway | found | %@ | %@", move.symbol ?? "gas", transaction)
+        privateLog("aztecEngine| underway | found | %@ | %@", move.symbol ?? "gas", transaction)
         return true
     }
 }

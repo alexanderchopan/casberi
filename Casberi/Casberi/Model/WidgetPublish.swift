@@ -116,7 +116,7 @@ enum WidgetPublish {
         for thing in things where calendar.isDate(thing.capturedAt, inSameDayAs: now) {
             guard let category = BridgeCatalog.category(forSource: thing.source),
                   !money.contains(category) else { continue }
-            let words = thing.title.split(whereSeparator: \.isNewline)
+            let words = SecretScan.redacted(thing.title).split(whereSeparator: \.isNewline)
                 .map { $0.trimmingCharacters(in: .whitespaces) }
                 .filter { !$0.isEmpty }
                 .joined(separator: " ")
@@ -130,7 +130,7 @@ enum WidgetPublish {
 
     private static func rows(_ things: [Thing], stamp: (Thing) -> Date) -> [WidgetShelf.Row] {
         things.prefix(WidgetNotes.rowCap).map { thing in
-            let words = thing.title.split(whereSeparator: \.isNewline)
+            let words = SecretScan.redacted(thing.title).split(whereSeparator: \.isNewline)
                 .map { $0.trimmingCharacters(in: .whitespaces) }
                 .filter { !$0.isEmpty }
                 .joined(separator: " ")

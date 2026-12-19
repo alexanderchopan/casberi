@@ -29,8 +29,15 @@ enum OwnerCheck {
             else { return false }
             return enrolmentSettled(context.domainState.biometry.stateHash)
         }
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return false }
-        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil),
+              (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true
+        else { return false }
+        // Face ID taken away is an enrolment change too (Fable review
+        // 2026-12-19): a thief with the passcode could reset Face ID rather
+        // than add a face. A phone that never had Face ID keeps no hash, so
+        // it never waits.
+        guard let known = TokenVault.get(hashKey), !known.isEmpty else { return true }
+        return enrolmentSettled(Data("no biometry".utf8))
     }
 
     // MARK: - A new face waits (security review 2026-12-18)

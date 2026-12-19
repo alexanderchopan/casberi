@@ -331,7 +331,13 @@ enum RailgunPocket {
             var proofs: [RailgunEngineWire.Return.Proof] = []
             for need in needs {
                 guard need.address.lowercased() == account else { throw Failure.notYourShield }
+                // Railgun's ownership proof and nothing else (Fable review
+                // 2026-12-19): the page writes this, and a Permit or an order
+                // in its place would be signed by your account.
                 guard let typed = EIP712.parse(need.typedData), let digest = EIP712.digest(typed),
+                      typed.primaryType == "UnshieldToOriginOwnership",
+                      typed.domainName == "RAILGUN Unshield To Origin", typed.chainId == 1,
+                      typed.verifyingContract?.lowercased() == Self.proxy,
                       hex(digest, prefix: true) == need.digest.lowercased() else { throw Failure.notRailgun }
                 let signature = try await YourAccountMessage.signTypedData(need.typedData, on: accountNetwork, account: need.address,
                                                                            reason: String(localized: "Take it back"))
@@ -666,7 +672,13 @@ enum RailgunPocket {
            let feeToken = RailgunRouting.feeToken(sending: sellToken, taken: taken.map(\.token), spendable: spendable) {
             var asked = wire
             asked.feeToken = feeToken
+            // The same ceiling and echo as a private send (Fable review
+            // 2026-12-19): an inflated broadcaster fee falls back to a
+            // fresh sender instead of being paid.
             if let q = try? await RailgunEngine.shared.quoteSwap(asked),
+               q.feeToken.caseInsensitiveCompare(feeToken) == .orderedSame,
+               let ceiling = RailgunRouting.feeCeiling(feeToken),
+               (Decimal(string: PrivateMoney.decimal(hex: q.fee)) ?? 0) <= ceiling,
                RailgunRouting.covers(amount: wanted, of: sellToken, fee: Decimal(string: PrivateMoney.decimal(hex: q.fee)) ?? 0,
                                      in: feeToken, spendable: spendable) {
                 asked.fee = q.fee
@@ -795,7 +807,13 @@ enum RailgunPocket {
            let feeToken = RailgunRouting.feeToken(sending: token.lowercased(), taken: taken.map(\.token), spendable: spendable) {
             var asked = wire
             asked.feeToken = feeToken
+            // The same ceiling and echo as a private send (Fable review
+            // 2026-12-19): an inflated broadcaster fee falls back to a
+            // fresh sender instead of being paid.
             if let q = try? await RailgunEngine.shared.quoteTransfer(asked),
+               q.feeToken.caseInsensitiveCompare(feeToken) == .orderedSame,
+               let ceiling = RailgunRouting.feeCeiling(feeToken),
+               (Decimal(string: PrivateMoney.decimal(hex: q.fee)) ?? 0) <= ceiling,
                RailgunRouting.covers(amount: wanted, of: token.lowercased(), fee: Decimal(string: PrivateMoney.decimal(hex: q.fee)) ?? 0,
                                      in: feeToken, spendable: spendable) {
                 asked.fee = q.fee

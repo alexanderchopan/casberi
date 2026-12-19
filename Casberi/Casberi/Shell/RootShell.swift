@@ -2965,8 +2965,9 @@ struct RootShell: View {
     private func route(_ url: URL) {
         // A deep link lands you AT a destination, not back in a store the route
         // singleton still holds from an earlier visit. apps/settings re-set it
-        // below.
-        sceneState.route.path = []
+        // below. Cleared only for a link this app answers (Fable review
+        // 2026-12-19): any page could fire `casberi://x` and pop the person
+        // out of whatever they had open.
         // A claim link (a universal link to casberi.app/claim): its key is
         // in the fragment, so the URL is never logged.
         if url.scheme == "https" {
@@ -2975,10 +2976,15 @@ struct RootShell: View {
         }
         if url.isFileURL {
             guard url.pathExtension.lowercased() == "opml" else { return }
+            sceneState.route.path = []
             PendingOPMLFile.shared.url = url
             sceneState.route.openSetup(forOffer: "RSS")
             return
         }
+        let answered: Set<String> = ["home", "feed", "account", "apps", "settings", "room", "note",
+                                     "everything", "person", "thing", "pair"]
+        guard let host = url.host(), answered.contains(host) else { return }
+        sceneState.route.path = []
         switch url.host() {
         // casberi://home is back-compat (the app was a Home tab, then a
         // board) — it now lands on the All feed, ruling 11.

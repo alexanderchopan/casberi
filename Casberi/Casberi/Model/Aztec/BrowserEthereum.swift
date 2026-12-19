@@ -271,7 +271,7 @@ enum BrowserEthereum {
     /// Reads one request: its method and its params (JSON text, as the page
     /// sent them). `sends` is whether this page may send at all (Apps on
     /// Aztec's browser); elsewhere a send is refused as before.
-    static func need(method: String, paramsJSON: String, account: String, connected: Bool, sends: Bool = false) -> Need {
+    static func need(method: String, paramsJSON: String, account: String, safe: String? = nil, connected: Bool, sends: Bool = false) -> Need {
         let params = (try? JSONSerialization.jsonObject(with: Data(paramsJSON.utf8))) as? [Any] ?? []
         let mine = { (x: Any?) in (x as? String)?.lowercased() == account.lowercased() }
         switch method {
@@ -314,7 +314,7 @@ enum BrowserEthereum {
             guard sends else { return .answer(.unsupported) }
             guard connected else { return .answer(.error(code: 4100, message: "Connect first.")) }
             guard let tx = params.first as? [String: Any] else { return .answer(.unsupported) }
-            return transaction(tx, account: account)
+            return transaction(tx, account: account, safe: safe)
         default:
             if reads.contains(method) { return .read(method: method, params: params) }
             return .answer(.unsupported)
@@ -324,7 +324,7 @@ enum BrowserEthereum {
     /// One `eth_sendTransaction` object as a send, or the refusal it earns:
     /// from your account or unnamed, to an address (a contract creation is
     /// refused), on Ethereum, the value a hex quantity, the data hex.
-    static func transaction(_ tx: [String: Any], account: String) -> Need {
+    static func transaction(_ tx: [String: Any], account: String, safe: String? = nil) -> Need {
         if let from = tx["from"] as? String, from.lowercased() != account.lowercased() { return .answer(.wrongAccount) }
         if let chain = tx["chainId"].map({ "\($0)".lowercased() }), chain != "0x1", chain != "1" {
             return .answer(.error(code: 4901, message: "Casberi's account here is on Ethereum only."))
@@ -339,7 +339,11 @@ enum BrowserEthereum {
         // A page never reaches the account's own machinery: a Safe calling
         // itself may add an owner, a module or a handler (security review
         // 2026-12-18).
-        if touchesAccount(to: to, data: data, account: account) {
+        // Connected as the co-signer, the Safe is still yours (Fable review
+        // 2026-12-19): a page asking the co-signer to call it could approve
+        // a drain's hash or run one.
+        if touchesAccount(to: to, data: data, account: account)
+            || safe.map({ touchesAccount(to: to, data: data, account: $0) }) == true {
             return .answer(.error(code: 4200, message: "Casberi does not let a page change your account."))
         }
         let value: String
@@ -381,6 +385,7 @@ enum BrowserEthereum {
         "0x0000000071727de22e5e9d8baf0edac6f37da032", // EntryPoint v0.7
     ]
     static let controlSelectors: Set<String> = [
+        "0xd4d9bdcd", "0x6a761202", // approveHash, execTransaction
         "0x0d582f13", "0xf8dc5dd9", "0xe318b52b", "0x694e80c3", "0x610b5925", "0xe009cfde",
         "0xe19a9dd9", "0xf08a0323", "0xe068df37", "0x468721a7", "0x5229073f", "0x0dd9692f",
     ]

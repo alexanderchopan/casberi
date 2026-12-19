@@ -233,7 +233,8 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
             reconnecting = true
         }
         let need = BrowserEthereum.need(method: method, paramsJSON: body["params"] as? String ?? "[]",
-                                        account: ethCoSigner ?? account, connected: connected, sends: mayEnd)
+                                        account: ethCoSigner ?? account, safe: account,
+                                        connected: connected, sends: mayEnd)
         Task { @MainActor in
             let reply = await self.answer(need, host: here, account: account)
             if case .error(let code, _) = reply { NSLog("browserEthereum| %@ | error %d", method, code) }

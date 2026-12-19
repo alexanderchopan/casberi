@@ -130,7 +130,7 @@ final class PrivacyEngine: NSObject {
             readyWaiters = []
             return
         }
-        NSLog("privacyEngine| page | %@", line)
+        privateLog("privacyEngine| page | %@", line)
     }
 
     fileprivate func pageFailed(_ error: Error) {

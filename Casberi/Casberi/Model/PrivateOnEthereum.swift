@@ -136,7 +136,7 @@ enum PrivateOnEthereum {
         guard d.tx.to.lowercased() == pool.router.lowercased(), d.share.lowercased() == pool.share.lowercased(),
               let carried = Decimal(string: PrivateMoney.decimal(hex: d.tx.value)), let most = Decimal(string: budget),
               carried <= most else { throw Failure.noPool }
-        for a in d.approvals { all.append((a.to, a.data, PrivateMoney.decimal(hex: a.value))) }
+        for a in try approvalsChecked(d.approvals, pool: pool, most: most) { all.append(a) }
         all.append((d.tx.to, d.tx.data, PrivateMoney.decimal(hex: d.tx.value)))
         let followed = YourAccountChain.Followed()
         let sent = try await YourAccountChain.$following.withValue(followed) {
@@ -416,7 +416,7 @@ enum PrivateOnEthereum {
                 // Some went: say how many, never "nothing was sent".
                 throw Failure.partly(sent: k - 1, of: parts, why: PrivateMove.words(error, network: network))
             }
-            if parts > 1, let relayed { NSLog("privateEthereum| max | %d of %d relayed | %@", k, parts, relayed.tx) }
+            if parts > 1, let relayed { privateLog("privateEthereum| max | %d of %d relayed | %@", k, parts, relayed.tx) }
             }
             break outer
             }
@@ -620,13 +620,36 @@ enum PrivateOnEthereum {
               PrivateMoney.decimal(hex: d.tx.value) == "0",
               let most = Decimal(string: PrivateMoney.decimal(hex: d.maxUnderlyingIn)), let budget = Decimal(string: units),
               most <= budget else { throw Failure.noPool }
-        for a in d.approvals { all.append((a.to, a.data, PrivateMoney.decimal(hex: a.value))) }
+        for a in try approvalsChecked(d.approvals, pool: pool, most: budget) { all.append(a) }
         all.append((d.tx.to, d.tx.data, "0"))
         let note = PrivateMoney.Note(commitment: d.commitment, label: d.label, labelHash: d.labelHash, symbol: pool.symbol,
                                      amount: PrivateMoney.decimal(hex: d.shares), decimals: pool.shareDecimals, chainId: network.chainId,
                                      tx: "", at: Date(), status: .waiting, root: account, share: pool.share)
         return Ride(calls: all, keep: note,
                     figure: PrivateMoney.figure(PrivateMoney.decimal(hex: d.underlyingNeeded), decimals: pool.underlyingDecimals, symbol: pool.symbol))
+    }
+
+    /// The approvals the page hands back, read in Swift before they join the
+    /// batch (Fable review 2026-12-19): the page is a bundle of npm code, and
+    /// anything it returns rides the person's Face ID. At most one, and only
+    /// `approve(spender, amount)` on the pool's own token, to 0xBow's router,
+    /// entrypoint or pool, for no more than the budget, carrying no ETH.
+    static func approvalsChecked(_ approvals: [PrivacyEngineWire.Tx], pool: PrivacyNetwork.YieldPool,
+                                 most: Decimal) throws -> [(to: String, data: String, value: String)] {
+        guard approvals.count <= 1 else { throw Failure.noPool }
+        let spenders = [pool.router, network.entrypoint, network.pool].map { $0.lowercased() }
+        return try approvals.map { a in
+            let data = a.data.lowercased()
+            guard a.to.lowercased() == pool.underlying.lowercased(),
+                  PrivateMoney.decimal(hex: a.value) == "0",
+                  data.count == 2 + 8 + 128, data.hasPrefix("0x095ea7b3") else { throw Failure.noPool }
+            let words = data.dropFirst(10)
+            let spender = "0x" + words.prefix(64).suffix(40)
+            guard words.prefix(24).allSatisfy({ $0 == "0" }), spenders.contains(String(spender)),
+                  let amount = Decimal(string: PrivateMoney.decimal(hex: "0x" + words.suffix(64))),
+                  amount <= most else { throw Failure.noPool }
+            return (a.to, a.data, "0")
+        }
     }
 
     // MARK: - Take it back
@@ -653,6 +676,10 @@ enum PrivateOnEthereum {
         guard let preview = PrivateYield.uint(shares).map({ "0x4cdad506" + $0 }),
               let answer = await ethCall(to: pool.share, data: preview), let worth = PrivateYield.word(answer, 0),
               let after = PrivateYield.takeBackCalls(pool: pool, shares: shares, owner: owner, worth: worth) else { throw Failure.noPool }
+        // The ragequit goes to 0xBow's pool and nowhere else (Fable review
+        // 2026-12-19): the page writes this call, and it rides your Face ID.
+        guard quit.tx.to.lowercased() == network.pool.lowercased(),
+              PrivateMoney.decimal(hex: quit.tx.value) == "0" else { throw Failure.notOwner }
         let calls = [(to: quit.tx.to, data: quit.tx.data, value: PrivateMoney.decimal(hex: quit.tx.value))]
             + after.map { (to: $0.to, data: $0.data, value: "0") }
         let followed = YourAccountChain.Followed()

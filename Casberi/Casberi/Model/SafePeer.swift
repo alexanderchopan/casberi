@@ -163,7 +163,11 @@ enum SafePeer {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let uri = WalletConnectURI(string: trimmed) else { return .failure(.notAPairingLink) }
         startIfNeeded(context: context)
-        if fromLink { linkTopics.insert(uri.topic) }
+        if fromLink {
+            // A link that never brought a proposal leaves no topic behind.
+            if linkTopics.count > 16 { linkTopics.removeAll() }
+            linkTopics.insert(uri.topic)
+        }
         state.pairing = true
         defer { state.pairing = false }
         do {
@@ -194,10 +198,13 @@ enum SafePeer {
         #endif
         let ask = linkTopics.remove(proposal.pairingTopic) != nil
         guard verdict == .confirmed, !ask else {
-            // One held at a time: an earlier one still waiting is refused, so
-            // no proposal hangs until it expires.
+            // One held at a time, and the one the person is looking at wins
+            // (Fable review 2026-12-19): a page firing a pairing link while
+            // a real site's request waits must not swap it out from under
+            // them. The newcomer is refused; the earlier stays.
             if let earlier = held, earlier.id != proposal.id {
-                try? await Sign.instance.rejectSession(proposalId: earlier.id, reason: .userRejected)
+                try? await Sign.instance.rejectSession(proposalId: proposal.id, reason: .userRejected)
+                return
             }
             held = proposal
             state.check = PairCheck(id: proposal.id, name: proposal.proposer.name, url: proposal.proposer.url, verdict: verdict)

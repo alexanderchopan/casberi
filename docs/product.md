@@ -604,6 +604,10 @@ signed by this phone's key with a recovery key and an optional co-signer.
   receipt, and each wallet's prices, ride their own circuit. Why: one
   provider or exit seeing both sides is the link private money exists to
   break. Bitrefill and Gnosis Chain still go direct after you act there.
+- Fable review (2026-12-19): taking Face ID away waits 48 hours like
+  adding a face; Shortcuts and Siri reach what Spotlight may hold, never
+  wallet rows; a page connected as your co-signer can never call your Safe.
+  Why: each was a way round the Face ID the person relies on.
 - Money leaves Railgun or Tacit to your account, or to any address or name
   you type (2026-12-14). Tacit pays the address itself; your account never
   claims for someone else, which would tie the two together. The "new
