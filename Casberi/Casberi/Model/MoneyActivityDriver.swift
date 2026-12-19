@@ -45,8 +45,12 @@ enum MoneyActivityDriver {
         guard available, live[id] == nil else { return false }
         let state = MoneyActivityAttributes.ContentState(
             stamp: stamp, checkedAt: .now, settled: false)
+        // Hide balances holds on the lock screen here too (security review
+        // 2026-12-18): the title is fixed for the activity's life, so its
+        // figures go before it is asked for.
+        let shown = BalancePrivacy.shared.hidden ? WalletValue.withoutFigures(title) : title
         let activity = try? Activity.request(
-            attributes: MoneyActivityAttributes(title: title, thingID: id),
+            attributes: MoneyActivityAttributes(title: shown, thingID: id),
             // `staleDate` is the honesty rail in ActivityKit's own vocabulary:
             // past it, iOS greys the activity out by itself. A record we have
             // not re-read in six hours is one we can no longer speak for, and

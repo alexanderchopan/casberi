@@ -594,6 +594,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
   recovery key opens 48 hours after it is first asked; a new phone moves at
   once. Why: a thief with the passcode can reset Face ID and reach "Move
   here"; the wait gives the owner time to act from another device.
+  After the set of enrolled faces changes, private money, key reveals and
+  the recovery key wait the same 48 hours, then trust the new set. Why: a
+  passcode holder can add their own face, and every Face ID after is theirs.
 - Money leaves Railgun or Tacit to your account, or to any address or name
   you type (2026-12-14). Tacit pays the address itself; your account never
   claims for someone else, which would tie the two together. The "new

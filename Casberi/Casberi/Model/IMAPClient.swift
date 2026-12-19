@@ -443,6 +443,10 @@ private final class Session {
                 guard line.hasPrefix("* "), line.contains(" FETCH ") else { continue }
                 let headUID = Self.digits(after: "UID ", in: line)
                 if let literalLen = Self.literalLength(atEndOf: line) {
+                    // The server's own count, bounded (security review
+                    // 2026-12-18): one claiming gigabytes would have this
+                    // phone buffer until it is killed.
+                    guard literalLen >= 0, literalLen <= Self.maxLiteral else { throw IMAPClient.IMAPError.fetch }
                     let data = try await readExact(literalLen)
                     // The literal's bytes are followed, on the SAME logical
                     // line, by whatever closes this FETCH (usually just ")") —
@@ -530,7 +534,18 @@ private final class Session {
         }
     }
 
+    /// The largest literal read: far past any message's text.
+    static let maxLiteral = 32 * 1024 * 1024
+
     private func receiveMore() async throws {
+        // A server that goes quiet mid-reply ends the read after a minute
+        // (security review 2026-12-18): cancelling the connection completes
+        // the pending receive with an error.
+        let quiet = Task { [conn] in
+            try? await Task.sleep(for: .seconds(60))
+            if !Task.isCancelled { conn.cancel() }
+        }
+        defer { quiet.cancel() }
         let chunk: Data = try await withCheckedThrowingContinuation { cont in
             conn.receive(minimumIncompleteLength: 1, maximumLength: 64 * 1024) { data, _, isDone, error in
                 if let error { cont.resume(throwing: error); return }

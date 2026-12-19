@@ -68,6 +68,20 @@ enum RailgunRouting {
     /// The tokens Railgun's broadcasters take their fee in: WETH and USDC.
     static let feeTokens = ["0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", ethereumUSDC]
 
+    /// **A BROADCASTER'S FEE HAS A CEILING (security review 2026-12-18).**
+    /// The broadcaster names its fee, and the proof pays it from your private
+    /// balance: one asking for far more than a send's gas could take it. No
+    /// Ethereum send comes near these (about 1.5M gas: 0.05 ETH is over 30
+    /// gwei); one past them is refused, not paid. In base units, as the
+    /// quote's fee is: wei for WETH, millionths for USDC.
+    static func feeCeiling(_ feeToken: String) -> Decimal? {
+        switch feeToken.lowercased() {
+        case feeTokens[0]: return Decimal(string: "50000000000000000") // 0.05 WETH
+        case ethereumUSDC: return 150_000_000 // 150 USDC
+        default: return nil
+        }
+    }
+
     /// **ONE WAIT, NOT TWO (2026-12-11, owner).** Whether moving `token` in
     /// should bring about $10 of ETH for fees in the same operation: the
     /// token is not one a broadcaster takes (nor ETH, which arrives as WETH),

@@ -314,10 +314,16 @@ enum MailMIME {
     /// and a screen of black. The title and comments go with the scripts, and
     /// every line is trimmed, so what is left is the words.
     private static func htmlToPlainText(_ html: String) -> String {
-        var s = html
-        s = s.replacingOccurrences(of: "(?s)<!--.*?-->", with: "", options: .regularExpression)
-        s = s.replacingOccurrences(of: "(?is)<(script|style|title)[^>]*>.*?</\\1>", with: "",
-                                   options: .regularExpression)
+        // **BOUNDED (security review 2026-12-18).** An unclosed `<!--` or
+        // `<script` makes each lazy match below scan to the end, once per
+        // opening: thousands of them in a hostile mail is seconds of main
+        // thread per message. No message's words sit past the first 256 KB
+        // of its HTML, and `clean` caps the text far below that.
+        var s = html.count > 262_144 ? String(html.prefix(262_144)) : html
+        // One pass each, never a lazy regex: an opening with no close drops
+        // the rest rather than rescanning it.
+        s = dropSpans(s, open: "<!--", close: "-->")
+        for tag in ["script", "style", "title"] { s = dropSpans(s, open: "<" + tag, close: "</" + tag + ">") }
         s = s.replacingOccurrences(of: "(?i)<br\\s*/?>", with: "\n", options: .regularExpression)
         s = s.replacingOccurrences(of: "(?i)</p>|</div>|</li>|</tr>|</h[1-6]>|</table>", with: "\n",
                                    options: .regularExpression)
@@ -327,6 +333,21 @@ enum MailMIME {
         s = IngestSupport.decodeHTMLEntities(s).replacingOccurrences(of: "\r\n", with: "\n")
         s = s.replacingOccurrences(of: "[ \\t\\u00A0]+", with: " ", options: .regularExpression)
         return s.replacingOccurrences(of: "(?m)^ +| +$", with: "", options: .regularExpression)
+    }
+
+    /// `s` without each span from `open` to the next `close` (both case-
+    /// insensitive), in one forward pass; an unclosed span drops the rest.
+    static func dropSpans(_ s: String, open: String, close: String) -> String {
+        var out = ""
+        var rest = s[...]
+        while let start = rest.range(of: open, options: .caseInsensitive) {
+            out += rest[..<start.lowerBound]
+            let after = rest[start.upperBound...]
+            guard let end = after.range(of: close, options: .caseInsensitive) else { return out }
+            rest = after[end.upperBound...]
+        }
+        out += rest
+        return out
     }
 
     /// Words the old HTML reader stored with blank lines of spaces in them —

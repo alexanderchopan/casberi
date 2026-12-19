@@ -2202,6 +2202,8 @@ struct RootShell: View {
             guard onboarded else { return }
             await DemoMode.pourIfNeeded(context: modelContext)
             await DemoMode.restampIfStale(context: modelContext)
+            NoteLock.resealAfterMerge(context: modelContext)
+            WalletSafety.flagOldSentLookalikes(context: modelContext)
         }
         // (The placeholder crossfade used to live here — it is hoisted to the
         // top of this function now, above the debounce guard.)

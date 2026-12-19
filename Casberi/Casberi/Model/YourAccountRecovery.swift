@@ -101,7 +101,10 @@ enum YourAccountRecovery {
     static func sign(_ digest: [UInt8], for account: String, reason: String,
                      context given: LAContext? = nil) async throws -> (r: [UInt8], s: [UInt8]) {
         let context = given ?? LAContext()
-        guard await OwnerCheck.ask(context, reason: reason), let stored = load(account) else { throw Failure.refused }
+        guard await OwnerCheck.ask(context, reason: reason), let stored = load(account) else {
+            if let words = OwnerCheck.waitWords { throw YourAccountChain.Failure(message: words) }
+            throw Failure.refused
+        }
         let key = try P256.Signing.PrivateKey(rawRepresentation: stored.key)
         let raw = [UInt8](try key.signature(for: RecoveryDigest(Data(digest))).rawRepresentation)
         return (Array(raw[0..<32]), SafeWebAuthn.lowS(Array(raw[32..<64])))

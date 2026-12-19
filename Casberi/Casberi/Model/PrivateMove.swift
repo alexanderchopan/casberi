@@ -1336,6 +1336,7 @@ final class PrivateMove {
         if error is PrivacyPoolsKey.Failure || error is PrivateRootKey.Failure {
             return String(localized: "Face ID did not open the private account")
         }
+        if let failure = error as? YourAccountChain.Failure { return failure.message }
         return network.isTest ? String(localized: "Sepolia could not be reached") : String(localized: "Ethereum could not be reached")
     }
 }

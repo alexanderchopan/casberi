@@ -24,10 +24,59 @@ enum OwnerCheck {
     static func ask(_ context: LAContext = LAContext(), reason: String) async -> Bool {
         if hasBiometry(context) {
             context.localizedFallbackTitle = ""
-            guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return false }
-            return (try? await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason)) == true
+            guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil),
+                  (try? await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason)) == true
+            else { return false }
+            return enrolmentSettled(context.domainState.biometry.stateHash)
         }
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return false }
         return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true
+    }
+
+    // MARK: - A new face waits (security review 2026-12-18)
+
+    /// **A FACE ADDED SINCE IS NOT YET THE OWNER.** Someone holding the
+    /// passcode can enrol their own face, and then every Face ID here is
+    /// theirs. The set of enrolled faces is remembered (its hash, in this
+    /// phone's Keychain); after it changes, money and keys wait 48 hours,
+    /// the same wait recovery onto this phone takes, and then the new set
+    /// is the owner's.
+    static let enrolmentWait: TimeInterval = 48 * 60 * 60
+    private static let hashKey = "ownerCheck.biometry.hash"
+    private static let changedKey = "ownerCheck.biometry.changedAt"
+
+    /// When a changed set of faces is trusted; nil when nothing waits.
+    static var enrolmentOpens: Date? {
+        guard let raw = TokenVault.get(changedKey), let t = Double(raw) else { return nil }
+        let opens = Date(timeIntervalSince1970: t).addingTimeInterval(enrolmentWait)
+        return opens > .now ? opens : nil
+    }
+
+    private static func enrolmentSettled(_ hash: Data?) -> Bool {
+        guard let hash else { return true }
+        let now = hash.base64EncodedString()
+        guard let known = TokenVault.get(hashKey), !known.isEmpty else {
+            TokenVault.set(now, for: hashKey)
+            return true
+        }
+        if known == now {
+            TokenVault.set("", for: changedKey)
+            return true
+        }
+        if let raw = TokenVault.get(changedKey), let t = Double(raw) {
+            guard Date.now.timeIntervalSince1970 - t >= enrolmentWait else { return false }
+            TokenVault.set(now, for: hashKey)
+            TokenVault.set("", for: changedKey)
+            return true
+        }
+        TokenVault.set(String(Date.now.timeIntervalSince1970), for: changedKey)
+        return false
+    }
+
+    /// The words for a no that was the wait, not a declined face.
+    static var waitWords: String? {
+        enrolmentOpens.map {
+            String(localized: "Face ID changed on this iPhone, so this opens \($0.formatted(date: .abbreviated, time: .shortened)).")
+        }
     }
 }

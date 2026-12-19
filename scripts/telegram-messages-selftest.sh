@@ -248,6 +248,6 @@ print(failures == 0 ? "telegram-messages-selftest: all checks ✓" : "telegram-m
 exit(failures == 0 ? 0 : 1)
 SWIFT
 
-swiftc -O -o "$TMP/run" "$CONV" "$TG" "$TMP/main.swift" 2>&1 | grep -v "^$" || true
+swiftc -O -o "$TMP/run" "$CONV" "$TG" Casberi/Casberi/Model/SecretScan.swift Casberi/Casberi/Model/SecretScanWordlist.swift "$TMP/main.swift" 2>&1 | grep -v "^$" || true
 [[ -x "$TMP/run" ]] || { echo "✗ telegram-messages-selftest: compile failed"; exit 1; }
 "$TMP/run"

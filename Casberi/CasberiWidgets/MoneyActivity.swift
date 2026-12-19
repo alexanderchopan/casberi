@@ -15,7 +15,7 @@ struct MoneyActivity: Widget {
                     Image(systemName: glyph(context.state))
                         .dsGlyph(.body)
                         .foregroundStyle(WidgetChrome.accent)
-                    Text(context.attributes.title)
+                    Text(context.attributes.title).privacySensitive()
                         .dsText(.widgetChrome15)
                         .lineLimit(1)
                     Spacer(minLength: 4)
@@ -44,7 +44,7 @@ struct MoneyActivity: Widget {
                         .dsText(.heading20)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Text(context.attributes.title)
+                    Text(context.attributes.title).privacySensitive()
                         .dsText(.widgetChrome15)
                         .lineLimit(1)
                 }

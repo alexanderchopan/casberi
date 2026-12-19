@@ -55,6 +55,9 @@ enum RailgunPocket {
         case feeTokenPending
         /// The send and its fee are more than the wallet can spend.
         case feeNotCovered
+        /// The broadcaster asked a fee past its ceiling (security review
+        /// 2026-12-18): nothing was sent.
+        case feeTooHigh
         /// A fresh sender's gas is more than your private ETH can pay (§1726).
         case noPrivateGas
         /// The fresh sender's gas was sent and has not landed yet: try again.
@@ -375,7 +378,21 @@ enum RailgunPocket {
                 ? Failure.noFeeToken : Failure.feeTokenPending
         }
         let q = try await RailgunEngine.shared.quoteBroadcast(token: token, amount: hexAmount, to: to, feeToken: feeToken)
+        // **THE QUOTE IS WHAT WAS ASKED (security review 2026-12-18).** The
+        // page builds the proof; what it hands back is what the slip shows
+        // and what `send` proves. Railgun encrypts the recipient on chain,
+        // so nothing later can check it: a quote naming another recipient,
+        // token or amount is refused here.
+        guard q.to.caseInsensitiveCompare(to) == .orderedSame,
+              q.token.caseInsensitiveCompare(token) == .orderedSame,
+              q.feeToken.caseInsensitiveCompare(feeToken) == .orderedSame,
+              PrivateMoney.decimal(hex: q.amount) == PrivateMoney.decimal(hex: hexAmount) else {
+            throw Failure.untrusted
+        }
         let fee = Decimal(string: PrivateMoney.decimal(hex: q.fee)) ?? 0
+        guard let ceiling = RailgunRouting.feeCeiling(feeToken), fee <= ceiling else {
+            throw Failure.feeTooHigh
+        }
         guard RailgunRouting.covers(amount: wanted, of: token, fee: fee, in: feeToken, spendable: spendable) else {
             throw Failure.feeNotCovered
         }

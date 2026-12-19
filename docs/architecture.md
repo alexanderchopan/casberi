@@ -80,6 +80,8 @@ Each page's Content-Security-Policy allows no outside host. Key material crosses
 ## Data at rest
 
 - The store and the Keychain rely on iOS data protection. Explicit file protection is set for the Privacy Pools engine's files and the note trash.
+- Merged records keep their seals and flags: a locked note's words that a sync brings back are sealed again at the next foreground, and "sent" rows from before the look-alike rule are flagged once. Secrets in Telegram lines are hidden before they are stored.
+- Railgun quotes must name the recipient, token and amount that were asked, and a broadcaster's fee has a ceiling (`RailgunRouting.feeCeiling`).
 - The Aztec engine's two stores (wallet and PXE) are encrypted with keys derived from the Aztec root. Railgun's SDK keeps the notes it found (amounts, memos, 0zk addresses) in plain IndexedDB in the app's container; that folder is kept out of iCloud and computer backups, and a restore rescans.
 - A locked note's title, words, picture and links are sealed with ChaChaPoly under the note-lock key. Copies that reached CloudKit or a backup before locking are not covered (`Model/NoteLock.swift`).
 - The share extension and widgets have the app group and nothing else (`Casberi/ShareExtension/`, `Casberi/CasberiWidgets/`).

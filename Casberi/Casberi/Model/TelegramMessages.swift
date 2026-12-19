@@ -227,16 +227,21 @@ enum TelegramMessages {
             case "messageSenderChat": int64(sender?["chat_id"]).flatMap { chatTitles[$0] }
             default: nil
             }
+            // **NO SECRET IS KEPT (security review 2026-12-18).** Saved
+            // Messages is where people park seed phrases, keys and codes;
+            // any chat can carry one. Hidden before the line is stored, so
+            // search, Spotlight and the agent never hold it.
+            let kept = SecretScan.redacted(words)
             let line: String = switch kind {
             // Notes to yourself: every line is yours, so none says so.
-            case .saved: LiveMessages.line(sender: nil, isMe: false, text: words)
+            case .saved: LiveMessages.line(sender: nil, isMe: false, text: kept)
             // The other person is the title; their lines carry no name.
             case .oneToOne:
                 LiveMessages.line(sender: nil, isMe: (message["is_outgoing"] as? Bool) == true,
-                                  text: words)
+                                  text: kept)
             case .group:
                 LiveMessages.line(sender: senderName,
-                                  isMe: (message["is_outgoing"] as? Bool) == true, text: words)
+                                  isMe: (message["is_outgoing"] as? Bool) == true, text: kept)
             }
             lines.append(.init(id: id, at: at, text: line))
         }

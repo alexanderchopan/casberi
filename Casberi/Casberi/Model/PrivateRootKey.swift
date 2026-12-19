@@ -138,7 +138,10 @@ enum PrivateRootKey {
         // A simulator has no passcode and no Face ID (as `PrivacyPoolsKey`).
         return
         #else
-        guard await OwnerCheck.ask(reason: reason) else { throw Failure.refused }
+        guard await OwnerCheck.ask(reason: reason) else {
+            if let words = OwnerCheck.waitWords { throw YourAccountChain.Failure(message: words) }
+            throw Failure.refused
+        }
         #endif
     }
 

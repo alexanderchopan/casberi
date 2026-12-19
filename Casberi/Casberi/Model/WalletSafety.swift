@@ -318,6 +318,34 @@ enum WalletSafety {
         thing.addSecurityFlag("poisoning")
     }
 
+    // MARK: - Old "sent" rows (security review 2026-12-18)
+
+    /// **A "SENT" ROW TO A LOOK-ALIKE IS FLAGGED, ONCE, FOR ROWS FROM BEFORE
+    /// THE RULE.** Anyone can emit a transfer "from" you to their look-alike,
+    /// and rows kept before the outbound rule wore no flag, so Send could
+    /// offer that address as one you had paid. Run once per install; new
+    /// rows are flagged at ingest.
+    static let sentBackfillKey = "walletSafety.sentLookalikeBackfill.v1"
+    @MainActor
+    static func flagOldSentLookalikes(context: ModelContext) {
+        guard !UserDefaults.standard.bool(forKey: sentBackfillKey) else { return }
+        let owners = WalletStore.shared.addresses.map(\.address)
+        guard !owners.isEmpty else { return }
+        let known = knownGoodCounterparties(context: context, owners: owners)
+        let sent = (try? context.fetch(FetchDescriptor<Thing>(predicate: #Predicate {
+            $0.source == "Wallet" && $0.transferDirection == "sent" && $0.counterpartyAddress != nil
+        }))) ?? []
+        var changed = false
+        for thing in sent where !thing.hasSecurityFlag("poisoning") {
+            guard let owner = thing.walletAddress?.lowercased(), let good = known[owner],
+                  let cp = thing.counterpartyAddress?.lowercased(), !good.contains(cp) else { continue }
+            flagPoisoning(thing, knownGood: good)
+            changed = changed || thing.hasSecurityFlag("poisoning")
+        }
+        if changed { context.saveHonestly() }
+        UserDefaults.standard.set(true, forKey: sentBackfillKey)
+    }
+
     // MARK: - Spoofed token symbols
 
     /// Flags `thing` when a token symbol in the transfer is a confusable copy

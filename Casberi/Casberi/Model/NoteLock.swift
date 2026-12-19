@@ -103,6 +103,52 @@ enum NoteLock {
         return true
     }
 
+    // MARK: - After a merge
+
+    /// **A LOCKED NOTE STAYS SEALED THROUGH A SYNC (security review
+    /// 2026-12-18).** iCloud merges field by field: an edit made on another
+    /// device before the lock reached it can bring words back beside the
+    /// lock mark. Each foreground seals them again, folding the newer words
+    /// into the box when this device holds the key; when it cannot open the
+    /// box, the stray words are cleared rather than left in the clear.
+    @MainActor
+    static func resealAfterMerge(context: ModelContext) {
+        let mark = refMark
+        guard let locked = try? context.fetch(FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == mark }))
+        else { return }
+        let placeholder = String(localized: "Locked note")
+        var changed: [Thing] = []
+        for thing in locked {
+            let stray = !thing.content.isEmpty || thing.title != placeholder
+                || thing.previewImageData != nil || !thing.wikilinks.isEmpty
+            guard stray else { continue }
+            if let bytes = thing.audio, case .success(var sealed) = unseal(bytes), let key = Keys.current() {
+                if thing.title != placeholder, !thing.title.isEmpty { sealed.title = thing.title }
+                if !thing.content.isEmpty { sealed.content = thing.content }
+                if let picture = thing.previewImageData { sealed.picture = picture }
+                if !thing.wikilinks.isEmpty { sealed.wikilinks = thing.wikilinks }
+                if let plain = try? JSONEncoder().encode(sealed),
+                   let box = try? ChaChaPoly.seal(plain, using: key.key).combined {
+                    thing.audio = key.idBytes + box
+                }
+            }
+            thing.title = placeholder
+            thing.content = ""
+            thing.previewImageData = nil
+            thing.wikilinks = []
+            thing.enrichedText = nil
+            thing.detectedTel = nil
+            thing.detectedPlace = nil
+            thing.detectedMailto = nil
+            thing.embedding = nil
+            StoredPixels.forget(thing.id)
+            changed.append(thing)
+        }
+        guard !changed.isEmpty else { return }
+        context.saveHonestly()
+        SpotlightIndex.index(changed)
+    }
+
     // MARK: - Open
 
     /// Ask for Face ID / Touch ID / the passcode, then open the box. nil when

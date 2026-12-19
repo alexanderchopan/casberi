@@ -452,9 +452,9 @@ mutate "the dedupe removed (one file referenced twice reads as two)" \
   's@return names.filter { seen.insert($0.lowercased()).inserted }@return names.filter { _ in true }@'
 
 mutate "the title kept (a mail reads as its page's title)" \
-  's@<(script|style|title)@<(script|style)@'
+  's@for tag in \["script", "style", "title"\]@for tag in ["script", "style"]@'
 mutate "comments kept (Outlook-only words read as the body)" \
-  's@"(?s)<!--\.\*?-->"@"(?s)<never>"@'
+  's@open: "<!--", close: "-->"@open: "<never>", close: "-->"@'
 mutate "a line's indentation kept" \
   's@"(?m)^ +| +\$"@"(?m)^never"@'
 mutate "lines of spaces left in a plain body" \

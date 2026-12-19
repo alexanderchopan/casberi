@@ -1127,6 +1127,7 @@ final class RailgunMove {
         case .noRoot?, .curve?: String(localized: "Face ID did not open the private account")
         case .noBroadcaster?: String(localized: "No Railgun broadcaster answered. Nothing was sent.")
         case .feeNotCovered?: String(localized: "That leaves nothing for the broadcaster's fee. Send a little less.")
+        case .feeTooHigh?: String(localized: "The broadcaster asked a fee far above normal, so nothing was sent. Try again later.")
         case .noFeeToken?: String(localized: "A broadcaster takes its fee in WETH or USDC, and Railgun holds neither.")
         case .feeTokenPending?: String(localized: "Your ETH for fees is private in about an hour. Send then.")
         case .noPrivateGas?: String(localized: "No broadcaster can send it, and your private ETH can't pay its gas. Nothing was sent.")
