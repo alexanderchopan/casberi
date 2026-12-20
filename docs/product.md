@@ -29,8 +29,8 @@ with no server of its own.
   it is about money: wallets, cards, banks, exchanges, what you earn (Stripe,
   Polar, Dodo Payments, App Store Connect) and what keeps your money safe
   (Walletbeat, ETHBEAT). Contacts stays because Send reads it. Walletbeat,
-  ETHBEAT and Tacit are scans and accounts, not apps (2026-12-20): their
-  rows are not in the Apps list (`SettingsHome.scansAndAccounts`).
+  ETHBEAT are Risks' scans, not apps (2026-12-20): their
+  rows are not in the Apps list (`SettingsHome.scansAndAccounts`). Tacit stays.
   Every other app left, so each Home and feed decision is made for one
   product, not two.
 - **The loop:** Home shows you, Move moves it. Asking a model is not the loop.
