@@ -730,17 +730,14 @@ extension FeedScreen {
                 HomeColumns(gap: HomeWidgetShape.gap) {
                     VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
                         ForEach(columns.lead, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
-                        if columns.side.count > columns.lead.count { homeAddBubble }
                     }
                     VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
                         ForEach(columns.side, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
-                        if columns.side.count <= columns.lead.count { homeAddBubble }
                     }
                 }
             } else {
                 VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
                     ForEach(columns.lead + columns.side, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
-                    homeAddBubble
                 }
                 .environment(\.homeWidgetWide, true)
             }
@@ -1429,35 +1426,12 @@ extension FeedScreen {
         }
     }
 
-    /// What is not set up yet, in the Add tray's order.
+    /// What the + adds, in its tray's order. **THE SAME LIST EVERY TIME
+    /// (owner, 2026-12-20).** A bubble that left once all was set up read as
+    /// a to-do you could not dismiss; Tacit alone goes once yours is added.
     var homeAddable: [HomeAddItem] {
-        var out: [HomeAddItem] = []
-        if !bridges.bridges.contains(where: { $0.name == TacitAccount.name && $0.status != .paused }) { out.append(.tacit) }
-        if FollowedNews.followed.isEmpty { out.append(.follow) }
-        if Watchlist.shared.tokens.isEmpty { out.append(.watch) }
-        if homeLinkedSources.isEmpty { out.append(.link) }
-        return out
-    }
-
-    /// **ONE GREY "ADD" BUBBLE, ON YOUR SIDE (money only, 2026-12-19):** the
-    /// widgets' size, no figure; it lists only what is not set up and leaves
-    /// once all is.
-    @ViewBuilder
-    var homeAddBubble: some View {
-        if !homeAddable.isEmpty {
-            Button {
-                DSHaptic.selection()
-                feedSheet = .homeAdd
-            } label: {
-                HStack(spacing: DS.Space.s2) {
-                    Image(systemName: "plus").dsGlyph(.body).foregroundStyle(DS.brandInk)
-                        .accessibilityHidden(true)
-                    Text("Add").dsText(.label15).foregroundStyle(DS.textPrimary)
-                }
-                .padding(.vertical, DS.Space.s4)
-                .homeWidget(yours: true)
-            }
-            .buttonStyle(PressSpring())
+        HomeAddItem.allCases.filter { item in
+            item != .tacit || !bridges.bridges.contains { $0.name == TacitAccount.name && $0.status != .paused }
         }
     }
 

@@ -55,7 +55,7 @@ extension FeedScreen {
         case claimLink(String)
         /// Watch a token (prd §1632 item 4).
         case watchToken
-        /// Home's Add bubble: what is not set up yet.
+        /// Home's +: every add.
         case homeAdd
         /// One subscription, by its key (prd §1105).
         case subscription(String)
@@ -287,6 +287,7 @@ extension FeedScreen {
                     case .tacit: self.route.pushBridge(.tacit)
                     case .follow: feedSheet = .walletFollow
                     case .watch: feedSheet = .watchToken
+                    case .subscription: feedSheet = .subscriptionAdd
                     case .link: self.route.present(.apps)
                     }
                 }

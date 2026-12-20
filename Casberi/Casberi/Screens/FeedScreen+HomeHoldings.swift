@@ -140,14 +140,23 @@ extension FeedScreen {
         .bubbleArrives(0, from: DSBubble.dealt)
     }
 
-    /// **NOTES AND SETTINGS, TWO MARKS AFTER PUBLIC (A5; Notes took Apps'
-    /// place, money only, 2026-12-19).** Bare, so they read as doors and not
+    /// **ADD, NOTES AND SETTINGS, THREE MARKS AFTER PUBLIC (A5; Notes took
+    /// Apps' place, money only, 2026-12-19; Add left its own bubble for a +
+    /// here, owner, 2026-12-20).** Bare, so they read as doors and not
     /// as two more filters, ending where the amounts under them do. Settings
     /// takes the attention hue while your account's setup waits.
     private var homeCornerDoors: some View {
         let yours = YourAccountDemo.shownAddress
         let pending = homeSetupPending
         return HStack(spacing: 0) {
+            Button {
+                DSHaptic.selection()
+                feedSheet = .homeAdd
+            } label: {
+                homeCornerGlyph("plus", ink: DS.textPrimary)
+            }
+            .buttonStyle(PressSpring())
+            .accessibilityLabel(Text("Add"))
             Button {
                 DSHaptic.selection()
                 ActivitySeen.shared.leavingForPage()

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// What Home's Add bubble can set up (money only, 2026-12-19), in the order
+/// What Home's + can add (money only, 2026-12-19), in the order
 /// the tray lists them: Tacit leads.
 enum HomeAddItem: String, CaseIterable, Identifiable {
-    case tacit, follow, watch, link
+    case tacit, follow, watch, subscription, link
     var id: String { rawValue }
 
     var title: String {
@@ -11,6 +11,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .tacit: String(localized: "Add your Tacit account")
         case .follow: String(localized: "Follow a wallet")
         case .watch: String(localized: "Watch a token")
+        case .subscription: String(localized: "Add a subscription")
         case .link: String(localized: "Link an account")
         }
     }
@@ -20,12 +21,13 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .tacit: "key"
         case .follow: "eye"
         case .watch: "chart.line.uptrend.xyaxis"
+        case .subscription: "repeat"
         case .link: "link"
         }
     }
 }
 
-/// The Add bubble's short tray: only what is not set up.
+/// The +'s short tray: every add, Tacit until yours is added.
 struct HomeAddTray: View {
     let items: [HomeAddItem]
     let pick: (HomeAddItem) -> Void

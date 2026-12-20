@@ -265,7 +265,7 @@ extension FeedScreen {
 
     /// Linked apps, under your own accounts: Settings is where you set up
     /// what Casberi reads (money only, 2026-12-19). Watched tokens left
-    /// (owner, 2026-12-20: not accounts): Home's Add bubble watches the first,
+    /// (owner, 2026-12-20: not accounts): Home's + watches the first,
     /// its Watchlist card holds the rest.
     @ViewBuilder
     var walletSettingsLinked: some View {
