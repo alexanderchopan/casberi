@@ -23,19 +23,27 @@ struct IntroCover: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(BridgeStore.self) private var store
 
-    /// How many bubbles have landed; one past the last is the ask.
-    @State private var landed = 0
+    /// The line standing in each row now (row → index into `lines`).
+    @State private var standing: [Int: Int] = [:]
+    /// How many rows the room under the headline holds.
+    @State private var rows = 0
+    /// The ask has landed.
+    @State private var asked = false
     /// One gesture, one exit — a tap and a drag can both land in one frame.
     @State private var leaving = false
 
     // MARK: - The bubbles
 
-    /// The beat between two bubbles, and before the first.
-    private static let beat: Double = 0.28
-    private static let firstBeat: Double = 0.4
-    /// How many stand at once; older ones leave. A short screen shows fewer,
-    /// the rest faded out at the top.
-    private static let standing = 7
+    /// **POPPED ALL OVER, NOT IN A LINE (owner, 2026-12-20: "jittery… i was
+    /// imagining would pop up all over the screen not just in sequence bc that
+    /// takes too long").** Every row of the room has its own place, so nothing
+    /// ever shifts under another bubble (the jitter was the column re-laying
+    /// out on each arrival). Two waves: the room fills in a burst, then a
+    /// third of the rows swap to another app, then the ask.
+    private static let stagger: Double = 0.07
+    private static let firstBeat: Double = 0.3
+    private static let holdBetween: Double = 0.55
+    private static let rowHeight: CGFloat = 60
     /// Seconds the ask stands before the cover lifts on its own; with nothing
     /// moving, seconds from appear.
     private static let askRead: Double = 2.0
@@ -100,29 +108,61 @@ struct IntroCover: View {
     /// The bubbles standing now, newest at the foot.
     private var thread: some View {
         let all = Self.lines
-        let end = still ? all.count : min(landed, all.count)
-        let start = max(0, end - Self.standing)
-        return VStack(spacing: DS.Space.s2) {
-            ForEach(start..<end, id: \.self) { i in
-                let line = all[i]
-                bubble(line)
-                    .frame(maxWidth: .infinity, alignment: line.yours ? .trailing : .leading)
-                    .transition(.asymmetric(
-                        insertion: .scale(scale: DSBubble.dealt, anchor: line.yours ? .bottomTrailing : .bottomLeading)
-                            .combined(with: .opacity),
-                        removal: .opacity))
+        return VStack(spacing: 0) {
+            ForEach(0..<rows, id: \.self) { row in
+                ZStack {
+                    if let i = row < rows ? (still ? row % all.count : standing[row]) : nil {
+                        let line = all[i]
+                        let right = [false, true, true, false, true, false, false, true][row % 8]
+                        bubble(line)
+                            .frame(maxWidth: .infinity, alignment: right ? .trailing : .leading)
+                            .padding(right ? .trailing : .leading, Self.inset(row))
+                            .id(i)
+                            .transition(.asymmetric(
+                                insertion: .scale(scale: DSBubble.dealt, anchor: right ? .trailing : .leading)
+                                    .combined(with: .opacity),
+                                removal: .opacity))
+                    }
+                }
+                .frame(height: Self.rowHeight)
             }
         }
     }
 
-    /// Lands the bubbles one at a time, then the ask.
+    /// How far a row sits in from its edge, so the rows scatter rather than
+    /// stack in two columns.
+    private static func inset(_ row: Int) -> CGFloat {
+        [0, 6, 34, 20, 2, 40, 12, 28][row % 8]
+    }
+
+    /// Fills the room in a burst, swaps a third of it, then the ask.
     private func land() async {
         guard !still else { return }
         try? await Task.sleep(for: .seconds(Self.firstBeat))
-        while landed <= Self.lines.count && !Task.isCancelled {
-            withAnimation(DS.Motion.standard) { landed += 1 }
-            try? await Task.sleep(for: .seconds(Self.beat))
+        while rows == 0 && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(50)) }
+        let n = rows
+        let count = Self.lines.count
+        // Rows in a scattered order, the same every run.
+        let order = (0..<n).sorted { (($0 * 7 + 3) % max(n, 1), $0) < (($1 * 7 + 3) % max(n, 1), $1) }
+        for (k, row) in order.enumerated() {
+            withAnimation(DS.Motion.folder) { standing[row] = (k * 5) % count }
+            try? await Task.sleep(for: .seconds(Self.stagger))
         }
+        try? await Task.sleep(for: .seconds(Self.holdBetween))
+        // Leave first, then arrive: a swap in place crossfades two bubbles
+        // on top of each other.
+        let swapping = order.enumerated().filter { $0.offset % 3 == 0 }
+        for (_, row) in swapping {
+            withAnimation(.easeOut(duration: 0.16)) { standing[row] = nil }
+            try? await Task.sleep(for: .seconds(0.04))
+        }
+        try? await Task.sleep(for: .seconds(0.12))
+        for (k, row) in swapping {
+            withAnimation(DS.Motion.folder) { standing[row] = (n + k * 5 + 2) % count }
+            try? await Task.sleep(for: .seconds(Self.stagger))
+        }
+        try? await Task.sleep(for: .seconds(Self.holdBetween / 2))
+        withAnimation(DS.Motion.standard) { asked = true }
     }
 
     private func bubble(_ line: Line) -> some View {
@@ -189,18 +229,19 @@ struct IntroCover: View {
 
                 // The room under the headline, filled from the foot; what
                 // does not fit leaves off the top, faded, never cut hard.
-                Color.clear
-                    .overlay(alignment: .bottom) { thread }
-                    .clipped()
-                    .mask {
-                        LinearGradient(stops: [.init(color: .clear, location: 0),
-                                               .init(color: .black, location: 0.16)],
-                                       startPoint: .top, endPoint: .bottom)
-                    }
-                    .padding(.top, DS.Space.s4)
-                    .allowsHitTesting(false)
+                GeometryReader { geo in
+                    thread
+                        .frame(maxHeight: .infinity, alignment: .center)
+                        .onAppear { rows = max(1, Int(geo.size.height / Self.rowHeight)) }
+                        .onChange(of: geo.size.height) { _, h in
+                            if standing.isEmpty { rows = max(1, Int(h / Self.rowHeight)) }
+                        }
+                }
+                .clipped()
+                .padding(.top, DS.Space.s4)
+                .allowsHitTesting(false)
                 askLine
-                    .opacity(still || landed > Self.lines.count ? 1 : 0)
+                    .opacity(still || asked ? 1 : 0)
                     .padding(.top, DS.Space.s4)
                     .padding(.bottom, DS.Space.s4)
                     .allowsHitTesting(false)
@@ -256,7 +297,7 @@ struct IntroCover: View {
                 if remaining > 0 { try? await Task.sleep(for: .seconds(remaining)) }
             } else {
                 // After the ask has landed, however long the beats took.
-                while landed <= Self.lines.count && !Task.isCancelled {
+                while !asked && !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(100))
                 }
                 try? await Task.sleep(for: .seconds(Self.askRead))
