@@ -1,7 +1,7 @@
 import Foundation
 
-/// **ROUND-UPS (prd §1452, §1545).** Every dollar send from your account
-/// rounds up to the next $1 (or $5), and the change buys a token you pick —
+/// **ROUND-UPS (prd §1452, §1545).** Every send, swap and buy from your
+/// account rounds up to the next $1 (or $5), and the change buys a token you pick —
 /// ETH on Base unless you choose another — once it reaches $5, with the send
 /// that gets it there.
 ///
@@ -97,6 +97,10 @@ enum RoundUps {
     enum Act: Equatable, Sendable {
         /// Dollars sent: the transaction carries the buy (§1452).
         case send
+        /// A send with no dollars in it (ETH, a token): its value rounds
+        /// up, and like a swap of ETH the change is bought by a later dollar
+        /// send or dollar swap (owner, 2026-12-19).
+        case otherSend
         /// A swap: the dollar value of what is sold rounds up. Its Face ID
         /// transaction carries the buy only when what it sells is the
         /// network's dollar — the buy spends the dollar, which a swap of ETH
@@ -112,7 +116,7 @@ enum RoundUps {
         switch act {
         case .send: true
         case .swap(let sellsDollar): sellsDollar
-        case .buy: false
+        case .buy, .otherSend: false
         }
     }
 

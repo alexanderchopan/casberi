@@ -366,6 +366,8 @@ Make private and Bridge live inside those pages.
   change included, and the count starts again at 0; from another network the
   change is still crossing, so the next transaction moves it. A Buy carries
   nothing: its change goes with the next one (2026-12-14).
+  A send of ETH or a token rounds up its dollar value; like a swap of ETH, its
+  change goes with the next dollar send or swap (2026-12-19).
   Across's fee comes out of what moves when the account has no USDC to spare
   for it. A move that was due and did not happen says why, on the receipt and
   on the Round-ups page, and tries again with the next one (2026-12-15).

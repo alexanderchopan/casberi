@@ -57,7 +57,7 @@ enum MoneyPlate {
         let privateEarns = (AaveLend.rateOnly(privateRate).map { String(localized: "where it earns \($0) in Aave") }
             ?? String(localized: "where it earns interest in Aave")) + keeps
         return [
-            String(localized: "Every buy, swap and dollar send rounds up to the next $\(step)."),
+            String(localized: "Every buy, send and swap rounds up to the next $\(step)."),
             String(localized: "The change is saved as USDC in your public balance, in Aave on Base, \(publicEarns). Your sends can't spend it."),
             String(localized: "At \(target), it moves as USDC to your private balance in Privacy Pools, on Ethereum, \(privateEarns)."),
         // Three short paragraphs with a line between (user, 2026-11-22:

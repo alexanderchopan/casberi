@@ -1595,10 +1595,16 @@ struct MoveSentence: View, Equatable {
         let sent: String
         switch verb {
         case .send:
-            sent = all.compactMap { item -> String? in
-                if case .send(let p) = item, p.token == dollar { return p.amount }
-                return nil
-            }.reduce("0") { Op.sum($0, $1) }
+            // **ETH AND ANY PRICED TOKEN ROUND UP TOO (owner, 2026-12-19):**
+            // in dollars, as a swap's sale does; no price, no round-up.
+            var dollars = "0"
+            var usd = 0.0
+            for item in all {
+                guard case .send(let p) = item else { continue }
+                if p.token == dollar { dollars = Op.sum(dollars, p.amount) }
+                else { usd += sentDollars(p) ?? 0 }
+            }
+            sent = Op.sum(dollars, RoundUps.soldUnits(usd: usd, wrap: false) ?? "0")
         case .swap:
             // **A SWAP ROUNDS UP WHAT IT SELLS (prd §1561)**, in dollars, on
             // the network it leaves from; no price or a wrap, no round-up.
@@ -1638,7 +1644,12 @@ struct MoveSentence: View, Equatable {
                 return false
             })
         case .buy: return .buy
-        default: return .send
+        default:
+            let dollar = Op.dollar(on: network)
+            return all.contains { item in
+                if case .send(let p) = item { return p.token == dollar }
+                return false
+            } ? .send : .otherSend
         }
     }
 

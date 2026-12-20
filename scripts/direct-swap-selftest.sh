@@ -578,6 +578,7 @@ check(ruKept.toPrivate == nil && !RoundUps.movesPrivately(ruKept, chains: ruPool
 check(RoundUps.carriesBuy(.send) && RoundUps.carriesBuy(.swap(sellsDollar: true)), "a send or a dollar swap does not carry the buy")
 check(!RoundUps.carriesBuy(.swap(sellsDollar: false)), "a swap of ETH carries a buy that spends a dollar it may not hold")
 check(!RoundUps.carriesBuy(.buy), "a Bitrefill purchase carries a call of ours")
+check(!RoundUps.carriesBuy(.otherSend), "a send of ETH carries a buy that spends a dollar it may not hold")
 check(RoundUps.soldUnits(usd: 3.40, wrap: false) == "3400000" && RoundUps.soldUnits(usd: 12.3456789, wrap: false) == "12350000"
       && RoundUps.soldUnits(usd: 9.999999, wrap: false) == "10000000",
       "what a swap sells is not its dollars in the dollar's units")
@@ -856,7 +857,7 @@ mutate "Ethereum's round-ups move per send" "$ROUNDUPS" \
 mutate "a swap of ETH carries the buy" "$ROUNDUPS" \
   'case .swap(let sellsDollar): sellsDollar' 'case .swap: true'
 mutate "a Bitrefill purchase carries the buy" "$ROUNDUPS" \
-  $'        case .buy: false\n        }' $'        case .buy: true\n        }'
+  'case .buy, .otherSend: false' 'case .buy, .otherSend: true'
 mutate "a wrap rounds up" "$ROUNDUPS" \
   'guard !wrap, let usd, usd.isFinite, usd > 0 else { return nil }' 'guard let usd, usd.isFinite, usd > 0 else { return nil }'
 mutate "a swap's dollars are counted to the millionth" "$ROUNDUPS" \
