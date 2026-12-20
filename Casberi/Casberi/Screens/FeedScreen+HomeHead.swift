@@ -186,7 +186,7 @@ extension FeedScreen {
                 } label: {
                     Text("Dismiss")
                 }
-                .tint(DS.step)
+                .tint(DSBubble.step)
             }
             .transition(.opacity.combined(with: .offset(y: 8)))
         }
