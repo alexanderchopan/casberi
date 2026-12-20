@@ -346,11 +346,17 @@ final class TacitEngine: NSObject {
 
     // MARK: Starfish, read only
 
+    /// **FOUR, WHERE TWO MUST AGREE (owner, 2026-12-19: take-out "goes in
+    /// circles").** Starfish's wallet refuses unless two nodes give the same
+    /// word. With exactly two, one refusing a Tor exit stopped every try.
+    private static let starfishNodes = [TacitNetwork.ethereum.rpcUrl, "https://ethereum-rpc.publicnode.com",
+                                        "https://eth.drpc.org", "https://gateway.tenderly.co/public/mainnet"]
+
     private func starfishAsk(_ root: [UInt8]) throws -> Wire.Starfish {
         guard root.count == 32 else { throw Wire.Failure(name: "BadKey", message: "the root must be 32 bytes") }
         let own = OwnNodeStore.settings.address(for: 1)
         return Wire.Starfish(root: "0x" + root.map { String(format: "%02x", $0) }.joined(),
-                             nodes: own.map { [$0] } ?? [TacitNetwork.ethereum.rpcUrl, "https://ethereum-rpc.publicnode.com"])
+                             nodes: own.map { [$0] } ?? Self.starfishNodes)
     }
 
     func starfishRead(root: [UInt8]) async throws -> Wire.StarfishReading {
@@ -436,7 +442,7 @@ final class TacitEngine: NSObject {
 
     /// What one TAC box holds, read through the engine with no key.
     func starfishBox(address: String) async throws -> Wire.StarfishBox {
-        let nodes = OwnNodeStore.settings.address(for: 1).map { [$0] } ?? [TacitNetwork.ethereum.rpcUrl, "https://ethereum-rpc.publicnode.com"]
+        let nodes = OwnNodeStore.settings.address(for: 1).map { [$0] } ?? Self.starfishNodes
         return try await call(.starfishBox, Wire.StarfishBoxAsk(nodes: nodes, address: address), as: Wire.StarfishBox.self)
     }
 
