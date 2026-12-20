@@ -18,6 +18,8 @@
 #   `catalog` (every app's first step, prd §1306) and `sheets` (every sheet,
 #   tray and cover opened and closed, prd §1308; JOURNEYS_SHEETS="id,id"
 #   narrows it to those entries of scripts/sheet-sweep.json).
+# JOURNEYS_DEVICE="iPhone 17" walks a second simulator, for when another
+# session holds the usual one.
 # Output: scripts/output/journeys-<ts>/ — results.tsv, xcodebuild.log, and one
 #   screenshot per step (<journey>-<n>-<step>.png), the before shots a proposal
 #   is drawn against.
@@ -29,7 +31,7 @@ HIST="$ROOT/scripts/output/journeys-history.csv"
 BUNDLE="com.casberi.app"
 mkdir -p "$OUT"
 
-DEVICE_ID="$(python3 "$ROOT/scripts/sim-device.py" "iPhone 17 Pro")" || {
+DEVICE_ID="$(python3 "$ROOT/scripts/sim-device.py" "${JOURNEYS_DEVICE:-iPhone 17 Pro}")" || {
   print -P "%F{red}✗ could not resolve a simulator — see above%f"; exit 1; }
 SHA=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)
 

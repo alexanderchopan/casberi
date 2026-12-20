@@ -33,27 +33,22 @@ final class JourneyTests: XCTestCase {
     /// explained" (`DemoSeedAll.swift`; the "Gerald" post it used is gone).
     @MainActor func testFind() {
         let w = Walk("find", launch: Walk.demo, test: self)
-        w.openApps()
-        w.tap(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "tray search field")
-        w.type("hydration", "type hydration")
+        // The demo holds money, so Home's Linked row unfolds in place: the
+        // Apps page and its field are a setup step, not a counted tap.
+        w.relaunch(Walk.demo + ["-deeplink", "casberi://apps"])
+        w.tap(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "search field")
+        w.type("Blue Bottle", "type Blue Bottle")
         // Not the "Everything that says …" row, which opens a page of results.
-        w.tap(w.el(.button, "label CONTAINS %@ AND NOT (label CONTAINS %@)", "hydration", "Everything"), "the post's row")
-        w.gone(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), within: 5, "tray closed")
-        w.see(w.el(.staticText, "label CONTAINS %@", "hydration"), "the post's sheet")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Blue Bottle"), "the purchase's row")
+        w.see(w.el(.button, "label BEGINSWITH %@", "Share"), "the purchase's sheet")
         w.finish()
     }
 
-    /// Write a note from the Feed. Notes is a Feed tile (§1231); New opens the
-    /// note page with its title focused; Done keeps it.
+    /// Write a note from Home: the card's Notes mark, New note, a title,
+    /// Done.
     @MainActor func testNote() {
         let w = Walk("note", launch: Walk.demo, test: self)
-        // Notes lives in its folder on Apps (prd §1839): Home draws no Notes
-        // section and no + since Activity left it. Apps, the Life folder (the
-        // Notes folder until the six categories, 2026-12-05),
-        // its Your notes cell, then the Notes page's New tile (§1099).
-        w.openApps()
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Life"), "Life folder")
-        w.tap(w.visible(.button, "label == %@", "Your notes"), "Your notes")
+        w.tap(w.visible(.button, "label == %@", "Notes"), "Notes on Home")
         // Tap, never hold: a hold records a voice note instead.
         w.tap(w.visible(.button, "label == %@", "New note"), "New note")
         w.see(w.el(.textField, "label == %@ OR placeholderValue == %@", "Title", "Title"), "note page")
@@ -206,7 +201,7 @@ final class JourneyTests: XCTestCase {
         let w = Walk("share", launch: Walk.demo, test: self)
         // `-openThing` runs at mount, before a fresh install's pour lands, so
         // the demo pours on the first launch and the thing opens on the next.
-        w.relaunch(Walk.demo + ["-openThing", "Sourdough"])
+        w.relaunch(Walk.demo + ["-openThing", "Blue Bottle"])
         // The tile's label is its glyph's and its word's: "Share, Share".
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Share"), "Share")
         w.see(w.el(.button, "label == %@", "Close"), "the system share sheet")

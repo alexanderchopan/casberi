@@ -11,16 +11,16 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:=Apps"
+     "tap": "button:=Settings"
     },
     {
-     "tap": "button:^Social, "
+     "wait": 1
     },
     {
-     "tap": "button:=Contacts"
+     "tap": "button:^Contacts, "
     },
     {
      "tap": "button:=New contact"
@@ -39,22 +39,22 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:=Apps"
+     "tap": "button:=Settings"
     },
     {
-     "tap": "button:^Social, "
+     "wait": 1
     },
     {
-     "tap": "button:=Contacts"
+     "tap": "button:^Contacts, "
     },
     {
-     "tap": "button:^Ana Kovač, "
+     "tap": "button:^Sam, "
     }
    ],
-   "anchor": "button:=ana@studio.com"
+   "anchor": "button:^Send"
   },
   {
    "id": "plan-edit",
@@ -128,26 +128,26 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:=Apps"
+     "tap": "button:=Exit demo"
     },
     {
-     "swipeUp": 1
+     "wait": 3
     },
     {
-     "tap": "button:^Money"
+     "focus": "field:?Search"
     },
     {
-     "tap": "button:=Acorns"
+     "type": "Acorns"
     },
     {
-     "tap": "button:=Acorns settings"
+     "tap": "button:^Acorns"
     }
    ],
    "anchor": "button:^Sign in",
-   "afterSwipe": "button:=Acorns settings"
+   "afterSwipe": "field:?Search"
   },
   {
    "id": "app-website",
@@ -159,22 +159,23 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:=Apps"
+     "relaunch": [
+      "demo",
+      "-deeplink",
+      "casberi://apps"
+     ]
+    },
+    {
+     "wait": 3
     },
     {
      "swipeUp": 1
     },
     {
-     "tap": "button:^Build, "
-    },
-    {
-     "tap": "button:=Stripe"
-    },
-    {
-     "tap": "button:=Stripe settings"
+     "tap": "button:^Stripe"
     },
     {
      "tap": "button:^Website"
@@ -192,22 +193,20 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:=Apps"
+     "relaunch": [
+      "demo",
+      "-deeplink",
+      "casberi://apps"
+     ]
     },
     {
-     "swipeUp": 1
+     "wait": 3
     },
     {
-     "tap": "button:^Money"
-    },
-    {
-     "tap": "button:=ENS"
-    },
-    {
-     "tap": "button:=ENS settings"
+     "tap": "button:^ENS"
     },
     {
      "swipeUp": 1
@@ -216,8 +215,7 @@
      "tap": "button:^nick.eth, "
     }
    ],
-   "anchor": "text:^nick.eth expires",
-   "afterSwipe": "button:=ENS settings"
+   "anchor": "text:^nick.eth expires"
   },
   {
    "id": "app-track",
@@ -229,66 +227,26 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:=Apps"
+     "relaunch": [
+      "demo",
+      "-deeplink",
+      "casberi://apps"
+     ]
     },
     {
-     "swipeUp": 1
+     "wait": 3
     },
     {
-     "tap": "button:^Money"
-    },
-    {
-     "tap": "button:=Acorns"
-    },
-    {
-     "tap": "button:=Acorns settings"
+     "tap": "button:^Acorns"
     },
     {
      "tap": "button:^Track a subscription, Free"
     }
    ],
-   "anchor": "button:=Track Acorns",
-   "afterSwipe": "button:=Acorns settings"
-  },
-  {
-   "id": "app-card",
-   "covers": [
-    "Screens/AccountPage.swift:sheet#card"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 2
-    },
-    {
-     "tap": "button:=Apps"
-    },
-    {
-     "swipeUp": 1
-    },
-    {
-     "tap": "button:^Media"
-    },
-    {
-     "tap": "button:=Walletbeat"
-    },
-    {
-     "tap": "button:=Walletbeat settings"
-    },
-    {
-     "swipeUp": 2
-    },
-    {
-     "tap": "button:^Ledger Wallet, "
-    }
-   ],
-   "anchor": "link:=Full review on Walletbeat",
-   "offscreen": true
+   "anchor": "button:=Track Acorns"
   },
   {
    "id": "acorns-login",
@@ -300,22 +258,20 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:=Apps"
+     "relaunch": [
+      "demo",
+      "-deeplink",
+      "casberi://apps"
+     ]
     },
     {
-     "swipeUp": 1
+     "wait": 3
     },
     {
-     "tap": "button:^Money"
-    },
-    {
-     "tap": "button:=Acorns"
-    },
-    {
-     "tap": "button:=Acorns settings"
+     "tap": "button:^Acorns"
     },
     {
      "tap": "button:^Sign in"
@@ -336,22 +292,23 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:=Apps"
+     "relaunch": [
+      "demo",
+      "-deeplink",
+      "casberi://apps"
+     ]
+    },
+    {
+     "wait": 3
     },
     {
      "swipeUp": 1
     },
     {
-     "tap": "button:^Money"
-    },
-    {
-     "tap": "button:=Rocket Money"
-    },
-    {
-     "tap": "button:=Rocket Money settings"
+     "tap": "button:^Rocket Money"
     },
     {
      "tap": "button:^Sign in"
@@ -397,11 +354,11 @@
      "relaunch": [
       "demo",
       "-openThing",
-      "Sourdough"
+      "Blue Bottle"
      ]
     }
    ],
-   "anchor": "text:^From your Telegram archive",
+   "anchor": "button:=Share",
    "afterSwipe": "button:=Move"
   },
   {
@@ -417,7 +374,7 @@
      "relaunch": [
       "demo",
       "-openThing",
-      "Sourdough"
+      "Blue Bottle"
      ]
     },
     {
@@ -428,64 +385,6 @@
    "control": "button:=Close",
    "afterSwipe": "button:^Share",
    "afterControl": "button:^Share"
-  },
-  {
-   "id": "walletbeat-directory",
-   "covers": [],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 2
-    },
-    {
-     "tap": "button:=Apps"
-    },
-    {
-     "swipeUp": 1
-    },
-    {
-     "tap": "button:^Media"
-    },
-    {
-     "tap": "button:=Walletbeat"
-    },
-    {
-     "tap": "button:=Walletbeat settings"
-    },
-    {
-     "tap": "button:^Browse every wallet"
-    }
-   ],
-   "anchor": "button:=Back",
-   "afterSwipe": "button:=Walletbeat settings",
-   "control": "button:=Back",
-   "afterControl": "button:^Browse every wallet"
-  },
-  {
-   "id": "feed-reorder",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#feedOrder"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 2
-    },
-    {
-     "tap": "button:=Settings"
-    },
-    {
-     "swipeUp": 3
-    },
-    {
-     "tap": "button:^Activity, Section order"
-    }
-   ],
-   "anchor": "text:=Feed order"
   },
   {
    "id": "move-tray",
@@ -519,19 +418,26 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:=Apps"
+     "relaunch": [
+      "demo",
+      "-deeplink",
+      "casberi://apps"
+     ]
+    },
+    {
+     "wait": 3
     },
     {
      "focus": "field:?Search"
     },
     {
-     "type": "Telegram"
+     "type": "Stripe"
     },
     {
-     "tap": "button:^Everything from Telegram"
+     "tap": "button:^Everything from Stripe"
     }
    ],
    "anchor": "button:=Sheet Grabber",
@@ -570,92 +476,35 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:=Apps"
+     "relaunch": [
+      "demo",
+      "-deeplink",
+      "casberi://apps"
+     ]
+    },
+    {
+     "wait": 3
     },
     {
      "focus": "field:?Search"
     },
     {
-     "type": "Telegram"
+     "type": "Stripe"
     },
     {
-     "tap": "button:^Everything from Telegram"
+     "tap": "button:^Everything from Stripe"
     },
     {
-     "tap": "button:^Kettlebell complexes for cyclists, "
+     "tap": "button:^Payout paid"
     }
    ],
-   "anchor": "text:^From your Telegram archive",
+   "anchor": "text:=Paid out",
    "afterSwipe": "button:=Move",
    "control": "button:=Back",
-   "afterControl": "button:^Kettlebell complexes for cyclists, "
-  },
-  {
-   "id": "thing-photo",
-   "covers": [
-    "Screens/ThingSheetView.swift:zoomingPhoto"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "relaunch": [
-      "demo",
-      "-openThing",
-      "Figma"
-     ]
-    },
-    {
-     "tap": "button:=Figma"
-    }
-   ],
-   "anchor": "button:=Close",
-   "swipe": false,
-   "control": "button:=Close"
-  },
-  {
-   "id": "walletbeat-wallet",
-   "covers": [
-    "Screens/WalletbeatDirectoryScreen.swift:opened"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 2
-    },
-    {
-     "tap": "button:=Apps"
-    },
-    {
-     "swipeUp": 1
-    },
-    {
-     "tap": "button:^Media"
-    },
-    {
-     "tap": "button:=Walletbeat"
-    },
-    {
-     "tap": "button:=Walletbeat settings"
-    },
-    {
-     "tap": "button:^Browse every wallet"
-    },
-    {
-     "tap": "text:=Ambire"
-    }
-   ],
-   "anchor": "link:=Full review on Walletbeat",
-   "afterSwipe": "button:=Walletbeat settings",
-   "offscreen": true,
-   "control": "button:=Back",
-   "afterControl": "text:=Ambire"
+   "afterControl": "button:^Payout paid"
   },
   {
    "id": "thing-walletbeat",
@@ -682,65 +531,6 @@
    "offscreen": true,
    "control": "button:=Back",
    "afterControl": "button:^What Walletbeat says about Trezor"
-  },
-  {
-   "id": "thing-from-follow",
-   "covers": [
-    "Screens/ThingSheetView.swift:faceTarget#followed"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "relaunch": [
-      "demo",
-      "-openThing",
-      "How a compiler actually"
-     ]
-    },
-    {
-     "swipeUp": 4
-    },
-    {
-     "tap": "button:^Following"
-    }
-   ],
-   "anchor": "text:=Through",
-   "afterSwipe": "button:=Move",
-   "control": "button:=Back",
-   "afterControl": "button:^Following"
-  },
-  {
-   "id": "following-recent",
-   "covers": [
-    "Screens/FollowingViews.swift:opened"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "relaunch": [
-      "demo",
-      "-openThing",
-      "How a compiler actually"
-     ]
-    },
-    {
-     "swipeUp": 4
-    },
-    {
-     "tap": "button:^Following"
-    },
-    {
-     "tap": "button:^Compilers from scratch"
-    }
-   ],
-   "anchor": "text:=From",
-   "afterSwipe": "button:=Move",
-   "control": "button:=Back",
-   "afterControl": "button:^Compilers from scratch"
   },
   {
    "id": "wallet-subscription",
@@ -887,13 +677,20 @@
     "Screens/FeedScreen+Sheets.swift:feedSheet#savingsGoal"
    ],
    "launch": [
-    "demo",
-    "-openSettings",
-    "YES"
+    "demo"
    ],
    "steps": [
     {
      "wait": 4
+    },
+    {
+     "tap": "button:=Settings"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "tap": "button:^Round-ups, "
     },
     {
      "tap": "button:^Savings goal"
@@ -907,13 +704,20 @@
     "Screens/FeedScreen+Sheets.swift:feedSheet#ownNodes"
    ],
    "launch": [
-    "demo",
-    "-openSettings",
-    "YES"
+    "demo"
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
+    },
+    {
+     "tap": "button:=Settings"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "tap": "button:^Privacy, "
     },
     {
      "tap": "button:^Nodes"
@@ -960,7 +764,10 @@
      "wait": 8
     },
     {
-     "tap": "button:^DAI, "
+     "tap": "button:^8 more"
+    },
+    {
+     "tap": "button:^DAI. "
     },
     {
      "tap": "button:^Railgun"
@@ -986,9 +793,6 @@
      "tap": "button:^Railgun, "
     },
     {
-     "swipeUp": 1
-    },
-    {
      "tap": "button:^LINK, "
     }
    ],
@@ -1007,7 +811,7 @@
      "wait": 8
     },
     {
-     "tap": "button:^ETH, "
+     "tap": "button:^ETH. "
     },
     {
      "tap": "button:^Base. $"
@@ -1025,10 +829,16 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
      "tap": "button:=Settings"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "tap": "button:^Your accounts, "
     },
     {
      "swipeUp": 1
@@ -1142,16 +952,23 @@
     "Screens/MoveSecurity.swift:roundUpsTray"
    ],
    "launch": [
-    "demo",
-    "-openSettings",
-    "YES"
+    "demo"
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
-     "tap": "button:^Round-ups"
+     "tap": "button:=Settings"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "tap": "button:^Round-ups, "
+    },
+    {
+     "tap": "button:^Round-ups, On"
     }
    ],
    "anchor": "switch:=Round up what you send"
@@ -1168,14 +985,20 @@
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
     },
     {
      "tap": "button:=Settings"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "tap": "button:^Security, "
     }
    ],
    "anchor": "text:=Require co-signer",
-   "afterSwipe": "button:=How your accounts work"
+   "afterSwipe": "button:^Export"
   },
   {
    "id": "your-account-export-keys",
@@ -1183,13 +1006,20 @@
     "Screens/MoveSecurity.swift:exportOpen"
    ],
    "launch": [
-    "demo",
-    "-openSettings",
-    "YES"
+    "demo"
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
+    },
+    {
+     "tap": "button:=Settings"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "tap": "button:^Security, "
     },
     {
      "tap": "button:^Export"
@@ -1203,99 +1033,26 @@
     "Screens/MoveSecurity.swift:guideOpen"
    ],
    "launch": [
-    "demo",
-    "-openSettings",
-    "YES"
+    "demo"
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 4
+    },
+    {
+     "tap": "button:=Settings"
+    },
+    {
+     "wait": 1
+    },
+    {
+     "tap": "button:^Your accounts, "
     },
     {
      "tap": "button:^How your accounts work"
     }
    ],
    "anchor": "text:=One of your accounts is public; the rest are private."
-  },
-  {
-   "id": "l2beat-directory",
-   "covers": [],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 2
-    },
-    {
-     "tap": "button:=Exit demo"
-    },
-    {
-     "wait": 3
-    },
-    {
-     "maybe": "button:=Apps"
-    },
-    {
-     "swipeUp": 1
-    },
-    {
-     "tap": "button:^Media"
-    },
-    {
-     "tap": "button:^ETHBEAT"
-    },
-    {
-     "tap": "button:^Browse every chain"
-    }
-   ],
-   "anchor": "button:=Back",
-   "control": "button:=Back",
-   "afterControl": "button:^Browse every chain",
-   "afterSwipe": "button:^ETHBEAT"
-  },
-  {
-   "id": "l2beat-chain",
-   "covers": [
-    "Screens/L2beatDirectoryScreen.swift:opened"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 2
-    },
-    {
-     "tap": "button:=Exit demo"
-    },
-    {
-     "wait": 3
-    },
-    {
-     "maybe": "button:=Apps"
-    },
-    {
-     "swipeUp": 1
-    },
-    {
-     "tap": "button:^Media"
-    },
-    {
-     "tap": "button:^ETHBEAT"
-    },
-    {
-     "tap": "button:^Browse every chain"
-    },
-    {
-     "tap": "text:=Abstract"
-    }
-   ],
-   "anchor": "link:=Full assessment on ETHBEAT",
-   "afterSwipe": "button:^ETHBEAT",
-   "offscreen": true,
-   "control": "button:=Back",
-   "afterControl": "text:=Abstract"
   },
   {
    "id": "spending-place",
@@ -1596,6 +1353,48 @@
     "Screens/NetworkReachScreen.swift:opened#direct"
    ],
    "why": "NOT WALKED YET: a host that refused Tor, listed only after a refused read; the demo records none"
+  },
+  {
+   "covers": [
+    "Screens/WalletbeatDirectoryScreen.swift:opened"
+   ],
+   "why": "no tap reaches it: Walletbeat and ETHBEAT left the Apps list (2026-12-20) and their Risks rows open a scan that offers no directory and no wallet card"
+  },
+  {
+   "covers": [
+    "Screens/AccountPage.swift:sheet#card"
+   ],
+   "why": "no tap reaches it: Walletbeat and ETHBEAT left the Apps list (2026-12-20) and their Risks rows open a scan that offers no directory and no wallet card"
+  },
+  {
+   "covers": [
+    "Screens/L2beatDirectoryScreen.swift:opened"
+   ],
+   "why": "no tap reaches it: Walletbeat and ETHBEAT left the Apps list (2026-12-20) and their Risks rows open a scan that offers no directory and no wallet card"
+  },
+  {
+   "covers": [
+    "Screens/FeedScreen+Sheets.swift:feedSheet#feedOrder"
+   ],
+   "why": "Home draws no section tiles since money only (2026-12-20), so nothing raises the reorder sheet"
+  },
+  {
+   "covers": [
+    "Screens/ThingSheetView.swift:faceTarget#followed"
+   ],
+   "why": "money only cut the followed publications, and the demo holds no article that opens one"
+  },
+  {
+   "covers": [
+    "Screens/FollowingViews.swift:opened"
+   ],
+   "why": "money only cut the followed publications, and the demo holds no article that opens one"
+  },
+  {
+   "covers": [
+    "Screens/ThingSheetView.swift:zoomingPhoto"
+   ],
+   "why": "money only left no demo thing whose sheet draws a photo to zoom (2026-12-20)"
   }
  ]
 }
