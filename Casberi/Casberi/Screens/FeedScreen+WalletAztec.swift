@@ -229,7 +229,9 @@ extension FeedScreen {
             }
             .buttonStyle(RowPress())
             .dsHover()
-            .contextMenu { if let page { walletHoldingMenu(page) } }
+            .modifier(WalletRowMenu(has: page?.verbs.isEmpty == false, act: { DSHaptic.selection(); act() }) {
+                if let page { walletHoldingMenu(page) }
+            })
             .walletListRow()
         } else {
             aztecRowLabel(title: title, line: line, figure: figure, mark: mark, tone: tone, arriving: arriving)

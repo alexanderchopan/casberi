@@ -608,7 +608,7 @@ extension FeedScreen {
             Button { walletOpenHolding(holding) } label: { line.contentShape(Rectangle()) }
                 .buttonStyle(RowPress())
                 .dsHover()
-                .contextMenu { walletHoldingMenu(holding) }
+                .modifier(WalletRowMenu(has: !holding.verbs.isEmpty, act: { walletOpenHolding(holding) }) { walletHoldingMenu(holding) })
                 .accessibilityElement(children: .ignore)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel(label)
@@ -651,7 +651,7 @@ extension FeedScreen {
         }
         .buttonStyle(RowPress())
         .dsHover()
-        .contextMenu { walletHoldingMenu(holding) }
+        .modifier(WalletRowMenu(has: !holding.verbs.isEmpty, act: { door.open() }) { walletHoldingMenu(holding) })
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: [h.symbol, line, figure].compactMap { $0 }.joined(separator: ". ")))
@@ -793,7 +793,7 @@ extension FeedScreen {
         }
         .buttonStyle(RowPress())
         .dsHover()
-        .contextMenu { if row.kind != .waiting { walletHoldingMenu(holding) } }
+        .modifier(WalletRowMenu(has: row.kind != .waiting && !holding.verbs.isEmpty, act: { door.open() }) { walletHoldingMenu(holding) })
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: [row.title, row.kind == .waiting ? waits : state, figure].compactMap { $0 }.joined(separator: ". ")))

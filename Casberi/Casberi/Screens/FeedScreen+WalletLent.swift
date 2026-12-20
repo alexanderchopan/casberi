@@ -329,7 +329,7 @@ extension FeedScreen {
         }
         .buttonStyle(RowPress())
         .dsHover()
-        .contextMenu { walletHoldingMenu(holding) }
+        .modifier(WalletRowMenu(has: !holding.verbs.isEmpty, act: { walletOpenHolding(holding) }) { walletHoldingMenu(holding) })
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: [title, line, figure].joined(separator: ". ")))

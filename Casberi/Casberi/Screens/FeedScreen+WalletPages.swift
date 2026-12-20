@@ -621,7 +621,9 @@ extension FeedScreen {
                                 act: { walletOpenToken(token) }) {
             AssetMark(name: token.symbol, size: DS.Mark.row)
         }
-        .contextMenu { TokenHideMenu(position: token) { walletSetHidden($0, hidden: $1) } }
+        .modifier(WalletRowMenu(has: true, act: { DSHaptic.selection(); walletOpenToken(token) }) {
+            TokenHideMenu(position: token) { walletSetHidden($0, hidden: $1) }
+        })
     }
 
     /// How many positions Holdings' Positions page lists, by kind.

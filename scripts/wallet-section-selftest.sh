@@ -607,6 +607,11 @@ order = [head.find(k) for k in ("homeMoneyWidget()", "homeMoneyCard\n", "homeAct
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 sys.exit(0 if ok else 1)
 PY
+# Home's card is one list row, so a context menu on a line inside it answered
+# for the whole card: Tacit's ETH offered "Send TAC" (owner, 2026-12-19).
+strip_comments "Casberi/Casberi/Screens/FeedScreen+HomeHoldings.swift" > "$work/FeedScreen+HomeHoldings.swift.bare"
+deny FeedScreen+HomeHoldings.swift "row.contextMenu" \
+  "A token on Home's card long-presses for the whole card again — wear WalletRowMenu"
 # A long list is bounded (`homeTokenCap`), past which the searchable sheet.
 deny FeedScreen.swift "ForEach(portfolio.positions)" \
   "Holdings lists every token again — on a wallet of forty, Positions are forty rows down (prd §1107)"

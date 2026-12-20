@@ -412,9 +412,10 @@ extension FeedScreen {
         }
         VStack(spacing: 0) {
             if let position {
-                row.contextMenu {
+                row.modifier(WalletRowMenu(has: true, onCard: true,
+                                           act: { withAnimation(DS.Motion.standard) { fold.toggle(token: asset.id) } }) {
                     TokenHideMenu(position: position, onHide: { target, hide in walletSetHidden(target, hidden: hide) })
-                }
+                })
             } else {
                 row
             }
@@ -580,6 +581,36 @@ extension FeedScreen {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// **A ROW'S OWN LONG PRESS (owner, 2026-12-19: "i pressed eth so why would
+/// it say tac").** Home's card is one list row, so a `contextMenu` on a line
+/// inside it answered for the whole card. There the line is a `Menu` with the
+/// tap as its primary action, which belongs to that line alone; a line that is
+/// its own list row keeps the context menu.
+struct WalletRowMenu<Items: View>: ViewModifier {
+    let has: Bool
+    var onCard = false
+    let act: () -> Void
+    @ViewBuilder let items: () -> Items
+    @Environment(\.walletNested) private var nested
+
+    func body(content: Content) -> some View {
+        if !has {
+            content
+        } else if nested || onCard {
+            Menu {
+                items()
+            } label: {
+                content.allowsHitTesting(false)
+            } primaryAction: {
+                act()
+            }
+            .buttonStyle(RowPress())
+        } else {
+            content.contextMenu { items() }
+        }
     }
 }
 

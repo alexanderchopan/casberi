@@ -152,3 +152,6 @@ Two more `.onChange` closures on `RootShell`'s chain made the compiler give up o
 ## `-macSnapshot` renders the `UIWindow`, not the title bar (2026-10-18)
 
 The demo's mark is the window title on the Mac (prd §1405); it is not in the PNG, and nothing headless can see it. Check it by eye once, or read `windowScene.title` in a probe.
+
+## A `.contextMenu` inside a `List` row answers for the whole row
+Home's holdings card is one list row, so the first menu inside it opened wherever you pressed: a long press on Tacit's ETH offered "Send TAC". A line inside a composite row takes a `Menu` with `primaryAction` (`WalletRowMenu`); a line that is its own row keeps `.contextMenu`.
