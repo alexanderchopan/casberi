@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Contacts
 
 /// **CONTACTS IS AN APP'S PAGE (user, 2026-10-30: "this whole section … just
 /// makes the app feel harder to use"; "I guess that's in the contacts app";
@@ -87,6 +88,18 @@ struct ContactsPage: View {
     /// The system's ask, here: Contacts has no page of its own to open.
     private func importContacts() {
         guard let offer = BridgeCatalog.offers.first(where: { $0.name == "Contacts" }) else { return }
+        // iOS asks once. After a refusal the ask never returns, so the door
+        // is Settings, named at the moment it matters.
+        switch CNContactStore.authorizationStatus(for: .contacts) {
+        case .denied, .restricted:
+            chrome.flash(String(localized: "Contacts is off for Casberi. Turn it on in Settings."), tone: .failure)
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
+            }
+            return
+        default:
+            break
+        }
         BridgeConnect.connect(offer, store: bridges, context: context) { ok in
             if ok {
                 chrome.flash(BridgeConnect.landingMessage(offer), tone: .success)

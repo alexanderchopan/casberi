@@ -250,6 +250,9 @@ extension FeedScreen {
                                 if watched == 0 { feedSheet = .watchToken } else { chrome.walletSection = .watchlist }
                             })
             }
+            // Air over the plate: the Following plate above ends flush with
+            // this row's top, so the two touched.
+            .padding(.top, DS.Space.s3)
             .walletStackRow()
         }
         .environment(\.feedSectionPanelFilled, false)
