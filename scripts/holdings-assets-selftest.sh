@@ -75,14 +75,14 @@ check(HoldingsAssets.foldIndex([324, 248, 6.2]) == nil, "one small row is not fo
 check(HoldingsAssets.foldIndex([6.2, 0.55, 0.2]) == nil, "a place of only small rows is never hidden whole")
 check(HoldingsAssets.foldIndex([324, 10, 9.99, 1]) == 2, "$10 stands, $9.99 folds")
 
-// Home's card, shut (2026-12-16): five rows, and a door only where
-// something waits behind it.
+// Home's card, shut: four rows (2026-12-19, so Home's bubbles fit), and a
+// door only where something waits behind it.
 func shut(_ n: Int, _ linked: Bool, _ extras: Bool) -> [Int] { let s = HoldingsAssets.shut(n, linked: linked, extras: extras); return [s.shown, s.lines] }
-check(shut(10, true, true) == [3, 5], "three tokens, N more, Linked")
-check(shut(10, false, true) == [4, 5], "a fourth token where nothing is linked")
-check(shut(4, true, false) == [4, 5], "a list that fits draws whole, with no door to one row")
-check(shut(5, false, false) == [5, 5], "and five tokens alone are five rows")
-check(shut(4, true, true) == [3, 5], "unless something else waits behind it")
+check(shut(10, true, true) == [2, 4], "two tokens, N more, Linked")
+check(shut(10, false, true) == [3, 4], "a third token where nothing is linked")
+check(shut(3, true, false) == [3, 4], "a list that fits draws whole, with no door to one row")
+check(shut(4, false, false) == [4, 4], "and four tokens alone are four rows")
+check(shut(3, true, true) == [2, 4], "unless something else waits behind it")
 check(shut(1, false, true) == [1, 2], "one token and a door to the rest")
 check(HoldingsAssets.placePitch(4, lines: 5, line: 37, tallest: 52) == 46.25, "four places fill five rows' height")
 check(HoldingsAssets.placePitch(2, lines: 5, line: 37, tallest: 52) == 52, "two stop at the tallest")

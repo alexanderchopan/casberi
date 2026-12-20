@@ -126,7 +126,7 @@ enum HoldingsAssets {
         return at
     }
 
-    /// **HOME'S CARD, SHUT (2026-12-16).** Five rows: Linked, your biggest
+    /// **HOME'S CARD, SHUT (2026-12-16).** Four rows (2026-12-19): Linked, your biggest
     /// tokens, then "7 more"; a fourth token where nothing is linked. A list
     /// that fits draws whole, and "More" stands only for what waits behind
     /// it (`extras`). `lines` is how many rows that comes to.
@@ -136,7 +136,7 @@ enum HoldingsAssets {
         let shown = min(count, door ? room - 1 : room)
         return (shown, shown + (door ? 1 : 0) + (linked ? 1 : 0))
     }
-    static let shutRows = 5
+    static let shutRows = 4
 
     /// A place's height in a view of `count`: the card keeps one height, so a
     /// shorter list takes the room in its own rows, up to a limit.
