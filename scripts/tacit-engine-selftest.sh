@@ -210,7 +210,7 @@ has "$SF" ".balances()" "Starfish is no longer read by its balances"
 for verb in "signTypedData" "signErc2612" "signDigest" "registerAtStart" ".force(" ".register(" ".exodus(" ".newBox(" ".reclaim(" ".exitAndCall(" ".freeze(" "'/spend'" "sendChainTx"; do
   hasnt "$SF" "$verb" "Starfish is handed $verb"
 done
-[[ "$(grep -oE "(\bwallet|forRoot\(rootOf\(root\)\))\.[a-zA-Z]+\(" "$SF" | sed 's/.*\.//' | sort -u | tr -d '\n')" == "address(balances(benchmark(deposit(send(shortAddress(view(" ]] || fail "Starfish's wallet is asked for something new"
+[[ "$(grep -oE "(\bwallet|forRoot\(rootOf\(root\)\))\.[a-zA-Z]+\(" "$SF" | sed 's/.*\.//' | sort -u | tr -d '\n')" == "address(balances(benchmark(deposit(notes(send(shortAddress(view(" ]] || fail "Starfish's wallet is asked for something new"
 has "$SF" "if (!DEPOSIT_ASSETS.has(Number(asset))) throw" "a Starfish deposit is not held to its tokens"
 # The move from Tacit's first chain, walked for the probe (2026-12-18): the one
 # `.completeBox(` here, stopped at its proof, and its door refuses any send.
@@ -237,6 +237,7 @@ if len(files) < 14 or bad: print(bad or 'files are missing from upstream.json');
 PY
 [[ -s Casberi/Casberi/Resources/tacit-engine.js ]] || fail "the engine's bundle is missing"
 if command -v node >/dev/null; then
+  (cd tools/tacit-engine && node test/two-notes.mjs) || fail "what two notes can send at once is wrong, so a take-out fails after the hold"
   (cd tools/tacit-engine && node test/chain-scan.mjs) || fail "the chain scan does not find an account's own notes"
   (cd tools/tacit-engine && node test/fingerprint.mjs --check >/dev/null) || fail "the pinned Tacit code derives different addresses from the same keys"
 fi

@@ -12,6 +12,7 @@
 import { configureV2Wallet, v2WalletFactory } from '../vendor/dapp/starfish/wallet/starfish-v2-wallet.js';
 import { V2_ASSETS, V2_CONTRACTS, readV2Fee } from '../vendor/dapp/starfish/wallet/starfish-v2.js';
 import { keccak_256 } from '../vendor/dapp/vendor/tacit-deps.min.js';
+import { twoNoteMax } from './two-notes.js';
 import { scanBoxes, boxState, relayQuote, completeMove, DUST, MOVE_BASE, TAC as MOVE_TAC } from '../vendor/dapp/starfish/wallet/move.js';
 import { tacRoom } from '../vendor/dapp/starfish/wallet/move-guard.js';
 
@@ -277,6 +278,14 @@ export async function starfishExitStart({ root, nodes, asset, units, to }) {
     : (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())) {
     flow.go(false); flow = null;
     throw Object.assign(new Error('the exit is not to your account'), { name: 'BadAddress' });
+  }
+  // More than two notes cover is refused only while proving, after the hold:
+  // say it now, with what does go.
+  const entry = (await readV2Fee()).assets?.find((a) => Number(a.asset) === Number(asset));
+  const most = entry ? twoNoteMax(await wallet.notes(), asset, entry) : null;
+  if (most !== null && BigInt(units) > most) {
+    flow.go(false); flow = null;
+    throw Object.assign(new Error('0x' + most.toString(16)), { name: 'TwoNotes' });
   }
   return {
     amount: '0x' + BigInt(info.amount).toString(16),

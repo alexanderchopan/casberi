@@ -800,6 +800,14 @@ final class TacitStarfish {
             takeOut = .quoted(arrives: NSDecimalNumber(decimal: arrives).doubleValue, fee: feeAmount, pays: nil)
         } catch is CancellationError {
             takeOut = .idle
+        } catch let f as TacitEngineWire.Failure where f.name == "TwoNotes" {
+            // Two pieces of what you hold go at once: offered, the rest after.
+            guard let most = TacitEngineWire.tac(f.message).map({ NSDecimalNumber(decimal: $0).doubleValue }), most > 0 else {
+                takeOut = .failed(Self.takeOutWords(f))
+                return
+            }
+            takeOutFits = most
+            takeOut = .failed(String(localized: "Up to \(Self.amountText(most, symbol)) goes at once. Take the rest after it lands"))
         } catch {
             takeOut = .failed(Self.takeOutWords(error))
         }

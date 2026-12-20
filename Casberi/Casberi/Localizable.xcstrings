@@ -308625,6 +308625,34 @@
         }
       }
     },
+    "Up to %@ goes at once. Take the rest after it lands" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una vez salen hasta %@. Saca el resto cuando llegue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一度に出せるのは %@ までです。残りは着金後に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번에 %@까지 보낼 수 있어요. 나머지는 도착한 뒤에"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次最多 %@，到账后再取其余部分"
+          }
+        }
+      }
+    },
     "Reading your notes" : {
       "localizations" : {
         "es" : {
