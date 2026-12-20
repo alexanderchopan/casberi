@@ -578,7 +578,7 @@ struct LibrarySearch: View {
     private var addHits: [Hit] {
         let connected = Set(bridges.bridges.filter { $0.status != .paused }.map(\.name))
         return BridgeCatalog.offers
-            .filter { !connected.contains($0.name) && BridgeCatalog.category(of: $0) != HomeScope.markets }
+            .filter { !connected.contains($0.name) && SettingsHome.inLibrary($0) }
             .map { offer in
                 let name = offer.name
                 return Hit(id: "add:" + name, group: BridgeCatalog.category(of: offer), name: name,
