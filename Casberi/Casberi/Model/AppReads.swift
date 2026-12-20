@@ -29,7 +29,7 @@ enum AppReads {
         case "ETHBEAT": return String(localized: "Reads public risk ratings for the chains you name.")
         case "Bitrefill": return String(localized: "Reads your Bitrefill orders and balance.")
         case "Privacy.com": return String(localized: "Reads your card purchases and your cards' limits.")
-        case "App Store Connect": return String(localized: "Reads your review status, customer reviews and builds.")
+        case "App Store Connect": return String(localized: "Reads your review status, customer reviews and builds, and your sales once you add your vendor number.")
         case "Stripe": return String(localized: "Reads your disputes, payouts, failed payments and balance.")
         case "Polar": return String(localized: "Reads your refunds, disputes, churn and recurring revenue.")
         case "Dodo Payments": return String(localized: "Reads your payments, refunds, disputes and subscriptions.")

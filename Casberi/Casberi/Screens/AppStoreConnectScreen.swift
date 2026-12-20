@@ -60,6 +60,7 @@ struct AppStoreConnectScreen: View {
     @State private var keyField = ""
     @State private var keyIDField = ""
     @State private var issuerField = ""
+    @State private var vendorField = ""
 
     /// Bumped whenever the credentials change, so the derived reads below
     /// re-evaluate. The Keychain stays the source of truth — mirroring it into
@@ -144,9 +145,40 @@ struct AppStoreConnectScreen: View {
                                  syncingLine: String(localized: "Reading App Store Connect…"),
                                  proof: result)
             DSSlabNote(text: "Verdicts, reviews, expiring builds land.", plain: true)
+            salesBlock
         } else {
             keyForm
         }
+    }
+
+    /// Sales (`ASCSales.swift`): the vendor number, then the newest day's
+    /// proceeds in its place. The field stays once a number is saved, so a
+    /// mistyped one is corrected where it was typed; its placeholder says
+    /// which is kept.
+    @ViewBuilder private var salesBlock: some View {
+        let _ = credentialVersion
+        DSSlabField(placeholder: ASCAuth.hasVendor
+                        ? String(localized: "Vendor number · \(ASCAuth.storedVendor)")
+                        : String(localized: "Vendor number"),
+                    text: $vendorField, actionLabel: "Save",
+                    isArmed: ASCSalesParse.isVendorNumber(vendorField),
+                    action: saveVendor)
+        if let line = ASCSalesState.line() {
+            DSSlabNote(text: line, plain: true)
+        } else {
+            DSSlabNote(text: "Proceeds need it. It's beside your name in Sales and Trends.", plain: true)
+        }
+    }
+
+    private func saveVendor() {
+        let number = vendorField.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard ASCSalesParse.isVendorNumber(number) else { return }
+        ASCAuth.setVendor(number)
+        ASCSalesState.clear()
+        vendorField = ""
+        credentialVersion += 1
+        DSHaptic.tap()
+        Task { await sync() }
     }
 
     /// The apps this key reaches — the page's roster, and the answer to the one
@@ -405,6 +437,8 @@ struct AppStoreConnectScreen: View {
         syncing = true
         defer { syncing = false }
         let added = await ASCIngest.refresh(context: modelContext)
+        // The sales line reads defaults, which @State cannot see change.
+        credentialVersion += 1
         load()
         ASCWatch.registerBridge(store: store)
         if let added {

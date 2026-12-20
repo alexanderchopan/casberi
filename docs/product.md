@@ -31,6 +31,11 @@ with no server of its own.
   (Walletbeat, ETHBEAT). Contacts stays because Send reads it. Walletbeat,
   ETHBEAT are Risks' scans, not apps (2026-12-20): their
   rows are not in the Apps list (`SettingsHome.scansAndAccounts`). Tacit stays.
+  App Store Connect reports sales (2026-12-20): with your vendor number it
+  reads the newest published day's proceeds and paid units as one figure on
+  its page, updated in place, never a row and never summed across currencies
+  (`ASCSales.swift`). A Developer key cannot read sales, and the page says
+  which roles can.
   Every other app left, so each Home and feed decision is made for one
   product, not two.
 - **The loop:** Home shows you, Move moves it. Asking a model is not the loop.

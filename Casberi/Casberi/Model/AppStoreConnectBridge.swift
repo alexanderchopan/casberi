@@ -28,14 +28,15 @@ import CryptoKit
 ///
 /// ## What deliberately does NOT land
 ///
-/// Downloads, impressions, units, proceeds, conversion rate, crash counts. All
-/// tallies, all forbidden by the module doctrine (§216) for the reason PostHog
-/// taught: a number that moves every day is a STATE, and a state updates in
-/// place or it buries the feed. Sales and Analytics are also deferred for a
-/// second, practical reason — the Sales Reports API answers with a gzipped TSV
-/// keyed by a vendor number and lands a day late, and the Analytics API is a
-/// request-then-poll job. Neither is a GET that returns news, and both deserve
-/// their own pass once this one has been measured.
+/// Downloads, impressions, conversion rate, crash counts. All tallies, all
+/// forbidden by the module doctrine (§216) for the reason PostHog taught: a
+/// number that moves every day is a STATE, and a state updates in place or it
+/// buries the feed. The Analytics API is a request-then-poll job, not a GET
+/// that returns news, and stays out.
+///
+/// **Proceeds are the exception, as a state (2026-12-20).** Once you save your
+/// vendor number, `ASCSales.swift` reads the newest day's proceeds and paid
+/// units and the connect page draws them in place. They land no row.
 ///
 /// A version moving to WAITING_FOR_REVIEW does not land either, nor one you
 /// rejected yourself: those are YOUR acts, and you were standing there. The
@@ -94,9 +95,16 @@ enum ASCAuth {
     /// two payloads gets signed — see `ASCJWT.payloadJSON`.
     static let issuerVaultKey = "asc.issuer"
 
+    /// The account's vendor number, which Sales Reports are keyed by
+    /// (`ASCSales.swift`). Optional: without it nothing here reads sales.
+    /// Kept beside the key, as the key ID is.
+    static let vendorVaultKey = "asc.vendor"
+
     static var storedKey: String? { TokenVault.get(keyVaultKey) }
     static var storedKeyID: String { TokenVault.get(keyIDVaultKey) ?? "" }
     static var storedIssuer: String { TokenVault.get(issuerVaultKey) ?? "" }
+    static var storedVendor: String { TokenVault.get(vendorVaultKey) ?? "" }
+    static var hasVendor: Bool { !storedVendor.isEmpty }
 
     /// Connected means a key AND the id that names it. `TokenBridge.connected`
     /// only sees the first, so every seat/pass check goes through this: a key
@@ -108,6 +116,7 @@ enum ASCAuth {
 
     static func setKeyID(_ id: String) { TokenVault.set(id, for: keyIDVaultKey) }
     static func setIssuer(_ id: String) { TokenVault.set(id, for: issuerVaultKey) }
+    static func setVendor(_ number: String) { TokenVault.set(number, for: vendorVaultKey) }
 
     /// Drops everything this bridge holds that is not a `Thing` — both
     /// identifiers, the cached token, and every ledger. Called from
@@ -118,6 +127,7 @@ enum ASCAuth {
     static func clear() {
         TokenVault.delete(keyIDVaultKey)
         TokenVault.delete(issuerVaultKey)
+        TokenVault.delete(vendorVaultKey)
         cached = nil
         ASCState.clear()
     }
@@ -729,6 +739,7 @@ enum ASCState {
         for key in [appsKey, versionsKey, buildsKey, seededKey, readKey, standingKey] {
             d.removeObject(forKey: key)
         }
+        ASCSalesState.clear()
     }
 }
 
@@ -972,6 +983,9 @@ enum ASCIngest {
         ASCState.standing = standing.filter { names.keys.contains($0.key) }
         ASCState.lastRead = .now
         ASCState.seeded = true
+        // Sales, once a vendor number is saved (`ASCSales.swift`): a state
+        // that updates in place, so it lands no row.
+        await ASCSalesIngest.refresh(token: token)
 
         let inserted = insert(landed, context: context)
         lastPassAlarm = inserted.first { alarming.contains($0.sourceRef ?? "") }?.title

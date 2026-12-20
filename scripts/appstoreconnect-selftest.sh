@@ -95,6 +95,13 @@ for verb in '"POST"' '"DELETE"' '"PATCH"' '"PUT"' 'httpMethod' 'postJSON' 'delet
          echo "  'never submits a version, releases one, … or changes anything' is now a lie."; \
          echo "  Change that copy in the same commit, or drop the write."; exit 1; }
 done
+# Sales Reports live in their own file (2026-12-20) and are GET alone too.
+SALES="Casberi/Casberi/Model/ASCSales.swift"
+[[ -f "$SALES" ]] || { echo "✗ $SALES not found"; exit 1; }
+for verb in '"POST"' '"DELETE"' '"PATCH"' '"PUT"' 'httpMethod' 'postJSON' 'deleteJSON' 'patchJSON'; do
+  grep -vE '^\s*//' "$SALES" | grep -qF -- "$verb" \
+    && { echo "✗ ASCSales.swift now contains a WRITE ($verb)."; exit 1; }
+done
 # …and the positive half: the only transport it may use.
 grep -qE 'IngestSupport\.(getJSON|getJSONStatus)\(' "$ASC" \
   || { echo "✗ AppStoreConnectBridge.swift no longer reads through IngestSupport's GET funnel"; exit 1; }

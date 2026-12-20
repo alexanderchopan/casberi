@@ -703,7 +703,7 @@ enum NetworkReach {
                  hosts: ["live.dodopayments.com", "app.dodopayments.com"]),
         Endpoint(service: "App Store Connect",
                  reach: .whenConnected(bridge: "App Store Connect"),
-                 purpose: "Reads your apps' review status, your customer reviews and your builds, with a key you generate and a token this iPhone signs itself — nothing about the key ever leaves the Keychain. Never your sales, your proceeds, or your analytics. Apple has no read-only role, so nothing here submits, releases, removes an app from sale, replies, or uploads. appstoreconnect.apple.com is the page that generates the key and the page a row links to — opened in your browser, never called by the app.",
+                 purpose: "Reads your apps' review status, your customer reviews and your builds, with a key you generate and a token this iPhone signs itself — nothing about the key ever leaves the Keychain. Your sales only if you give it your vendor number, and then one day's proceeds and units, never your analytics. Apple has no read-only role, so nothing here submits, releases, removes an app from sale, replies, or uploads. appstoreconnect.apple.com is the page that generates the key and the page a row links to — opened in your browser, never called by the app.",
                  hosts: ["api.appstoreconnect.apple.com", "appstoreconnect.apple.com"]),
         // Wise (2026-09-16, prd §778) — one host, fixed. `wise.com` is the
         // settings page the setup door OPENS in the browser and is a
