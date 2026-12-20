@@ -119,6 +119,13 @@ struct StarfishDepositSheet: View {
         })
     }
 
+    /// The amount's digits scramble while the proof is made, as on every
+    /// private slip.
+    private var provingCover: MovePrivateCover {
+        let proven = switch starfish.deposit { case .sending, .sent: true; default: false }
+        return MovePrivateCover(from: false, to: true, working: starfish.deposit == .proving, proven: proven)
+    }
+
     private var deckSteps: [MoveDeckStep] {
         [
             MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: "Starfish", glyph: "lock.fill") {
@@ -140,7 +147,8 @@ struct StarfishDepositSheet: View {
                              }
                          }),
                          fieldNote: paysETH ? MoveFieldNote.against(typed: amount, have: held.map { TacitShieldSheet.maxText($0) }, symbol: "ETH") : nil,
-                         warn: tooMuch) {
+                         warn: tooMuch,
+                         cover: provingCover) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { open = open == .amount ? nil : .amount }
             },

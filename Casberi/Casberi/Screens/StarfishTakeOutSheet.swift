@@ -100,6 +100,12 @@ struct StarfishTakeOutSheet: View {
         .onDisappear { starfish.endTakeOut() }
     }
 
+    /// The amount's digits scramble while the proof is made.
+    private var provingCover: MovePrivateCover {
+        let proven = switch starfish.takeOut { case .sending, .sent: true; default: false }
+        return MovePrivateCover(from: true, to: payee != nil, working: starfish.takeOut == .proving, proven: proven)
+    }
+
     private var deckSteps: [MoveDeckStep] {
         [
             MoveDeckStep(id: "from", word: String(localized: "From"), answered: true, value: "Starfish", glyph: "lock.fill") {
@@ -125,7 +131,8 @@ struct StarfishTakeOutSheet: View {
                              }
                          }),
                          fieldNote: MoveFieldNote.against(typed: amount, have: TacitShieldSheet.maxText(held), symbol: symbol),
-                         warn: tooMuch) {
+                         warn: tooMuch,
+                         cover: provingCover) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { open = open == .amount ? nil : .amount }
             },

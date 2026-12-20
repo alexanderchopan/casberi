@@ -168,6 +168,12 @@ struct TacitOutSheet: View {
 
     // MARK: - The deck
 
+    /// The amount's digits scramble while the proof is made.
+    private var provingCover: MovePrivateCover {
+        let proven = switch out.step { case .handing, .landing, .collecting, .done: true; default: false }
+        return MovePrivateCover(from: true, to: payTo != nil, working: out.step == .proving, proven: proven)
+    }
+
     private var deckSteps: [MoveDeckStep] {
         let mark = MoveRowMark(token: "TAC")
         var out: [MoveDeckStep] = [
@@ -197,7 +203,8 @@ struct TacitOutSheet: View {
                                         if on { dollars = TacitDollars.usd(fromTAC: amount) }
                                     }
                                 }),
-                                fieldNote: TacitDollars.note(amount: amount, have: TacitShieldSheet.maxText(most), inDollars: inDollars), warn: blocked != nil) { toggle(.amount) })
+                                fieldNote: TacitDollars.note(amount: amount, have: TacitShieldSheet.maxText(most), inDollars: inDollars), warn: blocked != nil,
+                                cover: provingCover) { toggle(.amount) })
         return out
     }
 
