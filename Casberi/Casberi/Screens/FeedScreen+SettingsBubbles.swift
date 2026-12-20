@@ -20,22 +20,31 @@ final class SettingsBackup {
 
 /// **SETTINGS IS BUBBLES (money only, 2026-12-19; owner: "ya this is good").**
 /// Home's grammar: each section a bubble saying one fact, a door to its page;
-/// Round-ups and Notifications bare lines. **SETTINGS IS A CHAT (owner,
-/// 2026-12-20, canvas "Settings as a chat").** Home squeezes its bubbles into
-/// two columns because it has one screen; Settings has the page, so they
-/// alternate sides down one column, each as wide as it holds, with air between
-/// them, and the two lines stand centred between.
+/// Round-ups and Notifications bare lines. **SETTINGS IS ONE SCREEN (owner,
+/// 2026-12-20: "it should all be on one screen. tighten it up").** The one
+/// column of alternating sides scrolled, so the bubbles stand two to a row,
+/// yours on the right, as Home's do.
 extension FeedScreen {
     @ViewBuilder
     var walletSettingsBubbles: some View {
         Section {
             VStack(spacing: HomeWidgetShape.gap) {
-                settingsAccountsBubble
-                settingsContactsBubble
-                settingsRoundUpsAndSecurity
-                settingsDataBubble
-                settingsAppBubble
-                settingsNotificationsAndPrivacy
+                settingsPair {
+                    settingsAccountsBubble
+                    settingsContactsBubble
+                }
+                settingsRoundUpsLine
+                settingsPair {
+                    settingsSecurityOrCreate
+                    settingsDataBubble
+                }
+                // App's mark stands clear of the row over it.
+                .padding(.bottom, DS.Space.s3)
+                settingsPair {
+                    settingsPrivacyBubble
+                    settingsAppBubble
+                }
+                settingsNotificationsLine
             }
             // The corner marks' top half.
             .padding(.top, DS.Space.s4)
@@ -49,13 +58,19 @@ extension FeedScreen {
         .environment(\.rowPressGlows, true)
     }
 
-    /// A bubble's share of the page: from Dynamic Type's larger sizes it takes
-    /// the whole row, as the two columns did.
-    private func chatShare(_ share: CGFloat) -> CGFloat { typeSize <= .xLarge ? share : 1 }
+    /// Two bubbles on one row, both as tall as the taller. From Dynamic
+    /// Type's larger sizes each takes the whole row.
+    private func settingsPair<Pair: View>(@ViewBuilder _ pair: () -> Pair) -> some View {
+        let layout = typeSize <= .xLarge
+            ? AnyLayout(HStackLayout(spacing: HomeWidgetShape.gap))
+            : AnyLayout(VStackLayout(spacing: HomeWidgetShape.gap))
+        return layout { pair() }
+            .fixedSize(horizontal: false, vertical: true)
+    }
 
-    // MARK: - The chat, top to bottom
+    // MARK: - The bubbles, top to bottom
 
-    /// Left: your accounts, with the places that hold them as its tapbacks.
+    /// Your accounts, with the places that hold them as its tapbacks.
     @ViewBuilder
     private var settingsAccountsBubble: some View {
         let privately = homePrivatePlaces
@@ -85,10 +100,9 @@ extension FeedScreen {
             }
             .accessibilityHidden(true)
         }
-        .settingsChat(chatShare(0.68))
     }
 
-    /// Right: contacts, their first two faces as its tapbacks.
+    /// Contacts, their first two faces as its tapbacks.
     @ViewBuilder
     private var settingsContactsBubble: some View {
         let people = AddressBook.shared.all
@@ -117,24 +131,25 @@ extension FeedScreen {
             }
         }
         .buttonStyle(PressSpring())
-        .settingsChat(chatShare(0.46), trailing: true)
-        // The marks stand clear of the line over it.
-        .padding(.top, DS.Space.s3)
     }
 
-    /// Round-ups, centred, then Security on the left. Round-ups and Security
-    /// are the account's: with none there is no page to open, so Security
-    /// offers to make one.
+    /// Round-ups, centred. It is the account's: with none there is no page.
     @ViewBuilder
-    private var settingsRoundUpsAndSecurity: some View {
-        if let account = YourAccountDemo.shownAddress {
+    private var settingsRoundUpsLine: some View {
+        if YourAccountDemo.shownAddress != nil {
             homeDoorLine(String(localized: "Round-ups"),
                          figure: RoundUps.setting.on ? "$\(RoundUps.setting.step)" : String(localized: "Off")) {
                 chrome.walletSection = .settingsSaving
             }
             .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// Security is the account's too: with none it offers to make one.
+    @ViewBuilder
+    private var settingsSecurityOrCreate: some View {
+        if let account = YourAccountDemo.shownAddress {
             settingsSecurityBubble(account)
-                .settingsChat(chatShare(0.68))
         } else {
             Button {
                 DSHaptic.selection()
@@ -150,11 +165,10 @@ extension FeedScreen {
                 .homeWidget()
             }
             .buttonStyle(PressSpring())
-            .settingsChat(chatShare(0.68))
         }
     }
 
-    /// Right: where your data lives.
+    /// Where your data lives.
     private var settingsDataBubble: some View {
         Button {
             DSHaptic.selection()
@@ -170,10 +184,9 @@ extension FeedScreen {
             .homeWidget(yours: true)
         }
         .buttonStyle(PressSpring())
-        .settingsChat(chatShare(0.56), trailing: true)
     }
 
-    /// Right: the app, its icon as its tapback.
+    /// The app, its icon as its tapback.
     private var settingsAppBubble: some View {
         Button {
             DSHaptic.selection()
@@ -192,26 +205,24 @@ extension FeedScreen {
             }
         }
         .buttonStyle(PressSpring())
-        .settingsChat(chatShare(0.46), trailing: true)
-        // The mark stands clear of Data over it.
-        .padding(.top, DS.Space.s3)
     }
 
-    /// Notifications, centred, then Privacy on the left.
-    @ViewBuilder
-    private var settingsNotificationsAndPrivacy: some View {
+    /// Notifications, centred.
+    private var settingsNotificationsLine: some View {
         homeDoorLine(String(localized: "Notifications"),
                      figure: Notifications.settings.anyOn ? String(localized: "On") : String(localized: "Off")) {
             DSHaptic.selection()
             route.push(.settingsPage(.notifications))
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private var settingsPrivacyBubble: some View {
         settingsBubble(String(localized: "Privacy"), opens: .settingsPrivacy) {
             Text(verbatim: "Tor \(TorFact.word(TorStatus.shared.state))")
                 .dsText(.price20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
-        .settingsChat(chatShare(0.56))
     }
 
     @ViewBuilder
@@ -337,33 +348,5 @@ private struct HidePreviewsRow: View {
     var body: some View {
         DSToggleRow(title: Text("Hide previews"),
                     isOn: Binding(get: { hidden }, set: { hidden = $0; DSHaptic.tap() }))
-    }
-}
-
-/// One bubble on one side of the page: `share` of the row wide, at its
-/// leading or trailing edge, as tall as it needs.
-struct SettingsChatSide: Layout {
-    var share: CGFloat
-    var trailing: Bool
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? 360
-        let height = subviews.first?.sizeThatFits(.init(width: (width * share).rounded(), height: nil)).height ?? 0
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard let view = subviews.first else { return }
-        let w = (bounds.width * share).rounded()
-        let h = view.sizeThatFits(.init(width: w, height: nil)).height
-        view.place(at: CGPoint(x: trailing ? bounds.maxX - w : bounds.minX, y: bounds.minY),
-                   proposal: .init(width: w, height: h))
-    }
-}
-
-extension View {
-    /// Stand this bubble on one side of the page (`SettingsChatSide`).
-    func settingsChat(_ share: CGFloat, trailing: Bool = false) -> some View {
-        SettingsChatSide(share: share, trailing: trailing) { self }
     }
 }
