@@ -14,7 +14,7 @@ A sweep that catches regressions between working sessions. Drive everything with
    - If the build fails, rebuild once: a peer may have been mid-edit. A failure on an unchanging tree is the finding; one that clears on rebuild is noted and the run goes on.
 2. **Performance.** Run `scripts/perf.sh` after step 1, which warms the on-device model. Report its three numbers every run (launch, memory, answer). Fold any `⚠` lines in `perf.txt` into the findings. Read a flag against `scripts/output/perf-history.csv`: a single spike that snaps back next run is host jitter. `answer: n/a` means the model is off on the host.
 3. **Walk the screens.** Grant permissions once, up front: `xcrun simctl privacy <udid> grant photos com.casberi.app`, plus `calendar` and `microphone`. Don't grant `photos-add` or `all`: an add-only state provokes the app's upgrade dialog. Then, for each screen: terminate the app, relaunch with the hook and `-onboarded YES`, wait about 7s, and run `xcrun simctl io <udid> screenshot <name>.png`.
-   - Settings: `-openSettings YES`. One account's guide: add `-accountsGuide safe|pools|railgun|aztec`. Data tray: `-accountDetail data`.
+   - Settings: `-openSettings YES`. Its pages: `-openRoom Wallet -openSection settingsAccounts|settingsSecurity`. One account's guide: `settingsAccounts` plus `-accountsGuide safe|pools|railgun|aztec`. Data page: `-openRoom Wallet -openSection settingsApp -accountDetail data`.
    - The Safe page: `-openSafe YES -safeKeysSample YES`. One key: add `-safeCard key.enclave`.
    - Apps: `-deeplink casberi://apps`. Its field: `-openTray YES`, then add `-traySearch "<words>"` for typed results.
    - Home's holdings, with no `-openRoom`: `-holdingsLens all|private|public`, and `-holdingsOpen YES` for the open list.

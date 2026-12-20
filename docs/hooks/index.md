@@ -33,7 +33,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-toastSample "<words>[|failure]"` — raise one toast 5s after mount, held 8s (NSLogs `toastSample:`); a failure's words take the attention ink
 - `-storeVersionProbe <x.y.z>` — pretend the App Store has x.y.z: the shell flashes "Casberi x.y.z is out" and Settings' colophon draws "Update to x.y.z" (`Model/StoreVersion.swift`; NSLogs `storeVersion:`). DEBUG never asks the store; older TestFlight builds expire on each beta ship (`testflight-expire-after.sh`) → prd §1104
 - `-fresh YES|NO` — sticky new-user mode (persists until flipped or reinstall); re-shows onboarding on an empty install only.
-- `-accountDetail <case>` — open a settings detail sheet (`Screens/AccountScreen.swift`, `SettingsRows`' own onAppear, so pair it with `-openSettings YES`).
+- `-accountDetail <case>` — open a settings detail sheet (`Screens/AccountScreen.swift`, `SettingsRows`' own onAppear, so pair it with `-openRoom Wallet -openSection settingsApp`).
 - `-openAddresses YES` — push the Contacts app's page over Library (`ContactsPage`; Library has no box and Contacts is Social's, prd §1612).
 - `-openAddressCard <0x…>` — raise the address card for a book entry when the Wallet page appears (`Screens/WalletScreen.swift`; its door is `-deeplink casberi://account -connectTap Wallet`, `-openSetup` being gone; NSLogs `openAddressCard:`).
 - `-openReach YES` `-seedReceipts YES` `-reachOpen all|ip|tor|apps` — present Who sees what (was What this app reaches; `-reachOpen` unfolds its sections and logs `reachOpen|`) (`HomeRoute.Node.reach`); seed the ledger through `-seedReceipts`, never `defaults write` → docs/hooks/system.md · prd §967 · §1222
