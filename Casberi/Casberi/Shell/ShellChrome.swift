@@ -678,6 +678,10 @@ final class ShellChrome {
     /// (prd §1809). The rail's layouts keep the page you were on.
     func walletReturned(phone: Bool) {
         if case .activity = walletTrailRoot {
+            // A followed wallet opened from Home was looked at.
+            if walletSection == .followedWallet, let scope = walletScope, !RoomAccounts.isSeat(scope) {
+                Task { @MainActor in FollowedNews.shared.markSeen(scope) }
+            }
             walletScope = nil
             resetWalletTrail()
         }

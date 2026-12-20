@@ -556,12 +556,14 @@ Pages behind Home, each with a way back by swiping right.
   the rest under "Quiet", a name and its figure alone (2026-12-09: the
   limit and "Nothing new since" went); one kind alone keeps the page's
   name. Follow an account ends the list (2026-12-07).
-  A wallet's own page leads with type too: "Holds", its total, and what
-  that did since you looked ("$246 less since Nov 30", else how many moves
-  it made). Then what it did since then as rows under "New" with a door to
-  the rest ("21 more since Nov 30"; "Activity" when nothing is new), its
-  three biggest holdings, and Send to it and its address last.
-  A row says its one move, or how many ("29 moves", 2026-12-16).
+  **A wallet's own page is a second Home** (owner, 2026-12-19): since it is
+  usually your own money kept elsewhere, it reads in Home's order. One card
+  holds "Holds", the total, what that did since you looked ("$246 less since
+  Nov 30", else how many moves it made), its line and its three biggest
+  holdings. Then Send and Copy address as your replies, then Transactions:
+  the three newest in Home's row shape, each with its day, and a door to all
+  of them. With one wallet followed, Home's Following bubble opens this page
+  directly, back goes to Home, and Follow an account ends it.
 - **A card paid off is your own money moved (2026-12-14):** an Apple Card
   payment, or a bank transfer to a card you linked, is never money in, money
   out, a refund or spending; with both ends read it is one row ("Checking →

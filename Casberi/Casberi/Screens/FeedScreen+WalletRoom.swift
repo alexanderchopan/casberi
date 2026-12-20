@@ -2462,7 +2462,7 @@ extension FeedScreen {
             }
         } label: {
             HStack(spacing: DS.Space.s3) {
-                walletSteadyLead(s.lead, name: s.name, thing: thing)
+                walletSteadyLead(s.lead, name: s.face ?? s.name, thing: thing)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: s.name)
                         .dsText(.body20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
@@ -3401,6 +3401,8 @@ struct WalletSteady {
     var spoken: String
     var facts: WalletRowFold.Facts
 
+    /// Who the mark is of, where the name says more ("To Savings").
+    var face: String? = nil
     var money: String? { dollars ?? quantity.map { sign + $0 } }
 }
 

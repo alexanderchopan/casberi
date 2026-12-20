@@ -173,106 +173,155 @@ extension FeedScreen {
         return moved == 1 ? String(localized: "1 move since \(day)") : String(localized: "\(moved) moves since \(day)")
     }
 
-    /// **A WALLET YOU FOLLOW, ON ITS OWN PAGE (prd §1969).** What it holds
-    /// and what that did since you looked, the moves since then as rows,
-    /// its three biggest holdings, then Send to it, its address, and the
-    /// Bluesky account it is linked to. Read through the pick
-    /// (`selectedWallet`), never your money's. Going back off it marks it
-    /// looked at (`ShellChrome.walletGoBack`), so the news stands while you
-    /// read it.
+    /// **A WALLET YOU FOLLOW IS A SECOND HOME (owner, 2026-12-19, "Following"
+    /// direction A).** Home's order: what it holds with its holdings in the
+    /// same card, what you can do as your replies, then its three newest
+    /// transactions in Home's row shape, read from its own side. Read through
+    /// the pick (`selectedWallet`), never your money's. Going back off it
+    /// marks it looked at, so the news stands while you read it.
     @ViewBuilder
-    func walletFollowedPage(all: [Thing], nextEventID: UUID?) -> some View {
+    func walletFollowedPage(all: [Thing]) -> some View {
         if let address = selectedWallet {
             let seen = FollowedNews.seenAt(address)
-            // The list's own count, so the head's "26 moves" and the door's
-            // "21 more" under five rows are one number.
-            let moved = Self.walletMoves(all).filter { $0.capturedAt > seen }.count
-            // Its head leads the page as its first row: no box (prd §1969).
+            // The head's own count, so "26 moves" is every move since.
+            let moves = Self.walletMoves(all)
+            let moved = moves.filter { $0.capturedAt > seen }.count
             Section {
-                DSOpening { walletFollowedFigure(address, seen: seen, moved: moved) }
-                    .walletOpeningRow()
+                walletFollowedMoney(address, seen: seen, moved: moved)
+                    .walletFollowedCard()
             }
-            walletFollowedActivity(all, since: seen, nextEventID: nextEventID)
-            walletFollowedHoldings
             walletFollowedActs(address)
-        }
-    }
-
-    /// The three biggest holdings, then the door to the rest.
-    @ViewBuilder
-    private var walletFollowedHoldings: some View {
-        let positions = (portfolioShown?.tokensOnly(appsApart: false).positions ?? [])
-            .filter { $0.usd > 0 }.sorted { $0.usd > $1.usd }
-        let total = positions.reduce(0) { $0 + $1.usd }
-        if !positions.isEmpty {
-            walletCard(String(localized: "Holdings"), glyph: "chart.pie") {
-                ForEach(positions.prefix(3)) { position in
-                    WalletTokenRowLabel(position: position, total: total, move: nil)
-                        .walletListRow()
-                }
-                if positions.count > 3 {
-                    let rest = positions.count - 3
-                    DSMoreRow(title: Text(verbatim: rest == 1 ? String(localized: "1 more token")
-                                                              : String(localized: "\(rest) more tokens"))) {
-                        feedSheet = .walletTokens
-                    }
-                    .walletListRow()
-                }
+            walletFollowedTransactions(moves)
+            // The only one you follow has no list under it, so the next one
+            // is added here (Following is added at the end of its own page).
+            if FollowedNews.followed.count == 1 {
+                walletReplies([.init(String(localized: "Follow an account")) { feedSheet = .walletFollow }])
             }
         }
     }
 
-    /// What it did since you looked, as rows under "New", then the door to
-    /// the rest of them; with nothing new, its newest moves under Activity.
-    @ViewBuilder
-    private func walletFollowedActivity(_ all: [Thing], since seen: Date, nextEventID: UUID?) -> some View {
-        let moves = Self.walletMoves(all)
-        let fresh = moves.filter { $0.capturedAt > seen }
-        let listed = fresh.isEmpty ? moves : fresh
-        let stream = walletStream(listed, cap: 5)
-        if !stream.rows.isEmpty {
-            walletCard(fresh.isEmpty ? String(localized: "Activity") : String(localized: "New"),
-                       glyph: WalletSection.activity.glyph) {
-                // No day header under the section's name (user, 2026-12-07:
-                // "Drop it"): "New" then "Today" was two heads on five rows.
-                walletStreamSections(stream.rows, ownMoves: stream.ownMoves, headless: true,
-                                     nextEventID: nextEventID, yours: false)
-                if listed.count > 5 {
-                    let rest = fresh.count - 5
-                    let day = FollowedSince.since(seen, now: .now)
-                    DSMoreRow(title: Text(verbatim: fresh.isEmpty ? String(localized: "All activity")
-                                          : rest == 1 ? String(localized: "1 more since \(day)")
-                                                      : String(localized: "\(rest) more since \(day)"))) {
-                        withAnimation(DS.Motion.standard) { chrome.walletSection = .activity }
-                    }
-                    .walletListRow()
-                } else if !fresh.isEmpty, moves.count > fresh.count {
-                    DSMoreRow(title: Text("All activity")) {
-                        withAnimation(DS.Motion.standard) { chrome.walletSection = .activity }
-                    }
-                    .walletListRow()
+    private func walletFollowedMoney(_ address: String, seen: Date, moved: Int) -> some View {
+        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
+        // One row a token: the same ETH on two networks is one amount.
+        let held = (portfolioShown?.tokensOnly(appsApart: false).positions ?? []).filter { $0.usd > 0 }
+        let positions = Dictionary(grouping: held) { $0.symbol.uppercased() }
+            .map { (symbol: $0.value[0].symbol, usd: $0.value.reduce(0) { $0 + $1.usd }) }
+            .sorted { $0.usd > $1.usd }
+        let rest = Array(positions.dropFirst(3))
+        return VStack(alignment: .leading, spacing: 0) {
+            walletFollowedFigure(address, seen: seen, moved: moved)
+            if mask == nil, let total = portfolioShown?.totalUSD, total > 0 {
+                let line = HomeBalanceLine.points(wallet.valueSamples(forAddress: address), now: total)
+                if line.count > 1 {
+                    FollowedBalanceLine(points: line).padding(.top, DS.Space.s3)
                 }
+            }
+            if !positions.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(positions.prefix(3), id: \.symbol) { position in
+                        HomeHoldingLine(name: position.symbol,
+                                        figure: mask ?? WalletValue.exactMoney(position.usd),
+                                        act: { feedSheet = .walletTokens }) {
+                            AssetMark(name: position.symbol, size: DS.Mark.row)
+                        }
+                    }
+                    if !rest.isEmpty {
+                        HomeHoldingLine(name: String(localized: "\(rest.count) more"), nameInk: DS.textSecondary,
+                                        figure: mask ?? WalletValue.exactMoney(rest.reduce(0) { $0 + $1.usd }),
+                                        figureInk: DS.textSecondary, quiet: true,
+                                        act: { feedSheet = .walletTokens })
+                    }
+                }
+                .padding(.top, DS.Space.s3)
             }
         }
     }
 
     /// Send to it (with an account of yours to send from), and its address.
-    @ViewBuilder
     private func walletFollowedActs(_ address: String) -> some View {
         let name = walletFollowingSlots.first { WalletWatch.sameAddress($0.id, address) }?.name
             ?? WalletStore.shortAddress(address)
         let hex = wallet.resolvedForm(of: address) ?? address
-        Section {
-            if YourAccountDemo.shownAddress != nil {
-                DSDoorRow(icon: "arrow.up.right", title: Text(verbatim: String(localized: "Send to \(name)"))) {
-                    DSHaptic.selection()
-                    chrome.moveDraft = MoveSentence.sendDraft(to: hex)
-                    chrome.moveTray = true
+        var acts: [DSReplyActs.Act] = []
+        if YourAccountDemo.shownAddress != nil {
+            acts.append(.init(String(localized: "Send"), id: "send") {
+                DSHaptic.selection()
+                chrome.moveDraft = MoveSentence.sendDraft(to: hex)
+                chrome.moveTray = true
+            })
+        }
+        acts.append(.init(String(localized: "Copy address"), id: "copy") {
+            DSPasteboard.copy(hex)
+            DSHaptic.tap()
+            chrome.flash(String(localized: "Copied \(name)'s address"))
+        })
+        return Section { DSReplyActs(acts: acts, line: true).walletRepliesRow() }
+    }
+
+    /// Its three newest moves, then the door to all of them.
+    @ViewBuilder
+    private func walletFollowedTransactions(_ moves: [Thing]) -> some View {
+        let stream = walletStream(moves, cap: 30)
+        // Through the stream's own layout, so a stranger's cents stay out.
+        let newest = Array(walletStreamLayout(stream.rows, ownMoves: [:]).groups.flatMap(\.1).prefix(3))
+        if !newest.isEmpty {
+            Section {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Transactions")
+                        .dsText(.label15).foregroundStyle(DS.textSecondary)
+                        .padding(.bottom, DS.Space.s1)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(Array(newest.enumerated()), id: \.element.id) { i, row in
+                        if case .single(let item) = row.kind, let thing = item.live {
+                            walletFollowedMove(thing, index: i)
+                        }
+                    }
+                    DSMoreRow(title: Text("All transactions")) {
+                        withAnimation(DS.Motion.standard) { chrome.walletSection = .activity }
+                    }
                 }
-                .walletListRow()
+                .walletFollowedCard()
             }
-            DSCopyRow(value: hex, label: "Copy address", sensitive: false)
-                .walletListRow()
         }
     }
+
+    /// One move in Home's row shape, its day and token amount on the line.
+    private func walletFollowedMove(_ thing: Thing, index: Int) -> AnyView {
+        if var entry = walletSteadyEntry(thing, day: "", rowID: thing.id.uuidString, partner: nil) {
+            entry.face = entry.name
+            if case .move = entry.lead, thing.transferDirection == "sent" {
+                entry.name = String(localized: "To \(entry.name)")
+            } else if case .move = entry.lead, thing.transferDirection == "received" {
+                entry.name = String(localized: "From \(entry.name)")
+            }
+            let day = Calendar.current.isDateInToday(thing.capturedAt) ? String(localized: "Today")
+                : thing.capturedAt.formatted(.dateTime.month(.abbreviated).day())
+            // The quantity is the figure where there are no dollars.
+            entry.line = [day, entry.dollars == nil ? nil : entry.quantity, entry.line]
+                .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+            return AnyView(walletSteadyRow(entry, thing: thing, index: index))
+        }
+        return AnyView(walletMoveRow(thing, index: index, underNeedsYou: false, told: false))
+    }
+}
+
+private extension View {
+    /// Home's money card: the same paper, shape and margins.
+    func walletFollowedCard() -> some View {
+        padding(.horizontal, DS.Space.s4)
+            .padding(.vertical, HomeSlipPaper.pad)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
+            .listRowInsets(.init(top: DS.Space.s2, leading: HomeSlipPaper.margin,
+                                 bottom: 0, trailing: HomeSlipPaper.margin))
+            .feedRowBackground()
+            .listRowSeparator(.hidden)
+    }
+}
+
+/// The followed card's line, with its own point under the finger.
+private struct FollowedBalanceLine: View {
+    let points: [WalletStore.ValueSample]
+    @State private var scrub: Int?
+    var body: some View { HomeBalanceLine(points: points, scrub: $scrub, touchable: false) }
 }

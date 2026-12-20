@@ -35,6 +35,14 @@ extension FeedScreen {
         chrome.openWalletPage(section, fromActivity: nil, keepingScope: true)
     }
 
+    /// The only wallet you follow, from Home: its page, which goes back to Home.
+    func homeOpenFollowed(_ address: String) {
+        DSHaptic.selection()
+        ActivitySeen.shared.leavingForPage()
+        chrome.walletScope = address
+        chrome.openWalletPage(.followedWallet, fromActivity: nil, keepingScope: true)
+    }
+
     /// The head's rows, first on the page.
     @ViewBuilder
     func homeHeadSection(_ visible: [Thing], panel: Bool) -> some View {
@@ -1288,7 +1296,8 @@ extension FeedScreen {
             // page draws them; a third cut the name to "Follo…".
             // Since 2b they ride the bubble's corner, a tapback.
             homeActivityLine(WalletSection.following.label, figure: words.map { Text(verbatim: $0) }) {
-                homeOpen(.following)
+                // One wallet has no list to choose from: straight to it.
+                if followed.count == 1 { homeOpenFollowed(followed[0]) } else { homeOpen(.following) }
             }
             .homeTapback {
                 HStack(spacing: HomeWidgetShape.tapbackOverlap) {

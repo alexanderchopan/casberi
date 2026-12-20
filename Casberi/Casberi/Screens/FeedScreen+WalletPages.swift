@@ -754,7 +754,7 @@ extension FeedScreen {
         case .watchedToken:
             walletWatchedTokenPage
         case .followedWallet:
-            walletFollowedPage(all: all, nextEventID: nextEventID)
+            walletFollowedPage(all: all)
         default:
             EmptyView()
         }
