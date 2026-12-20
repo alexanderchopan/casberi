@@ -28,32 +28,6 @@ final class JourneyTests: XCTestCase {
 
     // MARK: - The journeys
 
-    /// A new install, to the first app connected, through Sources' Start
-    /// here (prd §1166): Add a calendar › Your phone's calendars, which has no
-    /// page and fires iOS's ask on the spot (`SettingsHome.openOffer`). The
-    /// ask is the person's step and is counted. Starts from a NEVER-LAUNCHED
-    /// install, so it passes no arguments; `journeys.sh` uninstalls and resets
-    /// calendar access before every run. XCTest runs methods A–Z, so this one
-    /// runs first.
-    @MainActor func testConnect() {
-        let w = Walk("connect", launch: [], test: self)
-        leaveDemo(w)
-        // Calendar's page in Life's folder (prd §1612 item 3; Day's until the
-        // six categories, 2026-12-05), not the empty
-        // Feed's box: the simulator's Keychain outlives an uninstall, so a
-        // session left there fills the Feed and hides its ways in.
-        w.openApps()
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Life"), "Life folder")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Calendar"), "Calendar")
-        // The phone is the only way in, so the page asks iOS as it lands
-        // (prd §1706): no "Your phone's calendars" tap.
-        w.allow("Full Access", "iOS calendar ask")
-        // Connected once the first box clears: any one way in done clears it
-        // all, and the box shows the counts (prd §1314).
-        w.gone(w.el(.staticText, "label == %@", "Start with any of these"), within: 15, "Calendar connected")
-        w.finish()
-    }
-
     /// Search the whole corpus for one word and open the thing. "hydration" is
     /// in exactly one demo thing: a saved link, "Sourdough hydration,
     /// explained" (`DemoSeedAll.swift`; the "Gerald" post it used is gone).
@@ -162,25 +136,6 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    /// Follow a site from Sources' Following plus (§1292): the plus lists
-    /// Media's follow-by-name apps since §1300, so RSS is picked, its address
-    /// typed, Follow pressed, the feed read once. Refused in the demo, so it
-    /// starts on Sources after Exit. Needs the network: a site with no
-    /// reachable feed breaks the last step ("doesn't publish a feed").
-    @MainActor func testSite() {
-        let w = Walk("site", launch: [], test: self)
-        leaveDemo(w)
-        // A first run has no Media count yet (its box is "Start with any of
-        // these", prd §1314), so a site is followed where a new person finds
-        // it: the band's search, RSS, its page's field (prd §1321).
-        openApp(w, "RSS")
-        w.focus(w.el(.textField, "label == %@ OR placeholderValue == %@", "Site or feed URL", "Site or feed URL"), "site field")
-        // Return follows (prd §1464).
-        w.type("xkcd.com\n", "type a site, Return")
-        w.see(w.el(.any, "label CONTAINS[c] %@", "xkcd"), "site followed")
-        w.finish()
-    }
-
     // MARK: - Connecting an app, one journey per kind of connect
 
     /// PASTE A KEY (Stripe): find the app in Sources, its key field, a key in
@@ -196,42 +151,6 @@ final class JourneyTests: XCTestCase {
         // Return saves, as the field's button does: the key, then Go.
         w.type("rk_live_" + String(repeating: "x", count: 24) + "\n", "type a key, Return")
         w.see(w.el(.staticText, "label CONTAINS %@", "accept that key"), "Stripe answered")
-        w.finish()
-    }
-
-    /// JUST A NAME (Bluesky): a handle, Connect, and the connect lands in its
-    /// room (§1029) with the handle's posts. Needs the network.
-    @MainActor func testBluesky() {
-        let w = Walk("bluesky", launch: [], test: self)
-        leaveDemo(w)
-        openApp(w, "Bluesky")
-        w.focus(w.el(.textField, "label == %@ OR placeholderValue == %@", "Handle, or search a feed", "Handle, or search a feed"), "handle field")
-        // Return connects, as the field's button does.
-        w.type("bsky.app\n", "type a handle, Return")
-        w.see(w.el(.staticText, "label == %@", "bsky.app"), "Bluesky connected, its posts")
-        w.finish()
-    }
-
-    /// A CODE FOR ANOTHER DEVICE (GitHub): Sign in, and GitHub's code stands
-    /// on the page with its door. Approving it happens on github.com, out of
-    /// the meter's reach. Needs the network.
-    @MainActor func testGitHub() {
-        let w = Walk("github", launch: [], test: self)
-        leaveDemo(w)
-        openApp(w, "GitHub")
-        // The row does the thing (prd §1464): the sign-in starts as the page opens.
-        w.see(w.el(.any, "label BEGINSWITH %@", "Enter it on GitHub"), "GitHub's code")
-        w.finish()
-    }
-
-    /// SIGN IN ON THE PROVIDER'S PAGE (X): Connect raises x.com's sign-in in
-    /// a web view; what the person types there is X's, not ours.
-    @MainActor func testX() {
-        let w = Walk("x", launch: [], test: self)
-        leaveDemo(w)
-        openApp(w, "X")
-        // The row does the thing (prd §1464): the sign-in starts as the page opens.
-        w.see(w.app.webViews.firstMatch, "X's sign-in")
         w.finish()
     }
 

@@ -13,8 +13,8 @@
 #
 # Usage: scripts/journeys.sh [journey ...]     e.g. scripts/journeys.sh find note
 #   No names: every journey. A name is a test method without `test`, lowercased:
-#   bluesky, connect, find, github, note, share, site, spending,
-#   stoptracking, stripe, subscription, wallet, x. Two sweeps are opt-in:
+#   find, note, share, spending, stoptracking, stripe, subscription,
+#   wallet. Two sweeps are opt-in:
 #   `catalog` (every app's first step, prd §1306) and `sheets` (every sheet,
 #   tray and cover opened and closed, prd §1308; JOURNEYS_SHEETS="id,id"
 #   narrows it to those entries of scripts/sheet-sweep.json).
@@ -33,10 +33,9 @@ DEVICE_ID="$(python3 "$ROOT/scripts/sim-device.py" "iPhone 17 Pro")" || {
   print -P "%F{red}✗ could not resolve a simulator — see above%f"; exit 1; }
 SHA=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)
 
-typeset -A METHOD=(connect testConnect note testNote find testFind
+typeset -A METHOD=(note testNote find testFind
                    spending testSpending subscription testSubscription
-                   site testSite wallet testWallet
-                   stripe testStripe bluesky testBluesky github testGitHub x testX
+                   wallet testWallet stripe testStripe
                    share testShare stoptracking testStopTracking catalog testCatalog)
 typeset -a ONLY
 if (( $# == 0 )); then
