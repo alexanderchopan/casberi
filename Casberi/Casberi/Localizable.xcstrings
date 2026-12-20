@@ -104960,34 +104960,6 @@
         }
       }
     },
-    "Every buy, send and swap rounds up to the next $%lld." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cada compra, envío e intercambio se redondea al siguiente $%lld."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "購入・送金・スワップのたびに、次の $%lld まで切り上げます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "모든 구매, 보내기, 스왑이 다음 $%lld 단위로 올림됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每次购买、发送和兑换都会向上取整到下一个 $%lld。"
-          }
-        }
-      }
-    },
     "Every calendar Casberi reads" : {
       "localizations" : {
         "es" : {
@@ -191525,62 +191497,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "每次发送时凑整"
-          }
-        }
-      }
-    },
-    "Round up every buy, send and swap. The change goes to Round-ups and earns interest. At %@, it moves to Privacy Pools, where it keeps earning." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Redondea cada compra, envío e intercambio. El cambio va a Redondeos y genera intereses. Al llegar a %@, pasa a Privacy Pools, donde sigue generando."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "購入・送金・スワップのたびに端数を切り上げます。端数は「端数」に貯まり利息がつきます。%@ に達すると Privacy Pools に移り、引き続き利回りを得ます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "구매·송금·스왑마다 잔돈을 올림합니다. 잔돈은 잔돈 모으기에 쌓여 이자를 받습니다. %@가 되면 Privacy Pools(으)로 옮겨져 계속 수익을 냅니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每次购买、发送和兑换都向上取整。零钱存入零钱罐并生息。达到 %@ 时转入 Privacy Pools，并继续生息。"
-          }
-        }
-      }
-    },
-    "Round up every buy, send and swap. The change goes to Round-ups and earns interest. At %@, it moves to your private balance, where it keeps earning." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Redondea cada compra, envío e intercambio. El cambio va a Redondeos y genera intereses. Al llegar a %@, pasa a tu saldo privado, donde sigue generando."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "購入・送金・スワップのたびに端数を切り上げます。おつりは端数貯金に入り、利息が付きます。%@ に達すると非公開残高に移り、そこでも利息が付き続けます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "구매, 송금, 스왑마다 잔돈을 올림합니다. 잔돈은 라운드업으로 가서 이자가 붙습니다. %@에 도달하면 비공개 잔액으로 옮겨져 계속 이자가 붙습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每次购买、发送和兑换都会凑整。零钱进入凑整储蓄并赚取利息。达到 %@ 后转入你的私密余额，继续赚取收益。"
           }
         }
       }
@@ -308789,6 +308705,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在返回"
+          }
+        }
+      }
+    },
+    "Every buy, swap and dollar send rounds up to the next $%lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada compra, intercambio y envío en dólares se redondea al siguiente $%lld."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "購入、スワップ、ドル建ての送金はすべて次の$%lld単位に切り上げます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든 구매, 스왑, 달러 송금은 다음 $%lld 단위로 올림됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每次购买、兑换和美元转账都会向上取整到下一个 $%lld。"
+          }
+        }
+      }
+    },
+    "Round up every buy, swap and dollar send. The change goes to Round-ups and earns interest. At %@, it moves to Privacy Pools, where it keeps earning." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redondea cada compra, intercambio y envío en dólares. El cambio va a Redondeos y genera intereses. Al llegar a %@, pasa a Privacy Pools, donde sigue generando."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "購入、スワップ、ドル建ての送金をすべて切り上げます。端数は「端数」に貯まり利息がつきます。%@ に達すると Privacy Pools に移り、引き続き利回りを得ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든 구매, 스왑, 달러 송금을 올림합니다. 잔돈은 잔돈 모으기에 쌓여 이자를 받습니다. %@가 되면 Privacy Pools(으)로 옮겨져 계속 수익을 냅니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将每次购买、兑换和美元转账向上取整。零钱存入零钱罐并生息。达到 %@ 时转入 Privacy Pools，并继续生息。"
+          }
+        }
+      }
+    },
+    "Round up every buy, swap and dollar send. The change goes to Round-ups and earns interest. At %@, it moves to your private balance, where it keeps earning." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redondea cada compra, intercambio y envío en dólares. El cambio va a Redondeos y genera intereses. Al llegar a %@, pasa a tu saldo privado, donde sigue generando."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "購入、スワップ、ドル建ての送金をすべて切り上げます。おつりは端数貯金に入り、利息が付きます。%@ に達すると非公開残高に移り、そこでも利息が付き続けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든 구매, 스왑, 달러 송금을 올림합니다. 잔돈은 라운드업으로 가서 이자가 붙습니다. %@에 도달하면 비공개 잔액으로 옮겨져 계속 이자가 붙습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将每次购买、兑换和美元转账向上取整。零钱进入凑整储蓄并赚取利息。达到 %@ 后转入你的私密余额，继续赚取收益。"
           }
         }
       }

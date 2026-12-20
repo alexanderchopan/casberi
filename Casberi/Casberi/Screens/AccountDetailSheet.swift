@@ -19,7 +19,6 @@ struct AccountDetailSheet: View {
     let detail: AccountDetail
     @Environment(\.modelContext) private var modelContext
     @Environment(BridgeStore.self) private var store
-    @AppStorage("privacy.hidePreviews") private var hidePreviews = true
     /// The person's iCloud-sync choice. Off by default — things stay on this
     /// iPhone. This is the real setting the CloudKit engine reads at M1; it
     /// drives the guarantee copy today, and will drive the sync then.
@@ -578,18 +577,6 @@ struct AccountDetailSheet: View {
                     DSFootnote("End-to-end only with Advanced Data Protection.")
                 }
             }
-            }
-            SectionPanelCard(name: String(localized: "On screen"), glyph: "eye.slash", inset: Self.cardInset) {
-            toggleRow("Hide previews", "In the app switcher",
-                      isOn: Binding(get: { hidePreviews }, set: { hidePreviews = $0; DSHaptic.tap() }))
-            // Its sibling (prd §374): the same threat — somebody reading your
-            // screen — one surface over. Written through `BalancePrivacy` and
-            // not an `@AppStorage` of its own, because every wallet view reads
-            // the same object and a second source of truth for one setting is
-            // how the two quietly disagree.
-            toggleRow("Hide account balances", "•••• instead of amounts",
-                      isOn: Binding(get: { BalancePrivacy.shared.hidden },
-                                    set: { BalancePrivacy.shared.hidden = $0; DSHaptic.tap() }))
             }
         }
     }

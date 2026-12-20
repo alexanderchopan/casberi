@@ -423,7 +423,8 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                 DSRoomTitleRow(title: name, pick: String(localized: "Settings"),
                                onTitle: { route.goBack() })
             } else {
-                DSRoomTitleRow(title: String(localized: "Apps"))
+                DSRoomTitleRow(title: String(localized: "Linked"), pick: name,
+                               onTitle: { route.goBack() })
             }
         }
             .padding(.horizontal, DSRoomChassis.inset)

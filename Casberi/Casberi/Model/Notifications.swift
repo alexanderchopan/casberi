@@ -636,64 +636,6 @@ enum Notifications {
 
     // MARK: - Likes (the one class with no row behind it)
 
-    /// Likes are the only §306 arrival that cannot come from the corpus sweep,
-    /// because a like never lands as a `Thing` — the module doctrine says a
-    /// count is not a thing, so the read fills the post's `likeCount` and stops.
-    /// The NAMES exist only inside the read itself, which is why this is called
-    /// from there.
-    ///
-    /// One notification PER POST, replaced as more likes arrive — never one per
-    /// liker. The id is stable so `UNUserNotificationCenter` swaps the pending
-    /// or delivered request in place; the ledger is released whenever the count
-    /// grows, which is the one legitimate re-arm (five likes then eight is new
-    /// news about the same post, but eight likes read twice is not).
-    ///
-    /// Names, never numbers — the same rule the read itself follows. "3 people
-    /// liked your post" is a tally; "Liked by paulg and 2 others" is people.
-    ///
-    /// `total` is how many people liked it in all, when that is MORE than the
-    /// names on hand (2026-08-07, prd §330). Bluesky hydrates every liker's
-    /// handle inline and so passes none — its names are the total. Farcaster
-    /// reports fids only, and a name there costs a request apiece, so it
-    /// resolves the newest few and reports the rest as a count: "and 39 others"
-    /// is still people, and it is the honest shape when naming all forty would
-    /// be forty requests to write one line.
-    static func likes(postRef: String, postTitle: String,
-                      likers: [String], total: Int? = nil, avatarURL: String?,
-                      source: String, link: String, when: Date) async {
-        guard !likers.isEmpty else { return }
-        let id = "likes:" + postRef
-        let countKey = "notify.likeCount." + postRef
-        let previous = store.integer(forKey: countKey)
-        // Never below what we can name — a caller that under-reports its total
-        // must not be able to make the copy read "and -1 others".
-        let count = max(total ?? likers.count, likers.count)
-        guard count > previous else { return }
-        store.set(count, forKey: countKey)
-        ledger.release(id)
-
-        let lead = likers[0]
-        let others = count - 1
-        let title: String
-        switch others {
-        case 0:  title = String(localized: "Liked by \(lead)")
-        case 1:  title = String(localized: "Liked by \(lead) and 1 other")
-        default: title = String(localized: "Liked by \(lead) and \(others) others")
-        }
-        let plan = NotifyPlan(
-            id: id, kind: .likesReceived,
-            title: title,
-            body: postTitle,
-            link: link,
-            occurredAt: when,
-            source: source,
-            art: avatarURL.map { NotifyArt.remote($0) } ?? .none,
-            place: String(localized: "Your post on \(source)"),
-            who: lead,
-            tally: count)
-        await submit([plan])
-    }
-
     // MARK: - Your own moves, ending
 
     /// One of your own moves ended (prd §1881): sent privately, arrived,

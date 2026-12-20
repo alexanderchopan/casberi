@@ -3046,7 +3046,7 @@ extension FeedScreen {
                             // Move to private. Never a token sheet for a section.
                             if let symbol, WalletPortfolio.appCell(symbol) != nil {
                                 DSHaptic.selection()
-                                chrome.walletSection = .apps
+                                route.present(.apps)
                             } else if symbol == WalletPortfolio.lentSymbol {
                                 walletOpenLend(.lend)
                             } else if symbol == PrivateMoney.walletSymbol {

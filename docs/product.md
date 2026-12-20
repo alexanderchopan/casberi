@@ -590,8 +590,9 @@ what a bubble holds and the narrow column starts lower. Your accounts also
 holds Linked accounts and watched tokens: Settings is what you set up, Home is
 what happened, a page is a report you open. Accounts are linked from the
 catalogue, reached from Settings, the Add bubble and the Linked page; Home has
-no Apps door. The Linked page is a setup list: each linked account opens its
-setup, with no balances or map (2026-12-19); Home's figure carries the money.
+no Apps door. Linked is that same catalogue, one A–Z list with yours marked (2026-12-19):
+no balances or map; Home's figure carries the money. Data is where your things
+live; Privacy holds Tor, nodes and what the screen shows.
   On Home, Risks stands in the wide column, where the Move button never covers it (2026-12-19).
 
 ### Your account

@@ -188,7 +188,8 @@ extension FeedScreen {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) {
                     chrome.mergedScope[room] = nil
-                    chrome.sourceRequest = "All"
+                    // Home is the only place behind a page now (2026-12-19).
+                    chrome.openWallet()
                 }
             }
         }

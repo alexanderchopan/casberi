@@ -241,7 +241,7 @@ extension FeedScreen {
                             value: linked.isEmpty ? nil : "\(linked.count)",
                             end: linked.isEmpty ? .acts(String(localized: "Link")) : .opens,
                             action: {
-                                if linked.isEmpty { route.present(.apps) } else { chrome.walletSection = .apps }
+                                route.present(.apps)
                             })
                 AccountLine(label: String(localized: "Watched tokens"),
                             value: watched == 0 ? nil : "\(watched)",
@@ -273,6 +273,8 @@ extension FeedScreen {
                                               if on != BalancePrivacy.shared.hidden { BalancePrivacy.shared.toggleByHand() }
                                           }))
                     .walletRowPitch()
+                HidePreviewsRow()
+                    .walletRowPitch()
                 AccountLine(label: String(localized: "Who sees what"), end: .opens,
                             action: { route.push(.reach) })
             }
@@ -294,5 +296,16 @@ extension FeedScreen {
                 .walletStackRow()
         }
         .environment(\.feedSectionPanelFilled, false)
+    }
+}
+
+/// What the app switcher shows. It stands with Hide balances in Privacy, not
+/// in Data (owner, 2026-12-19).
+private struct HidePreviewsRow: View {
+    @AppStorage("privacy.hidePreviews") private var hidden = true
+
+    var body: some View {
+        DSToggleRow(title: Text("Hide previews"),
+                    isOn: Binding(get: { hidden }, set: { hidden = $0; DSHaptic.tap() }))
     }
 }

@@ -357,17 +357,6 @@ enum NotifySweep {
         //   noise wearing our icon. The spends still land, still rank in the
         //   room's own card-months bars, and still answer an ask.
 
-        // — Social: a named person is an event (the module doctrine's own
-        //   phrasing). Likes never reach here — they are counts and never land
-        //   as rows; their notification is composed at the read site, where the
-        //   NAMES exist. See `Notifications.likes`.
-        if thing.socialContext == "follow" { return .followersGained }
-        // A reply DOES land as a row (it has words of its own), unlike a like.
-        // "recast" and "mention" are deliberately absent: an amplification is
-        // not addressed to you, and a mention already reaches the feed as the
-        // post it is.
-        if thing.socialContext == "reply" { return .repliesReceived }
-
         // — Apple Wallet, BEFORE the money-in rule below, which would otherwise
         //   claim its refunds.
         //
