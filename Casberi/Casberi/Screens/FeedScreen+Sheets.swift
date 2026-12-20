@@ -288,6 +288,8 @@ extension FeedScreen {
                     case .follow: feedSheet = .walletFollow
                     case .watch: feedSheet = .watchToken
                     case .subscription: feedSheet = .subscriptionAdd
+                    case .goal: feedSheet = .savingsGoal
+                    case .roundUps: homeOpen(.settingsSaving)
                     case .link: self.route.present(.apps)
                     }
                 }

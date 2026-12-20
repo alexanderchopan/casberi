@@ -3,7 +3,7 @@ import SwiftUI
 /// What Home's + can add (money only, 2026-12-19), in the order
 /// the tray lists them: Tacit leads.
 enum HomeAddItem: String, CaseIterable, Identifiable {
-    case tacit, follow, watch, subscription, link
+    case tacit, follow, watch, subscription, goal, roundUps, link
     var id: String { rawValue }
 
     var title: String {
@@ -12,6 +12,8 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .follow: String(localized: "Follow a wallet")
         case .watch: String(localized: "Watch a token")
         case .subscription: String(localized: "Add a subscription")
+        case .goal: String(localized: "Set a savings goal")
+        case .roundUps: String(localized: "Round-ups")
         case .link: String(localized: "Link an account")
         }
     }
@@ -22,12 +24,15 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .follow: "eye"
         case .watch: "chart.line.uptrend.xyaxis"
         case .subscription: "repeat"
+        case .goal: "target"
+        case .roundUps: "arrow.up.circle"
         case .link: "link"
         }
     }
 }
 
-/// The +'s short tray: every add, Tacit until yours is added.
+/// The +'s short tray: every add. Tacit until yours is added; the savings
+/// goal and Round-ups are the account's, so only once you have one.
 struct HomeAddTray: View {
     let items: [HomeAddItem]
     let pick: (HomeAddItem) -> Void

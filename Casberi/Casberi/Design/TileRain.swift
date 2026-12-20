@@ -11,7 +11,7 @@ import UIKit
 /// have claimed one anyway — **the app's mark is an OCTOPUS, not a berry**
 /// (user, 2026-09-08, correcting a misreading this file's own doc had been
 /// repeating: its deleted drop palette was commented "the icon's berry
-/// blues"). `TileRain` says what falls, and rhymes with `TileDrop`, the
+/// blues"). `TileRain` says what falls, and rhymes with the old `TileDrop`, the
 /// onboarding heap it was already documented as rhyming with. The hook is
 /// `-rainPulse` now; it was `-berryPulse`, which is what to grep for in
 /// anything written before today.
@@ -30,7 +30,7 @@ import UIKit
 /// as a shower (one tile falling once reads as a bug); a roster longer than
 /// it is cut, never sampled, so the first tiles down are always the first
 /// sources swept. Tiles rhyme deliberately with the onboarding heap
-/// (`TileDrop`) and the empty feed's pile: the app's tiles fall when there is
+/// and the empty feed's pile: the app's tiles fall when there is
 /// nothing yet, and the same tiles fall on every refresh after.
 ///
 /// **THE BERRIES ARE GONE — every shower is tiles now (prd §655, 2026-09-08;
@@ -130,7 +130,7 @@ struct TileRain: View {
     /// One face per source, rendered once per process — the brand asset's own
     /// bitmap when the catalog has one, else `BridgeIcon`'s glyph fallback
     /// through `ImageRenderer` at a fixed 32pt. Sized by the layer, not the
-    /// bitmap, so a varying `diameter` never re-renders. `TileDrop` keeps its
+    /// bitmap, so a varying `diameter` never re-renders. the old `TileDrop` kept its
     /// own copy of this for the onboarding heap; the two are ten lines each
     /// and the heap is another surface's file.
     @MainActor private static var faces: [String: CGImage] = [:]

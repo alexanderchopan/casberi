@@ -1429,9 +1429,15 @@ extension FeedScreen {
     /// What the + adds, in its tray's order. **THE SAME LIST EVERY TIME
     /// (owner, 2026-12-20).** A bubble that left once all was set up read as
     /// a to-do you could not dismiss; Tacit alone goes once yours is added.
+    /// The account's two (goal, Round-ups) wait for an account.
     var homeAddable: [HomeAddItem] {
-        HomeAddItem.allCases.filter { item in
-            item != .tacit || !bridges.bridges.contains { $0.name == TacitAccount.name && $0.status != .paused }
+        let account = YourAccountDemo.shownAddress != nil
+        return HomeAddItem.allCases.filter { item in
+            switch item {
+            case .tacit: !bridges.bridges.contains { $0.name == TacitAccount.name && $0.status != .paused }
+            case .goal, .roundUps: account
+            default: true
+            }
         }
     }
 
@@ -1498,13 +1504,12 @@ extension FeedScreen {
         return [DSHomeFactRow.Item(id: first.id, name: first.symbol, change: day?.words)]
     }
 
-    /// **HOME'S DOORS, ONE ROW (prd §1850; in bubbles since 2026-12-16):**
-    /// Account (or the verb that makes or finishes it) and Risks, each a word (`DSHomeDoor`) at the page title's
-    /// rung, leading the page. Risks takes the attention ink and a count
-    /// while a finding is unseen. No address (2026-12-07, over §1868).
+    /// **HOME'S DOOR WHILE NO MONEY CARD STANDS (prd §1850):** Account, or the
+    /// verb that makes or finishes it, a word (`DSHomeDoor`) leading the page.
+    /// Risks left it (owner, 2026-12-20): its widget below is always there, so
+    /// the page said it twice.
     ///
-    /// **NOTHING IN IT IS CUT (2026-11-28, #563; §1553).** One line while it
-    /// fits; at the largest text sizes, a door a line.
+    /// **NOTHING IN IT IS CUT (2026-11-28, #563; §1553).**
     @ViewBuilder
     func homeAccountLine() -> some View {
         ViewThatFits(in: .horizontal) {
@@ -1514,13 +1519,11 @@ extension FeedScreen {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Account (or its verb) and Risks: the doors alone, laid out by the
-    /// stack `homeAccountLine` puts them in. Apps left Home (money only).
+    /// Account (or its verb), laid out by `homeAccountLine`.
     @ViewBuilder
     private var homeDoors: some View {
         let yours = YourAccountDemo.shownAddress
         let pending = homeSetupPending
-        let risks = homeRisksUnseen
         if !homeBare {
             Button {
                 DSHaptic.selection()
@@ -1538,20 +1541,6 @@ extension FeedScreen {
                            tone: pending ? .attention : .rest)
             }
             .buttonStyle(PressSpring())
-            // **RISKS IS ALWAYS HERE (prd §1847, user: "if i dismiss all
-            // the 'needs you' items then i can no longer see my privacy
-            // score").** Its ask in Needs you leaves once seen; the door
-            // stays, and says how many are unseen.
-            if !walletAccountSlots.allSatisfy(\.id.isEmpty) {
-                Button {
-                    ActivitySeen.shared.leavingForPage()
-                    homeOpen(.threats)
-                } label: {
-                    DSHomeDoor(name: WalletSection.threats.label,
-                               tone: risks > 0 ? .attention : .rest, count: risks > 0 ? risks : nil)
-                }
-                .buttonStyle(PressSpring())
-            }
         }
     }
 

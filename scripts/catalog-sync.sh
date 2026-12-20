@@ -26,7 +26,7 @@
 #        (a5a515e5) plus the five Markets seats (§638).
 #
 #   4. DECORATIVE MARQUEES — the website hero rain (index.html .rain) and the
-#        onboarding rain (IntroCover.marqueeApps) — are hand-curated
+#        onboarding bubbles (IntroCover.lines) — are hand-curated
 #        SUBSETS by design (the rain has never listed Photos/Wallet/etc.).
 #        We do NOT require completeness, but every name they reference MUST
 #        resolve to a real offer, so a rename/removal/typo can't leave a dead
@@ -94,11 +94,12 @@ awk '/class="rain">/{f=1} /rain-target/{f=0} f' "$INDEX" \
   | grep -oE 'alt="[^"]+"' | sed -E 's/alt="([^"]+)"/\1/' \
   | grep -v '^$' | sort -u > "$tmp/web_marquee"
 
-# --- 4. The onboarding rain is DERIVED from the catalog (2026-08-31), so
-#        there is no hand list left to go stale. What IS a hand list is the
-#        six tiles that LAND on the shelf, and those are checked here.
-awk '/landers *= *\[/{f=1} f{print} f&&/\]/{exit}' "$ONBOARD" \
-  | grep -oE '"[^"]+"' | tr -d '"' | sort -u > "$tmp/onb_marquee"
+# --- 4. The first screen's bubbles (IntroCover.lines) name apps by hand, so
+#        each linkable name is checked against the offers.
+# Every bubble's app, less the ones that are never linked: Safe and Morpho are
+# read through the wallet, the others are only paid (PeerApp).
+grep -oE 'app\("[^"]+"' "$ONBOARD" | sed -E 's/app\("//; s/"$//' \
+  | grep -vxE 'Safe|Morpho|PayPal|Cash App|Zelle|Revolut|Venmo' | sort -u > "$tmp/onb_marquee"
 
 
 fail=0
@@ -212,8 +213,8 @@ check_marquee_validity "website hero marquee" "$tmp/web_marquee"
 check_marquee_validity "onboarding landing tiles"  "$tmp/onb_marquee"
 # The rain itself must stay derived — a hand list creeping back is exactly the
 # drift this check existed to catch.
-grep -q 'BridgeCatalog.offers.filter' "$ONBOARD" \
-  || bad "the onboarding rain no longer derives its names from the catalog"
+[ -s "$tmp/onb_marquee" ] \
+  || bad "no onboarding names read from IntroCover.lines"
 [ "$fail" -eq 0 ] && say "  ✓ all marquee names valid"
 
 # === Check 3: store-copy CONNECTS WITH names are connectable =============
@@ -248,7 +249,7 @@ fi
 # === Info: connectable apps not (yet) in a decorative marquee ============
 say "Connectable apps absent from a marquee (info only)"
 info "hero marquee omits: $(comm -23 "$tmp/connectable" "$tmp/web_marquee" | paste -sd, - | sed 's/,/, /g')"
-info "onboarding rain: derived from the catalog — every connectable seat falls"
+info "onboarding bubbles: every named app is a real offer (checked above)"
 
 echo
 if [ "$fail" -ne 0 ]; then

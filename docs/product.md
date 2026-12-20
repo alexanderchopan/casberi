@@ -614,9 +614,13 @@ live; Privacy holds Tor, nodes and what the screen shows.
 ### Your account
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
+- Anyone with no account gets one, following or adding wallets included
+  (2026-12-20); never over a saved recovery, and only once, so removing it
+  holds. Round-ups start on only where nothing was here yet.
 - The first open makes the account and backs it up to iCloud Keychain, then
   shows one opening page ("A wallet that shows you all of it and moves it privately.", 2026-12-19; the cover
-  before it says "Keep it moving privately.") and Ready: where your money is (Public on its
+  before it says "Keep it moving privately." over a chat of money-app
+  bubbles that land and leave, 2026-12-20, then Home's "Make private" line) and Ready: where your money is (Public on its
   networks, Private with its places) and one optional "Add a co-signer" row
   (2026-12-07). No backup key is asked for; recovery trusts Apple.
 - Private money through Privacy Pools, Railgun and Aztec; Tacit inside Aztec.

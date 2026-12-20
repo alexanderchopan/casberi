@@ -16,7 +16,7 @@ import UIKit
 /// the pictures are fetched after, off it; `render` turns the finished model
 /// into a bitmap through `ImageRenderer`. Every dynamic colour is RESOLVED
 /// against a dark trait collection before it reaches the renderer —
-/// `TileDrop.image(for:)` paid for that rule: an unresolved `UIColor`-backed
+/// `TileDrop` (since retired) paid for that rule: an unresolved `UIColor`-backed
 /// token renders as its light variant, whatever the environment says.
 enum ShareCard {
 

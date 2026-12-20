@@ -33,22 +33,31 @@ enum YourAccountFirstOpen {
         UserDefaults.standard.bool(forKey: madeKey(account))
     }
 
-    /// Make the account if this is the first open of an empty Wallet.
+    /// Make the account for anyone who has none (owner, 2026-12-20: "the user
+    /// shouldn't be able to land on this screen without an account"): following
+    /// or adding wallets no longer leaves Home asking for one. Never over one
+    /// that may be yours already (a saved recovery, or a wallet standing under
+    /// your account's name while its key is still on the way). Once it has
+    /// made one it never makes another, so removing it holds.
     /// Returns the address made, nil when nothing was.
     @discardableResult
     static func makeIfFresh() -> String? {
         guard !DemoMode.isActive,
               YourAccountKey.address == nil,
-              WalletStore.shared.addresses.isEmpty,
+              !WalletStore.shared.addresses.contains(where: { $0.label == WalletStore.yourAccountName }),
               !UserDefaults.standard.bool(forKey: triedKey),
               // Before the first unlock nothing saved can be read, so an
               // empty read proves nothing (prd §1361).
               UIApplication.shared.isProtectedDataAvailable,
               YourAccountRecovery.accounts().isEmpty
         else { return nil }
-        UserDefaults.standard.set(true, forKey: triedKey)
+        // Round-ups start on only for someone with nothing here yet: it must
+        // never switch on under a wallet already in use.
+        let empty = WalletStore.shared.addresses.isEmpty
         do {
             let made = try YourAccountKey.create()
+            // Marked once made, so a Keychain that refused is asked again.
+            UserDefaults.standard.set(true, forKey: triedKey)
             // Followed in the Wallet from the start, as a made account is.
             WalletStore.shared.add(made, label: WalletStore.yourAccountName)
             UserDefaults.standard.set(true, forKey: pendingKey(made))
@@ -62,7 +71,7 @@ enum YourAccountFirstOpen {
             // **ROUND-UPS START ON, AT $1 (prd §2027, user: "we can make
             // roundups be automatic").** The walk's last page says so and
             // where to turn it off; nothing moves until the first send.
-            if !RoundUps.setting.on { RoundUps.setting = RoundUps.Setting(on: true).simple }
+            if empty, !RoundUps.setting.on { RoundUps.setting = RoundUps.Setting(on: true).simple }
             if (try? YourAccountRecovery.make(for: made)) != nil {
                 var choice = YourAccountSetup.choice(for: made) ?? YourAccountSetup.Choice()
                 choice.recovery = true
