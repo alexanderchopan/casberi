@@ -595,7 +595,9 @@ order = [rows.find(k) for k in ("HomeLinkedLine(", "homeTokenRow(asset", "under 
 ok = all(i >= 0 for i in order) and order == sorted(order)
 order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "Savings goal")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
-ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src
+ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src.replace(body("homeOpenLinked"), "")
+# A Linked account's line is the one door out: its app's transactions (2026-12-19).
+ok = ok and "homeLinkedAccountRow(holder" in rows
 chips = " ".join(open(d + "/FeedScreen+HomeChips.swift").read().split())
 ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land()" in chips
 # A chip changes the rows in place: its one scroll is under the veil, still.

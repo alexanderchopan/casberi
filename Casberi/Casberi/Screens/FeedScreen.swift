@@ -148,6 +148,8 @@ struct FeedScreen: View {
     @State var folderShare: FolderShareCard.Input?
     /// The days whose tiny arrivals are open in Transactions (`WalletDust`).
     @State var walletDustOpen: Set<String> = []
+    /// Whether Home's cards run past the screen on their own (2026-12-19).
+    @State private var homeOverflows = false
 
     /// Source-scoped since 2026-07-21 (perf audit): the pager keeps every
     /// neighbor page MOUNTED (doc above), so an unfiltered `@Query` here used
@@ -1594,11 +1596,21 @@ struct FeedScreen: View {
                 .id(Self.roomTopAnchor)
             roomBody(rows)
 
-            // Room for the floating bar.
-            Color.clear.frame(height: ShellMetrics.floor)
-                .listRowInsets(.init())
-                .feedRowBackground()
-                .listRowSeparator(.hidden)
+            // Room for the floating bar. Home takes it only when its cards
+            // run past the screen: kept always, a Home that fit still
+            // scrolled into empty space (owner, 2026-12-19).
+            if !homeHeadShown || homeOverflows {
+                Color.clear.frame(height: ShellMetrics.floor)
+                    .listRowInsets(.init())
+                    .feedRowBackground()
+                    .listRowSeparator(.hidden)
+            }
+        }
+        .onScrollGeometryChange(for: Bool.self) { geo in
+            let cards = geo.contentSize.height - (homeOverflows ? ShellMetrics.floor : 0)
+            return cards > geo.containerSize.height - geo.contentInsets.top - geo.contentInsets.bottom + 1
+        } action: { _, over in
+            homeOverflows = over
         }
         // THE DEMO'S BAND IS THE LIST'S TOP MARGIN (prd §1297): at rest the
         // page stands where the title row's inset put it, and a jump to a
