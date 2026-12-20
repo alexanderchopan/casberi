@@ -2116,6 +2116,9 @@ struct MoveSentence: View, Equatable {
             // door that opens Move with no verb raises the menu over the
             // page, never the list of verbs in the tray.
             if inTray, MoveMenu.rises {
+                // Not while the tray is going: a page swiped away (Add, Take
+                // out) mounts this for a moment, and it left the menu up.
+                guard chrome.moveTray else { return }
                 chrome.moveTray = false
                 withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
                 return

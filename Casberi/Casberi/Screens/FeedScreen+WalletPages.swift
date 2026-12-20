@@ -624,6 +624,9 @@ extension FeedScreen {
         .modifier(WalletRowMenu(has: true, act: { DSHaptic.selection(); walletOpenToken(token) }) {
             TokenHideMenu(position: token) { walletSetHidden($0, hidden: $1) }
         })
+        // Inside the menu the row's own words are not read: said here.
+        .accessibilityLabel(Text(verbatim: [token.symbol, differs ? Self.mismatchWords : unchecked ? Self.uncheckedWords : nil,
+                                            mask ?? WalletValue.exactMoney(usd)].compactMap { $0 }.joined(separator: ". ")))
     }
 
     /// How many positions Holdings' Positions page lists, by kind.

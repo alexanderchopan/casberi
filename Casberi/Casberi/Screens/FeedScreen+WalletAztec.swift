@@ -232,6 +232,8 @@ extension FeedScreen {
             .modifier(WalletRowMenu(has: page?.verbs.isEmpty == false, act: { DSHaptic.selection(); act() }) {
                 if let page { walletHoldingMenu(page) }
             })
+            // Inside the menu the row's own words are not read: said here.
+            .accessibilityLabel(Text(verbatim: [title, line, figure].compactMap { $0 }.joined(separator: ". ")))
             .walletListRow()
         } else {
             aztecRowLabel(title: title, line: line, figure: figure, mark: mark, tone: tone, arriving: arriving)
