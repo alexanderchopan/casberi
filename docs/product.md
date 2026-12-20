@@ -135,8 +135,8 @@ One scroll and the only root.
 - **What you hold is on Home (2026-12-16; there is no Holdings page):** three
   chips under the balance, All, Private and Public, the last two with what they
   come to, and one card.
-  - All: your three biggest tokens, "7 more", then Linked, which opens its own
-    page. Nothing linked: a fourth token. The rows add up to the balance.
+  - All: your three biggest tokens, "7 more", then Linked, which opens in place
+    into its accounts. Nothing linked: a fourth token. The rows add up to the balance.
   - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
     Base, Robinhood, Ethereum). A place opens where it stands, its tokens under
     it; opening another closes the first.
@@ -440,13 +440,12 @@ Pages behind Home, each with a way back by swiping right.
   left, then your history with them ("At Whole Foods", "With Savings",
   "ETH trades"). A private move's receipt names the place with its mark
   ("From Privacy Pools", "From Aztec"), never "Private" (2026-12-08).
-- **Linked (2026-12-07):** the accounts your apps hold, behind Home's
-  Linked line. The head is type: "In 10
-  linked accounts" over Home's Linked figure, nothing under it
-  (2026-12-09: the rows say where it is); no map. Each row names its app ("Apple
-  Wallet · Savings") in whole dollars. Accounts an app reports that the
-  balance leaves out stand under "Not in your total". A row opens its
-  app's page: its figure in whole dollars and its accounts, no map.
+- **Linked (owner, 2026-12-19):** the accounts your apps hold. Home's
+  Linked row opens in place into one line an account ("Apple Wallet ·
+  Savings", whole dollars, biggest first), and a line opens that app's
+  transactions.
+  One account: the row goes straight there. Setting accounts up is the
+  catalogue's (Settings, Add), which shows no balances.
 - **Statement (2026-12-06, was Spending):** the month as a statement. It
   opens on Spent, whole dollars, in one bubble with what came in to your wallets; Places,
   Subscriptions and Fees (only when there are some) answer it on

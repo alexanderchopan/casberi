@@ -12,6 +12,8 @@ final class HoldingsFold {
     private(set) var more = false
     /// The one place open under Private or Public.
     private(set) var openPlace: String?
+    /// Linked stands open into its accounts.
+    private(set) var linkedOpen = false
     /// The one token open under All.
     private(set) var openToken: String?
     /// The lists whose rows under $10 stand open: All's (`allSmall`), or a
@@ -41,6 +43,7 @@ final class HoldingsFold {
     /// A view picked; All pressed again while it is lit shuts its list.
     func pick(_ picked: HoldingsLens) {
         more = false
+        linkedOpen = false
         openPlace = nil
         openToken = nil
         openSmall = []
@@ -68,6 +71,7 @@ final class HoldingsFold {
     }
 
     /// A token opens in place, on the places it sits in.
+    func toggleLinked() { linkedOpen.toggle() }
     func toggle(token id: String) { openToken = openToken == id ? nil : id }
 
     func openSmallRows(_ id: String) { openSmall.insert(id) }
@@ -262,6 +266,39 @@ extension FeedScreen {
         .accessibilityLabel(Text("Holdings by"))
     }
 
+    /// One linked account: whose it is, what it holds, on to its app.
+    private func homeLinkedAccountRow(_ holder: WalletPortfolio.Holder, mask: String?) -> some View {
+        let size = DS.Mark.row * 0.7
+        return HomeHoldingLine(name: Self.linkedName(holder),
+                               figure: mask ?? WalletValue.exactMoney(holder.usd.rounded()),
+                               figureInk: DS.textSecondary,
+                               act: { homeOpenLinked(holder) }) {
+            Group {
+                if let app = Self.privyApp(holder.address), app.logoURL != nil {
+                    PrivyAppMark(logoURL: app.logoURL)
+                } else if let bank = SimpleFINShape.connID(fromHolder: holder.address) {
+                    BankMark(connID: bank, size: size)
+                } else {
+                    BridgeIcon(name: Self.venueMark(holder), size: size)
+                }
+            }
+            .frame(width: size, height: size)
+            .frame(width: DS.Mark.row, height: DS.Mark.row)
+        }
+    }
+
+    /// Its app's transactions, which go back to Home; never its setup.
+    private func homeOpenLinked(_ holder: WalletPortfolio.Holder) {
+        DSHaptic.selection()
+        ActivitySeen.shared.leavingForPage()
+        if let seat = RoomAccounts.seats(for: CategoryFold.walletRoom).first(where: { $0.holds(holder.address) }) {
+            chrome.walletScope = RoomAccounts.scopeID(seat)
+            chrome.openWalletPage(.activity, fromActivity: nil, keepingScope: true)
+        } else {
+            chrome.openApp(holder.label)
+        }
+    }
+
     // MARK: - All
 
     @ViewBuilder
@@ -293,8 +330,22 @@ extension FeedScreen {
             // **ONE APP SAYS ITS NAME (2026-12-17):** "Linked" over Wise's
             // whole mark read as Wise called Linked. Two or more keep the
             // word and the marks two by two.
+            // **IT OPENS IN PLACE (owner, 2026-12-19):** the accounts and
+            // what each holds, under it. One account has nothing to open.
             HomeLinkedLine(apps: marks, name: Set(marks).count == 1 ? holders.first?.label : nil,
-                           figure: mask ?? WalletValue.exactMoney(homeAppsUSD)) { homeOpen(.apps) }
+                           figure: mask ?? WalletValue.exactMoney(homeAppsUSD),
+                           open: holders.count > 1 ? fold.linkedOpen : nil) {
+                if holders.count > 1 {
+                    withAnimation(DS.Motion.standard) { fold.toggleLinked() }
+                } else if let only = holders.first {
+                    homeOpenLinked(only)
+                }
+            }
+            if fold.linkedOpen, holders.count > 1 {
+                ForEach(holders) { holder in
+                    homeLinkedAccountRow(holder, mask: mask).transition(.opacity)
+                }
+            }
         }
         let rest = Array(assets.dropFirst(shown))
         let small = fold.more ? HoldingsAssets.foldIndex(assets.map(\.worth)) : nil
@@ -790,10 +841,12 @@ struct HomeLinkedLine: View {
     /// The one app's own name, where one app holds it all.
     var name: String? = nil
     let figure: String
+    /// Whether its accounts stand under it; nil where it does not open.
+    var open: Bool? = nil
     let act: () -> Void
 
     var body: some View {
-        HomeHoldingLine(name: name ?? WalletSection.apps.label, figure: figure, act: act) {
+        HomeHoldingLine(name: name ?? WalletSection.apps.label, figure: figure, state: open, act: act) {
             HomeMarkCluster(marks: apps)
         }
     }
