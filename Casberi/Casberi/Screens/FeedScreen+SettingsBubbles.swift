@@ -23,27 +23,16 @@ final class SettingsBackup {
 /// Round-ups and Notifications bare lines. **SETTINGS IS ONE SCREEN (owner,
 /// 2026-12-20: "it should all be on one screen. tighten it up").** The one
 /// column of alternating sides scrolled, so the bubbles stand two to a row,
-/// yours on the right, as Home's do.
+/// yours on the right and a step lower.
 extension FeedScreen {
     @ViewBuilder
     var walletSettingsBubbles: some View {
         Section {
             VStack(spacing: HomeWidgetShape.gap) {
-                settingsPair {
-                    settingsAccountsBubble
-                    settingsContactsBubble
-                }
+                settingsPair(settingsAccountsBubble, settingsContactsBubble)
                 settingsRoundUpsLine
-                settingsPair {
-                    settingsSecurityOrCreate
-                    settingsDataBubble
-                }
-                // App's mark stands clear of the row over it.
-                .padding(.bottom, DS.Space.s3)
-                settingsPair {
-                    settingsPrivacyBubble
-                    settingsAppBubble
-                }
+                settingsPair(settingsSecurityOrCreate, settingsDataBubble)
+                settingsPair(settingsPrivacyBubble, settingsAppBubble)
                 settingsNotificationsLine
             }
             // The corner marks' top half.
@@ -58,14 +47,21 @@ extension FeedScreen {
         .environment(\.rowPressGlows, true)
     }
 
-    /// Two bubbles on one row, both as tall as the taller. From Dynamic
-    /// Type's larger sizes each takes the whole row.
-    private func settingsPair<Pair: View>(@ViewBuilder _ pair: () -> Pair) -> some View {
-        let layout = typeSize <= .xLarge
+    /// Two bubbles on one row, the one on your side a step lower, so the pair
+    /// reads as told then answered (owner, 2026-12-20: "stagger these a tiny
+    /// bit so it's more clearly like a chat"). From Dynamic Type's larger
+    /// sizes each takes the whole row, unstepped.
+    private func settingsPair<Told: View, Yours: View>(_ told: Told, _ yours: Yours) -> some View {
+        let beside = typeSize <= .xLarge
+        let step = beside ? DS.Space.s4 : 0
+        let layout = beside
             ? AnyLayout(HStackLayout(spacing: HomeWidgetShape.gap))
             : AnyLayout(VStackLayout(spacing: HomeWidgetShape.gap))
-        return layout { pair() }
-            .fixedSize(horizontal: false, vertical: true)
+        return layout {
+            told.padding(.bottom, step)
+            yours.padding(.top, step)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: - The bubbles, top to bottom
