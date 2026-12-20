@@ -144,8 +144,11 @@ struct AppStoreConnectScreen: View {
             BridgeSyncStatusRows(syncing: syncing,
                                  syncingLine: String(localized: "Reading App Store Connect…"),
                                  proof: result)
-            DSSlabNote(text: "Verdicts, reviews, expiring builds land.", plain: true)
             salesBlock
+            // One note: the sales line once there is one, else what lands.
+            DSSlabNote(text: ASCSalesState.line()
+                           ?? String(localized: "Verdicts, reviews, expiring builds land."),
+                       plain: true)
         } else {
             keyForm
         }
@@ -159,15 +162,10 @@ struct AppStoreConnectScreen: View {
         let _ = credentialVersion
         DSSlabField(placeholder: ASCAuth.hasVendor
                         ? String(localized: "Vendor number · \(ASCAuth.storedVendor)")
-                        : String(localized: "Vendor number"),
+                        : String(localized: "Vendor number, for sales"),
                     text: $vendorField, actionLabel: "Save",
                     isArmed: ASCSalesParse.isVendorNumber(vendorField),
                     action: saveVendor)
-        if let line = ASCSalesState.line() {
-            DSSlabNote(text: line, plain: true)
-        } else {
-            DSSlabNote(text: "Proceeds need it. It's beside your name in Sales and Trends.", plain: true)
-        }
     }
 
     private func saveVendor() {
