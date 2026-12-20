@@ -615,8 +615,9 @@ live; Privacy holds Tor, nodes and what the screen shows.
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
 - Anyone with no account gets one, following or adding wallets included
-  (2026-12-20); never over a saved recovery, and only once, so removing it
-  holds. Round-ups start on only where nothing was here yet.
+  (2026-12-20); only once. This phone's own account comes back by itself after a
+  reinstall; a recovery saved from another phone is never made over, and Home
+  says "Restore account". Round-ups start on only where nothing was here yet.
 - The first open makes the account and backs it up to iCloud Keychain, then
   shows one opening page ("A wallet that shows you all of it and moves it privately.", 2026-12-19; the cover
   before it says "Keep it moving privately." over a chat of money-app

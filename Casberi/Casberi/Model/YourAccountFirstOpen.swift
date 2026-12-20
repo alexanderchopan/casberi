@@ -33,6 +33,21 @@ enum YourAccountFirstOpen {
         UserDefaults.standard.bool(forKey: madeKey(account))
     }
 
+    private static let savedKey = "yourAccount.firstOpen.savedElsewhere"
+    /// A recovery is saved for an account this phone cannot bring back by
+    /// itself, so Home's door says Restore, not Create.
+    static var savedElsewhere: Bool { UserDefaults.standard.bool(forKey: savedKey) }
+
+    /// This phone's own record and keys outlive a reinstall: the account
+    /// simply comes back, the same one, asking nothing.
+    private static func takeBack() -> Bool {
+        guard !DemoMode.isActive, YourAccountKey.address == nil,
+              UIApplication.shared.isProtectedDataAvailable, YourAccountKey.holdsRecord,
+              let back = try? YourAccountKey.create() else { return false }
+        WalletStore.shared.add(back, label: WalletStore.yourAccountName)
+        return true
+    }
+
     /// Make the account for anyone who has none (owner, 2026-12-20: "the user
     /// shouldn't be able to land on this screen without an account"): following
     /// or adding wallets no longer leaves Home asking for one. Never over one
@@ -42,15 +57,18 @@ enum YourAccountFirstOpen {
     /// Returns the address made, nil when nothing was.
     @discardableResult
     static func makeIfFresh() -> String? {
+        if takeBack() { return nil }
         guard !DemoMode.isActive,
               YourAccountKey.address == nil,
               !WalletStore.shared.addresses.contains(where: { $0.label == WalletStore.yourAccountName }),
               !UserDefaults.standard.bool(forKey: triedKey),
               // Before the first unlock nothing saved can be read, so an
               // empty read proves nothing (prd §1361).
-              UIApplication.shared.isProtectedDataAvailable,
-              YourAccountRecovery.accounts().isEmpty
+              UIApplication.shared.isProtectedDataAvailable
         else { return nil }
+        let saved = !YourAccountRecovery.accounts().isEmpty
+        UserDefaults.standard.set(saved, forKey: savedKey)
+        guard !saved else { return nil }
         // Round-ups start on only for someone with nothing here yet: it must
         // never switch on under a wallet already in use.
         let empty = WalletStore.shared.addresses.isEmpty

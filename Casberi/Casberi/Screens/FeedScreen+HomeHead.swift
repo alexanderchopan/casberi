@@ -1536,7 +1536,8 @@ extension FeedScreen {
                     homeOpen(.yourAccount)
                 }
             } label: {
-                DSHomeDoor(name: yours == nil ? String(localized: "Create account")
+                DSHomeDoor(name: yours == nil ? (YourAccountFirstOpen.savedElsewhere
+                                  ? String(localized: "Restore account") : String(localized: "Create account"))
                               : pending ? String(localized: "Finish setup") : WalletSection.yourAccount.label,
                            tone: pending ? .attention : .rest)
             }
