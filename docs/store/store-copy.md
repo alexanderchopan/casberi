@@ -47,12 +47,7 @@ Your money accounts in one place
 
 ### iOS What's New (5.0)
 
-Casberi is now only about money.
-
-• A new Home: your balance, then everything about your money
-• A new Settings
-• Apps that are not about money are gone, and what they brought into Casberi is deleted
-• Claim links, and a security and privacy pass across the wallet
+A more refined, focused design.
 
 ## iOS 4.0.4 — "a wallet with a feed", APPLIED 2026-12-16 (user's words, the medium and short narratives)
 

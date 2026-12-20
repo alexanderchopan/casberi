@@ -26,7 +26,7 @@ extension FeedScreen {
     func walletHeadHugs(_ section: WalletSection) -> Bool {
         // Places' and Fees' heads are type too (2026-12-07): the fixed box
         // left most of itself black under three lines.
-        Self.statementHugs(section) || (section == .apps && linkedHeadIsType)
+        Self.statementHugs(section) || (section == .apps && (linkedHeadIsType || linkedHoldsNothing))
             || section == .places || section == .fees || section == .subscriptions
             // Round-ups' heap is as tall as its coins (2026-12-07).
             || section == .roundUps
@@ -46,6 +46,11 @@ extension FeedScreen {
     /// Linked has accounts to total: every app's, or the picked app's.
     var linkedHeadIsType: Bool {
         selectedSeat == nil ? !homeApps.isEmpty : !walletHolderGroups.apps.isEmpty
+    }
+
+    /// Something is linked and none of it holds money.
+    var linkedHoldsNothing: Bool {
+        selectedSeat == nil && homeApps.isEmpty && !homeLinkedSources.isEmpty
     }
 
     /// What changes the slip's height: whether the reading landed, which
@@ -186,6 +191,10 @@ extension FeedScreen {
             // Its list takes no name, so the head's own foot goes too: the
             // one gap under every opening.
             walletLinkedFigure.padding(.bottom, -(DS.Space.s2 + 1))
+        // Linked accounts that hold no money have no figure; the map below
+        // is your wallet's, never theirs (user, 2026-12-19).
+        case .apps where linkedHoldsNothing:
+            EmptyView()
         // **POSITIONS OPENS ON ITS OWN MONEY (owner, 2026-12-15).** It kept
         // Holdings' map: "$35K" of Chase and Coinbase over two loans.
         case .positions where walletPositionCount > 0:

@@ -838,8 +838,17 @@ extension FeedScreen {
             // Linked apps that hold no balance (Stripe, say) are still doors.
             Section {
                 ForEach(homeLinkedSources, id: \.name) { app in
-                    DSDoorRow(icon: "app", title: Text(verbatim: app.name)) { route.openSetup(forOffer: app.name) }
-                        .walletListRow()
+                    Button {
+                        DSHaptic.selection()
+                        route.openSetup(forOffer: app.name)
+                    } label: {
+                        DSFeedRow(name: app.name) {
+                            BridgeIcon(name: app.name, size: DS.Face.row, circular: true)
+                        } trailing: { EmptyView() }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(RowPress())
+                    .walletListRow()
                 }
             }
         } else if apps.isEmpty && (appAccounts.isEmpty || portfolioShown == nil) {

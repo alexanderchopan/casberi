@@ -591,6 +591,7 @@ holds Linked accounts and watched tokens: Settings is what you set up, Home is
 what happened, a page is a report you open. Accounts are linked from the
 catalogue, reached from Settings, the Add bubble and the Linked page; Home has
 no Apps door.
+  On Home, Risks stands in the wide column, where the Move button never covers it (2026-12-19).
 
 ### Your account
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
