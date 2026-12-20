@@ -421,8 +421,16 @@ struct SettingsHome: View {
     /// and the Wallet seat is the wallets you follow, added by the Wallets
     /// count's plus (user: "wallet should no longer be a tile in the wallet
     /// folder").
+    ///
+    /// **A SCAN IS NOT AN APP (user, 2026-12-20: "we got rid of their pages
+    /// since they have a scan in accounts").** Walletbeat and ETHBEAT are
+    /// Risks' scans and Tacit is a Private account: none has a page here, so a
+    /// row for it opened nothing.
+    static let scansAndAccounts: Set<String> = ["Walletbeat", "ETHBEAT", "Tacit"]
+
     static func inLibrary(_ offer: BridgeCatalog.Offer) -> Bool {
         BridgeCatalog.category(of: offer) != HomeScope.markets && offer.name != "Wallet"
+            && !scansAndAccounts.contains(offer.name)
     }
 
     /// One catalogue app by name: yours wears its state and opens its page,
