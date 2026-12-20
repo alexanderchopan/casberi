@@ -23,7 +23,15 @@ const SPAN = 9500n;
 // A public node turns a burst away with a page that is not JSON, so calls go
 // to each one three at a time and a turned-away call waits and asks again.
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-function rpcAt(url) {
+// Over Tor one request can stall for a minute (measured 63 s, 2026-12-19):
+// a try is given up and asked again, or asked of another node.
+const SLOW_MS = 15000, LOGS_MS = 30000, AGREE_GRACE_MS = 2000;
+const within = (ms, p) => new Promise((ok, no) => {
+  const t = setTimeout(() => no(new Error('the node did not answer in time')), ms);
+  p.then((v) => { clearTimeout(t); ok(v); }, (e) => { clearTimeout(t); no(e); });
+});
+
+function rpcAt(url, tries = 4) {
   let live = 0;
   const queue = [];
   const turn = () => (live < 3 ? (live++, Promise.resolve()) : new Promise((r) => queue.push(r)));
@@ -38,18 +46,36 @@ function rpcAt(url) {
     await turn();
     try {
       for (let i = 0; ; i++) {
-        try { return await once(method, params); } catch (e) { if (i === 3) throw e; await wait(600 * 2 ** i); }
+        try { return await within(method === 'eth_getLogs' ? LOGS_MS : SLOW_MS, once(method, params)); }
+        catch (e) { if (i === tries - 1) throw e; await wait(600 * 2 ** i); }
       }
     } finally { done(); }
   };
 }
 
+// Every node's answer, without waiting on a stalled one once two have come:
+// Tacit's wallet needs two that agree, and reads a missing one as no answer.
+const eachOf = (asks) => new Promise((ok) => {
+  const out = asks.map(() => null);
+  let left = asks.length, got = 0, grace = null;
+  const end = () => { clearTimeout(grace); ok(out.slice()); };
+  asks.forEach((ask, i) => ask.then((v) => { out[i] = v; got++; }, () => {}).finally(() => {
+    if (--left === 0) end();
+    else if (got >= 2 && grace === null) grace = setTimeout(end, AGREE_GRACE_MS);
+  }));
+});
+
 // `nodes`: the Ethereum nodes to read. Two or more and Tacit's wallet wants
 // two of them to agree on the contract's settings and the pool's rate; one
 // is your own node, read alone.
 function configure(nodes, extra = {}) {
-  const all = nodes.map(rpcAt);
-  const first = all[0];
+  const all = nodes.map((url) => rpcAt(url, nodes.length > 1 ? 2 : 4));
+  // A read one node answers goes to the next when it cannot.
+  const first = async (method, params) => {
+    let last;
+    for (const r of all) { try { return await r(method, params); } catch (e) { last = e; } }
+    throw last;
+  };
   const call = (to, data) => [{ to, data }, 'latest'];
   // Every request leaves through the engine's one door (net.js).
   (globalThis.__tacitV2 ||= {}).routeFetch = (url, init) => fetch(url, init);
@@ -66,7 +92,7 @@ function configure(nodes, extra = {}) {
     chainId: 1,
     read: (to, data) => first('eth_call', call(to, data)),
     readEach: all.length > 1
-      ? async (to, data) => (await Promise.allSettled(all.map((r) => r('eth_call', call(to, data))))).map((r) => (r.status === 'fulfilled' ? r.value : null))
+      ? (to, data) => eachOf(all.map((r) => r('eth_call', call(to, data))))
       : undefined,
     getLogs,
     // Tacit's wallet checks an exit's address against Starfish's own
