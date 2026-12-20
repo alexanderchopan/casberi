@@ -128,6 +128,10 @@ struct MoveKeysWalk: View {
             NSLog("keysWalk: step %d", step.rawValue)
             #endif
         }
+        // Home's + hints once, for an account made now (`HomePlusGlyph`).
+        .onChange(of: step) { _, now in
+            if now == .created, !inert { UserDefaults.standard.set(true, forKey: HomePlusGlyph.armedKey) }
+        }
     }
 
     // MARK: - The steps
@@ -141,12 +145,26 @@ struct MoveKeysWalk: View {
             // prd §2027's one page).** The cover has just said "Keep it
             // moving privately."; this is what Casberi is. One string, split
             // at its own break, so a language can order the two halves.
+            // **IN READING ORDER (owner, 2026-12-20: the opening page needs a
+            // narrative):** what is wrong, then what Casberi is, then the
+            // apps it gathers, stacked as Home's marks are.
             let said = String(localized: "A wallet that shows you all of it\nand moves it privately.").components(separatedBy: "\n")
+            Text(verbatim: String(localized: "Your money is scattered across apps."))
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, DS.Space.s4)
             MoveFlow {
                 MoveWord(said[0])
                 if said.count > 1 { MoveWord(said[1], ink: DS.moveInk) }
             }
-            small(String(localized: "Your money is scattered across apps."))
+            HStack(spacing: -DS.Space.s1) {
+                ForEach(["Coinbase", "Wise", "Venmo", "Safe", "Kraken", "Stripe"], id: \.self) { name in
+                    BridgeIcon(name: name, size: 36, circular: true)
+                        .overlay(Circle().stroke(DS.page, lineWidth: 3))
+                }
+            }
+            .padding(.top, DS.Space.s6)
+            .accessibilityHidden(true)
         case .recovery:
             MoveFlow {
                 // No line of one word (prd §2027, user: "these single words
@@ -226,26 +244,21 @@ struct MoveKeysWalk: View {
                 MoveWord(String(localized: "Your account"))
                 MoveWord(String(localized: "is ready."), ink: DS.moveInk)
             }
-            // Plain commas, so each side is one line (user: "if we got rid
-            // of 'and' before railgun would it fit on the second line").
-            // Private first, as it is the default (spec 2026-12-10 item 43).
-            small(String(localized: "Private, with Aztec, Privacy Pools, Railgun."))
-            Text(verbatim: String(localized: "Public, on \(networks.map(\.name).sorted().joined(separator: ", "))."))
-                .dsText(.body20).foregroundStyle(DS.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            // Money it will move is said, with the way out (§83).
-            if roundedUp {
-                small(String(localized: "Round-ups are on: your change is saved privately. Turn it off in Settings."))
-            }
-            // The co-signer, offered once and optional: its own step (connect,
-            // then require it), which returns here. Gone once one is chosen.
-            if choice.signer == nil {
-                DSDoorRow(icon: "person.badge.key", label: "Add a co-signer") {
-                    note = nil
-                    withAnimation(DS.Motion.standard) { step = .signer }
-                }
-                .padding(.top, DS.Space.s6)
-            }
+            // **TWO SIDES, WHY YOU HAVE BOTH (owner, 2026-12-20, "i like A"):**
+            // public is how money reaches you, private is where it rests. Told
+            // on the left and kept on the right, as the cover's chat is.
+            // Private first on Home (spec 2026-12-10 item 43), public first
+            // here: it is the one you get paid on.
+            side(String(localized: "Public"), String(localized: "Get paid. Spend it."),
+                 networks.map(\.name).sorted().joined(separator: ", "), yours: false)
+                .bubbleArrives(0, from: DSBubble.dealt)
+                .padding(.top, DS.Space.s8)
+            side(String(localized: "Private"), String(localized: "Keep it. Nobody sees it."),
+                 "Aztec, Privacy Pools, Railgun", yours: true)
+                .bubbleArrives(1, from: DSBubble.dealt)
+                .padding(.top, DS.Space.s3)
+            // Round-ups are said by Home's own "Rounded up" row, where the change
+            // lands (owner, 2026-12-20: "does it look superfluous there?").
         }
     }
 
@@ -254,6 +267,22 @@ struct MoveKeysWalk: View {
         var lead = AttributedString(String(localized: "Recommended."))
         lead.foregroundColor = DS.textPrimary
         return lead + AttributedString(" " + String(localized: "Use another wallet to approve every transaction. It also serves as the external wallet Aztec requires."))
+    }
+
+    private func side(_ title: String, _ line: String, _ places: String, yours: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: title).dsText(.heading40).foregroundStyle(DS.textPrimary)
+            Text(verbatim: line).dsText(.body20).foregroundStyle(DS.textSecondary)
+                .padding(.top, DS.Space.s1)
+            Text(verbatim: places).dsText(.subhead15).foregroundStyle(DS.textSecondary)
+                .padding(.top, DS.Space.s4)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, DS.Space.s4 + DS.Space.s1)
+        .padding(.vertical, DS.Space.s4)
+        .background(yours ? DSBubble.lifted : DSBubble.news,
+                    in: yours ? DSBubble.reply() : DSBubble.told())
+        .frame(maxWidth: .infinity, alignment: yours ? .trailing : .leading)
     }
 
     private func small(_ words: String) -> some View {
@@ -272,8 +301,8 @@ struct MoveKeysWalk: View {
         HStack(spacing: DS.Space.s3) {
             // The opening page has nothing to put off: Next alone.
             if step != .intro {
-                Button { step == .created ? done(.receive) : advance() } label: {
-                    Text(step == .created ? String(localized: "Receive") : String(localized: "Later"))
+                Button { step == .created ? done(.close) : advance() } label: {
+                    Text(String(localized: "Later"))
                         .dsText(.heading20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                         .padding(.horizontal, DS.Space.s6)
@@ -300,7 +329,7 @@ struct MoveKeysWalk: View {
         case .signer: connecting ? String(localized: "Connecting…") : String(localized: "Connect")
         case .limit: String(localized: "Require")
         case .roundUps: String(localized: "Turn on")
-        case .created: String(localized: "Done")
+        case .created: String(localized: "Add money")
         }
     }
 
@@ -377,7 +406,8 @@ struct MoveKeysWalk: View {
             DSHaptic.success()
             advance()
         case .created:
-            done(.close)
+            // Add money opens Move on Receive: the address, to copy or share.
+            done(.receive)
         }
     }
 

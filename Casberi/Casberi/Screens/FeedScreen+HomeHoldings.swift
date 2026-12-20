@@ -153,7 +153,7 @@ extension FeedScreen {
                 DSHaptic.selection()
                 feedSheet = .homeAdd
             } label: {
-                homeCornerGlyph("plus", ink: DS.textPrimary)
+                HomePlusGlyph()
             }
             .buttonStyle(PressSpring())
             .accessibilityLabel(Text("Add"))
@@ -913,5 +913,41 @@ struct HomeMarkCluster: View {
             }
             .accessibilityHidden(true)
         }
+    }
+}
+
+/// **THE + TELLS A NEW ACCOUNT WHERE TO ADD (owner, 2026-12-20: "using the
+/// plus as an onboarding device"; money itself comes in through Move's $).**
+/// Armed when the account's "ready" page is shown, so an existing install
+/// never sees it. It breathes in the new ink three times on each of the
+/// first two Home openings, and rests. Reduce Motion skips it.
+struct HomePlusGlyph: View {
+    static let armedKey = "home.plusHint.armed"
+    @AppStorage(Self.armedKey) private var armed = false
+    @AppStorage("home.plusHint.shown") private var shown = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hinting = false
+    @State private var big = false
+
+    var body: some View {
+        Image(systemName: "plus")
+            .dsGlyph(.body)
+            .foregroundStyle(hinting ? DS.newInk : DS.textPrimary)
+            .scaleEffect(big ? 1.3 : 1)
+            .frame(width: 46, height: 46)
+            .contentShape(Rectangle())
+            .task {
+                guard armed, shown < 2, !reduceMotion else { return }
+                shown += 1
+                try? await Task.sleep(for: .seconds(1.4))
+                withAnimation(DS.Motion.standard) { hinting = true }
+                for _ in 0..<3 {
+                    withAnimation(.easeInOut(duration: 0.45)) { big = true }
+                    try? await Task.sleep(for: .seconds(0.5))
+                    withAnimation(.easeInOut(duration: 0.45)) { big = false }
+                    try? await Task.sleep(for: .seconds(0.7))
+                }
+                withAnimation(DS.Motion.standard) { hinting = false }
+            }
     }
 }
