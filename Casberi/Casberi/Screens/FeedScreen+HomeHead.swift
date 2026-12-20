@@ -707,9 +707,11 @@ extension FeedScreen {
         // left the balance (2026-12-17).
         if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.append(.threats) }
         if !FollowedNews.followed.isEmpty { out.append(.following) }
-        // Linked, only once something is linked; Watchlist only once a
-        // token is watched: a bubble never stands empty to nudge.
-        if !homeLinkedSources.isEmpty { out.append(.apps) }
+        // Linked, only where the money card has no Linked row (nothing
+        // linked holds money), so Home says it once (owner, 2026-12-19);
+        // Watchlist only once a token is watched: a bubble never stands
+        // empty to nudge.
+        if !homeLinkedSources.isEmpty, homeApps.isEmpty { out.append(.apps) }
         if !Watchlist.shared.tokens.isEmpty { out.append(.watchlist) }
         #if DEBUG
         // `-homeWidgetsSample "roundUps,spending,watchlist"`: these alone.

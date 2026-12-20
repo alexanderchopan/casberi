@@ -151,8 +151,8 @@ One scroll and the only root.
   Statement's month is a line, then Transactions, Rounded up and Risks in the
   wide column, Following, Watchlist and Linked level with them in the narrow one, each a bubble showing its newest fact and each a
   door to its page. No rows under them, no categories, no chips, no panel.
-  Following stands only while you follow a wallet, Linked only once something
-  is linked, Watchlist only while you watch a token: no bubble stands empty to
+  Following stands only while you follow a wallet, Linked only while something
+  is linked and none of it holds money (the card has its row otherwise), Watchlist only while you watch a token: no bubble stands empty to
   nudge. Risks wears the marks of its three scans (Walletbeat, ETHBEAT,
   Nymis). Transactions is today's total with who it was with.
 - **Add:** one grey bubble on your side lists only what is not set up (your
