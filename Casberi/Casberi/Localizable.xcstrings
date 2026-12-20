@@ -259,6 +259,34 @@
         }
       }
     },
+    "%@ · No sales" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · Sin ventas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · 販売なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · 판매 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · 无销售"
+          }
+        }
+      }
+    },
     "%@ · paid with ETH" : {
       "localizations" : {
         "es" : {
@@ -311,6 +339,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@，并将零钱转入 Privacy Pools"
+          }
+        }
+      }
+    },
+    "%lld sold" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld vendidos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld件販売"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld개 판매"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "售出 %lld 件"
           }
         }
       }
@@ -659,6 +715,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "持有此卡的任何人都可以领取。"
+          }
+        }
+      }
+    },
+    "Apple doesn't know that vendor number." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple no reconoce ese número de proveedor."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Appleはこのベンダー番号を認識できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple에서 알 수 없는 공급업체 번호입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple 无法识别该供应商编号。"
           }
         }
       }
@@ -1027,6 +1111,34 @@
         }
       }
     },
+    "Contacts is off for Casberi. Turn it on in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi no tiene acceso a Contactos. Actívalo en Ajustes."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberiの連絡先アクセスはオフです。「設定」でオンにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi의 연락처 접근이 꺼져 있습니다. 설정에서 켜세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi 的通讯录访问已关闭。请在“设置”中开启。"
+          }
+        }
+      }
+    },
     "Copy a tacit2: address or a .wei name first" : {
       "localizations" : {
         "es" : {
@@ -1079,6 +1191,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "无法检查"
+          }
+        }
+      }
+    },
+    "Dismiss" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Descartar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "閉じる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "닫기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "忽略"
           }
         }
       }
@@ -1471,6 +1611,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "되찾는 중…"
+          }
+        }
+      }
+    },
+    "Handed to Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entregado a Starfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starfishに渡しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starfish에 전달함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已交给 Starfish"
+          }
+        }
+      }
+    },
+    "Handing to Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Entregando a Starfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starfishに渡しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starfish에 전달하는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在交给 Starfish"
           }
         }
       }
@@ -2299,6 +2495,34 @@
         }
       }
     },
+    "No sales report from Apple yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple aún no tiene informe de ventas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Appleの販売レポートはまだありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "아직 Apple의 판매 보고서가 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple 尚未提供销售报告。"
+          }
+        }
+      }
+    },
     "No TAC has reached the box yet" : {
       "localizations" : {
         "es" : {
@@ -2635,6 +2859,34 @@
         }
       }
     },
+    "Reads your review status, customer reviews and builds, and your sales once you add your vendor number." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lee el estado de revisión, las reseñas y las compilaciones, y tus ventas cuando añadas tu número de proveedor."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "審査状況、カスタマーレビュー、ビルドを読み込みます。ベンダー番号を追加すると販売状況も読み込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "심사 상태, 고객 리뷰, 빌드를 읽고, 공급업체 번호를 추가하면 판매 내역도 읽습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "读取审核状态、用户评论和构建版本；添加供应商编号后还会读取销售数据。"
+          }
+        }
+      }
+    },
     "Ready · Finish moving" : {
       "localizations" : {
         "es" : {
@@ -2827,6 +3079,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish에서 %@ 비공개로 보냄"
+          }
+        }
+      }
+    },
+    "Sent from Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enviado desde Starfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starfishから送信しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starfish에서 보냄"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已从 Starfish 发出"
           }
         }
       }
@@ -4147,6 +4427,34 @@
         }
       }
     },
+    "This key can't read sales. Give it the Sales, Finance, App Manager or Admin role." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta clave no puede leer las ventas. Asígnale el rol Sales, Finance, App Manager o Admin."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このキーでは販売状況を読み込めません。Sales、Finance、App Manager、Adminのいずれかの役割を付与してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 키로는 판매 내역을 읽을 수 없습니다. Sales, Finance, App Manager 또는 Admin 역할을 부여하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此密钥无法读取销售数据。请授予 Sales、Finance、App Manager 或 Admin 角色。"
+          }
+        }
+      }
+    },
     "This transaction would pay a gas refund out of the Safe, so Casberi won't sign it. Propose it again from your Safe app." : {
       "localizations" : {
         "es" : {
@@ -4339,6 +4647,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已于 %@ 升级"
+          }
+        }
+      }
+    },
+    "Vendor number · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Número de proveedor · %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ベンダー番号 · %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공급업체 번호 · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "供应商编号 · %@"
+          }
+        }
+      }
+    },
+    "Vendor number, for sales" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Número de proveedor, para ventas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ベンダー番号（販売状況用）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공급업체 번호(판매용)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "供应商编号（用于销售数据）"
           }
         }
       }
