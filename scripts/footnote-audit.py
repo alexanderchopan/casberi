@@ -97,7 +97,7 @@ ALLOWANCE = {
     # line (a); notifications its no-push ceiling (a). The key card's provider
     # disclosure left with the card (prd §871); the redaction line was deleted
     # (prd §1611).
-    "AccountDetailSheet.swift": (2, "two settings cards; (a)(c)"),
+    "AccountDetailSheet.swift": (1, "one settings card; (c)"),
     # Who sees what (§967, 2026-12-09): what the ledger does not record (a).
     "NetworkReachScreen.swift": (1, "the ledger's ceiling; (a)"),
     # The watch form and the co-signer block: the second is the one place the
