@@ -375,8 +375,8 @@ struct MovePadAmount: View {
     var disabled = false
     var unit: AnyView?
     var note: (text: String, ink: Color)?
-    /// A private move under way: its figure scrambles while the proof is
-    /// made and unscrambles once it is (`MovePrivateScramble`).
+    /// A private move under way: its figure turns to dots while the proof is
+    /// made and back once it is (`MovePrivateDots`).
     var cover: MovePrivateCover? = nil
     /// Its place in the well: under the sides, the well's last row.
     var seat: MovePadSeat = .alone
@@ -450,7 +450,7 @@ struct MovePadAmount: View {
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
                         Group {
                             if let cover, !placeholder, cover.drawn {
-                                MovePrivateScramble(figure: parts.figure, cover: cover, ink: figureInk)
+                                MovePrivateDots(figure: parts.figure, cover: cover, ink: figureInk)
                             } else {
                                 Text(verbatim: parts.figure)
                                     .dsText(.heading24)
@@ -610,19 +610,19 @@ struct MovePadSides: View {
     }
 }
 
-/// **THE AMOUNT SCRAMBLES WHILE IT GOES PRIVATE, AND UNSCRAMBLES (user,
-/// 2026-12-08: "we should have scrambled money that unscrambles", retiring
-/// 2026-12-06's bars, which drew one white block over the figure).** While a
-/// private move's proof is made on the phone, its digits start spinning
-/// one at a time from the left, a tick each, and keep spinning until the
-/// proof is made; then they settle back into the figure, left to right.
-/// Every way it goes (into a private place, out, private to private) reads
-/// the same: the spin is the proof being made.
+/// **THE AMOUNT GOES TO DOTS WHILE IT GOES PRIVATE, AND COMES BACK (user,
+/// 2026-12-20: the spinning digits "looks like an error"; "turning them into
+/// the hidden dots and back to the numbers").** While a private move's proof
+/// is made on the phone, its digits turn to dots one at a time from the left;
+/// a pair of digits then surfaces and sweeps along the dots and back, slowly,
+/// for as long as the proof takes; once it is made the dots turn back into
+/// the figure, left to right. Every way it goes (into a private place, out,
+/// private to private) reads the same. Retires 2026-12-08's spinning digits.
 ///
 /// **WHAT IT CLAIMS (§83).** On Privacy Pools, Railgun and Tacit the deposit
 /// itself can be read on the network; what goes dark is what the money does
-/// next. So the spin stands for the work, the words around it say
-/// "Private", and nothing says this deposit is hidden.
+/// next. So the dots stand for the work, the words around it say "Private",
+/// and nothing says this deposit is hidden.
 struct MovePrivateCover: Equatable {
     /// The money leaves a private place.
     let from: Bool
@@ -652,84 +652,91 @@ struct MovePrivateCover: Equatable {
     }
 }
 
-/// The figure, its digits spinning while the proof is made and settling
-/// once it is (`MovePrivateCover`). Points, separators and the unit stay put;
-/// the digits are monospaced, so the figure never changes width.
-struct MovePrivateScramble: View {
+/// The figure, its digits turned to dots while the proof is made and back
+/// once it is (`MovePrivateCover`). Points, separators and the unit stay put.
+/// Each digit is drawn in its own cell, the dot over the digit's own width,
+/// so the figure never changes width.
+struct MovePrivateDots: View {
     let figure: String
     let cover: MovePrivateCover
     let ink: Color
-    /// How many characters from the left spin.
-    @State private var scrambled = 0
-    /// How many of those, from the left, have settled back.
-    @State private var settled = 0
-    /// Turns the spinning digits.
-    @State private var spin = 0
+    /// How many characters from the left have turned to dots.
+    @State private var dotted = 0
+    /// How many of those, from the left, are back as digits.
+    @State private var restored = 0
+    /// The first of the two digits the sweep shows, while dotted.
+    @State private var glint = -1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Seconds between one more digit spinning, about the proof's pace on a
-    /// phone (6–9 s for a figure's worth).
-    static let pace: Double = 0.65
-    /// Seconds a spinning digit shows one face.
-    static let turn: Double = 0.06
-    /// Seconds between digits settling once the proof is made.
+    /// Seconds between one more digit turning to a dot.
+    static let dim: Double = 0.1
+    /// Seconds between the sweep's steps.
+    static let sweep: Double = 0.16
+    /// Seconds between dots turning back once the proof is made.
     static let settle: Double = 0.09
 
     var body: some View {
-        Text(verbatim: shown)
-            .dsText(.heading24)
-            .monospacedDigit()
-            .foregroundStyle(ink)
-            .onChange(of: scrambled) { was, now in if now > was { DSHaptic.selection() } }
-            .onChange(of: settled) { was, now in if now > was { DSHaptic.selection() } }
-            .task(id: cover) { await run() }
+        HStack(spacing: 0) {
+            ForEach(Array(figure.enumerated()), id: \.offset) { i, c in
+                cell(i, c)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: figure))
+        .onChange(of: dotted) { was, now in if now > was { DSHaptic.selection() } }
+        .onChange(of: restored) { was, now in if now > was { DSHaptic.selection() } }
+        .task(id: cover) { await run() }
     }
 
-    /// The figure with its spinning digits' faces.
-    private var shown: String {
-        String(figure.enumerated().map { i, c in
-            guard c.isASCII, c.isNumber, i >= settled, i < scrambled else { return c }
-            return Character(String(Self.face(i, spin)))
-        })
+    private func isDot(_ i: Int, _ c: Character) -> Bool {
+        guard c.isASCII, c.isNumber, i >= restored, i < dotted else { return false }
+        return !(i == glint || i == glint + 1)
     }
 
-    /// A digit for character `i` at turn `t`: mixed, so neighbours never
-    /// roll in step.
-    static func face(_ i: Int, _ t: Int) -> Int {
-        var x = UInt64(truncatingIfNeeded: i &* 7919 &+ t &* 104_729 &+ 1)
-        x ^= x >> 13
-        x = x &* 0x5bd1_e995
-        x ^= x >> 15
-        return Int(x % 10)
+    private func cell(_ i: Int, _ c: Character) -> some View {
+        let dot = isDot(i, c)
+        return ZStack {
+            Text(String(c)).opacity(dot ? 0 : 1)
+            if c.isASCII, c.isNumber { Text(verbatim: "•").opacity(dot ? 1 : 0) }
+        }
+        .dsText(.heading24)
+        .monospacedDigit()
+        .foregroundStyle(ink)
+        .animation(.easeInOut(duration: 0.18), value: dot)
     }
 
     private func run() async {
         let count = figure.count
-        guard cover.drawn, !reduceMotion, count > 0 else { scrambled = 0; settled = 0; return }
-        var since = 0.0
+        guard cover.drawn, !reduceMotion, count > 0 else { dotted = 0; restored = 0; glint = -1; return }
         if cover.proven {
-            // Never spun here (reopened on a finished move): the figure.
-            guard scrambled > 0 else { settled = 0; return }
-            scrambled = count
-            while !Task.isCancelled, settled < count {
-                try? await Task.sleep(for: .seconds(Self.turn))
+            // Never dotted here (reopened on a finished move): the figure.
+            guard dotted > 0 else { restored = 0; return }
+            glint = -1
+            dotted = count
+            while !Task.isCancelled, restored < count {
+                try? await Task.sleep(for: .seconds(Self.settle))
                 if Task.isCancelled { return }
-                spin += 1
-                since += Self.turn
-                if since >= Self.settle { since = 0; settled += 1 }
+                restored += 1
             }
-            scrambled = 0
-            settled = 0
+            dotted = 0
+            restored = 0
             return
         }
-        settled = 0
-        if scrambled == 0 { scrambled = 1 }
+        restored = 0
+        glint = -1
+        while !Task.isCancelled, dotted < count {
+            dotted += 1
+            try? await Task.sleep(for: .seconds(Self.dim))
+        }
+        // The sweep: two digits surface and travel to the right end and back.
+        var at = 0
+        var step = 1
         while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(Self.turn))
-            if Task.isCancelled { return }
-            spin += 1
-            since += Self.turn
-            if since >= Self.pace, scrambled < count { since = 0; scrambled += 1 }
+            glint = at
+            try? await Task.sleep(for: .seconds(Self.sweep))
+            if at + step < 0 || at + step > count - 2 { step = -step }
+            at += step
+            if count < 3 { at = 0 }
         }
     }
 }

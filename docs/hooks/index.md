@@ -226,7 +226,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-privacyEngineProbe load|keys|deposit|discover|bench|spend|all|forget` — Privacy Pools v2 engine, Sepolia only (`privacyEngine|`); `discover` also checks the balance against Ethereum through Kohaku's provider (`privacyEngine| check`) → docs/hooks/wallet.md · prd §1540 · §1569a
 - `-moveToPrivate YES` `-movePrivateSend YES` `-privateMoneySample YES|mainnet|clear` `-claimLinkSample eth|usdc` `-claimLinkOpen eth|usdc|empty|base|setup|own` (a claim link opening the app: the sheet over made-up balances, nothing read or sent) — Send, privately (Sepolia, DEBUG): Holdings' Private section; `-moveHiddenPreview soon|<n>`: How hidden, in the foot (§1738) → docs/hooks/wallet.md · prd §1554
 - `-poolCoverMine "<SYMBOL>:<amount>"` — a deposit of yours, three days old, in Send's count, so a leak line and its fix show (`PoolCover`)
-- `-privateCoverSample go|back|stay` — with `-openMove YES -moveToPrivate YES`, walk the amount's scramble (review, proof, proven, every 11s) with nothing sent (NSLogs `privateCover:`)
+- `-privateCoverSample go|back|stay` — with `-openMove YES -moveToPrivate YES`, walk the amount's dots (review, proof, proven, every 11s) with nothing sent (NSLogs `privateCover:`)
 - `-homeStampSample <hours>[|reading]` — Home's balance read that long ago, so "as of 4h ago" stands across from the change
 - `-homeOneAsk YES` — Home's Needs you with one thing waiting, as most people have it
 - `-homeWidgetsSample "roundUps,spending,watchlist"` — Home with those widgets alone beside Transactions, to see how any number fills

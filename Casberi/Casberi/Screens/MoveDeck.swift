@@ -99,7 +99,7 @@ struct MoveDeckStep: Identifiable {
     var fixed = false
     /// What it holds stops the move (prd §2068): amber until changed.
     var warn = false
-    /// The amount of a private move under way scrambles (`MovePrivateScramble`).
+    /// The amount of a private move under way turns to dots (`MovePrivateDots`).
     var cover: MovePrivateCover? = nil
     /// Who it goes to, as an address: their face leads the side, yours when
     /// it is you (user, 2026-12-08: "this isn't showing the icon for who

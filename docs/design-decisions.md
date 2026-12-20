@@ -1192,16 +1192,18 @@ draw through `DSStepRow`/`DSStepMark`.
    ("ETH at $4,042", a door to When), today's price, Until (a door) and
    CoW's fee are the paper's lines; Hold to place is the foot's. Its lines
    stay while something is still being chosen. A batch keeps its lines. No caption under the well.
-   **A private move's amount scrambles, then unscrambles
-   (`MovePrivateCover`, `MovePrivateScramble`; user, 2026-12-08: "we should
-   have scrambled money that unscrambles", retiring 2026-12-06's bars).**
-   While its proof is made, the figure's digits start spinning one at a
-   time from the left, a tick each, and spin until the proof is made; then
-   they settle back into the figure left to right, a tick each. Points and
-   the unit stay put, and the digits are monospaced, so nothing moves.
-   The spin stands for the proof being made: the deposit itself can still
-   be read on the network, so no word says it is hidden. Privacy Pools,
-   Railgun and Aztec; Reduce Motion draws the figure.
+   **A private move's amount goes to dots, then back
+   (`MovePrivateCover`, `MovePrivateDots`; user, 2026-12-20: the spinning
+   digits "look like an error", "turning them into the hidden dots and back
+   to the numbers"; retires 2026-12-08's scramble).** While its proof is
+   made, the figure's digits turn to dots one at a time from the left, a
+   tick each; a pair of digits then surfaces and sweeps along the dots and
+   back until the proof is made; then the dots turn back into the figure
+   left to right, a tick each. Points and the unit stay put, and a dot
+   takes its digit's width, so nothing moves. The dots stand for the proof
+   being made: the deposit itself can still be read on the network, so no
+   word says it is hidden. Privacy Pools, Railgun, Aztec, Tacit and
+   Starfish; Reduce Motion draws the figure.
    **A side that goes to an address wears that address's face, yours when
    it is you (2026-12-08):** Send's To, and the private decks' To
    (`MoveDeckStep.face`).
