@@ -639,8 +639,8 @@ struct AccountDetailSheet: View {
     /// decides what may reach a sleeping person, per person and system-wide,
     /// and it does it better than a switch in here can.
     private var notifyCard: some View {
-        // The Feed's card (prd §1269), named apart from the sheet's title.
-        SheetCard(name: String(localized: "Alerts")) {
+        // No name over it: the page is already called Notifications.
+        SheetCard(name: "") {
             // A fixed accent regardless of what's actually on — the badge
             // previews no state here, so it takes the neutral tone
             // (2026-08-10, was DS.tint).
@@ -658,8 +658,6 @@ struct AccountDetailSheet: View {
                                           notifySettings.off = on ? [] : Set(Notifications.Settings.switches)
                                           saveNotify()
                                       }))
-            DSFootnote("They arrive as Casberi finds them, one per app.")
-                .padding(.top, DS.Space.s2)
         }
         .task { notifyAuthorized = await Notifications.authorized() }
     }

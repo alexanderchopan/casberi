@@ -26,7 +26,7 @@ extension FeedScreen {
     func walletHeadHugs(_ section: WalletSection) -> Bool {
         // Places' and Fees' heads are type too (2026-12-07): the fixed box
         // left most of itself black under three lines.
-        Self.statementHugs(section) || (section == .apps && (linkedHeadIsType || linkedHoldsNothing))
+        Self.statementHugs(section) || (section == .apps && (selectedSeat == nil || linkedHeadIsType))
             || section == .places || section == .fees || section == .subscriptions
             // Round-ups' heap is as tall as its coins (2026-12-07).
             || section == .roundUps
@@ -46,11 +46,6 @@ extension FeedScreen {
     /// Linked has accounts to total: every app's, or the picked app's.
     var linkedHeadIsType: Bool {
         selectedSeat == nil ? !homeApps.isEmpty : !walletHolderGroups.apps.isEmpty
-    }
-
-    /// Something is linked and none of it holds money.
-    var linkedHoldsNothing: Bool {
-        selectedSeat == nil && homeApps.isEmpty && !homeLinkedSources.isEmpty
     }
 
     /// What changes the slip's height: whether the reading landed, which
@@ -177,6 +172,10 @@ extension FeedScreen {
                 }
                 if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
             }
+        // **LINKED IS WHERE YOU SET ACCOUNTS UP (user, 2026-12-19):** no
+        // figure and no map over the list; balances are Home's.
+        case .apps where selectedSeat == nil:
+            EmptyView()
         // **THE EMPTY STATE IS IN THE SLOT (prd §611).** A tile onto a page
         // with nothing draws what would fill it, empty.
         case _ where walletScopeIsEmpty(section):
@@ -191,10 +190,6 @@ extension FeedScreen {
             // Its list takes no name, so the head's own foot goes too: the
             // one gap under every opening.
             walletLinkedFigure.padding(.bottom, -(DS.Space.s2 + 1))
-        // Linked accounts that hold no money have no figure; the map below
-        // is your wallet's, never theirs (user, 2026-12-19).
-        case .apps where linkedHoldsNothing:
-            EmptyView()
         // **POSITIONS OPENS ON ITS OWN MONEY (owner, 2026-12-15).** It kept
         // Holdings' map: "$35K" of Chase and Coinbase over two loans.
         case .positions where walletPositionCount > 0:
@@ -1292,21 +1287,6 @@ extension FeedScreen {
         }
         .sorted { ($0.source, $0.title) < ($1.source, $1.title) }
         .map(FeedRow.single)
-    }
-
-    @ViewBuilder
-    func walletAccountsSection(_ rows: [FeedRow], nextEventID: UUID?, apart: Bool = false) -> some View {
-        if !rows.isEmpty {
-            // Under Linked's counted accounts these say they are not counted
-            // (2026-12-07): they ran on from the list with no name.
-            walletCard(apart ? String(localized: "Not in your total") : WalletSection.apps.label, glyph: "banknote") {
-                ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
-                    if case .single(let item) = row.kind, let thing = item.live {
-                        shapedListRow(thing, index: i, nextEventID: nextEventID, air: Self.rowAir)
-                    }
-                }
-            }
-        }
     }
 
     /// **POSITIONS, UNDER THE TOKENS IN HOLDINGS (prd §1107).** Positions was

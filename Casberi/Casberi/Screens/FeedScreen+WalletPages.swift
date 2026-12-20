@@ -823,19 +823,11 @@ extension FeedScreen {
         }
     }
 
-    /// Holdings' Apps page (prd §1503): what each app holds for you, largest
-    /// first, an app holding nothing left out (Home's Following still lists
-    /// it), then what an app holds as it read it (§1341), which the total
-    /// leaves out.
+    /// The Linked page: what you linked, each opening its setup (user,
+    /// 2026-12-19). No balances: Home's figure carries them.
     @ViewBuilder
     func walletHolderAppsPage(all: [Thing], nextEventID: UUID?) -> some View {
-        let apps = walletHolderGroups.apps
-        let appAccounts = walletAccountRows(all)
-        // Until the holdings have read, the page is its skeleton: the
-        // uncounted accounts drew alone where the list lands, nameless, and
-        // jumped under it a second later (2026-12-11).
-        if apps.isEmpty && appAccounts.isEmpty && !homeLinkedSources.isEmpty {
-            // Linked apps that hold no balance (Stripe, say) are still doors.
+        if !homeLinkedSources.isEmpty {
             Section {
                 ForEach(homeLinkedSources, id: \.name) { app in
                     Button {
@@ -851,11 +843,6 @@ extension FeedScreen {
                     .walletListRow()
                 }
             }
-        } else if apps.isEmpty && (appAccounts.isEmpty || portfolioShown == nil) {
-            walletSkeletonRowsSection
-        } else {
-            walletHolderList(apps, section: .apps)
-            walletAccountsSection(appAccounts, nextEventID: nextEventID, apart: !apps.isEmpty)
         }
         // Where an account is linked (money only, 2026-12-19; the Apps door
         // left Home).

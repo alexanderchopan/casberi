@@ -1340,6 +1340,7 @@ extension FeedScreen {
         bridges.bridges
             .filter { $0.status != .paused && !Self.homeNotLinked.contains($0.name) }
             .map { ($0.name, SettingsHome.landing(forApp: $0)) }
+            .sorted { $0.0.localizedStandardCompare($1.0) == .orderedAscending }
     }
 
     /// **LINKED (money only, 2026-12-19):** the newest thing any linked app

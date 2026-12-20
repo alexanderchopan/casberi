@@ -52,9 +52,6 @@ struct SettingsHome: View {
     /// The apps by their newest thing, newest first: each row's three icons
     /// follow it. Read with `recents`, never in a body (§628).
     @State private var speakers: [String] = []
-    /// The category a door named (`route.openCategory`, prd §1300): its
-    /// folder springs open once the page has risen, then lets go.
-    @State private var landCategory: String?
 
     var body: some View {
         switch mode {
@@ -117,7 +114,6 @@ struct SettingsHome: View {
         // THE ROOM'S FRAME (prd §1136f): title, box and tiles as the same
         // three list rows every room draws, so they stand where Home's,
         // Notes' and Markets' do on every screen, by construction.
-        ScrollViewReader { proxy in
         List {
             // THE TITLE IS THE WAY BACK (prd §1312): Casberi's settings
             // open inside Sources, so the title says both, "Sources ·
@@ -151,22 +147,9 @@ struct SettingsHome: View {
                     // apps, accounts, people, notes and things, grouped by
                     // category, and the folders step aside for its rows.
                     LibrarySearch(active: $searching)
-                    // THE LIBRARY (prd §1316): every category a folder,
-                    // Casberi's own settings the first slot.
-                    if !searching {
-                        SourcesLibrary(folders: libraryFolders, has: isYours, needs: needsYou,
-                                       recents: recents.filter(isYours),
-                                       // The way in, until anything is yours.
-                                       starts: bridges.bridges.contains { $0.status != .paused } ? []
-                                           : LibraryRecents.starts.filter { name in
-                                               BridgeCatalog.offers.contains { $0.name == name }
-                                           },
-                                       open: { category in
-                                           withAnimation(DS.Motion.folder) { folder.wrappedValue = category }
-                                       },
-                                       openApp: { openFromFolder($0) },
-                                       settings: { name in yours(name).map { app in { openPage(app) } } })
-                    }
+                    // ONE LIST, A–Z (user, 2026-12-19: "they should be
+                    // alphabetized"): no sections, folders or Recent.
+                    if !searching { appList }
                 }
                 // **ONE LEFT EDGE (prd §1733):** the field, the Recent row and
                 // the folders stand in the rows' column, under the title. The
@@ -186,21 +169,6 @@ struct SettingsHome: View {
         .onAppear {
             recents = LibraryRecents.load()
             speakers = latestSpeakers()
-        }
-        .onChange(of: landCategory) { _, category in
-            guard let category else { return }
-            #if DEBUG
-            NSLog("[Casberi] sourcesCategory: %@", category)
-            #endif
-            Task { @MainActor in
-                // After the sheet has risen, so the spring is seen.
-                try? await Task.sleep(for: .milliseconds(550))
-                withAnimation(DS.Motion.folder) { folder.wrappedValue = category }
-                landCategory = nil
-            }
-        }
-        // A folder springs open over the page (prd §1316).
-        .overlay { folderOverlay }
         }
         .dsAdaptiveContentWidth(.reading)
         .dsPageBackground()
@@ -229,14 +197,10 @@ struct SettingsHome: View {
         // Sources, on Apps, and an app it named runs as its row would.
         .onChange(of: route.openSources, initial: true) { _, wanted in
             guard wanted else { return }
-            // A door that named a category (Social's +, the agent's empty
-            // chat) lands on its card, every app in it shown (prd §1300).
-            let category = route.openCategory
             route.openSources = false
             route.openCategory = nil
             route.openConnect = false
             withAnimation(DS.Motion.standard) { searching = false }
-            landCategory = category
         }
         .onChange(of: route.openOffer, initial: true) { _, name in
             guard let name else { return }
@@ -305,6 +269,35 @@ struct SettingsHome: View {
     }
 
     // MARK: - Apps
+
+    private var appList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(allApps, id: \.self) { appRow($0) }
+        }
+    }
+
+    private func appRow(_ name: String) -> some View {
+        Button {
+            DSHaptic.selection()
+            openFromFolder(name)
+        } label: {
+            DSFeedRow(name: name) {
+                BridgeIcon(name: name, size: DS.Face.row, circular: true)
+            } trailing: {
+                if isYours(name) {
+                    Text("Linked").dsText(.subhead15).foregroundStyle(DS.textSecondary)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+    }
+
+    /// The page's list: every app, A–Z.
+    private var allApps: [String] {
+        appCategories.flatMap(\.apps).map(\.name)
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
 
     /// Every app the search admits, under its category: categories in the
     /// product's order, Other last; apps A–Z.

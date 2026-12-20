@@ -266,8 +266,6 @@ if [[ -e Casberi/NotificationContent/NotificationContent.entitlements ]] \
 else
   printf '  ✓ the NotificationContent extension carries no entitlement and reads no shared store (§809a)\n'
 fi
-guard "the settings footnote says when they arrive, which no switch can" \
-      'They arrive as Casberi finds them, one per app\.' "$SETTINGS"
 # `hasOwnApp` only orders the names, so a misspelt seat fails at nothing: that
 # app is simply named first as if it had no lock screen of its own.
 CATALOG="Casberi/Casberi/Model/BridgeCatalog.swift"

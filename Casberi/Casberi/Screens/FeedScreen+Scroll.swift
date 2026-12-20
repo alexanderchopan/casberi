@@ -2034,23 +2034,25 @@ struct SheetCard<Content: View>: View {
             // and 32pt of air above it (its s2 plus the s6 every caller
             // already leaves), so the groups read apart. Its rows carry
             // their own 44pt and stand with no air between them.
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                Text(verbatim: name)
-                    .dsText(.heading20)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
-                if let trailing {
-                    Spacer(minLength: DS.Space.s2)
-                    Text(verbatim: trailing)
+            if !name.isEmpty {
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                    Text(verbatim: name)
                         .dsText(.heading20)
-                        .monospacedDigit()
-                        .foregroundStyle(DS.textSecondary)
+                        .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
+                    if let trailing {
+                        Spacer(minLength: DS.Space.s2)
+                        Text(verbatim: trailing)
+                            .dsText(.heading20)
+                            .monospacedDigit()
+                            .foregroundStyle(DS.textSecondary)
+                            .lineLimit(1)
+                    }
                 }
+                .padding(.horizontal, DSRoomChassis.leadInset - DSRoomChassis.inset)
+                .padding(.top, DS.Space.s2)
+                .padding(.bottom, DS.Space.s1)
             }
-            .padding(.horizontal, DSRoomChassis.leadInset - DSRoomChassis.inset)
-            .padding(.top, DS.Space.s2)
-            .padding(.bottom, DS.Space.s1)
             VStack(alignment: .leading, spacing: 0) {
                 content
             }
