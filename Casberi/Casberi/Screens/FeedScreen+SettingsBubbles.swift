@@ -71,6 +71,10 @@ extension FeedScreen {
         }
         .homeTapback {
             HStack(spacing: HomeWidgetShape.tapbackOverlap) {
+                if account != nil {
+                    ReceiveMark(image: "brand-safe", side: HomeWidgetShape.tapback)
+                        .homeTapbackRing()
+                }
                 ForEach(privately.prefix(4)) { place in
                     BridgeIcon(name: place.name, size: HomeWidgetShape.tapback)
                         .clipShape(Circle())
