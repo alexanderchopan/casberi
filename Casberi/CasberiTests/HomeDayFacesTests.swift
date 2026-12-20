@@ -25,22 +25,22 @@ final class HomeDayFacesTests: XCTestCase {
 
 /// Which column each of Home's places stands in (2b, 2026-12-17).
 final class HomeWidgetShapeTests: XCTestCase {
-    func testFollowingLeadsTheNarrowColumnAndTheWatchlistStandsShort() {
+    func testFollowingLeadsTheNarrowColumnWithTheWatchlistUnderIt() {
         let c = HomeWidgetShape.columns([.roundUps, .spending, .threats, .following, .watchlist])
-        XCTAssertEqual(c.lead, [.activity, .roundUps, .watchlist])
-        XCTAssertEqual(c.side, [.following, .threats])
+        XCTAssertEqual(c.lead, [.activity, .roundUps, .threats])
+        XCTAssertEqual(c.side, [.following, .watchlist])
     }
 
     func testWithoutFollowingTheWatchlistTakesItsPlace() {
         let c = HomeWidgetShape.columns([.spending, .threats, .watchlist])
-        XCTAssertEqual(c.lead, [.activity])
-        XCTAssertEqual(c.side, [.watchlist, .threats])
+        XCTAssertEqual(c.lead, [.activity, .threats])
+        XCTAssertEqual(c.side, [.watchlist])
     }
 
-    func testLinkedStandsInTheNarrowColumnUnderFollowing() {
+    func testLinkedStandsUnderTheWatchlist() {
         let c = HomeWidgetShape.columns([.spending, .following, .apps, .watchlist, .threats])
-        XCTAssertEqual(c.lead, [.activity, .watchlist])
-        XCTAssertEqual(c.side, [.following, .apps, .threats])
+        XCTAssertEqual(c.lead, [.activity, .threats])
+        XCTAssertEqual(c.side, [.following, .watchlist, .apps])
     }
 
     func testStatementIsNeverAColumn() {

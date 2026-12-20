@@ -148,8 +148,8 @@ One scroll and the only root.
     shut card shows its amber word on "7 more". No percentages, small charts or
     sorting. The balance stays your whole balance whatever is picked.
 - **The feed is Home's bubbles (2026-12-19):** under the money and Needs you,
-  Statement's month is a line, then Transactions, Following, Linked, Risks,
-  Rounded up and Watchlist, each a bubble showing its newest fact and each a
+  Statement's month is a line, then Transactions, Rounded up and Risks in the
+  wide column, Following, Watchlist and Linked level with them in the narrow one, each a bubble showing its newest fact and each a
   door to its page. No rows under them, no categories, no chips, no panel.
   Following stands only while you follow a wallet, Linked only once something
   is linked, Watchlist only while you watch a token: no bubble stands empty to

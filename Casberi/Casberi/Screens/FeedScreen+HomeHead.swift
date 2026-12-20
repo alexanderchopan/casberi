@@ -678,7 +678,6 @@ extension FeedScreen {
                         ForEach(columns.side, id: \.self) { homeWidget($0, visible, net: net, tall: tall) }
                         if columns.side.count <= columns.lead.count { homeAddBubble }
                     }
-                    .padding(.top, tall ? HomeWidgetShape.stagger : 0)
                 }
             } else {
                 VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
@@ -1897,24 +1896,20 @@ enum HomeWidgetShape {
     static let manyRisks = 5
 
     /// Pure: which places stand in the wide column and which in the narrow
-    /// one. Transactions leads the wide one, Round-ups under it; Following
-    /// leads the narrow one, and without it the Watchlist takes its place;
-    /// Risks stands in the wide one, where Move never covers it (owner,
-    /// 2026-12-19). **Nothing takes the whole row (owner,
-    /// 2026-12-17, over the same day's "3 is good": the short one is "more
-    /// appealing"):** a full-width bar is the least bubble-like shape and
-    /// ended the thread on a slab, so with Following the Watchlist stands
-    /// under Round-ups, short, its biggest mover alone.
+    /// one. Transactions leads the wide one, then Round-ups and Risks, where
+    /// Move never covers it; Following leads the narrow one with the
+    /// Watchlist under it, so both stand on the first screen (owner,
+    /// 2026-12-19). **Nothing takes the whole row (owner, 2026-12-17):** a
+    /// full-width bar is the least bubble-like shape.
     static func columns(_ shown: [WalletSection]) -> (lead: [WalletSection], side: [WalletSection]) {
         let has = Set(shown)
-        let follows = has.contains(.following)
         var lead: [WalletSection] = [.activity]
         var side: [WalletSection] = []
         if has.contains(.roundUps) { lead.append(.roundUps) }
-        if follows { side.append(.following) }
-        if has.contains(.apps) { side.append(.apps) }
         if has.contains(.threats) { lead.append(.threats) }
-        if has.contains(.watchlist) { if follows { lead.append(.watchlist) } else { side.append(.watchlist) } }
+        if has.contains(.following) { side.append(.following) }
+        if has.contains(.watchlist) { side.append(.watchlist) }
+        if has.contains(.apps) { side.append(.apps) }
         return (lead, side)
     }
 }
