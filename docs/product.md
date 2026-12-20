@@ -599,8 +599,10 @@ as the Security page last found; "Check backup" before that), Privacy (Tor),
 Contacts, Data (where your things live: "This iPhone" or "Syncs with iCloud",
 never a count), App; Round-ups and Notifications are bare lines. Widths follow
 what a bubble holds and the narrow column starts lower. Your accounts also
-holds Linked accounts and watched tokens: Settings is what you set up, Home is
-what happened, a page is a report you open. Accounts are linked from the
+holds Linked accounts: Settings is what you set up, Home is what happened, a
+page is a report you open. Watched tokens are not accounts and are not there
+(2026-12-20): the Add bubble watches the first, Home's Watchlist card holds the
+rest. Accounts are linked from the
 catalogue, reached from Settings, the Add bubble and the Linked page; Home has
 no Apps door. On the phone Home scrolls only when its cards run past the screen; the Move
 button floats over its foot rather than pushing it (2026-12-19).

@@ -261,27 +261,22 @@ extension FeedScreen {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Your accounts' other two
+    // MARK: - Your accounts' linked apps
 
-    /// Linked apps and watched tokens, under your own accounts: Settings is
-    /// where you set up what Casberi reads (money only, 2026-12-19).
+    /// Linked apps, under your own accounts: Settings is where you set up
+    /// what Casberi reads (money only, 2026-12-19). Watched tokens left
+    /// (owner, 2026-12-20: not accounts): Home's Add bubble watches the first,
+    /// its Watchlist card holds the rest.
     @ViewBuilder
     var walletSettingsLinked: some View {
         let linked = homeLinkedSources
-        let watched = Watchlist.shared.tokens.count
         Section {
-            AccountPlate(name: String(localized: "Linked and watched"), glyph: "") {
+            AccountPlate(name: String(localized: "Linked"), glyph: "") {
                 AccountLine(label: String(localized: "Linked accounts"),
                             value: linked.isEmpty ? nil : "\(linked.count)",
                             end: linked.isEmpty ? .acts(String(localized: "Link")) : .opens,
                             action: {
                                 route.present(.apps)
-                            })
-                AccountLine(label: String(localized: "Watched tokens"),
-                            value: watched == 0 ? nil : "\(watched)",
-                            end: watched == 0 ? .acts(String(localized: "Watch")) : .opens,
-                            action: {
-                                if watched == 0 { feedSheet = .watchToken } else { chrome.walletSection = .watchlist }
                             })
             }
             // Air over the plate: the Following plate above ends flush with
