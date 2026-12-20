@@ -845,7 +845,19 @@ final class TacitStarfish {
             if f.message.contains("node fee") { return String(localized: "Add more than the fee") }
             if f.message.contains("no ETH price") || f.message.contains("price moved") { return String(localized: "No price for that right now. Try another amount") }
         }
-        return TacitAccount.words(error)
+        return unnamedWords(error)
+    }
+
+    /// **WHAT STARFISH SAID, NEVER THE CATCH-ALL (owner, 2026-12-19: "it just
+    /// goes in circles").** "Tacit could not be read" hid why a take-out
+    /// stopped. Tacit's wallet states its refusals in sentences, so an error
+    /// nothing here names is shown as it said it, and logged.
+    static func unnamedWords(_ error: Error) -> String {
+        let said = TacitAccount.words(error)
+        guard said == String(localized: "Tacit could not be read"), let f = error as? TacitEngineWire.Failure else { return said }
+        NSLog("tacitEngine| starfish | unnamed | %@ | %@", f.name, String(f.message.prefix(300)))
+        let message = f.message.trimmingCharacters(in: .whitespacesAndNewlines)
+        return message.isEmpty ? String(localized: "Starfish could not be read") : String(message.prefix(160))
     }
 
     /// A take-out's or send's, in its own words.
@@ -855,7 +867,7 @@ final class TacitStarfish {
             if f.message.contains("still landing") { return String(localized: "Wait for your last Starfish move to land") }
             if f.message.contains("name could not") || f.name == "BadAddress" { return String(localized: "That name or address could not be checked") }
         }
-        return TacitAccount.words(error)
+        return unnamedWords(error)
     }
 
     // MARK: - TAC from Tacit's first chain (2026-12-17; Tacit opened it)
