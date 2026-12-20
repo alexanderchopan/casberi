@@ -139,9 +139,56 @@ extension FeedScreen {
                 // not stand under it, a name and its figure.
                 // **HOME ENDS AT THE PLACES (money only, 2026-12-19):** the
                 // feed is these bubbles, no rows under them.
+                homeAskPrivateRow
                 homeActivityRows(visible)
             }
             .environment(\.rowPressGlows, true)
+        }
+    }
+
+    /// **THE ASK TO MAKE IT PRIVATE STANDS UNDER THE CARD (owner, 2026-12-20:
+    /// "below the card and above December"; "have it swipe").** Public money
+    /// that arrived on Ethereum, asked once whether to make it private: a door
+    /// into Send (2026-12-17). It stays until tapped or swiped away, and a
+    /// swipe says no for that arrival only.
+    @ViewBuilder
+    var homeAskPrivateRow: some View {
+        if let ask = HomeMoneyAsk.shared.ask {
+            let words = String(localized: "\(ask.symbol) arrived, in public")
+            let act = {
+                guard let draft = MoveSentence.privateDraft(symbol: ask.symbol, parts: nil,
+                                                           account: YourAccountDemo.shownAddress) else { return }
+                withAnimation(DS.Motion.standard) { HomeMoneyAsk.shared.ask = nil }
+                chrome.moveDraft = draft
+                chrome.moveTray = true
+            }
+            HStack(spacing: DS.Space.s2) {
+                AssetMark(name: ask.symbol, size: 20)
+                Text(verbatim: words)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: DS.Space.s2)
+                // Its word whole: the line beside it wraps instead.
+                DSReplyBubble(word: String(localized: "Make private"), action: act).fixedSize()
+            }
+            .padding(.horizontal, HomeWidgetShape.side)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: words))
+            .accessibilityAction(named: Text("Make private"), act)
+            .accessibilityAction(named: Text("Dismiss")) { HomeMoneyAsk.shared.ask = nil }
+            .listRowInsets(.init(top: DS.Space.s4, leading: HomeSlipPaper.margin,
+                                 bottom: 0, trailing: HomeSlipPaper.margin))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                Button {
+                    withAnimation(DS.Motion.standard) { HomeMoneyAsk.shared.ask = nil }
+                } label: {
+                    Text("Dismiss")
+                }
+                .tint(DS.step)
+            }
+            .transition(.opacity.combined(with: .offset(y: 8)))
         }
     }
 
@@ -1598,6 +1645,14 @@ enum HomeHeadShape {
     }
 }
 
+/// The arrival that asked whether to make its money private: set by the head
+/// when public Ethereum money lands, read by the row under the card.
+@MainActor @Observable
+final class HomeMoneyAsk {
+    static let shared = HomeMoneyAsk()
+    var ask: MoneyArrival?
+}
+
 struct HomeArrivalBalance: View {
     let balanceUSD: Double
     /// Private's or Public's sum while that is picked, in the balance's place.
@@ -1625,10 +1680,6 @@ struct HomeArrivalBalance: View {
     @State private var firstLine: MoneyArrival?
     /// One more for each arrival printed: the figure's identity.
     @State private var prints = 0
-    /// Public money that arrived on Ethereum, asked once whether to make
-    /// it private: a door into Send (2026-12-17), gone when tapped or
-    /// when Home is left.
-    @State private var askPrivate: MoneyArrival?
     @Environment(ShellChrome.self) private var chrome
 
     var body: some View {
@@ -1714,30 +1765,6 @@ struct HomeArrivalBalance: View {
                 }
                 .transition(.opacity.combined(with: .offset(y: 8)))
                 .accessibilityElement(children: .combine)
-            }
-            if let ask = askPrivate {
-                let words = String(localized: "\(ask.symbol) arrived, in public")
-                let act = {
-                    guard let draft = MoveSentence.privateDraft(symbol: ask.symbol, parts: nil,
-                                                               account: YourAccountDemo.shownAddress) else { return }
-                    withAnimation(DS.Motion.standard) { askPrivate = nil }
-                    chrome.moveDraft = draft
-                    chrome.moveTray = true
-                }
-                HStack(spacing: DS.Space.s2) {
-                    AssetMark(name: ask.symbol, size: 20)
-                    Text(verbatim: words)
-                        .dsText(.body20).foregroundStyle(DS.textSecondary)
-                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: DS.Space.s2)
-                    // Its word whole: the line beside it wraps instead.
-                    DSReplyBubble(word: String(localized: "Make private"), action: act).fixedSize()
-                }
-                .padding(.top, DS.Space.s2)
-                .transition(.opacity.combined(with: .offset(y: 8)))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: words))
-                .accessibilityAction(named: Text("Make private"), act)
             }
         }
         // A new balance asks whether money arrived. What was taken waits in
@@ -1838,7 +1865,7 @@ struct HomeArrivalBalance: View {
             if a.first { firstLine = a }
             // Ethereum alone: no private place takes a token on another network.
             if a.network == "Ethereum", MoveSentence.takesPrivately(a.symbol.uppercased()),
-               YourAccountDemo.shownAddress != nil { askPrivate = a }
+               YourAccountDemo.shownAddress != nil { HomeMoneyAsk.shared.ask = a }
         }
         try? await Task.sleep(for: .seconds(2))
         withAnimation(DS.Motion.fade) { plus = nil }
