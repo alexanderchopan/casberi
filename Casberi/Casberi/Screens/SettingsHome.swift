@@ -370,8 +370,11 @@ struct SettingsHome: View {
         // lists Library's box held that live nowhere else are their apps'
         // pages, each with its own way in, whether or not the app is yours.
         if name == "Contacts" { route.push(.contacts("")); return }
+        // A linked account opens its setup from this list, never its
+        // balances (owner, 2026-12-19).
         if let app = yours(name) {
-            openYours(app)
+            recents = LibraryRecents.add(app.name, to: recents)
+            openPage(app)
         } else {
             setup(name)
         }

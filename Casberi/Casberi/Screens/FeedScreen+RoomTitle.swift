@@ -188,8 +188,13 @@ extension FeedScreen {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) {
                     chrome.mergedScope[room] = nil
-                    // Home is the only place behind a page now (2026-12-19).
-                    chrome.openWallet()
+                    // Home is the only place behind a page now (2026-12-19):
+                    // a pushed Notes is popped, a room in the pager switches.
+                    if !route.path.isEmpty || route.sheet != nil {
+                        route.goBack()
+                    } else {
+                        chrome.openWallet()
+                    }
                 }
             }
         }
