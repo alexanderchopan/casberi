@@ -339,7 +339,9 @@ Make private and Bridge live inside those pages.
   your public account, or a private send to a pasted `tacit2:` address or
   .wei name, or one you saved after paying them (Starfish addresses are
   kept in Contacts by name); proved here, no Face ID; Tacit's fee leaves on
-  top.
+  top. The proof goes on behind the sheet (2026-12-20): from the hold the
+  sheet closes and the capsule says the rest, as Tacit's own send does; a
+  failure opens Take out again with its reason.
   **Moves land on their own:** each add, take-out and send is kept with its
   id at Starfish's leader for two days, asked after every wallet pass with
   no key, moves the balance and notifies when it lands (and stays in

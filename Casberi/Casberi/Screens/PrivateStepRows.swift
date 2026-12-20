@@ -468,6 +468,17 @@ struct MoveStepCapsule: View {
             withAnimation(DS.Motion.standard) { steps.bringBack() }
             chrome.moveTacitFarm = lpAsset
             chrome.moveTray = true
+        } else if steps.awayFrom == .starfishOut {
+            // Starfish's Take out again, the reason said once more: it opens
+            // fresh, as every Move page does.
+            let why = run.reason
+            let symbol = TacitStarfish.shared.takeOutSymbol
+            withAnimation(DS.Motion.standard) { steps.clearAway() }
+            if let symbol {
+                chrome.moveStarfishOut = symbol
+                chrome.moveTray = true
+            }
+            if let why { chrome.flash(why, tone: .failure, seconds: 6) }
         } else if steps.awayFrom == .tacitSwap || steps.awayFrom == .tacitJoin {
             // Swap or Earn again, the reason said once more: the page opens
             // fresh, as every Move page does.
@@ -546,7 +557,7 @@ struct MoveStepCapsule: View {
             return SlipHead(title: subject.name, line: String(localized: "Privately on Tacit"), stamp: String(localized: "Swapped"))
         case .tacitJoin:
             return SlipHead(title: subject.name, line: String(localized: "Tacit's farm"), stamp: String(localized: "Deposited"))
-        case .tacitOut, .tacitFarm, .earn, nil:
+        case .tacitOut, .starfishOut, .tacitFarm, .earn, nil:
             return SlipHead(title: subject.name, stamp: String(localized: "Done"))
         }
     }
@@ -633,6 +644,8 @@ struct MoveStepCapsule: View {
             return StepSubject(name: PoolsSwap.shared.pair, brand: "Privacy Pools")
         case .tacitIn, .tacitOut, .tacitFarm:
             return StepSubject(name: "Tacit", brand: "Tacit")
+        case .starfishOut:
+            return StepSubject(name: "Starfish", brand: "Tacit")
         case .tacitSwap:
             return StepSubject(name: "ETH → \(TacitSwap.shared.to ?? "TAC")", brand: "Tacit")
         case .tacitJoin:

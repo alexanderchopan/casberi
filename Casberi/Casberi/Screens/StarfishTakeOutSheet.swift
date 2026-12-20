@@ -71,7 +71,10 @@ struct StarfishTakeOutSheet: View {
         }, word: { foot })
         .animation(DS.Motion.standard, value: open)
         // Opens whole, as every private send: its deck clips in the short sheet.
-        .onAppear { chrome.moveTall = true }
+        .onAppear {
+            chrome.moveTall = true
+            starfish.onAway = { chrome.moveTray = false }
+        }
         .onChange(of: amount) { starfish.dropQuotes() }
         .onChange(of: payee) { starfish.dropQuotes() }
         .task { await starfish.readTerms() }
@@ -97,7 +100,10 @@ struct StarfishTakeOutSheet: View {
             starfish.sampleQuote(takeOut: symbol, amount: n)
         }
         #endif
-        .onDisappear { starfish.endTakeOut() }
+        .onDisappear {
+            starfish.onAway = nil
+            starfish.endTakeOut()
+        }
     }
 
     /// The amount's digits scramble while the proof is made.

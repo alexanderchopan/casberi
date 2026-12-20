@@ -748,6 +748,10 @@ final class TacitStarfish {
     /// After a quote over what you hold with the fee: the most that fits.
     private(set) var takeOutFits: Double?
     @ObservationIgnored private var takeOutTo: String?
+    /// The token being taken out, so a failure behind the sheet reopens it.
+    @ObservationIgnored private(set) var takeOutSymbol: String?
+    /// Closes the sheet once proving starts; nil where it stays.
+    @ObservationIgnored var onAway: (() -> Void)?
     @ObservationIgnored private var takeOutAmount: Double = 0
 
     var takeOutBusy: Bool {
@@ -816,18 +820,62 @@ final class TacitStarfish {
     /// Hold: proved here and handed to Starfish's leader; the block that
     /// takes it pays your account, or the other Starfish account. Nothing to
     /// sign with Face ID.
+    ///
+    /// **THE PROOF GOES ON BEHIND THE SHEET (user, 2026-12-20: "this proving
+    /// step should be happening in the background").** From the hold nobody
+    /// is asked for anything, so the sheet closes and the shell's capsule
+    /// says the rest, as Tacit's own send does (`TacitOut.tell`). A failure
+    /// opens Take out again with its reason.
     func sendTakeOut(symbol: String) async {
         guard case .quoted = takeOut else { return }
+        takeOutSymbol = symbol
         takeOut = .proving
+        let steps = PrivateSendSteps.shared
+        // Never over another move's run in its own page.
+        var away = false
+        if steps.run?.isRunning != true {
+            steps.forget(.move)
+            steps.begin(.move, plan: Self.takeOutPlan, quiet: true)
+            away = steps.sendAway(from: .starfishOut,
+                                  landed: takeOutTo == nil ? String(localized: "Back in your account")
+                                                           : String(localized: "Sent from Starfish"))
+            if away { onAway?() }
+        }
         do {
             let posted = try await TacitEngine.shared.starfishExitGo()
             add(Move(id: posted.id.isEmpty ? "local:" + UUID().uuidString : posted.id, kind: takeOutTo == nil ? .takeOut : .send,
                      symbol: symbol, amount: takeOutAmount, at: .now, to: takeOutTo.map { AddressTail.short($0) }))
-            takeOut = .sent
+            if away {
+                steps.mark(.sent, from: .starfishOut)
+                steps.finish(from: .starfishOut)
+                // Its sheet is gone: the next one opens fresh.
+                takeOut = .idle
+                stopEngineIfIdle()
+            } else {
+                takeOut = .sent
+            }
         } catch {
             await TacitEngine.shared.starfishDepositCancel()
-            takeOut = error is CancellationError ? .idle : .failed(Self.takeOutWords(error))
+            let cancelled = error is CancellationError
+            let words = Self.takeOutWords(error)
+            if away {
+                if !cancelled { steps.fail(words, from: .starfishOut, nothingMoved: true) }
+                else { steps.clearAway() }
+                takeOut = .idle
+                stopEngineIfIdle()
+            } else {
+                takeOut = cancelled ? .idle : .failed(words)
+            }
         }
+    }
+
+    /// Proving, then handing it to Starfish's leader.
+    @MainActor static var takeOutPlan: PrivateSendSteps.Plan {
+        PrivateSendSteps.Plan(steps: [
+            .proving,
+            PrivateSendSteps.Step(key: .sent, running: String(localized: "Handing to Starfish"),
+                                  done: String(localized: "Handed to Starfish")),
+        ])
     }
 
     static func amountText(_ v: Double, _ symbol: String) -> String {
