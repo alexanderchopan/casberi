@@ -1,5 +1,5 @@
 {
-  "readAt": "2026-12-19T23:46:35Z",
+  "readAt": "2026-12-19T23:55:31Z",
   "appId": "6788637831",
   "versions": {
     "IOS": {
@@ -17,17 +17,17 @@
           }
         }
       },
-      "inReview": {
+      "editable": {
         "id": "ac71e71a-50d4-4771-8d23-50bedc48a81c",
-        "version": "4.0.7",
-        "state": "WAITING_FOR_REVIEW",
+        "version": "5.0",
+        "state": "DEVELOPER_REJECTED",
         "locales": {
           "en-US": {
             "id": "b96cb34a-b231-46f2-81f5-435939124944",
-            "description": "Your life is scattered across apps and wallets.\nApps have what you need to know. Wallets have what you need to use.\nCasberi is a wallet with a feed.\nThe feed brings you what you need to get things done.\nThe wallet gives you the right account for every move.\nKeep it Moving, Privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and your transactions.\n\nBelow that is what's new: what needs you, and the newest thing from each app you've connected.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour apps in one place\n• Connect the apps you use and see the newest from each, grouped by kind.\n• Track what you pay for and when it renews.",
-            "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,feed,reader,ai,agent",
+            "description": "Your money is scattered across apps.\nCasberi is a wallet that shows you all of it and moves it privately.\nKeep it moving, privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and the accounts you linked.\n\nAround it is what's new: your transactions, what needs you, your risks and the tokens you watch.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour money accounts in one place\n• Link exchanges, cards and banks and see them counted in your total.\n• Track what you pay for and when it renews.",
+            "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody",
             "promotionalText": null,
-            "whatsNew": "Claim links, and a security and privacy pass across the wallet.\n\nWallet\n• Claim links: send USDC as a link, printable as a card\n• A claim link opens Casberi and claims into your private account\n• Private money shows what it has earned beside its rate\n• Risks says when a contract holding your money is paused or changes hands\n\nSecurity\n• Face ID guards private money, key reveals and recovery\n• A new face or a recovery onto the same phone waits 48 hours\n• Unusual fees are refused before anything is sent\n• Private notes are encrypted and kept out of backups\n\nPrivacy\n• Private money is never shown to an AI agent\n• Each transaction and wallet is read over its own Tor circuit\n• Nothing that names your address is read around Tor\n\nBugs\n• A running move shows once on Home\n• Long lines on a slip wrap instead of shrinking"
+            "whatsNew": "A more refined, focused design."
           }
         }
       }
@@ -61,9 +61,9 @@
         }
       }
     },
-    "inReview": {
+    "editable": {
       "id": "6127b5b8-a5e0-4e4a-a4c3-36a5da6333f4",
-      "state": "WAITING_FOR_REVIEW",
+      "state": "DEVELOPER_REJECTED",
       "locales": {
         "en-US": {
           "id": "d6be71de-450d-4b7c-abdf-4c40150e5552",
