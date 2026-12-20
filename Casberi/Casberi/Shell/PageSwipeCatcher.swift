@@ -175,6 +175,10 @@ struct PageSwipeCatcher: UIViewRepresentable {
         override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
             guard g === pan, let p = pan else { return true }
             guard enabled?() ?? false else { return false }
+            // A sheet or cover standing over the pager owns the hand. Asked of
+            // UIKit, never of a flag a screen sets: one torn down with its
+            // sheet up left the flag true and the swipe dead on every page.
+            guard host?.rootViewController?.presentedViewController == nil else { return false }
             // Clearly horizontal, or the scroll keeps it (the deck's gate).
             let v = p.velocity(in: p.view)
             guard abs(v.x) > abs(v.y) * 1.4 else { return false }

@@ -3095,8 +3095,7 @@ struct MainSurface: View {
             }
             .background {
                 PageSwipeCatcher(
-                    enabled: { !chrome.walkModalOpen && !chrome.walkSheetOpen
-                               && !chrome.walkInPushedRoom },
+                    enabled: { !chrome.walkModalOpen && !chrome.walkInPushedRoom },
                     move: { t in dragMove(t) },
                     step: { delta in step(delta) },
                     cancel: { dragCancel() })

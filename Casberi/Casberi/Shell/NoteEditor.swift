@@ -408,6 +408,7 @@ struct NoteEditor: UIViewRepresentable {
 
         @objc private func swiped(_ g: UISwipeGestureRecognizer) {
             guard let view, let at = listLine(at: g.location(in: view)) else { return }
+            parent.controller.lineSwipedAt = .now
             indent(at: at, by: g.direction == .right ? 1 : -1)
         }
 
@@ -620,6 +621,8 @@ struct NoteEditor: UIViewRepresentable {
 /// at the editor's cursor, and the page hears a tick to keep it at once.
 @MainActor
 final class NoteEditorController {
+    /// When a list line last took a swipe: that swipe is not the page's back.
+    var lineSwipedAt: Date?
     weak var coordinator: NoteEditor.Coordinator?
     /// A circle was ticked — the page saves it as it is made (§1099).
     var onTick: (() -> Void)?

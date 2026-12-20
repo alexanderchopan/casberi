@@ -473,12 +473,16 @@ struct NoteCaptureSheet: View {
         .onDisappear {
             if isRecording { stopAndKeep(closing: false) }
         }
-        // The swipe down the composer also has: keep, then go.
+        // The swipe down the composer also has: keep, then go. And the swipe
+        // right every page has, unless a list line just took it to indent.
         .gesture(
             DragGesture(minimumDistance: 24)
                 .onEnded { value in
-                    guard value.translation.height > 80,
-                          abs(value.translation.width) < value.translation.height else { return }
+                    let t = value.translation
+                    let down = t.height > 80 && abs(t.width) < t.height
+                    let back = t.width > 80 && abs(t.height) * 1.4 < t.width
+                        && editor.lineSwipedAt.map { Date().timeIntervalSince($0) > 1.5 } ?? true
+                    guard down || back else { return }
                     keepAndClose()
                 }
         )

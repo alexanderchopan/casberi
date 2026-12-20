@@ -1,13 +1,17 @@
 import SwiftUI
 import UIKit
 
-/// The edge swipe back, on a screen whose system back button is hidden
-/// (prd §767).
+/// The swipe back, on a screen whose system back button is hidden (prd §767).
 ///
 /// SwiftUI's `navigationBarBackButtonHidden(true)` also disables UIKit's
 /// interactive pop, and §767 hides that button on every pushed screen because
-/// the dock's leading seat is the back door. This probe hands the pop gesture a
-/// delegate that allows it whenever there is a frame to pop.
+/// the dock's leading seat is the back door. This probe hands the pop gestures
+/// a delegate that allows them whenever there is a frame to pop.
+///
+/// **BOTH POPS: THE EDGE AND THE PAGE (2026-12-20, user: "make sure swipe
+/// right gets back").** iOS 26 splits the pop in two: the edge one, and a
+/// content one that takes a swipe anywhere. Only the edge one was handed back,
+/// so a swipe across a pushed page did nothing but press the row under it.
 ///
 /// **One shared delegate, never one per screen.** A gesture's `delegate` is
 /// weak: a delegate owned by the probe would die with the popped screen, and a
@@ -25,9 +29,13 @@ struct DSSwipeBack: UIViewControllerRepresentable {
     final class Probe: UIViewController {
         override func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
-            guard let pop = navigationController?.interactivePopGestureRecognizer else { return }
-            pop.delegate = SwipeBackDelegate.shared
-            pop.isEnabled = true
+            guard let nav = navigationController else { return }
+            var pops = [nav.interactivePopGestureRecognizer]
+            if #available(iOS 26.0, *) { pops.append(nav.interactiveContentPopGestureRecognizer) }
+            for case let pop? in pops {
+                pop.delegate = SwipeBackDelegate.shared
+                pop.isEnabled = true
+            }
         }
     }
 }
@@ -41,10 +49,27 @@ private final class SwipeBackDelegate: NSObject, UIGestureRecognizerDelegate {
         while let next = responder {
             if let nav = next as? UINavigationController {
                 // A swipe during a push or pop is the other freeze.
-                return nav.viewControllers.count > 1 && nav.transitionCoordinator == nil
+                guard nav.viewControllers.count > 1, nav.transitionCoordinator == nil else { return false }
+                return gestureRecognizer === nav.interactivePopGestureRecognizer
+                    || Self.pullsBack(gestureRecognizer)
             }
             responder = next.next
         }
         return false
+    }
+
+    /// A pull across the page means back only when it is clearly rightward and
+    /// no sideways scroller owns it: the pager's own gate (`PageSwipeCatcher`).
+    private static func pullsBack(_ gesture: UIGestureRecognizer) -> Bool {
+        guard let pan = gesture as? UIPanGestureRecognizer else { return true }
+        let v = pan.velocity(in: pan.view)
+        guard v.x > 0, v.x > abs(v.y) * 1.4 else { return false }
+        var walk = pan.view?.hitTest(pan.location(in: pan.view), with: nil)
+        while let view = walk {
+            if let scroll = view as? UIScrollView,
+               scroll.contentSize.width > scroll.bounds.width + 1 { return false }
+            walk = view.superview
+        }
+        return true
     }
 }

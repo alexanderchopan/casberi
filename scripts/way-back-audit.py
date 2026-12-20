@@ -22,6 +22,9 @@ the usual way back OFF, and those are the four shapes this audit checks:
      foot, never the system's Back under the sheet's corner) or hides the
      back itself, as the shell's own stack does where the dock's seat is
      the way back (C then holds it to its swipe).
+  F. `DSSwipeBack` hands back BOTH pops (2026-12-20): the edge one, and iOS
+     26's content one that takes a swipe anywhere. With only the edge one, a
+     swipe across a pushed page pressed the row under it and went nowhere.
 
 What it does NOT check: that the dock's seat actually draws on a pushed screen,
 or that a close control is reachable on screen. Those are runtime facts, for
@@ -58,6 +61,8 @@ ESCAPE = re.compile(r"\bdismiss\s*\(\s*\)|\.dsSheetDismiss\b|\bonCancel\b")
 SWIPE_BACK = re.compile(r"\bDSSwipeBack\s*\(")
 DESTINATION = re.compile(r"\.navigationDestination\s*\(")
 SHEET_STEP = re.compile(r"\.dsSheetStep\s*\(\s*\)")
+BOTH_POPS = ("interactivePopGestureRecognizer",
+             "interactiveContentPopGestureRecognizer")
 # How many lines after a hidden back button its swipe may sit.
 SWIPE_WINDOW = 3
 
@@ -222,6 +227,15 @@ def audit(paths):
                     f"hidden back — in a sheet it draws the system's Back "
                     f"under the sheet's corner (prd §1304)")
 
+        # F. The probe that turns the swipe back on.
+        if re.search(r"\bstruct\s+DSSwipeBack\b", code):
+            body = block(code, code.index("{", code.index("DSSwipeBack")))
+            for name in BOTH_POPS:
+                if not re.search(rf"\.{name}\b(?!\s*===)", body):
+                    findings.append(
+                        f"{rel(path)}: DSSwipeBack does not hand back {name} — "
+                        f"a swipe right would not leave a pushed page")
+
         # D. UIKit's spelling of B.
         if path.name not in ALLOWED:
             for m in MODAL.finditer(code):
@@ -276,6 +290,11 @@ def self_test():
             ("x.navigationDestination(for: N.self) { n in\n"
              "    Room(n).navigationBarBackButtonHidden(true)\n"
              "        .background(DSSwipeBack())\n}\n", False),
+        "a swipe-back probe that hands back both pops":
+            ("struct DSSwipeBack {\n    func f(n: N) { a = [n.interactivePopGestureRecognizer,\n"
+             "        n.interactiveContentPopGestureRecognizer] }\n}\n", False),
+        "a swipe-back probe with the edge pop alone":
+            ("struct DSSwipeBack {\n    func f(n: N) { a = n.interactivePopGestureRecognizer }\n}\n", True),
         "the step named only in a comment is not the step":
             ("x.navigationDestination(for: N.self) {\n"
              "    Room($0) // .dsSheetStep()\n}\n", True),
@@ -306,4 +325,5 @@ if __name__ == "__main__":
             print(f"  {p}")
         sys.exit(1)
     print("✓ way back: every cover closes, every sheet swipes, every hidden "
-          "back button keeps its swipe, every push names its way back")
+          "back button keeps its swipe, every push names its way back, "
+          "both pops are on")
