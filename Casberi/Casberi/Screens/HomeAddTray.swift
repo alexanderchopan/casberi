@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// What Home's + can add (money only, 2026-12-19), in the order
-/// the tray lists them: Tacit leads.
+/// What Home's + can add, in the order the tray lists them: what people add
+/// most first, Tacit (the rarest) last (owner, 2026-12-20).
 enum HomeAddItem: String, CaseIterable, Identifiable {
-    case tacit, follow, watch, subscription, goal, roundUps, link
+    case follow, link, subscription, watch, goal, roundUps, tacit
     var id: String { rawValue }
 
     /// **NOUNS FIRST, THE VERB LAST (owner, 2026-12-20: "focus on the nouns,
@@ -20,15 +20,19 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         }
     }
 
-    var glyph: String {
+    /// **WHAT IT GIVES YOU, ONE SMALL LINE (owner, 2026-12-20: "say something
+    /// about earn on aave in privacy pools").** The follow-up question that
+    /// used to say it is gone, so the row does. A goal already set is changed,
+    /// never added twice.
+    func line(goalSet: Bool) -> String {
         switch self {
-        case .tacit: "key"
-        case .follow: "eye"
-        case .watch: "chart.line.uptrend.xyaxis"
-        case .subscription: "repeat"
-        case .goal: "target"
-        case .roundUps: "arrow.up.circle"
-        case .link: "link"
+        case .follow: String(localized: "Follow any address")
+        case .link: String(localized: "An app or a bank")
+        case .subscription: String(localized: "Track what renews")
+        case .watch: String(localized: "Follow a price")
+        case .goal: goalSet ? String(localized: "Change your goal") : String(localized: "A target for your private balance")
+        case .roundUps: String(localized: "Earn on Aave in Privacy Pools")
+        case .tacit: String(localized: "Read your private balance")
         }
     }
 }
@@ -45,7 +49,7 @@ struct HomeAddTray: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        DSTray(title: String(localized: "Add"), height: CGFloat(210 + items.count * 64)) {
+        DSTray(title: String(localized: "Add"), height: CGFloat(210 + items.count * 76)) {
             VStack(alignment: .leading, spacing: DSBubble.gap) {
                 Text(verbatim: String(localized: "What do you want to add?"))
                     .dsText(.body20)
@@ -63,13 +67,19 @@ struct HomeAddTray: View {
                             pick(item)
                         } label: {
                             HStack(spacing: DS.Space.s3) {
-                                Image(systemName: item.glyph).dsGlyph(.body).foregroundStyle(DS.moveInk)
-                                    .frame(width: 34)
-                                Text(verbatim: item.noun).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: item.noun).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                                    Text(verbatim: item.line(goalSet: SavingsGoalStore.shared.goal != nil))
+                                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                                 Spacer(minLength: 0)
+                                // It opens a page: a chevron says so, grey (owner: no glyphs).
+                                Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
                             }
                             .padding(.horizontal, DSThreadBubble.padH)
-                            .frame(minHeight: 60)
+                            .padding(.vertical, DS.Space.s2)
+                            .frame(minHeight: 72)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(RowPress())
