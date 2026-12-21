@@ -3186,6 +3186,13 @@ struct MainSurface: View {
             // notice, so the rail is untouched.
             .onReceive(NotificationCenter.default.publisher(
                 for: UIResponder.keyboardWillShowNotification)) { note in
+                // **A SHEET OWNS ITS KEYBOARD (2026-12-20, owner: Wallet and
+                // Savings goal froze from +; crash reports, builds 1217 on).**
+                // Folding the band away re-laid out the whole room under the
+                // sheet on each keyboard frame, and on a real wallet's data
+                // that ran past the watchdog. The band is under the sheet and
+                // unseen, so it keeps its place until the sheet goes.
+                guard !chrome.walkSheetOpen, route.sheet == nil else { return }
                 let frame = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey]
                              as? NSValue)?.cgRectValue ?? .zero
                 let up = frame.height >= ShellChrome.keyboardFloor

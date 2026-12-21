@@ -907,3 +907,4 @@ and the one-line definition. Still open:
    page behind Statement, and Statement is the page Spending was.)
    (Asked of the wallet design session, 2026-12-05.)
 - Linked rows match Track a subscription rows (2026-12-20): mark, name, a grey category line, a + to add and a grey check once linked; the word "Linked" is retired. The search stays at the top, because it is the app-wide search.
+- Settings is one list (2026-12-20): one card of rows, each a name, an optional grey line, its state at the trailing edge and a chevron; a state keeps its ink. Home keeps its offset bubbles, because it is the chat. A sheet owns its keyboard: the shell's band does not fold away while one is up (Wallet and Savings goal froze from + otherwise).
