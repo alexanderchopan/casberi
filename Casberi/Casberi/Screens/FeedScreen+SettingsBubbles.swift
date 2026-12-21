@@ -18,17 +18,20 @@ final class SettingsBackup {
     func last(_ account: String?) -> Bool? { account.flatMap { found[$0.lowercased()] } }
 }
 
-/// **SETTINGS IS ONE LIST (owner, 2026-12-20: "settings looks better as one
-/// list"; "if the app is hard to scan it means the design isn't working").**
-/// One card of rows, every setting the same shape: its name, a grey line
-/// where it has one, its state at the trailing edge, a chevron. A state keeps
-/// its ink (Backed up is green). Home keeps its offset bubbles: it is the
-/// chat, and this is where you look something up.
+/// **SETTINGS IS TOLD AND ANSWERED (owner, 2026-12-20: "i like E w/ F").**
+/// Each setting is a pair: its name a told bubble on the left, its state your
+/// answer on the right a step lower, with tapbacks on the answer's corner
+/// (the marks of what it holds). Names read down one edge, states down the
+/// other, so it still scans. When the account is not backed up, Casberi says
+/// so first and "Back up" is the reply, and the Security answer turns orange.
+/// Home keeps its offset bubbles for what is happening; this is where you
+/// look something up.
 extension FeedScreen {
     @ViewBuilder
     var walletSettingsBubbles: some View {
         Section {
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
+                settingsProblem
                 settingsAccountsRow
                 settingsContactsRow
                 settingsRoundUpsRow
@@ -38,7 +41,7 @@ extension FeedScreen {
                 settingsNotificationsRow
                 settingsAppRow
             }
-            .background(DSBubble.news, in: RoundedRectangle(cornerRadius: DSBubble.radius, style: .continuous))
+            // The tapbacks' top half.
             .padding(.top, DS.Space.s4)
             .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: DS.Space.s6,
                                  trailing: HomeSlipPaper.margin))
@@ -50,35 +53,80 @@ extension FeedScreen {
         .environment(\.rowPressGlows, true)
     }
 
+    /// The one thing that needs you, said first: told, and answered by the
+    /// act. Only an account that is not backed up speaks here.
+    @ViewBuilder
+    private var settingsProblem: some View {
+        if let account = YourAccountDemo.shownAddress, !homeSetupPending,
+           (!DemoMode.isActive && !PrivateRootKey.iCloudSignedIn
+            ? true : SettingsBackup.shared.last(account) == false) {
+            VStack(alignment: .trailing, spacing: DS.Space.s2) {
+                Text("Your account isn’t backed up yet.")
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
+                    .padding(.horizontal, HomeWidgetShape.side).padding(.vertical, DS.Space.s3)
+                    .background(HomeSlipPaper.fill, in: DSBubble.told(HomeWidgetShape.corner))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button {
+                    DSHaptic.selection()
+                    chrome.walletSection = .settingsSecurity
+                } label: {
+                    Text("Back up").dsText(.heading20).foregroundStyle(DS.pickInk)
+                        .padding(.horizontal, DS.Space.s3).frame(minHeight: DS.Hit.min)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(RowPress())
+            }
+        }
+    }
+
     // MARK: - The rows, top to bottom
 
-    /// One row: name (and a grey line), the state, a chevron.
-    private func settingsRow(_ name: String, line: String? = nil, value: String, ink: Color = DS.textSecondary,
-                             action: @escaping () -> Void) -> some View {
-        Button {
+    /// One pair: the name told, the state answered, a step lower, the
+    /// tapbacks on the answer's corner. The whole pair is one door.
+    private func settingsRow<Marks: View>(_ name: String, line: String? = nil, value: String,
+                                          ink: Color = DS.textSecondary,
+                                          @ViewBuilder marks: () -> Marks = { EmptyView() },
+                                          action: @escaping () -> Void) -> some View {
+        let beside = typeSize <= .xLarge
+        let layout = beside ? AnyLayout(HStackLayout(alignment: .top, spacing: DS.Space.s2))
+                            : AnyLayout(VStackLayout(alignment: .leading, spacing: DS.Space.s2))
+        return Button {
             DSHaptic.selection()
             action()
         } label: {
-            HStack(spacing: DS.Space.s3) {
+            layout {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: name).dsText(.heading20).foregroundStyle(DS.textPrimary)
                     if let line {
                         Text(verbatim: line).dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     }
                 }
-                Spacer(minLength: DS.Space.s2)
+                .padding(.horizontal, HomeWidgetShape.side).padding(.vertical, DS.Space.s3)
+                .background(HomeSlipPaper.fill, in: DSBubble.told(HomeWidgetShape.corner))
+                .layoutPriority(1)
+                if beside { Spacer(minLength: DS.Space.s2) }
                 Text(verbatim: value).dsText(.body20).foregroundStyle(ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
-                    .accessibilityHidden(true)
+                    .padding(.horizontal, HomeWidgetShape.side).padding(.vertical, DS.Space.s3)
+                    .background(DSBubble.step, in: DSBubble.reply(HomeWidgetShape.corner))
+                    .homeTapback(marks)
+                    .padding(.top, beside ? DS.Space.s4 : 0)
+                    .frame(maxWidth: beside ? nil : .infinity, alignment: .trailing)
             }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.vertical, DS.Space.s2)
-            .frame(minHeight: 64)
             .contentShape(Rectangle())
         }
-        .buttonStyle(RowPress())
+        .buttonStyle(PressSpring())
         .accessibilityElement(children: .combine)
+    }
+
+    /// A tapback with a glyph where the thing has no mark of its own.
+    private func settingsGlyphTapback(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .dsGlyph(.tick).foregroundStyle(DS.textSecondary)
+            .frame(width: HomeWidgetShape.tapback, height: HomeWidgetShape.tapback)
+            .background(Circle().fill(DS.fillFaint))
+            .homeTapbackRing()
+            .accessibilityHidden(true)
     }
 
     private var settingsAccountsRow: some View {
@@ -88,14 +136,36 @@ extension FeedScreen {
                            line: account != nil ? String(localized: "Safe · public") : nil,
                            value: privately.isEmpty ? String(localized: "None yet")
                                 : privately.count == 1 ? String(localized: "1 private")
-                                : String(localized: "\(privately.count) private")) {
+                                : String(localized: "\(privately.count) private"),
+                           marks: {
+            HStack(spacing: HomeWidgetShape.tapbackOverlap) {
+                if account != nil {
+                    ReceiveMark(image: "brand-safe", side: HomeWidgetShape.tapback).homeTapbackRing()
+                }
+                ForEach(privately.prefix(4)) { place in
+                    BridgeIcon(name: place.name, size: HomeWidgetShape.tapback)
+                        .clipShape(Circle()).homeTapbackRing()
+                }
+            }
+            .accessibilityHidden(true)
+        }) {
             chrome.walletSection = .settingsAccounts
         }
     }
 
     private var settingsContactsRow: some View {
         let count = AddressBook.shared.all.count
-        return settingsRow(String(localized: "Contacts"), value: count == 0 ? "" : "\(count)") {
+        let people = AddressBook.shared.all
+        return settingsRow(String(localized: "Contacts"), value: count == 0 ? String(localized: "None yet") : "\(count)",
+                           marks: {
+            HStack(spacing: HomeWidgetShape.tapbackOverlap) {
+                ForEach(people.prefix(2)) { entry in
+                    WalletFace(address: entry.address, size: DS.Face.ledger, circular: true)
+                        .clipShape(Circle()).homeTapbackRing()
+                }
+            }
+            .accessibilityHidden(true)
+        }) {
             route.push(.contacts(""))
         }
     }
@@ -105,7 +175,11 @@ extension FeedScreen {
     private var settingsRoundUpsRow: some View {
         if YourAccountDemo.shownAddress != nil {
             settingsRow(String(localized: "Round-ups"),
-                        value: RoundUps.setting.on ? "$\(RoundUps.setting.step)" : String(localized: "Off")) {
+                        value: RoundUps.setting.on ? "$\(RoundUps.setting.step)" : String(localized: "Off"),
+                        marks: {
+                BridgeIcon(name: "Privacy Pools", size: HomeWidgetShape.tapback)
+                    .clipShape(Circle()).homeTapbackRing().accessibilityHidden(true)
+            }) {
                 chrome.walletSection = .settingsSaving
             }
         }
@@ -124,11 +198,13 @@ extension FeedScreen {
                             : backedUp == nil ? String(localized: "Check backup")
                             : backedUp == true ? String(localized: "Backed up") : String(localized: "Not backed up"),
                         ink: pending || backedUp == false ? DS.attentionInk
-                            : backedUp == true ? DS.confirmInk : DS.textSecondary) {
+                            : backedUp == true ? DS.confirmInk : DS.textSecondary,
+                        marks: { settingsGlyphTapback("lock.fill") }) {
                 chrome.walletSection = .settingsSecurity
             }
         } else {
-            settingsRow(String(localized: "Security"), value: String(localized: "Create account"), ink: DS.pickInk) {
+            settingsRow(String(localized: "Security"), value: String(localized: "Create account"), ink: DS.pickInk,
+                        marks: { settingsGlyphTapback("lock.fill") }) {
                 chrome.moveTray = true
             }
         }
@@ -136,27 +212,31 @@ extension FeedScreen {
 
     private var settingsDataRow: some View {
         settingsRow(String(localized: "Data"),
-                    value: UserDefaults.standard.bool(forKey: "icloud.sync") ? String(localized: "Syncs with iCloud") : String(localized: "This iPhone")) {
+                    value: UserDefaults.standard.bool(forKey: "icloud.sync") ? String(localized: "Syncs with iCloud") : String(localized: "This iPhone"),
+                    marks: { settingsGlyphTapback(UserDefaults.standard.bool(forKey: "icloud.sync") ? "icloud.fill" : "iphone") }) {
             route.push(.settingsPage(.data))
         }
     }
 
     private var settingsPrivacyRow: some View {
-        settingsRow(String(localized: "Privacy"), value: "Tor \(TorFact.word(TorStatus.shared.state))") {
+        settingsRow(String(localized: "Privacy"), value: "Tor \(TorFact.word(TorStatus.shared.state))",
+                    marks: { settingsGlyphTapback("shield.fill") }) {
             chrome.walletSection = .settingsPrivacy
         }
     }
 
     private var settingsNotificationsRow: some View {
         settingsRow(String(localized: "Notifications"),
-                    value: Notifications.settings.anyOn ? String(localized: "On") : String(localized: "Off")) {
+                    value: Notifications.settings.anyOn ? String(localized: "On") : String(localized: "Off"),
+                    marks: { settingsGlyphTapback("bell.fill") }) {
             route.push(.settingsPage(.notifications))
         }
     }
 
     private var settingsAppRow: some View {
         settingsRow(String(localized: "App"),
-                    value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "") {
+                    value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
+                    marks: { CasberiAppIcon(size: HomeWidgetShape.tapback).accessibilityHidden(true) }) {
             chrome.walletSection = .settingsApp
         }
     }
