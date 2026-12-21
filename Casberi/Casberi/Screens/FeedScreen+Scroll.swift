@@ -613,12 +613,32 @@ extension FeedScreen {
     /// outside it; `walletFeedRows` is the Wallet's newest by itself. The
     /// list's rows lead, so a move that has just landed shows before the
     /// task reads again.
+    ///
+    /// **ONCE PER CHANGE, NOT ONCE PER PASS (2026-12-20, owner's phone: tapping
+    /// Watchlist token froze the app; two watchdog reports, both inside Home's
+    /// body).** This walks every visible thing, reading two persisted
+    /// properties each, and Home asks it four times per pass; a keyboard
+    /// rising under a sheet re-runs the pass again and again. Keyed on what
+    /// `derivationKey` keys the grouping on (O(1) on All) plus the Wallet's own
+    /// fetch, so a pass that changed nothing reads it back.
     func activityMoneyRows(_ visible: [Thing]) -> [Thing] {
+        var h = Hasher()
+        h.combine(derivationKey(visible))
+        h.combine(filter.tag)
+        h.combine(walletFeedRows.count)
+        h.combine(walletFeedRows.first?.id)
+        let key = h.finalize()
+        if memo.moneyKey == key { return memo.money.filter(\.isLive) }
         let listed = visible.filter { $0.isLive && Self.scrollCategory(ofSource: $0.source) == CategoryFold.walletRoom }
         // A pick in the list's own filter (a tag) is the list's alone.
-        guard filter.tag == "All" else { return listed }
-        var seen = Set(listed.map(\.id))
-        return listed + walletFeedRows.live.filter { seen.insert($0.id).inserted }
+        var rows = listed
+        if filter.tag == "All" {
+            var seen = Set(listed.map(\.id))
+            rows = listed + walletFeedRows.live.filter { seen.insert($0.id).inserted }
+        }
+        memo.moneyKey = key
+        memo.money = rows
+        return rows
     }
 
     /// The Wallet's newest rows, one bounded fetch from the Feed's `.task`,

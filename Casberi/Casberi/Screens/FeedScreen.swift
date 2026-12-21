@@ -730,6 +730,9 @@ struct FeedScreen: View {
         /// than comparing against `key` alone, because `key` is itself
         /// optional and `nil == nil` would read as a hit forever.
         var watchedKey: Int??
+        /// `activityMoneyRows` against its own key (Home asks it four times a pass).
+        var moneyKey: Int?
+        var money: [Thing] = []
     }
     @State var memo = DerivationMemo()
 
