@@ -55,6 +55,7 @@ struct HomeAddTray: View {
     @State private var typed = ""
     @State private var dated = false
     @State private var by: Date = Calendar.current.date(byAdding: .month, value: 3, to: .now) ?? .now
+    @State private var step = 1
     @FocusState private var focused: Bool
 
     private var dollars: Double? { SavingsGoal.dollars(typed: typed) }
@@ -70,6 +71,8 @@ struct HomeAddTray: View {
                     told(String(localized: "What do you want to add?"))
                     if chosen == .goal {
                         goalThread
+                    } else if chosen == .roundUps {
+                        roundUpsThread
                     } else {
                         list
                     }
@@ -97,6 +100,9 @@ struct HomeAddTray: View {
                         if let day = goal?.by { by = day }
                         chosen = .goal
                         focused = true
+                    } else if item == .roundUps {
+                        step = RoundUps.setting.step == 5 ? 5 : 1
+                        chosen = .roundUps
                     } else {
                         pick(item)
                     }
@@ -199,6 +205,71 @@ struct HomeAddTray: View {
         if goalSet {
             DSDoorRow(icon: "trash", label: "Remove goal", role: .destructive) {
                 withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(nil) }
+                dismiss()
+            }
+        }
+    }
+
+    // MARK: - Round-ups, in the thread
+
+    /// Your answer, the question with what it earns, the step as two rows and
+    /// the reply. On, it says so and the reply keeps or changes the step.
+    @ViewBuilder private var roundUpsThread: some View {
+        let on = RoundUps.setting.on
+        Button {
+            DSHaptic.selection()
+            chosen = nil
+        } label: {
+            Text(verbatim: HomeAddItem.roundUps.noun)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
+                .padding(.horizontal, DSThreadBubble.padH)
+                .padding(.vertical, DSThreadBubble.padV)
+                .background(DSBubble.quiet, in: DSBubble.reply(DSThreadBubble.radius))
+        }
+        .buttonStyle(RowPress())
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .accessibilityHint(Text("Choose something else"))
+        told(on ? String(localized: "Round-ups are on. Change the amount?")
+                : String(localized: "Round up each payment and earn on Aave in Privacy Pools?"))
+            .padding(.top, DS.Space.s2)
+        VStack(spacing: 0) {
+            ForEach([1, 5], id: \.self) { value in
+                Button {
+                    DSHaptic.selection()
+                    step = value
+                } label: {
+                    HStack {
+                        Text(verbatim: String(localized: "Next $\(value)")).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                        Spacer(minLength: 0)
+                        if step == value {
+                            Image(systemName: "checkmark").dsGlyph(.body).foregroundStyle(DS.pickInk)
+                        }
+                    }
+                    .padding(.horizontal, DSThreadBubble.padH)
+                    .frame(minHeight: 60)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(RowPress())
+            }
+        }
+        .padding(.vertical, DS.Space.s1)
+        .background(DSBubble.news, in: RoundedRectangle(cornerRadius: DSBubble.radius, style: .continuous))
+        Button {
+            var setting = RoundUps.setting.simple
+            setting.on = true
+            setting.step = step
+            RoundUps.setting = setting
+            DSHaptic.success()
+            dismiss()
+        } label: {
+            MoveSentence.actCard(on ? String(localized: "Save") : String(localized: "Turn on"), on: true)
+        }
+        .buttonStyle(PressSpring())
+        if on {
+            DSDoorRow(icon: "xmark", label: "Turn off", role: .destructive) {
+                var setting = RoundUps.setting
+                setting.on = false
+                RoundUps.setting = setting
                 dismiss()
             }
         }
