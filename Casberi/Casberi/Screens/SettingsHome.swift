@@ -281,13 +281,20 @@ struct SettingsHome: View {
             DSHaptic.selection()
             openFromFolder(name)
         } label: {
-            DSFeedRow(name: name) {
+            // **ONE ROW WITH TRACK A SUBSCRIPTION (2026-12-20, owner: "more
+            // cohesive w/ subscriptions"):** the mark, the name, a grey line
+            // under it, a + to add and a grey check once it is yours; the
+            // word "Linked" is retired.
+            DSFeedRow(name: name, line: BridgeCatalog.category(forSource: name).map { Text(verbatim: $0) }) {
                 BridgeIcon(name: name, size: DS.Face.row, circular: true)
             } trailing: {
-                if isYours(name) {
-                    Text("Linked").dsText(.subhead15).foregroundStyle(DS.textSecondary)
-                }
+                let linked = isYours(name)
+                Image(systemName: linked ? "checkmark" : "plus")
+                    .dsGlyph(.body)
+                    .foregroundStyle(linked ? DS.textTertiary : DS.pickInk)
+                    .dsSymbolSwap(linked)
             }
+            .frame(minHeight: DSFeed.headHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())

@@ -906,3 +906,4 @@ and the one-line definition. Still open:
    with pages behind it, as above. (Settled 2026-12-06: Subscriptions is a
    page behind Statement, and Statement is the page Spending was.)
    (Asked of the wallet design session, 2026-12-05.)
+- Linked rows match Track a subscription rows (2026-12-20): mark, name, a grey category line, a + to add and a grey check once linked; the word "Linked" is retired. The search stays at the top, because it is the app-wide search.
