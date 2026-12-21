@@ -120,6 +120,16 @@ struct MakePrivateChat: View {
                     aimed = nil
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { reader.scrollTo("end", anchor: .bottom) }
                 }
+                // **A TAP ON A PLACE ADDS YOUR ANSWER AND ITS BUTTON BELOW (owner,
+                // 2026-12-20: "i thought it was broken").** The thread follows
+                // what it adds, once the new rows have laid out.
+                .onChange(of: aimed) { _, now in
+                    guard now != nil else { return }
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(120))
+                        withAnimation(reduceMotion ? nil : DS.Motion.standard) { reader.scrollTo("end", anchor: .bottom) }
+                    }
+                }
             }
         }, word: { EmptyView() })
         .animation(reduceMotion ? nil : ReceiveDeck.open, value: chosen)
