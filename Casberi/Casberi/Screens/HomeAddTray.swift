@@ -20,6 +20,16 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         }
     }
 
+    /// What Casberi asks once the noun is answered, for those that stay in the thread.
+    var ask: String {
+        switch self {
+        case .follow: String(localized: "Whose wallet?")
+        case .watch: String(localized: "Which token?")
+        case .subscription: String(localized: "What do you pay for?")
+        default: ""
+        }
+    }
+
     /// **WHAT IT GIVES YOU, ONE SMALL LINE (owner, 2026-12-20: "say something
     /// about earn on aave in privacy pools").** The follow-up question that
     /// used to say it is gone, so the row does. A goal already set is changed,
@@ -46,6 +56,8 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
 /// Round-ups are the account's, so only once you have one.
 struct HomeAddTray: View {
     let items: [HomeAddItem]
+    /// What your account holds, for the Watchlist step.
+    var held: [WatchTokenSheet.Held] = []
     let pick: (HomeAddItem) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -58,6 +70,9 @@ struct HomeAddTray: View {
     @State private var step = 1
     @FocusState private var focused: Bool
 
+    /// The nouns whose search stands in the thread under your answer.
+    private var inThread: Bool { chosen == .watch || chosen == .follow || chosen == .subscription }
+
     private var dollars: Double? { SavingsGoal.dollars(typed: typed) }
     private var goalSet: Bool { SavingsGoalStore.shared.goal != nil }
 
@@ -65,7 +80,22 @@ struct HomeAddTray: View {
         // **FULL HEIGHT (owner, 2026-12-20; prd §657):** a sheet with a field
         // that is shorter than the screen is pushed up by the keyboard, and
         // Home is laid out again on every frame of it.
-        DSTray(title: String(localized: "Add"), height: 640, detents: [.large]) {
+        DSTray(title: String(localized: "Add"), height: 640, detents: [.large], scrollsItself: inThread) {
+            if let inline = chosen, inThread {
+                VStack(alignment: .leading, spacing: DSBubble.gap) {
+                    VStack(alignment: .leading, spacing: DSBubble.gap) {
+                        told(String(localized: "What do you want to add?"))
+                        answer(inline)
+                        told(inline.ask)
+                    }
+                    .padding(.bottom, DS.Space.s2)
+                    switch inline {
+                    case .watch: WatchTokenSheet(held: held).inThread()
+                    case .follow: WalletFollowSheet().inThread()
+                    default: SubscriptionAddTray().inThread()
+                    }
+                }
+            } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: DSBubble.gap) {
                     told(String(localized: "What do you want to add?"))
@@ -80,6 +110,7 @@ struct HomeAddTray: View {
                 .padding(.bottom, DS.Space.trayFoot)
             }
             .scrollDismissesKeyboard(.interactively)
+            }
         }
         .animation(reduceMotion ? nil : DS.Motion.standard, value: chosen)
         .animation(reduceMotion ? nil : DS.Motion.standard, value: dated)
@@ -100,6 +131,8 @@ struct HomeAddTray: View {
                         if let day = goal?.by { by = day }
                         chosen = .goal
                         focused = true
+                    } else if item == .watch || item == .follow || item == .subscription {
+                        chosen = item
                     } else if item == .roundUps {
                         step = RoundUps.setting.step == 5 ? 5 : 1
                         chosen = .roundUps
@@ -273,6 +306,23 @@ struct HomeAddTray: View {
                 dismiss()
             }
         }
+    }
+
+    /// Your answer on your side; a tap brings the list back.
+    private func answer(_ item: HomeAddItem) -> some View {
+        Button {
+            DSHaptic.selection()
+            chosen = nil
+        } label: {
+            Text(verbatim: item.noun)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
+                .padding(.horizontal, DSThreadBubble.padH)
+                .padding(.vertical, DSThreadBubble.padV)
+                .background(DSBubble.quiet, in: DSBubble.reply(DSThreadBubble.radius))
+        }
+        .buttonStyle(RowPress())
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .accessibilityHint(Text("Choose something else"))
     }
 
     private func told(_ words: String) -> some View {

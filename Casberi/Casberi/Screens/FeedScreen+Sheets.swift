@@ -278,7 +278,7 @@ extension FeedScreen {
         case .watchToken:
             WatchTokenSheet(held: walletHeldTokens)
         case .homeAdd:
-            HomeAddTray(items: homeAddable) { pick in
+            HomeAddTray(items: homeAddable, held: walletHeldTokens) { pick in
                 // The pick's own sheet rises once this one has gone (§872).
                 feedSheet = nil
                 Task { @MainActor in
@@ -294,6 +294,8 @@ extension FeedScreen {
                     }
                 }
             }
+            .environment(chrome)
+            .environment(bridges)
         case .savingsGoal:
             SavingsGoalTray()
         case .ownNodes:

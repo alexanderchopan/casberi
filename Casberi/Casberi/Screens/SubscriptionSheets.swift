@@ -222,10 +222,20 @@ struct SubscriptionAddTray: View {
         var site: String?
     }
 
+    /// Standing in the Add thread rather than a tray of its own.
+    var embedded = false
+    func inThread() -> Self { var copy = self; copy.embedded = true; return copy }
+
     var body: some View {
-        DSTray(title: editing == nil ? SubscriptionWords.track : String(localized: "Edit"),
-               height: 640, detents: [.large], scrollsItself: true) {
-            if let picked { form(picked) } else { list }
+        Group {
+            if embedded {
+                if let picked { form(picked) } else { list }
+            } else {
+                DSTray(title: editing == nil ? SubscriptionWords.track : String(localized: "Edit"),
+                       height: 640, detents: [.large], scrollsItself: true) {
+                    if let picked { form(picked) } else { list }
+                }
+            }
         }
         .task {
             if prefill != nil, picked != nil, editing == nil { focus = .price }

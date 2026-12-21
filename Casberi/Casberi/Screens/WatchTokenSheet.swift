@@ -43,16 +43,16 @@ struct WatchTokenSheet: View {
     private var list: Watchlist { Watchlist.shared }
     private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    /// Standing in the Add thread rather than a tray of its own (owner,
+    /// 2026-12-20: "it could be in the page instead of leaving to a new page").
+    var embedded = false
+    func inThread() -> Self { var copy = self; copy.embedded = true; return copy }
+
     var body: some View {
-        DSTray(title: String(localized: "Watch a token"), height: 640, detents: [.large], scrollsItself: true) {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    if trimmed.isEmpty { before } else { typed }
-                }
-                .padding(.bottom, DS.Space.trayFoot)
+        Group {
+            if embedded { content } else {
+                DSTray(title: String(localized: "Watch a token"), height: 640, detents: [.large], scrollsItself: true) { content }
             }
-            .scrollDismissesKeyboard(.interactively)
-            .dsFindField { field }
         }
         .task(id: trimmed) { await search() }
         .onAppear {
@@ -65,6 +65,17 @@ struct WatchTokenSheet: View {
             #endif
             fieldFocused = true
         }
+    }
+
+    private var content: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if trimmed.isEmpty { before } else { typed }
+            }
+            .padding(.bottom, DS.Space.trayFoot)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .dsFindField { field }
     }
 
     private var field: some View {

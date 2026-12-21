@@ -41,16 +41,26 @@ struct WalletFollowSheet: View {
     private var book: AddressBook { AddressBook.shared }
     private var wallet: WalletStore { WalletStore.shared }
 
-    var body: some View {
-        DSTray(title: String(localized: "Follow an account"), height: 640, detents: [.large], scrollsItself: true) {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    if trimmed.isEmpty { before } else { typed }
-                }
-                .padding(.bottom, DS.Space.trayFoot)
+    /// Standing in the Add thread rather than a tray of its own.
+    var embedded = false
+    func inThread() -> Self { var copy = self; copy.embedded = true; return copy }
+
+    private var content: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if trimmed.isEmpty { before } else { typed }
             }
-            .scrollDismissesKeyboard(.interactively)
-            .dsFindField { field }
+            .padding(.bottom, DS.Space.trayFoot)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .dsFindField { field }
+    }
+
+    var body: some View {
+        Group {
+            if embedded { content } else {
+                DSTray(title: String(localized: "Follow an account"), height: 640, detents: [.large], scrollsItself: true) { content }
+            }
         }
         .task { load() }
         .onDisappear {
