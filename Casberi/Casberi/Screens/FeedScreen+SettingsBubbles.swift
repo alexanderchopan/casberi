@@ -27,13 +27,13 @@ final class SettingsBackup {
 /// Home keeps its offset bubbles for what is happening; this is where you
 /// look something up.
 extension FeedScreen {
+    /// A mark on a setting's bubble.
+    static let settingsMark: CGFloat = 30
+
     @ViewBuilder
     var walletSettingsBubbles: some View {
         Section {
-            // A tapback stands two thirds above its answer, so each pair keeps
-            // that much air from the one over it (owner, 2026-12-20: "their
-            // reply bubbles are all jammed on each other").
-            VStack(alignment: .leading, spacing: HomeWidgetShape.gap + DS.Space.s6) {
+            VStack(alignment: .leading, spacing: DS.Space.s2) {
                 settingsProblem
                 settingsAccountsRow
                 settingsContactsRow
@@ -44,8 +44,6 @@ extension FeedScreen {
                 settingsNotificationsRow
                 settingsAppRow
             }
-            // The tapbacks' top half.
-            .padding(.top, DS.Space.s4)
             .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: DS.Space.s6,
                                  trailing: HomeSlipPaper.margin))
             .listRowBackground(Color.clear)
@@ -100,20 +98,25 @@ extension FeedScreen {
             HStack(alignment: .center, spacing: DS.Space.s3) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: name).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                        .lineLimit(1)
                     if let line {
-                        Text(verbatim: line).dsText(.subhead15).foregroundStyle(DS.textTertiary)
+                        Text(verbatim: line).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                     }
                 }
+                .fixedSize(horizontal: true, vertical: false)
                 Spacer(minLength: DS.Space.s2)
+                // The marks of what it holds stand inline, before its state
+                // (owner, 2026-12-20, mock C: "name left, fact right, marks
+                // inline"): none hang over the bubble above.
+                marks()
                 Text(verbatim: value).dsText(.body20).foregroundStyle(ink)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, HomeWidgetShape.side).padding(.vertical, DS.Space.s3)
             .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
             .background(HomeSlipPaper.fill, in: DSBubble.told(HomeWidgetShape.corner))
-            .homeTapback(marks)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressSpring())
@@ -124,9 +127,9 @@ extension FeedScreen {
     private func settingsGlyphTapback(_ symbol: String) -> some View {
         Image(systemName: symbol)
             .dsGlyph(.tick).foregroundStyle(DS.textSecondary)
-            .frame(width: HomeWidgetShape.tapback, height: HomeWidgetShape.tapback)
+            .frame(width: FeedScreen.settingsMark, height: FeedScreen.settingsMark)
             .background(Circle().fill(DS.fillFaint))
-            .homeTapbackRing()
+            
             .accessibilityHidden(true)
     }
 
@@ -139,13 +142,13 @@ extension FeedScreen {
                                 : privately.count == 1 ? String(localized: "1 private")
                                 : String(localized: "\(privately.count) private"),
                            marks: {
-            HStack(spacing: HomeWidgetShape.tapbackOverlap) {
+            HStack(spacing: -8) {
                 if account != nil {
-                    ReceiveMark(image: "brand-safe", side: HomeWidgetShape.tapback).homeTapbackRing()
+                    ReceiveMark(image: "brand-safe", side: FeedScreen.settingsMark)
                 }
-                ForEach(privately.prefix(4)) { place in
-                    BridgeIcon(name: place.name, size: HomeWidgetShape.tapback)
-                        .clipShape(Circle()).homeTapbackRing()
+                ForEach(privately.prefix(2)) { place in
+                    BridgeIcon(name: place.name, size: FeedScreen.settingsMark)
+                        .clipShape(Circle())
                 }
             }
             .accessibilityHidden(true)
@@ -159,10 +162,10 @@ extension FeedScreen {
         let people = AddressBook.shared.all
         return settingsRow(String(localized: "Contacts"), value: count == 0 ? String(localized: "None yet") : "\(count)",
                            marks: {
-            HStack(spacing: HomeWidgetShape.tapbackOverlap) {
+            HStack(spacing: -8) {
                 ForEach(people.prefix(2)) { entry in
                     WalletFace(address: entry.address, size: DS.Face.ledger, circular: true)
-                        .clipShape(Circle()).homeTapbackRing()
+                        .clipShape(Circle())
                 }
             }
             .accessibilityHidden(true)
@@ -178,8 +181,8 @@ extension FeedScreen {
             settingsRow(String(localized: "Round-ups"),
                         value: RoundUps.setting.on ? "$\(RoundUps.setting.step)" : String(localized: "Off"),
                         marks: {
-                BridgeIcon(name: "Privacy Pools", size: HomeWidgetShape.tapback)
-                    .clipShape(Circle()).homeTapbackRing().accessibilityHidden(true)
+                BridgeIcon(name: "Privacy Pools", size: FeedScreen.settingsMark)
+                    .clipShape(Circle()).accessibilityHidden(true)
             }) {
                 chrome.walletSection = .settingsSaving
             }
@@ -237,7 +240,7 @@ extension FeedScreen {
     private var settingsAppRow: some View {
         settingsRow(String(localized: "App"),
                     value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
-                    marks: { CasberiAppIcon(size: HomeWidgetShape.tapback).accessibilityHidden(true) }) {
+                    marks: { CasberiAppIcon(size: FeedScreen.settingsMark).accessibilityHidden(true) }) {
             chrome.walletSection = .settingsApp
         }
     }
