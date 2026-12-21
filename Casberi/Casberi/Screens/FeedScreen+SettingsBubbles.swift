@@ -18,11 +18,11 @@ final class SettingsBackup {
     func last(_ account: String?) -> Bool? { account.flatMap { found[$0.lowercased()] } }
 }
 
-/// **SETTINGS IS TOLD AND ANSWERED (owner, 2026-12-20: "i like E w/ F").**
-/// Each setting is a pair: its name a told bubble on the left, its state your
-/// answer on the right a step lower, with tapbacks on the answer's corner
-/// (the marks of what it holds). Names read down one edge, states down the
-/// other, so it still scans. When the account is not backed up, Casberi says
+/// **SETTINGS IS A RUN OF BUBBLES, ONE PER SETTING (owner, 2026-12-20: "i
+/// like E w/ F", then "they don't have to be pairs ... the statement and
+/// fact can be in one bubble").** Name on the left, state on the right,
+/// tapbacks on the corner (the marks of what it holds): names read down one
+/// edge, states down the other. When the account is not backed up, Casberi says
 /// so first and "Back up" is the reply, and the Security answer turns orange.
 /// Home keeps its offset bubbles for what is happening; this is where you
 /// look something up.
@@ -30,7 +30,10 @@ extension FeedScreen {
     @ViewBuilder
     var walletSettingsBubbles: some View {
         Section {
-            VStack(alignment: .leading, spacing: HomeWidgetShape.gap) {
+            // A tapback stands two thirds above its answer, so each pair keeps
+            // that much air from the one over it (owner, 2026-12-20: "their
+            // reply bubbles are all jammed on each other").
+            VStack(alignment: .leading, spacing: HomeWidgetShape.gap + DS.Space.s6) {
                 settingsProblem
                 settingsAccountsRow
                 settingsContactsRow
@@ -87,32 +90,30 @@ extension FeedScreen {
                                           ink: Color = DS.textSecondary,
                                           @ViewBuilder marks: () -> Marks = { EmptyView() },
                                           action: @escaping () -> Void) -> some View {
-        let beside = typeSize <= .xLarge
-        let layout = beside ? AnyLayout(HStackLayout(alignment: .top, spacing: DS.Space.s2))
-                            : AnyLayout(VStackLayout(alignment: .leading, spacing: DS.Space.s2))
         return Button {
             DSHaptic.selection()
             action()
         } label: {
-            layout {
+            // ONE BUBBLE HOLDS THE STATEMENT AND ITS FACT (owner, 2026-12-20:
+            // "they don't have to be pairs of question and reply ... the
+            // statement and fact can be in one bubble, e.g. the list names").
+            HStack(alignment: .center, spacing: DS.Space.s3) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: name).dsText(.heading20).foregroundStyle(DS.textPrimary)
                     if let line {
                         Text(verbatim: line).dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     }
                 }
-                .padding(.horizontal, HomeWidgetShape.side).padding(.vertical, DS.Space.s3)
-                .background(HomeSlipPaper.fill, in: DSBubble.told(HomeWidgetShape.corner))
-                .layoutPriority(1)
-                if beside { Spacer(minLength: DS.Space.s2) }
+                Spacer(minLength: DS.Space.s2)
                 Text(verbatim: value).dsText(.body20).foregroundStyle(ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                    .padding(.horizontal, HomeWidgetShape.side).padding(.vertical, DS.Space.s3)
-                    .background(DSBubble.step, in: DSBubble.reply(HomeWidgetShape.corner))
-                    .homeTapback(marks)
-                    .padding(.top, beside ? DS.Space.s4 : 0)
-                    .frame(maxWidth: beside ? nil : .infinity, alignment: .trailing)
+                Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
+                    .accessibilityHidden(true)
             }
+            .padding(.horizontal, HomeWidgetShape.side).padding(.vertical, DS.Space.s3)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .background(HomeSlipPaper.fill, in: DSBubble.told(HomeWidgetShape.corner))
+            .homeTapback(marks)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressSpring())
