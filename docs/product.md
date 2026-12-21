@@ -215,6 +215,7 @@ Make private and Bridge live inside those pages.
   has closed) offers Make private with the token answered. The facts are the move-in ones
   (`PrivatePlaces`), not Receive's. Send and Earn are unchanged for anyone
   who already knows where to go.
+  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap; "Make private" stands pink under the Public (Networks) group, and a token with no public part has none. The long press keeps it in its menu.
   **Make private is Send, so it is built from Send (2026-12-17):** your
   tokens are Send's own list (network, mark, amount, dollars), your answer
   is the row you tapped, each place's card ends in what you hold there as
