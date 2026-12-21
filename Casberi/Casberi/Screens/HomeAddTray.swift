@@ -38,56 +38,180 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
 }
 
 /// The +'s tray, as a chat like Make private's: Casberi asks, your answer is a
-/// noun, and the tap opens that page (owner, 2026-12-20: "there is no choice
-/// there, it should just bring me to the link account page"). Tacit until
-/// yours is added; the savings goal and Round-ups are the account's, so only
-/// once you have one.
+/// noun, and what comes next stands in the thread (owner, 2026-12-20: "make
+/// add work like make private"). A savings goal is asked here, in the same
+/// thread, with its amount typed under your answer and Save as the reply; the
+/// other nouns open their page, as before ("it should just bring me to the
+/// link account page"). Tacit until yours is added; the savings goal and
+/// Round-ups are the account's, so only once you have one.
 struct HomeAddTray: View {
     let items: [HomeAddItem]
     let pick: (HomeAddItem) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
+    /// The noun answered in this thread; only the goal stays here.
+    @State private var chosen: HomeAddItem?
+    @State private var typed = ""
+    @State private var dated = false
+    @State private var by: Date = Calendar.current.date(byAdding: .month, value: 3, to: .now) ?? .now
+    @FocusState private var focused: Bool
+
+    private var dollars: Double? { SavingsGoal.dollars(typed: typed) }
+    private var goalSet: Bool { SavingsGoalStore.shared.goal != nil }
 
     var body: some View {
-        DSTray(title: String(localized: "Add"), height: CGFloat(210 + items.count * 76)) {
-            VStack(alignment: .leading, spacing: DSBubble.gap) {
-                Text(verbatim: String(localized: "What do you want to add?"))
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, DSThreadBubble.padH)
-                    .padding(.vertical, DSThreadBubble.padV)
-                    .background(DSBubble.quiet, in: DSBubble.told(DSThreadBubble.radius))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                // One card of rows, as Send's tokens are; a tap opens the page.
-                VStack(spacing: 0) {
-                    ForEach(items) { item in
-                        Button {
-                            DSHaptic.selection()
-                            pick(item)
-                        } label: {
-                            HStack(spacing: DS.Space.s3) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(verbatim: item.noun).dsText(.heading20).foregroundStyle(DS.textPrimary)
-                                    Text(verbatim: item.line(goalSet: SavingsGoalStore.shared.goal != nil))
-                                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                                Spacer(minLength: 0)
-                                // It opens a page: a chevron says so, grey (owner: no glyphs).
-                                Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
-                            }
-                            .padding(.horizontal, DSThreadBubble.padH)
-                            .padding(.vertical, DS.Space.s2)
-                            .frame(minHeight: 72)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(RowPress())
+        // **FULL HEIGHT (owner, 2026-12-20; prd §657):** a sheet with a field
+        // that is shorter than the screen is pushed up by the keyboard, and
+        // Home is laid out again on every frame of it.
+        DSTray(title: String(localized: "Add"), height: 640, detents: [.large]) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: DSBubble.gap) {
+                    told(String(localized: "What do you want to add?"))
+                    if chosen == .goal {
+                        goalThread
+                    } else {
+                        list
                     }
                 }
-                .padding(.vertical, DS.Space.s1)
-                .background(DSBubble.news, in: RoundedRectangle(cornerRadius: DSBubble.radius, style: .continuous))
+                .padding(.bottom, DS.Space.trayFoot)
+            }
+            .scrollDismissesKeyboard(.interactively)
+        }
+        .animation(reduceMotion ? nil : DS.Motion.standard, value: chosen)
+        .animation(reduceMotion ? nil : DS.Motion.standard, value: dated)
+    }
+
+    // MARK: - The list
+
+    /// One card of rows, as Send's tokens are.
+    private var list: some View {
+        VStack(spacing: 0) {
+            ForEach(items) { item in
+                Button {
+                    DSHaptic.selection()
+                    if item == .goal {
+                        let goal = SavingsGoalStore.shared.goal
+                        typed = goal.map { $0.dollars == $0.dollars.rounded() ? String(Int($0.dollars)) : String(format: "%.2f", $0.dollars) } ?? ""
+                        dated = goal?.by != nil
+                        if let day = goal?.by { by = day }
+                        chosen = .goal
+                        focused = true
+                    } else {
+                        pick(item)
+                    }
+                } label: {
+                    HStack(spacing: DS.Space.s3) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: item.noun).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                            Text(verbatim: item.line(goalSet: goalSet))
+                                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        // It opens a page: a chevron says so, grey (owner: no glyphs).
+                        Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
+                    }
+                    .padding(.horizontal, DSThreadBubble.padH)
+                    .padding(.vertical, DS.Space.s2)
+                    .frame(minHeight: 72)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(RowPress())
             }
         }
+        .padding(.vertical, DS.Space.s1)
+        .background(DSBubble.news, in: RoundedRectangle(cornerRadius: DSBubble.radius, style: .continuous))
+    }
+
+    // MARK: - The goal, in the thread
+
+    @ViewBuilder private var goalThread: some View {
+        // Your answer, on your side; a tap on it brings the list back.
+        Button {
+            DSHaptic.selection()
+            focused = false
+            chosen = nil
+        } label: {
+            Text(verbatim: HomeAddItem.goal.noun)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
+                .padding(.horizontal, DSThreadBubble.padH)
+                .padding(.vertical, DSThreadBubble.padV)
+                .background(DSBubble.quiet, in: DSBubble.reply(DSThreadBubble.radius))
+        }
+        .buttonStyle(RowPress())
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .accessibilityHint(Text("Choose something else"))
+        told(goalSet ? String(localized: "What should it be now?") : String(localized: "How much do you want to save?"))
+            .padding(.top, DS.Space.s2)
+        VStack(spacing: 0) {
+            HStack(spacing: DS.Space.s2) {
+                Text(verbatim: "$").dsText(.heading24).foregroundStyle(typed.isEmpty ? DS.textSecondary : DS.textPrimary)
+                TextField(String(localized: "0"), text: $typed)
+                    .keyboardType(.decimalPad)
+                    .dsText(.heading24).monospacedDigit()
+                    .foregroundStyle(DS.textPrimary)
+                    .tint(DS.pickInk)
+                    .focused($focused)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, DSThreadBubble.padH)
+            .frame(minHeight: 64)
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
+            DSToggleRow(title: Text("By a date"), isOn: $dated.animation(DS.Motion.standard))
+                .padding(.horizontal, DSThreadBubble.padH)
+                .frame(minHeight: 52)
+            if dated {
+                HStack(spacing: DS.Space.s2) {
+                    Text("Date").dsText(.body20).foregroundStyle(DS.textSecondary)
+                    Spacer(minLength: DS.Space.s2)
+                    DatePicker("", selection: $by, in: Date.now..., displayedComponents: .date)
+                        .labelsHidden().tint(DS.pickInk)
+                }
+                .padding(.horizontal, DSThreadBubble.padH)
+                .frame(minHeight: 52)
+                .transition(.opacity)
+                if let dollars, let weekly = SavingsGoalTray.weekly(goal: dollars, saved: SavingsGoal.savedNow(), by: by, now: .now) {
+                    Text(verbatim: weekly).dsText(.subhead15).foregroundStyle(DS.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, DSThreadBubble.padH)
+                        .padding(.bottom, DS.Space.s2)
+                }
+            }
+        }
+        .padding(.vertical, DS.Space.s1)
+        .background(DSBubble.news, in: RoundedRectangle(cornerRadius: DSBubble.radius, style: .continuous))
+        // The reply: Save, with the sum it saves.
+        Button {
+            guard let dollars else { return }
+            withAnimation(DS.Motion.standard) {
+                SavingsGoalStore.shared.set(.init(dollars: dollars, by: dated ? by : nil))
+            }
+            DSHaptic.success()
+            dismiss()
+        } label: {
+            MoveSentence.actCard(dollars.map { String(localized: "Save \(WalletValue.money($0))") } ?? String(localized: "Save"),
+                                 on: dollars != nil)
+        }
+        .buttonStyle(PressSpring())
+        .disabled(dollars == nil)
+        if goalSet {
+            DSDoorRow(icon: "trash", label: "Remove goal", role: .destructive) {
+                withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(nil) }
+                dismiss()
+            }
+        }
+    }
+
+    private func told(_ words: String) -> some View {
+        Text(verbatim: words)
+            .dsText(.body20)
+            .foregroundStyle(DS.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, DSThreadBubble.padH)
+            .padding(.vertical, DSThreadBubble.padV)
+            .background(DSBubble.quiet, in: DSBubble.told(DSThreadBubble.radius))
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
