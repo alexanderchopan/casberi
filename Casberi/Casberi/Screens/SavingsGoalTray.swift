@@ -27,7 +27,13 @@ struct SavingsGoalTray: View {
         // you there); Save at the foot").** The goal is typed in its row, as
         // Move's amounts are; with a day set, the last line says the weekly
         // sum that reaches it from what is saved now.
-        DSTray(title: String(localized: "Savings goal"), height: dated ? 560 : 440) {
+        // **FULL HEIGHT, SO THE KEYBOARD DOES NOT MOVE THE SHEET (2026-12-20, owner:
+        // "savings goal still freezes"; crash report, build 1217).** A sheet
+        // shorter than the screen is pushed up as the keyboard rises, and UIKit
+        // lays the presenter out on every frame of that move, re-running
+        // Home's whole `List` update (prd §657). A full-height sheet does not
+        // move; Watch a token stands the same way.
+        DSTray(title: String(localized: "Savings goal"), height: dated ? 560 : 440, detents: [.large]) {
             VStack(alignment: .leading, spacing: 0) {
                 DSFootnote("A target for your private balance. Round-ups and sends fill it.")
                     .padding(.bottom, DS.Space.s3)

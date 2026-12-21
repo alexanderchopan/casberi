@@ -155,3 +155,4 @@ The demo's mark is the window title on the Mac (prd §1405); it is not in the PN
 
 ## A `.contextMenu` inside a `List` row answers for the whole row
 Home's holdings card is one list row, so the first menu inside it opened wherever you pressed: a long press on Tacit's ETH offered "Send TAC". A line inside a composite row takes a `Menu` with `primaryAction` (`WalletRowMenu`); a line that is its own row keeps `.contextMenu`.
+- A sheet shorter than the screen that raises a keyboard is pushed up frame by frame, and UIKit lays the presenter out on each frame, re-running Home's whole `List` update (Savings goal froze build 1217, 2026-12-20; prd §657). Give a tray with a text field `detents: [.large]`.
