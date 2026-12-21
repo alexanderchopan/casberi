@@ -278,7 +278,12 @@ extension FeedScreen {
         case .watchToken:
             WatchTokenSheet(held: walletHeldTokens)
         case .homeAdd:
-            HomeAddTray(items: homeAddable, held: walletHeldTokens) { pick in
+            HomeAddTray(items: homeAddable, held: walletHeldTokens, onApp: { name in
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(350))
+                    self.openLinkedApp(name)
+                }
+            }) { pick in
                 // The pick's own sheet rises once this one has gone (§872).
                 feedSheet = nil
                 Task { @MainActor in
@@ -443,5 +448,24 @@ extension FeedScreen {
         WalkScope.feed(source: source, tag: filter.tag,
                        narrowed: Pinboard.isPinnedRoom(source)
                            || (roomTakesWalletScope && (selectedWallet != nil || walletOnFollowing)))
+    }
+}
+
+extension FeedScreen {
+    /// An app picked in the Add thread: a connected one opens its page, one
+    /// with a page opens its setup, a one-tap app connects here. As the Linked
+    /// page's rows do (`SettingsHome.openFromFolder`).
+    func openLinkedApp(_ name: String) {
+        if name == "Contacts" { route.push(.contacts("")); return }
+        if let bridge = bridges.bridges.first(where: { $0.name == name && $0.status != .paused }) {
+            route.pushBridge(BridgeRouter.destination(forID: bridge.id))
+        } else if BridgeRouter.destination(forOffer: name) != nil {
+            route.openSetup(forOffer: name)
+        } else if let offer = BridgeCatalog.offers.first(where: { $0.name == name }) {
+            BridgeConnect.connect(offer, store: bridges, context: modelContext) { ok in
+                chrome.flash(ok ? BridgeConnect.landingMessage(offer) : "Couldn't connect \(offer.name).",
+                             tone: ok ? .success : .failure)
+            }
+        }
     }
 }

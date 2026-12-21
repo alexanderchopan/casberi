@@ -26,6 +26,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .follow: String(localized: "Whose wallet?")
         case .watch: String(localized: "Which token?")
         case .subscription: String(localized: "What do you pay for?")
+        case .link: String(localized: "Which app or bank?")
         default: ""
         }
     }
@@ -58,6 +59,8 @@ struct HomeAddTray: View {
     let items: [HomeAddItem]
     /// What your account holds, for the Watchlist step.
     var held: [WatchTokenSheet.Held] = []
+    /// An app picked in the thread: its own setup opens once this tray has gone.
+    var onApp: (String) -> Void = { _ in }
     let pick: (HomeAddItem) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -71,7 +74,7 @@ struct HomeAddTray: View {
     @FocusState private var focused: Bool
 
     /// The nouns whose search stands in the thread under your answer.
-    private var inThread: Bool { chosen == .watch || chosen == .follow || chosen == .subscription }
+    private var inThread: Bool { chosen == .watch || chosen == .follow || chosen == .subscription || chosen == .link }
 
     private var dollars: Double? { SavingsGoal.dollars(typed: typed) }
     private var goalSet: Bool { SavingsGoalStore.shared.goal != nil }
@@ -92,6 +95,7 @@ struct HomeAddTray: View {
                     switch inline {
                     case .watch: WatchTokenSheet(held: held).inThread()
                     case .follow: WalletFollowSheet().inThread()
+                    case .link: AddAccountList { name in dismiss(); onApp(name) }
                     default: SubscriptionAddTray().inThread()
                     }
                 }
@@ -103,6 +107,8 @@ struct HomeAddTray: View {
                         goalThread
                     } else if chosen == .roundUps {
                         roundUpsThread
+                    } else if chosen == .tacit {
+                        tacitThread
                     } else {
                         list
                     }
@@ -131,7 +137,7 @@ struct HomeAddTray: View {
                         if let day = goal?.by { by = day }
                         chosen = .goal
                         focused = true
-                    } else if item == .watch || item == .follow || item == .subscription {
+                    } else if item == .watch || item == .follow || item == .subscription || item == .link || item == .tacit {
                         chosen = item
                     } else if item == .roundUps {
                         step = RoundUps.setting.step == 5 ? 5 : 1
@@ -325,6 +331,35 @@ struct HomeAddTray: View {
         .accessibilityHint(Text("Choose something else"))
     }
 
+    // MARK: - Tacit, in the thread
+
+    @Environment(BridgeStore.self) private var bridgeStore
+    @Environment(ShellChrome.self) private var chrome
+
+    /// Your answer, what Tacit needs, and the reply: Connect with the co-signer.
+    @ViewBuilder private var tacitThread: some View {
+        let coSigner = YourAccountFacts.coSigners.first
+        let can = coSigner != nil || DemoMode.isActive
+        answer(.tacit)
+        told(coSigner.map { String(localized: "Connect with your co-signer, \(AddressTail.short($0))?") }
+             ?? String(localized: "Your account needs a co-signer first"))
+            .padding(.top, DS.Space.s2)
+        Button {
+            DSHaptic.success()
+            bridgeStore.registerConnected(id: TacitAccount.seatID, name: TacitAccount.name,
+                                          proof: String(localized: "Read only"))
+            chrome.sourceRequest = TacitAccount.name
+            if let coSigner, !DemoMode.isActive {
+                Task { await TacitAccount.shared.open(coSigner: coSigner) }
+            }
+            dismiss()
+        } label: {
+            MoveSentence.actCard(String(localized: "Connect"), on: can)
+        }
+        .buttonStyle(PressSpring())
+        .disabled(!can)
+    }
+
     private func told(_ words: String) -> some View {
         Text(verbatim: words)
             .dsText(.body20)
@@ -334,5 +369,56 @@ struct HomeAddTray: View {
             .padding(.vertical, DSThreadBubble.padV)
             .background(DSBubble.quiet, in: DSBubble.told(DSThreadBubble.radius))
             .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Every app and bank you can link, A–Z, with its search under it: the Linked
+/// page's list, standing in the Add thread (owner, 2026-12-20). A tap hands the
+/// name on; its own setup opens once the tray has gone.
+private struct AddAccountList: View {
+    let pick: (String) -> Void
+    @Environment(BridgeStore.self) private var bridges
+    @State private var query = ""
+    @FocusState private var focused: Bool
+
+    private var names: [String] {
+        let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        return BridgeCatalog.offers.filter { SettingsHome.inLibrary($0) }.map(\.name)
+            .filter { typed.isEmpty || $0.localizedCaseInsensitiveContains(typed) }
+            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    private func isYours(_ name: String) -> Bool {
+        bridges.bridges.contains { $0.name == name && $0.status != .paused }
+    }
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(names, id: \.self) { name in
+                    Button {
+                        DSHaptic.selection()
+                        pick(name)
+                    } label: {
+                        DSFeedRow(name: name, line: BridgeCatalog.category(forSource: name).map { Text(verbatim: $0) }) {
+                            BridgeIcon(name: name, size: DS.Face.row, circular: true)
+                        } trailing: {
+                            let linked = isYours(name)
+                            Image(systemName: linked ? "checkmark" : "plus").dsGlyph(.body)
+                                .foregroundStyle(linked ? DS.textTertiary : DS.pickInk)
+                        }
+                        .frame(minHeight: DSFeed.headHeight)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(RowPress())
+                }
+            }
+            .padding(.bottom, DS.Space.trayFoot)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .dsFindField {
+            DSTraySearchField(placeholder: String(localized: "Search"), text: $query, focus: $focused,
+                              searching: false, submitLabel: .done) { EmptyView() }
+        }
     }
 }
