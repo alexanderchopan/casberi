@@ -17,12 +17,14 @@ struct DSToggleRow: View {
     var detailTone: Color = DS.textTertiary
     @Binding var isOn: Bool
     var tint: Color = DS.toggleTint
+    /// The title stands as a Settings bubble names its setting.
+    var strong = false
 
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 2) {
                 title
-                    .dsText(.body20)
+                    .dsText(strong ? .heading20 : .body20)
                     .foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let detail {
