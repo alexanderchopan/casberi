@@ -4,7 +4,7 @@
 
 Website: https://casberi.app · Docs: https://casberi.app/docs.html · App Store: https://apps.apple.com/us/app/casberi/id6788637831 · Privacy: https://casberi.app/privacy.html
 
-Last updated: December 19, 2026 · Describes Casberi 5.0.1. The App Store may be a version behind.
+Last updated: December 22, 2026 · Describes Casberi 5.0.1. The App Store may be a version behind.
 
 ## What Casberi does
 
@@ -165,6 +165,8 @@ Link one from Add on Home or from Linked accounts in Settings. Connecting works 
 - One tap for Apple Wallet.
 - A sign-in or a pasted key for services: Coinbase, Kraken, Stripe, Wise and more.
 - Nothing at all for wallets: type an address.
+
+A bank or card that isn't listed connects through SimpleFIN, a paid service you subscribe to yourself. Pick SimpleFIN in Add, connect your bank on SimpleFIN's site, then paste the Setup Token it gives you. Casberi reads your accounts, balances and posted transactions, at most once an hour, straight from SimpleFIN to your device. To stop, turn the connection off at SimpleFIN.
 
 Contacts is everyone you deal with, one row a person: the cards on your phone, the people you follow and the names in your wallet. A contact with a wallet has Send, and one with a zk.money tag has Pay. When a transfer names an address you don't know, Save asks who it is. Every transfer with them then reads the name.
 
