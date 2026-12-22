@@ -22,11 +22,11 @@ no long version. "And wallets" left line one the same day, so "wallet" is said
 once, and "in private" became "privately", which reads clearer.) On your phone,
 with no server of its own.
 
-The website says it in two beats (owner, 2026-12-21): **"Your money is
-scattered. Your crypto is public. Casberi Wallet shows you all of it and moves
-it privately."** The old line named one problem and gave two answers, so
-"privately" answered nothing; "your crypto is public" is the problem it
-answers. "Casberi Wallet" is the descriptor there; the app, the reel and the
+The website says it in two beats (owner, 2026-12-21): **"Your money is scattered
+across apps and your crypto moves in public. Casberi Wallet shows you all of
+it and moves it privately."** The old line named one problem and gave two answers, so
+"privately" answered nothing; "your crypto moves in public" is the problem it
+answers, in the answer's own verb. "Casberi Wallet" is the descriptor there; the app, the reel and the
 store listing keep the 12-19 wording until ruled.
 
 - **For:** builders who use crypto, and crypto users who build: their own

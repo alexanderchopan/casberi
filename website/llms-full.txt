@@ -1,6 +1,6 @@
 # Casberi — Full documentation
 
-> Keep it moving, privately. Your money is scattered. Your crypto is public. Casberi Wallet shows you all of it and moves it privately. Free on iPhone and iPad, with no Casberi account, ever.
+> Keep it moving, privately. Your money is scattered across apps and your crypto moves in public. Casberi Wallet shows you all of it and moves it privately. Free on iPhone and iPad, with no Casberi account, ever.
 
 Website: https://casberi.app · Docs: https://casberi.app/docs.html · App Store: https://apps.apple.com/us/app/casberi/id6788637831 · Privacy: https://casberi.app/privacy.html
 
