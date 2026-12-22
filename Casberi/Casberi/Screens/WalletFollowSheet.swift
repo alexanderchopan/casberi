@@ -43,11 +43,23 @@ struct WalletFollowSheet: View {
 
     /// Standing in the Add thread rather than a tray of its own.
     var embedded = false
-    func inThread() -> Self { var copy = self; copy.embedded = true; return copy }
+    /// What was said before it, scrolling with the list.
+    private var head: AnyView?
+    /// The address followed and its name: the thread ends on it.
+    private var added: ((String, String) -> Void)?
+    init(landsOnClose: Bool = false) { self.landsOnClose = landsOnClose }
+    func inThread(_ head: AnyView, added: @escaping (String, String) -> Void) -> Self {
+        var copy = self
+        copy.embedded = true
+        copy.head = head
+        copy.added = added
+        return copy
+    }
 
     private var content: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                if let head { head }
                 if trimmed.isEmpty { before } else { typed }
             }
             .padding(.bottom, DS.Space.trayFoot)
@@ -72,7 +84,7 @@ struct WalletFollowSheet: View {
         .task(id: trimmed) { await resolve() }
         // A sheet on Catalyst does not inherit the presenter's environment
         // (prd §872), and the picker reads both objects unwrapped.
-        .sheet(isPresented: $pickerOpen, onDismiss: load) {
+        .sheet(isPresented: $pickerOpen, onDismiss: connected) {
             WalletConnectPickerSheet(shared: shared) { _ in }
             .environment(chrome)
             .environment(store)
@@ -80,7 +92,7 @@ struct WalletFollowSheet: View {
         .onAppear {
             // The words the tray's search was holding (prd §1185).
             if let draft = chrome?.searchDraft { query = draft; chrome?.searchDraft = nil }
-            fieldFocused = true
+            fieldFocused = !embedded
         }
     }
 
@@ -109,7 +121,8 @@ struct WalletFollowSheet: View {
 
     @ViewBuilder private var before: some View {
         if !wallet.canWatchMore {
-            footnote(Text("Following \(WalletStore.watchLimit) of \(WalletStore.watchLimit)."))
+            footnote(Text("You follow \(WalletStore.watchLimit) wallets, the most there can be."))
+                .padding(.bottom, DS.Space.s2)
         }
         // **Connect a wallet, every time (prd §1417).** §690 kept this to
         // a first run because a card overlapped the page's Connection row,
@@ -218,15 +231,27 @@ struct WalletFollowSheet: View {
                              bounce: justFollowed == WalletFollowSuggest.key(address))
             }
             .buttonStyle(PressSpring())
-            .disabled(on || !wallet.canWatchMore)
+            // In the thread one you follow is still an answer.
+            .disabled(on ? added == nil : !wallet.canWatchMore)
             .accessibilityLabel(Text(on ? String(localized: "Following \(title)")
                                         : String(localized: "Follow \(title)")))
         }
         .frame(minHeight: DSFeed.headHeight)
+        .padding(.vertical, FeedScreen.rowAir)
         .padding(.horizontal, DS.Space.s4)
     }
 
     // MARK: - Following
+
+    /// The picker closed. In the thread, a wallet it followed is the answer.
+    private func connected() {
+        let before = following
+        load()
+        guard let added, let new = shared.first(where: {
+            wallet.watches($0.address) && !before.contains(WalletFollowSuggest.key($0.address))
+        }) else { return }
+        added(new.address, WalletStore.shortAddress(new.address))
+    }
 
     private func follow(_ target: WalletFollow.Target) {
         guard !DemoMode.isActive else {
@@ -243,11 +268,14 @@ struct WalletFollowSheet: View {
             landOn = target.address
             // The success flash carries the one buzz (prd §1587).
             let name = target.label.isEmpty ? WalletStore.shortAddress(target.address) : target.label
-            chrome?.flash(String(localized: "Following \(name)"), tone: .success)
+            if let added { added(target.address, name) }
+            else { chrome?.flash(String(localized: "Following \(name)"), tone: .success) }
             let context = modelContext
             Task { _ = await WalletIngest.refresh(context: context) }
         case .alreadyWatching:
             following.insert(WalletFollowSuggest.key(target.address))
+            // In the thread it is still the answer to "Which wallet?".
+            added?(target.address, target.label.isEmpty ? WalletStore.shortAddress(target.address) : target.label)
         case .limitReached:
             chrome?.flash(String(localized: "Following \(WalletStore.watchLimit) of \(WalletStore.watchLimit)."))
         case .invalid:

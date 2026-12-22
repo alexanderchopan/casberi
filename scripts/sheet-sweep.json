@@ -1098,15 +1098,30 @@
    ],
    "anchor": "text:=Why not Tor",
    "afterSwipe": "button:^GeckoTerminal"
+  },
+  {
+   "id": "home-add",
+   "covers": [
+    "Screens/HomeAddChat.swift:raised"
+   ],
+   "launch": [
+    "demo"
+   ],
+   "steps": [
+    {
+     "wait": 4
+    },
+    {
+     "tap": "button:=Add"
+    }
+   ],
+   "anchor": "text:=What do you want to add?",
+   "swipe": false,
+   "control": "button:=Close",
+   "afterControl": "button:=Add"
   }
  ],
  "exempt": [
-  {
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#homeAdd"
-   ],
-   "why": "its one door is Home's Add bubble, drawn only while Tacit, a follow, a watched token or a linked account is missing; the demo has all four, so it is never drawn"
-  },
   {
    "covers": [
     "Shell/RootShell.swift:claimReceived.opened"
@@ -1395,6 +1410,18 @@
     "Screens/ThingSheetView.swift:zoomingPhoto"
    ],
    "why": "money only left no demo thing whose sheet draws a photo to zoom (2026-12-20)"
+  },
+  {
+   "covers": [
+    "Shell/MainSurface.swift:chrome.homeAdding"
+   ],
+   "why": "not a sheet of its own: MainSurface's one `route.sheet` presentation, reading nil while the + is open so the page rises over the thread instead; its cases are the route.sheet rows above"
+  },
+  {
+   "covers": [
+    "Screens/HomeAddChat.swift:tacitSite"
+   ],
+   "why": "tacit.finance in Safari's own sheet (DSWebSheet), from the +'s Add your Tacit account: a remote site the sweep's demo does not load, and the demo already has a Tacit account"
   }
  ]
 }

@@ -710,6 +710,18 @@ struct MainSurface: View {
         }
     }
 
+    /// The one sheet with what a presentation does not inherit.
+    private func dressedSheet(_ root: HomeRoute.SheetRoot) -> some View {
+        raisedSheet(root)
+            .environment(store)
+            .environment(chrome)
+            .environment(route)
+            .environment(filter)
+            .environment(detail)
+            .environment(\.locale, LanguageStore.shared.locale)
+            .padSheet()
+    }
+
     /// **THE ONE SHEET (prd §1132).** A connect form keeps its own rule
     /// (`ConnectFormSheet` leaves once a one-shot key lands); any other root
     /// is the screen that used to push, with Done and the sheet's own stack
@@ -3457,7 +3469,23 @@ struct MainSurface: View {
         // product page too. Every Connect in the app routes through
         // `HomeRoute.openSetup`, so a tile, a peek preview and a product page
         // can't drift into three different presentations of one act.
-        .sheet(item: $route.sheet) { root in
+        .modifier(HomeAddCover { adding, onCancel in
+            // An account's own page, or a note, rises over the thread.
+            HomeAddChat(adding: adding, onCancel: onCancel)
+                .sheet(item: $route.sheet) { dressedSheet($0) }
+                .noteCover(chrome, when: true) { page in
+                    page.environment(\.modelContext, modelContext)
+                        .environment(store)
+                        .environment(\.locale, LanguageStore.shared.locale)
+                }
+                .environment(store)
+                .environment(chrome)
+                .environment(route)
+                .environment(\.modelContext, modelContext)
+                .environment(\.locale, LanguageStore.shared.locale)
+        })
+        .sheet(item: Binding(get: { chrome.homeAdding == nil ? route.sheet : nil },
+                             set: { route.sheet = $0 })) { root in
             // RE-INJECTED, and this is `rootPresented`'s rule reaching the one
             // presentation that never went through it (App Store review
             // 2.1(a) on the Mac build, crash reproduced 2026-08-18).
@@ -3484,14 +3512,7 @@ struct MainSurface: View {
             // Since prd §1132 this is the ONE sheet: everything that used to
             // push on the phone rises here, and the route is re-injected too,
             // because every page in it moves the route.
-            raisedSheet(root)
-                .environment(store)
-                .environment(chrome)
-                .environment(route)
-                .environment(filter)
-                .environment(detail)
-                .environment(\.locale, LanguageStore.shared.locale)
-                .padSheet()
+            dressedSheet(root)
         }
         // The rail (2026-08-10) — see `body` and `railInset`. On the STACK,
         // deliberately, not inside its content closure like the `.top` strip

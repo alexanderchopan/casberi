@@ -19,6 +19,7 @@ struct DSTraySearchField<Idle: View>: View {
     var submitLabel: SubmitLabel = .search
     var onSubmit: () -> Void = {}
     @ViewBuilder var idle: () -> Idle
+    @Environment(\.dsFindSeat) private var seat
 
     var body: some View {
         HStack(spacing: DS.Space.s2) {
@@ -51,10 +52,11 @@ struct DSTraySearchField<Idle: View>: View {
         }
         .padding(.leading, DS.Space.s4)
         .padding(.trailing, DS.Space.s1)
-        .frame(height: 52)
-        .dsGlass(cornerRadius: 26)
-        .padding(.horizontal, DS.Space.s4)
-        .padding(.bottom, DS.Space.s2)
+        .frame(height: DSFindSeat.height)
+        .dsGlass(cornerRadius: DSFindSeat.height / 2)
+        .padding(.leading, seat?.field ?? DS.Space.s4)
+        .padding(.trailing, DS.Space.s4)
+        .padding(.bottom, seat?.fieldLift ?? DS.Space.s2)
     }
 }
 
@@ -73,6 +75,23 @@ extension View {
             safeAreaInset(edge: .bottom, content: field)
         }
     }
+}
+
+/// A button standing at the foot's leading edge, for the field to stand beside
+/// (Add's ✕, as Messages' + stands beside its field).
+struct DSFindSeat: Equatable {
+    static let height: CGFloat = 52
+    /// The button's own place: from the edge, its size, off the foot.
+    let leading: CGFloat
+    let side: CGFloat
+    let lift: CGFloat
+    var field: CGFloat { leading + side + DS.Space.s2 }
+    /// The field centred on the button.
+    var fieldLift: CGFloat { max(0, lift - (Self.height - side) / 2) }
+}
+
+extension EnvironmentValues {
+    @Entry var dsFindSeat: DSFindSeat? = nil
 }
 
 extension DSTraySearchField where Idle == EmptyView {

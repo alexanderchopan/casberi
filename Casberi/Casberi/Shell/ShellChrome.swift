@@ -238,7 +238,12 @@ final class ShellChrome {
     var librarySearch = 0
     /// Move, raised as a tray from its tab (prd §1442): an act, not a place.
     var moveTray = false {
-        didSet { if moveTray, !oldValue { moveRaisedAt = Date() } }
+        didSet {
+            guard moveTray, !oldValue else { return }
+            moveRaisedAt = Date()
+            // One black screen at a time: Move never opens behind the +.
+            homeAdding = nil
+        }
     }
     /// When Move was last raised, for "tap → page drawn" (`PerfReadings`,
     /// prd §2007); taken by the page that draws.
@@ -523,6 +528,12 @@ final class ShellChrome {
     /// (`HomePlusButton`). `homeAddPending` is its tap, which Home answers.
     var homePlus = false
     var homeAddPending = false
+    /// The + is open: what Home handed it (`HomeAddChat`).
+    var homeAdding: HomeAdding?
+    /// What was typed in the +'s note and not sent. Never observed.
+    @ObservationIgnored var homeNoteDraft = ""
+    /// Where the + stands, for the ✕ that takes its place. Never observed.
+    @ObservationIgnored var homePlusFrame: CGRect = .zero
     /// The watched token the Wallet's token page shows (prd §1632).
     var watchedTokenID: String?
 
@@ -1158,7 +1169,11 @@ final class ShellChrome {
     ///
     /// Cleared by the reader, so a repeat request for the same venue still
     /// fires rather than being swallowed as "no change".
-    var sourceRequest: String?
+    var sourceRequest: String? {
+        // A room asked for (a notification, a quick action) is seen, never
+        // opened behind the +.
+        didSet { if sourceRequest != nil { homeAdding = nil } }
+    }
 
     /// The room a CONNECT just landed in (prd §1029, §1030) — set by
     /// `AccountPage` beside its `sourceRequest`, never by a tap on the

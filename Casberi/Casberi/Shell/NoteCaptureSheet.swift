@@ -577,6 +577,8 @@ struct NoteCaptureSheet: View {
                 DSHaptic.tap()
                 keepAndClose()
                 chrome.sourceRequest = Pinboard.room
+                // Read from the +: its thread goes with the page.
+                chrome.homeAdding = nil
             } label: {
                 Text("All notes")
                     .dsText(.body20)
@@ -1107,6 +1109,24 @@ extension NoteCaptureSheet {
     }
 }
 
+extension NoteCaptureSheet {
+    /// A note typed somewhere else (the + on Home), kept as this page keeps
+    /// one. Nil when there is nothing to keep.
+    static func keep(_ words: String, in context: ModelContext) -> Thing? {
+        let body = NoteChecklist.stored(words).trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !body.isEmpty, let thing = Capture.thing(from: body) else { return nil }
+        // A note is a note even when it holds a link, as `keptThing` rules.
+        thing.kind = .note
+        thing.title = titled(thing.title, body: body)
+        thing.wikilinks = NoteLinks.extract(from: thing.content)
+        context.insert(thing)
+        context.saveHonestly()
+        SpotlightIndex.index([thing])
+        CorpusSignal.shared.bump()
+        return thing
+    }
+}
+
 /// A picture attached to a note being written (prd §974): the bytes the note
 /// stores and the bitmap the sheet draws, made once when the picker answers.
 struct NotePicture: Equatable {
@@ -1217,6 +1237,8 @@ enum NoteHost {
     @MainActor
     static func sheetStands(chrome: ShellChrome, route: HomeRoute) -> Bool {
         if case .node = route.sheet { return true }
+        // The + raises a note over its own thread.
+        if chrome.homeAdding != nil { return true }
         return false
     }
 }

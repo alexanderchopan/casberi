@@ -197,8 +197,9 @@ struct HomePlusButton: View {
                     .dsTapTarget(Circle())
             }
             .buttonStyle(PressSpring())
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chrome.homePlusFrame = $0 }
             .accessibilityLabel(Text("Add"))
-            .accessibilityHint(Text("Add, Notes and Settings"))
+            .accessibilityHint(Text("Contacts, wallets, accounts, notes and more"))
             .transition(.opacity)
         }
     }
@@ -217,7 +218,19 @@ extension View {
             .onChange(of: screen.chrome.homeAddPending) { _, asked in
                 guard asked, screen.isActive, screen.homeHeadShown else { return }
                 screen.chrome.homeAddPending = false
-                screen.feedSheet = .homeAdd
+                screen.chrome.homeAdding = screen.homeAdding
             }
+            #if DEBUG
+            // `-homeAddOpen YES`: the + opens on its own, for a screenshot.
+            .onChange(of: screen.chrome.homePlus, initial: true) { _, shown in
+                guard shown, screen.source == "All", !HomeAdding.sampled,
+                      UserDefaults.standard.bool(forKey: "homeAddOpen") else { return }
+                HomeAdding.sampled = true
+                Task {
+                    try? await Task.sleep(for: .seconds(3))
+                    screen.chrome.homeAdding = screen.homeAdding
+                }
+            }
+            #endif
     }
 }

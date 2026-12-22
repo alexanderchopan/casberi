@@ -182,18 +182,26 @@ One scroll and the only root.
 - Empty, Home draws the start: set up your wallet.
 
 ### Add (the +)
-A thread, as Make private is. Casberi asks "What do you want to add?", your tap
-is your answer on your side, and the next step stands under it. A tap on your
-answer brings the list back.
-- **What it lists:** Wallet, Account, Subscription, Watchlist token, Savings goal,
-  Round-ups, Tacit account. Most-added first, Tacit last. Tacit leaves once
-  yours is added; the goal and Round-ups wait until you have an account. Nouns
-  lead, and "Watchlist token" so no one reads it as importing a token. Notes and
-  Settings stand at its end for now (owner, 2026-12-21), until the + is designed.
-- **In the thread:** Wallet, Watchlist token and Subscription search there. Account
-  lists every app and bank A–Z, and a tap opens that app's own setup. The goal
-  asks an amount and an optional date. Round-ups asks for the next $1 or $5.
-  Tacit connects with your co-signer, and says when you need one first.
+It opens on black, as Move does, and it is a chat from the first tap to the
+last (owner, 2026-12-21: "we want to feel like user can do it all there not
+navigate to some far corner of the app"). Casberi asks "What do you want to
+add?", your reply is a bubble on your side, and the next question comes under
+it. What you type goes in the field beside the ✕, which stands where the +
+stood. A tap on an answer goes back to its question; a swipe right goes back to
+the choices.
+- **What it lists, in this order:** Add a contact, Follow a wallet, Link an
+  account, Track a subscription, Watch a token, Set a savings goal, Round up
+  payments, Add a note. Verbs, because each is your reply. Add your Tacit account
+  stands before the note until yours is added; the goal and Round-ups wait until
+  you have an account.
+- **It ends on the thing itself,** with its own face: "Netflix renews on Friday,
+  $15". Never "Done". Under it, Add another.
+- **Link an account** lists what you can still link A–Z, then what you have. Only
+  an app's own key or sign-in page rises over the thread, and it comes back to
+  "Coinbase is linked". An app read from a wallet asks which wallet.
+- **Add a note** shows your last three and opens them there; All notes leads to
+  Notes. **Settings** is a small word across from the ✕, for now (owner,
+  2026-12-21). Co-signers, backup and importing an address book stay in Settings.
 - **Money is not in the +:** it comes in through Move.
 - It breathes on the first two Home openings of a new account.
 

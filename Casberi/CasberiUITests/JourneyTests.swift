@@ -49,13 +49,12 @@ final class JourneyTests: XCTestCase {
     @MainActor func testNote() {
         let w = Walk("note", launch: Walk.demo, test: self)
         w.tap(w.visible(.button, "label == %@", "Add"), "+ on Home")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Notes"), "Notes in the + list")
-        // Tap, never hold: a hold records a voice note instead.
-        w.tap(w.visible(.button, "label == %@", "New note"), "New note")
-        w.see(w.el(.textField, "label == %@ OR placeholderValue == %@", "Title", "Title"), "note page")
-        w.type("Buy film", "type title")   // the title is focused on open
-        w.tap(w.el(.button, "label == %@", "Done"), "Done")
-        w.gone(w.el(.textField, "label == %@ OR placeholderValue == %@", "Title", "Title"), within: 5, "note page closed")
+        w.tap(w.visible(.button, "label == %@", "Add a note"), "Add a note")
+        // The field at the foot is focused as the question is asked.
+        w.type("Buy film", "type the note")
+        w.tap(w.visible(.button, "label == %@", "Send"), "Send")
+        w.see(w.el(.staticText, "label == %@", "Kept in Notes"), "the thread says it is kept")
+        w.tap(w.visible(.button, "label == %@", "All notes"), "All notes")
         w.see(w.el(.any, "label CONTAINS %@", "Buy film"), "note in Notes")
         w.finish()
     }

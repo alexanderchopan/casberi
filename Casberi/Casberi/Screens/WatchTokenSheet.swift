@@ -46,7 +46,18 @@ struct WatchTokenSheet: View {
     /// Standing in the Add thread rather than a tray of its own (owner,
     /// 2026-12-20: "it could be in the page instead of leaving to a new page").
     var embedded = false
-    func inThread() -> Self { var copy = self; copy.embedded = true; return copy }
+    /// What was said before it, scrolling with the list.
+    private var head: AnyView?
+    /// The token watched, with its price where one was read: the thread ends on it.
+    private var added: ((String, String?) -> Void)?
+    init(held: [Held]) { self.held = held }
+    func inThread(_ head: AnyView, added: @escaping (String, String?) -> Void) -> Self {
+        var copy = self
+        copy.embedded = true
+        copy.head = head
+        copy.added = added
+        return copy
+    }
 
     var body: some View {
         Group {
@@ -63,13 +74,15 @@ struct WatchTokenSheet: View {
                 NSLog("watchlistSearch: %@", words)
             }
             #endif
-            fieldFocused = true
+            // In the thread the question is read first; the field waits for a tap.
+            fieldFocused = !embedded
         }
     }
 
     private var content: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                if let head { head }
                 if trimmed.isEmpty { before } else { typed }
             }
             .padding(.bottom, DS.Space.trayFoot)
@@ -124,7 +137,7 @@ struct WatchTokenSheet: View {
             ForEach(found, id: \.token.id) { hit in
                 row(symbol: hit.token.symbol,
                     line: "\(WatchlistRules.line(for: hit.token)) · \(PriceCommentary.money(hit.quote.price))",
-                    on: list.contains(hit.token.id), key: hit.token.id) { watch(hit.token) }
+                    on: list.contains(hit.token.id), key: hit.token.id) { watch(hit.token, price: hit.quote.price) }
             }
         }
     }
@@ -155,15 +168,17 @@ struct WatchTokenSheet: View {
                                         : String(localized: "Watch \(symbol)")))
         }
         .frame(minHeight: DSFeed.headHeight)
+        .padding(.vertical, FeedScreen.rowAir)
         .padding(.horizontal, DS.Space.s4)
     }
 
     // MARK: - Watching
 
-    private func watch(_ token: WatchedToken) {
+    private func watch(_ token: WatchedToken, price: Double? = nil) {
         guard !list.contains(token.id) else { return }
         list.watch(token)
         justWatched = token.id
+        if let added { added(token.symbol, price.map { PriceCommentary.money($0) }); return }
         chrome?.flash(String(localized: "Watching \(token.symbol)"), tone: .success)
     }
 
@@ -180,11 +195,13 @@ struct WatchTokenSheet: View {
         unpriced.remove(h.symbol)
         defer { looking.remove(h.symbol) }
         var picked: WatchedToken?
+        var price: Double?
         var via = "contract"
         if !h.ids.isEmpty {
             let quotes = await WatchlistPrices.read(h.ids)
             if let id = h.ids.first(where: { quotes[$0] != nil }) {
                 picked = WatchedToken(id: id, symbol: h.symbol, name: h.symbol)
+                price = quotes[id]?.price
             }
         }
         // A contract DeFiLlama cannot price (all of Robinhood's) is asked
@@ -202,7 +219,9 @@ struct WatchTokenSheet: View {
             via = "ticker"
             let hits = await WatchlistPrices.search(h.symbol)
             let key = WatchlistRules.tickerKey(h.symbol)
-            picked = hits.first(where: { WatchlistRules.tickerKey($0.token.symbol) == key })?.token
+            let hit = hits.first(where: { WatchlistRules.tickerKey($0.token.symbol) == key })
+            picked = hit?.token
+            price = hit?.quote.price
         }
         guard let token = picked else {
             withAnimation(DS.Motion.standard) { _ = unpriced.insert(h.symbol) }
@@ -213,7 +232,7 @@ struct WatchTokenSheet: View {
             return
         }
         watchedHere.insert(h.symbol)
-        watch(token)
+        watch(token, price: price)
         // The row's bounce is keyed by symbol; `watch` keys it by id.
         justWatched = h.symbol
         #if DEBUG

@@ -224,13 +224,24 @@ struct SubscriptionAddTray: View {
 
     /// Standing in the Add thread rather than a tray of its own.
     var embedded = false
-    func inThread() -> Self { var copy = self; copy.embedded = true; return copy }
+    /// What was said before it, scrolling with the list.
+    private var head: AnyView?
+    /// A name chosen: the thread asks its price. And one tracked whole, from a card.
+    private var named: ((Pick) -> Void)?
+    private var added: ((Subscriptions.Manual) -> Void)?
+    func inThread(_ head: AnyView, pick: @escaping (Pick) -> Void,
+                  added: @escaping (Subscriptions.Manual) -> Void) -> Self {
+        var copy = self
+        copy.embedded = true
+        copy.head = head
+        copy.named = pick
+        copy.added = added
+        return copy
+    }
 
     var body: some View {
         Group {
-            if embedded {
-                if let picked { form(picked) } else { list }
-            } else {
+            if embedded { list } else {
                 DSTray(title: editing == nil ? SubscriptionWords.track : String(localized: "Edit"),
                        height: 640, detents: [.large], scrollsItself: true) {
                     if let picked { form(picked) } else { list }
@@ -272,6 +283,7 @@ struct SubscriptionAddTray: View {
         let apps = Self.apps(matching: typed).filter { !SubscriptionPlans.isTracked($0.name, among: above) }
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                if let head { head }
                 // ONE IN YOUR HEAD (user: "need a way here to add a new
                 // subscription. like if one is in my head"): what you typed
                 // leads, so a name no list holds is the first row, not the
@@ -360,6 +372,7 @@ struct SubscriptionAddTray: View {
                     .dsSymbolSwap(tracked)
             }
             .frame(minHeight: DSFeed.headHeight)
+            .padding(.vertical, FeedScreen.rowAir)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -483,6 +496,7 @@ struct SubscriptionAddTray: View {
 
     private func choose(_ pick: Pick) {
         DSHaptic.selection()
+        if let named { searchFocused = false; named(pick); return }
         site = pick.site ?? ""
         picked = pick
         focus = .price
@@ -504,7 +518,8 @@ struct SubscriptionAddTray: View {
             SubscriptionStore.shared.add(name: name, amount: amount, currency: currency, yearly: yearly,
                                          anchor: anchor, paysWith: paysWith, site: site)
         }
-        guard kept != nil else { return }
+        guard let kept else { return }
+        if let added { searchFocused = false; added(kept); return }
         // One success (prd §1588): the list behind the tray shows the row.
         chrome.flash(String(localized: "Tracking \(name)"), tone: .success)
         // One app's tray is done; a list goes back to the list, ticked.

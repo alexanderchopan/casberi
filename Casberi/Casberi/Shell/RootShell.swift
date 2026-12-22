@@ -2472,6 +2472,7 @@ struct RootShell: View {
         // A claim link (a universal link to casberi.app/claim): its key is
         // in the fragment, so the URL is never logged.
         if url.scheme == "https" {
+            chrome.homeAdding = nil
             ClaimReceived.shared.open(url.absoluteString)
             return
         }
@@ -2480,6 +2481,8 @@ struct RootShell: View {
         let answered: Set<String> = ["home", "feed", "account", "apps", "settings", "room", "note",
                                      "everything", "person", "thing", "pair"]
         guard let host = url.host(), answered.contains(host) else { return }
+        // The + covers the screen: where a link leads would open behind it.
+        chrome.homeAdding = nil
         sceneState.route.path = []
         switch url.host() {
         // casberi://home is back-compat (the app was a Home tab, then a

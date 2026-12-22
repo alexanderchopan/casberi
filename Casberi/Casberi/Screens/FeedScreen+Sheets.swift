@@ -56,7 +56,6 @@ extension FeedScreen {
         /// Watch a token (prd §1632 item 4).
         case watchToken
         /// Home's +: every add.
-        case homeAdd
         /// One subscription, by its key (prd §1105).
         case subscription(String)
         /// Track a subscription by hand (prd §1105, the verb since §1117).
@@ -93,7 +92,6 @@ extension FeedScreen {
             case .onItsWay(let item): "onItsWay:\(item.id)"
             case .claimLink(let id): "claimLink:\(id)"
             case .watchToken: "watchToken"
-            case .homeAdd: "homeAdd"
             case .subscription(let id): "subscription:\(id)"
             case .subscriptionAdd: "subscriptionAdd"
             case .subscriptionTrack(let app): "subscriptionTrack:\(app)"
@@ -277,38 +275,6 @@ extension FeedScreen {
             StatementPlaceTray(name: name)
         case .watchToken:
             WatchTokenSheet(held: walletHeldTokens)
-        case .homeAdd:
-            HomeAddTray(items: homeAddable, held: walletHeldTokens, onApp: { name in
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(350))
-                    self.openLinkedApp(name)
-                }
-            }) { pick in
-                // The pick's own sheet rises once this one has gone (§872).
-                feedSheet = nil
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(350))
-                    switch pick {
-                    case .tacit: self.route.pushBridge(.tacit)
-                    case .follow: feedSheet = .walletFollow
-                    case .watch: feedSheet = .watchToken
-                    case .subscription: feedSheet = .subscriptionAdd
-                    case .goal: feedSheet = .savingsGoal
-                    case .roundUps: homeOpen(.settingsSaving)
-                    case .link: self.route.present(.apps)
-                    case .notes:
-                        ActivitySeen.shared.leavingForPage()
-                        self.route.push(.notes)
-                    case .settings:
-                        // No account, or one half made: its setup comes first,
-                        // as the gear's did.
-                        if YourAccountDemo.shownAddress != nil, !homeSetupPending { homeOpen(.yourAccount) }
-                        else { chrome.moveWalk = homeSetupPending; chrome.moveTray = true }
-                    }
-                }
-            }
-            .environment(chrome)
-            .environment(bridges)
         case .savingsGoal:
             SavingsGoalTray()
         case .ownNodes:
@@ -460,20 +426,16 @@ extension FeedScreen {
 }
 
 extension FeedScreen {
-    /// An app picked in the Add thread: a connected one opens its page, one
-    /// with a page opens its setup, a one-tap app connects here. As the Linked
-    /// page's rows do (`SettingsHome.openFromFolder`).
-    func openLinkedApp(_ name: String) {
-        if name == "Contacts" { route.push(.contacts("")); return }
-        if let bridge = bridges.bridges.first(where: { $0.name == name && $0.status != .paused }) {
+    /// What the + opens on: its choices, what you hold, and its two doors.
+    var homeAdding: HomeAdding {
+        HomeAdding(items: homeAddable, held: walletHeldTokens, settings: {
+            // No account, or one half made: its setup comes first.
+            if YourAccountDemo.shownAddress != nil, !homeSetupPending { homeOpen(.yourAccount) }
+            else { chrome.moveWalk = homeSetupPending; chrome.moveTray = true }
+        }, openApp: { name in
+            if name == "Contacts" { route.push(.contacts("")); return }
+            guard let bridge = bridges.bridges.first(where: { $0.name == name && $0.status != .paused }) else { return }
             route.pushBridge(BridgeRouter.destination(forID: bridge.id))
-        } else if BridgeRouter.destination(forOffer: name) != nil {
-            route.openSetup(forOffer: name)
-        } else if let offer = BridgeCatalog.offers.first(where: { $0.name == name }) {
-            BridgeConnect.connect(offer, store: bridges, context: modelContext) { ok in
-                chrome.flash(ok ? BridgeConnect.landingMessage(offer) : "Couldn't connect \(offer.name).",
-                             tone: ok ? .success : .failure)
-            }
-        }
+        })
     }
 }
