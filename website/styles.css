@@ -2190,8 +2190,10 @@ body { overflow-x: clip; }
 .hero-words .hero-pay { font-size: clamp(40px, 5.4vw, 76px); line-height: .96; margin-top: 28px; }
 /* the film alone, at its own 9:16: it shows phones itself, so it wears no phone (2026-12-22) */
 .story-phone { position: relative; height: min(78vh, 760px); aspect-ratio: 9 / 16; border-radius: 28px;
-  background: #000; overflow: hidden; }
-.story-phone video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  overflow: hidden; }
+/* the film's black takes the page's colour, so no panel shows behind it; where a
+   browser won't blend video, the rounded corners keep the black tidy (2026-12-22) */
+.story-phone video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: lighten; }
 .story-sound { position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%;
   border: 0; padding: 0; display: grid; place-items: center; cursor: pointer;
   background: rgba(44, 44, 46, 0.85); color: #f5f5f7; transition: transform 0.15s ease; }
