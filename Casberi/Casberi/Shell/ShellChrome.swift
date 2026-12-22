@@ -265,6 +265,8 @@ final class ShellChrome {
     /// for an account made on the Wallet's first open. Cleared when the walk
     /// ends or the tray leaves.
     var moveWalk = false
+    /// Settings › App › Intro: the first screen's story, played again.
+    var introReplay = false
     /// Move raised onto your account as iCloud Keychain brought it (prd
     /// §2042, `YourAccountArrived`). Cleared when the tray leaves.
     var moveArrived = false

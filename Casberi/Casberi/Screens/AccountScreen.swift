@@ -364,6 +364,12 @@ struct SettingsRows: View {
                     }),
             // Casberi's license and every library's it ships (prd §1508):
             // Reown's SDK requires its notice and its license in the app.
+            // The first screen's story again (owner, 2026-12-22: "it would be
+            // useful perhaps in the settings / app section as 'intro'").
+            RowSpec(title: "Intro",
+                    value: String(localized: "Play"),
+                    badge: ("play.fill", DS.textPrimary),
+                    action: { DSHaptic.tap(); chrome.introReplay = true }),
             RowSpec(title: "Licenses",
                     value: "GPL 3",
                     badge: ("doc.text", DS.textPrimary),

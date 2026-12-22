@@ -15,6 +15,8 @@ import SwiftData
 /// before the first paint left the page black for fifteen seconds). Under the
 /// pour, and under Reduce Motion, the bubbles are simply there.
 struct IntroCover: View {
+    /// Raised again from Settings: the story plays whatever the app holds.
+    var replay = false
     /// Called once, on the gesture that lifts the cover. The caller owns what
     /// "started" means (`onboarded`, the filter reset).
     let onStart: () -> Void
@@ -27,10 +29,31 @@ struct IntroCover: View {
     @State private var standing: [Int: Int] = [:]
     /// How many rows the room under the headline holds.
     @State private var rows = 0
-    /// The ask has landed.
-    @State private var asked = false
     /// One gesture, one exit — a tap and a drag can both land in one frame.
     @State private var leaving = false
+    /// **THE WHOLE STORY, NO TAP (owner, 2026-12-22: "why don't we show the
+    /// entire reel", then "i still think we should show the bubbles at first
+    /// they are the things that end up going into the app").** The website
+    /// film's beats in the narrative's second sentence (owner, 2026-12-22:
+    /// "Casberi Wallet links accounts, shows balances and moves money
+    /// privately."; the problem sentence before it is left unsaid here, the
+    /// owner's "up to you": someone who installed it needs no convincing, and
+    /// the bubbles are the picture of "links accounts"), drawn here so every
+    /// word is translated and sharp:
+    /// the bubbles open it, then they become one balance, a payment goes
+    /// private, the accounts stand, the five moves each show one result, and
+    /// the slogan closes it. It plays by itself; a tap anywhere still leaves.
+    @State private var beat: Beat = .scattered
+    /// The move showing in the verbs' beat.
+    @State private var verb = 0
+    /// Its card is standing: one leaves before the next arrives.
+    @State private var verbCard = true
+    /// The public payment has been made private.
+    @State private var madePrivate = false
+    /// The story has played through.
+    @State private var played = false
+
+    private enum Beat: Int { case scattered, allOfIt, balance, privately, accounts, verbs, slogan }
 
     // MARK: - The bubbles
 
@@ -44,9 +67,7 @@ struct IntroCover: View {
     private static let firstBeat: Double = 0.3
     private static let holdBetween: Double = 0.55
     private static let rowHeight: CGFloat = 60
-    /// Seconds the ask stands before the cover lifts on its own; with nothing
-    /// moving, seconds from appear.
-    private static let askRead: Double = 2.0
+    /// With nothing moving, seconds from appear until the cover lifts.
     private static let stillLift: Double = 3.5
 
     private enum Mark { case app(String), asset(String) }
@@ -107,7 +128,13 @@ struct IntroCover: View {
         }
     }
 
-    private var still: Bool { reduceMotion || DemoMode.isActive }
+    private var still: Bool {
+        #if DEBUG
+        // `-introMotion YES`: the story plays under a demo too, to record it.
+        if UserDefaults.standard.bool(forKey: "introMotion") { return reduceMotion }
+        #endif
+        return reduceMotion || (DemoMode.isActive && !replay)
+    }
 
     /// The bubbles standing now, newest at the foot.
     private var thread: some View {
@@ -165,8 +192,180 @@ struct IntroCover: View {
             withAnimation(DS.Motion.folder) { standing[row] = (n + k * 5 + 2) % count }
             try? await Task.sleep(for: .seconds(Self.stagger))
         }
-        try? await Task.sleep(for: .seconds(Self.holdBetween / 2))
-        withAnimation(DS.Motion.standard) { asked = true }
+        try? await Task.sleep(for: .seconds(Self.holdBetween + 0.5))
+        await go(.allOfIt, for: 1.2)
+        await go(.balance, for: 2.4)
+        await go(.privately, for: 1.0)
+        withAnimation(DS.Motion.stamp) { madePrivate = true }
+        try? await Task.sleep(for: .seconds(1.5))
+        await go(.accounts, for: 2.8)
+        await go(.verbs, for: 1.0)
+        for next in 1..<Self.moves.count {
+            // Leave first, then arrive, as the bubbles do: swapped in place,
+            // two cards crossfade on top of each other.
+            withAnimation(DS.Motion.leave) { verbCard = false }
+            try? await Task.sleep(for: .seconds(0.16))
+            verb = next
+            withAnimation(DS.Motion.folder) { verbCard = true }
+            try? await Task.sleep(for: .seconds(1.0))
+        }
+        await go(.slogan, for: 1.6)
+        played = true
+    }
+
+    private func go(_ next: Beat, for seconds: Double) async {
+        withAnimation(DS.Motion.folder) { beat = next }
+        try? await Task.sleep(for: .seconds(seconds))
+    }
+
+    // MARK: - The story's lines
+
+    private func pink(_ words: String) -> Text { Text(verbatim: words).foregroundStyle(DS.moveInk) }
+
+    /// The line over each beat. One word of it is pink, as the film's is.
+    private var headline: Text {
+        switch still ? .slogan : beat {
+        // One sentence, said a part at a time: what has not been said yet
+        // holds its place unseen, so the line never re-flows.
+        case .scattered, .allOfIt, .balance, .privately:
+            Text("Casberi Wallet \(part(String(localized: "links accounts,"), .allOfIt)) \(part(String(localized: "shows balances"), .balance)) \(part(String(localized: "and moves money privately."), .privately))")
+        case .accounts: Text("One account to keep it \(pink(String(localized: "secure."))) Others to keep it \(pink(String(localized: "private.")))")
+        case .verbs:
+            Text("\(moveWord(0)), \(moveWord(1)), \(moveWord(2)), \(moveWord(3)) and \(moveWord(4)).")
+        case .slogan: Text("Keep it moving \(pink(String(localized: "privately.")))")
+        }
+    }
+
+    /// A part of the sentence: pink while it is being said, white once said,
+    /// unseen before.
+    private func part(_ words: String, _ at: Beat) -> Text {
+        // The bubbles are the accounts being linked: the first part is
+        // said over them and over the card they become.
+        let saying = beat == at || (at == .allOfIt && beat == .scattered)
+        return Text(verbatim: words).foregroundStyle(saying ? DS.moveInk
+                                                     : beat.rawValue > at.rawValue ? DS.textPrimary : Color.clear)
+    }
+
+    private func moveWord(_ i: Int) -> Text {
+        Text(verbatim: Self.moves[i].word).foregroundStyle(i == verb ? DS.moveInk : DS.textPrimary)
+    }
+
+    private struct Move {
+        let word: String
+        let marks: [Mark]
+        let title: String
+        let figure: String
+        let under: String
+        let stamp: String
+    }
+
+    /// Example money, as the film shows it: one result a move, never a form.
+    private static var moves: [Move] {
+        [Move(word: String(localized: "Buy"), marks: [.app("Bitrefill")], title: String(localized: "Gift card"),
+              figure: "$25", under: String(localized: "Paid with \("USDC")"), stamp: String(localized: "Bought")),
+         Move(word: String(localized: "send"), marks: [.app("Venmo")], title: String(localized: "Sent to Maya"),
+              figure: "$20", under: "Venmo", stamp: String(localized: "Sent")),
+         Move(word: String(localized: "swap"), marks: [.asset("USDC"), .asset("ETH")],
+              title: String(localized: "\("USDC") for \("ETH")"),
+              figure: "38.38", under: String(localized: "In Railgun, privately"), stamp: String(localized: "Swapped")),
+         Move(word: String(localized: "earn"), marks: [.asset("USDC")], title: String(localized: "\("USDC") on \("Aave")"),
+              figure: "5.1%", under: String(localized: "Take it back any time"), stamp: String(localized: "Earning")),
+         Move(word: String(localized: "round up"), marks: [.app("Privacy Pools")], title: String(localized: "Round-ups"),
+              figure: "$4.20", under: String(localized: "Your change, set aside"), stamp: String(localized: "Saved"))]
+    }
+
+    @ViewBuilder
+    private func mark(_ mark: Mark, size: CGFloat = DS.Mark.row) -> some View {
+        switch mark {
+        case .app(let name): BridgeIcon(name: name, size: size)
+        case .asset(let symbol): AssetMark(name: symbol, size: size)
+        }
+    }
+
+    /// A card of the story: Home's own paper and corner.
+    private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.s3, content: content)
+            .padding(DS.Space.s4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DSBubble.news, in: RoundedRectangle(cornerRadius: HomeWidgetShape.corner, style: .continuous))
+    }
+
+    /// What stands under the line once the bubbles have gone in.
+    @ViewBuilder
+    private var stage: some View {
+        switch beat {
+        case .scattered, .slogan:
+            EmptyView()
+        case .allOfIt, .balance:
+            card {
+                // The apps the bubbles spoke for, now in one place; then what
+                // they hold, and the card grows to take it.
+                HStack(spacing: -6) {
+                    ForEach(Array(Self.lines.prefix(9).enumerated()), id: \.offset) { _, line in
+                        mark(line.mark, size: FeedScreen.settingsMark).clipShape(Circle())
+                    }
+                }
+                if beat == .balance {
+                    Text(verbatim: "$38,176").dsText(.price64).foregroundStyle(DS.confirmInk)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .transition(.scale(scale: DSBubble.dealt, anchor: .topLeading).combined(with: .opacity))
+                }
+            }
+        case .privately:
+            card {
+                HStack(spacing: DS.Space.s2) {
+                    AssetMark(name: "USDC", size: 20)
+                    Text(verbatim: madePrivate ? String(localized: "Made private")
+                         : String(localized: "\("USDC") arrived, in public"))
+                        .dsText(.body20).foregroundStyle(madePrivate ? DS.textPrimary : DS.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                // Its reply stands under it on your side, as on Home: beside
+                // it the words were cut short at phone width.
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    if madePrivate {
+                        DSStamp(word: String(localized: "Private"), weight: .shielded)
+                            .transition(.scale(scale: DSBubble.dealt).combined(with: .opacity))
+                    } else {
+                        DSReplyBubble(word: String(localized: "Make private"), action: {}).fixedSize()
+                    }
+                }
+            }
+        case .accounts:
+            card {
+                accountRow(.app("Safe"), "Safe", String(localized: "Secure"))
+                accountRow(.app("Aztec"), "Aztec", String(localized: "Private"))
+                accountRow(.app("Privacy Pools"), "Privacy Pools", String(localized: "Private"))
+                accountRow(.app("Railgun"), "Railgun", String(localized: "Private"))
+            }
+        case .verbs:
+            let move = Self.moves[verb]
+            if verbCard { card {
+                HStack(spacing: DS.Space.s2) {
+                    HStack(spacing: -6) {
+                        ForEach(Array(move.marks.enumerated()), id: \.offset) { _, one in mark(one) }
+                    }
+                    Text(verbatim: move.title).dsText(.heading20).foregroundStyle(DS.textPrimary).lineLimit(1)
+                    Spacer(minLength: DS.Space.s2)
+                    DSStamp(word: move.stamp, weight: .good)
+                }
+                Text(verbatim: move.figure).dsText(.price64).foregroundStyle(DS.textPrimary)
+                Text(verbatim: move.under).dsText(.label15).foregroundStyle(DS.textSecondary)
+            }
+            .transition(.asymmetric(insertion: .scale(scale: DSBubble.dealt, anchor: .top).combined(with: .opacity),
+                                    removal: .opacity)) }
+        }
+    }
+
+    private func accountRow(_ which: Mark, _ name: String, _ word: String) -> some View {
+        HStack(spacing: DS.Space.s3) {
+            mark(which, size: FeedScreen.settingsMark).clipShape(Circle())
+            Text(verbatim: name).dsText(.body20).foregroundStyle(DS.textPrimary)
+            Spacer(minLength: DS.Space.s2)
+            Text(verbatim: word).dsText(.body20).foregroundStyle(DS.textSecondary)
+        }
     }
 
     private func bubble(_ line: Line) -> some View {
@@ -224,18 +423,25 @@ struct IntroCover: View {
                     .padding(.top, DS.Space.s8)
                     .padding(.bottom, DS.Space.s3)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Keep it moving").foregroundStyle(DS.textPrimary)
-                    Text("privately.").foregroundStyle(DS.pickInk)
-                }
-                .dsText(.heading40)
-                .fixedSize(horizontal: false, vertical: true)
+                headline
+                    .dsText(.heading40).foregroundStyle(DS.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .id(still ? Beat.slogan : [.scattered, .balance, .privately].contains(beat) ? Beat.allOfIt : beat)
+                    .transition(.opacity)
 
                 // The room under the headline, filled from the foot; what
                 // does not fit leaves off the top, faded, never cut hard.
                 GeometryReader { geo in
-                    thread
-                        .frame(maxHeight: .infinity, alignment: .center)
+                    ZStack(alignment: .top) {
+                        if still || beat == .scattered {
+                            thread.transition(.scale(scale: DSBubble.dealt, anchor: .top).combined(with: .opacity))
+                        } else {
+                            stage
+                                .id(beat == .balance ? Beat.allOfIt : beat)
+                                .transition(.scale(scale: DSBubble.dealt, anchor: .top).combined(with: .opacity))
+                        }
+                    }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: still || beat == .scattered ? .center : .top)
                         .onAppear { rows = max(1, Int(geo.size.height / Self.rowHeight)) }
                         .onChange(of: geo.size.height) { _, h in
                             if standing.isEmpty { rows = max(1, Int(h / Self.rowHeight)) }
@@ -245,7 +451,7 @@ struct IntroCover: View {
                 .padding(.top, DS.Space.s4)
                 .allowsHitTesting(false)
                 askLine
-                    .opacity(still || asked ? 1 : 0)
+                    .opacity(still ? 1 : 0)
                     .padding(.top, DS.Space.s4)
                     .padding(.bottom, DS.Space.s4)
                     .allowsHitTesting(false)
@@ -272,7 +478,7 @@ struct IntroCover: View {
             // with the demo's and Exit empties them, so a cover raised on an
             // install that already holds the person's own apps or things
             // (`onboarded` read false for any reason) lifts at once instead.
-            if !DemoMode.isActive, Self.holdsYourOwn(store: store, context: modelContext) {
+            if !replay, !DemoMode.isActive, Self.holdsYourOwn(store: store, context: modelContext) {
                 NSLog("[Casberi] introCover: your own things are here, no demo")
                 onStart()
                 return
@@ -282,7 +488,7 @@ struct IntroCover: View {
             // already running (`-demoEnter`, or one begun before this build)
             // still pours under the cover, so the page behind is full.
             let mounted = Date.timeIntervalSinceReferenceDate
-            if DemoMode.isActive {
+            if DemoMode.isActive, !replay {
                 // A beat, so the bubbles are on screen before the pour
                 // takes the main actor.
                 try? await Task.sleep(for: .milliseconds(300))
@@ -300,11 +506,10 @@ struct IntroCover: View {
                 let remaining = Self.stillLift - (Date.timeIntervalSinceReferenceDate - mounted)
                 if remaining > 0 { try? await Task.sleep(for: .seconds(remaining)) }
             } else {
-                // After the ask has landed, however long the beats took.
-                while !asked && !Task.isCancelled {
+                // After the story has played, however long its beats took.
+                while !played && !Task.isCancelled {
                     try? await Task.sleep(for: .milliseconds(100))
                 }
-                try? await Task.sleep(for: .seconds(Self.askRead))
             }
             start()
         }
