@@ -129,8 +129,8 @@ enum PoolCover {
 
     // MARK: - Reading the logs
 
-    /// One page of Blockscout's `module=logs` answer for a router into
-    /// deposits. Blockscout pads `topics` with null (prd §797). Data words:
+    /// One page of an Etherscan-shaped `module=logs` answer (Routescan's) for
+    /// a router into deposits. Blockscout padded `topics` with null (prd §797). Data words:
     /// shares, underlyingIn, sharesOut.
     static func parse(_ json: Any?, symbol: String, decimals: Int) -> [Deposit] {
         guard let root = json as? [String: Any], let logs = root["result"] as? [[String: Any]] else { return [] }

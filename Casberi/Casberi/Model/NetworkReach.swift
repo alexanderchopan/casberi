@@ -373,8 +373,8 @@ enum NetworkReach {
         // Your account, read with the Wallet's own reads.
         Endpoint(service: "Privacy Pools",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Reads your Privacy Pools deposits, v1 and v2, from the public chain and their review status from 0xBow's public APIs, for the accounts you follow. Reads every public deposit into the pools from Blockscout, so how hidden a send is gets counted on this phone.",
-                 hosts: ["api.0xbow.io", "api-v2.0xbow.io", "rpc.mevblocker.io", "eth.blockscout.com",
+                 purpose: "Reads your Privacy Pools deposits, v1 and v2, from the public chain and their review status from 0xBow's public APIs, for the accounts you follow. Reads every public deposit into the pools from Routescan, so how hidden a send is gets counted on this phone.",
+                 hosts: ["api.0xbow.io", "api-v2.0xbow.io", "rpc.mevblocker.io", "api.routescan.io",
                          // The standby when MEV Blocker does not answer (2026-12-02).
                          "ethereum.publicnode.com"],
                  // Tenderly, the log fallback, refused Tor and read direct:

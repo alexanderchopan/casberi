@@ -1,10 +1,13 @@
 import Foundation
 
 /// **EVERY V2 DEPOSIT, KEPT ON THE PHONE (2026-12-17).** The three PPRouters'
-/// `Deposited` logs on Ethereum, read from Blockscout through Tor: a node's
+/// `Deposited` logs on Ethereum, read from Routescan through Tor: a node's
 /// `eth_getLogs` answers 10,000 blocks at a time for a log with no depositor
-/// named (77 requests from the deploy block, measured), Blockscout the whole
-/// range in one, a thousand logs a page. Each router keeps its own block
+/// named (77 requests from the deploy block, measured), Routescan the whole
+/// range in one, a thousand logs a page. **Blockscout until 2026-12-22:** it
+/// put a Cloudflare challenge in front of its API (403, every path), and Move
+/// stopped saying how hidden a send is. Routescan answers the same Etherscan
+/// shape with no key, and matched a node log for log that day. Each router keeps its own block
 /// cursor, so after the first read only what is new is asked. Read at most
 /// every six hours; the counts are `PoolCover`'s. 0xBow is never asked.
 ///
@@ -57,14 +60,13 @@ enum PoolHistory {
     }
 
     static func url(router: String, from: Int) -> String {
-        "https://eth.blockscout.com/api?module=logs&action=getLogs&fromBlock=\(from)&toBlock=latest&address=\(router)&topic0=\(depositedTopic)"
+        // Without `offset` Routescan answers 100 logs, and says nothing of the rest.
+        "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api?module=logs&action=getLogs&fromBlock=\(from)&toBlock=latest&address=\(router)&topic0=\(depositedTopic)&page=1&offset=\(pageSize)"
     }
 
-    /// Blockscout answers this read with a 500 ("Something went wrong") on
-    /// about two tries in three, then a full page (measured 2026-12-19), and
-    /// a burst earns a 429. So a miss is asked again twice, spaced, before
-    /// the router waits for the next refresh: one flake used to leave Move
-    /// saying nothing about how hidden a send is.
+    /// A miss is asked again twice, spaced, before the router waits for the
+    /// next refresh: one flake used to leave Move saying nothing about how
+    /// hidden a send is.
     static let retryDelays: [Duration] = [.seconds(2), .seconds(5)]
 
     private static func readPage(_ url: String) async -> Any? {
