@@ -184,6 +184,9 @@ struct MoveSecurity: View {
         .onChange(of: backupVerdict, initial: true) { _, verdict in
             if let verdict { SettingsBackup.shared.remember(verdict, account: account) }
         }
+        .onChange(of: unsettled == nil ? outsideOwner != nil : nil, initial: true) { _, has in
+            if let has { SettingsBackup.shared.rememberCoSigner(has, account: account) }
+        }
         // Read again whenever a send lands (`MoveSentence` bumps the rooms'
         // revision): a first send creates the account and moves its key.
         .task(id: "\(account)·\(chrome.roomRevision)") { await readUntilAnswered() }
