@@ -34,7 +34,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .watch: "chart.line.uptrend.xyaxis"
         case .goal: "target"
         case .roundUps: "arrow.up.circle.fill"
-        case .tacit: "person.2.fill"
+        case .tacit: "" // its logo, never a glyph
         case .note: "note.text"
         }
     }
@@ -409,9 +409,14 @@ struct HomeAddChat: View {
                         Circle().fill(DSBubble.lifted)
                             .frame(width: DS.Face.sheet, height: DS.Face.sheet)
                             .overlay {
-                                Image(systemName: item.glyph)
-                                    .dsMarkGlyph(DS.Face.sheet)
-                                    .foregroundStyle(DS.newInk)
+                                // Tacit's face is always its logo (owner, 2026-12-22).
+                                if item == .tacit {
+                                    BridgeIcon(name: TacitAccount.name, size: DS.Face.sheet, circular: true)
+                                } else {
+                                    Image(systemName: item.glyph)
+                                        .dsMarkGlyph(DS.Face.sheet)
+                                        .foregroundStyle(DS.newInk)
+                                }
                             }
                             .modifier(HomeAddFlies(item: item, flight: flight, source: stage == .menu))
                         Text(verbatim: item.label)
