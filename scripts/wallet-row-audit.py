@@ -171,7 +171,7 @@ MUTATIONS = [
      ".listRowInsets(EdgeInsets(top: Self.rowAir, leading: DSRoomChassis.rowInset, bottom: Self.rowAir, trailing: DSRoomChassis.rowInset))"),
     ("A", "Screens/FeedScreen+WalletRoom.swift", ".walletStackRow()",
      ".listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.rowInset(forMark: DS.Face.list), bottom: 0, trailing: DS.Space.s4))"),
-    ("B", "Screens/MoveSecurity.swift", ".walletRowPitch()", ".frame(minHeight: 60).padding(.vertical, DS.Space.s1)"),
+    ("B", "Screens/WalletNFTRows.swift", ".walletRowPitch()", ".frame(minHeight: 60).padding(.vertical, DS.Space.s1)"),
     ("C", "Screens/WalletRow.swift", ".walletRowPitch()", ".padding(.vertical, DS.Space.s2)"),
     ("D", "Screens/WalletRow.swift", "VStack(alignment: .leading, spacing: 2) {\n                Text(title)",
      "VStack(alignment: .leading, spacing: 1) {\n                Text(title)"),
