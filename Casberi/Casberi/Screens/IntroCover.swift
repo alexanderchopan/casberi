@@ -153,7 +153,7 @@ struct IntroCover: View {
         // on top of each other.
         let swapping = order.enumerated().filter { $0.offset % 3 == 0 }
         for (_, row) in swapping {
-            withAnimation(.easeOut(duration: 0.16)) { standing[row] = nil }
+            withAnimation(DS.Motion.leave) { standing[row] = nil }
             try? await Task.sleep(for: .seconds(0.04))
         }
         try? await Task.sleep(for: .seconds(0.12))
@@ -168,10 +168,10 @@ struct IntroCover: View {
     private func bubble(_ line: Line) -> some View {
         HStack(spacing: DS.Space.s3) {
             switch line.mark {
-            case .app(let name): BridgeIcon(name: name, size: 34)
-            case .asset(let symbol): AssetMark(name: symbol, size: 34)
+            case .app(let name): BridgeIcon(name: name, size: DS.Mark.row)
+            case .asset(let symbol): AssetMark(name: symbol, size: DS.Mark.row)
             }
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: line.title).dsText(.body20).foregroundStyle(DS.textPrimary)
                 if let under = line.under {
                     Text(verbatim: under).dsText(.subhead15).foregroundStyle(DS.textSecondary)

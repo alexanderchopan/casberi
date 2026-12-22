@@ -110,12 +110,14 @@ extension FeedScreen {
                 HStack(alignment: .center, spacing: DS.Space.s3) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: name).dsText(.heading20).foregroundStyle(DS.textPrimary)
-                            .lineLimit(1)
+                            .lineLimit(1).minimumScaleFactor(0.75)
                         if let line {
                             Text(verbatim: line).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                         }
                     }
-                    .fixedSize(horizontal: true, vertical: false)
+                    // Never wider than the screen at large text: the words
+                    // give a little, the name last.
+                    .layoutPriority(1)
                     Spacer(minLength: DS.Space.s2)
                     // The marks of what it holds stand inline, before its state
                     // (owner, 2026-12-20, mock C: "name left, fact right, marks
@@ -123,7 +125,7 @@ extension FeedScreen {
                     marks()
                         if !value.isEmpty {
                         Text(verbatim: value).dsText(.body20).foregroundStyle(ink)
-                            .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                            .lineLimit(1).minimumScaleFactor(0.75)
                     }
                     Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
                         .accessibilityHidden(true)
@@ -163,8 +165,10 @@ extension FeedScreen {
     }
 
     private var settingsContactsRow: some View {
-        let count = AddressBook.shared.all.count
-        let people = AddressBook.shared.all
+        // Who you deal with, as the Contacts page lists them (prd §1392, #688):
+        // a wallet you follow as your own is Accounts', not a contact.
+        let people = AddressBook.shared.all.filter { !WalletStore.shared.watches($0.address) }
+        let count = people.count
         return settingsRow(String(localized: "Contacts"), value: count == 0 ? String(localized: "None yet") : "\(count)",
                            marks: {
             HStack(spacing: -8) {

@@ -159,7 +159,7 @@ struct MoveKeysWalk: View {
             }
             HStack(spacing: -DS.Space.s1) {
                 ForEach(["Coinbase", "Wise", "Venmo", "Safe", "Kraken", "Stripe"], id: \.self) { name in
-                    BridgeIcon(name: name, size: 36, circular: true)
+                    BridgeIcon(name: name, size: DS.Face.row, circular: true)
                         .overlay(Circle().stroke(DS.page, lineWidth: 3))
                 }
             }

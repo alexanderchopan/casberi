@@ -204,6 +204,8 @@ struct HomeAddTray: View {
             .frame(minHeight: 64)
             .contentShape(Rectangle())
             .onTapGesture { focused = true }
+            // The field is VoiceOver's own element; the tap only widens its target.
+            .accessibilityElement(children: .contain)
             DSToggleRow(title: Text("By a date"), isOn: $dated.animation(DS.Motion.standard))
                 .padding(.horizontal, DSThreadBubble.padH)
                 .frame(minHeight: 52)

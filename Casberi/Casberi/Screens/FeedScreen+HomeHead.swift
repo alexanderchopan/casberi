@@ -245,7 +245,15 @@ extension FeedScreen {
 
     /// There is a balance to show: the head is the balance's lines, and the
     /// doors and Holdings stand under it.
-    var homePlated: Bool { (portfolioShown?.totalUSD ?? 0) > 0 || homeZero }
+    var homePlated: Bool { (portfolioShown?.totalUSD ?? 0) > 0 || homeZero || homeHoldsOffPublic }
+
+    /// Money that is not public is still money (#687): with no public
+    /// portfolio, private places or apps holding a dollar keep the card,
+    /// its views and its rows, never a bare figure.
+    var homeHoldsOffPublic: Bool {
+        guard homeHeadShown, !homeBare else { return false }
+        return homeSides.privateUSD + homeAppsUSD >= 1
+    }
 
     /// **THE HEAD HOLDS ITS SHAPE WHILE IT READS (2026-12-08, user:
     /// "transactions and below jitter").** A launch drew a 200pt figure

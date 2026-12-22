@@ -85,7 +85,8 @@ extension FeedScreen {
                              following: AnyView(
                                 // None yet, Follow is the line's verb; else the count opens the list.
                                 AccountLine(label: String(localized: "Other accounts, read-only"),
-                                            value: followed.isEmpty ? nil : String(localized: "\(followed.count) accounts"),
+                                            value: followed.isEmpty ? nil : followed.count == 1 ? String(localized: "1 account")
+                                                : String(localized: "\(followed.count) accounts"),
                                             end: followed.isEmpty ? .acts(String(localized: "Follow")) : .opens,
                                             labelInk: DS.textSecondary,
                                             action: {

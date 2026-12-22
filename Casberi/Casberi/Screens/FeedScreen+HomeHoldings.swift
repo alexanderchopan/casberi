@@ -942,9 +942,9 @@ struct HomePlusGlyph: View {
                 try? await Task.sleep(for: .seconds(1.4))
                 withAnimation(DS.Motion.standard) { hinting = true }
                 for _ in 0..<3 {
-                    withAnimation(.easeInOut(duration: 0.45)) { big = true }
+                    withAnimation(DS.Motion.pulse) { big = true }
                     try? await Task.sleep(for: .seconds(0.5))
-                    withAnimation(.easeInOut(duration: 0.45)) { big = false }
+                    withAnimation(DS.Motion.pulse) { big = false }
                     try? await Task.sleep(for: .seconds(0.7))
                 }
                 withAnimation(DS.Motion.standard) { hinting = false }

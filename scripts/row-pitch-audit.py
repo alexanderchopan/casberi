@@ -44,10 +44,15 @@ ALLOWED = {
     "Casberi/Casberi/Screens/AztecBrowser.swift": 1,
     "Casberi/Casberi/Screens/CategoryOrderSheet.swift": 1,
     "Casberi/Casberi/Screens/ChatFace.swift": 1,
+    # Thread bubbles (owner, mock C, 2026-12-20): a bubble is a tap target
+    # of its own height, not a list row at the feed pitch.
+    "Casberi/Casberi/Screens/FeedScreen+SettingsBubbles.swift": 1,
     "Casberi/Casberi/Screens/CheckSheets.swift": 1,
     "Casberi/Casberi/Screens/FeedScreen+DaySections.swift": 1,
     "Casberi/Casberi/Screens/FeedScreen+HomeHead.swift": 2,
     "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift": 1,
+    # The Add tray's bubbles and fields (2026-12-20), sized as the thread's.
+    "Casberi/Casberi/Screens/HomeAddTray.swift": 5,
     "Casberi/Casberi/Screens/MoveAztecPrivate.swift": 2,
     "Casberi/Casberi/Screens/MoveBack.swift": 2,
     "Casberi/Casberi/Screens/MoveDeck.swift": 3,

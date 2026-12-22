@@ -1096,6 +1096,10 @@ enum DS {
         /// One thing giving way to the next in place: a list swapped under a
         /// chip, a veil lifting, a row's mark crossing over.
         static let swap = Animation.easeOut(duration: 0.2)
+        /// A glyph swelling and settling to say it is there (Home's + hint).
+        static let pulse = Animation.easeInOut(duration: 0.45)
+        /// A thing leaving ahead of the one that takes its place.
+        static let leave = Animation.easeOut(duration: 0.16)
         /// Following a finger or a live reading (a chart scrubbed, a level).
         static let scrub = Animation.snappy(duration: 0.15)
         /// Something waiting, breathing until it is done. Repeats; stop it

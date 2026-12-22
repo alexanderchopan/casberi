@@ -51,6 +51,7 @@ GOOD_HEADS = {"44", "DSFeed.headHeight", "DS.Hit.min", "Self.rowPitch",
 # file stem → why its title-over-line stack is not a list row
 ALLOWED = {
     "DSSlab.swift": "a slab is a control, not a row (§746)",
+    "MoveKeysWalk.swift": "a key's card: a 40pt name, its line and its places, a paragraph, not a list row",
     "GenRenderer.swift": "generated UI draws the agent's own layout",
     "CasberiIntents.swift": "a Siri snippet, drawn by the system's rules",
 }
