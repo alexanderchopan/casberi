@@ -200,7 +200,7 @@ struct PlaceTabBar: View {
                         .dsGlyph(.body, weight: .bold)
                         .foregroundStyle(DS.moveInk)
                 } else {
-                    MoveMark(size: size, taps: taps[.move] ?? 0)
+                    MoveMark(taps: taps[.move] ?? 0)
                 }
             }
             .frame(width: size, height: size)
@@ -212,31 +212,18 @@ struct PlaceTabBar: View {
     }
 }
 
-/// **MOVE IS THE DOLLAR UNTIL YOU PICK AN AVATAR, THEN IT IS YOUR FACE (prd
-/// §1741, user: "people like to see their avatar and it is their money"; "if
-/// user selects avatar it turns the dollar sign into their face. not face w/
-/// dollar sign").** The octopus never stands on the bar: unchosen, it read as
-/// a stranger's mark on Library and would on the money button too. A chosen
-/// face fills the circle and keeps the pull's spin the tab's face had
-/// (`DoorSpin`). The phone's bar and the Mac's rail both draw this.
+/// **MOVE IS THE DOLLAR, ALWAYS (owner, 2026-12-22; retires prd §1741's face
+/// on Move).** A chosen avatar used to replace the sign. Your face stands in
+/// Home's card now and opens Settings (`homeFace`), so on Move it drew the
+/// same picture twice for two different doors.
 struct MoveMark: View {
-    @Environment(ShellChrome.self) private var chrome
-    /// The circle's side on the bar; the rail's mark is its glyph height.
-    let size: CGFloat
     let taps: Int
-    /// The face's inset from the circle's edge, so the glass still rims it.
-    var inset: CGFloat = DS.Space.s1
 
     var body: some View {
-        if ProfileStore.shared.avatar != nil {
-            YouFace(size: size - 2 * inset)
-                .modifier(DoorSpin(trigger: chrome.refreshPulse, tension: chrome.pullTension))
-        } else {
-            Image(systemName: PlaceTab.move.glyph)
-                .dsGlyph(.body, weight: .semibold)
-                .foregroundStyle(DS.moveInk)
-                .symbolEffect(.bounce, value: taps)
-        }
+        Image(systemName: PlaceTab.move.glyph)
+            .dsGlyph(.body, weight: .semibold)
+            .foregroundStyle(DS.moveInk)
+            .symbolEffect(.bounce, value: taps)
     }
 }
 

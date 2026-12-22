@@ -123,17 +123,12 @@ struct PlaceRail: View {
         }
     }
 
-    /// Apps wears the grid and Move wears your face once you have picked one,
-    /// as the phone's bar does (prd §1741, the Mac half of the same ruling).
-    @ViewBuilder
+    /// Apps wears the grid and Move the dollar (`MoveMark`): the rail's own
+    /// weight and ink for the tab you are on.
     private func mark(_ tab: PlaceTab, on: Bool, taps: Int) -> some View {
-        if tab == .move, ProfileStore.shared.avatar != nil {
-            MoveMark(size: 26, taps: taps, inset: 0)
-        } else {
-            Image(systemName: tab.glyph)
-                .dsGlyph(.body, weight: on ? .semibold : .regular)
-                .foregroundStyle(on ? DS.brandInk : DS.textPrimary)
-                .symbolEffect(.bounce, value: taps)
-        }
+        Image(systemName: tab.glyph)
+            .dsGlyph(.body, weight: on ? .semibold : .regular)
+            .foregroundStyle(on ? DS.brandInk : DS.textPrimary)
+            .symbolEffect(.bounce, value: taps)
     }
 }

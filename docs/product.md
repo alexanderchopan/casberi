@@ -244,7 +244,8 @@ the choices.
 - It breathes on the first two Home openings of a new account.
 
 ### Move
-The one button on the bar. A tap raises one screen of cards: under
+The one button on the bar, always the pink dollar sign, never your avatar
+(owner, 2026-12-22): your face is Settings' door. A tap raises one screen of cards: under
 **Receive**, every place you can be paid, each with Copy; in front, the
 **Move** card with four verbs and no others: **Buy, Earn, Send, Swap**
 (2026-12-15). Receive was a hold on the button until then, which nobody could
