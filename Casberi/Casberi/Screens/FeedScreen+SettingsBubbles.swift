@@ -38,7 +38,7 @@ struct SettingsRowShell: ViewModifier {
         } else {
             content
                 .padding(.horizontal, HomeWidgetShape.side)
-                .frame(maxWidth: .infinity, minHeight: DS.Hit.min + DS.Space.s1, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: HomeHoldingPitch.line, alignment: .leading)
                 .contentShape(Rectangle())
         }
     }
