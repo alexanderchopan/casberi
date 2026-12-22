@@ -131,8 +131,10 @@ enum TacitEngineWire {
         let owner: String
         let units: String
         /// 1 ETH; 2 TAC, 3 DAI, 4 wstETH are bought with ETH in the same
-        /// transaction (Tacit's `eth-swap`).
+        /// transaction (Tacit's `eth-swap`), unless `own`: DAI already yours
+        /// once the same operation's swap has run (`StarfishStables`).
         let asset: Int
+        var own = false
     }
 
     /// What a deposit no block took in needs to come back (the landing

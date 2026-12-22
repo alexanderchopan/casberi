@@ -191,14 +191,30 @@ const DEPOSIT_ASSETS = new Set([1, 2, 3, 4]);
 const gate = () => { let open; const p = new Promise((r) => { open = r; }); return [p, open]; };
 const first = (p, run) => Promise.race([p, run.then(() => { throw new Error('the deposit ended before it was sent'); })]);
 
-export async function starfishDepositStart({ root, nodes, owner, units, asset = ETH }) {
+// DAI from your own account (2026-12-21): Casberi swaps your stablecoin to
+// DAI, approves exactly this deposit and makes it in one operation, so the
+// DAI and its approval are not there yet when Tacit's wallet looks. Those
+// two reads, of this owner's DAI alone, are answered as they will stand;
+// the operation is run against Ethereum whole before it is signed.
+const DAI = '0x6b175474e89094c44da98b954eedeac495271d0f';
+const daiReady = (owner, read) => {
+  const pad = (a) => a.slice(2).toLowerCase().padStart(64, '0');
+  const asked = new Set([`70a08231${pad(owner)}`, `dd62ed3e${pad(owner)}${pad(V2_CONTRACTS.chain)}`]);
+  return (to, data) => (String(to).toLowerCase() === DAI && asked.has(String(data).replace(/^0x/, '').toLowerCase())
+    ? Promise.resolve('0x' + 'f'.repeat(64)) : read(to, data));
+};
+
+export async function starfishDepositStart({ root, nodes, owner, units, asset = ETH, own = false }) {
   if (flow) flow.go(false);
   if (!/^0x[0-9a-f]{40}$/i.test(String(owner || ''))) throw Object.assign(new Error('no account to pay from'), { name: 'BadAddress' });
   if (!DEPOSIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
+  if (own && Number(asset) !== 3) throw Object.assign(new Error('only DAI is paid from your own'), { name: 'BadAsset' });
   const [quoted, quote] = gate(), [decided, go] = gate(), [handed, hand] = gate();
   let sent;
   const hash = new Promise((ok, no) => { sent = { ok, no }; });
+  const { read } = configure(nodes);
   configure(nodes, {
+    ...(own ? { read: daiReady(String(owner), read) } : {}),
     owner: String(owner).toLowerCase(),
     // The transaction, handed to Casberi; its hash comes back once sent.
     sendTx: async (tx) => { hand(tx); return hash; },
@@ -210,7 +226,7 @@ export async function starfishDepositStart({ root, nodes, owner, units, asset = 
   // TAC, DAI and wstETH are bought with ETH in the same transaction
   // (Tacit's `eth-swap`, 2026-12-17): your account is a Safe, which signs
   // no token permit.
-  const kind = Number(asset) === ETH ? undefined : 'eth-swap';
+  const kind = Number(asset) === ETH || own ? undefined : 'eth-swap';
   const run = wallet.deposit(Number(asset), BigInt(units), {
     kind,
     confirm: async (info) => { quote(info); return decided; },

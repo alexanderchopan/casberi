@@ -3912,7 +3912,7 @@ struct MoveSentence: View, Equatable {
         let tacit = TacitAccount.shared
         return PrivatePlaces.Read(poolsRate: rate, poolsVettingBps: store.vettingBps(symbol: sym),
                                   poolsLeast: pools.leastWords, tacitRate: tacit.reading.flatMap { tacit.earnRate($0) },
-                                  starfishRate: TacitStarfish.shared.rate(sym))
+                                  starfishRate: TacitStarfish.shared.rate(PrivatePlaces.becomeDAI.contains(sym.uppercased()) ? "DAI" : sym))
     }
 
     /// To Swap from the thread: off Ethereum, the same token on Ethereum

@@ -25,9 +25,10 @@ let none = P.Read()
 let read = P.Read(poolsRate: 0.0203, poolsVettingBps: 50, poolsLeast: "$11 or 0.005 ETH", tacitRate: 0.08)
 
 // Which places take what, A–Z.
-check(P.takes("USDC", open: all) == [.aztec, .pools, .railgun], "USDC: Aztec, Privacy Pools, Railgun")
+check(P.takes("USDC", open: all) == [.aztec, .pools, .railgun, .starfish], "USDC: Aztec, Privacy Pools, Railgun, Starfish")
+check(P.earns(.starfish, symbol: "USDC", read: none) == "Earns a variable amount, as DAI" && P.earns(.starfish, symbol: "DAI", read: none) == "Earns a variable amount", "a dollar Starfish holds as DAI says so")
 check(P.takes("ETH", open: all) == [.aztec, .pools, .railgun, .starfish], "ETH adds Starfish")
-check(P.takes("usdt", open: all) == [.pools, .railgun], "USDT, any case: Privacy Pools and Railgun")
+check(P.takes("usdt", open: all) == [.pools, .railgun, .starfish], "USDT, any case: Privacy Pools, Railgun, Starfish")
 check(P.takes("LINK", open: all) == [.railgun], "LINK: Railgun alone")
 check(P.takes("TAC", open: all) == [.railgun, .starfish, .tacit], "TAC: Railgun, Starfish, Tacit")
 check(P.takes("ETH", open: P.Open(railgun: true)) == [.railgun], "a place not open here is not listed")

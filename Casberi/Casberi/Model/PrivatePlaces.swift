@@ -91,7 +91,9 @@ enum PrivatePlaces {
     static let poolsTokens: Set<String> = ["ETH", "USDC", "USDT"]
     static let aztecTokens: Set<String> = ["ETH", "USDC", "WETH"]
     /// Starfish's own list (`TacitStarfish.assets`); wstETH is Earn's.
-    static let starfishTokens: Set<String> = ["ETH", "TAC", "DAI"]
+    static let starfishTokens: Set<String> = ["ETH", "TAC", "DAI", "USDC", "USDT", "USDS", "USDE", "BOLD"]
+    /// The dollars Starfish takes and holds as DAI (`StarfishStables`).
+    static let becomeDAI: Set<String> = ["USDC", "USDT", "USDS", "USDE", "BOLD"]
 
     /// The places that take `symbol` from your public account on Ethereum,
     /// A–Z. Railgun takes any Ethereum token.
@@ -119,6 +121,9 @@ enum PrivatePlaces {
         case .aztec, .railgun: return String(localized: "Earns nothing")
         case .pools: return read.poolsRate.map { String(localized: "Earns \(percent($0)) in Aave") }
         // Starfish publishes no rate for what it holds (TacitStarfish).
+        case .starfish where becomeDAI.contains(symbol.uppercased()):
+            return read.starfishRate.map { String(localized: "Earns about \(percent($0)), as DAI") }
+                ?? String(localized: "Earns a variable amount, as DAI")
         case .starfish:
             return read.starfishRate.map { String(localized: "Earns about \(percent($0))") }
                 ?? String(localized: "Earns a variable amount")

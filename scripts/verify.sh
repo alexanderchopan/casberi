@@ -2646,6 +2646,7 @@ harness "Spend top-up" "spend top-up" "scripts/spend-topup-selftest.sh" "the spe
 # A savings goal on the private balance (prd §1667): the percent never rounds
 # up, the weekly pace divides what is left over whole weeks, a passed day is said.
 harness "Savings goal" "savings goal" "scripts/savings-goal-selftest.sh" "the savings goal self-test failed — run scripts/savings-goal-selftest.sh"
+harness "Starfish stables" "starfish stables" "scripts/starfish-stables-selftest.sh" "the Starfish stablecoin self-test failed — run scripts/starfish-stables-selftest.sh"
 harness "Tacit engine" "tacit engine" "scripts/tacit-engine-selftest.sh" "the Tacit engine self-test failed — run scripts/tacit-engine-selftest.sh"
 harness "Tacit permit" "tacit permit" "scripts/tacit-permit-selftest.sh" "the Tacit permit self-test failed — run scripts/tacit-permit-selftest.sh"
 harness "Tacit farms" "tacit farms" "scripts/tacit-farms-selftest.sh" "the Tacit farms self-test failed — run scripts/tacit-farms-selftest.sh"

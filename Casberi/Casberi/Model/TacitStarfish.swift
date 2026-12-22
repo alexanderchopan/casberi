@@ -868,6 +868,9 @@ final class TacitStarfish {
     @ObservationIgnored private var depositUnits: UInt64 = 0
     @ObservationIgnored private var depositSymbol = "ETH"
     @ObservationIgnored private var payMaxWei: Decimal?
+    /// The stablecoin deposit quoted, its swap priced (`StarfishStables`);
+    /// nil for ETH and what ETH buys.
+    private(set) var stablePlan: StarfishStables.Plan?
 
     var depositBusy: Bool {
         switch deposit {
@@ -884,6 +887,7 @@ final class TacitStarfish {
         guard !DemoMode.isActive, !depositBusy, let owner = YourAccountKey.address, let asset = Self.assets[symbol],
               amount > 0, let units = UInt64(exactly: (amount * 1e8).rounded(.down)), units > 0 else { return }
         await TacitEngine.shared.starfishDepositCancel()
+        stablePlan = nil
         await readTerms()
         if let stop = roomStop(symbol, amount: amount) { deposit = .failed(stop); return }
         if symbol == "ETH", let ethHeld, amount > ethHeld {
@@ -929,6 +933,54 @@ final class TacitStarfish {
         }
     }
 
+    /// The same, paid with a stablecoin of yours: its pools are priced first,
+    /// and the deposit is what they pay at the least. `held`: what your
+    /// account holds of it, in base units.
+    func quoteDeposit(paying pay: StarfishStables.Pay, amount: Double, coSigner: String, held: UInt128?) async {
+        guard !DemoMode.isActive, !depositBusy, let owner = YourAccountKey.address, let asset = Self.assets["DAI"],
+              var raw = StarfishStables.raw(amount, pay) else { return }
+        await TacitEngine.shared.starfishDepositCancel()
+        stablePlan = nil
+        if let held, raw > held {
+            // Max is typed as a rounded figure: a hair over is all of it.
+            guard Double(raw - held) < Double(held) * 1e-9 else { deposit = .failed(String(localized: "More than you have")); return }
+            raw = held
+        }
+        do {
+            deposit = .quoting
+            await readTerms()
+            let plan = try await StarfishStables.plan(pay, raw: raw) { to, data in
+                guard let bytes = SafeABI.hexBytes(data) else { throw StarfishStables.Stop.unread }
+                return try await YourAccountChain.ethCall(YourAccountOp.ethereum, to: to, data: bytes)
+            }
+            if let stop = roomStop("DAI", amount: Double(plan.units) / 1e8) { deposit = .failed(stop); return }
+            deposit = .signing
+            let root = try await key(coSigner) {}
+            deposit = .quoting
+            let q = try await TacitEngine.shared.starfishDepositStart(root: root, owner: owner, units: plan.units, asset: asset, own: true)
+            guard let fee = TacitEngineWire.tac(q.fee), let a = TacitEngineWire.tac(q.amount), a * pow(Decimal(10), 8) == Decimal(plan.units) else {
+                throw TacitEngineWire.Failure(name: "BadReply", message: "the quote could not be read")
+            }
+            let feeAmount = NSDecimalNumber(decimal: fee).doubleValue
+            depositUnits = plan.units
+            depositSymbol = "DAI"
+            payMaxWei = nil
+            stablePlan = plan
+            deposit = .quoted(arrives: max(0, Double(plan.units) / 1e8 - feeAmount), fee: feeAmount, pays: nil)
+        } catch is CancellationError {
+            deposit = .idle
+        } catch let stop as StarfishStables.Stop {
+            let why = switch stop {
+            case .thin: String(localized: "\(pay.symbol) isn't trading close enough to a dollar right now")
+            case .small: String(localized: "Add more than the fee")
+            case .unread: String(localized: "No price for that right now. Try another amount")
+            }
+            deposit = .failed(why)
+        } catch {
+            deposit = .failed(Self.depositWords(error))
+        }
+    }
+
     /// Hold to send: Tacit's wallet proves the deposit and hands it to
     /// Starfish's leader, then your account sends its one transaction, run
     /// against Ethereum first and signed with Face ID. The transaction is
@@ -936,7 +988,7 @@ final class TacitStarfish {
     /// most the ETH a token may cost.
     func sendDeposit() async {
         guard case .quoted(let arrives, _, _) = deposit, depositUnits > 0 else { return }
-        let units = depositUnits, symbol = depositSymbol
+        let units = depositUnits, symbol = depositSymbol, plan = stablePlan
         deposit = .proving
         var handed = false
         do {
@@ -947,7 +999,16 @@ final class TacitStarfish {
                 throw TacitEngineWire.Failure(name: "Unchecked", message: "the deposit is not the one quoted")
             }
             let to = tx.to.lowercased()
-            if symbol == "ETH" {
+            var calls = [(to: tx.to, data: tx.data, value: NSDecimalNumber(decimal: value).stringValue)]
+            if let plan {
+                // Held to Starfish's contract and to this very deposit, then
+                // written into the one operation with its swap.
+                guard let owner = YourAccountKey.address, plan.units == units, to == Self.landing, value == 0,
+                      StarfishStables.matches(tx.data, plan: plan, account: owner) else {
+                    throw TacitEngineWire.Failure(name: "Unchecked", message: "the deposit is not the one quoted")
+                }
+                calls = StarfishStables.calls(plan, account: owner, deposit: .init(to: to, data: tx.data)).map { (to: $0.to, data: $0.data, value: "0") }
+            } else if symbol == "ETH" {
                 guard to == Self.landing, value == Decimal(units) * pow(Decimal(10), 10) else {
                     throw TacitEngineWire.Failure(name: "Unchecked", message: "the deposit is not the one quoted")
                 }
@@ -963,7 +1024,7 @@ final class TacitStarfish {
             }
             deposit = .sending
             let result = try await YourAccountChain.privateCalls(
-                [(to: tx.to, data: tx.data, value: NSDecimalNumber(decimal: value).stringValue)],
+                calls,
                 on: YourAccountOp.ethereum, reason: String(localized: "Add to Starfish"), stage: { _ in })
             switch result.outcome {
             case .dryRun:
@@ -987,6 +1048,7 @@ final class TacitStarfish {
         if depositBusy || takeOutBusy { return }
         if case .quoted = deposit { deposit = .idle }
         if case .failed = deposit { deposit = .idle }
+        stablePlan = nil
         if case .quoted = takeOut { takeOut = .idle }
         if case .failed = takeOut { takeOut = .idle }
         takeOutFits = nil
@@ -998,6 +1060,7 @@ final class TacitStarfish {
     func endDeposit() {
         depositUnits = 0
         if depositBusy { return }
+        stablePlan = nil
         deposit = .idle
         Task { await TacitEngine.shared.starfishDepositCancel(); stopEngineIfIdle() }
     }
@@ -1426,6 +1489,22 @@ final class TacitStarfish {
             let usd = (Self.price(adding) ?? 1) * amount * 1.01
             deposit = .quoted(arrives: amount, fee: terms?.fee[adding] ?? 0, pays: usd / (TacitAccount.shared.ethPrice ?? 3000))
         }
+    }
+
+    /// `-starfishOpen add:USDC -starfishAmount 500`: quoted at the pool's
+    /// price measured 2026-12-21, nothing sent.
+    func sampleStable(_ pay: StarfishStables.Pay, amount: Double) async {
+        guard let raw = StarfishStables.raw(amount, pay) else { return }
+        // Each pool a hair under par: 0.9998.
+        stablePlan = try? await StarfishStables.plan(pay, raw: raw) { to, data in
+            let dx = UInt128(data.suffix(64), radix: 16) ?? 0, out = dx * 9_998 / 10_000
+            let up: UInt128 = to == StarfishStables.threePool ? 1_000_000_000_000 : 1
+            let word = String(out * up, radix: 16)
+            return "0x" + String(repeating: "0", count: 64 - word.count) + word
+        }
+        guard let plan = stablePlan else { return }
+        let fee = terms?.fee["DAI"] ?? 0.94
+        deposit = .quoted(arrives: Double(plan.units) / 1e8 - fee, fee: fee, pays: nil)
     }
 
     /// `-starfishOpen force`: the page quoted at the escrow measured

@@ -91,6 +91,34 @@
         }
       }
     },
+    "%@ isn't trading close enough to a dollar right now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no cotiza lo bastante cerca de un dólar ahora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@は現在1ドルから離れた価格で取引されています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 가격이 지금 1달러와 차이가 큽니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 目前的价格偏离一美元太多"
+          }
+        }
+      }
+    },
     "%@ left Starfish for your account" : {
       "localizations" : {
         "es" : {
@@ -255,6 +283,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已发送 %@ TAC"
+          }
+        }
+      }
+    },
+    "%@ · goes in as DAI" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · entra como DAI"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · DAIとして入金"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · DAI로 입금"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 以 DAI 存入"
           }
         }
       }
@@ -799,6 +855,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence · Private Cloud Compute"
+          }
+        }
+      }
+    },
+    "Back to you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a ti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戻る分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "돌려받는 금액"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退回给你"
           }
         }
       }
@@ -1447,6 +1531,34 @@
         }
       }
     },
+    "Earns a variable amount, as DAI" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gana una cantidad variable, como DAI"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DAIとして変動する利回り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DAI로 변동 수익"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 DAI 计收益浮动"
+          }
+        }
+      }
+    },
     "Earns about %@" : {
       "localizations" : {
         "es" : {
@@ -1471,6 +1583,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "收益约 %@"
+          }
+        }
+      }
+    },
+    "Earns about %@, as DAI" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gana cerca del %@, como DAI"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DAIとして約%@の利回り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DAI로 약 %@ 수익"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 DAI 计约赚 %@"
           }
         }
       }
@@ -1807,6 +1947,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "되찾는 중…"
+          }
+        }
+      }
+    },
+    "Goes in as DAI" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entra como DAI"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DAIとして入金"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DAI로 입금"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 DAI 存入"
           }
         }
       }

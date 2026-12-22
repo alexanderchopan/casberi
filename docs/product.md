@@ -347,6 +347,16 @@ Make private and Bridge live inside those pages.
   transaction is held to its contract and to the ETH quoted (or at most the
   ETH a token may cost). A full pool offers **Tell me when there's room**:
   later wallet passes read the room with no key and notify once.
+  **A stablecoin goes in as DAI** (2026-12-21, once Tacit opened it): USDC,
+  USDT, USDS, USDe, BOLD or DAI of yours stands under Token when you hold it.
+  You type what leaves your account. One operation approves exactly that,
+  swaps it to DAI on Curve (USDS through Sky, one for one), approves exactly
+  the deposit and makes it, so all of it happens or none does. The deposit is
+  the swap's floor, 0.15% a pool under the quote, and the rest stays in your
+  account as DAI, said on the receipt. A pool paying under 98 cents is
+  refused. Tacit's own zap takes a token signature, which would ask you
+  twice. Out is DAI; a take-out as USDC was left out, since Tacit's is a
+  second, public swap that Swap already does.
   **Earn** lists Starfish for wstETH only (Lido's rate, privately); plain
   ETH has no published rate, so it stays in Send. Earn's **Withdraw** lists
   every Starfish token you hold and opens Take out. **Its rate is

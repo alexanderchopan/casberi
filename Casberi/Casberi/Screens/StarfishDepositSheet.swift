@@ -11,6 +11,9 @@ import SwiftUI
 /// Review asks your co-signer once a sitting; Hold to send proves the
 /// deposit, hands it to Starfish's leader, and your account sends its one
 /// transaction after Face ID.
+///
+/// A stablecoin you hold goes in as DAI, swapped in the same operation
+/// (`StarfishStables`, 2026-12-21): you type what leaves your account.
 struct StarfishDepositSheet: View {
     @Bindable var starfish = TacitStarfish.shared
     @Environment(\.dismiss) private var dismiss
@@ -19,6 +22,10 @@ struct StarfishDepositSheet: View {
     var leave: (() -> Void)? = nil
 
     @State private var symbol: String
+    /// The stablecoin that pays; nil for ETH and what ETH buys.
+    @State private var pay: StarfishStables.Pay?
+    /// Your stablecoins on Ethereum, in base units, read when the page opens.
+    @State private var stables: [String: UInt128] = [:]
     @State private var amount = ""
     /// $ | token, as every amount on Move's keys (`MoveDollars`).
     @State private var inDollars = false
@@ -27,25 +34,34 @@ struct StarfishDepositSheet: View {
     private enum Open { case token, amount }
 
     init(symbol: String = "ETH", leave: (() -> Void)? = nil) {
-        _symbol = State(initialValue: TacitStarfish.assets[symbol] == nil ? "ETH" : symbol)
+        // DAI opens as bought with ETH until your own is read.
+        let pay = symbol == "DAI" ? nil : StarfishStables.pay(symbol)
+        _pay = State(initialValue: pay)
+        _symbol = State(initialValue: pay != nil ? "DAI" : TacitStarfish.assets[symbol] == nil ? "ETH" : symbol)
         self.leave = leave
     }
 
-    private var price: Double? { TacitStarfish.price(symbol) }
+    /// The token typed: what leaves your account for a stablecoin, what
+    /// arrives for a token ETH buys.
+    private var typedSymbol: String { pay?.symbol ?? symbol }
+    private var places: Int { min(pay?.decimals ?? 8, 8) }
+    private var price: Double? { TacitStarfish.price(typedSymbol) }
     private var paysETH: Bool { symbol == "ETH" }
+    private func heldAmount(_ p: StarfishStables.Pay) -> Double? { stables[p.symbol].map { Double($0) / pow(10, Double(p.decimals)) } }
     private var coSigner: String? { YourAccountFacts.coSigners.first }
     /// Your account's ETH on Ethereum, read when the page opens.
     @State private var held: Double?
     /// Max leaves a little ETH for the send's own gas; for a token bought
     /// with ETH, what that ETH buys, with room for the price to move.
     private var most: Double {
+        if let pay { return heldAmount(pay) ?? 0 }
         let eth = max(0, (held ?? 0) - 0.0005)
         if paysETH { return eth }
         guard let ethPrice = TacitAccount.shared.ethPrice, let price, price > 0 else { return 0 }
         return eth * ethPrice / price * 0.97
     }
     private var typed: Double? { Double(amount.replacingOccurrences(of: ",", with: ".")) }
-    private var tooMuch: Bool { held != nil && (typed ?? 0) > most + 1e-12 && (typed ?? 0) > 0 }
+    private var tooMuch: Bool { (pay.map { stables[$0.symbol] != nil } ?? (held != nil)) && (typed ?? 0) > most + 1e-12 && (typed ?? 0) > 0 }
 
     var body: some View {
         MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: starfish.depositBusy,
@@ -67,9 +83,9 @@ struct StarfishDepositSheet: View {
                         }, disabled: most <= 0)
                         MoveKeypad(text: inDollars ? Binding(get: { dollars }, set: {
                                        dollars = $0
-                                       amount = MoveDollars.units(fromUSD: $0, price: price, places: 8)
+                                       amount = MoveDollars.units(fromUSD: $0, price: price, places: places)
                                    }) : $amount,
-                                   places: inDollars ? 2 : 8, keyHeight: MoveSentence.bigKeyHeight, big: true)
+                                   places: inDollars ? 2 : places, keyHeight: MoveSentence.bigKeyHeight, big: true)
                     }
                 } else {
                     MoveDeckScroll { receipt }
@@ -82,6 +98,7 @@ struct StarfishDepositSheet: View {
         // A new amount or token drops the quote: it is asked again on Review.
         .onChange(of: amount) { starfish.dropQuotes() }
         .onChange(of: symbol) { starfish.dropQuotes() }
+        .onChange(of: pay) { starfish.dropQuotes() }
         #if DEBUG
         .task {
             // `-starfishAmount 0.05`: filled and quoted on the demo, for a reel.
@@ -90,7 +107,7 @@ struct StarfishDepositSheet: View {
             open = nil
             try? await Task.sleep(for: .milliseconds(400))
             await starfish.readTerms()
-            starfish.sampleQuote(takeOut: nil, amount: n, adding: symbol)
+            if let pay { await starfish.sampleStable(pay, amount: n) } else { starfish.sampleQuote(takeOut: nil, amount: n, adding: symbol) }
         }
         #endif
         .onDisappear { starfish.endDeposit() }
@@ -101,18 +118,55 @@ struct StarfishDepositSheet: View {
             let eth = await YourAccountTokens.held(me, on: YourAccountOp.ethereum).first { $0.token.contract == nil && $0.token.symbol == "ETH" }
             held = eth.flatMap { Double($0.units) }.map { $0 / 1e18 } ?? 0
         }
+        .task { await readStables() }
     }
 
-    /// The four tokens Starfish takes: ETH as it is, the rest paid with ETH.
+    private func readStables() async {
+        if DemoMode.isActive {
+            stables = ["USDC": 895_000_000, "USDT": 120_000_000]
+            return
+        }
+        guard let me = YourAccountKey.address else { return }
+        let read = await withTaskGroup(of: (String, UInt128?).self) { group in
+            for p in StarfishStables.all {
+                group.addTask {
+                    let units = await YourAccountChain.balance(YourAccountOp.ethereum, .init(symbol: p.symbol, decimals: p.decimals, contract: p.contract), of: me)
+                    return (p.symbol, units.flatMap { UInt128($0) })
+                }
+            }
+            var out: [String: UInt128] = [:]
+            for await (s, v) in group { out[s] = v }
+            return out
+        }
+        stables = read
+        // DAI you already hold pays before your ETH does.
+        if symbol == "DAI", pay == nil, amount.isEmpty, !starfish.depositBusy, (read["DAI"] ?? 0) > 0 { pay = StarfishStables.pay("DAI") }
+    }
+
+    /// The four tokens Starfish takes: ETH as it is, the rest paid with ETH;
+    /// then each stablecoin you hold, which goes in as DAI.
     private var tokenPlace: MoveTokenPlace {
         MoveTokenPlace(id: "starfish", choices: TacitStarfish.order.map { s in
             MoveTokenChoice(id: "starfish|" + s, symbol: s, network: "Ethereum",
                             line: s == "ETH" ? String(localized: "From your account") : String(localized: "Paid with your ETH"),
-                            picked: s == symbol) {
+                            picked: s == symbol && pay == nil) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) {
-                    if s != symbol { amount = ""; dollars = "" }
+                    if s != symbol || pay != nil { amount = ""; dollars = "" }
                     symbol = s
+                    pay = nil
+                    open = .amount
+                }
+            }
+        } + StarfishStables.all.filter { (stables[$0.symbol] ?? 0) > 0 }.map { p in
+            MoveTokenChoice(id: "starfish|own|" + p.symbol, symbol: p.symbol, network: "Ethereum",
+                            line: p.swaps ? String(localized: "Goes in as DAI") : String(localized: "From your account"),
+                            picked: p == pay) {
+                DSHaptic.selection()
+                withAnimation(DS.Motion.standard) {
+                    if p != pay { amount = ""; dollars = "" }
+                    symbol = "DAI"
+                    pay = p
                     open = .amount
                 }
             }
@@ -126,6 +180,11 @@ struct StarfishDepositSheet: View {
         return MovePrivateCover(from: false, to: true, working: starfish.deposit == .proving, proven: proven)
     }
 
+    private var tokenLine: String {
+        if let pay { return pay.swaps ? String(localized: "\(pay.symbol) · goes in as DAI") : "DAI · Ethereum" }
+        return paysETH ? "ETH · Ethereum" : String(localized: "\(symbol) · paid with ETH")
+    }
+
     private var deckSteps: [MoveDeckStep] {
         [
             MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: "Starfish", glyph: "lock.fill") {
@@ -134,19 +193,19 @@ struct StarfishDepositSheet: View {
             MoveDeckStep(id: "token", word: String(localized: "Token"), on: open == .token, answered: true,
                          // The pad draws this as From: a token bought with ETH
                          // says what pays for it.
-                         value: paysETH ? "ETH · Ethereum" : String(localized: "\(symbol) · paid with ETH"), mark: MoveRowMark(token: symbol)) {
+                         value: tokenLine, mark: MoveRowMark(token: typedSymbol)) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { open = open == .token ? nil : .token }
             },
             MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: open == .amount, answered: !amount.isEmpty,
-                         value: inDollars ? (dollars.isEmpty ? "" : "$\(dollars)") : (amount.isEmpty ? "" : "\(amount) \(symbol)"),
-                         accessory: price == nil ? nil : AnyView(MoveUnitFlip(symbol: symbol, dollars: inDollars, tokens: amount, price: price) { on in
+                         value: inDollars ? (dollars.isEmpty ? "" : "$\(dollars)") : (amount.isEmpty ? "" : "\(amount) \(typedSymbol)"),
+                         accessory: price == nil ? nil : AnyView(MoveUnitFlip(symbol: typedSymbol, dollars: inDollars, tokens: amount, price: price) { on in
                              withAnimation(DS.Motion.standard) {
                                  inDollars = on
                                  if on { dollars = MoveDollars.usd(from: amount, price: price) }
                              }
                          }),
-                         fieldNote: paysETH ? MoveFieldNote.against(typed: amount, have: held.map { TacitShieldSheet.maxText($0) }, symbol: "ETH") : nil,
+                         fieldNote: pay != nil || paysETH ? MoveFieldNote.against(typed: amount, have: (pay.map { heldAmount($0) } ?? held).map { TacitShieldSheet.maxText($0) }, symbol: typedSymbol) : nil,
                          warn: tooMuch,
                          cover: provingCover) {
                 DSHaptic.selection()
@@ -181,6 +240,8 @@ struct StarfishDepositSheet: View {
             MoveDeckFacts.Fact(name: String(localized: "You get"), value: TacitStarfish.amountText(arrives, symbol), lead: .token(symbol)),
             MoveDeckFacts.Fact(name: String(localized: "Fee"), value: TacitStarfish.amountText(fee, symbol), lead: .symbol("dollarsign")),
         ] + (pays.map { [MoveDeckFacts.Fact(name: String(localized: "You pay at most"), value: TacitStarfish.amountText($0, "ETH"), lead: .token("ETH"))] } ?? [])
+            // The deposit is the swap's floor; what it pays above is yours.
+            + (starfish.stablePlan.flatMap { $0.change < 0.01 ? nil : [MoveDeckFacts.Fact(name: String(localized: "Back to you"), value: String(localized: "About \(TacitStarfish.amountText($0.change, "DAI"))"), lead: .token("DAI"))] } ?? [])
     }
 
     static func ethText(_ v: Double) -> String { TacitStarfish.amountText(v, "ETH") }
@@ -190,6 +251,10 @@ struct StarfishDepositSheet: View {
     private func review() {
         guard let typed, let coSigner else { return }
         withAnimation(DS.Motion.standard) { open = nil }
+        if let pay {
+            Task { await starfish.quoteDeposit(paying: pay, amount: typed, coSigner: coSigner, held: stables[pay.symbol]) }
+            return
+        }
         Task { await starfish.quoteDeposit(symbol: symbol, amount: typed, coSigner: coSigner, ethHeld: held.map { max(0, $0 - 0.0005) }) }
     }
 
@@ -211,7 +276,7 @@ struct StarfishDepositSheet: View {
                 MoveFootWord(word: String(localized: "Not in the demo"), ink: DS.textSecondary)
             } else if let typed, typed > 0, let stop = starfish.roomStop(symbol, amount: typed) {
                 MoveFootWord(word: stop, ink: DS.attentionInk)
-            } else if tooMuch, paysETH {
+            } else if tooMuch, pay != nil || paysETH {
                 MoveFootWord(word: String(localized: "More than you have"), ink: DS.attentionInk)
             } else if let typed, typed > 0, coSigner != nil {
                 MoveFootWord(word: String(localized: "Review")) { review() }

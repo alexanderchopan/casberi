@@ -390,14 +390,14 @@
       "sha256": "996e4c06f7843f0bab17e5f559fd0eac851d3aad8f0c60994f93d6ff4bf976bc"
     },
     "vendor/dapp/starfish/wallet/starfish-v2-wallet.js": {
-      "commit": "c1177c6d7145257e2716afe65f593b43d498e74f",
+      "commit": "d0e6c93fb4197a1d8e9d672b92c90a23700c9ee8",
       "from": "dapp/starfish/wallet/starfish-v2-wallet.js",
-      "sha256": "1439ae2252f2775bdb81af96e9980c17dfea03a3345b5fe48a4ba4cae7c09e3f"
+      "sha256": "e9c2579d63b85631b08f8b079df2e8044e44c4964b4a1f75adfae9a14f4499f3"
     },
     "vendor/dapp/starfish/wallet/starfish-v2.js": {
-      "commit": "c1177c6d7145257e2716afe65f593b43d498e74f",
+      "commit": "d0e6c93fb4197a1d8e9d672b92c90a23700c9ee8",
       "from": "dapp/starfish/wallet/starfish-v2.js",
-      "sha256": "4b66fa36cd95d6fc278daecc448c43373e14bf5091e3386d43c9094743552222"
+      "sha256": "2bd6e69c93a4a711c34e1c0d2e72734f095eff5595f1a9dc82b2f6a35c2f4a21"
     },
     "vendor/dapp/starfish/wallet/tacit_wallet_v2.js": {
       "commit": "9514af06de11ade42ef321825e5546301e54e72d",

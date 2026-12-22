@@ -368,10 +368,10 @@ final class TacitEngine: NSObject {
     }
 
     /// A deposit, stopped at its fee: nothing is proved or handed yet.
-    func starfishDepositStart(root: [UInt8], owner: String, units: UInt64, asset: Int = 1) async throws -> Wire.StarfishQuote {
+    func starfishDepositStart(root: [UInt8], owner: String, units: UInt64, asset: Int = 1, own: Bool = false) async throws -> Wire.StarfishQuote {
         let ask = try starfishAsk(root)
         return try await call(.starfishDepositStart, Wire.StarfishDeposit(root: ask.root, nodes: ask.nodes, owner: owner,
-                                                                           units: "0x" + String(units, radix: 16), asset: asset),
+                                                                           units: "0x" + String(units, radix: 16), asset: asset, own: own),
                               as: Wire.StarfishQuote.self)
     }
 
