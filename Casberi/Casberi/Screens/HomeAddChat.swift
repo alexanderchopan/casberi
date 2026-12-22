@@ -1018,6 +1018,7 @@ struct HomeAddPage<Fields: View>: View {
     var act: (word: String, on: Bool, run: () -> Void)? = nil
     @ViewBuilder let fields: () -> Fields
     @Environment(\.dsFindSeat) private var seat
+    @State private var position = ScrollPosition()
 
     var body: some View {
         ScrollView {
@@ -1030,6 +1031,14 @@ struct HomeAddPage<Fields: View>: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+        // Once the fields no longer fit over the keyboard, the last one stands
+        // above the ✕, as a thread keeps its newest words in view.
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: Bool.self) {
+            $0.contentSize.height > $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom
+        } action: { _, over in
+            if over { withAnimation(DS.Motion.standard) { position.scrollTo(edge: .bottom) } }
+        }
         .scrollDismissesKeyboard(.interactively)
         .dsFindField {
             HStack(spacing: 0) {

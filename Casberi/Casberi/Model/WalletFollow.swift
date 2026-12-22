@@ -57,8 +57,8 @@ enum WalletFollow {
                 // The advice differs by family because the fallback does: a
                 // `.sol` name's address is base58 and everything else's is `0x`.
                 return .missed(family == .sns
-                    ? String(localized: "Couldn't resolve \(input) — check the name, or paste the address.")
-                    : String(localized: "Couldn't resolve \(input) — check the name or paste a 0x address."))
+                    ? String(localized: "Couldn't look up \(input). Try again, or paste the address.")
+                    : String(localized: "Couldn't look up \(input). Try again, or paste a 0x address."))
             }
             return .found(Target(address: address, label: input,
                                  chain: family == .sns ? "solana-mainnet" : nil))

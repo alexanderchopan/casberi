@@ -1168,7 +1168,7 @@ struct SourceChips: View {
             .contentShape(chipShape(tile: isWord, outer: true))
             .dsHover()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressSpring())
         // Names the mark on hover (Mac only, see `dsTooltip`) and to
         // VoiceOver — ONE string, computed ONCE, in a leaf (prd §670). It was
         // built twice per chip per body, `ListFormatter` and localized

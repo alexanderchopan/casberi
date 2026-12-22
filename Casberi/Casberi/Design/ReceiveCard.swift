@@ -301,7 +301,7 @@ struct ReceiveCard<Content: View>: View {
         }
         if let address {
             ShareLink(item: address) { Label("Share", systemImage: "square.and.arrow.up") }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPress())
         }
     }
 

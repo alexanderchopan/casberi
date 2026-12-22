@@ -1952,7 +1952,7 @@ struct AddressCard: View {
                     .contentShape(Rectangle())
                     .dsTapTarget()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RowPress())
             .dsHover()
         }
     }

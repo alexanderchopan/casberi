@@ -342,7 +342,7 @@ private struct UpkeepGround: ViewModifier {
     @ViewBuilder func body(content: Content) -> some View {
         if plain {
             content
-                .buttonStyle(.plain)
+                .buttonStyle(RowPress())
                 .foregroundStyle(DS.destructiveInk)
                 .listRowSeparator(.hidden)
                 .listRowBackground(Color.clear)

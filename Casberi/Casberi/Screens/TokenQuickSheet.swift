@@ -76,7 +76,7 @@ struct TokenQuickSheet: View {
                             DSDoorRowLabel(icon: "arrow.up.right",
                                            title: Text("No live price for this token — view on Dexscreener"))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(RowPress())
                         .dsHover()
                     }
                 }

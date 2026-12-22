@@ -111,7 +111,6 @@ struct ToastLayer: View {
         .preferredColorScheme(
             ThemeStore.shared.isLight && ThemeStore.shared.backgroundPhoto == nil ? .light : .dark
         )
-        .ignoresSafeArea(.keyboard)
     }
 }
 

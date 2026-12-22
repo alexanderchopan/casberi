@@ -280,7 +280,7 @@ struct DockFolderRow<Faces: View>: View {
                 .contentShape(Capsule(style: .circular))
                 .dsHover()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressSpring())
         .dsTooltip(venue)
         // The only naming this control has, the same as every other seat in
         // the row: the mark is the label for everyone who can read it, and
@@ -366,7 +366,7 @@ struct DockFolderRow<Faces: View>: View {
                 .contentShape(Capsule(style: .circular))
                 .dsHover()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressSpring())
         .dsTooltip(broken ? String(localized: "\(venue), needs reconnecting") : venue)
         .accessibilityLabel(broken ? String(localized: "\(venue), needs reconnecting") : venue)
         .accessibilityAddTraits(lit ? .isSelected : [])

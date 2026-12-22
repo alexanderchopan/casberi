@@ -118,7 +118,7 @@ private struct DisconnectGround: ViewModifier {
     @ViewBuilder func body(content: Content) -> some View {
         if plain {
             content
-                .buttonStyle(.plain)
+                .buttonStyle(RowPress())
                 .foregroundStyle(DS.destructiveInk)
                 .frame(minHeight: DSFeed.headHeight)
                 .listRowSeparator(.hidden)
