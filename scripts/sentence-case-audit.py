@@ -223,6 +223,10 @@ KNOWN_PHRASES: tuple[str, ...] = (
 )
 
 KNOWN_PROPER: set[str] = {
+    # The first run's cover (`IntroCover`): the days a sample row names, the
+    # people and the account its samples are sent to, and the service a card
+    # paid. Names, each of them (2026-12-21).
+    "Monday", "Friday", "Sam", "Maya", "Leo", "Everyday", "Netflix",
     # Apple's own apps and features, named where the app hands a thing to
     # them or reads them. They were derived from the catalogue until they
     # stopped being seats (money only, 2026-12-19).

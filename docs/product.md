@@ -707,12 +707,13 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - Anyone with no account gets one, following or adding wallets included
 - **First run:** the cover says "Keep it moving privately." over money-app bubbles
   that pop up across the screen, then Home's "Make private" line. It lifts by
-  itself, or on a tap, into one opening page: "Your money is scattered across
-  apps.", then "A wallet that shows you all of it and moves it privately." The
-  account is made there, once, and backed up to iCloud Keychain. "Your account is
-  ready." then gives its two sides: Public ("Get paid. Spend it.") and Private
-  ("Keep it. Nobody sees it."). Its acts are Later and Add money, which opens
-  Move on Receive.
+  itself, or on a tap, into one thread (2026-12-21, it was two pages of
+  headlines): "Your money is scattered across apps.", then "A wallet that shows
+  you all of it and moves it privately.", each a bubble. The account is made
+  under them, once, and backed up to iCloud Keychain. "Your account is ready."
+  arrives next with its two sides: Public ("Get paid. Spend it.") and Private
+  ("Keep it. Nobody sees it."). The reply is Add money, which opens Move on
+  Receive, with Later under it, as Home's asks are answered.
 - The first run asks for no backup key (recovery trusts Apple) and offers no
   co-signer (Security does). Round-ups start on only where nothing was here yet.
 - This phone's own account comes back by itself after a reinstall. A recovery

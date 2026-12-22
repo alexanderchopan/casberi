@@ -100,7 +100,8 @@ struct MoveKeysWalk: View {
                         .padding(.bottom, step == .roundUps ? DS.Space.s2 : DS.Space.s6)
                 }
                 content
-                    .id(step)
+                    // The opening and the end are one thread: what was said stays.
+                    .id(step == .created ? Step.intro : step)
                     .transition(.opacity)
                 if let note {
                     Text(verbatim: note)
@@ -140,31 +141,8 @@ struct MoveKeysWalk: View {
         // Each step is one running sentence at Move's one size (§1501), the
         // pick pink, and one line of small print at most.
         switch step {
-        case .intro:
-            // **THE NARRATIVE, THEN ONE BUTTON (money only, 2026-12-19;
-            // prd §2027's one page).** The cover has just said "Keep it
-            // moving privately."; this is what Casberi is. One string, split
-            // at its own break, so a language can order the two halves.
-            // **IN READING ORDER (owner, 2026-12-20: the opening page needs a
-            // narrative):** what is wrong, then what Casberi is, then the
-            // apps it gathers, stacked as Home's marks are.
-            let said = String(localized: "A wallet that shows you all of it\nand moves it privately.").components(separatedBy: "\n")
-            Text(verbatim: String(localized: "Your money is scattered across apps."))
-                .dsText(.body20).foregroundStyle(DS.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, DS.Space.s4)
-            MoveFlow {
-                MoveWord(said[0])
-                if said.count > 1 { MoveWord(said[1], ink: DS.moveInk) }
-            }
-            HStack(spacing: -DS.Space.s1) {
-                ForEach(["Coinbase", "Wise", "Venmo", "Safe", "Kraken", "Stripe"], id: \.self) { name in
-                    BridgeIcon(name: name, size: DS.Face.row, circular: true)
-                        .overlay(Circle().stroke(DS.page, lineWidth: 3))
-                }
-            }
-            .padding(.top, DS.Space.s6)
-            .accessibilityHidden(true)
+        case .intro, .created:
+            opening
         case .recovery:
             MoveFlow {
                 // No line of one word (prd §2027, user: "these single words
@@ -236,33 +214,68 @@ struct MoveKeysWalk: View {
                         await PrivateMoneyStore.shared.readYield(including: .ethereum)
                     }
                 }
-        case .created:
-            // **READY, AND WHERE (prd §2027, over §1803's address):** the
-            // two sides Home draws next, each with its places A–Z. The
-            // address is Home's and Receive's.
-            MoveFlow {
-                MoveWord(String(localized: "Your account"))
-                MoveWord(String(localized: "is ready."), ink: DS.moveInk)
-            }
-            // **TWO SIDES, WHY YOU HAVE BOTH (owner, 2026-12-20, "i like A"):**
-            // public is how money reaches you, private is where it rests. Told
-            // on the left and kept on the right, as the cover's chat is.
-            // Private first on Home (spec 2026-12-10 item 43), public first
-            // here: it is the one you get paid on.
-            side(String(localized: "Public"), String(localized: "Get paid. Spend it."),
-                 networks.map(\.name).sorted().joined(separator: ", "), yours: false)
-                .bubbleArrives(0, from: DSBubble.dealt)
-                .padding(.top, DS.Space.s8)
-            side(String(localized: "Private"), String(localized: "Keep it. Nobody sees it."),
-                 "Aztec, Privacy Pools, Railgun", yours: true)
-                .bubbleArrives(1, from: DSBubble.dealt)
-                .padding(.top, DS.Space.s3)
-            // Round-ups are said by Home's own "Rounded up" row, where the change
-            // lands (owner, 2026-12-20: "does it look superfluous there?").
         }
     }
 
-    /// "Recommended." in the primary ink, the rest in the small print's.
+    /// **THE FIRST RUN IS ONE THREAD (owner, 2026-12-21: "feels like a chat and
+    /// looks like a chat").** Two pages took each other's place, each a
+    /// headline; now Casberi says it line by line, the account is made under
+    /// what was said, and its two sides arrive last, with your reply at the
+    /// thumb. The words are the ones ruled on 2026-12-19 and 2026-12-20.
+    @ViewBuilder private var opening: some View {
+        let said = String(localized: "A wallet that shows you all of it\nand moves it privately.").components(separatedBy: "\n")
+        VStack(alignment: .leading, spacing: HomeThread.gap) {
+            says(Text(verbatim: String(localized: "Your money is scattered across apps.")))
+                .bubbleArrives(0, once: true)
+            HStack(spacing: -DS.Space.s1) {
+                ForEach(["Coinbase", "Wise", "Venmo", "Safe", "Kraken", "Stripe"], id: \.self) { name in
+                    BridgeIcon(name: name, size: DS.Face.row, circular: true)
+                        .overlay(Circle().stroke(DS.page, lineWidth: 3))
+                }
+            }
+            .padding(.leading, DSThreadBubble.padH)
+            .bubbleArrives(1, once: true)
+            .accessibilityHidden(true)
+            says(Text(verbatim: said[0] + " ")
+                 + Text(verbatim: said.count > 1 ? said[1] : "").foregroundStyle(DS.moveInk))
+                .bubbleArrives(2, once: true)
+            if step == .created {
+                says(Text(verbatim: String(localized: "Your account") + " ")
+                     + Text(verbatim: String(localized: "is ready.")).foregroundStyle(DS.moveInk))
+                    .padding(.top, HomeThread.gap)
+                    .bubbleArrives(0)
+                // **TWO SIDES, WHY YOU HAVE BOTH (owner, 2026-12-20, "i like
+                // A"):** public is how money reaches you, private is where it
+                // rests. Public first here: it is the one you get paid on.
+                side(String(localized: "Public"), String(localized: "Get paid. Spend it."),
+                     networks.map(\.name).sorted().joined(separator: ", "), yours: false)
+                    .bubbleArrives(1, from: DSBubble.dealt)
+                side(String(localized: "Private"), String(localized: "Keep it. Nobody sees it."),
+                     "Aztec, Privacy Pools, Railgun", yours: true)
+                    .bubbleArrives(2, from: DSBubble.dealt)
+            } else if auto {
+                // The wait, where the next line will stand.
+                HStack(spacing: DS.Space.s2) {
+                    DSSpinner()
+                    Text("Creating account").dsText(.label15).foregroundStyle(DS.textSecondary)
+                }
+                .padding(.leading, DSThreadBubble.padH)
+                .padding(.top, DS.Space.s2)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func says(_ words: Text) -> some View {
+        words.dsText(.body20).foregroundStyle(DS.newsInk)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, DSThreadBubble.padH)
+            .padding(.vertical, DSThreadBubble.padV)
+            .background(DSBubble.quiet, in: DSBubble.says())
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private static var signerWords: AttributedString {
         var lead = AttributedString(String(localized: "Recommended."))
         lead.foregroundColor = DS.textPrimary
@@ -294,25 +307,50 @@ struct MoveKeysWalk: View {
 
     // MARK: - The foot
 
-    private var foot: some View {
+    /// The opening's and the end's acts are replies, as Home's are: the verb
+    /// in the white pill at the thumb, what puts it off a quiet word under it.
+    @ViewBuilder private var reply: some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            if verbEnabled { DSAskButton(word: verb) { act() } }
+            if step == .created {
+                Button {
+                    DSHaptic.selection()
+                    done(.close)
+                } label: {
+                    Text(String(localized: "Later")).dsText(.label15).foregroundStyle(DS.textSecondary)
+                        .padding(.horizontal, DS.Space.s4)
+                        .padding(.vertical, DS.Space.s3)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(RowPress())
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.horizontal, inTray ? DSRoomChassis.leadInset - DS.Space.s4 : DSRoomChassis.leadInset)
+        .modifier(MoveFootClearance(inTray: inTray))
+        .background { if inTray { DS.surfaceSheet } else { DSPageBackground() } }
+    }
+
+    @ViewBuilder private var foot: some View {
+        if step == .intro || step == .created { reply } else { steps }
+    }
+
+    private var steps: some View {
         // **THE WALK'S ACTS ARE MOVE'S CARDS (prd §1803):** the step's act
         // in the pick's card, what puts it off in the grey one beside it,
         // as Move's foot draws Back and its verb (§1781, §1801).
         HStack(spacing: DS.Space.s3) {
-            // The opening page has nothing to put off: Next alone.
-            if step != .intro {
-                Button { step == .created ? done(.close) : advance() } label: {
-                    Text(String(localized: "Later"))
-                        .dsText(.heading20).foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
-                        .padding(.horizontal, DS.Space.s6)
-                        .frame(minHeight: MoveSentence.actHeight)
-                        .background(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous).fill(DS.fillStrong))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressSpring())
-                .disabled(connecting)
+            Button { advance() } label: {
+                Text(String(localized: "Later"))
+                    .dsText(.heading20).foregroundStyle(DS.textPrimary)
+                    .lineLimit(1)
+                    .padding(.horizontal, DS.Space.s6)
+                    .frame(minHeight: MoveSentence.actHeight)
+                    .background(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous).fill(DS.fillStrong))
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(PressSpring())
+            .disabled(connecting)
             Button { act() } label: { MoveSentence.actCard(verb, on: verbEnabled) }
                 .buttonStyle(PressSpring())
                 .disabled(!verbEnabled)
