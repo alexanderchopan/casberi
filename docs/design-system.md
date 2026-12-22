@@ -110,6 +110,22 @@ Widgets keep their own `widget*` rungs.
 
 There are two pills only: `Chip`, a choice, and `DSStamp`, a fact. A feed row never presents its own sheet: one screen gets one `.sheet`. On the phone a page pushes and a thing rises as a sheet.
 
+## The chat: Messages and WhatsApp are the bar
+
+Owner, 2026-12-21: these pieces "were meant to look like chat features but are jammed in such a way you can't tell." The test for any screen that speaks: hide the words, and it still reads as a conversation in Messages or WhatsApp. If it reads as a dashboard with odd corners, it fails.
+
+1. **One bubble to a line.** Two bubbles never stand side by side. The empty half of the line is what says who is speaking.
+2. **A bubble hugs its words** and stops at about three quarters of the width. Left is told, right is yours, and yours is visibly lighter.
+3. **One bubble, one thought, in words:** "You spent $143 today", not a label over a figure. A second thought is a second bubble.
+4. **Space shows who is speaking.** Bubbles in one run stand close (`DSThreadRun`), with the point on the last one only. A change of speaker or subject gets clear air.
+5. **A face stands beside the bubble,** at the foot of its run, as a group chat's does. It says who the bubble is about.
+6. **A tapback is one small mark** on the bubble's top corner, on the side away from its speaker. It reacts to the bubble. It covers no words, touches nothing above it, and is never a row of logos.
+7. **A centred grey line is a time or an event,** smaller than the bubbles, and not a door. What opens a page is a bubble or a row.
+8. **A reply stands under what it answers,** on your side.
+9. **Not everything is chat.** The balance is pinned above the thread. A list you pick from, and a page where you look something up, are lists, as they are in Messages.
+
+Home's lower half breaks 1, 3, 6 and 7 today and is due to be redrawn. Add and Make private break 2: your answer wears the told grey. What stands under Surfaces and Screens below describes the app as it ships; where it disagrees with this section, new work follows this section.
+
 ## Surfaces
 
 - **Bubbles, not cards.** A section stands in a bubble (`SectionPanel`, `DSBubble.radius`), with its name on the page above it. A list that runs by date (Transactions' days, Statement's months) runs bare on the page. Never stack three full-width bubbles.

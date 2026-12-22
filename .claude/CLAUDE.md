@@ -1,6 +1,6 @@
 # Casberi
 
-Native iOS app: a personal corpus of "things" (links, screenshots, events, chats, voice notes, agent outputs) with a wallet at its head. Solo project, live on the App Store; betas ship through TestFlight. The Mac is retired (2026-12-16): don't design, verify or ship a Mac half.
+Native iOS app: a wallet that shows you all your money, wherever it is, and moves it privately. Money only since 2026-12-19: every app it links is about money, and the feed is gone (code names like `FeedScreen` and `Thing` remain). Solo project, live on the App Store; betas ship through TestFlight. The Mac is retired (2026-12-16): don't design, verify or ship a Mac half.
 
 This file holds only what the code can't tell you: commands, traps and the reasons behind rules. The rest is read on demand:
 - `docs/product.md` and `docs/design-system.md` are the source of truth. Read the design system before UI work.
@@ -92,6 +92,7 @@ Full entries are in `docs/gotchas.md`.
 ## Design
 
 Read `docs/design-system.md` first. These are the rulings you'd most likely break without it. The rest are indexed in `docs/rules-index.md`.
+- Messages and WhatsApp are the bar for anything that speaks: one bubble to a line, hugging its words, clear sides, one thought each, air between speakers. Read `docs/design-system.md` "The chat" before drawing a bubble.
 - Use the templates before drawing anything by hand: `DSTray`, `DSFeedRow`, `DSSpinner`, `dsReadSheet`, `DSPushRow`, `DSToggleRow`, `DSEmptyState`, `DSCopyRow`, `Chip`, `DSStamp`.
 - Liquid Glass goes on the floating layer only (composer, FAB, toasts), never on content.
 - No plates or cards behind content, and no hairlines. Account is the one exception: lines on plates.
@@ -103,7 +104,7 @@ Read `docs/design-system.md` first. These are the rulings you'd most likely brea
 - Every `Button` answers the hand. A row or word wears `RowPress`, and a disc, chip, tile or slab wears `PressSpring`. Never use `.plain`.
 - Allow at most one explaining sentence per screen (`DSFootnote`). Tell people at the moment something happens, rather than explaining mechanisms.
 - Honesty: no dead controls and no fake status. Never quote a stale price. A change that rounds to zero gets no sign or colour. Don't claim "end-to-end encrypted" without Advanced Data Protection.
-- Typing in the composer never saves. Things enter only through capture paths. A feed row's swipe actions only read, and writes need consent in the sheet; a setup list's row may swipe to Remove. Show feed chips only when they tell rows apart.
+- Typing in the composer never saves. Things enter only through capture paths. A feed row's swipe actions only read, and writes need consent in the sheet; a setup list's row may swipe to Remove.
 - Shorten an address to its tail (`...e07a`) through `AddressTail.short`. Join a title's parts with ` — ` only (`TitleSeam`).
 - The word is "token", never "coin". Casberi's copy never says "we" or "us".
 - A product or design decision edits `docs/product.md` or `docs/design-system.md` in the same commit as the code, with the reason in the commit message. Don't add new `§` entries to `docs/prd.md`.

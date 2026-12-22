@@ -322,7 +322,14 @@ Make private and Bridge live inside those pages.
 - **Tacit accounts:** Casberi opens the Tacit account you have, through your
   co-signer's wallet, and never makes one (2026-12-11: its users are on
   desktop). "How your accounts work" lists Tacit with a door to tacit.finance
-  (2026-12-12).
+  (2026-12-12). The +'s Tacit thread has both ways to make one (2026-12-21):
+  "Make it here" opens tacit.finance in the app's browser, and "Send the link
+  to your computer" shares it. In that browser the site only ever gets your
+  co-signer, never your account, and cannot send: Tacit makes its keys out of
+  a signature, and your account signs differently each time, so keys made
+  from it could never be made again. With no co-signer the thread offers
+  "Add a co-signer". Starfish points are not shown: Tacit credits no deposit
+  from a contract account, which yours is (read 2026-12-21).
 - **Starfish:** Tacit's second chain (2026-12-16). Read Starfish, the last
   row of Tacit's list on Home (Tacit has no page), asks your co-signer for
   Starfish's own signature, and its ETH, TAC, DAI and wstETH stand under
@@ -919,7 +926,8 @@ Declined or removed, and not coming back without a new decision:
 
 ## Open questions
 
-1. **Home's lower half:** the offset bubbles, or one thread of short sentences.
-   The owner likes how the bubbles look and finds them hard to scan (2026-12-21).
+1. **Home's lower half:** how it becomes a real thread. The owner likes that it
+   feels like a chat, but it is too jammed to read as one (2026-12-21). The rules
+   are in `docs/design-system.md` "The chat"; the layout is ruled from drawings.
 2. **The private total on Home:** it shows only once Private is picked, since the
    chips carry no amounts (ruled 2026-12-17). The goal above may ask for it.
