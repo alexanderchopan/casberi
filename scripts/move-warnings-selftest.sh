@@ -5,7 +5,8 @@
 # the known set's one-way rule (received-from never makes an address known),
 # the guard on OFAC's downloaded list (empty, malformed, sharply smaller),
 # the order (red over amber, one line), the words, and the readers of
-# GoPlus's and Blockscout's answers pinned to bodies measured 2026-10-24;
+# GoPlus's and Blockscout's answers pinned to bodies measured 2026-10-24, and a contract's
+# age off a node, day by day at four block times (2026-12-22);
 # then the wiring: a lookalike no longer blocks the line, a warning makes
 # the verb a second tap, and a first send leaves it alone.
 set -euo pipefail
@@ -91,6 +92,41 @@ let made = #"{"message":"OK","result":[{"blockNumber":"2797221","timestamp":"169
 check(W.creation(Data(made.utf8)) == .at(Date(timeIntervalSince1970: 1_692_383_789)), "USDC's creation time was not read")
 check(W.creation(Data(#"{"message":"OK","result":[],"status":"1"}"#.utf8)) == .notContract, "an EOA read as a contract")
 check(W.creation(Data("<html>Just a moment</html>".utf8)) == nil, "Cloudflare's wall read as an answer")
+// A contract's age off a node: a chain with a pace of its own, code from `born` days ago.
+struct Chain {
+    var born: Double?; var pace = 0.106; var code = "0x6080"; var refuses = false
+    func answer(_ asks: [W.NodeAsk]) -> [Any]? {
+        let head = 90_000_000, now = 1_797_969_665
+        return asks.map { ask in
+            switch ask {
+            case .block(let n):
+                let b = n ?? head
+                return ["number": "0x" + String(b, radix: 16), "timestamp": "0x" + String(now - Int(Double(head - b) * pace), radix: 16)] as Any
+            case .code(let n):
+                if refuses, n != nil { return ["code": -32000] as Any }
+                guard let born else { return "0x" as Any }
+                return (Double(head - (n ?? head)) * pace / 86_400 <= born ? code : "0x") as Any
+            }
+        }
+    }
+}
+let today = Date(timeIntervalSince1970: 1_797_969_665)
+func age(_ c: Chain) async -> W.Creation? { await W.creation(now: today) { c.answer($0) } }
+for pace in [0.106, 0.2, 2, 12.04] {
+    for days in 0..<30 {
+        let got = await age(Chain(born: Double(days) + 0.5, pace: pace))
+        var read: Int?
+        if case .at(let when)? = got { read = W.ageDays(when, now: today) }
+        check(read == days, "a contract \(days) days old at \(pace)s a block read as \(read.map(String.init) ?? "nothing")")
+    }
+    let old = await age(Chain(born: 30.5, pace: pace)), ancient = await age(Chain(born: 400, pace: pace))
+    check(old == .old && ancient == .old, "a contract past thirty days read as new")
+}
+let person = await age(Chain(born: nil)), lent = await age(Chain(born: 400, code: "0xef010063c0c19a282a1b52b07dd5a65b58948a07dae32b"))
+check(person == .notContract, "an address with no code read as a contract")
+check(lent == .notContract, "a person's address with a delegate read as a contract")
+let pruned = await age(Chain(born: 2, refuses: true)), silent = await W.creation(now: today) { _ in nil }
+check(pruned == nil && silent == nil, "a node that cannot say read as an answer")
 check(W.ageDays(Date(timeIntervalSince1970: 0), now: Date(timeIntervalSince1970: 2 * 86_400 + 5)) == 2, "the age is not whole days")
 
 print(bad == 0 ? "move-warnings self-test: \(ran) checks ok" : "move-warnings self-test: \(bad) of \(ran) failed")
@@ -98,6 +134,11 @@ exit(bad == 0 ? 0 : 1)
 SWIFT
 xcrun swiftc -O -o "$TMP/t" "$WARN" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ MoveWarnings.swift does not compile with Foundation alone"; exit 1; }
 "$TMP/t" || exit 1
+
+# Base never reads its age off Blockscout, which misses its new tokens, nor
+# off the shared Alchemy key, which is rate limited (2026-12-22).
+! grep -qE 'base\.blockscout\.com|alchemyKey|alchemy\.com' "$CHECKS" \
+  || { echo "✗ a contract's age is read from Base's Blockscout or the shared Alchemy key again"; exit 1; }
 
 # The wiring.
 # (prd §1686 adds the zk.money terms after `stands(r)`; still no lookalike term.)
@@ -113,7 +154,7 @@ grep -q 'stage == nil && !all.isEmpty && failNote == nil' "$SENTENCE" \
   || { echo "✗ a send the simulation refuses no longer dims its verb"; exit 1; }
 grep -q 'where sanctions.addresses.contains(a.lowercased())' "$SENTENCE" \
   || { echo "✗ OFAC's list is no longer matched on the phone"; exit 1; }
-grep -q '"api.gopluslabs.io", "base.blockscout.com", "eth.blockscout.com", "robinhoodchain.blockscout.com"' "$REACH" \
+grep -q '"api.gopluslabs.io", "eth.blockscout.com", "robinhoodchain.blockscout.com", "mainnet.base.org", "base-rpc.publicnode.com"' "$REACH" \
   && awk '/service: "Move.s checks"/,/throughTor: true/' "$REACH" | grep -q 'throughTor: true' \
   || { echo "✗ Move's checks no longer go through Tor — GoPlus is asked about the address you are paying"; exit 1; }
 true

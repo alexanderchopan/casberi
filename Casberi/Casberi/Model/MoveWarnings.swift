@@ -186,18 +186,19 @@ enum MoveWarnings {
         return Report(reported: reported, sources: sources.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: ", "))
     }
 
-    // MARK: - Blockscout (getcontractcreation)
+    // MARK: - When a contract was made
 
-    /// When a contract was made, off Blockscout's legacy `getcontractcreation`
-    /// (measured 2026-10-24: answers through Tor on Base, Ethereum and
-    /// Robinhood where its v2 API sits behind a Cloudflare wall): the
-    /// creation's time, or `.notContract` for an empty result. nil when the
-    /// answer cannot be read.
+    /// When a contract was made, `.old` for one a node only knows to be past
+    /// thirty days, `.notContract` for an address with no code.
     enum Creation: Equatable, Sendable {
         case at(Date)
+        case old
         case notContract
     }
 
+    /// Blockscout's legacy `getcontractcreation` (Ethereum, Robinhood): the
+    /// creation's time, or `.notContract` for an empty result. nil when the
+    /// answer cannot be read.
     static func creation(_ data: Data) -> Creation? {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               (root["status"] as? String) == "1" || (root["message"] as? String) == "OK",
@@ -205,6 +206,59 @@ enum MoveWarnings {
         guard let first = result.first else { return .notContract }
         guard let stamp = (first["timestamp"] as? String).flatMap(TimeInterval.init) else { return nil }
         return .at(Date(timeIntervalSince1970: stamp))
+    }
+
+    /// One question to a node: the code at `address`, or a block's number and
+    /// time. nil asks for the latest block.
+    enum NodeAsk: Equatable, Sendable {
+        case code(block: Int?)
+        case block(Int?)
+    }
+
+    /// **BASE'S AGE IS READ OFF THE CHAIN, NOT AN EXPLORER (2026-12-22).** A
+    /// contract is younger than thirty days when it has code now and had none
+    /// then. Blockscout's `getcontractcreation` said "no contract" for ten of
+    /// ten tokens made that day on Base, so the warning was silent exactly
+    /// where it matters; a node has the code.
+    ///
+    /// Blocks come at no fixed pace, so the pace is measured first, off the
+    /// last 100,000. A young contract's day is then found among thirty in two
+    /// more rounds of five. `ask` answers in order, or nil: an answer that
+    /// cannot be read is nil, never old and never "not a contract".
+    static func creation(now: Date, ask: ([NodeAsk]) async -> [Any]?) async -> Creation? {
+        guard let first = await ask([.block(nil), .code(block: nil)]), first.count == 2,
+              let head = block(first[0]), let here = hasCode(first[1]) else { return nil }
+        guard here else { return .notContract }
+        let back = min(100_000, head.number - 1)
+        guard back > 0, let past = await ask([.block(head.number - back)])?.first.flatMap(block),
+              head.time > past.time else { return nil }
+        let pace = (head.time - past.time) / Double(back)
+        func at(_ daysAgo: Int) -> Int { max(1, head.number - Int(Double(daysAgo) * 86_400 / pace)) }
+        // The youngest day known to be without code, and the oldest with it.
+        var with = 0, without = newContractDays
+        for step in [newContractDays, 5, 1] {
+            let days = step == newContractDays ? [step] : Array(stride(from: with + step, to: without, by: step))
+            guard let codes = await ask(days.map { .code(block: at($0)) }), codes.count == days.count else { return nil }
+            for (day, answer) in zip(days, codes) {
+                guard let had = hasCode(answer) else { return nil }
+                if had { with = max(with, day) } else { without = min(without, day) }
+            }
+            if with >= newContractDays { return .old }
+        }
+        return .at(now.addingTimeInterval(-Double(with) * 86_400))
+    }
+
+    /// Whether `eth_getCode`'s answer is a contract's. A person's address
+    /// lent to a delegate (EIP-7702, `0xef0100…`) is still a person's.
+    static func hasCode(_ answer: Any) -> Bool? {
+        guard let code = (answer as? String)?.lowercased(), code.hasPrefix("0x") else { return nil }
+        return code.count > 2 && !code.hasPrefix("0xef0100")
+    }
+
+    private static func block(_ answer: Any) -> (number: Int, time: Double)? {
+        func hex(_ v: Any?) -> Int? { (v as? String).flatMap { Int($0.dropFirst(2), radix: 16) } }
+        guard let b = answer as? [String: Any], let n = hex(b["number"]), let t = hex(b["timestamp"]) else { return nil }
+        return (n, Double(t))
     }
 
     /// Whole days from `created` to `now`.

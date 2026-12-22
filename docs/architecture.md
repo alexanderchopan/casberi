@@ -97,7 +97,7 @@ Each page's Content-Security-Policy allows no outside host. Key material crosses
 - **Face ID, not the passcode, wherever Face ID is set up.** Private-money spends, key reveals and the recovery key ask biometrics-only when the phone has them, the passcode only on a phone with none (`OwnerCheck`). A thief who resets Face ID with the passcode still meets the recovery key: Stolen Device Protection, or the co-signer, is the defence there.
 - **Pairing from a link always asks.** A `casberi://pair` link never pairs on its own; its proposal is held for a tap, by its pairing topic (`SafePeer.linkTopics`). The phone never co-signs a Safe transaction that pays a gas refund (`SafeSigner.paysNoRefund`).
 - **What leaves for a model is redacted.** The keyed librarian and the agent see corpus text through `SecretScan`, which hides recovery phrases, keys, card numbers, codes and claim-link keys, and skip any source the person shut out.
-- **Warnings depend on outside data** (GoPlus, Blockscout, the OFAC list) and do not block.
+- **Warnings depend on outside data** (GoPlus, Blockscout, Base's nodes, the OFAC list) and do not block.
 - **Marked UNMEASURED in the source.** Some paths have not been exercised against the live service; each says so at the top of its file. Search for `UNMEASURED`.
 - **Aztec private send and exit have not moved real money** (`docs/specs/aztec-security-model.md`).
 - **No audit and no bug bounty.** An internal code review on 2026-12-18 is not an audit. Reporting: `SECURITY.md`.

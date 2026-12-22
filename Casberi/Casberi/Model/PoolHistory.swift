@@ -5,8 +5,8 @@ import Foundation
 /// `eth_getLogs` answers 10,000 blocks at a time for a log with no depositor
 /// named (77 requests from the deploy block, measured), Routescan the whole
 /// range in one, a thousand logs a page. **Blockscout until 2026-12-22:** it
-/// put a Cloudflare challenge in front of its API (403, every path), and Move
-/// stopped saying how hidden a send is. Routescan answers the same Etherscan
+/// put a Cloudflare challenge in front of its API (403 for any request
+/// without a browser's User-Agent, which this one is), and Move stopped saying how hidden a send is. Routescan answers the same Etherscan
 /// shape with no key, and matched a node log for log that day. Each router keeps its own block
 /// cursor, so after the first read only what is new is asked. Read at most
 /// every six hours; the counts are `PoolCover`'s. 0xBow is never asked.

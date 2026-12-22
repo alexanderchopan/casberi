@@ -5,7 +5,7 @@ import SwiftData
 /// reads behind `MoveWarnings`: your own history (on the phone), OFAC's
 /// sanctioned addresses (downloaded whole, matched on the phone), GoPlus's
 /// report on the address (one request per address, through Tor), and when a
-/// contract was made (Blockscout, through Tor).
+/// contract was made (Blockscout, and on Base its nodes, through Tor).
 ///
 /// **Why GoPlus and not a list (user, 2026-10-24: "per address and ofac"):**
 /// the spec's candidate, ScamSniffer's public `address.json`, has not
@@ -116,7 +116,7 @@ enum MoveChecks {
         }
     }
 
-    // MARK: - GoPlus and Blockscout (through Tor)
+    // MARK: - GoPlus, Blockscout and Base's nodes (through Tor)
 
     private static let cache = Cache()
 
@@ -131,31 +131,74 @@ enum MoveChecks {
         return r
     }
 
-    /// The explorer each network's creation dates are read from.
+    /// The explorer Ethereum's and Robinhood's creation dates are read from:
+    /// 31 of 31 dated (2026-12-22). **NEVER BASE'S:** it says "no contract"
+    /// for a token made that day (10 of 10), so Base is asked its nodes
+    /// (`MoveWarnings.creation(now:ask:)`). And never Alchemy: the shared key
+    /// is rate limited, and a check that gets no answer warns of nothing.
     static func explorer(_ chainId: Int) -> String? {
         switch chainId {
-        case 8453: "base.blockscout.com"
         case 1: "eth.blockscout.com"
         case 4663: "robinhoodchain.blockscout.com"
         default: nil
         }
     }
 
+    /// The nodes Base's code thirty days ago is read from, in order: your
+    /// own where you gave one, and nothing else (prd §1517).
+    private static func nodes(_ chainId: Int) -> [(url: String, service: String)] {
+        guard chainId == YourAccountOp.base.chainId else { return [] }
+        if let own = OwnNodeStore.settings.address(for: chainId) { return [(own, OwnNodeStore.service)] }
+        return YourAccountOp.base.rpcs.map { ($0, service) }
+    }
+
     /// When `address` was made as a contract, or that it is none; nil when
-    /// the explorer did not answer. Blockscout's Cloudflare wall turns away
-    /// a request without a browser's User-Agent (measured).
+    /// nobody answered.
     static func creation(_ address: String, chainId: Int) async -> MoveWarnings.Creation? {
-        let key = "\(chainId)|\(address.lowercased())"
+        let subject = address.lowercased(), key = "\(chainId)|\(subject)"
         if let hit = await cache.creation(key) { return hit }
-        guard let host = explorer(chainId),
-              let url = URL(string: "https://\(host)/api?module=contract&action=getcontractcreation&contractaddresses=\(address.lowercased())")
-        else { return nil }
-        var request = URLRequest(url: url)
-        request.setValue(IngestSupport.safariUserAgent, forHTTPHeaderField: "User-Agent")
-        guard let (data, http) = await IngestSupport.sendRequest(request, service: service),
-              http.statusCode == 200, let c = MoveWarnings.creation(data) else { return nil }
-        await cache.put(creation: c, key)
-        return c
+        if let host = explorer(chainId) {
+            guard let url = URL(string: "https://\(host)/api?module=contract&action=getcontractcreation&contractaddresses=\(subject)")
+            else { return nil }
+            // Its Cloudflare wall turns away a request without a browser's
+            // User-Agent (measured).
+            var request = URLRequest(url: url)
+            request.setValue(IngestSupport.safariUserAgent, forHTTPHeaderField: "User-Agent")
+            guard let (data, http) = await IngestSupport.sendRequest(request, service: service),
+                  http.statusCode == 200, let made = MoveWarnings.creation(data) else { return nil }
+            if made != .notContract { await cache.put(creation: made, key) }
+            return made
+        }
+        let nodes = nodes(chainId)
+        guard !nodes.isEmpty else { return nil }
+        func hex(_ block: Int?) -> String { block.map { "0x" + String($0, radix: 16) } ?? "latest" }
+        // Every round on the address's own circuit: one that names only a
+        // block would otherwise leave by the host's.
+        let made = await IngestSupport.$torIsolation.withValue(subject) {
+            await MoveWarnings.creation(now: .now) { asks in
+                let calls: [[String: Any]] = asks.enumerated().map { i, ask in
+                    switch ask {
+                    case .code(let block):
+                        ["jsonrpc": "2.0", "id": i, "method": "eth_getCode", "params": [subject, hex(block)]]
+                    case .block(let number):
+                        ["jsonrpc": "2.0", "id": i, "method": "eth_getBlockByNumber", "params": [hex(number), false] as [Any]]
+                    }
+                }
+                // A busy node (429) or a missed round goes to the next one.
+                for node in nodes where !Task.isCancelled {
+                    let answers = await IngestSupport.postJSONArray(node.url, body: calls, service: node.service) ?? []
+                    // A batch may answer out of order.
+                    var byId: [Int: Any] = [:]
+                    for a in answers { if let id = a["id"] as? Int, let r = a["result"] { byId[id] = r } }
+                    let inOrder = asks.indices.compactMap { byId[$0] }
+                    if inOrder.count == asks.count { return inOrder }
+                }
+                return nil
+            }
+        }
+        // "No contract" is not kept: one can be made there later.
+        if let made, made != .notContract { await cache.put(creation: made, key) }
+        return made
     }
 
     /// An hour for a report (a fresh one can land), for good for a creation.

@@ -145,6 +145,8 @@ verified by Relay".
    transaction's timestamp) on base.blockscout.com, eth.blockscout.com,
    robinhoodchain.blockscout.com. Through Tor. **Measure first** that each
    answers through Tor and what it returns for a contract and an EOA.
+   *(2026-12-22: on Base read from its public nodes instead, code now against
+   code thirty days ago: Blockscout called ten of ten new Base tokens "no contract".)*
    Threshold for "new": under 30 days (put the number in the prd entry).
 6. **Would fail:** from Phase 1's simulation (red line, verb dimmed). If the
    result depends on state that moves (the swap's minimum aside), the line
