@@ -2,57 +2,62 @@ import SwiftUI
 import SwiftData
 
 /// What Home's + can add, in the order you are offered them (owner,
-/// 2026-12-21). Said as you would say them, a verb first, because each is
-/// your reply to "What do you want to add?".
+/// 2026-12-21). On the menu each is a face and one word; said, it is the
+/// thing itself ("A contact"), because the question already says "add"
+/// (owner, 2026-12-22).
 enum HomeAddItem: String, CaseIterable, Identifiable {
     case contact, follow, link, subscription, watch, goal, roundUps, tacit, note
     var id: String { rawValue }
 
-    /// Which thought a choice belongs to, in the menu's order.
-    private var run: Int {
+    /// The one word under its face on the menu.
+    var label: String {
         switch self {
-        case .contact, .follow, .link: 0
-        case .subscription, .watch: 1
-        case .goal, .roundUps: 2
-        case .tacit, .note: 3
+        case .contact: String(localized: "Contact")
+        case .follow: String(localized: "Wallet")
+        case .link: String(localized: "Account")
+        case .subscription: String(localized: "Subscription")
+        case .watch: String(localized: "Token")
+        case .goal: String(localized: "Goal")
+        case .roundUps: String(localized: "Round-ups")
+        case .tacit: String(localized: "Tacit")
+        case .note: String(localized: "Note")
         }
     }
-    /// The choices as the menu says them: one run a thought.
-    static func runs(_ items: [HomeAddItem]) -> [[HomeAddItem]] {
-        items.reduce(into: []) { runs, item in
-            if let last = runs.last?.last, last.run == item.run { runs[runs.count - 1].append(item) }
-            else { runs.append([item]) }
+
+    /// Its face on the menu.
+    var glyph: String {
+        switch self {
+        case .contact: "person.fill"
+        case .follow: "wallet.bifold.fill"
+        case .link: "building.columns.fill"
+        case .subscription: "repeat"
+        case .watch: "chart.line.uptrend.xyaxis"
+        case .goal: "target"
+        case .roundUps: "arrow.up.circle.fill"
+        case .tacit: "person.2.fill"
+        case .note: "note.text"
         }
     }
 
     /// Your reply.
     var words: String {
         switch self {
-        case .contact: String(localized: "Add a contact")
-        case .follow: String(localized: "Follow a wallet")
-        case .link: String(localized: "Link an account")
-        case .subscription: SubscriptionWords.track
-        case .watch: String(localized: "Watch a token")
-        case .goal: String(localized: "Set a savings goal")
-        case .roundUps: String(localized: "Round up payments")
-        case .tacit: String(localized: "Add your Tacit account")
-        case .note: String(localized: "Add a note")
+        case .contact: String(localized: "A contact")
+        case .follow: String(localized: "A wallet")
+        case .link: String(localized: "An account")
+        case .subscription: String(localized: "A subscription")
+        case .watch: String(localized: "A token")
+        case .goal: String(localized: "A savings goal")
+        case .roundUps: String(localized: "Round-ups")
+        case .tacit: String(localized: "Your Tacit account")
+        case .note: String(localized: "A note")
         }
     }
 
-    /// The choice as the menu says it: what you already have, it changes
-    /// (owner, 2026-12-22).
+    /// Your reply, saying what you already have (owner, 2026-12-22).
     @MainActor var menuWords: String {
-        switch self {
-        case .goal:
-            if let goal = SavingsGoalStore.shared.goal {
-                return String(localized: "Change your goal, \(WalletValue.money(goal.dollars))")
-            }
-        case .roundUps:
-            if (YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting).on {
-                return String(localized: "Change round-ups")
-            }
-        default: break
+        if self == .goal, let goal = SavingsGoalStore.shared.goal {
+            return String(localized: "Your goal, \(WalletValue.money(goal.dollars))")
         }
         return words
     }
@@ -186,6 +191,8 @@ struct HomeAddChat: View {
     @State private var landing: HomeJustAdded.Added?
     /// Earlier adds whose pages still stand.
     @State private var alive: Set<UUID> = []
+    /// What you added before is shown; it opens folded.
+    @State private var showsEarlier = false
     @Namespace private var flight
     @State private var roundUps = YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting
     @State private var notes: [Thing] = []
@@ -347,32 +354,22 @@ struct HomeAddChat: View {
     /// Asked at the foot, by the thumb; it scrolls once it does not fit.
     private var menu: some View {
         ScrollView {
-            // **FOUR THOUGHTS, AS MESSAGES SENDS THEM (owner, 2026-12-21:
-            // "improve … the plus menu page like you just said").** Eight
-            // bold bubbles, each with a tail, read as a menu in costume. The
-            // choices stand in runs (who and where, what you track, what you
-            // save, the note): joined corners inside a run, one tail at its
-            // end, air between runs, and a message's own weight.
+            // **FACES, NOT SENTENCES (owner, 2026-12-22: "yes that is
+            // good").** Eight bubbles were a wall. The choices are faces with
+            // one word each, as Messages' own drawer is; the sentence is
+            // only what you said, once you have picked.
             VStack(alignment: .trailing, spacing: DS.Space.s3) {
-                earlier
+                if saying.isEmpty { earlier }
                 told(first)
                 // **JUST SAY IT (owner, 2026-12-22).** What you type turns the
                 // choices into the replies it could mean (`HomeAddSay`).
                 let said = saying
                 if said.isEmpty {
-                    ForEach(HomeAddItem.runs(adding.items), id: \.first) { run in
-                        VStack(alignment: .trailing, spacing: DSThreadRun.tight * 2) {
-                            ForEach(run) { item in
-                                reply(item.menuWords, large: true,
-                                      run: DSThreadRun(opens: item == run.first, ends: item == run.last),
-                                      flies: item) { choose(item) }
-                            }
-                        }
-                    }
+                    faces.transition(.opacity)
                 } else {
                     VStack(alignment: .trailing, spacing: DSThreadRun.tight * 2) {
                         ForEach(Array(said.enumerated()), id: \.offset) { i, one in
-                            reply(words(one), large: true,
+                            reply(words(one),
                                   run: DSThreadRun(opens: i == 0, ends: i == said.count - 1)) { take(one) }
                         }
                     }
@@ -397,6 +394,40 @@ struct HomeAddChat: View {
             if fits, drag.translation.height > 60 { close() }
         })
         .transition(.opacity)
+    }
+
+    /// Four to a line, each a disc and its word.
+    private var faces: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0, alignment: .top), count: 4),
+                  spacing: DS.Space.s4) {
+            ForEach(adding.items) { item in
+                Button {
+                    DSHaptic.selection()
+                    choose(item)
+                } label: {
+                    VStack(spacing: DS.Space.s2) {
+                        Circle().fill(DSBubble.lifted)
+                            .frame(width: DS.Face.sheet, height: DS.Face.sheet)
+                            .overlay {
+                                Image(systemName: item.glyph)
+                                    .dsMarkGlyph(DS.Face.sheet)
+                                    .foregroundStyle(DS.newInk)
+                            }
+                            .modifier(HomeAddFlies(item: item, flight: flight, source: stage == .menu))
+                        Text(verbatim: item.label)
+                            .dsText(.label15).foregroundStyle(DS.textPrimary)
+                            .lineLimit(1)
+                            // "Subscription" is a hair wider than a quarter.
+                            .minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PressSpring())
+                .accessibilityLabel(Text(verbatim: item.menuWords))
+            }
+        }
+        .padding(.top, DS.Space.s2)
     }
 
     // MARK: Just say it
@@ -434,7 +465,16 @@ struct HomeAddChat: View {
         switch reply {
         case .follow(let who): choose(.follow, saying: said, seed: who)
         case .contact(let who): choose(.contact, saying: said, seed: who)
-        case .subscription(let name): choose(.subscription, saying: said, seed: name)
+        case .subscription(let name):
+            // A plan the book knows is named already: its price is next.
+            if let plan = SubscriptionAddTray.apps(matching: name)
+                .first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+                choose(.subscription, saying: said, beat: false)
+                lines.removeLast()
+                ask(String(localized: "How much is it?"), .price(.init(name: plan.name, site: plan.site)))
+            } else {
+                choose(.subscription, saying: said, seed: name)
+            }
         case .watch(let symbol): choose(.watch, saying: said, seed: symbol)
         case .link(let app):
             choose(.link, saying: said, beat: false)
@@ -457,7 +497,20 @@ struct HomeAddChat: View {
     /// thing it made. One that still has a page opens it.
     @ViewBuilder private var earlier: some View {
         let days = HomeAddPastRules.days(HomeAddPastStore.shared.shown)
-        if !days.isEmpty {
+        // **FOLDED AT REST (owner, 2026-12-22):** the page opens on the
+        // question alone; one grey word brings back what came before.
+        if !days.isEmpty, !showsEarlier {
+            Button {
+                DSHaptic.selection()
+                withAnimation(reduceMotion ? nil : DS.Motion.standard) { showsEarlier = true }
+            } label: {
+                Text("Earlier").dsText(.label15).foregroundStyle(DS.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, DS.Space.s3)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+        } else if !days.isEmpty {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 ForEach(days, id: \.day) { day in
                     Text(verbatim: Self.stamp(day.day))
@@ -466,7 +519,7 @@ struct HomeAddChat: View {
                         .padding(.top, DS.Space.s3)
                         .accessibilityAddTraits(.isHeader)
                     ForEach(day.adds) { one in
-                        bubble(one.asked, large: false)
+                        bubble(one.asked)
                             .padding(.leading, DS.Space.s8)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                         let face = one.face.map(HomeAddFace.init)
@@ -649,7 +702,7 @@ struct HomeAddChat: View {
                         .accessibilityHint(Text("Choose something else"))
                         .padding(.bottom, DS.Space.s2)
                 } else if line.answers != nil {
-                    bubble(line.words, large: false)
+                    bubble(line.words)
                         .padding(.leading, DS.Space.s8)
                         .padding(.bottom, DS.Space.s2)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -699,6 +752,7 @@ struct HomeAddChat: View {
         if let item, [.contact, .follow, .link, .subscription, .watch, .note].contains(item) {
             quiet(String(localized: "Add another")) { choose(item) }
         }
+        quiet(String(localized: "Something else")) { withAnimation(DS.Motion.standard) { restart() } }
         if item == .note {
             quiet(String(localized: "All notes")) {
                 close {
@@ -1107,7 +1161,7 @@ struct HomeAddChat: View {
             reply(String(localized: "Make it here")) { site = .tacit }
         }
         ShareLink(item: TacitSite.url) {
-            bubble(String(localized: "Send the link to your computer"), large: false)
+            bubble(String(localized: "Send the link to your computer"))
         }
         .buttonStyle(PressSpring())
     }
@@ -1184,29 +1238,29 @@ struct HomeAddChat: View {
     /// `flies`: the menu's choice this bubble is. The one on the menu and the
     /// one said in the thread are one bubble, so the pick travels to its
     /// place (owner, 2026-12-22) instead of fading out and in.
-    private func bubble(_ words: String, large: Bool, run: DSThreadRun = DSThreadRun(),
+    private func bubble(_ words: String, run: DSThreadRun = DSThreadRun(),
                         flies: HomeAddItem? = nil) -> some View {
         Text(verbatim: words)
-            .dsText(large ? .heading24 : .body20)
+            .dsText(.body20)
             .fontWeight(.regular)
             .foregroundStyle(DS.textPrimary)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, large ? DS.Space.s4 : DSThreadBubble.padH)
-            .padding(.vertical, large ? DS.Space.s2 : DSThreadBubble.padV)
+            .padding(.horizontal, DSThreadBubble.padH)
+            .padding(.vertical, DSThreadBubble.padV)
             .background(DSBubble.lifted, in: DSBubble.says(yours: true, run: run))
             .contentShape(Rectangle())
-            .modifier(HomeAddFlies(item: flies, flight: flight, source: large == (stage == .menu)))
+            .modifier(HomeAddFlies(item: flies, flight: flight, source: stage != .menu))
     }
 
-    /// Yours: large while it is a choice, a message once it is said.
-    private func reply(_ words: String, large: Bool = false, run: DSThreadRun = DSThreadRun(),
+    /// Yours: one size, a choice or a thing said (owner, 2026-12-22).
+    private func reply(_ words: String, run: DSThreadRun = DSThreadRun(),
                        flies: HomeAddItem? = nil, act: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
             act()
         } label: {
-            bubble(words, large: large, run: run, flies: flies)
+            bubble(words, run: run, flies: flies)
         }
         .buttonStyle(PressSpring())
         // A long one still starts short of the other side.

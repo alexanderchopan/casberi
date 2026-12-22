@@ -123,6 +123,10 @@ struct WatchTokenSheet: View {
         let watchedSymbols = Set(list.tokens.map { $0.symbol.uppercased() })
         let offered = held.filter { !watchedSymbols.contains($0.symbol) || watchedHere.contains($0.symbol) }
             .prefix(WatchlistRules.searchCap)
+        let known = Set(offered.map(\.symbol))
+        let popular = Self.popular.filter { !known.contains($0.symbol) && (!list.contains($0.id) || watchedHere.contains($0.symbol)) }
+        // Under eight rows it is one list: each line says which it is.
+        let few = offered.count + popular.count < DSTrayFew.rows
         if !offered.isEmpty {
             // Under its own name, on one edge with Popular's.
             DSTrayGroup(String(localized: "Yours"), glyph: "wallet.bifold") {
@@ -133,12 +137,11 @@ struct WatchTokenSheet: View {
                         on: watchedSymbols.contains(h.symbol), busy: looking.contains(h.symbol)) { await watchHeld(h) }
                 }
             }
+            .bare(few)
         }
         // **NEVER AN EMPTY PAGE (owner, 2026-12-22).** Holding nothing you
         // don't already watch, the page was black over a search field. The
         // tokens most people follow stand under what you hold.
-        let known = Set(offered.map(\.symbol))
-        let popular = Self.popular.filter { !known.contains($0.symbol) && (!list.contains($0.id) || watchedHere.contains($0.symbol)) }
         if !popular.isEmpty {
             DSTrayGroup(String(localized: "Popular"), glyph: "star") {
                 ForEach(popular) { token in
@@ -149,6 +152,7 @@ struct WatchTokenSheet: View {
                     }
                 }
             }
+            .bare(few)
         }
     }
 

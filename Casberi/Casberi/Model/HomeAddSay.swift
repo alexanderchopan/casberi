@@ -71,7 +71,9 @@ enum HomeAddSay {
             out += known.map { .subscription($0) }
             out += matches(apps, text).filter { app in !known.contains { $0.caseInsensitiveCompare(app) == .orderedSame } }
                 .prefix(2).map { .link($0) }
-            if isTicker(text), !held.contains(ticker) { out.append(.watch(ticker)) }
+            // A word that names a plan or an app whole is not a ticker.
+            let named = (known + apps).contains { $0.caseInsensitiveCompare(text) == .orderedSame }
+            if isTicker(text), !held.contains(ticker), !named { out.append(.watch(ticker)) }
             // Any other name, while it reads as a name and not a sentence.
             if known.isEmpty, text.count <= 40, text.split(separator: " ").count <= 3 { out.append(.subscription(text)) }
         }

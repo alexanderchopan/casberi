@@ -66,12 +66,12 @@ enum HomeAddPastRules {
         if UserDefaults.standard.bool(forKey: "homeAddPastSample") {
             let day: TimeInterval = 24 * 3600
             sample = [
-                HomeAddPast(at: .now.addingTimeInterval(-9 * day), asked: "Follow a wallet", ended: "Following vitalik.eth",
+                HomeAddPast(at: .now.addingTimeInterval(-9 * day), asked: "A wallet", ended: "Following vitalik.eth",
                             face: .wallet("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"),
                             page: .wallet("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045")),
-                HomeAddPast(at: .now.addingTimeInterval(-day), asked: "Track a subscription",
+                HomeAddPast(at: .now.addingTimeInterval(-day), asked: "A subscription",
                             ended: "Netflix renews on Friday, $15", face: .plan("Netflix"), page: .plans),
-                HomeAddPast(at: .now.addingTimeInterval(-day + 60), asked: "Watch a token", ended: "Watching SOL",
+                HomeAddPast(at: .now.addingTimeInterval(-day + 60), asked: "A token", ended: "Watching SOL",
                             face: .token("SOL"), page: nil),
             ]
             NSLog("homeAddPastSample: %d", sample.count)

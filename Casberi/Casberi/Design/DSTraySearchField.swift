@@ -136,6 +136,9 @@ extension DSTraySearchField where Idle == EmptyView {
 struct DSTrayGroup<Content: View, Trailing: View>: View {
     let title: String
     let glyph: String
+    /// A short list needs no names over its parts (owner, 2026-12-22): the
+    /// rows alone, as one list.
+    var bare = false
     @ViewBuilder let content: Content
     @ViewBuilder let trailing: Trailing
 
@@ -147,7 +150,17 @@ struct DSTrayGroup<Content: View, Trailing: View>: View {
         self.trailing = trailing()
     }
 
+    func bare(_ on: Bool) -> Self {
+        var copy = self
+        copy.bare = on
+        return copy
+    }
+
     var body: some View {
+        if bare { content } else { named }
+    }
+
+    private var named: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
                 Image(systemName: glyph)
@@ -182,4 +195,9 @@ extension DSTrayGroup where Trailing == EmptyView {
     init(_ title: String, glyph: String, @ViewBuilder content: () -> Content) {
         self.init(title, glyph: glyph, content: content) { EmptyView() }
     }
+}
+
+/// Fewer rows than this and a find tray's groups stand bare, as one list.
+enum DSTrayFew {
+    static let rows = 8
 }

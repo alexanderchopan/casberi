@@ -296,6 +296,8 @@ struct SubscriptionAddTray: View {
         // A name already offered above is not offered twice.
         let above = suggestions.map(\.name) + mine
         let apps = Self.apps(matching: typed).filter { !SubscriptionPlans.isTracked($0.name, among: above) }
+        // Under eight rows it is one list: each line says which it is.
+        let few = suggestions.count + mine.count + apps.count < DSTrayFew.rows
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if let head { head }
@@ -314,6 +316,7 @@ struct SubscriptionAddTray: View {
                     DSTrayGroup(String(localized: "From your cards"), glyph: "creditcard") {
                         ForEach(suggestions) { suggestionRow($0) }
                     }
+                    .bare(few)
                 }
                 if !mine.isEmpty {
                     DSTrayGroup(String(localized: "Your apps"), glyph: "square.grid.2x2") {
@@ -324,6 +327,7 @@ struct SubscriptionAddTray: View {
                             }
                         }
                     }
+                    .bare(few)
                 }
                 if !apps.isEmpty {
                     DSTrayGroup(typed.isEmpty ? String(localized: "Popular") : String(localized: "Apps"), glyph: "star") {
@@ -334,6 +338,7 @@ struct SubscriptionAddTray: View {
                             }
                         }
                     }
+                    .bare(few)
                 }
             }
             .padding(.bottom, DS.Space.trayFoot)
@@ -362,7 +367,7 @@ struct SubscriptionAddTray: View {
                 HStack(spacing: DS.Space.s3) {
                     Text(verbatim: mask ?? CardSpendRoom.money(s.amount, code: s.currency))
                         .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
-                    Image(systemName: "plus").dsGlyph(.body).foregroundStyle(DS.pickInk)
+                    Image(systemName: "plus").dsGlyph(.body).foregroundStyle(DS.newInk)
                 }
             }
             .contentShape(Rectangle())
