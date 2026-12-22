@@ -223,8 +223,11 @@ the choices.
   ends on "Don't see yours? Add SimpleFIN", and so does a search that finds
   nothing.
 - **Add a note** shows your last three and opens them there; All notes leads to
-  Notes. **Settings** is a small word across from the ✕, for now (owner,
-  2026-12-21). Co-signers and backup stay in Settings.
+  Notes. Co-signers and backup stay in Settings.
+- **Settings is not in the +.** It is your account's face in the corner of
+  Home's card (owner, 2026-12-21: "in the card seems natural"), as Messages
+  keeps your face up top and the bottom for the composer. The bottom stays the
+  + and Move.
 - **Money is not in the +:** it comes in through Move.
 - It breathes on the first two Home openings of a new account.
 
@@ -919,7 +922,8 @@ Olla, Nymis) and the apps Send cashes out to (Venmo, Cash App, Revolut, Zelle,
 PayPal). Each list is data on the Wallet offer, and `catalog-sync.sh` pins it.
 
 ### Notes
-A mark on Home, beside Settings. Your own notes: All · Folders · Voice, with Record and New note as replies under the newest. A note is one page you
+A row in Settings, for now (owner, 2026-12-21: "we will just have to figure it
+out"), and Add a note in the +. Your own notes: All · Folders · Voice, with Record and New note as replies under the newest. A note is one page you
 read and write in place; a voice note is its player over its words. Checklists,
 a sketch, a lock. Typed text in the composer never saves; notes are the one
 place you write.

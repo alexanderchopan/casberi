@@ -173,7 +173,7 @@ extension FeedScreen {
             case .privately:
                 homeRestoring
                 ForEach(privately) { place in
-                    homePlaceRow(place, count: privately.count, lines: lines, mask: mask,
+                    homePlaceRow(place, mask: mask,
                                  empty: walletPrivatePlaceEmpty(place, rows: PrivateMoneyStore.shared.rows)) {
                         walletPrivateGroupRows(place, rows: PrivateMoneyStore.shared.rows, mask: mask)
                     }
@@ -185,7 +185,7 @@ extension FeedScreen {
                 }
             case .publicly:
                 ForEach(publicly) { group in
-                    homePlaceRow(group.place, count: publicly.count, lines: lines, mask: mask, empty: group.rows.isEmpty) {
+                    homePlaceRow(group.place, mask: mask, empty: group.rows.isEmpty) {
                         homeNetworkRows(group, lent: lent, mask: mask)
                     }
                 }
@@ -461,7 +461,7 @@ extension FeedScreen {
     /// A place: its name and what it comes to; a tap opens it in place, its
     /// tokens stepped in under it. One with nothing in it states $0.
     @ViewBuilder
-    private func homePlaceRow<Rows: View>(_ place: HomePlace, count: Int, lines: Int, mask: String?, empty: Bool,
+    private func homePlaceRow<Rows: View>(_ place: HomePlace, mask: String?, empty: Bool,
                                           @ViewBuilder rows: () -> Rows) -> some View {
         let fold = HoldingsFold.shared
         let open = fold.openPlace == place.id && !empty
@@ -471,8 +471,11 @@ extension FeedScreen {
                             fact: place.stale().map { String(localized: "as of \(AccountPageShape.ago($0))") },
                             figure: usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) },
                             figureInk: (usd ?? 0) < 0.01 ? DS.textSecondary : DS.textPrimary,
-                            // A short list takes the card's height in its own air.
-                            pitch: HoldingsAssets.placePitch(count, lines: lines, line: 1, tallest: HomeHoldingPitch.tallest),
+                            // **ONE SPACING IN EVERY VIEW (owner, 2026-12-21:
+                            // Public's three "don't have same line spacing
+                            // as all and private do. they should").** A short
+                            // list was spread over the card's height; its
+                            // air stands under it now.
                             state: empty ? nil : open,
                             act: empty ? nil : { withAnimation(DS.Motion.standard) { fold.toggle(place: place.id) } }) {
                 if let mark = Self.placeMark(place.id) {

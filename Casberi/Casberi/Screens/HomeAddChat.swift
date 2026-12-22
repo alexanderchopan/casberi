@@ -48,7 +48,6 @@ struct HomeAdding {
     let items: [HomeAddItem]
     let held: [WatchTokenSheet.Held]
     /// Your account's page, or the setup it still needs.
-    let settings: @MainActor () -> Void
     /// The page of an app already linked.
     let openApp: @MainActor (String) -> Void
     #if DEBUG
@@ -264,10 +263,6 @@ struct HomeAddChat: View {
             .buttonStyle(PressSpring())
             .accessibilityLabel(Text("Close"))
             Spacer(minLength: 0)
-            if stage == .menu {
-                quiet(WalletSection.yourAccount.label) { close(then: adding.settings) }
-                    .transition(.opacity)
-            }
         }
         .padding(.leading, seat.leading)
         .padding(.trailing, DS.Space.s4)

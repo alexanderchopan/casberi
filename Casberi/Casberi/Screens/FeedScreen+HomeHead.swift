@@ -316,7 +316,8 @@ extension FeedScreen {
                 HomeArrivalBalance(balanceUSD: balance, side: side, lens: lens, mask: mask, sendAt: sending?.at,
                                    line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance),
                                    stamp: homeStatus.map { homeStamp($0.asOf, readingNow: $0.reading) },
-                                   change: homeChangeWords(shown, side: side, lens: lens, whole: balance, masked: mask != nil))
+                                   change: homeChangeWords(shown, side: side, lens: lens, whole: balance, masked: mask != nil),
+                                   face: AnyView(homeFace))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 homeUncountedLine
                 // **PROVEN, ON HOME (spec item 11).** Move and Holdings said
@@ -368,6 +369,7 @@ extension FeedScreen {
                         Text(verbatim: words)
                             .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                             .lineLimit(2).multilineTextAlignment(.trailing)
+                        homeFace
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -389,7 +391,34 @@ extension FeedScreen {
 
     /// The balance at zero: private money counts (a new account can be paid
     /// privately first); no day beside it, since nothing has moved (§83).
+    /// **SETTINGS IS YOUR ACCOUNT'S FACE, IN THE CARD'S CORNER (owner,
+    /// 2026-12-21: "we want our design to evoke messages … in the card seems
+    /// natural").** Messages keeps the bottom for the composer and your face
+    /// up top; the card's corner is Home's top. It stood as a word in the +,
+    /// among things you add. None until the account is set up: its setup is
+    /// the start's own door.
+    @ViewBuilder var homeFace: some View {
+        if let yours = YourAccountDemo.shownAddress, !homeSetupPending {
+            Button {
+                DSHaptic.selection()
+                homeOpen(.yourAccount)
+            } label: {
+                WalletFace(address: yours, size: DS.Face.row, circular: true)
+                    .dsTapTarget(Circle())
+            }
+            .buttonStyle(PressSpring())
+            .accessibilityLabel(Text(verbatim: WalletSection.yourAccount.label))
+        }
+    }
+
     func homeZeroBalance(mask: String?) -> some View {
+        HStack(alignment: .top, spacing: DS.Space.s2) {
+            homeZeroFigure(mask: mask)
+            homeFace
+        }
+    }
+
+    private func homeZeroFigure(mask: String?) -> some View {
         let hidden = walletShowsPrivatePlaces ? homePrivatePlaces.reduce(0) { $0 + ($1.usd ?? 0) } : 0
         return Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
             .dsText(.price104)
@@ -1337,7 +1366,8 @@ extension FeedScreen {
     private var homeDoors: some View {
         let yours = YourAccountDemo.shownAddress
         let pending = homeSetupPending
-        // Settings is in the + (2026-12-21): only the verbs stand here.
+        // Settings is your account's face in the card (`homeFace`): only
+        // the verbs stand here.
         if !homeBare, yours == nil || pending {
             Button {
                 DSHaptic.selection()
@@ -1444,6 +1474,8 @@ struct HomeArrivalBalance: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Your account's face, in the corner (`FeedScreen.homeFace`).
+    var face: AnyView? = nil
     @State private var arrival: MoneyArrival?
     /// The figure before the arrival, until it prints.
     @State private var held: Double?
@@ -1456,7 +1488,7 @@ struct HomeArrivalBalance: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            HStack(spacing: DS.Space.s2) {
+            HStack(alignment: .top, spacing: DS.Space.s2) {
                 ZStack(alignment: .leading) {
                     // The whole balance sets the size, so a side or a day
                     // under the finger is drawn at it and nothing under the
@@ -1493,6 +1525,7 @@ struct HomeArrivalBalance: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint(mask == nil ? Text("Hides your balances") : Text("Shows your balances"))
                 Spacer(minLength: 0)
+                if let face { face }
             }
             if let plus {
                 Text(verbatim: plus)

@@ -426,13 +426,9 @@ extension FeedScreen {
 }
 
 extension FeedScreen {
-    /// What the + opens on: its choices, what you hold, and its two doors.
+    /// What the + opens on: its choices, what you hold, and the way to an app's page.
     var homeAdding: HomeAdding {
-        HomeAdding(items: homeAddable, held: walletHeldTokens, settings: {
-            // No account, or one half made: its setup comes first.
-            if YourAccountDemo.shownAddress != nil, !homeSetupPending { homeOpen(.yourAccount) }
-            else { chrome.moveWalk = homeSetupPending; chrome.moveTray = true }
-        }, openApp: { name in
+        HomeAdding(items: homeAddable, held: walletHeldTokens, openApp: { name in
             if name == "Contacts" { route.push(.contacts("")); return }
             guard let bridge = bridges.bridges.first(where: { $0.name == name && $0.status != .paused }) else { return }
             route.pushBridge(BridgeRouter.destination(forID: bridge.id))

@@ -62,6 +62,7 @@ extension FeedScreen {
                     settingsAccountsRow
                     settingsContactsRow
                     settingsRoundUpsRow
+                    settingsNotesRow
                 }
                 settingsGroup {
                     if !settingsNeedsBackup { settingsSecurityRow }
@@ -180,6 +181,15 @@ extension FeedScreen {
             .accessibilityHidden(true)
         }) {
             route.push(.contacts(""))
+        }
+    }
+
+    /// **NOTES ARE HERE, FOR NOW (owner, 2026-12-21: "what if someone wants to
+    /// see the notes they have. for now add it to settings. we will just have
+    /// to figure it out").** The + adds one; this is where you read them.
+    private var settingsNotesRow: some View {
+        settingsRow(String(localized: "Notes"), value: String(localized: "All notes")) {
+            route.push(.notes)
         }
     }
 
