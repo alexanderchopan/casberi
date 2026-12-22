@@ -221,11 +221,11 @@ struct MoveKeysWalk: View {
     /// looks like a chat").** Two pages took each other's place, each a
     /// headline; now Casberi says it line by line, the account is made under
     /// what was said, and its two sides arrive last, with your reply at the
-    /// thumb. The words are the ones ruled on 2026-12-19 and 2026-12-20.
+    /// thumb. The words are the ones ruled on 2026-12-21.
     @ViewBuilder private var opening: some View {
-        let said = String(localized: "A wallet that shows you all of it\nand moves it privately.").components(separatedBy: "\n")
+        let said = String(localized: "Casberi Wallet shows you all of it\nand moves it privately.").components(separatedBy: "\n")
         VStack(alignment: .leading, spacing: HomeThread.gap) {
-            says(Text(verbatim: String(localized: "Your money is scattered across apps.")))
+            says(Text(verbatim: String(localized: "Your money is scattered across apps and your crypto moves in public.")))
                 .bubbleArrives(0, once: true)
             HStack(spacing: -DS.Space.s1) {
                 ForEach(["Coinbase", "Wise", "Venmo", "Safe", "Kraken", "Stripe"], id: \.self) { name in

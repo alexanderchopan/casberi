@@ -12,8 +12,8 @@ reasonable until it is drawn.
 **The four principles, in order: Yours · Private · Posted · Crafted.** They are
 defined once, in `docs/product.md` "Principles"; the brand adds none of its own.
 
-**The narrative:** Your money is scattered across apps. Casberi is a wallet that
-shows you all of it and moves it privately.
+**The narrative:** Your money is scattered across apps and your crypto moves in
+public. Casberi Wallet shows you all of it and moves it privately.
 
 **The tagline:** Keep it moving, privately.
 

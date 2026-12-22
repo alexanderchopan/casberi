@@ -15,19 +15,15 @@ digital privacy.
 holds to Ethereum's principles: censorship-resistant, open source, private
 and secure (CROPS). It is an Ethereum wallet: it holds and moves no Bitcoin.
 
-**Your money is scattered across apps. Casberi is a wallet that shows you
-all of it and moves it privately.** The tagline: **Keep it moving,
-privately.** (Ruled 2026-12-19, money only: no longer "a wallet with a feed";
-no long version. "And wallets" left line one the same day, so "wallet" is said
-once, and "in private" became "privately", which reads clearer.) On your phone,
-with no server of its own.
-
-The website says it in two beats (owner, 2026-12-21): **"Your money is scattered
-across apps and your crypto moves in public. Casberi Wallet shows you all of
-it and moves it privately."** The old line named one problem and gave two answers, so
-"privately" answered nothing; "your crypto moves in public" is the problem it
-answers, in the answer's own verb. "Casberi Wallet" is the descriptor there; the app, the reel and the
-store listing keep the 12-19 wording until ruled.
+**Your money is scattered across apps and your crypto moves in public.
+Casberi Wallet shows you all of it and moves it privately.** The tagline:
+**Keep it moving, privately.** (Ruled 2026-12-21. The 12-19 line, "Your money is
+scattered across apps. Casberi is a wallet that shows you all of it and moves it
+privately.", named one problem and gave two answers, so "privately" answered
+nothing; "moves in public" is the problem it answers, in the answer's own verb.
+"Casberi Wallet" is the name in the descriptor; the app says plain "Casberi"
+elsewhere. The reel keeps its recorded words.) On your phone, with no server of
+its own.
 
 - **For:** builders who use crypto, and crypto users who build: their own
   money, wherever it is, and the money they earn. Not a team tool, not a
@@ -727,8 +723,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - **First run:** the cover says "Keep it moving privately." over money-app bubbles
   that pop up across the screen, then Home's "Make private" line. It lifts by
   itself, or on a tap, into one thread (2026-12-21, it was two pages of
-  headlines): "Your money is scattered across apps.", then "A wallet that shows
-  you all of it and moves it privately.", each a bubble. The account is made
+  headlines): "Your money is scattered across apps and your crypto moves in
+  public.", then "Casberi Wallet shows you all of it and moves it privately.",
+  each a bubble. The account is made
   under them, once, and backed up to iCloud Keychain. "Your account is ready."
   arrives next with its two sides: Public ("Get paid. Spend it.") and Private
   ("Keep it. Nobody sees it."). The reply is Add money, which opens Move on

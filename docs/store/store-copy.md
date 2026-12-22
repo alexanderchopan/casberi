@@ -20,13 +20,16 @@ when it is next rewritten.
 
 ## iOS 5.0 — money only (2026-12-19)
 
+The description's first two lines changed on 2026-12-21 (owner). 5.0 was already in review, where a
+description answers 409, so the live page keeps the 12-19 opening until the next version is submitted.
+
 Subtitle: Keep it moving, privately.
 Keywords: crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody
 
 ### iOS description
 
-Your money is scattered across apps.
-Casberi is a wallet that shows you all of it and moves it privately.
+Your money is scattered across apps and your crypto moves in public.
+Casberi Wallet shows you all of it and moves it privately.
 Keep it moving, privately.
 
 Home shows what you have: your balance, every token you hold, public and private, and the accounts you linked.

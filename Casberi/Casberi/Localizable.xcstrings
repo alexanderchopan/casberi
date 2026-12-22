@@ -595,30 +595,30 @@
         }
       }
     },
-    "A wallet that shows you all of it\nand moves it privately." : {
+    "Casberi Wallet shows you all of it\nand moves it privately." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Un wallet que te muestra todo\ny lo mueve en privado."
+            "value" : "Casberi Wallet te muestra todo\ny lo mueve en privado."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "すべてを見せ、\nプライベートに動かすウォレット。"
+            "value" : "Casberi Wallet はすべてを見せ、\nプライベートに動かします。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "모든 것을 보여 주고\n비공개로 옮기는 지갑."
+            "value" : "Casberi Wallet은 모든 것을 보여 주고\n비공개로 옮깁니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "让你看到全部，\n并私密地转账的钱包。"
+            "value" : "Casberi Wallet 让你看到全部，\n并私密地转账。"
           }
         }
       }
@@ -6001,30 +6001,30 @@
         }
       }
     },
-    "Your money is scattered across apps." : {
+    "Your money is scattered across apps and your crypto moves in public." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Tu dinero está repartido entre apps."
+            "value" : "Tu dinero está repartido entre apps y tu cripto se mueve en público."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "お金はアプリに散らばっています。"
+            "value" : "お金はアプリに散らばり、暗号資産の動きは公開されています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "돈은 여러 앱에 흩어져 있습니다."
+            "value" : "돈은 여러 앱에 흩어져 있고, 크립토는 공개된 채 움직입니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的钱分散在各个应用里。"
+            "value" : "你的钱分散在各个应用里，你的加密资产在公开中流动。"
           }
         }
       }
