@@ -8,6 +8,8 @@ A design decision changes this page in the same commit as the code, with the rea
 
 ## Principles: Crafted, in practice
 
+Casberi's four principles, in order, are Yours, Private, Posted and Crafted (`docs/product.md`). These rules are how Crafted is drawn.
+
 **Calm.**
 1. Use space, never lines or plates. Nothing draws a hairline, and content stands on no card.
 2. Words are sentence case. No all-caps, no letter-spacing; size and weight carry hierarchy.
@@ -98,6 +100,7 @@ Widgets keep their own `widget*` rungs.
 | The one explaining sentence | `DSFootnote` |
 | Something happened | `ShellChrome.flash()` |
 | A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it |
+| The one verb an ask waits for, in pink | `DSReplyBubble` |
 | What you can do | `DSReplyActs`; a page's own pages `DSReplyDoors` |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |
 | A room's head | `DSRoomChassis` |
@@ -119,7 +122,8 @@ There are two pills only: `Chip`, a choice, and `DSStamp`, a fact. A feed row ne
 ## Screens
 
 - **Home.** One money card: the green balance (whole dollars), "−4.2% today" in grey, "as of …" only when the reading is over ten minutes old, one plain line drawn once a launch, the All · Private · Public chips (no amounts; the balance follows the pick), then Add (+), Notes and Settings (gear) as bare marks, then what you hold. Holdings use one height and 30pt marks, and order shows size, not type. Needs you comes next: an amber label, then one bubble per ask, hugging its words. A move under way stands under the money. Public Ethereum money that arrived asks "Make private" in one line under the card and over Statement; it stays until tapped or swiped away. Then come Statement's month as a centred line and two columns of widgets, which are the whole feed: nothing lists under them. Widgets about you point right and a step lighter, those told to you point left. The + holds every add (account, follow, watch, subscription, savings goal, Round-ups, link; Tacit until yours is added, goal and Round-ups once you have an account) and never leaves: it replaced the grey Add bubble, which could not be dismissed (2026-12-20). A bubble with marks on its corner keeps air over it. Home has no charts but the balance's line, no chevrons but the lines at rest, and no fold.
-- **Settings.** Home's grammar: your face and name centred, then bubbles two to a row, told-to-you on the left, yours on the right and a small step lower so each pair reads as a chat, with Home's gap between them. It all stands on one screen without scrolling (owner, 2026-12-20; one column of alternating sides ran off the foot). From the larger Dynamic Type sizes each bubble takes the row. One loud fact, Security's, in the confirm or attention ink. Round-ups and Notifications are bare lines, centred between the bubbles. No section title repeats what a bubble says.
+- **Settings.** Your face and name centred, then one full-width bubble per setting: name left (a grey line under it when it adds a fact), the real marks of what it holds inline, state right in its ink, a chevron last. Never a glyph circle, and no mark hangs over the bubble above. Three groups with air between them: yours, safety, the app. Not backed up, Security moves to the top with "Back up" inside it. Privacy, App and Linked accounts stand on the same bubbles (`settingsBubble()`).
+- **A thread** (Make private, Add). It reads down: what Casberi asks on the left, your answer on your side, the next step under it. A tap on your answer brings the choices back. The tray is full height, because a field under a short sheet moves it. The choices stand in one card.
 - **Transactions.** Each row is a 40pt round mark (who or what, never the card that paid), a name and its money. The grey line appears only when it adds a fact. A swap shows both sides. A day's repeats fold when they are one act, with one other side and one token. Money in is green and semibold, out is white. Under way is a thread of bubbles.
 - **Wallet pages.** Each opens on its answer in one told bubble, with the filter chips under it and one plain line chart. Each section has one gap.
 - **Move.** One stack: brand-coloured place cards (Private, then Public) behind the black Move card with Buy, Earn, Send and Swap. At rest a card shows its mark, its name and Copy, and Copy opens it. The balance is never large here. A verb's bubble grows into its page (Core Animation). Pages are a pad: From, To and Amount as bare rows (66pt, 40pt marks, `heading24` answers, the fact at each row's end, the unit flipping on a tap), then Ready as paper. The foot names the missing step. Private comes before Public, and a network before its tokens. A chosen thing gets a 40pt mark, a choice a 30pt one. Text stops growing at the first accessibility size.

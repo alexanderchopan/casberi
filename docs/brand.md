@@ -1,49 +1,27 @@
 # Casberi — brand
 
-Settled 2026-08-17, after seven rounds of exploration. This file exists so the
+The mark was settled 2026-08-17, after seven rounds of exploration. This file exists so the
 reasoning does not have to be rediscovered — the rejected directions at the
 bottom cost far more to find than the accepted ones, and every one of them looks
 reasonable until it is drawn.
 
 ---
 
-## 1. The three pillars
+## 1. What the brand says
 
-**Simple · Connected · Organized.** A sequence rather than three parallel
-virtues: Connected is what goes in, Organized is what happens to it, Simple is
-what it feels like.
+**The four principles, in order: Yours · Private · Posted · Crafted.** They are
+defined once, in `docs/product.md` "Principles"; the brand adds none of its own.
 
-- **Simple** — nothing to set up, nothing to manage. Watching a wallet *is*
-  consent, most bridges need no account, one gesture per row, the composer never
-  saves. Not "few features" — **no administration**.
-- **Connected** — sources feed it. Not a pillar of its own (below); the input
-  side of this one.
-- **Organized** — it arrives in order; **you never file anything**. Rooms derive
-  from source, chip order is learned, the librarian passes run themselves.
-  Unqualified, "organized" implies *you did the filing*, which is what every PKM
-  app claims and the opposite of what this does. The qualifier is load-bearing.
+**The narrative:** Your money is scattered across apps. Casberi is a wallet that
+shows you all of it and moves it privately.
 
-### Two things deliberately not pillars
+**The tagline:** Keep it moving, privately.
 
-**Connection is where the three get tested, not a fourth.** Connecting is a cost,
-not a benefit — nobody wants to connect things, they want their stuff to be
-there — and "works with 60 apps" is the most commoditised claim in software. The
-codebase already treats it as a proving ground: `setup-copy-audit` (Simple), the
-read-only grading and `keychain-audit` (ownership), and a landed row already
-knowing its source and date (Organized). **Corollary: every keyed bridge is
-Simple-debt**, and the pillar names the direction to push — keyless >
-minted-scoped > pasted key.
+Use these words as they stand. There is no long version.
 
-**Honesty is law, not a pillar.** §83, enforced by build-time checks rather than
-a poster. It is how the product behaves, not something the brand claims.
-
-### The constraint that is not a value
-
-**No server. On-device. Nothing leaves.** Cut from the pillars and recorded here
-as a **non-negotiable constraint**, because parts of it are enforced (the
-`NetworkReach` ship gate, `keychain-audit`, the receipts screen) while the
-architectural decision itself has no lint and never will. Nothing at brand level
-should ever make "just a small server" sound reasonable.
+(Until 2026-12-09 this section held three pillars, Simple · Connected ·
+Organized, from when Casberi gathered every kind of app. Retired; the reasoning
+is in git history.)
 
 ---
 
@@ -261,8 +239,5 @@ Each looks reasonable until it is drawn.
 - Outline the wordmark to SVG for the marketing lockups (`fontTools` is not
   installed on this machine; until then the website sets it live in the embedded
   face, with `casberi-wordmark-c.svg` as the c).
-- The website still draws the octopus in the nav and as the favicon. The nav
-  becomes the wordmark alone, the favicon and share image the arm; the hero
-  keeps the octopus (section 2b).
 - The arm icon is shared by iOS and Mac (§4): it ships on each platform with
   that platform's next build.

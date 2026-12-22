@@ -1282,3 +1282,17 @@ draw through `DSStepRow`/`DSStepMark`.
    lists (the place sets the rules, and private stays first), Sweep moved to
    the end of Swap's list (you choose to sweep before you choose a token),
    payment apps as rows (the tiles stay).
+
+**Settings, Linked and the + (2026-12-20 and 21).** Moved here word for word from
+`docs/product.md`'s Open questions, in the order they were ruled; a later line
+replaces an earlier one. What stands is in `docs/product.md`.
+
+- Linked rows match Track a subscription rows (2026-12-20): mark, name, a grey category line, a + to add and a grey check once linked; the word "Linked" is retired. The search stays at the top, because it is the app-wide search.
+- Settings is one list (2026-12-20): one card of rows, each a name, an optional grey line, its state at the trailing edge and a chevron; a state keeps its ink. Home keeps its offset bubbles, because it is the chat. A sheet owns its keyboard: the shell's band does not fold away while one is up (Wallet and Savings goal froze from + otherwise).
+- The + is a thread like Make private (2026-12-20): a tap answers with its noun on your side and the next step stands under it. A savings goal is asked in the thread (amount, "By a date", then the pink reply "Save $500"); the other nouns still open their page. The tray is full height, because a field under a short sheet moves it.
+- Settings is told and answered (2026-12-20, owner: "E w/ F"): each setting is its name told on the left and its state answered on the right a step lower, tapbacks on the answer (marks of what it holds). An account that is not backed up is said first, with "Back up" as the reply.
+- Round-ups is asked in the + thread too (2026-12-20): your answer, "Round up each payment and earn on Aave in Privacy Pools?", Next $1 or Next $5, and the reply Turn on (Save and Turn off when it is on). Wallet, Account, Subscription, Watchlist token and Tacit stay pages: each is a long list, a search or a setup.
+- The + thread holds the searches too (2026-12-20, owner: "it could be in the page instead of leaving to a new page"): Wallet, Watchlist token and Subscription stand under your answer with their search and list, the same views the sheets used (`inThread()`). Account stands as the Linked list with its search (a tap opens that app's own setup); Tacit asks and answers Connect in the thread. Nothing in + opens a second sheet now, except what a pick itself needs.
+- Settings, revised (2026-12-20, owner: "their reply bubbles are all jammed" / "the statement and fact can be in one bubble"): one bubble per setting, name left and state right with a chevron, tapbacks on its corner, and air between bubbles equal to the tapback's rise. It replaces the told-and-answered pairs.
+- Settings, C (2026-12-20, owner picked mock C): one bubble per setting, name (and its grey line) left, the marks of what it holds inline before its state, a chevron closing it. No tapback hangs over the bubble above. This replaces the hanging-tapback version above.
+- Settings, D and E (2026-12-21): three groups with air between them (yours, safety, the app); no glyph circles, only real marks; an account not backed up moves Security to the top with "Back up" inside it, replacing the separate warning bubble. Privacy, App and Linked accounts stand on the same bubbles, so the look holds past the first tap.

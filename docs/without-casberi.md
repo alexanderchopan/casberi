@@ -2,7 +2,7 @@
 
 Casberi runs no server, so it cannot hold your money hostage, and neither can its absence. If the app is gone, or you would rather use another wallet, each place your money sits opens without it. This page says how, one place at a time.
 
-Every way out starts in the app: **Account › Security › Export keys**. Export asks for Face ID (and, for Aztec, your co-signer), makes or reveals the key on this iPhone, and shows it once. The key itself is never sent; for your account, adding it as an owner is one transaction on each network.
+Every way out starts in the app: **Settings › Security › Export keys**. Export asks for Face ID (and, for Aztec, your co-signer), makes or reveals the key on this iPhone, and shows it once. The key itself is never sent; for your account, adding it as an owner is one transaction on each network.
 
 *Not yet walked end to end on a real account (the best-wallet spec, check 6). Each step below is what the app's Export page tells you, read from `Casberi/Casberi/Screens/MoveExportKey.swift`.*
 

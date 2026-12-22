@@ -1,5 +1,7 @@
 # Build brief — Casberi (working name)
 
+> **History, not in force.** The first brief, from before Casberi was a wallet. What Casberi is now is in `product.md`; how it looks is in `design-system.md`. Kept because code comments cite it.
+
 Handoff target: Claude Code. Source of truth: prd.md. Visual spec: composer-rest-chips-v94.html / .tsx — the prototype is spec, not codebase. This brief tells the builder what to build, in what order, and where the decisions live.
 
 ## 1. Product

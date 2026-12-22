@@ -36,8 +36,10 @@ with no server of its own.
   its page, updated in place, never a row and never summed across currencies
   (`ASCSales.swift`). A Developer key cannot read sales, and the page says
   which roles can.
-  Every other app left, so each Home and feed decision is made for one
+  Every other app left, so each Home decision is made for one
   product, not two.
+- **The goal (owner, 2026-12-21):** to be for privacy what the Aave app is for
+  finance.
 - **The loop:** Home shows you, Move moves it. Asking a model is not the loop.
 - **Three places for money:** Private and Public are what Casberi can move
   (Tacit included, since Casberi sends from it). **Linked** is what it only
@@ -129,57 +131,65 @@ and a new rule lands with its check in the same commit.
 
 ### Home
 One scroll and the only root.
-- **Nothing over the balance (2026-12-17):** your money is one card, the
-  balance, All · Private · Public and what you hold, with Notes and Settings
-  as two marks after Public; Risks is a widget. No address or copy on Home:
-  Receive has them.
-- **A last reading says its age (2026-12-08):** a balance not read just now
-  shows "as of 5m ago" under it. After your own send or swap lands, the
-  balance is read again at 30 seconds and 150 seconds.
-- **The balance is a card (2026-12-16):** the figure, what it moved ("+$3,793
-  since Dec 13"), and its line. Drag the line and the balance says what you had
-  that day. It is not a door.
-- **What you hold is on Home (2026-12-16; there is no Holdings page):** three
-  chips under the balance, All, Private and Public, the last two with what they
-  come to, and one card.
-  - All: your three biggest tokens, "7 more", then Linked, which opens in place
-    into its accounts. Nothing linked: a fourth token. The rows add up to the balance.
+- **The order:** your money, a move under way, Needs you, the "Make private" ask,
+  the month's statement, then the bubbles. It scrolls when they run past the
+  screen, and the Move button floats over its foot.
+- **Your money is one card:** the balance in whole dollars, the day's percent in
+  grey ("+0.2% today"), its line, the All · Private · Public chips, then what
+  you hold. Beside the chips stand three bare marks: Add (+), Notes and
+  Settings (gear). No address or copy: Receive has them.
+- **The balance** counts every dollar you have, once: your wallets, your private
+  money and what linked apps hold for you, never a wallet you follow. It
+  follows the chip you pick. Drag the line and it says what you had that day; a
+  tap hides it. "as of 15m ago" shows once the reading is over ten minutes old.
+  After your own send or swap lands it is read again at 30 and 150 seconds.
+- **The chips carry no amounts:** the balance over them is the picked side's.
+- **What you hold is on Home; there is no Holdings page.**
+  - All: Linked first (or the app's own name when one app holds it all), then
+    your biggest tokens, then "8 more". The rows add up to the balance.
   - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
     Base, Robinhood, Ethereum). A place opens where it stands, its tokens under
-    it; opening another closes the first.
-  - One rule: a group opens in place, a token opens its sheet. "7 more" opens
-    every token of $10 or more, then "3 under $10", Linked, Positions, NFTs,
-    Savings goal, and Less. All pressed again shuts it. The card is always shut
-    when you come back.
+    it; opening another closes the first. Private ends in "Add your Tacit
+    account" until you have added yours; Casberi never makes one.
+  - One rule: a group opens in place, a token opens its sheet. "8 more" opens
+    every token of $10 or more, then the ones under $10, Positions, NFTs and
+    Savings goal, and Less. The card is always shut when you come back.
   - A token that moved 5% or more today says so on its row; a warning inside a
-    shut card shows its amber word on "7 more". No percentages, small charts or
-    sorting. The balance stays your whole balance whatever is picked.
-- **The feed is Home's bubbles (2026-12-19):** under the money and Needs you,
-  Statement's month is a line, then Transactions, Rounded up and Risks in the
-  wide column, Following, Watchlist and Linked level with them in the narrow one, each a bubble showing its newest fact and each a
-  door to its page. No rows under them, no categories, no chips, no panel.
-  Following stands only while you follow a wallet, Linked only while something
-  is linked and none of it holds money (the card has its row otherwise), Watchlist only while you watch a token: no bubble stands empty to
-  nudge. Risks wears the marks of its three scans (Walletbeat, ETHBEAT,
-  Nymis). Transactions is today's total with who it was with.
-- **Add:** one grey bubble on your side lists only what is not set up (your
-  Tacit account first, Follow a wallet, Watch a token, Link an account) and
-  leaves once all is. Private ends in a Tacit row until you have added one.
-  Casberi never makes a Tacit account.
-- **Your money first:** Private before Public, in every list (Home, Receive,
-  Move, Account, the widget). The balance is every dollar you have, once: your
-  wallets, your private money and what apps (exchanges, cash, Privy's apps)
-  hold for you. Transactions says the
-  day's total, not the newest move, because with no apps the feed under the
-  head lists the newest moves.
+    shut card shows its amber word on "8 more". No percentages, small charts or
+    sorting.
+- **Private before Public,** in every list: Home, Receive, Move, Settings, the
+  widget. The first run alone says Public first, since that is where you are paid.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
-  rise, a broken app) leads the new. A card's offer is not an ask: it stays
-  on its card, never in Needs you; a price rise is said once, as its two
-  prices ("Notion went up", "$10.00 to $12.00") (2026-12-09). On Home it is a
-  card under Transactions, a row an ask (2026-12-16): your account's, the
-  Wallet's, a loan near its line, then what your apps ask, newest first; such an app has no second row in its
-  category.
+  rise, a loan near its line, a broken app), one bubble an ask under an amber
+  label, three and then "6 more". Your account's asks lead, then the Wallet's,
+  then your apps', newest first. One ask alone is answered on your side ("Open
+  Wise"). A card's offer is not an ask: it stays on its card. A price rise is
+  said once, as its two prices.
+- **Make private** is asked once, in one line, when public money arrives on
+  Ethereum. It stays until tapped or swiped away.
+- **The bubbles are the rest of Home:** Transactions, Rounded up and Risks in the
+  wide column; Following, Linked and Watchlist in the narrow one. Each shows
+  its newest fact and opens its page; nothing lists under them. Rounded up
+  stands while Round-ups are on, Following while you follow a wallet, Watchlist
+  while you watch a token, Linked only when something is linked and none of it
+  holds money (the card has its row otherwise). No bubble stands empty to
+  nudge. Risks wears its three scans' marks (Walletbeat, ETHBEAT, Nymis).
 - Empty, Home draws the start: set up your wallet.
+
+### Add (the +)
+A thread, as Make private is. Casberi asks "What do you want to add?", your tap
+is your answer on your side, and the next step stands under it. A tap on your
+answer brings the list back.
+- **What it lists:** Wallet, Account, Subscription, Watchlist token, Savings goal,
+  Round-ups, Tacit account. Most-added first, Tacit last. Tacit leaves once
+  yours is added; the goal and Round-ups wait until you have an account. Nouns
+  lead, and "Watchlist token" so no one reads it as importing a token.
+- **In the thread:** Wallet, Watchlist token and Subscription search there. Account
+  lists every app and bank A–Z, and a tap opens that app's own setup. The goal
+  asks an amount and an optional date. Round-ups asks for the next $1 or $5.
+  Tacit connects with your co-signer, and says when you need one first.
+- **Money is not in the +:** it comes in through Move.
+- It breathes on the first two Home openings of a new account.
 
 ### Move
 The one button on the bar. A tap raises one screen of cards: under
@@ -343,11 +353,23 @@ Make private and Bridge live inside those pages.
   top. The proof goes on behind the sheet (2026-12-20): from the hold the
   sheet closes and the capsule says the rest, as Tacit's own send does; a
   failure opens Take out again with its reason.
+  **Through Ethereum** (2026-12-21; owner: "make all these things possible"):
+  a take-out or send still waiting after two hours, or one Starfish's leader
+  never answered, says "Stuck · Send through Ethereum" under Tacit, and you
+  are told once. Its page shows the escrow Starfish's contract asks (0.0013
+  ETH that day, never given back), the network fee (about 6M gas) and that
+  Ethereum will show your account sent it; Face ID, and Starfish's blocks
+  must take it an hour later (the landing contract's `force`). It is the same
+  proven spend, so it can never pay twice. Yours over Private: the way out
+  cannot depend on Tacit's server. The proof is kept on this phone, out of
+  backups, until the move lands (`Model/StarfishSpends.swift`).
   **Moves land on their own:** each add, take-out and send is kept with its
-  id at Starfish's leader for two days, asked after every wallet pass with
+  id at Starfish's leader for two days (60 while this phone holds a deposit's
+  record or a proven spend), asked after every wallet pass with
   no key, moves the balance and notifies when it lands (and stays in
   Transactions as Tacit's own moves do), and says "Waiting
-  on Starfish's next block" when slow. A deposit Starfish refused stays,
+  on Starfish's next block" when slow. A deposit Starfish refused, or put in
+  no block for a week, stays,
   amber, with Get it back (the landing contract's `reclaim`, Face ID).
   **TAC from Tacit's first chain** (Tacit opened it 2026-12-17; "Move to
   Starfish" on Tacit TAC's page) is Tacit's own two-step move: Tacit's
@@ -593,40 +615,42 @@ Pages behind Home, each with a way back by swiping right.
   Tokens and ends in Watch a token; a price is never cut.
 
 ### Settings
-**Bubbles (2026-12-19).** It opens on you, then one bubble per section, each
-saying one fact and opening its page: Your accounts (private places' marks on
-its corner), Security ("Backed up" in green or "Not backed up" in amber, only
-as the Security page last found; "Check backup" before that), Privacy (Tor),
-Contacts, Data (where your things live: "This iPhone" or "Syncs with iCloud",
-never a count), App; Round-ups and Notifications are bare lines. Widths follow
-what a bubble holds and the narrow column starts lower. Your accounts also
-holds Linked accounts: Settings is what you set up, Home is what happened, a
-page is a report you open. Watched tokens are not accounts and are not there
-(2026-12-20): Home's + watches the first, its Watchlist card holds the
-rest. Accounts are linked from the
-catalogue, reached from Settings, Home's + and the Linked page; Home has
-no Apps door. On the phone Home scrolls only when its cards run past the screen; the Move
-button floats over its foot rather than pushing it (2026-12-19).
-Linked is that same catalogue, one A–Z list with yours marked (2026-12-19):
-no balances or map; Home's figure carries the money. Data is where your things
-live; Privacy holds Tor, nodes and what the screen shows.
-  On Home, Risks stands in the wide column, where the Move button never covers it (2026-12-19).
+Where you set things up and look them up; Home is what is happening. It opens on
+you, then one bubble per setting: its name on the left, the marks of what it
+holds, its state on the right and a chevron. Three groups, with air between them:
+- **Yours:** Your accounts, Contacts, Round-ups (once you have an account).
+- **Safety:** Security, Data, Privacy.
+- **The app:** Notifications, App.
+
+What each says and holds:
+- **Security** says "Backed up" in green or "Not backed up" in amber, only as its
+  page last found, and "Check backup" before that. Not backed up, it moves to the
+  top with "Back up" inside it.
+- **Your accounts:** Private, Public, the Safes you sign for, Following, then Linked
+  accounts, which opens Linked. Watched tokens are not accounts and are not here.
+- **Data** says where your things live, "This iPhone" or "Syncs with iCloud", never
+  a count.
+- **Privacy** holds Tor, Nodes, Hide balances, the app switcher's preview and Who
+  sees what.
+- **App** holds the theme, language, support and licenses.
+- Privacy, App and Linked accounts stand on the same bubbles.
 
 ### Your account
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
 - Anyone with no account gets one, following or adding wallets included
-- The + is a chat like Make private (2026-12-20): "What do you want to add?" answered by a noun in one card (Tacit account, Wallet, Watchlist token, Subscription, Savings goal, Round-ups, Account), and a tap opens that page at once (no follow-up question: with no choice to make, none is asked). Most-added first, Tacit last; a small grey line says what each gives (Round-ups: "Earn on Aave in Privacy Pools"), a goal already set reads "Change your goal"; a grey chevron, no glyphs. Nouns lead, and "Watchlist token" so no one reads it as importing a token. Money itself is not in the +; it comes in through Move.
-- First run (2026-12-20): the intro's bubbles pop in place across the screen in two quick waves, then the opening page reads "Your money is scattered across apps." then "A wallet that shows you all of it and moves it privately.", then "Your account is ready." says why there are two sides: Public ("Get paid. Spend it.") and Private ("Keep it. Nobody sees it."). Its acts are Later and Add money (Add money opens Move on Receive; money comes in through Move's $, never an Add money row in the +). Round-ups are not restated here (Home's "Rounded up" row says them). Later says nothing; the + breathes in the new ink on the first two Home openings of an account made this way. The co-signer is offered in Security, not on this page.
-  (2026-12-20); only once. This phone's own account comes back by itself after a
-  reinstall; a recovery saved from another phone is never made over, and Home
-  says "Restore account". Round-ups start on only where nothing was here yet.
-- The first open makes the account and backs it up to iCloud Keychain, then
-  shows one opening page ("A wallet that shows you all of it and moves it privately.", 2026-12-19; the cover
-  before it says "Keep it moving privately." over a chat of money-app
-  bubbles that land and leave, 2026-12-20, then Home's "Make private" line) and Ready: where your money is (Public on its
-  networks, Private with its places) and one optional "Add a co-signer" row
-  (2026-12-07). No backup key is asked for; recovery trusts Apple.
+- **First run:** the cover says "Keep it moving privately." over money-app bubbles
+  that pop up across the screen, then Home's "Make private" line. It lifts by
+  itself, or on a tap, into one opening page: "Your money is scattered across
+  apps.", then "A wallet that shows you all of it and moves it privately." The
+  account is made there, once, and backed up to iCloud Keychain. "Your account is
+  ready." then gives its two sides: Public ("Get paid. Spend it.") and Private
+  ("Keep it. Nobody sees it."). Its acts are Later and Add money, which opens
+  Move on Receive.
+- The first run asks for no backup key (recovery trusts Apple) and offers no
+  co-signer (Security does). Round-ups start on only where nothing was here yet.
+- This phone's own account comes back by itself after a reinstall. A recovery
+  saved from another phone is never made over, and Home says "Restore account".
 - Private money through Privacy Pools, Railgun and Aztec; Tacit inside Aztec.
 - Security review (2026-12-18): money and keys ask Face ID wherever it is
   set up, the passcode only on a phone without it; a pairing that arrives
@@ -716,7 +740,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   (2026-12-08, ETHBEAT's finding): the relayer's fee is the same for any.
   The payee is named once, by the quote the send itself commits to.
 - Aztec apps do not connect to your Aztec account (2026-12-06): an Aztec
-  app's link opens as any link does, and nothing stands in Apps for one.
+  app's link opens as any link does, and nothing stands in Linked for one.
   Authorizations given to an app before stay in Risks, with Revoke, until used.
 - A first Aztec payment to an address is sent and said (2026-12-11): Aztec
   v6 marks that the address was contacted, not by whom or for how much, and
@@ -743,11 +767,8 @@ signed by this phone's key with a recovery key and an optional co-signer.
   is left goes back to Railgun. With no private ETH, Send says before it goes
   that the claim shows your public account; a claim never falls back after
   Send said it would not. To your own account it is claimed as before.
-- Account holds Your accounts (Public: the Safe and Safes you sign for;
-  Private: each private place, Tacit included; Following), each with its copy;
-  Security (where it signs, Backup, the co-signer, Export, Tor); Saving
-  (Round-ups, Goal); and App. The keys are Security's lines; there is no
-  spending-limits setting.
+- Security holds where the account signs, Backup, the co-signer and Export. The
+  keys are its lines; there is no spending-limits setting.
 - **Who sees what (2026-12-09, was What this app reaches)** groups every
   service by what it sees, read off the registry (`ReachExposure`): Refuse
   Tor (open, amber), See your IP, Through Tor and Your apps (one row an app),
@@ -807,18 +828,19 @@ signed by this phone's key with a recovery key and an optional co-signer.
   a gift card order goes direct and its receipt says "Bitrefill, not through
   Tor".
 
-### Apps
-The catalogue and your library in one list: its search field (which finds apps,
-accounts, people, notes and things), Recent, the Wallet's apps, then the
-categories. Tapping an app you have opens its page; one you don't have opens
-its connect page. Every app's page says, in one line under its tiles, what it
-reads; a card app (MetaMask Card, Plasma One, ether.fi) has no page of its own,
-so its Connect opens the Wallet's, saying it follows the accounts added there.
+### Linked
+The catalogue: one A–Z list of every app and bank you can link, yours marked with
+a check and the rest with a +. No balances or map; Home's figure carries the
+money. Its search field also finds accounts, people, notes and things. Reached
+from Settings, Your accounts; the +'s Account lists the same apps. Tapping an app
+you have opens its page; one you don't opens its connect page. Every app's page
+says in one line what it reads; a card app (MetaMask Card, Plasma One, ether.fi)
+has no page of its own, so its Connect opens the Wallet's, saying it follows the
+accounts added there.
 
-**Categories, in this order:** Wallet · Build (what you earn: Stripe, Polar,
-Dodo Payments, App Store Connect) · Social (Contacts) · Media (Walletbeat,
-ETHBEAT) · Life (your notes). On Home there is no Day section;
-Life is your notes.
+**Categories,** a row's grey line, in this order: Wallet · Build (what you earn:
+Stripe, Polar, Dodo Payments, App Store Connect) · Social (Contacts) · Media
+(Walletbeat, ETHBEAT, both Risks' scans and not in the list) · Life (your notes).
 
 **The count.** The catalogue (27), plus what the
 Wallet integrates without a catalogue entry: the protocols it reads (Aave,
@@ -828,13 +850,13 @@ Olla, Nymis) and the apps Send cashes out to (Venmo, Cash App, Revolut, Zelle,
 PayPal). Each list is data on the Wallet offer, and `catalog-sync.sh` pins it.
 
 ### Notes
-A folder in Apps. Your own notes: All · Folders · Voice, with Record and New note as replies under the newest. A note is one page you
+A mark on Home, beside Settings. Your own notes: All · Folders · Voice, with Record and New note as replies under the newest. A note is one page you
 read and write in place; a voice note is its player over its words. Checklists,
 a sketch, a lock. Typed text in the composer never saves; notes are the one
 place you write.
 
 ### Things
-Anything that lands (a post, a mail, a screenshot, a payment) opens as a sheet
+Anything that lands (a payment, a payout, a charge, a note) opens as a sheet
 with its own head, the words the app holds, and the doors to its source. Nothing
 under a thing is a guess.
 
@@ -897,21 +919,7 @@ Declined or removed, and not coming back without a new decision:
 
 ## Open questions
 
-Decided 2026-12-05: notifications, widgets, Move's five verbs, Notes in Apps,
-and the one-line definition. Still open:
-
-1. **The Wallet's pages.** law.md lists the Wallet's tiles three ways
-   (Home · Holdings · Security · Subscriptions; Home · Activity · Holdings ·
-   Spending; and a box-and-tiles room). The newest rule is one scroll on Home
-   with pages behind it, as above. (Settled 2026-12-06: Subscriptions is a
-   page behind Statement, and Statement is the page Spending was.)
-   (Asked of the wallet design session, 2026-12-05.)
-- Linked rows match Track a subscription rows (2026-12-20): mark, name, a grey category line, a + to add and a grey check once linked; the word "Linked" is retired. The search stays at the top, because it is the app-wide search.
-- Settings is one list (2026-12-20): one card of rows, each a name, an optional grey line, its state at the trailing edge and a chevron; a state keeps its ink. Home keeps its offset bubbles, because it is the chat. A sheet owns its keyboard: the shell's band does not fold away while one is up (Wallet and Savings goal froze from + otherwise).
-- The + is a thread like Make private (2026-12-20): a tap answers with its noun on your side and the next step stands under it. A savings goal is asked in the thread (amount, "By a date", then the pink reply "Save $500"); the other nouns still open their page. The tray is full height, because a field under a short sheet moves it.
-- Settings is told and answered (2026-12-20, owner: "E w/ F"): each setting is its name told on the left and its state answered on the right a step lower, tapbacks on the answer (marks of what it holds). An account that is not backed up is said first, with "Back up" as the reply.
-- Round-ups is asked in the + thread too (2026-12-20): your answer, "Round up each payment and earn on Aave in Privacy Pools?", Next $1 or Next $5, and the reply Turn on (Save and Turn off when it is on). Wallet, Account, Subscription, Watchlist token and Tacit stay pages: each is a long list, a search or a setup.
-- The + thread holds the searches too (2026-12-20, owner: "it could be in the page instead of leaving to a new page"): Wallet, Watchlist token and Subscription stand under your answer with their search and list, the same views the sheets used (`inThread()`). Account stands as the Linked list with its search (a tap opens that app's own setup); Tacit asks and answers Connect in the thread. Nothing in + opens a second sheet now, except what a pick itself needs.
-- Settings, revised (2026-12-20, owner: "their reply bubbles are all jammed" / "the statement and fact can be in one bubble"): one bubble per setting, name left and state right with a chevron, tapbacks on its corner, and air between bubbles equal to the tapback's rise. It replaces the told-and-answered pairs.
-- Settings, C (2026-12-20, owner picked mock C): one bubble per setting, name (and its grey line) left, the marks of what it holds inline before its state, a chevron closing it. No tapback hangs over the bubble above. This replaces the hanging-tapback version above.
-- Settings, D and E (2026-12-21): three groups with air between them (yours, safety, the app); no glyph circles, only real marks; an account not backed up moves Security to the top with "Back up" inside it, replacing the separate warning bubble. Privacy, App and Linked accounts stand on the same bubbles, so the look holds past the first tap.
+1. **Home's lower half:** the offset bubbles, or one thread of short sentences.
+   The owner likes how the bubbles look and finds them hard to scan (2026-12-21).
+2. **The private total on Home:** it shows only once Private is picked, since the
+   chips carry no amounts (ruled 2026-12-17). The goal above may ask for it.

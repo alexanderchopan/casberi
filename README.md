@@ -12,23 +12,23 @@ Your money is scattered across apps. Casberi is a wallet that shows you all of i
 **[Get it on the App Store](https://apps.apple.com/us/app/casberi/id6788637831)** · iPhone and iPad · [casberi.app](https://casberi.app)
 
 <p>
-  <img src="docs/images/01-posted-private.jpg" alt="Home: your balance, private, public and linked, and what needs you" width="200">
-  <img src="docs/images/02-balances.jpg" alt="Holdings: all your balances, onchain and offchain" width="200">
-  <img src="docs/images/03-every-app.jpg" alt="Every app in one place" width="200">
-  <img src="docs/images/05-send-private.jpg" alt="Send from private accounts" width="200">
+  <img src="docs/images/home.jpg" alt="Home: your balance, what you hold and what needs you" width="200">
+  <img src="docs/images/move.jpg" alt="Move: your private and public accounts, and Buy, Earn, Send and Swap" width="200">
+  <img src="docs/images/make-private.jpg" alt="Make private: pick the money to make private" width="200">
 </p>
 
 ## What it is
 
 - **One wallet.** Onchain and offchain balances and activity on one Home. Link exchanges (Coinbase, Kraken, Binance, Gemini), cards (MetaMask Card, ether.fi, Plasma One, Apple Card), banks through SimpleFIN, and Wise.
-- **100+ apps.** What is new and what needs you, by category: Build (GitHub, Vercel, Linear, Cloudflare), Agents (Claude Code, ChatGPT), Social (Telegram, X, Gmail), Media (YouTube, RSS), Life (Calendar, Reminders, Photos).
+- **Money only.** Every app you can link is about money, including what you earn: Stripe, Polar, Dodo Payments and App Store Connect. Linked money is read, never moved.
+- **What needs you.** A stuck transfer, a signature, a price rise, a loan near its line, on Home as it happens.
 - **Public account.** A Safe on Base, Ethereum and Robinhood. No seed phrase: multisig, a co-signer, rotating passkeys, keys you can export.
 - **Private accounts.** Privacy Pools, Railgun, Aztec and Tacit. Send, receive, swap and earn privately.
-- **Move.** One button: Buy, Send, Swap and Earn, with Receive on a hold. Each works from your public account or your private accounts.
+- **Move.** One button: Buy, Earn, Send and Swap, under a card for every account you can be paid on. Each works from your public account or your private accounts.
   - **Buy** tokens, or gift cards through Bitrefill.
   - **Send** publicly, or privately from Privacy Pools, Railgun, Aztec or Tacit, to an address, an ENS name, a contact or a zk.money tag. Send to several at once in one batch, or cash out to Venmo, Cash App, Revolut, Zelle and PayPal.
-  - **Swap** publicly on Uniswap and Aerodrome, across networks with Across, as limit orders on CoW, in a batch, or sweeping small tokens. Swap privately inside Railgun and through Tacit.
-  - **Earn** publicly on Aave and Olla, privately on Tacit.
+  - **Swap** publicly on Uniswap and Aerodrome, across networks with Across, as limit orders on CoW, in a batch, or sweeping small tokens. Swap privately inside Railgun and Privacy Pools, and through Tacit.
+  - **Earn** publicly on Aave and Olla, privately through Privacy Pools and Tacit.
   - **Receive** at a private or a public address.
   - **Round-ups** on every move, saved into your private account.
 - **Private reads.** Every read that names your wallet goes through Tor. No sign-up, no analytics, no server.
