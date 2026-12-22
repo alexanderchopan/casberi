@@ -19,6 +19,10 @@ shows you all of it and moves it privately.
 
 Use these words as they stand. There is no long version.
 
+One exception (2026-12-21): the line under the headline on casberi.app, because
+the film beside it already speaks the narrative. It reads: Casberi is a wallet
+that lets you track all your finances and move money privately.
+
 (Until 2026-12-09 this section held three pillars, Simple · Connected ·
 Organized, from when Casberi gathered every kind of app. Retired; the reasoning
 is in git history.)
