@@ -341,7 +341,10 @@ Make private and Bridge live inside those pages.
   to your computer" shares it. In that browser the site only ever gets your
   co-signer, never your account, and cannot send: Tacit makes its keys out of
   a signature, and your account signs differently each time, so keys made
-  from it could never be made again. With no co-signer the thread offers
+  from it could never be made again. A line over the browser's bar says which
+  sign-in to pick (Connect a wallet, then Casberi) until you connect, because
+  the site also makes accounts from a passkey, which Casberi cannot read.
+  With no co-signer the thread offers
   "Add a co-signer". Starfish points are not shown: Tacit credits no deposit
   from a contract account, which yours is (read 2026-12-21).
 - **Starfish:** Tacit's second chain (2026-12-16). Read Starfish, the last

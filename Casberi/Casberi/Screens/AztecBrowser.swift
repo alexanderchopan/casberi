@@ -670,6 +670,12 @@ struct AztecBrowserView: View {
 
     private var band: some View { AztecBrowserBand(model: model) }
 
+    /// Tacit's site opens on a swap, and its sign-in also makes accounts
+    /// Casberi cannot read (a passkey's): the way in, until you connect.
+    private var showsTacitWay: Bool {
+        model.start == TacitSite.url && model.ethCoSigner == nil && !model.opening && !model.refusedTor && model.failed == nil
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if model.refusedTor {
@@ -692,6 +698,14 @@ struct AztecBrowserView: View {
                 Text(verbatim: failed).dsText(.subhead15).foregroundStyle(DS.destructiveInk).padding()
             }
             if let above { above }
+            if showsTacitWay {
+                Text("On Tacit's site, tap Sign in, then Connect a wallet, then Casberi")
+                    .dsText(.subhead15).foregroundStyle(DS.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, DS.Space.s4)
+                    .padding(.top, DS.Space.s3)
+            }
             band
         }
         .navigationTitle(Text(verbatim: model.host))
