@@ -367,6 +367,8 @@ enum WalletIngest {
         // pubkeys occupy) would fall into `SNS.isAddress`'s shape-only test
         // below and get routed to Solana's networks by mistake.
         guard !BitcoinAddress.isWatchable(address) else { return [] }
+        // One followed before Tron was refused lives on no chain read here.
+        guard !TronAddress.isAddress(address) else { return [] }
         let wantsSolana = SNS.isAddress(address)
         return chains.filter { ($0.kind == .solana) == wantsSolana }.map(\.network)
     }

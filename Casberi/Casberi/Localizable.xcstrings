@@ -222292,6 +222292,34 @@
         }
       }
     },
+    "That's a Tron address. Casberi doesn't support Tron." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esa es una dirección de Tron. Casberi no es compatible con Tron."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "それは Tron のアドレスです。Casberi は Tron に対応していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tron 주소입니다. Casberi는 Tron을 지원하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这是 Tron 地址。Casberi 不支持 Tron。"
+          }
+        }
+      }
+    },
     "That's as many frames as one transaction can carry here." : {
       "localizations" : {
         "es" : {

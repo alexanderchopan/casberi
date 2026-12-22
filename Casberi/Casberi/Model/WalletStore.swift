@@ -1116,7 +1116,7 @@ final class WalletStore {
     @discardableResult
     func outcome(ofAdding raw: String, label: String = "") -> AddOutcome {
         let addr = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard addr.count >= 6 else { return .invalid }
+        guard addr.count >= 6, !TronAddress.isAddress(addr) else { return .invalid }
         // Two spellings, one wallet (2026-07-25): "vitalik.eth" and the hex it
         // resolves to are the same watch, so BOTH sides compare in their
         // resolved form. Without this, the field (which resolves before

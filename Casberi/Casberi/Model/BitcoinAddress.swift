@@ -220,7 +220,9 @@ enum BitcoinAddress {
     /// checksum-verified. The one gate every call site that used to branch
     /// on `SNS.isAddress` alone now checks FIRST.
     static func isAddress(_ address: String) -> Bool {
-        base58CheckPayload(address) != nil || segwitProgram(address) != nil
+        // Tron shares the checksum and differs only in its version byte.
+        guard !TronAddress.isAddress(address) else { return false }
+        return base58CheckPayload(address) != nil || segwitProgram(address) != nil
     }
 
     /// An address, or a whole wallet's public key (`BitcoinHD`, prd §1097) —

@@ -192,6 +192,8 @@ struct WalletWatchField: View {
         } else if AddressSafety.checksum(draft) == .failed {
             noticeLine("exclamationmark.triangle.fill", DS.destructive,
                        String(localized: "That address fails its own checksum — a character is wrong somewhere."))
+        } else if let refusal = TronAddress.refusal(draft) {
+            noticeLine("exclamationmark.triangle.fill", DS.destructive, refusal)
         }
     }
 

@@ -11703,6 +11703,12 @@ struct MoveSentence: View, Equatable {
             to = chain.recipient
             return
         }
+        if TronAddress.isAddress(text) {
+            withAnimation(DS.Motion.standard) {
+                lookup = .refused(String(localized: "Casberi doesn't send on \("Tron")"))
+            }
+            return
+        }
         if text.lowercased().hasPrefix("0x") {
             // An Aztec address is 0x and longer than Ethereum's: Aztec's own
             // row pays it, so it is never "Check the address" (2026-12-11).

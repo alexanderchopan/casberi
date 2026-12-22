@@ -24,6 +24,7 @@ enum SNS {
     static func isAddress(_ s: String) -> Bool {
         let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
         guard (32...44).contains(t.count) else { return false }
+        guard !TronAddress.isAddress(t) else { return false }
         return t.allSatisfy { base58.contains($0) }
     }
 

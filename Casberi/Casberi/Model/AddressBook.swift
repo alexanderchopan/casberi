@@ -918,7 +918,10 @@ final class AddressBook {
                 guard !tokens.isEmpty else { continue }
                 var lastAddress: String?
                 for token in tokens {
-                    if looksLikeAddress(token) {
+                    if TronAddress.isAddress(token) {
+                        // Not kept, and never the next address's name.
+                        pendingName = nil
+                    } else if looksLikeAddress(token) {
                         let name = pendingName ?? WalletStore.shortAddress(token)
                         if setName(name, for: token) != nil { landed += 1 }
                         pendingName = nil

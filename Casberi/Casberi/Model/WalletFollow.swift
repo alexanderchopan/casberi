@@ -63,6 +63,7 @@ enum WalletFollow {
             return .found(Target(address: address, label: input,
                                  chain: family == .sns ? "solana-mainnet" : nil))
         }
+        if let refusal = TronAddress.refusal(input) { return .missed(refusal) }
         // A Bitcoin wallet's key (prd §1097) follows like an address; a private
         // key, a multisig or a testnet key says why it can't, instead of nothing.
         if let refusal = BitcoinHD.refusal(input) { return .missed(refusal) }

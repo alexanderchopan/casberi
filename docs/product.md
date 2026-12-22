@@ -219,6 +219,9 @@ the choices.
   is looked up. The whole row follows. In the + that is your answer and the
   chat ends on it, a bubble that opens the wallet's page; from Following it stays open and each + turns to a tick.
   Connect a wallet stands under the names.
+- **A Tron address is refused by name** (2026-12-22): Casberi reads no Tron,
+  so Follow a wallet and Send say so instead of keeping an account that stays
+  empty.
 - **It ends on the thing itself,** with its own face: "Netflix renews on Friday,
   $15". Never "Done". Under it, Add another. What has a page opens it from
   that bubble, which wears Home's >: the wallet, the app, the token,
