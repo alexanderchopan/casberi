@@ -16,7 +16,10 @@ enum MoveWarm {
     static let every: TimeInterval = 60
 
     static func start() {
-        guard let account = YourAccountKey.address, !YourAccountDemo.isDemo(account) else { return }
+        // In the demo your own account stands aside (§1475), so nothing of
+        // it is read: a phone that holds an account and still shows the
+        // demo warmed the real one on every launch.
+        guard !YourAccountDemo.isOn, let account = YourAccountKey.address else { return }
         if let last, Date().timeIntervalSince(last) < every { return }
         last = Date()
         for net in Op.networks {
