@@ -1641,17 +1641,24 @@ struct FeedScreen: View {
         // money card drawn in the first pass stood cut through its second
         // row until the rest arrived. Nothing is shown until the area has the
         // list's own height; a moment later it is shown whatever it reads.
+        // Nothing is written once it is seated: a keyboard moves this height
+        // every frame, and a write here would redraw the room on each.
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall in
+            guard !homeSeated else { return }
             homeListHeight = tall
-            if !homeSeated, tall > 0, homeScrollHeight >= tall - 1 { homeSeated = true }
+            if tall > 0, homeScrollHeight >= tall - 1 { homeSeated = true }
         }
         .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, tall in
+            guard !homeSeated else { return }
             homeScrollHeight = tall
-            if !homeSeated, homeListHeight > 0, tall >= homeListHeight - 1 { homeSeated = true }
+            if homeListHeight > 0, tall >= homeListHeight - 1 { homeSeated = true }
         }
         .task {
             try? await Task.sleep(for: .seconds(1.5))
-            homeSeated = true
+            if !homeSeated { homeSeated = true }
+            // The skeleton never outlives a read that was never asked for.
+            try? await Task.sleep(for: .seconds(1.5))
+            if !homeFirstRead { homeFirstRead = true }
         }
         .opacity(homeHeadShown && !homeSeated ? 0 : 1)
         .animation(DS.Motion.swap, value: homeSeated)
