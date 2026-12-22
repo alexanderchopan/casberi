@@ -185,6 +185,8 @@ final class ClaimLinks {
     /// One read of every link still worth reading; a link someone claimed
     /// is said once, as a notification while you are away.
     func look() async {
+        // The demo reads nothing of your own links.
+        guard !YourAccountDemo.isOn else { return }
         if links.isEmpty { await restore() }
         let now = Date()
         for link in links where ClaimLink.reads(link, now: now) {
