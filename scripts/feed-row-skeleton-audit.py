@@ -66,6 +66,9 @@ FEED_ROWS = {
 NOT_ROWS = {
     "ApprovalCard": "a consent card: two buttons that sign or refuse, which a "
                     "row's single tap-to-open cannot carry (prd §83)",
+    "NoteBubbleRow": "the phone's Notes page is a thread: a note is a bubble on "
+                     "your side (`Design/NoteBubbleRow.swift`, 2026-12-22), which "
+                     "the feed row's lead-and-line skeleton cannot draw",
 }
 
 # A row that DRAWS a time in its trailing slot, and why (prd §902). The age

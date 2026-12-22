@@ -721,12 +721,16 @@ Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
 - Anyone with no account gets one, following or adding wallets included
 - **First run:** the cover says "Keep it moving privately." over money-app bubbles
-  that pop up across the screen, then Home's "Make private" line. It lifts by
+  that pop up across the screen, each with a line from its app (2026-12-22: ten
+  were a name and a balance, which read as talking about one app), then Home's
+  "Make private" line. It lifts by
   itself, or on a tap, into one thread (2026-12-21, it was two pages of
   headlines): "Your money is scattered across apps and your crypto moves in
   public.", then "Casberi Wallet shows you all of it and moves it privately.",
-  each a bubble. The account is made
-  under them, once, and backed up to iCloud Keychain. "Your account is ready."
+  each a bubble said by Casberi, its mark beside the last of the run
+  (2026-12-22; the row of app faces between them is gone). The account is made
+  under them, once, and backed up to iCloud Keychain; while it is made Casberi
+  is typing, three dots in a bubble. "Your account is ready."
   arrives next with its two sides: Public ("Get paid. Spend it.") and Private
   ("Keep it. Nobody sees it."). The reply is Add money, which opens Move on
   Receive, with Later under it, as Home's asks are answered.

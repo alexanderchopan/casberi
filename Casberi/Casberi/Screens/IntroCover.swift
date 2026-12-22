@@ -61,6 +61,10 @@ struct IntroCover: View {
 
     /// Example money, never anyone's. Every money app: the ones you link, and
     /// the ones you can pay (`PeerApp`). `catalog-sync.sh` checks the names.
+    /// **EVERY BUBBLE SAYS SOMETHING (owner, 2026-12-22: "show a blurb from
+    /// every app. otherwise it just looks like we are only talking about that
+    /// one").** Ten of these were a name and a balance; each now carries what
+    /// its app would tell you, so the rain reads as all your money talking.
     private static var lines: [Line] {
         func app(_ name: String, _ title: String? = nil, _ under: String? = nil,
                  _ amount: String? = nil) -> Line {
@@ -68,31 +72,31 @@ struct IntroCover: View {
         }
         let all: [Line] = [
             app("Wise", String(localized: "Wise is holding £200"), String(localized: "Open Wise to finish")),
-            Line(mark: .asset("ETH"), title: "ETH", amount: "$3,266"),
+            Line(mark: .asset("ETH"), title: "ETH", under: String(localized: "Up 2.1% today"), amount: "$3,266"),
             app("Cash App", String(localized: "Sent to Sam"), "Cash App", "$25"),
-            app("Coinbase", nil, nil, "$12,480"),
+            app("Coinbase", String(localized: "Bought ETH"), "Coinbase", "$250"),
             app("Safe", String(localized: "Sign for Everyday"), String(localized: "2 of 3 signed")),
             app("PayPal", String(localized: "Sent to Maya"), "PayPal", "$32"),
             app("Stripe", String(localized: "Payout on its way"), String(localized: "Arrives Monday"), "+$1,240"),
             app("Zelle", String(localized: "Rent sent"), "Zelle", "$1,850"),
-            app("Kraken", nil, nil, "$4,210"),
+            app("Kraken", String(localized: "Deposit arrived"), "Kraken", "+$500"),
             app("Rocket Money", String(localized: "Bill due Friday"), "Rocket Money", "$64"),
             app("Revolut", String(localized: "Sent to Leo"), "Revolut", "€40"),
             app("Morpho", String(localized: "Your loan can fall 24%"), String(localized: "Add to it or repay")),
             app("Venmo", String(localized: "Split dinner"), "Venmo", "$18"),
-            app("Binance", nil, nil, "$2,904"),
+            app("Binance", String(localized: "Withdrawal sent"), "Binance", "$120"),
             app("Privacy.com", String(localized: "Card paid Netflix"), "Privacy.com", "$15.49"),
-            app("Acorns", nil, nil, "$612"),
-            app("Gemini Exchange", nil, nil, "$1,330"),
+            app("Acorns", String(localized: "Round-ups invested"), "Acorns", "$12"),
+            app("Gemini Exchange", String(localized: "Order filled"), "Gemini", "$300"),
             app("Polar", String(localized: "New sale"), "Polar", "+$29"),
-            app("MetaMask Card", nil, nil, "$210"),
+            app("MetaMask Card", String(localized: "Card paid for a ride"), "MetaMask Card", "$23.80"),
             app("CardPointers", String(localized: "Offer ends Friday"), "CardPointers"),
-            app("ether.fi", nil, nil, "$5,480"),
+            app("ether.fi", String(localized: "Earning 3.1%"), "ether.fi", "$5,480"),
             app("Dodo Payments", String(localized: "New sale"), "Dodo Payments", "+$18"),
             app("SimpleFIN", String(localized: "Checking"), "SimpleFIN", "$2,140"),
             app("Bitrefill", String(localized: "Gift card delivered"), "Bitrefill", "$50"),
-            app("Plasma One", nil, nil, "$380"),
-            app("Privy", nil, nil, "$96"),
+            app("Plasma One", String(localized: "Card paid for coffee"), "Plasma One", "$6.50"),
+            app("Privy", String(localized: "Topped up"), "Privy", "$20"),
             app("Apple Wallet", String(localized: "Notion went up"), String(localized: "$10.00 to $12.00")),
         ]
         // Told and yours take turns.

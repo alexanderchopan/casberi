@@ -40,6 +40,7 @@ struct MoveKeysWalk: View {
     private let brief: Bool
     /// Aave's USDC rate on Base for the round-ups words, read on that step.
     @State private var roundUpsBaseRate: Double?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(account: String, inTray: Bool = false, inert: Bool = false, step: Step = .intro,
          done: @escaping (Ending) -> Void) {
@@ -224,55 +225,88 @@ struct MoveKeysWalk: View {
     /// thumb. The words are the ones ruled on 2026-12-21.
     @ViewBuilder private var opening: some View {
         let said = String(localized: "Casberi Wallet shows you all of it\nand moves it privately.").components(separatedBy: "\n")
+        // **CASBERI ANSWERS THE RAIN (owner, 2026-12-22: "you can do better on
+        // the part that follows").** The cover was every app talking at once;
+        // here one speaker answers, its mark beside its last bubble as a
+        // chat's is. The row of app faces is gone (the cover showed them, each
+        // with its line), and making the account is three dots typing, which
+        // the answer replaces, never a spinner beside a label.
         VStack(alignment: .leading, spacing: HomeThread.gap) {
-            says(Text(verbatim: String(localized: "Your money is scattered across apps and your crypto moves in public.")))
-                .bubbleArrives(0, once: true)
-            HStack(spacing: -DS.Space.s1) {
-                ForEach(["Coinbase", "Wise", "Venmo", "Safe", "Kraken", "Stripe"], id: \.self) { name in
-                    BridgeIcon(name: name, size: DS.Face.row, circular: true)
-                        .overlay(Circle().stroke(DS.page, lineWidth: 3))
+            VStack(alignment: .leading, spacing: HomeThread.close) {
+                spoken(last: false) {
+                    says(Text(verbatim: String(localized: "Your money is scattered across apps and your crypto moves in public.")),
+                         run: .init(opens: true, ends: false))
+                }
+                .bubbleArrives(0, from: DSBubble.dealt, once: true)
+                spoken(last: step != .created && !auto) {
+                    says(Text(verbatim: said[0] + " ")
+                         + Text(verbatim: said.count > 1 ? said[1] : "").foregroundStyle(DS.moveInk),
+                         run: .init(opens: false, ends: step != .created && !auto))
+                }
+                .bubbleArrives(3, from: DSBubble.dealt, once: true)
+                if step == .created {
+                    spoken(last: true) {
+                        says(Text(verbatim: String(localized: "Your account") + " ")
+                             + Text(verbatim: String(localized: "is ready.")).foregroundStyle(DS.moveInk),
+                             run: .init(opens: false, ends: true))
+                    }
+                    .transition(lands(0))
+                } else if auto {
+                    spoken(last: true) {
+                        DSTypingBubble()
+                            .accessibilityLabel(Text("Creating account"))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .bubbleArrives(6, from: DSBubble.dealt, once: true)
+                    .transition(.opacity)
                 }
             }
-            .padding(.leading, DSThreadBubble.padH)
-            .bubbleArrives(1, once: true)
-            .accessibilityHidden(true)
-            says(Text(verbatim: said[0] + " ")
-                 + Text(verbatim: said.count > 1 ? said[1] : "").foregroundStyle(DS.moveInk))
-                .bubbleArrives(2, once: true)
             if step == .created {
-                says(Text(verbatim: String(localized: "Your account") + " ")
-                     + Text(verbatim: String(localized: "is ready.")).foregroundStyle(DS.moveInk))
-                    .padding(.top, HomeThread.gap)
-                    .bubbleArrives(0)
-                // **TWO SIDES, WHY YOU HAVE BOTH (owner, 2026-12-20, "i like
-                // A"):** public is how money reaches you, private is where it
-                // rests. Public first here: it is the one you get paid on.
                 side(String(localized: "Public"), String(localized: "Get paid. Spend it."),
                      networks.map(\.name).sorted().joined(separator: ", "), yours: false)
-                    .bubbleArrives(1, from: DSBubble.dealt)
+                    .padding(.leading, Self.speaker + DS.Space.s2)
+                    .transition(lands(1))
                 side(String(localized: "Private"), String(localized: "Keep it. Nobody sees it."),
                      "Aztec, Privacy Pools, Railgun", yours: true)
-                    .bubbleArrives(2, from: DSBubble.dealt)
-            } else if auto {
-                // The wait, where the next line will stand.
-                HStack(spacing: DS.Space.s2) {
-                    DSSpinner()
-                    Text("Creating account").dsText(.label15).foregroundStyle(DS.textSecondary)
-                }
-                .padding(.leading, DSThreadBubble.padH)
-                .padding(.top, DS.Space.s2)
-                .accessibilityElement(children: .combine)
+                    .transition(lands(2))
             }
+        }
+        .animation(DS.Motion.folder, value: step == .created)
+        .modifier(DSBubbleClock())
+    }
+
+    /// Casberi's mark, a speaker's size beside a bubble.
+    private static let speaker: CGFloat = 28
+
+    /// A told bubble with who says it: the mark stands beside the last of a
+    /// run and the others keep its column, as a chat's do.
+    private func spoken<Bubble: View>(last: Bool, @ViewBuilder _ bubble: () -> Bubble) -> some View {
+        HStack(alignment: .bottom, spacing: DS.Space.s2) {
+            CasberiAppIcon(size: Self.speaker)
+                .opacity(last ? 1 : 0)
+                .accessibilityHidden(true)
+            bubble()
         }
     }
 
-    private func says(_ words: Text) -> some View {
+    /// A bubble that arrives after the page's own opening has landed: it
+    /// grows from its speaker's corner in turn, or fades where motion is off.
+    private func lands(_ order: Int) -> AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        return .asymmetric(
+            insertion: .scale(scale: DSBubble.dealt, anchor: .bottomLeading).combined(with: .opacity)
+                .animation(DS.Motion.folder.delay(Double(order) * 0.12)),
+            removal: .opacity)
+    }
+
+    private func says(_ words: Text, run: DSThreadRun = .init()) -> some View {
         words.dsText(.body20).foregroundStyle(DS.newsInk)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, DSThreadBubble.padH)
             .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.quiet, in: DSBubble.says())
+            // One run from one speaker: only its last bubble wears the point.
+            .background(DSBubble.quiet, in: DSBubble.says(run: run))
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
