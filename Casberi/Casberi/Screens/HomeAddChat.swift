@@ -27,7 +27,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
     @MainActor var ask: String {
         switch self {
         case .contact: String(localized: "Here are your contacts")
-        case .follow: String(localized: "Whose wallet?")
+        case .follow: String(localized: "What's the address or name?")
         case .link: String(localized: "Which app or bank?")
         case .subscription: String(localized: "What do you pay for?")
         case .watch: String(localized: "Which token?")
@@ -338,7 +338,8 @@ struct HomeAddChat: View {
         }
         .transition(arrives)
         // Every page swipes right to the one it came from.
-        .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
+        .simultaneousGesture(DragGesture(minimumDistance: 30, coordinateSpace: .global).onEnded { drag in
+            guard !chrome.sidewaysFrame.contains(drag.startLocation) else { return }
             if drag.translation.width > 90, abs(drag.translation.height) < 60 { restart() }
         })
     }

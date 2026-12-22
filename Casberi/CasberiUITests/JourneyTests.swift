@@ -110,7 +110,7 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    /// Follow an account from Sources' Wallets plus (§1292), by typing its
+    /// Follow a wallet from Sources' Wallets plus (§1292), by typing its
     /// address (a person would paste; the 42 characters are counted as
     /// typed). Following is refused inside the demo, so this starts where
     /// `connect` does, on Sources after Exit. Done when the row says

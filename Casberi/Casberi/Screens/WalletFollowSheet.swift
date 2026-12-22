@@ -7,10 +7,14 @@ import SwiftData
 ///
 /// Before you type, the addresses already near your money that you don't
 /// follow (`WalletFollowSuggest`): who you moved money with twice or more in
-/// sixty days, then the names in your book. As you type, the address or name
-/// the field holds, resolved through the one spelling the account page's
+/// sixty days, then the names in your book. As you type, your own people by
+/// name first (owner, 2026-12-21), then the address or name the field holds, resolved through the one spelling the account page's
 /// field uses (`WalletFollow`), with its lookalike and checksum warnings. A
-/// follow is private — nothing is written anywhere — and the tray stays open.
+/// follow is private — nothing is written anywhere.
+///
+/// One page in two frames: in the + the row you tap is your answer and the
+/// thread ends on it; from the Wallet the tray stays open, each row's + a tick
+/// once followed.
 ///
 /// Optional environment only: on Mac Catalyst a sheet's content is evaluated
 /// where the presenter's `.environment` has not reached (prd §872).
@@ -21,6 +25,9 @@ struct WalletFollowSheet: View {
 
     @State private var query = ""
     @State private var near: [WalletFollowSuggest.Suggestion] = []
+    /// Everyone a typed name is looked for in: `near` past its six, then the
+    /// wallets you follow already.
+    @State private var yours: [WalletFollowSuggest.Suggestion] = []
     @State private var preview: WalletFollow.Resolution? = nil
     @State private var previewFor = ""
     @State private var searching = false
@@ -71,7 +78,10 @@ struct WalletFollowSheet: View {
     var body: some View {
         Group {
             if embedded { content } else {
-                DSTray(title: String(localized: "Follow an account"), height: 640, detents: [.large], scrollsItself: true) { content }
+                DSTray(title: String(localized: "Follow a wallet"), height: 640, detents: [.large], scrollsItself: true) {
+                    // The rows and the field bring their own margin, the tray's.
+                    content.padding(.horizontal, -DS.Space.s4)
+                }
             }
         }
         .task { load() }
@@ -124,11 +134,15 @@ struct WalletFollowSheet: View {
             footnote(Text("You follow \(WalletStore.watchLimit) wallets, the most there can be."))
                 .padding(.bottom, DS.Space.s2)
         }
+        // No heading over them (user: "get rid of 'near your money' that
+        // is so weird").
+        ForEach(near, id: \.address) { row(address: $0.address, name: $0.name) }
         // **Connect a wallet, every time (prd §1417).** §690 kept this to
         // a first run because a card overlapped the page's Connection row,
         // and §1090 moved Follow here without it — so anyone already
         // following a wallet had no way to connect another. The demo reaches
-        // nothing (§483), so the row is not drawn there.
+        // nothing (§483), so the row is not drawn there. Under the names: it is
+        // your own wallet in another app, and the names are who you came for.
         if WalletConnectBridge.isAvailable, wallet.canWatchMore, !DemoMode.isActive {
             ConnectWalletRow(onFound: { found in
                 connectNote = nil
@@ -140,27 +154,22 @@ struct WalletFollowSheet: View {
                 footnote(Text(verbatim: connectNote))
             }
         }
-        if !near.isEmpty {
-            // No heading over them (user: "get rid of 'near your money' that
-            // is so weird"): each row's line already says why it is here.
-            ForEach(near, id: \.address) { s in
-                row(address: s.address, name: s.name, line: line(for: s))
-            }
-        }
-    }
-
-    private func line(for s: WalletFollowSuggest.Suggestion) -> String {
-        switch s.why {
-        case .movedWith(let n):
-            return String(localized: "\(n) moves with you in 60 days")
-        case .inBook(let provenance):
-            return provenance ?? String(localized: "In your addresses")
-        }
     }
 
     // MARK: - As you type
 
+    /// Your own people the words name, or whose address ends as typed.
+    private var matches: [WalletFollowSuggest.Suggestion] {
+        let needle = AddressesSection.fold(trimmed)
+        return yours.filter {
+            AddressesSection.fold($0.name ?? "").contains(needle)
+                || (needle.count >= 3 && $0.address.count > needle.count && $0.address.lowercased().hasSuffix(needle))
+        }
+    }
+
     @ViewBuilder private var typed: some View {
+        let mine = matches
+        ForEach(mine, id: \.address) { row(address: $0.address, name: $0.name) }
         if let twin = book.lookalikes(of: trimmed).first {
             warning(String(localized: "Looks like \(twin.name) — but it's a different address. Check every character."))
         } else if AddressSafety.checksum(trimmed) == .failed {
@@ -169,16 +178,18 @@ struct WalletFollowSheet: View {
             switch preview {
             case .found(let target):
                 let known = book.entry(for: target.address)
-                let line = target.address != trimmed
-                    ? WalletStore.shortAddress(target.address)
-                    : (known != nil ? String(localized: "In your addresses") : String(localized: "New address"))
-                row(address: target.address,
-                    name: known?.name ?? target.worldAppName ?? (target.label.isEmpty ? nil : target.label),
-                    line: line, target: target)
-            case .missed(let note):
+                if !mine.contains(where: { WalletFollowSuggest.key($0.address) == WalletFollowSuggest.key(target.address) }) {
+                    row(address: target.address,
+                        name: known?.name ?? target.worldAppName ?? (target.label.isEmpty ? nil : target.label),
+                        unknown: known == nil && target.address == trimmed, target: target)
+                }
+            // Not said over somebody of yours who answers the name.
+            case .missed(let note): if mine.isEmpty {
                 footnote(Text(verbatim: note))
             }
-        } else if NameResolve.followTarget(of: trimmed) != nil || book.looksLikeAddress(trimmed) {
+            }
+        } else if mine.isEmpty,
+                  NameResolve.followTarget(of: trimmed) != nil || book.looksLikeAddress(trimmed) {
             // A name or an address being asked about — during the debounce
             // too, so a valid name never reads as nothing (prd §1090).
             HStack(spacing: DS.Space.s2) {
@@ -211,34 +222,54 @@ struct WalletFollowSheet: View {
         .padding(.top, DS.Space.s4)
     }
 
-    private func row(address: String, name: String?, line: String,
+    /// One line, as Contacts draws it: the face, the name, the address's tail.
+    /// The whole row follows.
+    private func row(address: String, name: String?, unknown: Bool = false,
                      target: WalletFollow.Target? = nil) -> some View {
         let on = following.contains(WalletFollowSuggest.key(address))
         let title = name ?? WalletStore.shortAddress(address)
-        return HStack(spacing: DS.Space.s3) {
-            WalletFace(address: address, size: DS.Face.list, circular: true)
-            VStack(alignment: .leading, spacing: 2) {
+        let trail: String? = on && added != nil ? String(localized: "Following")
+            : unknown ? String(localized: "New address")
+            : name == nil ? nil : AddressTail.short(address)
+        return Button {
+            follow(target ?? WalletFollow.Target(address: address, label: name ?? "", chain: nil))
+        } label: {
+            HStack(spacing: DS.Space.s3) {
+                face(address)
                 Text(verbatim: title).dsText(.body20)
                     .foregroundStyle(DS.textPrimary).lineLimit(1)
-                Text(verbatim: on ? String(localized: "Following") : line)
-                    .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
+                    .layoutPriority(1)
+                Spacer(minLength: DS.Space.s2)
+                if let trail {
+                    Text(verbatim: trail).dsText(.subhead15)
+                        .foregroundStyle(DS.textTertiary).lineLimit(1)
+                }
+                // Several can be followed from the tray, so each says whether
+                // it is; in the thread the tap is the answer.
+                if added == nil {
+                    DSFollowMark(on: on, dimmed: !wallet.canWatchMore,
+                                 bounce: justFollowed == WalletFollowSuggest.key(address))
+                }
             }
-            Spacer(minLength: DS.Space.s2)
-            Button {
-                follow(target ?? WalletFollow.Target(address: address, label: name ?? "", chain: nil))
-            } label: {
-                DSFollowMark(on: on, dimmed: !wallet.canWatchMore,
-                             bounce: justFollowed == WalletFollowSuggest.key(address))
-            }
-            .buttonStyle(PressSpring())
-            // In the thread one you follow is still an answer.
-            .disabled(on ? added == nil : !wallet.canWatchMore)
-            .accessibilityLabel(Text(on ? String(localized: "Following \(title)")
-                                        : String(localized: "Follow \(title)")))
+            .frame(minHeight: DSFeed.headHeight)
+            .padding(.vertical, FeedScreen.rowAir)
+            .padding(.horizontal, DS.Space.s4)
+            .contentShape(Rectangle())
         }
-        .frame(minHeight: DSFeed.headHeight)
-        .padding(.vertical, FeedScreen.rowAir)
-        .padding(.horizontal, DS.Space.s4)
+        .buttonStyle(RowPress())
+        // In the thread one you follow is still an answer.
+        .disabled(on ? added == nil : !wallet.canWatchMore)
+        .accessibilityLabel(Text(on ? String(localized: "Following \(title)")
+                                    : String(localized: "Follow \(title)")))
+    }
+
+    /// The face the person wears in Contacts, when they are there.
+    @ViewBuilder private func face(_ address: String) -> some View {
+        if let known = ContactIndexSources.contact(forKey: Identity.make(.wallet, address).key) {
+            ContactFace(contact: known, size: DS.Face.list)
+        } else {
+            WalletFace(address: address, size: DS.Face.list, circular: true)
+        }
     }
 
     // MARK: - Following
@@ -339,8 +370,12 @@ struct WalletFollowSheet: View {
                                           isService: services.contains($0.name.lowercased())
                                             || WalletIngest.isKnownContract($0.address))
         }
-        near = WalletFollowSuggest.suggestions(moves: moves, book: entries,
-                                               following: following,
-                                               now: .now)
+        if ContactIndexSources.contacts.isEmpty { _ = ContactIndexSources.rebuild(context: modelContext) }
+        let everyone = WalletFollowSuggest.suggestions(moves: moves, book: entries, following: following,
+                                                       now: .now, limit: .max)
+        near = Array(everyone.prefix(WalletFollowSuggest.limit))
+        yours = everyone + wallet.addresses.map {
+            .init(address: $0.address, name: book.entry(for: $0.address)?.name ?? $0.label, why: .inBook(nil))
+        }
     }
 }

@@ -6,7 +6,7 @@ extension FeedScreen {
     /// **FOLLOWING (prd §1969, over §1504's list and §1536's switch).** One row
     /// per wallet you follow: its face and name, what it did since you last
     /// looked, and what that did to its money; the ones that moved first.
-    /// A tap opens the wallet's own page. Then Follow an account.
+    /// A tap opens the wallet's own page. Then Follow a wallet.
     @ViewBuilder
     var walletFollowingPage: some View {
         let news = FollowedNews.shared
@@ -46,10 +46,10 @@ extension FeedScreen {
         walletFollowAdd
     }
 
-    /// Follow an account: your reply under the list (`DSReplyActs`).
+    /// Follow a wallet: your reply under the list (`DSReplyActs`).
     @ViewBuilder
     var walletFollowAdd: some View {
-        walletReplies([.init(String(localized: "Follow an account")) { feedSheet = .walletFollow }])
+        walletReplies([.init(String(localized: "Follow a wallet")) { feedSheet = .walletFollow }])
         // The read and the rename ride the verb, the one row always drawn.
         .task { FollowedNews.shared.refresh(modelContext) }
         .alert(String(localized: "Name this account"),
@@ -195,7 +195,7 @@ extension FeedScreen {
             // The only one you follow has no list under it, so the next one
             // is added here (Following is added at the end of its own page).
             if FollowedNews.followed.count == 1 {
-                walletReplies([.init(String(localized: "Follow an account")) { feedSheet = .walletFollow }])
+                walletReplies([.init(String(localized: "Follow a wallet")) { feedSheet = .walletFollow }])
             }
         }
     }

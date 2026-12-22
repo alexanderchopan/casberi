@@ -38095,34 +38095,6 @@
         }
       }
     },
-    "%lld moves with you in 60 days" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%lld movimientos contigo en 60 días"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "60日間で%lld回のやり取り"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "60일 동안 %lld번 거래"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "60 天内与你往来 %lld 次"
-          }
-        }
-      }
-    },
     "%lld name came back." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -113791,34 +113763,6 @@
         }
       }
     },
-    "Follow an account" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Seguir una cuenta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アカウントをフォロー"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "계정 팔로우"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "关注账户"
-          }
-        }
-      }
-    },
     "Follow an address in Casberi" : {
       "localizations" : {
         "es" : {
@@ -125422,34 +125366,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在你的账户中"
-          }
-        }
-      }
-    },
-    "In your addresses" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En tus direcciones"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アドレスに登録済み"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "내 주소에 있음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在你的地址中"
           }
         }
       }
@@ -249668,6 +249584,34 @@
         }
       }
     },
+    "What's the address or name?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cuál es la dirección o el nombre?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスか名前は何ですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소나 이름이 무엇인가요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "地址或名称是什么？"
+          }
+        }
+      }
+    },
     "What's trying to fool you" : {
       "localizations" : {
         "es" : {
@@ -312205,34 +312149,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "付款取整"
-          }
-        }
-      }
-    },
-    "Whose wallet?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿De quién es la cartera?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "誰のウォレットですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "누구의 지갑인가요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "谁的钱包？"
           }
         }
       }

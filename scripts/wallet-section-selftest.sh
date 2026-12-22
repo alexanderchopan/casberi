@@ -699,7 +699,7 @@ guard DSChip.swift "if ranges.count > 1" \
 # feed you can add stuff to follow").** The Wallet's one add door was the
 # accounts menu's first row, in the tray behind the face on the phone. Now
 # Overview's first row counts the accounts, the Accounts list stands under
-# Overview, and its header's + is the Feed's with two rows — Follow an account
+# Overview, and its header's + is the Feed's with two rows — Follow a wallet
 # (the tray) and Connect an app (the catalogue on its Wallet card) — the same
 # two the Feed's Wallet section offered (§1347 grew; that section is deleted,
 # §1489, and the menu is the Accounts header's alone). Since prd §1480 the list
@@ -759,7 +759,7 @@ grep -q 'chrome.landOnAccount(landOn)' Casberi/Casberi/Screens/WalletFollowSheet
   && grep -q 'if followedPickOnHome { chrome.landWallet(on: .followedWallet)' Casberi/Casberi/Shell/MainSurface.swift \
   || fail "drift: a followed account lands on the Wallet's old Home again, not its own page"
 guard FeedScreen+WalletHome.swift "glyph: ScopeTileGlyph.wallets) { feedSheet = .walletFollow }" \
-  "the Accounts header's + no longer raises Follow an account (prd §1410, §1090)"
+  "the Accounts header's + no longer raises Follow a wallet (prd §1410, §1090)"
 guard FeedScreen+WalletHome.swift "route.present(.apps)" \
   "Connect an app no longer lands on the catalogue (prd §1410, §1234)"
 guard FeedScreen+WalletHome.swift "WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)" \

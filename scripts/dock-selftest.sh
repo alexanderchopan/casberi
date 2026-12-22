@@ -684,7 +684,7 @@ grep -q 'fold' "$TMP/clearance.nc" \
   && { echo "✗ DSDock.seatClearance follows the fold — it is a scroll view's bottom content"; \
        echo "  inset, so a height that tracks the fold re-insets it on every scroll tick:"; \
        echo "  the bouncing screen prd §674 fixed."; fail=1; }
-grep -q 'dsSeatClearance()' "$TMP/main.nc" \
+grep -qF 'dsSeatClearance(!node.isContacts || !ContactsPage.ownsFoot(route))' "$TMP/main.nc" \
   || { echo "✗ MainSurface's pushed-screen resolver no longer leaves the seat's column clear"; \
        echo "  (DSDock.seatClearance) — every pushed screen ends its last row under the"; \
        echo "  back door again, Disconnect included."; fail=1; }
@@ -694,7 +694,7 @@ grep -q 'dsSeatClearance()' "$TMP/main.nc" \
 # check exists to retire.
 awk '/navigationDestination\(for: HomeRoute.Node.self\)/,/^        \}/' "$TMP/main.nc" \
   > "$TMP/resolver.nc"
-grep -q 'dsSeatClearance()' "$TMP/resolver.nc" \
+grep -qF 'dsSeatClearance(!node.isContacts || !ContactsPage.ownsFoot(route))' "$TMP/resolver.nc" \
   || { echo "✗ MainSurface's clearance has drifted out of the resolver that hides the top"; \
        echo "  chevron — the two are one arrangement (prd §767) and belong together, or"; \
        echo "  every screen has to remember the rule again."; fail=1; }

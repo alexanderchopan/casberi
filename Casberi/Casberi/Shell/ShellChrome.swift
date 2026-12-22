@@ -534,6 +534,9 @@ final class ShellChrome {
     @ObservationIgnored var homeNoteDraft = ""
     /// Where the + stands, for the ✕ that takes its place. Never observed.
     @ObservationIgnored var homePlusFrame: CGRect = .zero
+    /// A row that scrolls sideways inside the Add thread, in global space:
+    /// the thread's swipe back leaves a drag that starts there alone.
+    @ObservationIgnored var sidewaysFrame: CGRect = .zero
     /// The watched token the Wallet's token page shows (prd §1632).
     var watchedTokenID: String?
 

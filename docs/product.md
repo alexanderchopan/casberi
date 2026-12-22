@@ -198,6 +198,18 @@ the choices.
   contacts today … that should be embedded here"), never questions made up for
   the +: Contacts whole, with New contact its own tray; Follow; the Linked list;
   Track a subscription with its form; Watch; Savings goal; Round-ups.
+- **Contacts is one page in two places,** here and in Settings (owner,
+  2026-12-21: "this needs to be a change in both places"): a row of faces, New
+  first and then whoever you last dealt with, then everyone A–Z on one line
+  each, the address's tail at the end, and Search at the foot beside the way
+  out. No letter heads, and no wallet badge on every row. Wallets nobody has
+  named stay a group of their own, each with Name.
+- **Follow a wallet is one page in two frames** (2026-12-21): the + and the
+  end of Following. Who you deal with most, then your other names, one line
+  each with Contacts' own faces; a typed name finds your own people before it
+  is looked up. The whole row follows. In the + that is your answer and the
+  chat ends on it; from Following it stays open and each + turns to a tick.
+  Connect a wallet stands under the names.
 - **It ends on the thing itself,** with its own face: "Netflix renews on Friday,
   $15". Never "Done". Under it, Add another.
 - **Link an account** is the Linked page's list, A–Z, yours ticked. Only
@@ -633,7 +645,7 @@ Pages behind Home, each with a way back by swiping right.
   "Nothing new"). The ones that moved stand under "New", with what moved,
   the rest under "Quiet", a name and its figure alone (2026-12-09: the
   limit and "Nothing new since" went); one kind alone keeps the page's
-  name. Follow an account ends the list (2026-12-07).
+  name. Follow a wallet ends the list (2026-12-07).
   **A wallet's own page is a second Home** (owner, 2026-12-19): since it is
   usually your own money kept elsewhere, it reads in Home's order. One card
   holds "Holds", the total, what that did since you looked ("$246 less since
@@ -641,7 +653,7 @@ Pages behind Home, each with a way back by swiping right.
   holdings. Then Send and Copy address as your replies, then Transactions:
   the three newest in Home's row shape, each with its day, and a door to all
   of them. With one wallet followed, Home's Following bubble opens this page
-  directly, back goes to Home, and Follow an account ends it.
+  directly, back goes to Home, and Follow a wallet ends it.
 - **A card paid off is your own money moved (2026-12-14):** an Apple Card
   payment, or a bank transfer to a card you linked, is never money in, money
   out, a refund or spending; with both ends read it is one row ("Checking →

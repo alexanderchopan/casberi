@@ -344,7 +344,7 @@ extension FeedScreen {
                     // no list: the stream is Activity's, the readings
                     // Spending's, what the money is Holdings'.
                     // Following lit (prd §1536): the wallets you follow lead
-                    // Home, each a tap to open, and Follow an account.
+                    // Home, each a tap to open, and Follow a wallet.
                     if walletOnFollowing { walletFollowingPage }
                     walletSeatItemRows(all)
                     // Home is the balance and its doors (prd §1480). The

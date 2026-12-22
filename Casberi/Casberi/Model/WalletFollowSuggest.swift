@@ -63,7 +63,7 @@ enum WalletFollowSuggest {
     }
 
     static func suggestions(moves: [Move], book: [BookEntry], following: Set<String>,
-                            now: Date) -> [Suggestion] {
+                            now: Date, limit: Int = limit) -> [Suggestion] {
         let followed = Set(following.map(key))
         var kinds: [String: BookEntry] = [:]
         for entry in book { kinds[key(entry.address)] = entry }

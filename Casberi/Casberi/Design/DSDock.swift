@@ -278,9 +278,9 @@ extension View {
     /// Leaves `DSDock.seatClearance` at the bottom edge — every pushed
     /// screen, one line, applied where the push is resolved rather than
     /// remembered screen by screen (see `DSDock.seatClearance`).
-    func dsSeatClearance() -> some View {
+    func dsSeatClearance(_ clears: Bool = true) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
-            Color.clear.frame(height: DSDock.seatClearance)
+            Color.clear.frame(height: clears ? DSDock.seatClearance : 0)
         }
     }
 

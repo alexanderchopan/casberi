@@ -847,7 +847,7 @@
      "tap": "button:^Other accounts"
     },
     {
-     "tap": "button:^Follow an account"
+     "tap": "button:^Follow a wallet"
     }
    ],
    "anchor": "field:?An address or a name"

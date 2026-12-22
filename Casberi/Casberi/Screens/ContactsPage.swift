@@ -9,8 +9,9 @@ import Contacts
 /// is the Contacts app's page: a tap on Contacts in Social's folder pushes it
 /// beside Library, as the Notes folder pushes Notes (§1347).
 ///
-/// Its two ways in lead it: import the address book (until it is yours),
-/// and keep one person by hand. Then the field and the list, A–Z.
+/// Import the address book leads it until it is yours. Then the faces, New
+/// first, then everyone A–Z, and the field at the foot, across from the way
+/// out: one page, the same in Settings and in the + (owner, 2026-12-21).
 struct ContactsPage: View {
     @Environment(HomeRoute.self) private var route
     @Environment(BridgeStore.self) private var bridges
@@ -29,7 +30,7 @@ struct ContactsPage: View {
     @State private var kept: (name: String, reach: String)?
 
     /// Standing in the Add thread, under what was said (`HomeAddChat`): the
-    /// same two ways in and the same list, its field at the foot.
+    /// same page, its field beside the ✕.
     private var head: AnyView?
     /// The person kept there and what reaches them: the thread ends on them.
     private var added: ((String, String) -> Void)?
@@ -45,27 +46,40 @@ struct ContactsPage: View {
         bridges.bridges.contains { $0.name == "Contacts" && $0.status != .paused }
     }
 
-    private var waysIn: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s1) {
-            if !connected {
-                DSPushRow(title: Text("Import your address book"), opens: false, action: importContacts) {
-                    BridgeIcon(name: "Contacts", size: DS.Face.row)
-                        .frame(width: DS.Mark.row, height: DS.Mark.row)
-                }
-            }
-            DSPushRow(title: Text("New contact"), opens: false, action: { sheet = .newContact }) {
-                Image(systemName: "person.crop.circle.badge.plus")
-                    .dsGlyph(.body, weight: .medium)
-                    .foregroundStyle(DS.brandInk)
+    @ViewBuilder private var importRow: some View {
+        if !connected {
+            DSPushRow(title: Text("Import your address book"), opens: false, action: importContacts) {
+                BridgeIcon(name: "Contacts", size: DS.Face.row)
                     .frame(width: DS.Mark.row, height: DS.Mark.row)
             }
         }
     }
 
+    /// The page itself, the same in both places.
     private var everyone: some View {
-        AddressesSection(query: typed, scope: $scope,
-                         openPlan: { id in sheet = .plan(id) })
-            .id(revision)
+        VStack(alignment: .leading, spacing: DS.Space.s4) {
+            importRow
+            AddressesSection(query: typed, scope: $scope,
+                             openPlan: { id in sheet = .plan(id) },
+                             onNew: { sheet = .newContact })
+                .id(revision)
+        }
+    }
+
+    private var field: some View {
+        DSTraySearchField(placeholder: String(localized: "Search"), text: $typed, focus: $searchFocused,
+                          submitLabel: .done) { EmptyView() }
+    }
+
+    /// Pushed on the phone's own pages, where the way back stands at the foot.
+    static func ownsFoot(_ route: HomeRoute) -> Bool { route.sheet == nil && SettingsHome.bandSearches }
+
+    /// The way back's own seat, which the field stands beside; over the
+    /// keyboard, which covers it, the field takes the whole width.
+    private var backSeat: DSFindSeat? {
+        guard Self.ownsFoot(route), !chrome.keyboardUp else { return nil }
+        return DSFindSeat(leading: DSDock.clusterInset, side: DSDock.agentSize(minimized: false),
+                          lift: DSDock.agentBottomInset(minimized: false))
     }
 
     var body: some View {
@@ -83,36 +97,25 @@ struct ContactsPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 head
-                VStack(alignment: .leading, spacing: 0) {
-                    waysIn
-                    everyone
-                }
-                .padding(.horizontal, DS.Space.s4)
+                everyone
+                    .padding(.horizontal, DS.Space.s4)
+                    .padding(.top, DS.Space.s2)
             }
             .padding(.bottom, DS.Space.trayFoot)
         }
         .scrollDismissesKeyboard(.interactively)
-        .dsFindField {
-            DSTraySearchField(placeholder: String(localized: "Search"), text: $typed, focus: $searchFocused,
-                              submitLabel: .done) { EmptyView() }
-        }
+        .dsFindField { field }
     }
 
     private var page: some View {
         DSTray(title: String(localized: "Contacts"), height: 600) {
-            VStack(alignment: .leading, spacing: DS.Space.s4) {
-                waysIn
-                DSSlabField(placeholder: String(localized: "Search"),
-                            text: $typed, actionLabel: "",
-                            focus: $searchFocused,
-                            glyph: "magnifyingglass", clearable: true,
-                            size: .slab, submitLabel: .search, action: {})
-                everyone
-            }
+            everyone
         }
+        .scrollDismissesKeyboard(.interactively)
+        .dsFindField { field.environment(\.dsFindSeat, backSeat) }
         .environment(\.dsInPane, true)
         // Pushed beside Library on the phone (prd §1321): "Library · Contacts".
-        .environment(\.dsTitleBack, route.sheet == nil && SettingsHome.bandSearches
+        .environment(\.dsTitleBack, Self.ownsFoot(route)
                      ? DSTitleBack(word: String(localized: "Settings"), action: { route.goBack() }) : nil)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }

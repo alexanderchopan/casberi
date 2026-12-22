@@ -10,13 +10,12 @@ import SwiftData
 /// read time by `ContactIndexSources.rebuild` from the stores that already
 /// hold the identities; nothing here is stored.
 ///
-/// **The row.** The face, the name, and ONE line under it: the newest thing
-/// from or about them (`Contact.lastThing`, the corpus's own title), else
-/// the addresses they carry — never a company or a role (user, 2026-09-25:
-/// "don't add Company line that's meaningless"). The trailing slot is the
-/// seat marks: no money (user, 2026-08-21), no counts (§345). A wallet
-/// nobody has named carries `Name` there instead, so the group is the
-/// nudge and the one nudge row above the list is gone.
+/// **The row is one line** (owner, 2026-12-21, canvas "one list in two
+/// places"): the face, the name, and what they are reached at trailing, an
+/// address's tail. Never a company or a role (user, 2026-09-25), no money
+/// (user, 2026-08-21), no counts (§345), and no seat marks: the same wallet
+/// badge stood on every row and said nothing. A wallet nobody has named
+/// carries `Name` there instead, so the group is the nudge.
 ///
 /// **The chips.** A contact stands in every dock category one of its
 /// identities belongs to — a wallet with a Bluesky handle is under Wallet
@@ -41,9 +40,8 @@ struct AddressesSection: View {
     /// (Settings, prd §1143), instead of leaving for the Wallet. Declared
     /// before `onScopes`, so a trailing closure still means `onScopes`.
     var openPlan: ((String) -> Void)? = nil
-    /// The letters the list files under, for the screen's A–Z strip (prd
-    /// §1152); each letter's header carries `AddressesSection.letterID`.
-    var onLetters: (([String]) -> Void)? = nil
+    /// Keeps somebody by hand: the first disc of the faces.
+    var onNew: () -> Void = {}
     var onScopes: ([AddressScope]) -> Void = { _ in }
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var opened: Contact?
@@ -84,7 +82,6 @@ struct AddressesSection: View {
     }
 
     struct RowExtras {
-        let marks: [String]
         let arrival: TimeInterval?
         /// The row's line — computed once, never per render (§626).
         let line: String?
@@ -97,6 +94,7 @@ struct AddressesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s6) {
+            if query.isEmpty { faces }
             if !query.isEmpty, let resolved {
                 resolverBlock(resolved)
             }
@@ -130,7 +128,6 @@ struct AddressesSection: View {
         // the stores and the ledger only — no network.
         .task { await refresh() }
         .onChange(of: scopes, initial: true) { _, held in onScopes(held) }
-        .onChange(of: letters, initial: true) { _, now in onLetters?(now) }
         // The resolver, debounced behind the typing: one web3.bio ask per
         // settled query, only for a query SHAPED like an address, a name or
         // a handle, and only when nobody here already carries it.
@@ -196,7 +193,7 @@ struct AddressesSection: View {
         contacts = ContactIndexSources.rebuild(context: modelContext)
             .filter(ContactIndexSources.isListed)
         extras = Dictionary(uniqueKeysWithValues: contacts.map {
-            ($0.id, RowExtras(marks: Self.marks(of: $0), arrival: Self.arrival(of: $0),
+            ($0.id, RowExtras(arrival: Self.arrival(of: $0),
                               line: Self.line(of: $0)))
         })
         // Known means a contact on THIS list: yours are built but hidden
@@ -390,17 +387,13 @@ struct AddressesSection: View {
     @ViewBuilder
     private func resolverBlock(_ hit: Resolved) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            LetterHead(text: Text("Not in your addresses"), tone: DS.textTertiary)
+            groupWord(Text("Not in your addresses"))
             HStack(spacing: DS.Space.s3) {
                 ContactFace(contact: hit.contact, size: DS.Face.list)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(hit.name).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
-                    if let line = Self.line(of: hit.contact) {
-                        Text(line).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
-                    }
-                }
+                Text(hit.name).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
+                    .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
-                SeatMarks(names: Self.marks(of: hit.contact))
+                trail(Self.line(of: hit.contact))
             }
             .frame(minHeight: Self.rowPitch)
             .dsListRow()
@@ -524,75 +517,100 @@ struct AddressesSection: View {
     /// §1071, so the faces still stand apart).
     static let rowPitch: CGFloat = DSFeed.headHeight + 2 * FeedScreen.rowAir
 
-    // MARK: - The list (section 1: Recent, then Everyone alphabetical)
+    // MARK: - The faces
 
-    /// Recent, then everyone under LETTER headings (the design pass,
-    /// 2026-09-25 — user: "the avatars seem like they are overlapping"): the
-    /// rows are 56pt on a 36pt face, so the faces stand 20pt apart, and a
-    /// letter says where you are the way Apple's own book does. Recent wears
-    /// the day divider's hue because it names a time (§740); a letter does
-    /// not, so it stays grey. No index bar (§752).
-    ///
-    /// The second pass (same day, user: "do all"): the heads PIN while their
-    /// group scrolls (`pinnedViews`, no control), and each is a seam you feel
-    /// (`LetterHead`). A search draws a FLAT list — no Recent, no letters —
-    /// and a row that matched on an address rather than its name says which
-    /// one under the name (`matchedLine`), the only time a second line is
-    /// drawn at all.
-    private var list: some View {
-        let needle = Self.fold(query)
+    /// **RECENT IS A ROW OF FACES (owner, 2026-12-21).** It was eight rows
+    /// whose names all came again under their letters. New stands first, the
+    /// one white disc, then whoever you last dealt with, newest first; the
+    /// row runs past the screen's edge, so it is seen to scroll.
+    private var faces: some View {
         let recent = shown.filter { ($0.lastActedAt ?? .distantPast) > Date.now.addingTimeInterval(-30 * 86400) }
             .sorted { ($0.lastActedAt ?? .distantPast) > ($1.lastActedAt ?? .distantPast) }
-        let everyone = shown.sorted { l, r in
-            if l.isUnnamed != r.isUnnamed { return !l.isUnnamed }
-            return l.name.localizedStandardCompare(r.name) == .orderedAscending
+        return ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: 0) {
+                faceTile(Text("New"), spoken: Text("New contact"), action: onNew) {
+                    Image(systemName: "plus")
+                        .dsGlyph(.title, weight: .semibold)
+                        .foregroundStyle(DS.onPickInk)
+                        .frame(width: DS.Face.shelf, height: DS.Face.shelf)
+                        .background(DS.pickInk, in: Circle())
+                }
+                ForEach(recent, id: \.recentKey) { contact in
+                    faceTile(Text(contact.name), spoken: Text(contact.name), action: { open(contact) }) {
+                        ContactFace(contact: contact, size: DS.Face.shelf)
+                    }
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
-        return LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-            if !needle.isEmpty {
-                ForEach(everyone) { contact in
-                    row(contact, matched: Self.matchedLine(contact, needle: needle))
-                }
-            } else {
-                if !recent.isEmpty {
-                    // RECENT IS A GROUP WORD (prd §1392, amends §1265's card):
-                    // the one group header every list wears (§1387), bare
-                    // since §1383. Its OWN ids: a recent contact is filed
-                    // under its letter too, and one id twice in a lazy stack
-                    // draws the second as an empty row.
-                    Section {
-                        ForEach(recent, id: \.recentKey) { contact in row(contact) }
-                    } header: {
-                        groupWord(Text("Recent"))
-                    }
-                }
-                // A letter is the same word (prd §1392): no pinned head of
-                // its own, no strip at the edge (§752).
-                ForEach(Self.lettered(everyone), id: \.letter) { section in
-                    Section {
-                        ForEach(section.rows) { contact in row(contact) }
-                    } header: {
-                        groupWord(Self.title(for: section.letter))
-                            .id(Self.letterID(section.letter))
-                    }
-                }
+        // The first disc stands on the rows' own column, the row on the glass's
+        // edges: out past the page's margin, and back in by it.
+        .contentMargins(.horizontal, DS.Space.s4 - Self.faceAir, for: .scrollContent)
+        .padding(.horizontal, -DS.Space.s4)
+        // The Add thread's swipe back is not this row's scroll.
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chrome.sidewaysFrame = $0 }
+        .onDisappear { chrome.sidewaysFrame = .zero }
+    }
+
+    /// The air either side of a face in its tile, for the name under it.
+    private static let faceAir: CGFloat = DS.Space.s3
+
+    private func faceTile<Face: View>(_ name: Text, spoken: Text, action: @escaping () -> Void,
+                                      @ViewBuilder face: () -> Face) -> some View {
+        Button {
+            DSHaptic.tap()
+            action()
+        } label: {
+            VStack(spacing: DS.Space.s2) {
+                face()
+                name.dsText(.subhead15).foregroundStyle(DS.textPrimary).lineLimit(1)
+                    .padding(.horizontal, DS.Space.hair)
+            }
+            .frame(width: DS.Face.shelf + 2 * Self.faceAir)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressSpring())
+        .dsHover()
+        .accessibilityLabel(spoken)
+    }
+
+    // MARK: - The list
+
+    /// **EVERYONE, A–Z, ONE LINE EACH (owner, 2026-12-21).** No letter heads:
+    /// a word at 24pt over one or two rows was most of the page. The wallets
+    /// nobody has named keep their own group at the end, under a word that
+    /// says it is a to-do. A search draws them all flat, and a row that
+    /// matched on an address rather than its name says which (`matchedLine`).
+    private var list: some View {
+        let needle = Self.fold(query)
+        let rows = Self.filed(shown)
+        let unnamed = needle.isEmpty ? rows.filter(\.isUnnamed) : []
+        return LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(needle.isEmpty ? rows.filter { !$0.isUnnamed } : rows) { contact in
+                row(contact, matched: Self.matchedLine(contact, needle: needle))
+            }
+            if !unnamed.isEmpty {
+                groupWord(Text("Not named yet"))
+                ForEach(unnamed) { contact in row(contact) }
             }
         }
         // The wave the list stands on, for `faceCycle` (§901's rule, a
         // contact's saved date in place of a thing's arrival).
         .environment(\.feedWaveAt, waveAt)
-        // The hand, for the letter seam (prd §866's discipline 1). The
-        // Accounts screen's ScrollView does not run `minimizesChrome`, so
-        // nothing else writes this flag here; cleared on the way out for the
-        // reason `minimizesChrome` gives — a flag left true lets the next
-        // screen's first seam tick with nothing on the glass.
-        .onScrollPhaseChange { _, phase in
-            FeedSeam.set(dragging: phase == .tracking || phase == .interacting)
+    }
+
+    /// A–Z, a name that starts with a digit or a symbol after the letters,
+    /// and the unnamed last: Apple's own order.
+    static func filed(_ rows: [Contact]) -> [Contact] {
+        let rank: (Contact) -> Int = { $0.isUnnamed ? 2 : ($0.name.first?.isLetter == true ? 0 : 1) }
+        return rows.sorted { l, r in
+            let (rl, rr) = (rank(l), rank(r))
+            return rl != rr ? rl < rr : l.name.localizedStandardCompare(r.name) == .orderedAscending
         }
-        .onDisappear { FeedSeam.set(dragging: false) }
     }
 
     /// A group's word, the Feed's own (`DSGroupHeader`'s rung and inset,
-    /// prd §1387), on the page's ground so the rows slide under it.
+    /// prd §1387).
     private func groupWord(_ word: Text) -> some View {
         word
             .dsText(.heading24)
@@ -600,52 +618,7 @@ struct AddressesSection: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, DS.Space.s6)
             .padding(.bottom, DS.Space.s1)
-            .background(Self.ground)
             .accessibilityAddTraits(.isHeader)
-    }
-
-    /// The word a group wears: its letter, `#` for a digit or a symbol, and
-    /// "Not named yet" for the wallets nobody has named (the design pass: a
-    /// wall of identicons under a symbol read as junk; under a word it reads
-    /// as what it is, a to-do — and "yet" says the row's own `Name` verb is
-    /// the way out).
-    /// The letters the A–Z strip offers: the groups the list draws, in its
-    /// order, none while a search narrows it.
-    private var letters: [String] {
-        guard query.isEmpty else { return [] }
-        let everyone = shown.sorted { l, r in
-            if l.isUnnamed != r.isUnnamed { return !l.isUnnamed }
-            return l.name.localizedStandardCompare(r.name) == .orderedAscending
-        }
-        return Self.lettered(everyone).map(\.letter)
-    }
-
-    /// The scroll id of a letter's header, for the strip's jump.
-    static func letterID(_ letter: String) -> String { "people-letter-\(letter)" }
-
-    static func title(for letter: String) -> Text {
-        switch letter {
-        case "…": Text("Not named yet")
-        default:  Text(verbatim: letter)
-        }
-    }
-
-    /// The letter a name files under: its first letter, folded; `#` for a
-    /// digit or a symbol; `…` for an auto-name (`…44b1`), the group drawn as
-    /// "Unnamed". Letters first, then `#`, then Unnamed — Apple's own order.
-    static func lettered(_ rows: [Contact]) -> [(letter: String, rows: [Contact])] {
-        var out: [(letter: String, rows: [Contact])] = []
-        for contact in rows {
-            let first = fold(contact.name).first
-            let letter = contact.isUnnamed ? "…" : (first?.isLetter == true ? String(first!).uppercased() : "#")
-            if let i = out.firstIndex(where: { $0.letter == letter }) { out[i].rows.append(contact) }
-            else { out.append((letter, [contact])) }
-        }
-        let rank: (String) -> Int = { $0 == "…" ? 2 : ($0 == "#" ? 1 : 0) }
-        return out.enumerated().sorted { l, r in
-            let (rl, rr) = (rank(l.element.letter), rank(r.element.letter))
-            return rl != rr ? rl < rr : l.offset < r.offset
-        }.map(\.element)
     }
 
     /// While searching: the identity or keyword the query hit when the NAME
@@ -740,24 +713,13 @@ struct AddressesSection: View {
                     .faceCycle(category: contact.categories.first,
                                arrival: extras[contact.id]?.arrival,
                                fact: contact.name, size: DS.Face.list)
-                // The name, then ONE line: while searching, why the row is
-                // here (`matchedLine`); otherwise the newest thing from or
-                // about them, else the addresses they carry (`line(of:)`).
                 // An auto-name (`…44b1`) is not a name, so it wears the
-                // secondary ink — the line under it is the transfer that
-                // brought it, which is the one fact worth naming it for.
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(contact.name)
-                        .dsText(.body20)
-                        .foregroundStyle(contact.isUnnamed ? DS.textSecondary : DS.textPrimary)
-                        .lineLimit(1)
-                    if let line = matched ?? extras[contact.id]?.line {
-                        Text(line)
-                            .dsText(.subhead15)
-                            .foregroundStyle(DS.textTertiary)
-                            .lineLimit(1)
-                    }
-                }
+                // secondary ink.
+                Text(contact.name)
+                    .dsText(.body20)
+                    .foregroundStyle(contact.isUnnamed ? DS.textSecondary : DS.textPrimary)
+                    .lineLimit(1)
+                    .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
                 if contact.isUnnamed, let address = contact.identities.first(where: { $0.kind == .wallet })?.body {
                     // The verb IS the row's trailing fact (§746's `init(verb:)`
@@ -775,10 +737,7 @@ struct AddressesSection: View {
                     .buttonStyle(RowPress())
                     .dsHover()
                 } else {
-                    // The seats this contact is on, as the dock's own marks —
-                    // the sheet's icon tiles at a glance (the design pass). A
-                    // fact, never a count or money (§345, user 2026-08-21).
-                    SeatMarks(names: extras[contact.id]?.marks ?? [])
+                    trail(matched ?? extras[contact.id]?.line)
                 }
             }
             .frame(minHeight: Self.rowPitch)
@@ -789,20 +748,15 @@ struct AddressesSection: View {
         .dsListRow()
     }
 
-    /// The distinct seat marks a contact's identities wear, in identity
-    /// precedence, at most three — `SeatMarks` draws them.
-    static func marks(of contact: Contact) -> [String] {
-        var out: [String] = []
-        for identity in contact.identities {
-            // An email the CARD stated is not a mail seat this person is on
-            // — it is a fact on their card, and a Gmail mark on somebody who
-            // never wrote to you would claim a seat they do not hold.
-            if identity.kind == .email, identity.tier == .stated, identity.source == "contact.card" { continue }
-            let mark = ContactSheet.mark(identity)
-            if !out.contains(mark) { out.append(mark) }
-            if out.count == SeatMarks.cap { break }
+    /// What a row is reached at, quiet at its end.
+    @ViewBuilder
+    private func trail(_ words: String?) -> some View {
+        if let words {
+            Text(words)
+                .dsText(.subhead15)
+                .foregroundStyle(DS.textTertiary)
+                .lineLimit(1)
         }
-        return out
     }
 }
 
@@ -813,57 +767,6 @@ extension AddressesSection {
     /// over a photo pins transparent, and the rows show through it.
     static var ground: Color {
         ThemeStore.shared.backgroundPhoto == nil ? DS.page : .clear
-    }
-}
-
-/// A group's head in the Addresses list: a word in `label15`, PINNED while
-/// its rows scroll under it (Apple's own book), on the page's own ground so
-/// the rows slide beneath it — the page, not a plate (§782).
-///
-/// **It is also felt.** Passing under the finger, a letter ticks once
-/// through `FeedSeam` — the feed's day seam, with both of its disciplines
-/// (finger down, never inside 300ms). §866 scoped the feel to a seam in
-/// TIME because the feed's only axis is time; a directory's only axis is the
-/// alphabet, so its letters are the same kind of fact about where you are.
-private struct LetterHead: View {
-    let text: Text
-    let tone: Color
-    @State private var tracker = FeedSeam.Tracker()
-
-    var body: some View {
-        // A letter at the Apps A–Z's rung (prd §1265), in the head ink.
-        text
-            .dsText(.heading20)
-            .foregroundStyle(tone)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, DS.Space.s4)
-            .padding(.bottom, DS.Space.s1)
-            .background(AddressesSection.ground)
-            .onGeometryChange(for: Int.self) { proxy in
-                FeedSeam.side(ofTop: proxy.frame(in: .scrollView).minY)
-            } action: { _, now in
-                FeedSeam.observe(side: now, in: tracker)
-            }
-    }
-}
-
-/// Up to three seat marks, overlapped, each cut out of the next by the page's
-/// own ground — a ring of ground, never a drawn line (no hairlines).
-struct SeatMarks: View {
-    let names: [String]
-    static let cap = 3
-
-    var body: some View {
-        // `badge`: a mark beside inline text, not a portrait (the ramp's own tier).
-        HStack(spacing: -6) {
-            ForEach(names, id: \.self) { name in
-                BridgeIcon(name: name, size: DS.Face.badge, circular: true)
-                    .padding(DS.Space.hair)
-                    .background(Circle().fill(AddressesSection.ground))
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(names.joined(separator: ", ")))
     }
 }
 

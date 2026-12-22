@@ -196,7 +196,7 @@ extension FeedScreen {
             adds.append(SectionAdd(label: String(localized: "Create an account"),
                                    glyph: ScopeTileGlyph.move) { chrome.moveTray = true })
         }
-        return adds + [SectionAdd(label: String(localized: "Follow an account"),
+        return adds + [SectionAdd(label: String(localized: "Follow a wallet"),
                     glyph: ScopeTileGlyph.wallets) { feedSheet = .walletFollow },
          SectionAdd(label: String(localized: "Connect an app"),
                     glyph: ScopeTileGlyph.apps) {

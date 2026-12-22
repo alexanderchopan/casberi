@@ -27,7 +27,7 @@ extension FeedScreen {
     /// figure's ink (`figureTone`, §1004: a status takes the ink), or a short
     /// `word` at the row rung in its ink where there is no figure ("No
     /// recovery key", amber — the way Apple trails "Off"). `act` replaces
-    /// opening the page (a verb row: Create an account, Follow an account,
+    /// opening the page (a verb row: Create an account, Follow a wallet,
     /// the Tokens sheet).
     @ViewBuilder
     func walletDoor(_ section: WalletSection, name: String? = nil, figure: String? = nil,
@@ -273,7 +273,7 @@ extension FeedScreen {
             // Following is a word on the switch (prd §1536), its wallets
             // listed on Home when it is lit; with none followed, the verb.
             if onAll, following.isEmpty {
-                walletDoor(.following, name: String(localized: "Follow an account"),
+                walletDoor(.following, name: String(localized: "Follow a wallet"),
                            act: { feedSheet = .walletFollow })
             }
             // **EVERY APP NAMES ITS ACCOUNT (prd §1618 item 1, user: "you would

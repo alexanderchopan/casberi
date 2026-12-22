@@ -1872,7 +1872,7 @@ extension FeedScreen {
             ]
         }
         // **THE WALLET'S ACCOUNTS LIST ADDS FROM ITS HEADER (prd §1410):**
-        // Follow an account, Connect an app. The Feed's Wallet section that
+        // Follow a wallet, Connect an app. The Feed's Wallet section that
         // shared the menu is deleted (prd §1489, amending §1347).
         if category == Self.accountsName {
             adds = walletAccountAdds

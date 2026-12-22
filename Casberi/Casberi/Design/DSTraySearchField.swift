@@ -54,6 +54,9 @@ struct DSTraySearchField<Idle: View>: View {
         .padding(.trailing, DS.Space.s1)
         .frame(height: DSFindSeat.height)
         .dsGlass(cornerRadius: DSFindSeat.height / 2)
+        // The whole glass is the field, the magnifier with it. VoiceOver has
+        // the text field itself.
+        .onTapGesture { focus.wrappedValue = true }
         .padding(.leading, seat?.field ?? DS.Space.s4)
         .padding(.trailing, DS.Space.s4)
         .padding(.bottom, seat?.fieldLift ?? DS.Space.s2)

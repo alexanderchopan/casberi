@@ -1407,7 +1407,7 @@ struct LibrarySearch: View {
                 return appItem(seat, id: id, lit: scope == id)
             }
             // No act on the Wallet's row (user, 2026-10-19: "the others do
-            // not"): Follow an account is the Wallet's own + menu, and a typed
+            // not"): Follow a wallet is the Wallet's own + menu, and a typed
             // address still offers it from the field.
             return Folder(items: addresses + apps, action: nil)
         }

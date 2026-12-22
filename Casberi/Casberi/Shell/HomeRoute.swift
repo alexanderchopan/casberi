@@ -32,6 +32,10 @@ final class HomeRoute {
     /// already sitting in the route) is no longer needed — every append is a
     /// real array mutation SwiftUI has never seen before.
     enum Node: Hashable {
+        var isContacts: Bool {
+            if case .contacts = self { return true }
+            return false
+        }
         /// APPS (prd §1111): one list of every app, connected or not, with
         /// the Added filter. §1050g folded Settings into it for four days;
         /// §1111 gave Settings its own door back.

@@ -3457,7 +3457,9 @@ struct MainSurface: View {
                     // `Disconnect`. One line here rather than a rule every
                     // pushed screen has to remember, for the same reason
                     // `dsRailColumn` is on this line and not in sixty files.
-                    .dsSeatClearance()
+                    // Contacts' field stands beside the seat, so it holds
+                    // that line itself.
+                    .dsSeatClearance(!node.isContacts || !ContactsPage.ownsFoot(route))
                     // …and its top edge for the demo's pill (prd §919): the
                     // mark floats on the shell, and a pushed screen has no
                     // lead well to absorb it, so it reserves the band.

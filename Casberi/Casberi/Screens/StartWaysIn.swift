@@ -76,7 +76,7 @@ struct StartWaysIn: View {
             row(String(localized: "Wallet"), glyph: "wallet.bifold",
                 value: ways.contains(.card) ? String(localized: "What it sends")
                                             : String(localized: "Any address"),
-                verb: String(localized: "Follow an account")) { pick(.wallet) }
+                verb: String(localized: "Follow a wallet")) { pick(.wallet) }
         }
     }
 
