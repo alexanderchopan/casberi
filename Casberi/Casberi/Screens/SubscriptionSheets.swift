@@ -441,10 +441,10 @@ struct SubscriptionAddTray: View {
                     .buttonStyle(PressSpring())
                 }
                 row(String(localized: "Every")) {
-                    HStack(spacing: DS.Space.s2) {
-                        cadenceChip(String(localized: "Month"), on: !yearly) { setYearly(false) }
-                        cadenceChip(String(localized: "Year"), on: yearly) { setYearly(true) }
-                    }
+                    // The bar every pick wears (`DSRangeChips`, 2026-12-22).
+                    DSSectionSwitcher(sections: SubscriptionCadence.allCases,
+                                      active: yearly ? .year : .month, scrolls: false) { setYearly($0 == .year) }
+                        .frame(width: SubscriptionCadence.barWidth)
                 }
                 if more {
                     row(String(localized: "Next renewal")) {
@@ -642,10 +642,18 @@ struct SubscriptionAddTray: View {
         .frame(minHeight: DSFeed.headHeight)
     }
 
-    private func cadenceChip(_ word: String, on: Bool, pick: @escaping () -> Void) -> some View {
-        Button(action: pick) {
-            Chip(text: word, selected: on)
+}
+
+/// How often a subscription renews, as the bar's two words.
+enum SubscriptionCadence: String, CaseIterable, DSSectionScope {
+    case month, year
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .month: String(localized: "Month")
+        case .year: String(localized: "Year")
         }
-        .buttonStyle(PressSpring())
     }
+    /// Two short words beside the row's label.
+    static let barWidth: CGFloat = 176
 }

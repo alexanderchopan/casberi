@@ -99,15 +99,9 @@ extension FeedScreen {
                 .init(String(localized: "New note"), id: "new") { chrome.newNote += 1 },
             ], line: true)
             .walletRepliesRow()
-            FlowLayout(spacing: DS.Space.s2) {
-                ForEach(NotesScope.allCases.filter { !$0.isVerb }) { scope in
-                    DSBubbleChip(words: scope.label, on: chrome.notesScope == scope) {
-                        pickNotesScope(scope)
-                    }
-                    .fixedSize()
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // The bar every pick wears (`DSRangeChips`, 2026-12-22).
+            DSSectionSwitcher(sections: NotesScope.allCases.filter { !$0.isVerb },
+                              active: chrome.notesScope, scrolls: false) { pickNotesScope($0) }
             .feedRowBackground()
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: DS.Space.s4, leading: HomeSlipPaper.margin,
@@ -406,3 +400,5 @@ private struct NoteFolderRowChrome: ViewModifier {
             .listRowInsets(EdgeInsets(top: 0, leading: inset, bottom: 0, trailing: inset))
     }
 }
+
+extension NotesScope: DSSectionScope {}

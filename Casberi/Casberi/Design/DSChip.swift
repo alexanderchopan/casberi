@@ -74,6 +74,15 @@ struct Chip: View {
     }
 }
 
+/// One of `DSRangeChips`' windows, as the bar reads it.
+private struct RangePick<Option: Hashable>: DSSectionScope {
+    let option: Option
+    let label: String
+    var id: Option { option }
+    static func == (a: Self, b: Self) -> Bool { a.option == b.option }
+    func hash(into hasher: inout Hasher) { hasher.combine(option) }
+}
+
 /// **THE WINDOW PICKER, ONCE (prd §686), as chips (prd §746).**
 ///
 /// The 7d / 30d / Watched choice the crown and the Activity chart both offer.
@@ -125,15 +134,15 @@ struct DSRangeChips<Option: Hashable>: View {
 
     var body: some View {
         if ranges.count > 1, bubbles {
-            FlowLayout(spacing: DS.Space.s2) {
-                ForEach(ranges, id: \.self) { r in
-                    DSBubbleChip(words: label(r), on: r == range) {
-                        guard r != range || repicks else { return }
-                        onPick(r)
-                    }
-                }
-            }
-            .accessibilityElement(children: .contain)
+            // **ONE BAR FOR EVERY PICK (owner, 2026-12-22: "now that we have
+            // public private all on a bar ... make them on bars").** Where
+            // exactly one of a few is always picked, it is Home's bar: one
+            // track, the white pick sliding. Chips stay for filters that can
+            // be off and for picks that may be empty.
+            DSSectionSwitcher(sections: ranges.map { RangePick(option: $0, label: label($0)) },
+                              active: RangePick(option: range, label: label(range)),
+                              scrolls: false) { onPick($0.option) }
+                .accessibilityElement(children: .contain)
         } else if ranges.count > 1, slim {
             HStack(spacing: DS.Space.s4) {
                 ForEach(ranges, id: \.self) { r in

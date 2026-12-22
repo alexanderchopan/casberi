@@ -130,18 +130,13 @@ struct WalletActivityFigure: View {
                     .accessibilityLabel(Text(verbatim: compareLine(reading)))
             }
         }
-            HStack(spacing: DS.Space.s4) {
-                // Yours · Everything leads the foot (prd §1526).
-                WalletWhoseSwitch()
-                // **EVERY TEXT SWITCH AT THE LEFT EDGE (design pass D8,
-                // owner 2026-12-10, over prd §1731's trailing window):**
-                // Week · Month stands where Holdings' lens does.
-                DSRangeChips(ranges: Spending.Window.allCases, range: window,
-                             label: { $0 == .week ? String(localized: "Week") : String(localized: "Month") },
-                             bubbles: true) { picked in
-                    windowRaw = picked.rawValue
-                }
-                Spacer(minLength: 0)
+            // **WEEK AND MONTH ARE THE BAR (owner, 2026-12-22, over D8's
+            // words at the left edge):** the card's width, as Home's lens is.
+            // The whose switch that led this foot offers nothing (prd §1969).
+            DSRangeChips(ranges: Spending.Window.allCases, range: window,
+                         label: { $0 == .week ? String(localized: "Week") : String(localized: "Month") },
+                         bubbles: true) { picked in
+                windowRaw = picked.rawValue
             }
         }
         .dsOpeningEdge()

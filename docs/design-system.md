@@ -93,7 +93,8 @@ Widgets keep their own `widget*` rungs.
 | A tray | `DSTray(title:height:)` |
 | Reading a thing | `dsReadSheet(detent:)` |
 | A web page | `DSWebSheet` |
-| A choice; a time range | `Chip`; `DSRangeChips` |
+| A filter that can be off, or a pick that may be empty | `Chip`, `DSBubbleChip` |
+| One of a few, one always picked (All, Private, Public; Week, Month; a chart's range; Notes' All, Folders, Voice; Month, Year) | the bar: `DSSectionSwitcher(scrolls: false)`, which `DSRangeChips(bubbles: true)` draws. Ruled 2026-12-22, "one bar for every pick": one track, the white pick sliding, the width of the card it changes |
 | A fact as a pill | `DSStamp` |
 | A room's scopes | `DSScopeTiles` |
 | Working; loading; empty | `DSSpinner`; `DSSkeleton`; `DSEmptyState` (draws what would fill it) |
@@ -101,7 +102,7 @@ Widgets keep their own `widget*` rungs.
 | Something happened | `ShellChrome.flash()` |
 | A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it |
 | The one verb an ask waits for, in pink | `DSReplyBubble`; on Home `DSAskButton`, a white pill |
-| A few scopes in content | `DSSectionSwitcher`, one solid bar, never glass |
+| A few scopes in content | `DSSectionSwitcher`, one solid bar, never glass (the same bar every pick wears) |
 | What is said, with its tail | `DSBubble.says()`; slabs, fields and chips keep `told()` / `reply()` |
 | What you can do | `DSReplyActs`; a page's own pages `DSReplyDoors` |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |

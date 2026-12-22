@@ -76,15 +76,11 @@ struct WalletSpendingFigure: View {
                     .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
             }
-            HStack(spacing: DS.Space.s4) {
-                // Yours · Everything leads the foot (prd §1526); the window
-                // follows it at the left edge (design pass D8, 2026-12-10).
-                WalletWhoseSwitch()
-                DSRangeChips(ranges: Spending.Window.allCases, range: window,
-                             label: Self.label, bubbles: true, onPick: onPick)
-                Spacer(minLength: 0)
-            }
-            .padding(.top, DS.Space.s2)
+            // The bar, the figure's width (2026-12-22); the whose switch
+            // that led this foot offers nothing (prd §1969).
+            DSRangeChips(ranges: Spending.Window.allCases, range: window,
+                         label: Self.label, bubbles: true, onPick: onPick)
+                .padding(.top, DS.Space.s2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .contain)
