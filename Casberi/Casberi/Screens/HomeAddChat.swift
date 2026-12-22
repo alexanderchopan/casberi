@@ -40,6 +40,23 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The choice as the menu says it: what you already have, it changes
+    /// (owner, 2026-12-22).
+    @MainActor var menuWords: String {
+        switch self {
+        case .goal:
+            if let goal = SavingsGoalStore.shared.goal {
+                return String(localized: "Change your goal, \(WalletValue.money(goal.dollars))")
+            }
+        case .roundUps:
+            if (YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting).on {
+                return String(localized: "Change round-ups")
+            }
+        default: break
+        }
+        return words
+    }
+
     /// What Casberi asks next.
     @MainActor var ask: String {
         switch self {
@@ -50,7 +67,9 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .watch: String(localized: "Which token?")
         case .goal: SavingsGoalStore.shared.goal != nil ? String(localized: "What should it be now?")
             : String(localized: "How much do you want to save?")
-        case .roundUps: String(localized: "Round up each payment and earn on Aave in Privacy Pools?")
+        case .roundUps: (YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting).on
+            ? String(localized: "Your round-ups earn on Aave in Privacy Pools")
+            : String(localized: "Round up each payment and earn on Aave in Privacy Pools?")
         case .tacit: YourAccountFacts.coSigners.first
             .map { String(localized: "Connect with your co-signer, \(AddressTail.short($0))?") }
             ?? String(localized: "Your account needs a co-signer first")
@@ -93,6 +112,8 @@ struct HomeAddCover<Page: View>: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: chrome.homeAdding != nil, initial: true) { _, on in
+                // Read before the thread draws: its body never reads defaults.
+                if on { _ = HomeAddPastStore.shared }
                 var still = Transaction()
                 still.disablesAnimations = true
                 withTransaction(still) { raised = on ? chrome.homeAdding : nil }
@@ -132,7 +153,7 @@ struct HomeAddChat: View {
         case contact, follow
         case link, linking(app: String), wallet(app: String), simplefin
         case subscription, price(SubscriptionAddTray.Pick)
-        case watch, goal, roundUps, tacit, note
+        case watch, goal, goalBy(Double), roundUps, tacit, note
         case done(HomeAddFace?, Text)
 
         /// Casberi speaks on under its own question: the same side, no air.
@@ -155,6 +176,17 @@ struct HomeAddChat: View {
     @State private var stage: Stage = .menu
     @State private var lines: [Line] = []
     @State private var typed = ""
+    /// Typed on the menu: the question it opened starts with it.
+    @State private var seed = ""
+    /// The question asked last; an older one still on its beat is dropped.
+    @State private var asking = 0
+    /// The question is still on its beat: what answers it waits with it.
+    @State private var waiting = false
+    /// The thing just added, for Home to say once the thread is put away.
+    @State private var landing: HomeJustAdded.Added?
+    /// Earlier adds whose pages still stand.
+    @State private var alive: Set<UUID> = []
+    @Namespace private var flight
     @State private var roundUps = YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting
     @State private var notes: [Thing] = []
     /// The site an account is made on, raised over the thread: Tacit's, SimpleFIN's.
@@ -188,6 +220,19 @@ struct HomeAddChat: View {
             Group {
                 if stage == .menu { menu } else { thread }
             }
+            // The thread runs up under the clock since it keeps what came
+            // before: it thins out there, as it does at the foot.
+            .overlay(alignment: .top) {
+                Color.clear.frame(height: DS.Space.s4)
+                    .background {
+                        LinearGradient(stops: [.init(color: DS.page, location: 0), .init(color: DS.page, location: 0.7),
+                                               .init(color: DS.page.opacity(0), location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .ignoresSafeArea(edges: .top)
+                    }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             .opacity(up ? 1 : 0)
             .offset(y: up || reduceMotion ? 0 : 56)
             foot
@@ -204,7 +249,8 @@ struct HomeAddChat: View {
         // An app linked from its page, raised over the thread, is said here.
         .onChange(of: linkedNow) { _, now in
             guard now, let app = linking else { return }
-            finish(.app(app), Text("\(HomeThread.figure(app)) is linked")) { close { adding.openApp(app) } }
+            finish(.app(app), Text("\(HomeThread.figure(app)) is linked"),
+                   said: String(localized: "\(app) is linked"), page: .app(app))
         }
         .onChange(of: route.sheet == nil) { _, gone in
             // Closed without linking: the question stands again.
@@ -239,6 +285,7 @@ struct HomeAddChat: View {
     }
 
     private func rise() {
+        alive = Set(HomeAddPastStore.shared.shown.filter { $0.page.map(stands) ?? false }.map(\.id))
         withAnimation(DS.Motion.glide.speed(1.8)) { ground = true }
         withAnimation(DS.Motion.glide.delay(0.07)) { up = true }
     }
@@ -251,8 +298,16 @@ struct HomeAddChat: View {
         holdNote()
         focused = false
         withAnimation(DS.Motion.glide.speed(1.6)) { up = false }
+        // Put away on the thing just added: Home says it (owner, 2026-12-22).
+        let added = then == nil ? landing : nil
         withAnimation(DS.Motion.glide.delay(0.12)) { ground = false } completion: {
             onCancel()
+            if let added {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(180))
+                    withAnimation(DS.Motion.standard) { HomeJustAdded.shared.added = added }
+                }
+            }
             guard let then else { return }
             // A sheet asked for while the cover is still leaving is dropped (§872).
             Task { @MainActor in
@@ -299,16 +354,32 @@ struct HomeAddChat: View {
             // save, the note): joined corners inside a run, one tail at its
             // end, air between runs, and a message's own weight.
             VStack(alignment: .trailing, spacing: DS.Space.s3) {
+                earlier
                 told(first)
-                ForEach(HomeAddItem.runs(adding.items), id: \.first) { run in
-                    VStack(alignment: .trailing, spacing: DSThreadRun.tight * 2) {
-                        ForEach(run) { item in
-                            reply(item.words, large: true,
-                                  run: DSThreadRun(opens: item == run.first, ends: item == run.last)) { choose(item) }
+                // **JUST SAY IT (owner, 2026-12-22).** What you type turns the
+                // choices into the replies it could mean (`HomeAddSay`).
+                let said = saying
+                if said.isEmpty {
+                    ForEach(HomeAddItem.runs(adding.items), id: \.first) { run in
+                        VStack(alignment: .trailing, spacing: DSThreadRun.tight * 2) {
+                            ForEach(run) { item in
+                                reply(item.menuWords, large: true,
+                                      run: DSThreadRun(opens: item == run.first, ends: item == run.last),
+                                      flies: item) { choose(item) }
+                            }
                         }
                     }
+                } else {
+                    VStack(alignment: .trailing, spacing: DSThreadRun.tight * 2) {
+                        ForEach(Array(said.enumerated()), id: \.offset) { i, one in
+                            reply(words(one), large: true,
+                                  run: DSThreadRun(opens: i == 0, ends: i == said.count - 1)) { take(one) }
+                        }
+                    }
+                    .transition(.opacity)
                 }
             }
+            .animation(reduceMotion ? nil : DS.Motion.standard, value: saying)
             .padding(.horizontal, DS.Space.s4)
             .padding(.vertical, DS.Space.s4)
         }
@@ -316,7 +387,8 @@ struct HomeAddChat: View {
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(.hidden)
         .onScrollGeometryChange(for: Bool.self) { $0.contentSize.height <= $0.containerSize.height } action: { _, now in fits = now }
-        .dsFindField { Color.clear.frame(height: seat.lift + seat.side) }
+        .scrollDismissesKeyboard(.interactively)
+        .dsFindField { if let field { composer(field) } }
         // The black closes it, as Move's does: a tap on it, or a pull down.
         .contentShape(Rectangle())
         .onTapGesture { close() }
@@ -327,45 +399,176 @@ struct HomeAddChat: View {
         .transition(.opacity)
     }
 
+    // MARK: Just say it
+
+    /// What the words in the field could mean; nothing off the menu.
+    private var saying: [HomeAddSay.Reply] {
+        guard stage == .menu else { return [] }
+        let apps = BridgeCatalog.offers.filter { SettingsHome.inLibrary($0) && $0.name != "Contacts" }.map(\.name)
+        return HomeAddSay.replies(to: typed, apps: apps, plans: SubscriptionPlans.popular(matching: "").map(\.name),
+                                  held: adding.held.map { $0.symbol.uppercased() }) { reply in
+            switch reply {
+            case .goal: adding.items.contains(.goal)
+            default: true
+            }
+        }
+    }
+
+    private func words(_ reply: HomeAddSay.Reply) -> String {
+        let short: (String) -> String = { HomeAddSay.isAddress($0) ? AddressTail.short($0) : $0 }
+        return switch reply {
+        case .follow(let who): String(localized: "Follow \(short(who))")
+        case .contact(let who): String(localized: "Add \(short(who)) as a contact")
+        case .link(let app): String(localized: "Link \(app)")
+        case .subscription(let name): String(localized: "Track \(name)")
+        case .watch(let symbol): String(localized: "Watch \(symbol)")
+        case .goal(let sum): String(localized: "Set a goal of \(WalletValue.money(sum))")
+        case .note: String(localized: "Keep it as a note")
+        }
+    }
+
+    /// A typed reply opens its question with your words in it. It keeps
+    /// nothing: the page it opens still asks.
+    private func take(_ reply: HomeAddSay.Reply) {
+        let said = words(reply)
+        switch reply {
+        case .follow(let who): choose(.follow, saying: said, seed: who)
+        case .contact(let who): choose(.contact, saying: said, seed: who)
+        case .subscription(let name): choose(.subscription, saying: said, seed: name)
+        case .watch(let symbol): choose(.watch, saying: said, seed: symbol)
+        case .link(let app):
+            choose(.link, saying: said, beat: false)
+            link(app)
+        case .goal(let sum):
+            choose(.goal, saying: said, beat: false)
+            // The sum is said already: its question is not asked after it.
+            lines.removeLast()
+            ask(String(localized: "By when?"), .goalBy(sum))
+        case .note(let text):
+            choose(.note, saying: said)
+            typed = text
+        }
+    }
+
+    // MARK: Earlier
+
+    /// **THE THREAD STAYS (owner, 2026-12-22: "keep the thread").** What you
+    /// added before, above the question: a day's grey line, your reply, the
+    /// thing it made. One that still has a page opens it.
+    @ViewBuilder private var earlier: some View {
+        let days = HomeAddPastRules.days(HomeAddPastStore.shared.shown)
+        if !days.isEmpty {
+            VStack(alignment: .leading, spacing: DS.Space.s2) {
+                ForEach(days, id: \.day) { day in
+                    Text(verbatim: Self.stamp(day.day))
+                        .dsText(.label15).foregroundStyle(DS.textSecondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, DS.Space.s3)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(day.adds) { one in
+                        bubble(one.asked, large: false)
+                            .padding(.leading, DS.Space.s8)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        let face = one.face.map(HomeAddFace.init)
+                        if let page = one.page, alive.contains(one.id) {
+                            Button {
+                                DSHaptic.selection()
+                                opens(page)()
+                            } label: { ending(face, Text(verbatim: one.ended), opens: true) }
+                            .buttonStyle(PressSpring())
+                            .accessibilityHint(Text("Opens its page"))
+                        } else {
+                            ending(face, Text(verbatim: one.ended), opens: false)
+                        }
+                    }
+                }
+            }
+            .padding(.bottom, DS.Space.s3)
+        }
+    }
+
+    /// "Today", "Yesterday", else "December 12".
+    private static func stamp(_ day: Date) -> String {
+        if Calendar.current.isDateInToday(day) { return String(localized: "Today") }
+        if Calendar.current.isDateInYesterday(day) { return String(localized: "Yesterday") }
+        return said(day)
+    }
+
+    /// Whether the page an earlier add made is still there to open.
+    private func stands(_ page: HomeAddPast.Page) -> Bool {
+        switch page {
+        case .wallet, .plans, .contact: return true
+        case .app(let name): return isYours(name)
+        case .token(let id): return Watchlist.shared.contains(id)
+        case .note(let id):
+            var ask = FetchDescriptor<Thing>(predicate: #Predicate { $0.id == id })
+            ask.fetchLimit = 1
+            return ((try? modelContext.fetch(ask)) ?? []).live.isEmpty == false
+        }
+    }
+
+    /// The page of a thing added, from the thread.
+    private func opens(_ page: HomeAddPast.Page) -> @MainActor () -> Void {
+        switch page {
+        case .wallet(let address): return { close { chrome.landOnAccount(address) } }
+        case .app(let name): return { close { adding.openApp(name) } }
+        case .token(let id):
+            return {
+                close {
+                    chrome.openWallet()
+                    chrome.watchedTokenID = id
+                    chrome.walletSection = .watchedToken
+                }
+            }
+        case .plans:
+            return {
+                close {
+                    chrome.openWallet()
+                    chrome.walletSection = .subscriptions
+                }
+            }
+        case .contact(let name): return { close { route.push(.contacts(name)) } }
+        // Over the thread, as the notes under the question open.
+        case .note(let id): return { chrome.editNote(id, typing: false) }
+        }
+    }
+
     // MARK: What is said
 
     @ViewBuilder private var thread: some View {
         Group {
             switch stage {
             case .contact:
-                ContactsPage().inThread(said, added: contactKept)
+                ContactsPage(query: seed).inThread(said, added: contactKept)
             case .follow, .wallet:
                 WalletFollowSheet().inThread(said) { address, name in
                     answer(name)
-                    finish(.wallet(address), Text("Following \(HomeThread.figure(name))")) {
-                        close { chrome.landOnAccount(address) }
-                    }
+                    finish(.wallet(address), Text("Following \(HomeThread.figure(name))"),
+                           said: String(localized: "Following \(name)"), page: .wallet(address))
                 }
+                .seeded(seed)
             case .watch:
                 WatchTokenSheet(held: adding.held).inThread(said) { symbol, price in
                     answer(symbol)
                     let id = Watchlist.shared.tokens.last { $0.symbol == symbol }?.id
                     finish(.token(symbol), price.map { Text("Watching \(symbol), \(HomeThread.figure($0))") }
-                           ?? Text("Watching \(HomeThread.figure(symbol))"), opens: id.map { id in {
-                        close {
-                            chrome.openWallet()
-                            chrome.watchedTokenID = id
-                            chrome.walletSection = .watchedToken
-                        }
-                    } })
+                           ?? Text("Watching \(HomeThread.figure(symbol))"),
+                           said: price.map { String(localized: "Watching \(symbol), \($0)") }
+                               ?? String(localized: "Watching \(symbol)"),
+                           page: id.map { .token($0) })
                 }
+                .seeded(seed)
             case .subscription:
                 SubscriptionAddTray().inThread(said, pick: { pick in
                     answer(pick.name)
                     ask(String(localized: "How much is it?"), .price(pick))
                 }, added: { answer($0.name); tracked($0) })
+                .seeded(seed)
             case .price(let pick):
                 SubscriptionAddTray(prefill: pick).inThread(said, pick: { _ in }, added: {
                     answer($0.amount == 0 ? SubscriptionWords.free : Self.money($0.amount, $0.currency))
                     tracked($0)
                 })
-            case .goal:
-                SavingsGoalTray().inThread(said, kept: goalKept)
             case .roundUps:
                 RoundUpsTray(account: YourAccountDemo.shownAddress, roundUps: $roundUps, head: said)
             case .link, .linking:
@@ -390,8 +593,11 @@ struct HomeAddChat: View {
                 VStack(alignment: .leading, spacing: 0) {
                     said
                     // Your side answers a line below, as a reply does.
-                    answers.padding(.horizontal, DS.Space.s4)
-                        .padding(.top, stage.speaks ? 0 : DS.Space.s2)
+                    if !waiting {
+                        answers.padding(.horizontal, DS.Space.s4)
+                            .padding(.top, stage.speaks ? 0 : DS.Space.s2)
+                            .transition(.opacity)
+                    }
                     Color.clear.frame(height: DS.Space.s4).id("end")
                 }
             }
@@ -438,7 +644,8 @@ struct HomeAddChat: View {
             told(first)
             ForEach(lines) { line in
                 if let at = line.answers, !settled {
-                    reply(line.words) { back(to: at) }
+                    // Your pick flew here from its place on the menu.
+                    reply(line.words, flies: at == .menu ? item : nil) { back(to: at) }
                         .accessibilityHint(Text("Choose something else"))
                         .padding(.bottom, DS.Space.s2)
                 } else if line.answers != nil {
@@ -447,7 +654,7 @@ struct HomeAddChat: View {
                         .padding(.bottom, DS.Space.s2)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 } else {
-                    told(line.words)
+                    told(line.words).transition(arrives)
                 }
             }
         }
@@ -460,6 +667,8 @@ struct HomeAddChat: View {
     @ViewBuilder private var answers: some View {
         VStack(alignment: .trailing, spacing: DS.Space.s2) {
             switch stage {
+            case .goal: goalAsk
+            case .goalBy(let sum): goalBy(sum)
             case .tacit: tacit
             case .simplefin: simplefin
             case .note: recent
@@ -522,10 +731,13 @@ struct HomeAddChat: View {
 
     // MARK: Asking and answering
 
-    private func choose(_ item: HomeAddItem) {
+    /// `saying`: your own words for it, typed on the menu. `seed`: what its
+    /// question starts with.
+    private func choose(_ item: HomeAddItem, saying: String? = nil, seed: String = "", beat: Bool = true) {
         self.item = item
+        self.seed = seed
         typed = ""
-        lines = [Line(words: item.words, answers: .menu)]
+        lines = [Line(words: saying ?? item.menuWords, answers: .menu)]
         let next: Stage = switch item {
         case .contact: .contact
         case .follow: .follow
@@ -538,23 +750,57 @@ struct HomeAddChat: View {
         case .note: .note
         }
         if item == .note { notes = recentNotes() }
-        ask(item.ask, next)
+        ask(item.ask, next, beat: beat)
         if item == .note { typed = chrome.homeNoteDraft }
     }
 
-    private func ask(_ question: String, _ next: Stage) {
+    /// **THE QUESTION COMES A BEAT AFTER YOUR REPLY (owner, 2026-12-22),** as
+    /// an answer does in Messages, with one soft tap. Its page stands at
+    /// once: nothing waits on the beat. Under Reduce Motion it is there.
+    private func ask(_ question: String, _ next: Stage, beat: Bool = true) {
         typed = ""
-        lines.append(Line(words: question))
         stage = next
-        focused = field != nil
+        asking += 1
+        let mine = asking
+        // The field of the page before is still mounted in this pass, and
+        // would take the focus and leave with it: the new one is asked for
+        // once it stands.
+        focused = false
+        if field != nil {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(80))
+                if asking == mine, field != nil { focused = true }
+            }
+        }
+        guard beat, !reduceMotion else { lines.append(Line(words: question)); return }
+        waiting = true
+        Task { @MainActor in
+            // Longer than your reply's trip up the page, so it lands first.
+            try? await Task.sleep(for: .milliseconds(420))
+            guard asking == mine, stage == next else { return }
+            // Answered inside the beat: the question still stands over its answer.
+            let at = lines.firstIndex { $0.answers == next } ?? lines.endIndex
+            withAnimation(DS.Motion.standard) {
+                lines.insert(Line(words: question), at: at)
+                waiting = false
+            }
+            DSHaptic.tap()
+        }
     }
 
     private func answer(_ words: String) {
         lines.append(Line(words: words, answers: stage))
     }
 
-    private func finish(_ face: HomeAddFace?, _ words: Text, opens: (@MainActor () -> Void)? = nil) {
-        lands = opens
+    /// `said`: the ending in plain words, for the thread to keep and Home to
+    /// say. `page`: the page the thing has.
+    private func finish(_ face: HomeAddFace?, _ words: Text, said: String, page: HomeAddPast.Page? = nil) {
+        lands = page.map(opens)
+        let asked = lines.first?.words ?? item?.words ?? ""
+        HomeAddPastStore.shared.keep(HomeAddPast(asked: asked, ended: said, face: face?.past, page: page))
+        landing = HomeJustAdded.Added(face: face?.past, words: said, page: page)
+        asking += 1
+        waiting = false
         focused = false
         typed = ""
         DSHaptic.success()
@@ -567,6 +813,10 @@ struct HomeAddChat: View {
         focused = false
         lines = []
         item = nil
+        seed = ""
+        asking += 1
+        waiting = false
+        alive = Set(HomeAddPastStore.shared.shown.filter { $0.page.map(stands) ?? false }.map(\.id))
         stage = .menu
     }
 
@@ -575,6 +825,8 @@ struct HomeAddChat: View {
         guard at != .menu, let index = lines.firstIndex(where: { $0.answers == at }) else { restart(); return }
         lines.removeSubrange(index...)
         typed = ""
+        asking += 1
+        waiting = false
         stage = at
         focused = field != nil
     }
@@ -590,6 +842,8 @@ struct HomeAddChat: View {
 
     private var field: Field? {
         switch stage {
+        case .menu: Field(placeholder: String(localized: "Or just type it"))
+        case .goal: Field(placeholder: String(localized: "Amount"), keyboard: .decimalPad)
         case .note: Field(placeholder: String(localized: "Note"), capitals: .sentences, long: true)
         case .simplefin where !claiming: Field(placeholder: String(localized: "Setup Token"))
         default: nil
@@ -655,6 +909,15 @@ struct HomeAddChat: View {
         guard ready else { return }
         let words = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         switch stage {
+        case .menu:
+            // Return takes the first thing it could mean.
+            if let first = saying.first { take(first) }
+            return
+        case .goal:
+            guard let sum = SavingsGoal.dollars(typed: words) else { return }
+            answer(WalletValue.money(sum))
+            ask(String(localized: "By when?"), .goalBy(sum))
+            return
         case .note:
             keepNote(words)
         case .simplefin:
@@ -675,7 +938,8 @@ struct HomeAddChat: View {
         var face = HomeAddFace.person(name)
         if case .wallet(let address)? = NewContact.reach(reach) { face = .wallet(address) }
         answer(name)
-        finish(face, Text("\(HomeThread.figure(name)) is in your contacts")) { close { route.push(.contacts(name)) } }
+        finish(face, Text("\(HomeThread.figure(name)) is in your contacts"),
+               said: String(localized: "\(name) is in your contacts"), page: .contact(name))
     }
 
     // MARK: An account
@@ -766,30 +1030,52 @@ struct HomeAddChat: View {
     private func tracked(_ kept: Subscriptions.Manual) {
         let next = Subscriptions.nextRenewal(anchor: kept.anchor, yearly: kept.yearly, now: .now)
         let price = kept.amount == 0 ? SubscriptionWords.free : Self.money(kept.amount, kept.currency)
-        finish(.plan(kept.name), Text("\(kept.name) renews on \(Self.said(next)), \(HomeThread.figure(price))")) {
-            close {
-                chrome.openWallet()
-                chrome.walletSection = .subscriptions
-            }
-        }
+        finish(.plan(kept.name), Text("\(kept.name) renews on \(Self.said(next)), \(HomeThread.figure(price))"),
+               said: String(localized: "\(kept.name) renews on \(Self.said(next)), \(price)"), page: .plans)
         Task { await SubscriptionsReading.shared.refresh(modelContext) }
     }
 
     // MARK: A goal
 
-    private func goalKept(_ goal: SavingsGoal.Goal?) {
-        guard let goal else {
-            answer(String(localized: "Remove goal"))
-            finish(nil, Text("Your goal is removed"))
+    /// **THE GOAL IS A CONVERSATION (owner, 2026-12-22):** the sum is typed
+    /// as your reply, then "By when?" with a day to tap. It was a form under
+    /// the question. Nothing here moves money.
+    @ViewBuilder private var goalAsk: some View {
+        if SavingsGoalStore.shared.goal != nil {
+            quiet(String(localized: "Remove goal")) {
+                withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(nil) }
+                answer(String(localized: "Remove goal"))
+                finish(nil, Text("Your goal is removed"), said: String(localized: "Your goal is removed"))
+            }
+        }
+    }
+
+    @ViewBuilder private func goalBy(_ sum: Double) -> some View {
+        reply(String(localized: "No date")) { keepGoal(sum, by: nil, saying: String(localized: "No date")) }
+        ForEach([3, 6, 12], id: \.self) { months in
+            if let day = Calendar.current.date(byAdding: .month, value: months, to: .now) {
+                let words = months == 12 ? String(localized: "In a year") : String(localized: "In \(months) months")
+                reply(words) { keepGoal(sum, by: day, saying: words) }
+            }
+        }
+    }
+
+    private func keepGoal(_ dollars: Double, by: Date?, saying: String) {
+        let goal = SavingsGoal.Goal(dollars: dollars, by: by)
+        withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(goal) }
+        answer(saying)
+        let money = WalletValue.money(dollars)
+        let sum = HomeThread.figure(money)
+        guard let by else {
+            finish(nil, Text("Your goal is \(sum)"), said: String(localized: "Your goal is \(money)"))
             return
         }
-        answer(WalletValue.money(goal.dollars))
-        let sum = HomeThread.figure(WalletValue.money(goal.dollars))
-        guard let by = goal.by else { finish(nil, Text("Your goal is \(sum)")); return }
-        if let weekly = SavingsGoalTray.weekly(goal: goal.dollars, saved: SavingsGoal.savedNow(), by: by, now: .now) {
-            finish(nil, Text("Your goal is \(sum) by \(Self.said(by)), \(weekly)"))
+        if let weekly = SavingsGoalTray.weekly(goal: dollars, saved: SavingsGoal.savedNow(), by: by, now: .now) {
+            finish(nil, Text("Your goal is \(sum) by \(Self.said(by)), \(weekly)"),
+                   said: String(localized: "Your goal is \(money) by \(Self.said(by)), \(weekly)"))
         } else {
-            finish(nil, Text("Your goal is \(sum) by \(Self.said(by))"))
+            finish(nil, Text("Your goal is \(sum) by \(Self.said(by))"),
+                   said: String(localized: "Your goal is \(money) by \(Self.said(by))"))
         }
     }
 
@@ -811,9 +1097,8 @@ struct HomeAddChat: View {
                     Task { await TacitAccount.shared.open(coSigner: coSigner) }
                 }
                 answer(String(localized: "Connect"))
-                finish(.app(TacitAccount.name), Text("\(HomeThread.figure(TacitAccount.name)) is linked")) {
-                    close { adding.openApp(TacitAccount.name) }
-                }
+                finish(.app(TacitAccount.name), Text("\(HomeThread.figure(TacitAccount.name)) is linked"),
+                       said: String(localized: "\(TacitAccount.name) is linked"), page: .app(TacitAccount.name))
             }
         }
         told(String(localized: "No Tacit account yet? Make one at tacit.finance with your co-signer's wallet"))
@@ -875,7 +1160,7 @@ struct HomeAddChat: View {
         answer(words)
         let id = note.id
         // Over the thread, as the notes above it open.
-        finish(nil, Text("Kept in Notes")) { chrome.editNote(id, typing: false) }
+        finish(nil, Text("Kept in Notes"), said: String(localized: "Kept in Notes"), page: .note(id))
     }
 
     // MARK: The parts
@@ -896,7 +1181,11 @@ struct HomeAddChat: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func bubble(_ words: String, large: Bool, run: DSThreadRun = DSThreadRun()) -> some View {
+    /// `flies`: the menu's choice this bubble is. The one on the menu and the
+    /// one said in the thread are one bubble, so the pick travels to its
+    /// place (owner, 2026-12-22) instead of fading out and in.
+    private func bubble(_ words: String, large: Bool, run: DSThreadRun = DSThreadRun(),
+                        flies: HomeAddItem? = nil) -> some View {
         Text(verbatim: words)
             .dsText(large ? .heading24 : .body20)
             .fontWeight(.regular)
@@ -907,16 +1196,17 @@ struct HomeAddChat: View {
             .padding(.vertical, large ? DS.Space.s2 : DSThreadBubble.padV)
             .background(DSBubble.lifted, in: DSBubble.says(yours: true, run: run))
             .contentShape(Rectangle())
+            .modifier(HomeAddFlies(item: flies, flight: flight, source: large == (stage == .menu)))
     }
 
     /// Yours: large while it is a choice, a message once it is said.
     private func reply(_ words: String, large: Bool = false, run: DSThreadRun = DSThreadRun(),
-                       act: @escaping () -> Void) -> some View {
+                       flies: HomeAddItem? = nil, act: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
             act()
         } label: {
-            bubble(words, large: large, run: run)
+            bubble(words, large: large, run: run, flies: flies)
         }
         .buttonStyle(PressSpring())
         // A long one still starts short of the other side.
@@ -954,9 +1244,45 @@ struct HomeAddChat: View {
 
 }
 
+/// One bubble in two places: the menu's choice and the reply it became.
+private struct HomeAddFlies: ViewModifier {
+    let item: HomeAddItem?
+    let flight: Namespace.ID
+    let source: Bool
+
+    func body(content: Content) -> some View {
+        if let item {
+            content.matchedGeometryEffect(id: item, in: flight, properties: .position, isSource: source)
+        } else {
+            content
+        }
+    }
+}
+
 /// Whose face says the thing you added.
 enum HomeAddFace: View, Equatable {
     case wallet(String), app(String), token(String), plan(String), person(String)
+
+    /// As the thread keeps it (`HomeAddPast`).
+    var past: HomeAddPast.Face {
+        switch self {
+        case .wallet(let a): .wallet(a)
+        case .app(let n): .app(n)
+        case .token(let s): .token(s)
+        case .plan(let n): .plan(n)
+        case .person(let n): .person(n)
+        }
+    }
+
+    init(_ past: HomeAddPast.Face) {
+        self = switch past {
+        case .wallet(let a): .wallet(a)
+        case .app(let n): .app(n)
+        case .token(let s): .token(s)
+        case .plan(let n): .plan(n)
+        case .person(let n): .person(n)
+        }
+    }
 
     var body: some View {
         switch self {

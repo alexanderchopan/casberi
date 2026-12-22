@@ -71,11 +71,32 @@ extension View {
     @ViewBuilder
     func dsFindField<Field: View>(@ViewBuilder _ field: () -> Field) -> some View {
         if #available(iOS 26.0, *) {
-            safeAreaBar(edge: .bottom, content: field)
+            safeAreaBar(edge: .bottom) { field().background { DSFindFade() } }
                 .scrollEdgeEffectHidden(false, for: .bottom)
                 .scrollEdgeEffectStyle(.soft, for: .bottom)
         } else {
-            safeAreaInset(edge: .bottom, content: field)
+            safeAreaInset(edge: .bottom) { field().background { DSFindFade() } }
+        }
+    }
+}
+
+/// **ROWS END BEFORE THE ✕ (owner, 2026-12-22).** Beside a seated button
+/// (`dsFindSeat`, the + thread) the field does not span the foot, so a row
+/// passing under it read on through the gap, beside the ✕ and over it. The
+/// page's own colour rises from the foot and thins out above the bar.
+private struct DSFindFade: View {
+    @Environment(\.dsFindSeat) private var seat
+
+    var body: some View {
+        if seat != nil {
+            LinearGradient(stops: [.init(color: DS.page.opacity(0), location: 0),
+                                   .init(color: DS.page, location: 0.4),
+                                   .init(color: DS.page, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .padding(.top, -DS.Space.s8)
+                .ignoresSafeArea(edges: .bottom)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 }

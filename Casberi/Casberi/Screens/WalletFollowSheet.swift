@@ -55,6 +55,13 @@ struct WalletFollowSheet: View {
     /// The address followed and its name: the thread ends on it.
     private var added: ((String, String) -> Void)?
     init(landsOnClose: Bool = false) { self.landsOnClose = landsOnClose }
+    /// Typed on the + menu: the search starts with it.
+    private var seed = ""
+    func seeded(_ words: String) -> Self {
+        var copy = self
+        copy.seed = words
+        return copy
+    }
     func inThread(_ head: AnyView, added: @escaping (String, String) -> Void) -> Self {
         var copy = self
         copy.embedded = true
@@ -102,6 +109,7 @@ struct WalletFollowSheet: View {
         .onAppear {
             // The words the tray's search was holding (prd §1185).
             if let draft = chrome?.searchDraft { query = draft; chrome?.searchDraft = nil }
+            if query.isEmpty, !seed.isEmpty { query = seed }
             fieldFocused = !embedded
         }
     }

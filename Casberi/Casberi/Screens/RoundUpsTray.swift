@@ -54,6 +54,13 @@ struct RoundUpsTray: View {
             // this as a paragraph").** Saved as USDC in public, in Aave on
             // Base; at the target, to private, in Aave on Ethereum; each
             // stage's rate read live (`MoneyPlate.roundUps`).
+            // **IN THE + THREAD, ONE SENTENCE (owner, 2026-12-22: "do all"; the
+            // review: "Round-ups is a manual").** Casberi's question has said
+            // where the change goes; the page under it says what rounds up.
+            if head != nil {
+                DSFootnote(Text("Every buy, send and swap rounds up to the next $\(roundUps.step == 5 ? 5 : 1)."))
+                    .padding(.top, DS.Space.s4)
+            } else {
             Text(verbatim: MoneyPlate.roundUps(
                 step: roundUps.step == 5 ? 5 : 1, baseRate: baseRate,
                 privateRate: DemoMode.isActive ? 0.0379 : PrivateMoneyStore.shared.yieldRate(symbol: "USDC"),
@@ -61,6 +68,7 @@ struct RoundUpsTray: View {
                 .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, DS.Space.s4)
+            }
             Spacer(minLength: 0)
         }
     }

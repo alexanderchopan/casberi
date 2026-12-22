@@ -229,6 +229,13 @@ struct SubscriptionAddTray: View {
     /// A name chosen: the thread asks its price. And one tracked whole, from a card.
     private var named: ((Pick) -> Void)?
     private var added: ((Subscriptions.Manual) -> Void)?
+    /// Typed on the + menu: the search starts with it.
+    private var seed = ""
+    func seeded(_ words: String) -> Self {
+        var copy = self
+        copy.seed = words
+        return copy
+    }
     func inThread(_ head: AnyView, pick: @escaping (Pick) -> Void,
                   added: @escaping (Subscriptions.Manual) -> Void) -> Self {
         var copy = self
@@ -255,6 +262,7 @@ struct SubscriptionAddTray: View {
                 }
             }
         }
+        .onAppear { if query.isEmpty, !seed.isEmpty { query = seed } }
         .task {
             if prefill != nil, picked != nil, editing == nil { focus = .price }
             await SubscriptionsReading.shared.refresh(modelContext)
@@ -375,7 +383,7 @@ struct SubscriptionAddTray: View {
             } trailing: {
                 Image(systemName: tracked ? "checkmark" : "plus")
                     .dsGlyph(.body)
-                    .foregroundStyle(tracked ? DS.textTertiary : DS.pickInk)
+                    .foregroundStyle(tracked ? DS.textTertiary : DS.newInk)
                     .dsSymbolSwap(tracked)
             }
             .frame(minHeight: DSFeed.headHeight)

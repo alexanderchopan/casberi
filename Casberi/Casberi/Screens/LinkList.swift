@@ -69,7 +69,7 @@ private struct LinkRow: View {
             } trailing: {
                 Image(systemName: linked ? "checkmark" : "plus")
                     .dsGlyph(.body)
-                    .foregroundStyle(linked ? DS.textTertiary : DS.pickInk)
+                    .foregroundStyle(linked ? DS.textTertiary : DS.newInk)
                     .dsSymbolSwap(linked)
             }
             .frame(minHeight: DSFeed.headHeight)

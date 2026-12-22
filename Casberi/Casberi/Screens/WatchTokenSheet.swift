@@ -51,6 +51,13 @@ struct WatchTokenSheet: View {
     /// The token watched, with its price where one was read: the thread ends on it.
     private var added: ((String, String?) -> Void)?
     init(held: [Held]) { self.held = held }
+    /// Typed on the + menu: the search starts with it.
+    private var seed = ""
+    func seeded(_ words: String) -> Self {
+        var copy = self
+        copy.seed = words
+        return copy
+    }
     func inThread(_ head: AnyView, added: @escaping (String, String?) -> Void) -> Self {
         var copy = self
         copy.embedded = true
@@ -74,6 +81,7 @@ struct WatchTokenSheet: View {
                 NSLog("watchlistSearch: %@", words)
             }
             #endif
+            if query.isEmpty, !seed.isEmpty { query = seed }
             // In the thread the question is read first; the field waits for a tap.
             fieldFocused = !embedded
         }
@@ -115,13 +123,43 @@ struct WatchTokenSheet: View {
         let watchedSymbols = Set(list.tokens.map { $0.symbol.uppercased() })
         let offered = held.filter { !watchedSymbols.contains($0.symbol) || watchedHere.contains($0.symbol) }
             .prefix(WatchlistRules.searchCap)
-        ForEach(Array(offered), id: \.symbol) { h in
-            row(symbol: h.symbol,
-                line: unpriced.contains(h.symbol) ? String(localized: "No price")
-                                                  : String(localized: "You hold \(WalletValue.payment(h.usd))"),
-                on: watchedSymbols.contains(h.symbol), busy: looking.contains(h.symbol)) { await watchHeld(h) }
+        if !offered.isEmpty {
+            // Under its own name, on one edge with Popular's.
+            DSTrayGroup(String(localized: "Yours"), glyph: "wallet.bifold") {
+                ForEach(Array(offered), id: \.symbol) { h in
+                    row(symbol: h.symbol,
+                        line: unpriced.contains(h.symbol) ? String(localized: "No price")
+                                                          : String(localized: "You hold \(WalletValue.payment(h.usd))"),
+                        on: watchedSymbols.contains(h.symbol), busy: looking.contains(h.symbol)) { await watchHeld(h) }
+                }
+            }
+        }
+        // **NEVER AN EMPTY PAGE (owner, 2026-12-22).** Holding nothing you
+        // don't already watch, the page was black over a search field. The
+        // tokens most people follow stand under what you hold.
+        let known = Set(offered.map(\.symbol))
+        let popular = Self.popular.filter { !known.contains($0.symbol) && (!list.contains($0.id) || watchedHere.contains($0.symbol)) }
+        if !popular.isEmpty {
+            DSTrayGroup(String(localized: "Popular"), glyph: "star") {
+                ForEach(popular) { token in
+                    row(symbol: token.symbol,
+                        line: unpriced.contains(token.symbol) ? String(localized: "No price") : token.name,
+                        on: list.contains(token.id), busy: looking.contains(token.symbol)) {
+                        await watchHeld(Held(symbol: token.symbol, usd: 0, ids: [token.id]))
+                    }
+                }
+            }
         }
     }
+
+    /// Offered before you type, under what you hold.
+    static let popular = [
+        WatchedToken(id: "coingecko:bitcoin", symbol: "BTC", name: "Bitcoin"),
+        WatchedToken(id: "coingecko:ethereum", symbol: "ETH", name: "Ethereum"),
+        WatchedToken(id: "coingecko:solana", symbol: "SOL", name: "Solana"),
+        WatchedToken(id: "coingecko:aave", symbol: "AAVE", name: "Aave"),
+        WatchedToken(id: "coingecko:uniswap", symbol: "UNI", name: "Uniswap"),
+    ]
 
     // MARK: - As you type
 

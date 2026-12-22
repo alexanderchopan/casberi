@@ -121,6 +121,8 @@ extension FeedScreen {
             // still needs its own section so it's clear its different than
             // private").** Its doors left the feed's panel: the panel is
             // what is new, the head is your money.
+            // First under the card: said at the moment it happened.
+            homeJustAddedRow
             if !homeBare, merged { homeUnderWay() }
         }
         .environment(\.rowPressGlows, true)
@@ -152,6 +154,66 @@ extension FeedScreen {
     /// that arrived on Ethereum, asked once whether to make it private: a door
     /// into Send (2026-12-17). It stays until tapped or swiped away, and a
     /// swipe says no for that arrival only.
+    /// **WHAT YOU JUST ADDED, SAID ONCE (owner, 2026-12-22).** The + thread
+    /// put away on the thing it made: it lands here with its own face, opens
+    /// its page, and leaves by itself (`HomeJustAdded`). A notice, so Home at
+    /// rest is the one screen it was.
+    @ViewBuilder
+    var homeJustAddedRow: some View {
+        if let added = HomeJustAdded.shared.added {
+            let leave = { withAnimation(DS.Motion.standard) { HomeJustAdded.shared.added = nil } }
+            Group {
+                if let page = added.page {
+                    HomeTold(words: Text(verbatim: added.words).foregroundStyle(DS.textPrimary), said: added.words,
+                             open: { leave(); homeOpenAdded(page) }) { homeAddedFace(added.face) }
+                } else {
+                    HStack(alignment: .bottom, spacing: DS.Space.s2) {
+                        homeAddedFace(added.face).frame(width: DS.Mark.row, height: DS.Mark.row)
+                            .accessibilityHidden(true)
+                        Text(verbatim: added.words).dsText(.body20).foregroundStyle(DS.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, DSThreadBubble.padH)
+                            .padding(.vertical, DSThreadBubble.padV)
+                            .background(DSBubble.quiet, in: DSBubble.says())
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .bubbleArrives(0, from: DSBubble.dealt)
+            .listRowInsets(.init(top: HomeThread.gap, leading: HomeSlipPaper.margin,
+                                 bottom: HomeThread.gap, trailing: HomeSlipPaper.margin))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .transition(.opacity.combined(with: .offset(y: 8)))
+            .task(id: added.id) {
+                try? await Task.sleep(for: HomeJustAdded.stays)
+                guard !Task.isCancelled, HomeJustAdded.shared.added?.id == added.id else { return }
+                leave()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func homeAddedFace(_ face: HomeAddPast.Face?) -> some View {
+        if let face { HomeAddFace(face) } else { CasberiSeal(size: DS.Mark.row) }
+    }
+
+    private func homeOpenAdded(_ page: HomeAddPast.Page) {
+        switch page {
+        case .wallet(let address): chrome.landOnAccount(address)
+        case .app(let name): homeAdding.openApp(name)
+        case .token(let id):
+            chrome.openWallet()
+            chrome.watchedTokenID = id
+            chrome.walletSection = .watchedToken
+        case .plans:
+            chrome.openWallet()
+            chrome.walletSection = .subscriptions
+        case .contact(let name): route.push(.contacts(name))
+        case .note(let id): chrome.editNote(id, typing: false)
+        }
+    }
+
     @ViewBuilder
     var homeAskPrivateRow: some View {
         if let ask = HomeMoneyAsk.shared.ask {
@@ -1308,7 +1370,10 @@ extension FeedScreen {
         let account = YourAccountDemo.shownAddress != nil
         return HomeAddItem.allCases.filter { item in
             switch item {
+            // Offered once it can be answered (2026-12-22): with no
+            // co-signer it led to "your account needs a co-signer first".
             case .tacit: !bridges.bridges.contains { $0.name == TacitAccount.name && $0.status != .paused }
+                && !YourAccountFacts.coSigners.isEmpty
             case .goal, .roundUps: account
             default: true
             }

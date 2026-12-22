@@ -21,19 +21,6 @@ struct SavingsGoalTray: View {
 
     private var dollars: Double? { SavingsGoal.dollars(typed: typed) }
 
-    /// Standing in the Add thread, under what was said (`HomeAddChat`).
-    private var head: AnyView?
-    /// The goal saved there; nil once it is removed.
-    private var kept: ((SavingsGoal.Goal?) -> Void)?
-    func inThread(_ head: AnyView, kept: @escaping (SavingsGoal.Goal?) -> Void) -> Self {
-        var copy = self
-        copy.head = head
-        copy.kept = kept
-        return copy
-    }
-    private func done(_ goal: SavingsGoal.Goal?) {
-        if let kept { focused = false; kept(goal) } else { dismiss() }
-    }
 
     var body: some View {
         // **WHAT IT IS, THEN ROWS, THEN WHAT A DATE GIVES (prd §1803, user:
@@ -47,11 +34,8 @@ struct SavingsGoalTray: View {
         // lays the presenter out on every frame of that move, re-running
         // Home's whole `List` update (prd §657). A full-height sheet does not
         // move; Watch a token stands the same way.
-        Group {
-            if let head { HomeAddPage(head: head, act: (String(localized: "Save"), dollars != nil, save)) { fields } } else {
-                DSTray(title: String(localized: "Savings goal"), height: dated ? 560 : 440, detents: [.large]) { fields }
-            }
-        }
+        // In the + thread the goal is asked as a conversation (`HomeAddChat`).
+        DSTray(title: String(localized: "Savings goal"), height: dated ? 560 : 440, detents: [.large]) { fields }
         .onAppear { if !editing { focused = true } }
     }
 
@@ -98,14 +82,12 @@ struct SavingsGoalTray: View {
             if editing {
                 DSDoorRow(icon: "trash", label: "Remove goal", role: .destructive) {
                     withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(nil) }
-                    done(nil)
+                    dismiss()
                 }
             }
-            if head == nil {
-                Button(action: save) { MoveSentence.actCard(String(localized: "Save"), on: dollars != nil) }
-                    .buttonStyle(PressSpring())
-                    .disabled(dollars == nil)
-            }
+            Button(action: save) { MoveSentence.actCard(String(localized: "Save"), on: dollars != nil) }
+                .buttonStyle(PressSpring())
+                .disabled(dollars == nil)
         }
     }
 
@@ -113,9 +95,8 @@ struct SavingsGoalTray: View {
         guard let dollars else { return }
         let goal = SavingsGoal.Goal(dollars: dollars, by: dated ? by : nil)
         withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(goal) }
-        // The thread buzzes as it ends.
-        if kept == nil { DSHaptic.success() }
-        done(goal)
+        DSHaptic.success()
+        dismiss()
     }
 
     private func fact(_ name: String, _ value: String, ink: Color) -> some View {
