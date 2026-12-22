@@ -622,18 +622,23 @@ extension FeedScreen {
                     // MOST: All is at least chronological, so a row's
                     // neighbours date it, while this list is ordered by when
                     // you pinned and its rows can come from anywhere.
-                    BandRow(thing: thing,
-                            emphasized: thing.id == nextEventID,
-                            live: isLive(thing),
-                            // NO AGE, the Notes page included (2026-12-05,
-                            // retiring §969's clock): some of its rows drew
-                            // one and others none, and no other list's rows
-                            // carry one (§902, §1737). Newest first says
-                            // the order; a note's page says when.
-                            // What a note of yours says (prd §983).
-                            notePreview: (Pinboard.isPinnedRoom(source) || source == "All") && Pinboard.isNote(thing),
-                            imageOnly: imageOnly,
-                            wideArt: wideArt)
+                    if notesAsThread, Pinboard.isPinnedRoom(source), Pinboard.isNote(thing) {
+                        // A note is a bubble on your side (`NoteBubbleRow`).
+                        NoteBubbleRow(thing: thing)
+                    } else {
+                        BandRow(thing: thing,
+                                emphasized: thing.id == nextEventID,
+                                live: isLive(thing),
+                                // NO AGE, the Notes page included (2026-12-05,
+                                // retiring §969's clock): some of its rows drew
+                                // one and others none, and no other list's rows
+                                // carry one (§902, §1737). Newest first says
+                                // the order; a note's page says when.
+                                // What a note of yours says (prd §983).
+                                notePreview: (Pinboard.isPinnedRoom(source) || source == "All") && Pinboard.isNote(thing),
+                                imageOnly: imageOnly,
+                                wideArt: wideArt)
+                    }
                 }
             }
         }

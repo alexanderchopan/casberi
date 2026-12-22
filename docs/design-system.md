@@ -103,6 +103,7 @@ Widgets keep their own `widget*` rungs.
 | A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it |
 | The one verb an ask waits for, in pink | `DSReplyBubble`; on Home `DSAskButton`, a white pill |
 | A few scopes in content | `DSSectionSwitcher`, one solid bar, never glass (the same bar every pick wears) |
+| A note in the Notes list, on the phone | `NoteBubbleRow`: a bubble on your side in the app's type, `DSBubble.quiet`, a voice note led by its wave. Ruled 2026-12-22 (the page "looks dated and like not part of the app"): the bar leads, Record and New note follow as acts, no lead box, no serif in the list. The open note keeps New York (`dsYourWords`) |
 | What is said, with its tail | `DSBubble.says()`; slabs, fields and chips keep `told()` / `reply()` |
 | What you can do | `DSReplyActs`; a page's own pages `DSReplyDoors` |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |

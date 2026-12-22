@@ -248,7 +248,7 @@ extension FeedScreen {
                     ? String(localized: "\(DS.secondaryGesture) anything in All to move it into a folder.")
                     : String(localized: "\(DS.secondaryGesture) anything in All to move it here.")
             case .voice:
-                return String(localized: "Nothing recorded yet. Hold New to record.")
+                return String(localized: "Nothing recorded yet.")
             case .all, .new:
                 return String(localized: "Write or record a note.")
             }

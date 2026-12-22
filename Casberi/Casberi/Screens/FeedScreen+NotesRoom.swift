@@ -60,6 +60,9 @@ extension FeedScreen {
 
     /// A Notes tile's act, wherever the tile stands: the bottom bar on the
     /// phone (prd §1136 item 2), the strip under You's tiles beside the rail.
+    /// The phone's Notes page is a thread of your own bubbles.
+    var notesAsThread: Bool { DSScopeDock<NotesScope>.atBottom(roomSizeClass) }
+
     func pickNotesScope(_ picked: NotesScope) {
         if picked == .new {
             if chrome.notesScope == .voice { chrome.newNoteByVoice() } else { chrome.newNote += 1 }
@@ -94,18 +97,19 @@ extension FeedScreen {
             }
         }
         Section {
+            // The bar leads, as it leads Home's card; what you can do
+            // follows on your side, over what you said (2026-12-22).
+            DSSectionSwitcher(sections: NotesScope.allCases.filter { !$0.isVerb },
+                              active: chrome.notesScope, scrolls: false) { pickNotesScope($0) }
+            .feedRowBackground()
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: DS.Space.s2, leading: HomeSlipPaper.margin,
+                                      bottom: DS.Space.s3, trailing: HomeSlipPaper.margin))
             DSReplyActs(acts: [
                 .init(String(localized: "Record"), id: "record") { chrome.newNoteByVoice() },
                 .init(String(localized: "New note"), id: "new") { chrome.newNote += 1 },
             ], line: true)
             .walletRepliesRow()
-            // The bar every pick wears (`DSRangeChips`, 2026-12-22).
-            DSSectionSwitcher(sections: NotesScope.allCases.filter { !$0.isVerb },
-                              active: chrome.notesScope, scrolls: false) { pickNotesScope($0) }
-            .feedRowBackground()
-            .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: DS.Space.s4, leading: HomeSlipPaper.margin,
-                                      bottom: DS.Space.s3, trailing: HomeSlipPaper.margin))
         }
     }
 
@@ -139,7 +143,9 @@ extension FeedScreen {
     /// leads back, then its rows, and New files what it makes there.
     @ViewBuilder
     func notesSections(_ visible: [Thing], nextEventID: UUID?) -> some View {
-        let coverID = ledeThingID(in: [(Pinboard.room, visible)])
+        // On the phone the newest note is the first bubble, never a lead
+        // box over the rest (`NoteBubbleRow`, 2026-12-22).
+        let coverID = notesAsThread ? nil : ledeThingID(in: [(Pinboard.room, visible)])
         let cover = coverThing(coverID, in: visible)
         let folderList = chrome.notesScope == .folders && chrome.notesFolder == nil
         // Nothing filed holds the lead's box empty over the folder list, as
