@@ -23,6 +23,8 @@ when it is next rewritten.
 The description's first two lines changed on 2026-12-21 (owner). 5.0 was already in review, where a
 description answers 409, so the live page keeps the 12-19 opening until the next version is submitted.
 
+**Written to 5.0.1 (WAITING_FOR_REVIEW) on 2026-12-22** and read back.
+
 Subtitle: Keep it moving, privately.
 Keywords: crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody
 

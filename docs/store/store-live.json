@@ -1,26 +1,12 @@
 {
-  "readAt": "2026-12-19T23:55:31Z",
+  "readAt": "2026-12-22T15:27:18Z",
   "appId": "6788637831",
   "versions": {
     "IOS": {
       "live": {
-        "id": "76407f27-9870-4616-af37-e56b153477a2",
-        "version": "4.0.6",
-        "state": "READY_FOR_SALE",
-        "locales": {
-          "en-US": {
-            "id": "db35386f-fa39-41e8-85e0-3244882c7670",
-            "description": "Your life is scattered across apps and wallets.\nApps have what you need to know. Wallets have what you need to use.\nCasberi is a wallet with a feed.\nThe feed brings you what you need to get things done.\nThe wallet gives you the right account for every move.\nKeep it Moving, Privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and your transactions.\n\nBelow that is what's new: what needs you, and the newest thing from each app you've connected.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour apps in one place\n• Connect the apps you use and see the newest from each, grouped by kind.\n• Track what you pay for and when it renews.",
-            "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,feed,reader,ai,agent",
-            "promotionalText": null,
-            "whatsNew": "Features\n- Long press the app icon for Move, Risks, Transactions or to hide balances\n- Tap your balance on Home to hide it\n- Track a subscription from its page, and Home asks about ones it spots\n\nDesign\n- Rows, spacing and motion now match across every screen\n- Hiding balances keeps Home's card in place\n\nBugs\n- A swap no longer sits on \"Checking\" for minutes: it says what didn't answer"
-          }
-        }
-      },
-      "editable": {
         "id": "ac71e71a-50d4-4771-8d23-50bedc48a81c",
         "version": "5.0",
-        "state": "DEVELOPER_REJECTED",
+        "state": "READY_FOR_SALE",
         "locales": {
           "en-US": {
             "id": "b96cb34a-b231-46f2-81f5-435939124944",
@@ -28,6 +14,34 @@
             "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody",
             "promotionalText": null,
             "whatsNew": "A more refined, focused design."
+          }
+        }
+      },
+      "editable": {
+        "id": "b15a4951-ba01-41c6-964a-088dfd0d2307",
+        "version": "5.0.1",
+        "state": "WAITING_FOR_REVIEW",
+        "locales": {
+          "en-US": {
+            "id": "cbfc4aee-ba99-4d50-be5d-ccdf713b8a8d",
+            "description": "Your money is scattered across apps.\nCasberi is a wallet that shows you all of it and moves it privately.\nKeep it moving, privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and the accounts you linked.\n\nAround it is what's new: your transactions, what needs you, your risks and the tokens you watch.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour money accounts in one place\n• Link exchanges, cards and banks and see them counted in your total.\n• Track what you pay for and when it renews.",
+            "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody",
+            "promotionalText": null,
+            "whatsNew": "Casberi now reads like a conversation.\n\n• Home is one thread: your money in a card, what's new as bubbles under it.\n• A + beside Move adds a contact, a wallet to follow, an app, a subscription, a token to watch, a savings goal or a note.\n• One bar for every pick: All, Private and Public; Week and Month; a chart's range.\n• Settings is three short lists, opened from your face in the card.\n• Notes are bubbles on your side.\n• A new first run.\n• Home appears in one step when the app opens."
+          }
+        }
+      },
+      "inReview": {
+        "id": "b15a4951-ba01-41c6-964a-088dfd0d2307",
+        "version": "5.0.1",
+        "state": "WAITING_FOR_REVIEW",
+        "locales": {
+          "en-US": {
+            "id": "cbfc4aee-ba99-4d50-be5d-ccdf713b8a8d",
+            "description": "Your money is scattered across apps.\nCasberi is a wallet that shows you all of it and moves it privately.\nKeep it moving, privately.\n\nHome shows what you have: your balance, every token you hold, public and private, and the accounts you linked.\n\nAround it is what's new: your transactions, what needs you, your risks and the tokens you watch.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour money accounts in one place\n• Link exchanges, cards and banks and see them counted in your total.\n• Track what you pay for and when it renews.",
+            "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,self-custody",
+            "promotionalText": null,
+            "whatsNew": "Casberi now reads like a conversation.\n\n• Home is one thread: your money in a card, what's new as bubbles under it.\n• A + beside Move adds a contact, a wallet to follow, an app, a subscription, a token to watch, a savings goal or a note.\n• One bar for every pick: All, Private and Public; Week and Month; a chart's range.\n• Settings is three short lists, opened from your face in the card.\n• Notes are bubbles on your side.\n• A new first run.\n• Home appears in one step when the app opens."
           }
         }
       }
@@ -51,24 +65,35 @@
   },
   "appInfo": {
     "live": {
-      "id": "6688532a-6a61-40cf-9a2d-ced146ca3796",
-      "state": "READY_FOR_SALE",
-      "locales": {
-        "en-US": {
-          "id": "bc619012-bf28-4cb9-890c-864326dd6e49",
-          "name": "Casberi",
-          "subtitle": "Your private wallet and feed."
-        }
-      }
-    },
-    "editable": {
       "id": "6127b5b8-a5e0-4e4a-a4c3-36a5da6333f4",
-      "state": "DEVELOPER_REJECTED",
+      "state": "READY_FOR_SALE",
       "locales": {
         "en-US": {
           "id": "d6be71de-450d-4b7c-abdf-4c40150e5552",
           "name": "Casberi",
-          "subtitle": "Your private wallet and feed."
+          "subtitle": "Keep it moving, privately."
+        }
+      }
+    },
+    "editable": {
+      "id": "b92ef7b9-35a2-473c-844f-1ae647b91fc3",
+      "state": "WAITING_FOR_REVIEW",
+      "locales": {
+        "en-US": {
+          "id": "5b46ce7c-09c9-4cff-a73c-dba3ab79e41f",
+          "name": "Casberi",
+          "subtitle": "Keep it moving, privately."
+        }
+      }
+    },
+    "inReview": {
+      "id": "b92ef7b9-35a2-473c-844f-1ae647b91fc3",
+      "state": "WAITING_FOR_REVIEW",
+      "locales": {
+        "en-US": {
+          "id": "5b46ce7c-09c9-4cff-a73c-dba3ab79e41f",
+          "name": "Casberi",
+          "subtitle": "Keep it moving, privately."
         }
       }
     }
