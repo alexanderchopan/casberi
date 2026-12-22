@@ -29,6 +29,30 @@ struct SettingsBubbleShell: ViewModifier {
     }
 }
 
+/// A setting's row: a bubble of its own, or a line of its group's list.
+struct SettingsRowShell: ViewModifier {
+    let alone: Bool
+    func body(content: Content) -> some View {
+        if alone {
+            content.settingsBubble()
+        } else {
+            content
+                .padding(.horizontal, HomeWidgetShape.side)
+                .frame(maxWidth: .infinity, minHeight: DS.Hit.min + DS.Space.s1, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+    }
+}
+
+/// A bubble springs, a row dims: each answers the hand as its kind does.
+struct SettingsRowPress: ButtonStyle {
+    let alone: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        if alone { PressSpring().makeBody(configuration: configuration) }
+        else { RowPress().makeBody(configuration: configuration) }
+    }
+}
+
 extension View {
     func settingsBubble() -> some View { modifier(SettingsBubbleShell()) }
 
@@ -41,14 +65,13 @@ extension View {
     }
 }
 
-/// **SETTINGS IS A RUN OF BUBBLES, ONE PER SETTING (owner, 2026-12-20: "i
-/// like E w/ F", then "they don't have to be pairs ... the statement and
-/// fact can be in one bubble").** Name on the left, state on the right, and
-/// three groups with air between them: yours, safety, the app (mock D,
-/// 2026-12-21). Only a real mark stands on a bubble, never a glyph. When the
-/// account is not backed up, Security moves to the top and says "Back up"
-/// itself: one warning, not two. Home keeps its offset bubbles for what is
-/// happening; this is where you look something up.
+/// **SETTINGS IS THREE LISTS (owner, 2026-12-21; `settingsGroup`).** It was a
+/// run of bubbles, one per setting (2026-12-20, mocks E, F and D). Name on the
+/// left, state on the right; yours, safety, the app. Only a real mark stands
+/// on a row, never a glyph. When the account is not backed up, Security moves
+/// to the top as a bubble and says "Back up" itself: one warning, not two.
+/// Home keeps its bubbles for what is happening; this is where you look
+/// something up.
 extension FeedScreen {
     /// A mark on a setting's bubble.
     static let settingsMark: CGFloat = 30
@@ -57,7 +80,7 @@ extension FeedScreen {
     var walletSettingsBubbles: some View {
         Section {
             VStack(alignment: .leading, spacing: DS.Space.s6) {
-                if settingsNeedsBackup { settingsSecurityRow }
+                if settingsNeedsBackup { settingsSecurityRow(alone: true) }
                 settingsGroup {
                     settingsAccountsRow
                     settingsContactsRow
@@ -65,7 +88,7 @@ extension FeedScreen {
                     settingsNotesRow
                 }
                 settingsGroup {
-                    if !settingsNeedsBackup { settingsSecurityRow }
+                    if !settingsNeedsBackup { settingsSecurityRow(alone: false) }
                     settingsDataRow
                     settingsPrivacyRow
                 }
@@ -81,8 +104,16 @@ extension FeedScreen {
         .environment(\.rowPressGlows, true)
     }
 
+    /// **A GROUP IS ONE LIST, AS HOME'S CARD IS (owner, 2026-12-21, of a
+    /// bubble per setting: "its terrible").** Eight full-width bubbles read
+    /// as neither a chat nor a list. A group's rows stand on one plate at the
+    /// card's own pitch, name left and state right; only what needs you (not
+    /// backed up) is a bubble, with its reply.
     private func settingsGroup<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
-        VStack(alignment: .leading, spacing: DS.Space.s2, content: rows)
+        VStack(alignment: .leading, spacing: 0, content: rows)
+            .padding(.vertical, DS.Space.s2)
+            .background(HomeSlipPaper.fill,
+                        in: RoundedRectangle(cornerRadius: HomeWidgetShape.corner, style: .continuous))
     }
 
     /// Whether this account is known not to be backed up: Security leads then.
@@ -98,6 +129,7 @@ extension FeedScreen {
     /// one door; `reply` is what it asks you to do, under the name.
     private func settingsRow<Marks: View>(_ name: String, line: String? = nil, value: String,
                                           ink: Color = DS.textSecondary, reply: String? = nil,
+                                          alone: Bool = false,
                                           @ViewBuilder marks: () -> Marks = { EmptyView() },
                                           action: @escaping () -> Void) -> some View {
         return Button {
@@ -110,7 +142,7 @@ extension FeedScreen {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 HStack(alignment: .center, spacing: DS.Space.s3) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: name).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                        Text(verbatim: name).dsText(alone ? .heading20 : .body20).foregroundStyle(DS.textPrimary)
                             .lineLimit(1).minimumScaleFactor(0.75)
                         if let line {
                             Text(verbatim: line).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
@@ -135,9 +167,9 @@ extension FeedScreen {
                     Text(verbatim: reply).dsText(.heading20).foregroundStyle(DS.pickInk)
                 }
             }
-            .settingsBubble()
+            .modifier(SettingsRowShell(alone: alone))
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(SettingsRowPress(alone: alone))
         .accessibilityElement(children: .combine)
     }
 
@@ -211,7 +243,7 @@ extension FeedScreen {
 
     /// Security is the account's too: with none it offers to make one.
     @ViewBuilder
-    private var settingsSecurityRow: some View {
+    private func settingsSecurityRow(alone: Bool) -> some View {
         if let account = YourAccountDemo.shownAddress {
             let backedUp = !DemoMode.isActive && !PrivateRootKey.iCloudSignedIn ? false
                 : SettingsBackup.shared.last(account)
@@ -223,7 +255,8 @@ extension FeedScreen {
                             : backedUp == true ? String(localized: "Backed up") : String(localized: "Not backed up"),
                         ink: pending || backedUp == false ? DS.attentionInk
                             : backedUp == true ? DS.confirmInk : DS.textSecondary,
-                        reply: backedUp == false && !pending ? String(localized: "Back up") : nil) {
+                        reply: backedUp == false && !pending ? String(localized: "Back up") : nil,
+                        alone: alone) {
                 chrome.walletSection = .settingsSecurity
             }
         } else {
@@ -273,7 +306,7 @@ extension FeedScreen {
         Section {
             settingsRow(String(localized: "Linked accounts"),
                         value: linked.isEmpty ? String(localized: "Link") : "\(linked.count)",
-                        ink: linked.isEmpty ? DS.pickInk : DS.textSecondary) {
+                        ink: linked.isEmpty ? DS.pickInk : DS.textSecondary, alone: true) {
                 route.present(.apps)
             }
             // Air over the bubble: the Following plate above ends flush with
@@ -322,7 +355,7 @@ extension FeedScreen {
 
     /// A bubble that only opens: a name and its chevron.
     private func settingsDoor(_ name: String, action: @escaping () -> Void) -> some View {
-        settingsRow(name, value: "", action: action)
+        settingsRow(name, value: "", alone: true, action: action)
     }
 
     /// The app itself: its theme, language, support and licenses.

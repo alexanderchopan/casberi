@@ -1610,7 +1610,12 @@ struct FeedScreen: View {
             }
         }
         .onScrollGeometryChange(for: Bool.self) { geo in
-            let cards = geo.contentSize.height - (homeOverflows ? ShellMetrics.floor : 0)
+            // Less the floor wherever it is drawn. It was taken off only while
+            // Home overflowed, so a page that fits without the floor and not
+            // with it (Settings as three lists, 2026-12-21) flipped this every
+            // frame and hung the app.
+            let floored = !homeHeadShown || homeOverflows
+            let cards = geo.contentSize.height - (floored ? ShellMetrics.floor : 0)
             return cards > geo.containerSize.height - geo.contentInsets.top - geo.contentInsets.bottom + 1
         } action: { _, over in
             homeOverflows = over

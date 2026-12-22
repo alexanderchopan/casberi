@@ -691,9 +691,12 @@ Pages behind Home, each with a way back by swiping right.
 
 ### Settings
 Where you set things up and look them up; Home is what is happening. It opens on
-you, then one bubble per setting: its name on the left, the marks of what it
-holds, its state on the right and a chevron. Three groups, with air between them:
-- **Yours:** Your accounts, Contacts, Round-ups (once you have an account).
+you, then three lists, each on one plate as Home's card is (owner, 2026-12-21,
+of a bubble per setting: "its terrible"): a row is its name on the left, the
+marks of what it holds, its state on the right and a chevron. Only what needs
+you (not backed up) is a bubble, with its reply, above the lists.
+- **Yours:** Your accounts, Contacts, Round-ups (once you have an account),
+  Notes.
 - **Safety:** Security, Data, Privacy.
 - **The app:** Notifications, App.
 
