@@ -342,6 +342,8 @@ struct IntroCover: View {
                 accountRow(.app("Aztec"), "Aztec", String(localized: "Private"))
                 accountRow(.app("Privacy Pools"), "Privacy Pools", String(localized: "Private"))
                 accountRow(.app("Railgun"), "Railgun", String(localized: "Private"))
+                // Made in the app since 2026-12 (owner: "yes add tacit please").
+                accountRow(.app("Tacit"), "Tacit", String(localized: "Private"))
             }
         case .verbs:
             let move = Self.moves[verb]

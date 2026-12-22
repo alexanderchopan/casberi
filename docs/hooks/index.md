@@ -55,6 +55,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-onboarded YES` — AppStorage override that skips first-launch onboarding (fresh installs otherwise land on it, hiding the screen you deep-linked to).
 - `-connectTap "<Offer name>"` — with `-deeplink casberi://account`, its Add row in Sources (`route.openSetup`); NSLogs `connectTap|` for verify-mac (8f4cb144)
 - `-theme.light` — AppStorage theme override; always pass explicitly for light/dark screenshots (the sim's stored value sticks) → docs/hooks/system.md · prd §204
+- `-homeAddStep YES` — stand a new account's Add step on Home whatever the account holds; `-homeAddStepWhy YES` NSLogs `homeAddStep:` with each condition (`Screens/FeedScreen+HomeFirstSteps.swift`)
 - `-introMotion YES` — play the first screen's story under a demo too, to record it (`Screens/IntroCover.swift`)
 - `-howItWorksCTA <s>` — lift the first-launch cover after a delay (`Screens/IntroCover.swift`) → docs/hooks/system.md · prd §620
 - **The dock is CONTINUOUS — the fold tracks the scroll, folders open in place, the page follows the finger, press-and-slide picks (2026-09-05)** → docs/hooks/system.md · prd §621

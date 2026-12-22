@@ -102,7 +102,9 @@ extension FeedScreen {
         if Self.homeAtRest { return [] }
         var out: [HomeAsk] = []
         let money = activityMoneyRows(visible)
-        if let account = homeAccountAsk(moved: !money.isEmpty) { out.append(account) }
+        // An empty new account is asked one thing, where money goes in
+        // (`HomeFirstSteps`): what it still wants waits for money.
+        if !homeAddStepStands(visible), let account = homeAccountAsk(moved: !money.isEmpty) { out.append(account) }
         let upcoming = walletUpcoming(money)
         let things = Self.things(walletComingUpDays(upcoming).flatMap(\.1)).filter(\.isLive)
         let isAhead: (Thing) -> Bool = { ($0.dueAt ?? .distantPast) > .now }

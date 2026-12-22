@@ -142,8 +142,11 @@ extension FeedScreen {
                 // not stand under it, a name and its figure.
                 // **HOME ENDS AT THE PLACES (money only, 2026-12-19):** the
                 // feed is these bubbles, no rows under them.
+                homeAddStepRow(visible)
                 homeAskPrivateRow
-                homeActivityRows(visible)
+                homeEarnStepRow
+                // An empty new account says one thing: where money goes in.
+                if !homeAddStepStands(visible) { homeActivityRows(visible) }
             }
             .environment(\.rowPressGlows, true)
         }
@@ -224,6 +227,9 @@ extension FeedScreen {
                 chrome.moveDraft = draft
                 chrome.moveTray = true
             }
+            VStack(spacing: HomeThread.close) {
+            // The second of a new account's three steps (`HomeFirstSteps`).
+            homeStepHeader(String(localized: "Make private"))
             HomeAskThread(later: { HomeMoneyAsk.shared.ask = nil }) {
                 HomeTold(words: Text("\(HomeThread.figure(ask.symbol)) arrived, in public"),
                          said: String(localized: "\(ask.symbol) arrived, in public"), arrow: false, open: act) {
@@ -231,6 +237,7 @@ extension FeedScreen {
                 }
             } reply: {
                 DSAskButton(word: String(localized: "Make private"), action: act)
+            }
             }
             .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
                                  bottom: HomeThread.gap, trailing: HomeSlipPaper.margin))
@@ -1760,6 +1767,7 @@ struct HomeArrivalBalance: View {
             prints += 1
             plus = MoneyArrival.plus(a.usd)
             if a.first { firstLine = a }
+            HomeFirstSteps.shared.addDone = true
             // Ethereum alone: no private place takes a token on another network.
             if a.network == "Ethereum", MoveSentence.takesPrivately(a.symbol.uppercased()),
                YourAccountDemo.shownAddress != nil { HomeMoneyAsk.shared.ask = a }

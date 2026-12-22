@@ -308613,34 +308613,6 @@
         }
       }
     },
-    "Round-ups did not move. %@. It tries again with your next transaction." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Redondeos no se movió. %@. Lo intenta de nuevo con tu próxima transacción."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "端数は移りませんでした。%@。次の取引でもう一度試します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "잔돈 모으기가 옮겨지지 않았습니다. %@. 다음 거래 때 다시 시도합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "零钱未转出。%@。下次交易时会重试。"
-          }
-        }
-      }
-    },
     "It did not pass its check on Base" : {
       "localizations" : {
         "es" : {
@@ -309515,90 +309487,6 @@
         }
       }
     },
-    "%@ more is waiting to join it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Otros %@ esperan para sumarse."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "さらに%@が加わるのを待っています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@이(가) 더해지기를 기다리는 중입니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "另有 %@ 等待加入。"
-          }
-        }
-      }
-    },
-    "It moves into your private balance with your next send." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pasa a tu saldo privado con tu próximo envío."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "次の送金でプライベート残高に移ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "다음 송금 때 비공개 잔액으로 옮겨집니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "会在你下一次发送时转入你的私密余额。"
-          }
-        }
-      }
-    },
-    "At %@ it moves into your private balance." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Al llegar a %@ pasa a tu saldo privado."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@に達するとプライベート残高に移ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@에 도달하면 비공개 잔액으로 옮겨집니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "达到 %@ 后会转入你的私密余额。"
-          }
-        }
-      }
-    },
     "Pick the wallet to follow. Casberi sees its address and can't move anything." : {
       "localizations" : {
         "es" : {
@@ -309683,30 +309571,170 @@
         }
       }
     },
-    "%@ is set aside, earning on Aave." : {
+    "Round-ups move to your private balance at %@." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ apartados, generando intereses en Aave."
+            "value" : "Los Redondeos pasan a tu saldo privado al llegar a %@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@を取り分け、Aaveで利息を得ています。"
+            "value" : "端数の積み立ては%@になるとプライベート残高に移ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@을(를) 따로 모아 Aave에서 이자를 받는 중입니다."
+            "value" : "잔돈 모으기는 %@이(가) 되면 비공개 잔액으로 옮겨집니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已存出 %@，正在 Aave 中赚取收益。"
+            "value" : "零钱达到 %@ 后会转入你的私密余额。"
+          }
+        }
+      }
+    },
+    "You have enough to move to your private balance. It goes with your next send on Base." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya tienes suficiente para pasar a tu saldo privado. Se mueve con tu próximo envío en Base."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "プライベート残高に移せる額がたまりました。Base での次の送金で移ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 잔액으로 옮길 만큼 모였습니다. Base에서 다음 송금 때 옮겨집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "金额已足够转入你的私密余额，将随你在 Base 上的下次发送转入。"
+          }
+        }
+      }
+    },
+    "You have %@, enough to move to your private balance. It goes with your next send on Base." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tienes %@, suficiente para pasar a tu saldo privado. Se mueve con tu próximo envío en Base."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@たまり、プライベート残高に移せます。Base での次の送金で移ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@이(가) 모여 비공개 잔액으로 옮길 수 있습니다. Base에서 다음 송금 때 옮겨집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你已有 %@，足够转入你的私密余额，将随你在 Base 上的下次发送转入。"
+          }
+        }
+      }
+    },
+    "Last try: %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Último intento: %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "前回の結果：%@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "지난 시도: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上次尝试：%@。"
+          }
+        }
+      }
+    },
+    "You have %@, %@ to go." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tienes %@, faltan %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "現在%@、あと%@です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "현재 %@, %@ 남았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你已有 %@，还差 %@。"
+          }
+        }
+      }
+    },
+    "You have %@, almost there." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tienes %@, ya casi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "現在%@、あと少しです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "현재 %@, 거의 다 모였습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你已有 %@，就快到了。"
           }
         }
       }
@@ -314641,6 +314669,146 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "并私密地转移资金。"
+          }
+        }
+      }
+    },
+    "Add money to your public account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade dinero a tu cuenta pública"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "公開アカウントにお金を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공개 계정에 돈을 추가하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "向你的公开账户添加资金"
+          }
+        }
+      }
+    },
+    "A Safe multisig. Add a co-signer any time." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un multisig de Safe. Añade un cofirmante cuando quieras."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Safeのマルチシグ。共同署名者はいつでも追加できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Safe 다중 서명. 공동 서명자는 언제든 추가할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Safe 多签账户。随时可以添加共同签名人。"
+          }
+        }
+      }
+    },
+    "Copy your account's address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copiar la dirección de tu cuenta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "アカウントのアドレスをコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "계정 주소 복사"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "复制你的账户地址"
+          }
+        }
+      }
+    },
+    "Buy with a card" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comprar con tarjeta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "カードで購入"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "카드로 구매"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用卡购买"
+          }
+        }
+      }
+    },
+    "Your private money can earn" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu dinero privado puede generar rendimiento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "非公開のお金は運用できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 자금으로 수익을 낼 수 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的私密资金可以赚取收益"
           }
         }
       }
