@@ -14,6 +14,11 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 
 - RULING (owner): the home page's `#catalog` has no category cards and no Wallet / Build / Social / Media names; the app is money only. It is three plain lists, **Links** (every connectable offer, a `.mini-cell`), **Moves through** and **Sends to** (`.also-cell`), and every app shows its tile AND its name, because an icon alone made people guess. Familiar names lead (Apple Wallet, Coinbase, Kraken…), not the catalogue's order. The docs page's "Every app, one line" is one list in the same order, with no category headings. `catalog-sync.sh` still gates the names; it never read the headings.
 
+## The hero marquee is gone (2026-12-22)
+
+- The `.rain` div of app tiles in `website/index.html` is removed. It had been hidden (`display: none`) since the film took the hero, and its 27 inlined tiles were 43% of the page's bytes. So a new app no longer needs a marquee tile on the website (rule of 2026-07-08, part 1): it needs its `#catalog` cell and its `.ai-<name>` background. The tap confetti takes its icons from the catalog. `catalog-sync.sh` no longer reads a website marquee.
+- The home page's middle is "What it does." (three blocks, the one-liner's three verbs) and "What it works with." (the catalog). The eleven-row "What's inside." list is gone: it read as jargon, and the detail lives in the docs. A link shared anywhere shows `website/og-<date>.png` (1200×630); rename the file when it changes, so no service serves an old one.
+
 ## The docs page is the one source (2026-11-14)
 
 - RULE: edit the docs in `website/docs.html` only, then run `python3 scripts/website-docs-audit.py --write`. `website/llms-full.txt` (the same text for a model) and the FAQ's structured data at the foot of the page are generated from it; `llms.txt` stays a hand-written summary. `--write` also sets "Describes Casberi x.y.z" from the project's `MARKETING_VERSION`.

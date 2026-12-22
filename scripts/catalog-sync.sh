@@ -89,10 +89,10 @@ awk '/id="every-app"/{f=1} f' "$DOCS" \
   | sed -E 's|<li><b>([^<]+)</b>|\1|' | sort > "$tmp/web_docs_raw"
 sort -u "$tmp/web_docs_raw" > "$tmp/web_docs"
 
-# --- 3. Website hero marquee tiles (inside the .rain div) -----------------
-awk '/class="rain">/{f=1} /rain-target/{f=0} f' "$INDEX" \
-  | grep -oE 'alt="[^"]+"' | sed -E 's/alt="([^"]+)"/\1/' \
-  | grep -v '^$' | sort -u > "$tmp/web_marquee"
+# --- 3. The website hero marquee (the .rain div) is GONE (2026-12-22): it had
+#        been hidden since the film took the hero, and its 27 inlined tiles
+#        were 43% of the page's bytes. Nothing to read; the onboarding
+#        bubbles below are the one marquee left.
 
 # --- 4. The first screen's bubbles (IntroCover.lines) name apps by hand, so
 #        each linkable name is checked against the offers.
@@ -209,7 +209,6 @@ check_marquee_validity() {
   fi
 }
 say "Marquee names resolve to real offers"
-check_marquee_validity "website hero marquee" "$tmp/web_marquee"
 check_marquee_validity "onboarding landing tiles"  "$tmp/onb_marquee"
 # The rain itself must stay derived — a hand list creeping back is exactly the
 # drift this check existed to catch.
@@ -248,7 +247,6 @@ fi
 
 # === Info: connectable apps not (yet) in a decorative marquee ============
 say "Connectable apps absent from a marquee (info only)"
-info "hero marquee omits: $(comm -23 "$tmp/connectable" "$tmp/web_marquee" | paste -sd, - | sed 's/,/, /g')"
 info "onboarding bubbles: every named app is a real offer (checked above)"
 
 echo

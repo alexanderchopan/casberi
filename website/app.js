@@ -332,8 +332,8 @@
     }, 2200);
   }
 
-  // App-icon confetti burst (reuses the hero rain icons)
-  var iconSrcs = Array.prototype.slice.call(document.querySelectorAll('.rain img')).map(function (im) { return im.src; });
+  // App-icon confetti burst (the catalog's icons; the hero rain is gone, 2026-12-22)
+  var iconSrcs = Array.prototype.slice.call(document.querySelectorAll('#catalog .cat-grid img')).map(function (im) { return im.src; });
   function burst(x, y, n) {
     if (!iconSrcs.length) return;
     for (var k = 0; k < n; k++) {

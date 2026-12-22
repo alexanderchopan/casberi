@@ -112,7 +112,7 @@ Read `docs/design-system.md` first. These are the rulings you'd most likely brea
 ## Website (casberi.app)
 
 A push to main that touches `website/` publishes through GitHub Pages. Full rules are in `docs/website.md`.
-- `BridgeCatalog.offers` is the single source for the app catalog, the website catalog and both marquees (`scripts/catalog-sync.sh`). An app added to the catalog lands on the website in the same session: a marquee tile, a `#catalog` cell and an `.ai-<name>` background. Then bump the `?v=` cache-busters.
+- `BridgeCatalog.offers` is the single source for the app catalog, the website catalog and the onboarding marquee (`scripts/catalog-sync.sh`). An app added to the catalog lands on the website in the same session: a `#catalog` cell and an `.ai-<name>` background. Then bump the `?v=` cache-busters.
 - Inline website icons as base64 data URIs. Never hot-link.
 - A new bridge isn't done until its API hosts are in `Model/NetworkReach.swift`. `network-reach-audit.sh` is a ship gate.
 
