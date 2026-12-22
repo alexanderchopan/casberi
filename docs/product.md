@@ -193,7 +193,8 @@ the choices.
   row: who and where (contact, wallet, account), what you track, what you
   save, the note. Joined corners inside a run, one tail at its end, air
   between runs, a message's own weight. The + is Move's size; Move alone is
-  pink. A toast stands between the two, never on either.
+  pink. A toast is a glass bar the search field's size between the two
+  (owner, 2026-12-21: "Make it glass"), where Messages keeps its field.
 - **What it lists, in this order:** Add a contact, Follow a wallet, Link an
   account, Track a subscription, Watch a token, Set a savings goal, Round up
   payments, Add a note. Verbs, because each is your reply. Add your Tacit account

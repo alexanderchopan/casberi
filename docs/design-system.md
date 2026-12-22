@@ -134,7 +134,7 @@ Home follows this since 2026-12-21. Add and Make private break 2: your answer we
 - **Bubbles, not cards.** A section stands in a bubble (`SectionPanel`, `DSBubble.radius`), with its name on the page above it. A list that runs by date (Transactions' days, Statement's months) runs bare on the page. Never stack three full-width bubbles.
 - **The left tells, the right acts.** A told bubble points left: a page's answer (`DSOpening`), what apps say, what needs you. What you can do, or what you wrote, stands on your side as grey replies, pointing right and a step lighter. Share and Open in come last and large.
 - **Three greys, dark to light.** Lists and openings are `#121214` (`DSBubble.news`). What's said to you, the field you're in and paper are `#1c1c1e` (`quiet`, `step`, `DS.receiptPaper`). Your replies and a press are `#2c2c2e` (`lifted`). Nothing is lighter. In light mode the page is `#f2f2f7`, openings and lists are white, said is `#e3e3e8` and a reply `#dedee3`. Bubbles never alternate greys.
-- **Plates are allowed in four places:** Account's lines, Receive's cards, Move's cards and bubbles, and paper (a move's receipt, its slip, the toast). Paper is something you're handed, one piece a screen.
+- **Plates are allowed in four places:** Account's lines, Receive's cards, Move's cards and bubbles, and paper (a move's receipt and its slip). The toast is glass since 2026-12-21: a bar the search field's size between the + and Move. Paper is something you're handed, one piece a screen.
 - **A press lights whole** in `lifted` and fades slowly on a row (`RowPress`); a disc, chip, tile or slab dips to 96% (`PressSpring`), as iOS rows highlight and its buttons dip. Nothing dims.
 - **No auras:** no glows, coloured shadows or halos.
 

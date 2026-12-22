@@ -115,18 +115,12 @@ struct ToastLayer: View {
     }
 }
 
-/// Transient chrome: paper, as the Move slip is (user, 2026-12-06: "if our
-/// slips are the color they are shouldn't our toasts be that too instead of
-/// glass?"). One surface for everything that arrives at the bottom edge: the
-/// receipt paper, a tile's corners, its one action a pink word as the slip's
-/// Try again is (a verb is a word, prd §746). It rises from the bottom edge
-/// on the window's own transition; no glass, so nothing to materialize.
-///
-/// **THE SLIP'S SMALL SIBLING (2026-12-07, the canvas "The toast"):** a strip
-/// of the same paper with the same torn end (`MoveReceiptTornEdge`), so it
-/// stands off a panel of its own colour by its outline, with no shadow and
-/// no line. A failure's words take `DS.attentionInk`; red sat too near the
-/// pink action beside it to tell apart.
+/// Transient chrome: one surface for everything that arrives at the bottom
+/// edge, its one action a word in the pick's ink (a verb is a word, prd §746).
+/// It was paper, the slip's small sibling with its torn end (owner,
+/// 2026-12-06 and 12-07); it is glass again since 2026-12-21, see the body.
+/// A failure's words take `DS.attentionInk`; red sat too near the action
+/// beside it to tell apart.
 struct ToastPill: View {
     let chrome: ShellChrome
     let text: String
@@ -167,12 +161,18 @@ struct ToastPill: View {
                 .buttonStyle(RowPress())
             }
         }
+        // **GLASS, THE SEARCH BAR'S SIZE (owner, 2026-12-21: "Make it glass").**
+        // It was the slip's paper with a torn end (2026-12-06, 12-07), which
+        // could not be told from Home's bubbles under it. Now it is the
+        // field Messages keeps between its two buttons: the floating layer's
+        // glass, as tall as the search field, across the room between the +
+        // and Move.
+        // A failure says why: three lines before it is cut.
+        .lineLimit(3).minimumScaleFactor(0.85)
         .padding(.horizontal, DS.Space.s4)
-        .padding(.top, DS.Space.s3)
-        .padding(.bottom, DS.Space.s3 + MoveReceiptTornEdge.depth)
-        // The paper's own outline, torn at its end: never a pill (user:
-        // "they should be square like not pill shaped"), never a card.
-        .background(DS.receiptPaper, in: MoveReceiptTornEdge())
+        .padding(.vertical, DS.Space.s2)
+        .frame(maxWidth: .infinity, minHeight: DSFindSeat.height, alignment: .leading)
+        .dsGlass(cornerRadius: DSFindSeat.height / 2, tint: PlaceTabBar.lens)
         // VoiceOver's escape takes down a toast kept up for it (spec
         // 2026-12-10 item 34).
         .accessibilityAction(.escape) { chrome.dismissToast() }
