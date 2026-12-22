@@ -189,6 +189,11 @@ add?", your reply is a bubble on your side, and the next question comes under
 it. What you type goes in the field beside the ✕, which stands where the +
 stood. A tap on an answer goes back to its question; a swipe right goes back to
 the choices.
+- **The choices are four runs** (2026-12-21), as Messages sends several in a
+  row: who and where (contact, wallet, account), what you track, what you
+  save, the note. Joined corners inside a run, one tail at its end, air
+  between runs, a message's own weight. The + is Move's size; Move alone is
+  pink. A toast stands between the two, never on either.
 - **What it lists, in this order:** Add a contact, Follow a wallet, Link an
   account, Track a subscription, Watch a token, Set a savings goal, Round up
   payments, Add a note. Verbs, because each is your reply. Add your Tacit account

@@ -48,7 +48,7 @@ All tokens live in `Design/DesignTokens.swift` and `Shared/Typography.swift`. A 
 | Type | `.dsText(.rung)`; glyphs `.dsGlyph(DSGlyph)` | never a raw size |
 | Space | `DS.Space.s1` 4 … `s6` 24 · `s8` 32 | |
 | Radius | `DS.Radius.card` 10 · `control` 12 · `sheet` 16 · `widget` 22 (the bubbles' corner) · `pill` | |
-| Size | `DS.Face.badge` 20 · `row` 30 · `ledger` 40 · `seat` 46 · `profile` 76; `DS.Hit.min` 44 | a row is a 30pt lead in a 32pt head |
+| Size | `DS.Face.badge` 20 · `row` 30 (every list's circle, Transactions' included since 2026-12-21) · `seat` 46 · `profile` 76; `DS.Hit.min` 44 | a row is a 30pt lead in a 32pt head |
 | Motion | `DS.Motion.standard` · `glide` (an indicator) · `press` · `folder` · `turn` · `slip` · `stamp` · `fade` · `draw` · `swap` · `scrub` · `breathe` · `progress(d)` · `follow` (a scroll-driven curve) | never a literal curve (`design-motion-audit.py`) |
 
 **The type ramp.** Every row in the app is 20 over 15. A new size is a decision: `design-ramp-audit.py` fails a rung not listed in `RAMP_SIZES`.

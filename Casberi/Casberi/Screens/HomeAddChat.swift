@@ -8,6 +8,23 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
     case contact, follow, link, subscription, watch, goal, roundUps, tacit, note
     var id: String { rawValue }
 
+    /// Which thought a choice belongs to, in the menu's order.
+    private var run: Int {
+        switch self {
+        case .contact, .follow, .link: 0
+        case .subscription, .watch: 1
+        case .goal, .roundUps: 2
+        case .tacit, .note: 3
+        }
+    }
+    /// The choices as the menu says them: one run a thought.
+    static func runs(_ items: [HomeAddItem]) -> [[HomeAddItem]] {
+        items.reduce(into: []) { runs, item in
+            if let last = runs.last?.last, last.run == item.run { runs[runs.count - 1].append(item) }
+            else { runs.append([item]) }
+        }
+    }
+
     /// Your reply.
     var words: String {
         switch self {
@@ -275,10 +292,21 @@ struct HomeAddChat: View {
     /// Asked at the foot, by the thumb; it scrolls once it does not fit.
     private var menu: some View {
         ScrollView {
-            VStack(alignment: .trailing, spacing: DS.Space.s2) {
-                told(first).padding(.bottom, DS.Space.s2)
-                ForEach(adding.items) { item in
-                    reply(item.words, large: true) { choose(item) }
+            // **FOUR THOUGHTS, AS MESSAGES SENDS THEM (owner, 2026-12-21:
+            // "improve … the plus menu page like you just said").** Eight
+            // bold bubbles, each with a tail, read as a menu in costume. The
+            // choices stand in runs (who and where, what you track, what you
+            // save, the note): joined corners inside a run, one tail at its
+            // end, air between runs, and a message's own weight.
+            VStack(alignment: .trailing, spacing: DS.Space.s3) {
+                told(first)
+                ForEach(HomeAddItem.runs(adding.items), id: \.first) { run in
+                    VStack(alignment: .trailing, spacing: DSThreadRun.tight * 2) {
+                        ForEach(run) { item in
+                            reply(item.words, large: true,
+                                  run: DSThreadRun(opens: item == run.first, ends: item == run.last)) { choose(item) }
+                        }
+                    }
                 }
             }
             .padding(.horizontal, DS.Space.s4)
@@ -868,25 +896,27 @@ struct HomeAddChat: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func bubble(_ words: String, large: Bool) -> some View {
+    private func bubble(_ words: String, large: Bool, run: DSThreadRun = DSThreadRun()) -> some View {
         Text(verbatim: words)
             .dsText(large ? .heading24 : .body20)
+            .fontWeight(.regular)
             .foregroundStyle(DS.textPrimary)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, large ? DS.Space.s4 : DSThreadBubble.padH)
             .padding(.vertical, large ? DS.Space.s2 : DSThreadBubble.padV)
-            .background(DSBubble.lifted, in: DSBubble.says(yours: true))
+            .background(DSBubble.lifted, in: DSBubble.says(yours: true, run: run))
             .contentShape(Rectangle())
     }
 
     /// Yours: large while it is a choice, a message once it is said.
-    private func reply(_ words: String, large: Bool = false, act: @escaping () -> Void) -> some View {
+    private func reply(_ words: String, large: Bool = false, run: DSThreadRun = DSThreadRun(),
+                       act: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
             act()
         } label: {
-            bubble(words, large: large)
+            bubble(words, large: large, run: run)
         }
         .buttonStyle(PressSpring())
         // A long one still starts short of the other side.

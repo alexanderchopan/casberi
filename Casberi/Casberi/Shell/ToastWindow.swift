@@ -85,8 +85,11 @@ struct ToastLayer: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
                         onInteractive?(chrome.toastAction == nil ? nil : rect)
                     }
-                    // Beside the Move button, and never under it.
-                    .padding(.leading, PhoneHome.isOn ? DS.Space.s4 : 0)
+                    // Beside the Move button, and never under it; on Home,
+                    // clear of the + too (2026-12-21: it stood on the +).
+                    .padding(.leading, !PhoneHome.isOn ? 0
+                        : chrome.homePlus && chrome.bandTitle == nil ? DS.Space.s4 + HomePlusGlyph.side + DS.Space.s2
+                        : DS.Space.s4)
                     .padding(.trailing, PhoneHome.isOn ? ToastPill.moveClearance : 0)
                     .padding(.bottom, PhoneHome.isOn ? DS.Space.s4 : 140)
                     // A replacing flash swaps identity — crossfade, never a

@@ -154,7 +154,8 @@ extension FeedScreen {
                 if account != nil {
                     ReceiveMark(image: "brand-safe", side: FeedScreen.settingsMark)
                 }
-                ForEach(privately.prefix(2)) { place in
+                // Two marks, as Contacts': a third shrank the row's name.
+                ForEach(privately.prefix(account != nil ? 1 : 2)) { place in
                     BridgeIcon(name: place.name, size: FeedScreen.settingsMark)
                         .clipShape(Circle())
                 }

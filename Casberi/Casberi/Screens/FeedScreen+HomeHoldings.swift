@@ -878,8 +878,10 @@ struct HomeMarkCluster: View {
 /// first two Home openings, and rests. Reduce Motion skips it.
 struct HomePlusGlyph: View {
     static let armedKey = "home.plusHint.armed"
-    /// A step under Move's disc: Move is the act.
-    static let side: CGFloat = DS.Face.seat
+    /// **MOVE'S SIZE (owner, 2026-12-21: "yes match it but keep move pink").**
+    /// It stood a step under Move's disc, which read as a mistake. Move's
+    /// colour says which is the act.
+    static let side: CGFloat = DSDock.agentSize(minimized: false)
     @AppStorage(Self.armedKey) private var armed = false
     @AppStorage("home.plusHint.shown") private var shown = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
