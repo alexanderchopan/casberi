@@ -3288,7 +3288,8 @@ extension FeedScreen {
                 ForEach(Array(moves.prefix(3).enumerated()), id: \.element.id) { i, row in
                     if let thing = row.live { walletMoveRow(thing, index: i, told: true) }
                 }
-                Color.clear.frame(height: HomeSlipPaper.gap - DS.Space.s1)
+                // With the row's own air, the thread's one gap (`HomeThread.gap`).
+                Color.clear.frame(height: HomeThread.gap - DS.Space.s1)
                     .listRowInsets(EdgeInsets())
                     .feedRowBackground()
                     .listRowSeparator(.hidden)

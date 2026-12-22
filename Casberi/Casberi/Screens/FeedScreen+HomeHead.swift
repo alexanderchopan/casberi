@@ -226,7 +226,7 @@ extension FeedScreen {
             }
             HomeAskThread(later: { HomeMoneyAsk.shared.ask = nil }) {
                 HomeTold(words: Text("\(HomeThread.figure(ask.symbol)) arrived, in public"),
-                         said: String(localized: "\(ask.symbol) arrived, in public"), open: act) {
+                         said: String(localized: "\(ask.symbol) arrived, in public"), arrow: false, open: act) {
                     AssetMark(name: ask.symbol, size: DS.Mark.row)
                 }
             } reply: {
@@ -810,17 +810,31 @@ extension FeedScreen {
     func homeActivityRows(_ visible: [Thing]) -> some View {
         let places = homeWidgets
         VStack(spacing: HomeThread.gap) {
-            if places.contains(.spending) { homeStatementLine.frame(maxWidth: .infinity) }
-            homeTransactionsLead(Self.homeDayNet(Self.walletMoves(activityMoneyRows(visible))))
-            if places.contains(.roundUps) { homeRoundUpsLine.frame(maxWidth: .infinity, alignment: .trailing) }
+            // The month over the day's bubble and the round-ups under it are
+            // that bubble's own lines, as a chat's date and "Delivered" are:
+            // they hug it (owner, 2026-12-22).
             VStack(spacing: HomeThread.close) {
+                if places.contains(.spending) { homeStatementLine.frame(maxWidth: .infinity) }
+                homeTransactionsLead(Self.homeDayNet(Self.walletMoves(activityMoneyRows(visible))))
+                if places.contains(.roundUps) { homeRoundUpsLine.frame(maxWidth: .infinity, alignment: .trailing) }
+            }
+            VStack(spacing: HomeThread.close) {
+                // **A PULL TYPES (owner, 2026-12-22):** while the sweep is
+                // still asking, the told side leads with the three dots, as
+                // someone typing does (`SweepAsking`); they leave with it.
+                if !SweepAsking.shared.sources.isEmpty {
+                    HStack(alignment: .bottom, spacing: DS.Space.s2) {
+                        CasberiSeal(size: DS.Mark.row).accessibilityHidden(true)
+                        DSTypingBubble()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .transition(.opacity)
+                }
                 if places.contains(.following) { homeFollowingLine }
                 if places.contains(.apps) { homeLinkedBubble(visible) }
                 if places.contains(.watchlist) { homeWatchLine }
                 if places.contains(.threats) { homeRisksLine }
             }
-            // Someone else speaks now: a little more air than between bubbles.
-            .padding(.top, HomeThread.close)
         }
         .bubbleArrives(1, from: DSBubble.dealt)
         // A finished move lands Home here (`chrome.feedJump`), where

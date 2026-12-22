@@ -24,8 +24,12 @@ struct HomeTold<Face: View>: View {
     /// A second, smaller line: what an ask with no reply of its own means.
     var line: String? = nil
     let said: String
+    /// False where a reply stands under it: the reply is the door, and two
+    /// arrows for one door read as two (owner, 2026-12-22).
+    var arrow = true
     let open: () -> Void
     @ViewBuilder let face: Face
+    @Environment(\.homeAskPutOff) private var putOff
 
     var body: some View {
         Button {
@@ -45,11 +49,26 @@ struct HomeTold<Face: View>: View {
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    HomeOpens()
+                    if arrow { HomeOpens() }
                 }
                 .padding(.horizontal, DSThreadBubble.padH)
                 .padding(.vertical, DSThreadBubble.padV)
                 .background(DSBubble.quiet, in: DSBubble.says())
+                // **PUT OFF IS A TAPBACK (owner, 2026-12-22: "make all these
+                // changes").** "Not now" stamps the ask's corner, as a
+                // reaction lands in Messages, and then the ask leaves.
+                .overlay(alignment: .topTrailing) {
+                    if putOff {
+                        Image(systemName: "moon.zzz.fill")
+                            .dsGlyph(.body)
+                            .foregroundStyle(DS.textPrimary)
+                            .padding(DS.Space.s2)
+                            .background(DSBubble.lifted, in: Circle())
+                            .offset(x: DS.Space.s4 + DS.Space.s1, y: -DS.Space.s4)
+                            .transition(.scale(scale: 0.4, anchor: .bottomLeading).combined(with: .opacity))
+                            .accessibilityHidden(true)
+                    }
+                }
             }
             // Half the air to its neighbours, so the target is a finger's.
             .contentShape(Rectangle().inset(by: -HomeThread.close / 2))
@@ -62,9 +81,17 @@ struct HomeTold<Face: View>: View {
     }
 }
 
+extension EnvironmentValues {
+    /// The ask above was just put off: its bubble wears the tapback.
+    @Entry var homeAskPutOff = false
+}
+
 enum HomeThread {
-    /// Between two speakers, and under the card.
-    static let gap: CGFloat = DS.Space.s2
+    /// Between two speakers, and under the card. **TWO GAPS, NO OTHERS
+    /// (owner, 2026-12-22: "make the changes"):** under the card they ran
+    /// 7, 15, 10, 15, 30, 13 and 5 points; now this between speakers and
+    /// `close` inside one speaker's group.
+    static let gap: CGFloat = DS.Space.s3
     /// Between two things told one after the other.
     static let close: CGFloat = DS.Space.s1 + DS.Space.hair
     /// The figure in a sentence: white, a step heavier than its words.
@@ -156,25 +183,40 @@ struct HomeAskThread<Told: View, Reply: View>: View {
     let later: () -> Void
     @ViewBuilder let told: Told
     @ViewBuilder let reply: Reply
+    @State private var putOff = false
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: HomeThread.gap) {
-            told
-            VStack(alignment: .trailing, spacing: 0) {
-                reply
-                Button {
-                    DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { later() }
-                } label: {
-                    Text("Not now").dsText(.label15).foregroundStyle(DS.textSecondary)
-                        .padding(.horizontal, DS.Space.s4)
-                        .padding(.vertical, DS.Space.s3)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(RowPress())
+        VStack(alignment: .trailing, spacing: HomeThread.close) {
+            told.environment(\.homeAskPutOff, putOff)
+            // **ONE ANSWER LINE (owner, 2026-12-22):** the small word stood
+            // under the reply on an edge of its own; beside it, the two are
+            // one answer. Stacked only where they will not fit a line.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) { notNow; reply }
+                VStack(alignment: .trailing, spacing: 0) { reply; notNow }
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    private var notNow: some View {
+        Button {
+            DSHaptic.selection()
+            guard !still else { withAnimation(DS.Motion.standard) { later() }; return }
+            guard !putOff else { return }
+            withAnimation(DS.Motion.stamp) { putOff = true }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(650))
+                withAnimation(DS.Motion.standard) { later() }
+            }
+        } label: {
+            Text("Not now").dsText(.label15).foregroundStyle(DS.textSecondary)
+                .padding(.horizontal, DS.Space.s4)
+                .padding(.vertical, DS.Space.s3)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
     }
 }
 

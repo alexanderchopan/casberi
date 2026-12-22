@@ -70,7 +70,7 @@ extension FeedScreen {
         HomeAskThread(later: { HomeAskLater.shared.later(ask.id, words: ask.title) }) {
             HomeTold(words: ask.words ?? Text(verbatim: ask.title).foregroundStyle(DS.textPrimary),
                      line: ask.reply == nil ? ask.line : nil,
-                     said: "\(ask.title). \(ask.line)", open: ask.open) {
+                     said: "\(ask.title). \(ask.line)", arrow: ask.reply == nil, open: ask.open) {
                 switch ask.lead {
                 case .app(let name): BridgeIcon(name: name, size: DS.Face.row, circular: true)
                 case .casberi: CasberiSeal(size: DS.Mark.row)

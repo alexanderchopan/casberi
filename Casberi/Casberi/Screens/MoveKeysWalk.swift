@@ -231,7 +231,7 @@ struct MoveKeysWalk: View {
         // chat's is. The row of app faces is gone (the cover showed them, each
         // with its line), and making the account is three dots typing, which
         // the answer replaces, never a spinner beside a label.
-        VStack(alignment: .leading, spacing: HomeThread.gap) {
+        VStack(alignment: .leading, spacing: DS.Space.s2) {
             VStack(alignment: .leading, spacing: HomeThread.close) {
                 spoken(last: false) {
                     says(Text(verbatim: String(localized: "Your money is scattered across apps and your crypto moves in public.")),
