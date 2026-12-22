@@ -99,7 +99,7 @@ struct AvatarChip: View {
             .contentShape(Circle())
             .dsHover()
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(.plain)
         // The ring and the spoken name, read where they are drawn (prd §670).
         // The name says what the ring says, because the ring is a visual cue
         // and half the people using this app will never see it.
