@@ -97,9 +97,10 @@ sort -u "$tmp/web_docs_raw" > "$tmp/web_docs"
 # --- 4. The first screen's bubbles (IntroCover.lines) name apps by hand, so
 #        each linkable name is checked against the offers.
 # Every bubble's app, less the ones that are never linked: Safe and Morpho are
-# read through the wallet, the others are only paid (PeerApp).
+# read through the wallet, the others are only paid (PeerApp). Aztec, Privacy
+# Pools and Railgun are the story's own account places, not apps you link.
 grep -oE 'app\("[^"]+"' "$ONBOARD" | sed -E 's/app\("//; s/"$//' \
-  | grep -vxE 'Safe|Morpho|PayPal|Cash App|Zelle|Revolut|Venmo' | sort -u > "$tmp/onb_marquee"
+  | grep -vxE 'Safe|Morpho|PayPal|Cash App|Zelle|Revolut|Venmo|Aztec|Privacy Pools|Railgun' | sort -u > "$tmp/onb_marquee"
 
 
 fail=0

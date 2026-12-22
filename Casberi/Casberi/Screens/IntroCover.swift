@@ -97,6 +97,9 @@ struct IntroCover: View {
             app("Cash App", String(localized: "Sent to Sam"), "Cash App", "$25"),
             app("Coinbase", String(localized: "Bought ETH"), "Coinbase", "$250"),
             app("Safe", String(localized: "Sign for Everyday"), String(localized: "2 of 3 signed")),
+            // Among the first to land (owner, 2026-12-22: "put it in opening
+            // bubbles"): an account you already have, read here, under its logo.
+            app("Tacit", String(localized: "Private balance"), "Tacit", "$1,200"),
             app("PayPal", String(localized: "Sent to Maya"), "PayPal", "$32"),
             app("Stripe", String(localized: "Payout on its way"), String(localized: "Arrives Monday"), "+$1,240"),
             app("Zelle", String(localized: "Rent sent"), "Zelle", "$1,850"),
