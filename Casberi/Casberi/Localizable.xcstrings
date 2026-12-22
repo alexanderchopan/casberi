@@ -95995,58 +95995,58 @@
         }
       }
     },
-    "Couldn't resolve %@ — check the name or paste a 0x address." : {
+    "Couldn't look up %@. Try again, or paste a 0x address." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo resolver %@ — revisa el nombre o pega una dirección 0x."
+            "state" : "needs_review",
+            "value" : "No se pudo consultar %@. Inténtalo de nuevo o pega una dirección 0x."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ を解決できませんでした — 名前を確認するか、0x アドレスを貼り付けてください。"
+            "state" : "needs_review",
+            "value" : "%@ を調べられませんでした。もう一度試すか、0x アドレスを貼り付けてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@을(를) 확인하지 못했어요 — 이름을 확인하거나 0x 주소를 붙여넣으세요."
+            "state" : "needs_review",
+            "value" : "%@을(를) 조회하지 못했어요. 다시 시도하거나 0x 주소를 붙여넣으세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法解析 %@ — 检查名称或粘贴一个 0x 地址。"
+            "state" : "needs_review",
+            "value" : "无法查询 %@。请重试，或粘贴一个 0x 地址。"
           }
         }
       }
     },
-    "Couldn't resolve %@ — check the name, or paste the address." : {
+    "Couldn't look up %@. Try again, or paste the address." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "No se pudo resolver %@ — revisa el nombre o pega la dirección."
+            "value" : "No se pudo consultar %@. Inténtalo de nuevo o pega la dirección."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@を解決できませんでした — 名前を確認するか、アドレスを貼り付けてください。"
+            "value" : "%@を調べられませんでした。もう一度試すか、アドレスを貼り付けてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@을(를) 확인할 수 없습니다 — 이름을 확인하거나 주소를 붙여넣으세요."
+            "value" : "%@을(를) 조회할 수 없습니다. 다시 시도하거나 주소를 붙여넣으세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "无法解析 %@——请检查名称，或直接粘贴地址。"
+            "value" : "无法查询 %@。请重试，或直接粘贴地址。"
           }
         }
       }
