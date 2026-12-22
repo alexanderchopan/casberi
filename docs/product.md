@@ -211,7 +211,9 @@ the choices.
   chat ends on it, a bubble that opens the wallet's page; from Following it stays open and each + turns to a tick.
   Connect a wallet stands under the names.
 - **It ends on the thing itself,** with its own face: "Netflix renews on Friday,
-  $15". Never "Done". Under it, Add another.
+  $15". Never "Done". Under it, Add another. What has a page opens it from
+  that bubble, which wears Home's >: the wallet, the app, the token,
+  Subscriptions, the note, the contact (2026-12-21).
 - **Link an account** is Linked's own list (`LinkList`), less Contacts. Only
   an app's own key or sign-in page rises over the thread, and it comes back to
   "Coinbase is linked", which opens its page. An app read from a wallet asks which wallet.

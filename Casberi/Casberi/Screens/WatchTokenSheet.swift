@@ -144,32 +144,34 @@ struct WatchTokenSheet: View {
 
     private func row(symbol: String, line: String, on: Bool, busy: Bool = false, key: String? = nil,
                      act: @escaping () async -> Void) -> some View {
-        HStack(spacing: DS.Space.s3) {
-            AssetMark(name: symbol, size: DS.Face.list)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: symbol).dsText(.body20)
-                    .foregroundStyle(DS.textPrimary).lineLimit(1)
-                Text(verbatim: on ? String(localized: "Watching") : line)
-                    .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
-            }
-            Spacer(minLength: DS.Space.s2)
-            Button {
-                Task { await act() }
-            } label: {
+        // The whole row watches, as Follow's follows (owner, 2026-12-21).
+        Button {
+            Task { await act() }
+        } label: {
+            HStack(spacing: DS.Space.s3) {
+                AssetMark(name: symbol, size: DS.Face.list)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: symbol).dsText(.body20)
+                        .foregroundStyle(DS.textPrimary).lineLimit(1)
+                    Text(verbatim: on ? String(localized: "Watching") : line)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
+                }
+                Spacer(minLength: DS.Space.s2)
                 if busy {
-                    DSSpinner().frame(minWidth: 44, minHeight: 44)
+                    DSSpinner().frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min)
                 } else {
                     DSFollowMark(on: on, dimmed: false, bounce: justWatched == (key ?? symbol))
                 }
             }
-            .buttonStyle(PressSpring())
-            .disabled(on || busy)
-            .accessibilityLabel(Text(on ? String(localized: "Watching \(symbol)")
-                                        : String(localized: "Watch \(symbol)")))
+            .frame(minHeight: DSFeed.headHeight)
+            .padding(.vertical, FeedScreen.rowAir)
+            .padding(.horizontal, DS.Space.s4)
+            .contentShape(Rectangle())
         }
-        .frame(minHeight: DSFeed.headHeight)
-        .padding(.vertical, FeedScreen.rowAir)
-        .padding(.horizontal, DS.Space.s4)
+        .buttonStyle(RowPress())
+        .disabled(on || busy)
+        .accessibilityLabel(Text(on ? String(localized: "Watching \(symbol)")
+                                    : String(localized: "Watch \(symbol)")))
     }
 
     // MARK: - Watching

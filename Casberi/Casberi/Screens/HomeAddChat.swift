@@ -146,6 +146,8 @@ struct HomeAddChat: View {
     private enum Site: String, Identifiable { case tacit, simplefin; var id: String { rawValue } }
     /// A Setup Token on its way to SimpleFIN.
     @State private var claiming = false
+    /// The page of the thing just added, which its bubble opens.
+    @State private var lands: (@MainActor () -> Void)?
     @State private var ground = false
     @State private var up = false
     @State private var leaving = false
@@ -186,7 +188,7 @@ struct HomeAddChat: View {
         // An app linked from its page, raised over the thread, is said here.
         .onChange(of: linkedNow) { _, now in
             guard now, let app = linking else { return }
-            finish(.app(app), Text("\(HomeThread.figure(app)) is linked"))
+            finish(.app(app), Text("\(HomeThread.figure(app)) is linked")) { close { adding.openApp(app) } }
         }
         .onChange(of: route.sheet == nil) { _, gone in
             // Closed without linking: the question stands again.
@@ -312,13 +314,22 @@ struct HomeAddChat: View {
             case .follow, .wallet:
                 WalletFollowSheet().inThread(said) { address, name in
                     answer(name)
-                    finish(.wallet(address), Text("Following \(HomeThread.figure(name))"))
+                    finish(.wallet(address), Text("Following \(HomeThread.figure(name))")) {
+                        close { chrome.landOnAccount(address) }
+                    }
                 }
             case .watch:
                 WatchTokenSheet(held: adding.held).inThread(said) { symbol, price in
                     answer(symbol)
+                    let id = Watchlist.shared.tokens.last { $0.symbol == symbol }?.id
                     finish(.token(symbol), price.map { Text("Watching \(symbol), \(HomeThread.figure($0))") }
-                           ?? Text("Watching \(HomeThread.figure(symbol))"))
+                           ?? Text("Watching \(HomeThread.figure(symbol))"), opens: id.map { id in {
+                        close {
+                            chrome.openWallet()
+                            chrome.watchedTokenID = id
+                            chrome.walletSection = .watchedToken
+                        }
+                    } })
                 }
             case .subscription:
                 SubscriptionAddTray().inThread(said, pick: { pick in
@@ -441,28 +452,17 @@ struct HomeAddChat: View {
     /// **IT ENDS ON THE THING ITSELF (owner, 2026-12-21),** said with its own
     /// face, never "Done"; and the way to add one more of the same.
     @ViewBuilder private func done(_ face: HomeAddFace?, _ words: Text) -> some View {
-        // What has a page is a bubble that opens it (owner, 2026-12-21); a >
-        // says so, as on Home.
-        if case .wallet(let address) = face {
-            HomeTold(words: words, said: String(localized: "Following \(lines.last?.words ?? "")"),
-                     open: { close { chrome.landOnAccount(address) } }) { face }
-        } else if case .app(let name) = face {
-            HomeTold(words: words, said: String(localized: "\(name) is linked"),
-                     open: { close { adding.openApp(name) } }) { face }
+        // **WHAT HAS A PAGE OPENS IT (owner, 2026-12-21: "you should be able
+        // to tap it and see their page").** A > says so, as on Home.
+        if let lands {
+            Button {
+                DSHaptic.selection()
+                lands()
+            } label: { ending(face, words, opens: true) }
+            .buttonStyle(PressSpring())
+            .accessibilityHint(Text("Opens its page"))
         } else {
-            HStack(alignment: .bottom, spacing: DS.Space.s2) {
-                if let face {
-                    face.frame(width: DS.Mark.row, height: DS.Mark.row).accessibilityHidden(true)
-                }
-                words.dsText(.body20).foregroundStyle(DS.newsInk)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, DSThreadBubble.padH)
-                    .padding(.vertical, DSThreadBubble.padV)
-                    .background(DSBubble.quiet, in: DSBubble.says())
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
+            ending(face, words, opens: false)
         }
         if let item, [.contact, .follow, .link, .subscription, .watch, .note].contains(item) {
             quiet(String(localized: "Add another")) { choose(item) }
@@ -475,6 +475,26 @@ struct HomeAddChat: View {
                 }
             }
         }
+    }
+
+    private func ending(_ face: HomeAddFace?, _ words: Text, opens: Bool) -> some View {
+        HStack(alignment: .bottom, spacing: DS.Space.s2) {
+            if let face {
+                face.frame(width: DS.Mark.row, height: DS.Mark.row).accessibilityHidden(true)
+            }
+            HStack(spacing: DS.Space.s2) {
+                words.dsText(.body20).foregroundStyle(DS.newsInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                if opens { HomeOpens() }
+            }
+            .padding(.horizontal, DSThreadBubble.padH)
+            .padding(.vertical, DSThreadBubble.padV)
+            .background(DSBubble.quiet, in: DSBubble.says())
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Asking and answering
@@ -510,7 +530,8 @@ struct HomeAddChat: View {
         lines.append(Line(words: words, answers: stage))
     }
 
-    private func finish(_ face: HomeAddFace?, _ words: Text) {
+    private func finish(_ face: HomeAddFace?, _ words: Text, opens: (@MainActor () -> Void)? = nil) {
+        lands = opens
         focused = false
         typed = ""
         DSHaptic.success()
@@ -631,7 +652,7 @@ struct HomeAddChat: View {
         var face = HomeAddFace.person(name)
         if case .wallet(let address)? = NewContact.reach(reach) { face = .wallet(address) }
         answer(name)
-        finish(face, Text("\(HomeThread.figure(name)) is in your contacts"))
+        finish(face, Text("\(HomeThread.figure(name)) is in your contacts")) { close { route.push(.contacts(name)) } }
     }
 
     // MARK: An account
@@ -722,7 +743,12 @@ struct HomeAddChat: View {
     private func tracked(_ kept: Subscriptions.Manual) {
         let next = Subscriptions.nextRenewal(anchor: kept.anchor, yearly: kept.yearly, now: .now)
         let price = kept.amount == 0 ? SubscriptionWords.free : Self.money(kept.amount, kept.currency)
-        finish(.plan(kept.name), Text("\(kept.name) renews on \(Self.said(next)), \(HomeThread.figure(price))"))
+        finish(.plan(kept.name), Text("\(kept.name) renews on \(Self.said(next)), \(HomeThread.figure(price))")) {
+            close {
+                chrome.openWallet()
+                chrome.walletSection = .subscriptions
+            }
+        }
         Task { await SubscriptionsReading.shared.refresh(modelContext) }
     }
 
@@ -762,7 +788,9 @@ struct HomeAddChat: View {
                     Task { await TacitAccount.shared.open(coSigner: coSigner) }
                 }
                 answer(String(localized: "Connect"))
-                finish(.app(TacitAccount.name), Text("\(HomeThread.figure(TacitAccount.name)) is linked"))
+                finish(.app(TacitAccount.name), Text("\(HomeThread.figure(TacitAccount.name)) is linked")) {
+                    close { adding.openApp(TacitAccount.name) }
+                }
             }
         }
         told(String(localized: "No Tacit account yet? Make one at tacit.finance with your co-signer's wallet"))
@@ -819,10 +847,12 @@ struct HomeAddChat: View {
     }
 
     private func keepNote(_ words: String) {
-        guard NoteCaptureSheet.keep(words, in: modelContext) != nil else { return }
+        guard let note = NoteCaptureSheet.keep(words, in: modelContext) else { return }
         chrome.homeNoteDraft = ""
         answer(words)
-        finish(nil, Text("Kept in Notes"))
+        let id = note.id
+        // Over the thread, as the notes above it open.
+        finish(nil, Text("Kept in Notes")) { chrome.editNote(id, typing: false) }
     }
 
     // MARK: The parts

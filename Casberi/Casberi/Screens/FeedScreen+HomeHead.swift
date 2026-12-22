@@ -394,9 +394,13 @@ extension FeedScreen {
         return Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
             .dsText(.price104)
             .monospacedDigit()
-            .foregroundStyle(DS.textPrimary)
+            // The balance's own ink and height, so nothing changes as the
+            // first read lands (owner, 2026-12-21: it loaded "in white large
+            // then shrinks and turns green").
+            .foregroundStyle(DS.balanceInk)
             .lineLimit(1)
             .minimumScaleFactor(0.35)
+            .frame(maxHeight: HomeArrivalBalance.tallest)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .onTapGesture { BalancePrivacy.shared.toggleByHand() }
