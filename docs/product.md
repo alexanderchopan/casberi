@@ -212,9 +212,14 @@ the choices.
   Connect a wallet stands under the names.
 - **It ends on the thing itself,** with its own face: "Netflix renews on Friday,
   $15". Never "Done". Under it, Add another.
-- **Link an account** is the Linked page's list, A–Z, yours ticked. Only
+- **Link an account** is Linked's own list (`LinkList`), less Contacts. Only
   an app's own key or sign-in page rises over the thread, and it comes back to
-  "Coinbase is linked". An app read from a wallet asks which wallet.
+  "Coinbase is linked", which opens its page. An app read from a wallet asks which wallet.
+- **SimpleFIN is set up in the chat** (2026-12-21): what it is and its price,
+  its site inside Casberi, then the Setup Token pasted in the field, never
+  said back. It is how a bank with no row of its own is linked, so the list
+  ends on "Don't see yours? Add SimpleFIN", and so does a search that finds
+  nothing.
 - **Add a note** shows your last three and opens them there; All notes leads to
   Notes. **Settings** is a small word across from the ✕, for now (owner,
   2026-12-21). Co-signers and backup stay in Settings.
@@ -897,7 +902,9 @@ says in one line what it reads; a card app (MetaMask Card, Plasma One, ether.fi)
 has no page of its own, so its Connect opens the Wallet's, saying it follows the
 accounts added there.
 
-**Categories,** a row's grey line, in this order: Wallet · Build (what you earn:
+A row's grey line says what it is: Bank, Exchange, Card or App (2026-12-21).
+
+**Categories,** in this order: Wallet · Build (what you earn:
 Stripe, Polar, Dodo Payments, App Store Connect) · Social (Contacts) · Media
 (Walletbeat, ETHBEAT, both Risks' scans and not in the list) · Life (your notes).
 

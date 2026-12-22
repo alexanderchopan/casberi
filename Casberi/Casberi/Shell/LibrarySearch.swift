@@ -1075,6 +1075,14 @@ struct LibrarySearch: View {
                     .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .padding(.top, DS.Space.s3)
+                // A bank no row names is reached through SimpleFIN.
+                LinkMissing { app in
+                    if let yours = bridges.bridges.first(where: { $0.name == app && $0.status != .paused }) {
+                        route.pushBridge(BridgeRouter.destination(forID: yours.id))
+                    } else {
+                        route.openSetup(forOffer: app)
+                    }
+                }
             }
             // Your things, through Find: the one search over everything kept.
             // **ONE DOOR TO EVERYTHING (prd §1733):** while the results lead

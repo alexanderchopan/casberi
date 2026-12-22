@@ -28,7 +28,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         switch self {
         case .contact: String(localized: "Here are your contacts")
         case .follow: String(localized: "What's the address or name?")
-        case .link: String(localized: "Which app or bank?")
+        case .link: String(localized: "Which bank, exchange, card or app?")
         case .subscription: String(localized: "What do you pay for?")
         case .watch: String(localized: "Which token?")
         case .goal: SavingsGoalStore.shared.goal != nil ? String(localized: "What should it be now?")
@@ -114,7 +114,7 @@ struct HomeAddChat: View {
     enum Stage: Equatable {
         case menu
         case contact, follow
-        case link, linking(app: String), wallet(app: String)
+        case link, linking(app: String), wallet(app: String), simplefin
         case subscription, price(SubscriptionAddTray.Pick)
         case watch, goal, roundUps, tacit, note
         case done(HomeAddFace?, Text)
@@ -141,7 +141,11 @@ struct HomeAddChat: View {
     @State private var typed = ""
     @State private var roundUps = YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting
     @State private var notes: [Thing] = []
-    @State private var tacitSite = false
+    /// The site an account is made on, raised over the thread: Tacit's, SimpleFIN's.
+    @State private var site: Site?
+    private enum Site: String, Identifiable { case tacit, simplefin; var id: String { rawValue } }
+    /// A Setup Token on its way to SimpleFIN.
+    @State private var claiming = false
     @State private var ground = false
     @State private var up = false
     @State private var leaving = false
@@ -181,7 +185,7 @@ struct HomeAddChat: View {
         .accessibilityAction(.escape) { close() }
         // An app linked from its page, raised over the thread, is said here.
         .onChange(of: linkedNow) { _, now in
-            guard now, case .linking(let app) = stage else { return }
+            guard now, let app = linking else { return }
             finish(.app(app), Text("\(HomeThread.figure(app)) is linked"))
         }
         .onChange(of: route.sheet == nil) { _, gone in
@@ -203,7 +207,7 @@ struct HomeAddChat: View {
             bridges.remove(id)
             try? await Task.sleep(for: .milliseconds(600))
             link(app)
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(for: .seconds(app == SimpleFINShape.source ? 25 : 3))
             bridges.registerConnected(id: id, name: app, proof: "sample")
             try? await Task.sleep(for: .milliseconds(900))
             route.closeConnectForm()
@@ -365,10 +369,17 @@ struct HomeAddChat: View {
             .onChange(of: stage) { _, _ in follow(reader) }
             .onChange(of: focused) { _, _ in follow(reader) }
         }
-        .sheet(isPresented: $tacitSite) {
-            AztecBrowserView(url: TacitSite.url, ethereum: true, throughTor: true,
-                             onlyCoSigner: YourAccountFacts.coSigners.first)
-                .presentationDragIndicator(.visible)
+        .sheet(item: $site) { site in
+            switch site {
+            case .tacit:
+                AztecBrowserView(url: TacitSite.url, ethereum: true, throughTor: true,
+                                 onlyCoSigner: YourAccountFacts.coSigners.first)
+                    .presentationDragIndicator(.visible)
+            case .simplefin:
+                if let url = URL(string: SimpleFINShape.createURL) {
+                    DSWebSheet(url: url) { self.site = nil }
+                }
+            }
         }
     }
 
@@ -416,6 +427,7 @@ struct HomeAddChat: View {
         VStack(alignment: .trailing, spacing: DS.Space.s2) {
             switch stage {
             case .tacit: tacit
+            case .simplefin: simplefin
             case .note: recent
             case .done(let face, let words): done(face, words)
             default: EmptyView()
@@ -429,11 +441,14 @@ struct HomeAddChat: View {
     /// **IT ENDS ON THE THING ITSELF (owner, 2026-12-21),** said with its own
     /// face, never "Done"; and the way to add one more of the same.
     @ViewBuilder private func done(_ face: HomeAddFace?, _ words: Text) -> some View {
-        // Someone you follow has a page, so the bubble opens it (owner,
-        // 2026-12-21); a > says so, as on Home.
+        // What has a page is a bubble that opens it (owner, 2026-12-21); a >
+        // says so, as on Home.
         if case .wallet(let address) = face {
             HomeTold(words: words, said: String(localized: "Following \(lines.last?.words ?? "")"),
                      open: { close { chrome.landOnAccount(address) } }) { face }
+        } else if case .app(let name) = face {
+            HomeTold(words: words, said: String(localized: "\(name) is linked"),
+                     open: { close { adding.openApp(name) } }) { face }
         } else {
             HStack(alignment: .bottom, spacing: DS.Space.s2) {
                 if let face {
@@ -532,6 +547,7 @@ struct HomeAddChat: View {
     private var field: Field? {
         switch stage {
         case .note: Field(placeholder: String(localized: "Note"), capitals: .sentences, long: true)
+        case .simplefin where !claiming: Field(placeholder: String(localized: "Setup Token"))
         default: nil
         }
     }
@@ -556,6 +572,17 @@ struct HomeAddChat: View {
                     .focused($focused)
             }
             .padding(.vertical, DS.Space.s3)
+            // A token is copied, never typed: one tap pastes it and links.
+            if !ready, stage == .simplefin, UIPasteboard.general.hasStrings {
+                PasteButton(payloadType: String.self) { strings in
+                    if let token = strings.first { typed = token; send() }
+                }
+                .labelStyle(.iconOnly)
+                .buttonBorderShape(.circle)
+                .tint(DS.pickInk)
+                .frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min)
+                .padding(.bottom, DS.Space.hair)
+            }
             if ready {
                 Button(action: send) {
                     Image(systemName: "arrow.up")
@@ -586,6 +613,9 @@ struct HomeAddChat: View {
         switch stage {
         case .note:
             keepNote(words)
+        case .simplefin:
+            claim(words)
+            return
         default: break
         }
         // Return puts the keyboard away; the next question brings it straight back.
@@ -610,16 +640,28 @@ struct HomeAddChat: View {
         bridges.bridges.contains { $0.name == name && $0.status != .paused }
     }
 
-    private var linkedNow: Bool {
-        guard case .linking(let app) = stage else { return false }
-        return isYours(app)
+    /// The app being linked, on its own page or here.
+    private var linking: String? {
+        switch stage {
+        case .linking(let app): app
+        case .simplefin: SimpleFINShape.source
+        default: nil
+        }
     }
+
+    private var linkedNow: Bool { linking.map(isYours) ?? false }
 
     /// The app's own sign-in or key page is the one thing that rises over the
     /// thread (`MainSurface.raisedSheet`); an app read from a wallet asks which.
     private func link(_ app: String) {
         if isYours(app) { close { adding.openApp(app) }; return }
         answer(app)
+        if app == SimpleFINShape.source {
+            lines.append(Line(words: String(localized: "SimpleFIN connects your bank")))
+            ask(String(localized: "It's about $1.50 a month, paid to them"), .simplefin)
+            focused = false
+            return
+        }
         switch BridgeRouter.destination(forOffer: app) {
         case .wallet?:
             ask(String(localized: "Which wallet does \(app) use?"), .wallet(app: app))
@@ -634,6 +676,44 @@ struct HomeAddChat: View {
                 back(to: .link)
                 chrome.flash(String(localized: "Couldn't connect \(app)."), tone: .failure)
             }
+        }
+    }
+
+    // MARK: SimpleFIN
+
+    /// **YOUR BANK, SET UP HERE (owner, 2026-12-21: "a simplefin way to set up
+    /// like we do human passport and tacit"):** its site rises over the thread,
+    /// and the Setup Token it gives you is pasted in the field.
+    @ViewBuilder private var simplefin: some View {
+        if claiming {
+            DSSpinner()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel(Text("Claiming the token…"))
+        } else {
+            DSAskButton(word: String(localized: "Open SimpleFIN")) { site = .simplefin }
+            told(String(localized: "Connect your bank there, then paste the Setup Token here"))
+                .padding(.top, DS.Space.s2)
+        }
+    }
+
+    /// The token itself is never said back: it opens your bank's reads.
+    private func claim(_ token: String) {
+        guard !claiming else { return }
+        answer(String(localized: "Setup Token"))
+        typed = ""
+        focused = false
+        claiming = true
+        Task { @MainActor in
+            let outcome = await SimpleFINConnect.connect(token)
+            claiming = false
+            if let sentence = SimpleFINConnect.sentence(outcome) {
+                if stage == .simplefin { lines.append(Line(words: sentence)) }
+                return
+            }
+            // Now yours, which ends the thread (`linkedNow`); its first read follows.
+            SimpleFINWatch.registerBridge(store: bridges)
+            _ = await SimpleFINIngest.refresh(context: modelContext, force: true)
+            SimpleFINWatch.registerBridge(store: bridges)
         }
     }
 
@@ -688,7 +768,7 @@ struct HomeAddChat: View {
         told(String(localized: "No Tacit account yet? Make one at tacit.finance with your co-signer's wallet"))
             .padding(.top, DS.Space.s2)
         if coSigner != nil || DemoMode.isActive {
-            reply(String(localized: "Make it here")) { tacitSite = true }
+            reply(String(localized: "Make it here")) { site = .tacit }
         }
         ShareLink(item: TacitSite.url) {
             bubble(String(localized: "Send the link to your computer"), large: false)
@@ -843,43 +923,27 @@ enum HomeAddFace: View, Equatable {
 private struct HomeAddAccounts: View {
     let head: AnyView
     let pick: (String) -> Void
-    @Environment(BridgeStore.self) private var bridges
     @State private var query = ""
     @FocusState private var focused: Bool
 
-    /// The Linked page's own list and order: every app A–Z, yours ticked.
-    private var names: [(name: String, linked: Bool)] {
+    /// Linked's own list and order. Contacts is Add a contact's.
+    private var names: [String] {
         let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let yours = Set(bridges.bridges.filter { $0.status != .paused }.map(\.name))
-        return BridgeCatalog.offers.filter { SettingsHome.inLibrary($0) }.map(\.name)
-            .filter { typed.isEmpty || $0.localizedCaseInsensitiveContains(typed) }
+        return BridgeCatalog.offers.filter { SettingsHome.inLibrary($0) && $0.name != "Contacts" }.map(\.name)
+            .filter { typed.isEmpty || $0.localizedCaseInsensitiveContains(typed)
+                || LinkKind.word($0).localizedCaseInsensitiveContains(typed) }
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-            .map { ($0, yours.contains($0)) }
     }
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 head
-                ForEach(names, id: \.name) { name, linked in
-                    Button {
-                        DSHaptic.selection()
-                        focused = false
-                        pick(name)
-                    } label: {
-                        DSFeedRow(name: name, line: BridgeCatalog.category(forSource: name).map { Text(verbatim: $0) }) {
-                            BridgeIcon(name: name, size: DS.Face.row, circular: true)
-                        } trailing: {
-                            Image(systemName: linked ? "checkmark" : "plus").dsGlyph(.body)
-                                .foregroundStyle(linked ? DS.textTertiary : DS.pickInk)
-                        }
-                        .frame(minHeight: DSFeed.headHeight)
-                        .padding(.vertical, FeedScreen.rowAir)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(RowPress())
-                    .padding(.horizontal, DS.Space.s4)
+                LinkList(names: names) { name in
+                    focused = false
+                    pick(name)
                 }
+                .padding(.horizontal, DS.Space.s4)
             }
             .padding(.bottom, DS.Space.trayFoot)
         }

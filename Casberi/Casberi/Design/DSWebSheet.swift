@@ -107,6 +107,16 @@ struct DSWebSheet: View {
 }
 
 #if !targetEnvironment(macCatalyst)
+/// Done closes this page alone: Safari's own dismissal goes nowhere, and the
+/// presenter clears its item (`onDone`). Both ran, and the second closed what
+/// stood under the page (seen 2026-12-21: the + went with SimpleFIN's site).
+private final class SafariPage: SFSafariViewController {
+    override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+        if presentedViewController != nil { super.dismiss(animated: flag, completion: completion) }
+        else { completion?() }
+    }
+}
+
 private struct SafariView: UIViewControllerRepresentable {
     let url: URL
     let onDone: () -> Void
@@ -117,7 +127,7 @@ private struct SafariView: UIViewControllerRepresentable {
         let config = SFSafariViewController.Configuration()
         // The reader and the bar-collapse are for articles. This is a form.
         config.entersReaderIfAvailable = false
-        let controller = SFSafariViewController(url: url, configuration: config)
+        let controller = SafariPage(url: url, configuration: config)
         controller.dismissButtonStyle = .done
         controller.delegate = context.coordinator
         // THE PHONE'S OWN APPEARANCE, never the app's theme. The sheet reads

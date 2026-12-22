@@ -1419,9 +1419,10 @@
   },
   {
    "covers": [
-    "Screens/HomeAddChat.swift:tacitSite"
+    "Screens/HomeAddChat.swift:site#tacit",
+    "Screens/HomeAddChat.swift:site#simplefin"
    ],
-   "why": "tacit.finance in Safari's own sheet (DSWebSheet), from the +'s Add your Tacit account: a remote site the sweep's demo does not load, and the demo already has a Tacit account"
+   "why": "tacit.finance and SimpleFIN Bridge, each in its own sheet from the +'s Add your Tacit account and Link an account: remote sites the sweep's demo does not load, and the demo already has both"
   }
  ]
 }

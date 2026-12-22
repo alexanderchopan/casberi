@@ -270,35 +270,8 @@ struct SettingsHome: View {
 
     // MARK: - Apps
 
-    private var appList: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(allApps, id: \.self) { appRow($0) }
-        }
-    }
-
-    private func appRow(_ name: String) -> some View {
-        Button {
-            DSHaptic.selection()
-            openFromFolder(name)
-        } label: {
-            // **ONE ROW WITH TRACK A SUBSCRIPTION (2026-12-20, owner: "more
-            // cohesive w/ subscriptions"):** the mark, the name, a grey line
-            // under it, a + to add and a grey check once it is yours; the
-            // word "Linked" is retired.
-            DSFeedRow(name: name, line: BridgeCatalog.category(forSource: name).map { Text(verbatim: $0) }) {
-                BridgeIcon(name: name, size: DS.Face.row, circular: true)
-            } trailing: {
-                let linked = isYours(name)
-                Image(systemName: linked ? "checkmark" : "plus")
-                    .dsGlyph(.body)
-                    .foregroundStyle(linked ? DS.textTertiary : DS.pickInk)
-                    .dsSymbolSwap(linked)
-            }
-            .frame(minHeight: DSFeed.headHeight)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-    }
+    /// The one list, the +'s too (`LinkList`).
+    private var appList: some View { LinkList(names: allApps) { openFromFolder($0) } }
 
     /// The page's list: every app, A–Z.
     private var allApps: [String] {

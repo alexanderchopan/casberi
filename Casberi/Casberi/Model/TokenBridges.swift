@@ -117,7 +117,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
              .dodoPayments:
             String(localized: "Get your API key")
         case .wise:      String(localized: "Get your API token")
-        case .simplefin: String(localized: "Get a Setup Token")
+        case .simplefin: String(localized: "Open SimpleFIN")
         }
     }
 
@@ -161,8 +161,8 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         // (prd §1663), and the order because a token made before any bank
         // is connected reads nothing.
         case .simplefin: [
-            "A SimpleFIN subscription, paid to them",
-            "Connect your banks there first"]
+            "About $1.50 a month, paid to them",
+            "Connect your bank there, then make a Setup Token"]
         // The six scopes are NOT named here — the checklist directly beneath
         // this step is the list, and naming them twice on one screen is §220's
         // "a step that was already on screen twice" (user, seeing the built
