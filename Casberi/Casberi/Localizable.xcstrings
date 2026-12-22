@@ -4651,6 +4651,34 @@
         }
       }
     },
+    "The fee is too big for that amount. Try a larger one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comisión es demasiado alta para esa cantidad. Prueba con una mayor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その金額には手数料が高すぎます。もう少し大きい金額にしてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 금액에는 수수료가 너무 큽니다. 더 큰 금액으로 시도하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对这个金额来说费用太高。请换个更大的金额"
+          }
+        }
+      }
+    },
     "The link could not be read" : {
       "localizations" : {
         "es" : {

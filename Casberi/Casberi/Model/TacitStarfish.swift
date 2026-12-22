@@ -1286,6 +1286,9 @@ final class TacitStarfish {
         if let f = error as? TacitEngineWire.Failure {
             if f.name == "Tor" { return String(localized: "Tor could not connect") }
             if f.name == "Silent" { return String(localized: "Starfish didn't answer. Try again, or send it through Ethereum from Tacit's list") }
+            // Tacit's wallet refuses a fee over 5% of the amount (TAC has no
+            // floor under that, so about 14 TAC is the least it takes).
+            if f.message.contains("more than this page pays") { return String(localized: "The fee is too big for that amount. Try a larger one") }
             if f.message.contains("still landing") { return String(localized: "Wait for your last Starfish move to land") }
             if f.message.contains("name could not") || f.name == "BadAddress" { return String(localized: "That name or address could not be checked") }
         }
