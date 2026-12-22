@@ -65,6 +65,18 @@ by reasoning about the layout. Reasoning had three plausible wrong answers ready
 (`dsAdaptiveContentWidth`, the pager's `pagerFrame`, a room snapshot). The same recording,
 re-run after the fix, is the proof: zero narrow frames, the `List` born at 402.
 
+## A `List`'s scroll area takes its HEIGHT in steps at a busy launch (2026-12-22)
+
+**Symptom.** Home's money card stood cut through its second row for 0.2 to 1 s of a cold launch, then everything under it appeared at once (the owner: "home page loads terribly now").
+
+**What it is not.** Not the card, and not its cell: both measured their full height (356 and 366) from the first pass. Not rows arriving late: the card had all four.
+
+**What it is.** The `List`'s SwiftUI frame was 778 at once, but `onScrollGeometryChange` read the collection view's `containerSize.height` as 168, then 265, then 874, up to a second apart while the launch's ingest held the main actor. The scroll view clips to it.
+
+**The fix.** `FeedScreen.listFrame` keeps Home at opacity 0 until the container has the list's height (`homeSeated`), with a 1.5 s give-up. With it, the head holds its skeleton until the launch's first holdings read lands (`homeFirstReadOut`), so private money alone never stands as the balance for two seconds before the public read redraws every row.
+
+**How it was found.** Four size probes (card, cell, list, scroll geometry) in one launch log beside a recording. Reasoning from the picture had blamed the cell twice.
+
 ## `onAppear`/`onDisappear` in a `List` track CELL RECYCLING, not the viewport (prd §864, 2026-09-20)
 
 A row's lifecycle callbacks fire when the collection view creates and releases its cell,

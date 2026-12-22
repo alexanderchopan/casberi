@@ -245,7 +245,7 @@ extension FeedScreen {
     /// portfolio, private places or apps holding a dollar keep the card,
     /// its views and its rows, never a bare figure.
     var homeHoldsOffPublic: Bool {
-        guard homeHeadShown, !homeBare else { return false }
+        guard homeHeadShown, !homeBare, !homeFirstReadOut else { return false }
         return homeSides.privateUSD + homeAppsUSD >= 1
     }
 
@@ -256,9 +256,18 @@ extension FeedScreen {
     /// itself: the balance's line and as many side lines as stood last time
     /// (`HomeHeadShape`), as grey bars.
     var homeReadingHead: Bool {
-        !homePlated && holdingsReads > 0 && !walletAccountSlots.allSatisfy(\.id.isEmpty)
+        !homePlated && (holdingsReads > 0 || homeFirstReadOut) && !walletAccountSlots.allSatisfy(\.id.isEmpty)
             && !(walletOnlyYourEmptyAccount || homeNewHere)
     }
+
+    /// **HOME ARRIVES WHOLE (owner, 2026-12-22: "home page loads terribly
+    /// now").** Private places and linked apps are read from the phone at
+    /// once and the public read lands a second or two later, so a launch with
+    /// no kept reading drew the private money alone as the balance, then
+    /// redrew every figure and row when the rest landed. Until this launch's
+    /// first read is in, the head keeps its skeleton, which already stands in
+    /// the card's last shape. A read that hangs gives way after a moment.
+    var homeFirstReadOut: Bool { portfolio == nil && !homeFirstRead }
 
     /// The Wallet holds your account alone, made on this install.
     var homeNewHere: Bool {

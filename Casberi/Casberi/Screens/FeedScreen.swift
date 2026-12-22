@@ -150,6 +150,10 @@ struct FeedScreen: View {
     @State var walletDustOpen: Set<String> = []
     /// Whether Home's cards run past the screen on their own (2026-12-19).
     @State private var homeOverflows = false
+    /// Home's scroll area has reached the list's height (`listFrame`).
+    @State private var homeSeated = false
+    @State private var homeListHeight: CGFloat = 0
+    @State private var homeScrollHeight: CGFloat = 0
 
     /// Source-scoped since 2026-07-21 (perf audit): the pager keeps every
     /// neighbor page MOUNTED (doc above), so an unfiltered `@Query` here used
@@ -655,6 +659,8 @@ struct FeedScreen: View {
     /// lane behind every other Zerion read, for many seconds; until it lands
     /// the box says it is reading, never "Nothing held".
     @State var holdingsReads = 0
+    /// This launch's first holdings read has landed, or was given up on (`homeFirstReadOut`).
+    @State var homeFirstRead = false
     /// The tokens hidden from Holdings (`HiddenTokens`), held here so a hide
     /// redraws the list, the map and the total at once.
     @State var walletHidden: HiddenTokens.Choice = HiddenTokens.current
@@ -1628,6 +1634,27 @@ struct FeedScreen: View {
         // "3 yes fix", of the Wallet's Subscriptions and Track a subscription).
         .safeAreaPadding(.top, inSheet || roomBoxPlace == .paneBox ? 0 : DSDemoMark.screenClearance)
         .listStyle(.plain)
+        // **HOME IS SEEN ONCE ITS SCROLL AREA IS WHOLE (owner, 2026-12-22:
+        // "home page loads terribly now").** The collection view under a
+        // `List` takes its height a step at a time while a launch is busy
+        // (measured: 168, 265, then 874 points, up to a second apart), so the
+        // money card drawn in the first pass stood cut through its second
+        // row until the rest arrived. Nothing is shown until the area has the
+        // list's own height; a moment later it is shown whatever it reads.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall in
+            homeListHeight = tall
+            if !homeSeated, tall > 0, homeScrollHeight >= tall - 1 { homeSeated = true }
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, tall in
+            homeScrollHeight = tall
+            if !homeSeated, homeListHeight > 0, tall >= homeListHeight - 1 { homeSeated = true }
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(1.5))
+            homeSeated = true
+        }
+        .opacity(homeHeadShown && !homeSeated ? 0 : 1)
+        .animation(DS.Motion.swap, value: homeSeated)
         // The List adds nothing between Sections (prd §1386): a panel is
         // three of them, and the gap is `DSRoomChassis.sectionGap`, once.
         .listSectionSpacing(0)

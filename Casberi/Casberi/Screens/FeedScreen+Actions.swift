@@ -367,9 +367,18 @@ extension FeedScreen {
             portfolioScope = scopeKey
             WalletPerf.openDrew()
         }
+        if !homeFirstRead {
+            // Never the skeleton for long: a read waiting on Tor lets what
+            // the phone already knows stand.
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2.5))
+                homeFirstRead = true
+            }
+        }
         holdingsReads += 1
         Task { @MainActor in
             defer { holdingsReads -= 1 }
+            defer { homeFirstRead = true }
             let reading = await WalletIngest.portfolioReading(scopeTo: scope, only: only, excluding: excluding)
             var read = reading.read
             #if DEBUG
