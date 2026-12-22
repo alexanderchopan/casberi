@@ -6,7 +6,7 @@
 cd "${0:A:h}"
 WRITE_RECORD=1 node mainnet-sim.mjs || { echo "MAINNET SIM FAILED"; exit 1; }
 tmp=$(mktemp)
-for m in devkeys value proof notowner wethwithdraw recipient openclears relayedagain nocounts freshgas usdcgas transferto usdtzero swapfloor swapzap; do
+for m in devkeys value proof notowner wethwithdraw recipient openclears relayedagain nocounts freshgas usdcgas transferto usdtzero swapfloor swapzap swapundeclared; do
   case $m in
     devkeys|value|proof) s=eth ;;
     notowner|wethwithdraw) s=ragequit ;;
@@ -16,7 +16,7 @@ for m in devkeys value proof notowner wethwithdraw recipient openclears relayeda
     usdcgas) s=freshusdc ;;
     transferto) s=transfer ;;
     usdtzero) s=usdt ;;
-    swapfloor|swapzap) s=swap ;;
+    swapfloor|swapzap|swapundeclared) s=swap ;;
   esac
   if node mainnet-sim.mjs $s --mutate $m > $tmp 2>&1; then
     echo "mutation $m: caught ($(grep -m1 FAILED $tmp | cut -c1-160))"

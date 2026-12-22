@@ -373,6 +373,14 @@ if (MUTATION === 'openclears') {
   if (!src.includes(cut)) throw new Error('the nocounts mutation found nothing to change');
   writeFileSync(join(here, 'src/.engine-mutated.js'), src.replace(cut, ''));
   await import('./src/.engine-mutated.js');
+} else if (MUTATION === 'swapundeclared') {
+  // The engine as it was before 2026-12-22: a swap's quote that names neither
+  // its deposit back into the pool nor its notes, priced about 1.2M gas short.
+  const src = readFileSync(join(here, 'src/engine.js'), 'utf8');
+  const cut = '{ ...body, ...this.acct.swapDeclares }';
+  if (!src.includes(cut)) throw new Error('the swapundeclared mutation found nothing to change');
+  writeFileSync(join(here, 'src/.engine-mutated.js'), src.replace(cut, 'body'));
+  await import('./src/.engine-mutated.js');
 } else if (MUTATION === 'relayedagain') {
   // The engine as it was before 2026-11-27: a note handed to the relayer
   // stays ACTIVE until discover sees it spent, so Max's next send picks it
@@ -880,6 +888,7 @@ for (const name of SCENARIOS) {
         await approveStandIn([d.labelHash]);
         await engine('discover');
         const half = budget / 2n;
+        const asked = quoteCaptured.length;
         const q = await engine('quoteSwap', { from, to, amount: toHex(half) });
         say(`  ${label}: quoted in ${q.ms} ms; sells ${BigInt(q.sold)}, gets ${BigInt(q.gets)} (LI.FI's own estimate ${BigInt(q.marketGets)})`);
         const refused = await engine('prepareSwap', { from, to, amount: toHex(half), atLeast: toHex(MUTATION === 'swapfloor' ? 0n : BigInt(q.gets) * 2n) }).then(() => null, (e) => e.engine?.name);
@@ -889,6 +898,11 @@ for (const name of SCENARIOS) {
         const sentTx = await engine('relay', { handle: p.handle });
         const sent = relayCaptured.at(-1);
         if (relayCaptured.length !== before + 1 || sent.kind !== 'swap') throw new Error('the swap was not handed over');
+        // Every quote on the way declared what the relayer refuses a relay
+        // over: the deposit back into the pool, and the notes the proof spends.
+        const quotes = quoteCaptured.slice(asked).filter((b) => b.outputToken);
+        const short = quotes.filter((b) => b.deposit !== 'yield' || b.inputs !== sent.inputNullifierNumber);
+        if (!quotes.some((b) => b.commit) || short.length) throw new Error(`${short.length} of ${quotes.length} swap quotes left out the deposit or the ${sent.inputNullifierNumber} notes spent`);
         const pool = ETHEREUM.yield.find((y) => y.underlying === from || (y.native && from === ETH));
         const args = [proofArg(sent), { processor: ETHEREUM.relaySwaps, data: sent.signedSwapCommitment.data }, sent.noteData.map((n) => ({ hint: n.hint, data: n.data })),
           MUTATION === 'swapzap' ? ETHEREUM.yield.find((y) => y !== pool).zap : pool.zap];

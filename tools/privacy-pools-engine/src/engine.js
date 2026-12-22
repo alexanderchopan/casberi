@@ -149,6 +149,7 @@ async function session(route, acct = account) {
     .withKeystoreManager(acct.keystore)
     .withHashService(acct.hash)
     .withRpcInteractor(acct.rpc)
+    .withHttpClient(new SwapQuoteClient(acct))
     .withNoteManager(acct.notes)
     .withCircuitArtifacts(artifacts)
     .withProofService(new ProofService({ circuitArtifacts: artifacts, groth16Prover: timedProver }, { logger: log }));
@@ -220,6 +221,21 @@ function activeNotes(tokenId) {
 // them; the SDK's session quotes carry their own.
 function withdrawCounts(notes) {
   return { inputs: notes.length, outputs: new Set(notes.map((n) => String(n.label))).size };
+}
+
+// **WHAT A SWAP'S QUOTE LEAVES OUT (2026-12-22).** 0xBow's relayer prices a
+// swap that ends in a deposit back into the pool (`deposit: 'yield'`, about
+// 1.2M gas) and each note past the first (`inputs`), and refuses a relay that
+// takes more than its quote declared. SDK 1.1.0 sends neither, so every swap
+// was quoted about 1.2M gas short; 1.2.0 sends both and is not on npm
+// (v2-monorepo c06c4b98). Added here to the request itself, the same on the
+// first quote and the signed one. Drop it when the SDK is 1.2.0 or later.
+class SwapQuoteClient extends HTTPClient {
+  constructor(acct) { super(); this.acct = acct; }
+  post(url, body, ...rest) {
+    const swap = /\/v1\/quote\/[^/]+\/\d+\/swap$/.test(url);
+    return super.post(url, swap ? { ...body, ...this.acct.swapDeclares } : body, ...rest);
+  }
 }
 
 function notesFor(tokenId, commitments) {
@@ -382,6 +398,8 @@ async function estimateSwap({ from, to, amount, upTo = false }) {
   const ask = { relayerInfo: swapRelayer(), amount: hex(shares), tokenId: a.share, outputToken: b.share };
   const quotes = account.swapQuotes;
   quotes.exact = null;
+  // The notes `prepareSwap` hands over, so the quote prices what is spent.
+  account.swapDeclares = { inputs: inputsFor(a.share, shares).length, deposit: 'yield' };
   const estimate = await s.estimateReshieldAmount(ask);
   const target = toYieldSwapDepositTarget(s.yieldFor(b.share));
   const first = BigInt(estimate.totalDepositCost), net = BigInt(estimate.netSwapAmount), most = BigInt(estimate.estimatedOutput);
