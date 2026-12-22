@@ -6,8 +6,11 @@ import SwiftUI
 ///
 /// Optional environment only (prd §872).
 struct NewContactSheet: View {
-    /// After the person is kept and the sheet has closed.
-    var onSaved: () -> Void = {}
+    /// The Add thread says it in its own bubble instead.
+    var flashes = true
+    /// After the person is kept and the sheet has closed: the name, and what
+    /// reaches them.
+    var onSaved: (String, String) -> Void = { _, _ in }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(ShellChrome.self) private var chrome: ShellChrome?
@@ -48,8 +51,8 @@ struct NewContactSheet: View {
             return
         }
         // The success flash carries the one buzz (prd §1587).
-        chrome?.flash(String(localized: "Added \(name.trimmingCharacters(in: .whitespaces))."), tone: .success)
+        if flashes { chrome?.flash(String(localized: "Added \(name.trimmingCharacters(in: .whitespaces))."), tone: .success) }
         dismiss()
-        onSaved()
+        onSaved(name.trimmingCharacters(in: .whitespaces), reach)
     }
 }

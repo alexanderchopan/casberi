@@ -194,6 +194,9 @@ the choices.
   payments, Add a note. Verbs, because each is your reply. Add your Tacit account
   stands before the note until yours is added; the goal and Round-ups wait until
   you have an account.
+- **Add a contact** is Contacts itself, in the chat: import, New contact and
+  everyone you have, with its search at the foot (owner, 2026-12-21: "we have
+  contacts today … that should be embedded here"). New contact is its own tray.
 - **It ends on the thing itself,** with its own face: "Netflix renews on Friday,
   $15". Never "Done". Under it, Add another.
 - **Link an account** lists what you can still link A–Z, then what you have. Only
@@ -201,7 +204,7 @@ the choices.
   "Coinbase is linked". An app read from a wallet asks which wallet.
 - **Add a note** shows your last three and opens them there; All notes leads to
   Notes. **Settings** is a small word across from the ✕, for now (owner,
-  2026-12-21). Co-signers, backup and importing an address book stay in Settings.
+  2026-12-21). Co-signers and backup stay in Settings.
 - **Money is not in the +:** it comes in through Move.
 - It breathes on the first two Home openings of a new account.
 

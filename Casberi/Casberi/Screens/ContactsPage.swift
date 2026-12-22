@@ -25,36 +25,89 @@ struct ContactsPage: View {
     @State private var sheet: ContactsSheet?
     @State private var revision = 0
     @FocusState private var searchFocused: Bool
+    /// Just kept, told to the thread once its tray is down.
+    @State private var kept: (name: String, reach: String)?
+
+    /// Standing in the Add thread, under what was said (`HomeAddChat`): the
+    /// same two ways in and the same list, its field at the foot.
+    private var head: AnyView?
+    /// The person kept there and what reaches them: the thread ends on them.
+    private var added: ((String, String) -> Void)?
+    init(query: String = "") { self.query = query }
+    func inThread(_ head: AnyView, added: @escaping (String, String) -> Void) -> Self {
+        var copy = self
+        copy.head = head
+        copy.added = added
+        return copy
+    }
 
     private var connected: Bool {
         bridges.bridges.contains { $0.name == "Contacts" && $0.status != .paused }
     }
 
+    private var waysIn: some View {
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
+            if !connected {
+                DSPushRow(title: Text("Import your address book"), opens: false, action: importContacts) {
+                    BridgeIcon(name: "Contacts", size: DS.Face.row)
+                        .frame(width: DS.Mark.row, height: DS.Mark.row)
+                }
+            }
+            DSPushRow(title: Text("New contact"), opens: false, action: { sheet = .newContact }) {
+                Image(systemName: "person.crop.circle.badge.plus")
+                    .dsGlyph(.body, weight: .medium)
+                    .foregroundStyle(DS.brandInk)
+                    .frame(width: DS.Mark.row, height: DS.Mark.row)
+            }
+        }
+    }
+
+    private var everyone: some View {
+        AddressesSection(query: typed, scope: $scope,
+                         openPlan: { id in sheet = .plan(id) })
+            .id(revision)
+    }
+
     var body: some View {
+        Group {
+            if let head { thread(head) } else { page }
+        }
+        .onAppear { if typed.isEmpty { typed = query } }
+        // One sheet at a time (prd §1238): inside a sheet these push.
+        .modifier(DSOneSheet(route: $sheet, pushes: { _ in head == nil && route.sheet != nil },
+                             raised: { content($0) },
+                             pushed: { content($0).environment(\.dsInPane, true) }))
+    }
+
+    private func thread(_ head: AnyView) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                head
+                VStack(alignment: .leading, spacing: 0) {
+                    waysIn
+                    everyone
+                }
+                .padding(.horizontal, DS.Space.s4)
+            }
+            .padding(.bottom, DS.Space.trayFoot)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .dsFindField {
+            DSTraySearchField(placeholder: String(localized: "Search"), text: $typed, focus: $searchFocused,
+                              submitLabel: .done) { EmptyView() }
+        }
+    }
+
+    private var page: some View {
         DSTray(title: String(localized: "Contacts"), height: 600) {
             VStack(alignment: .leading, spacing: DS.Space.s4) {
-                VStack(alignment: .leading, spacing: DS.Space.s1) {
-                    if !connected {
-                        DSPushRow(title: Text("Import your address book"), opens: false, action: importContacts) {
-                            BridgeIcon(name: "Contacts", size: DS.Face.row)
-                                .frame(width: DS.Mark.row, height: DS.Mark.row)
-                        }
-                    }
-                    DSPushRow(title: Text("New contact"), opens: false, action: { sheet = .newContact }) {
-                        Image(systemName: "person.crop.circle.badge.plus")
-                            .dsGlyph(.body, weight: .medium)
-                            .foregroundStyle(DS.brandInk)
-                            .frame(width: DS.Mark.row, height: DS.Mark.row)
-                    }
-                }
+                waysIn
                 DSSlabField(placeholder: String(localized: "Search"),
                             text: $typed, actionLabel: "",
                             focus: $searchFocused,
                             glyph: "magnifyingglass", clearable: true,
                             size: .slab, submitLabel: .search, action: {})
-                AddressesSection(query: typed, scope: $scope,
-                                 openPlan: { id in sheet = .plan(id) })
-                    .id(revision)
+                everyone
             }
         }
         .environment(\.dsInPane, true)
@@ -62,11 +115,6 @@ struct ContactsPage: View {
         .environment(\.dsTitleBack, route.sheet == nil && SettingsHome.bandSearches
                      ? DSTitleBack(word: String(localized: "Settings"), action: { route.goBack() }) : nil)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .onAppear { if typed.isEmpty { typed = query } }
-        // One sheet at a time (prd §1238): inside a sheet these push.
-        .modifier(DSOneSheet(route: $sheet, pushes: { _ in route.sheet != nil },
-                             raised: { content($0) },
-                             pushed: { content($0).environment(\.dsInPane, true) }))
     }
 
     /// With the environment a Catalyst sheet does not inherit (prd §872).
@@ -74,7 +122,16 @@ struct ContactsPage: View {
         Group {
             switch raised {
             // The close redraws the list with the person in it.
-            case .newContact: NewContactSheet { revision += 1 }
+            case .newContact:
+                NewContactSheet(flashes: added == nil) { name, reach in
+                    revision += 1
+                    kept = (name, reach)
+                }
+                .onDisappear {
+                    guard let person = kept else { return }
+                    kept = nil
+                    added?(person.name, person.reach)
+                }
             // A biller's plan opens the Wallet's sheet for it (prd §1275).
             case .plan(let id): SubscriptionSheet(id: id).dsRaisedStack()
             }

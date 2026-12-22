@@ -2035,6 +2035,34 @@
         }
       }
     },
+    "Here are your contacts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estos son tus contactos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連絡先はこちらです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연락처 목록이에요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是你的联系人"
+          }
+        }
+      }
+    },
     "Hidden among" : {
       "localizations" : {
         "es" : {
@@ -312713,34 +312741,6 @@
         }
       }
     },
-    "What's %@'s email or address?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Cuál es el correo o la dirección de %@?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@さんのメールまたはアドレスは？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@님의 이메일이나 주소는 무엇인가요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 的邮箱或地址是什么？"
-          }
-        }
-      }
-    },
     "How often?" : {
       "localizations" : {
         "es" : {
@@ -312793,34 +312793,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "到什么时候？"
-          }
-        }
-      }
-    },
-    "That's not an email, an address or a name like vitalik.eth." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eso no es un correo, una dirección ni un nombre como vitalik.eth."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "メール、アドレス、vitalik.ethのような名前ではありません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이메일, 주소 또는 vitalik.eth 같은 이름이 아니에요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这不是邮箱、地址或像 vitalik.eth 这样的名称。"
           }
         }
       }
@@ -313129,34 +313101,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你关注了 %lld 个钱包，已达上限。"
-          }
-        }
-      }
-    },
-    "What's their name?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Cómo se llama?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お名前は？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이름이 무엇인가요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "对方叫什么名字？"
           }
         }
       }

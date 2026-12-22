@@ -26,7 +26,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
     /// What Casberi asks next.
     @MainActor var ask: String {
         switch self {
-        case .contact: String(localized: "What's their name?")
+        case .contact: String(localized: "Here are your contacts")
         case .follow: String(localized: "Whose wallet?")
         case .link: String(localized: "Which app or bank?")
         case .subscription: String(localized: "What do you pay for?")
@@ -114,8 +114,7 @@ struct HomeAddChat: View {
     /// Where the conversation stands: the question last asked.
     enum Stage: Equatable {
         case menu
-        case contact, reach(name: String), named(reach: String)
-        case follow
+        case contact, follow
         case link, linking(app: String), wallet(app: String)
         case subscription, price(SubscriptionAddTray.Pick)
         case cadence(SubscriptionAddTray.Pick, Double)
@@ -317,6 +316,8 @@ struct HomeAddChat: View {
     @ViewBuilder private var thread: some View {
         Group {
             switch stage {
+            case .contact:
+                ContactsPage().inThread(said, added: contactKept)
             case .follow, .wallet:
                 WalletFollowSheet().inThread(said) { address, name in
                     answer(name)
@@ -580,15 +581,11 @@ struct HomeAddChat: View {
         var keyboard: UIKeyboardType = .default
         var capitals: TextInputAutocapitalization = .never
         var lead: String? = nil
-        var pastes = false
         var long = false
     }
 
     private var field: Field? {
         switch stage {
-        case .contact: Field(placeholder: String(localized: "Name"), capitals: .words)
-        case .named: Field(placeholder: String(localized: "Name"), capitals: .words)
-        case .reach: Field(placeholder: String(localized: "Email or address"), keyboard: .emailAddress, pastes: true)
         case .price, .goal: Field(placeholder: String(localized: "0"), keyboard: .decimalPad, lead: "$")
         case .note: Field(placeholder: String(localized: "Note"), capitals: .sentences, long: true)
         default: nil
@@ -639,16 +636,6 @@ struct HomeAddChat: View {
                 .accessibilityLabel(Text("Send"))
                 .padding(.bottom, DS.Space.s1)
                 .transition(.opacity)
-            } else if field.pastes, UIPasteboard.general.hasStrings {
-                // The system's paste: no "Allow Paste" question (prd §1587).
-                PasteButton(payloadType: String.self) { strings in
-                    if let words = strings.first { typed = words }
-                }
-                .labelStyle(.iconOnly)
-                .buttonBorderShape(.circle)
-                .tint(DS.pickInk)
-                .frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min)
-                .padding(.bottom, DS.Space.s1)
             }
         }
         .padding(.leading, DS.Space.s4)
@@ -664,18 +651,6 @@ struct HomeAddChat: View {
         guard ready else { return }
         let words = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         switch stage {
-        case .contact:
-            answer(words)
-            // An address pasted first is kept, and the name asked after it.
-            if NewContact.reach(words) != nil {
-                ask(String(localized: "What's their name?"), .named(reach: words))
-            } else {
-                ask(String(localized: "What's \(words)'s email or address?"), .reach(name: words))
-            }
-        case .named(let reach):
-            keepContact(words, reach, said: words)
-        case .reach(let name):
-            keepContact(name, words)
         case .price(let pick):
             guard let amount = Self.price(words) else { return }
             answer(amount == 0 ? SubscriptionWords.free : Self.money(amount, "USD"))
@@ -696,23 +671,12 @@ struct HomeAddChat: View {
 
     // MARK: A contact
 
-    /// `said` is the answer when it was not the address: the name, asked last.
-    private func keepContact(_ name: String, _ words: String, said: String? = nil) {
-        let reach = NewContact.reach(words)
-        var address: String?
-        if case .wallet(let it)? = reach { address = it }
-        answer(said ?? address.map { AddressTail.short($0) } ?? words)
-        typed = ""
-        guard reach != nil else {
-            lines.append(Line(words: String(localized: "That's not an email, an address or a name like vitalik.eth.")))
-            return
-        }
-        guard !DemoMode.isActive else {
-            lines.append(Line(words: String(localized: "Adding works once you leave the demo.")))
-            return
-        }
-        guard NewContact.save(name: name, reach: words) else { return }
-        finish(address.map { .wallet($0) } ?? .person(name), Text("\(HomeThread.figure(name)) is in your contacts"))
+    /// Kept from New contact, on the Contacts you already have.
+    private func contactKept(_ name: String, _ reach: String) {
+        var face = HomeAddFace.person(name)
+        if case .wallet(let address)? = NewContact.reach(reach) { face = .wallet(address) }
+        answer(name)
+        finish(face, Text("\(HomeThread.figure(name)) is in your contacts"))
     }
 
     // MARK: An account
