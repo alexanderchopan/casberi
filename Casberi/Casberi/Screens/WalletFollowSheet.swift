@@ -285,6 +285,10 @@ struct WalletFollowSheet: View {
     }
 
     private func follow(_ target: WalletFollow.Target) {
+        if let added, following.contains(WalletFollowSuggest.key(target.address)) {
+            added(target.address, target.label.isEmpty ? WalletStore.shortAddress(target.address) : target.label)
+            return
+        }
         guard !DemoMode.isActive else {
             chrome?.flash(String(localized: "Following works once you leave the demo."))
             return

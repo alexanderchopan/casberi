@@ -208,7 +208,7 @@ the choices.
   end of Following. Who you deal with most, then your other names, one line
   each with Contacts' own faces; a typed name finds your own people before it
   is looked up. The whole row follows. In the + that is your answer and the
-  chat ends on it; from Following it stays open and each + turns to a tick.
+  chat ends on it, a bubble that opens the wallet's page; from Following it stays open and each + turns to a tick.
   Connect a wallet stands under the names.
 - **It ends on the thing itself,** with its own face: "Netflix renews on Friday,
   $15". Never "Done". Under it, Add another.

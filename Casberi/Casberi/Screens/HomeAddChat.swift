@@ -429,19 +429,26 @@ struct HomeAddChat: View {
     /// **IT ENDS ON THE THING ITSELF (owner, 2026-12-21),** said with its own
     /// face, never "Done"; and the way to add one more of the same.
     @ViewBuilder private func done(_ face: HomeAddFace?, _ words: Text) -> some View {
-        HStack(alignment: .bottom, spacing: DS.Space.s2) {
-            if let face {
-                face.frame(width: DS.Mark.row, height: DS.Mark.row).accessibilityHidden(true)
+        // Someone you follow has a page, so the bubble opens it (owner,
+        // 2026-12-21); a > says so, as on Home.
+        if case .wallet(let address) = face {
+            HomeTold(words: words, said: String(localized: "Following \(lines.last?.words ?? "")"),
+                     open: { close { chrome.landOnAccount(address) } }) { face }
+        } else {
+            HStack(alignment: .bottom, spacing: DS.Space.s2) {
+                if let face {
+                    face.frame(width: DS.Mark.row, height: DS.Mark.row).accessibilityHidden(true)
+                }
+                words.dsText(.body20).foregroundStyle(DS.newsInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, DSThreadBubble.padH)
+                    .padding(.vertical, DSThreadBubble.padV)
+                    .background(DSBubble.quiet, in: DSBubble.says())
+                Spacer(minLength: 0)
             }
-            words.dsText(.body20).foregroundStyle(DS.newsInk)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, DSThreadBubble.padH)
-                .padding(.vertical, DSThreadBubble.padV)
-                .background(DSBubble.quiet, in: DSBubble.says())
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
         if let item, [.contact, .follow, .link, .subscription, .watch, .note].contains(item) {
             quiet(String(localized: "Add another")) { choose(item) }
         }
