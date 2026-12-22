@@ -2115,6 +2115,10 @@ body { overflow-x: clip; }
 #catalog .cat-grid .ai { width: 36px; height: 36px; border-radius: 9.5px; flex: none; }
 #catalog .cat-grid .mini-cell > span, #catalog .cat-grid .also-cell > span { display: block; position: static;
   font-size: 15.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* banks and cards the list doesn't name come in through SimpleFIN: said once, under Links */
+#catalog .cat-more { margin: 18px 0 0; font-size: 15.5px; font-weight: 500; color: #8b93a1; }
+#catalog .cat-more b { color: var(--ink); font-weight: 650; }
+#catalog .cat-more .ai { display: inline-block; width: 22px; height: 22px; border-radius: 6px; vertical-align: -5px; margin: 0 6px 0 3px; }
 @media (max-width: 480px) {
   #catalog .cat-groups { gap: 34px; margin-top: 26px; }
   #catalog .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }

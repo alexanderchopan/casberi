@@ -17,7 +17,7 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 ## The hero marquee is gone (2026-12-22)
 
 - The `.rain` div of app tiles in `website/index.html` is removed. It had been hidden (`display: none`) since the film took the hero, and its 27 inlined tiles were 43% of the page's bytes. So a new app no longer needs a marquee tile on the website (rule of 2026-07-08, part 1): it needs its `#catalog` cell and its `.ai-<name>` background. The tap confetti takes its icons from the catalog. `catalog-sync.sh` no longer reads a website marquee.
-- The home page's middle is "What it does." (three blocks, the one-liner's three verbs) and "What it works with." (the catalog). The eleven-row "What's inside." list is gone: it read as jargon, and the detail lives in the docs. A link shared anywhere shows `website/og-<date>.png` (1200×630); rename the file when it changes, so no service serves an old one.
+- The home page is the hero, "What it works with." (the catalog) and the close. The eleven-row "What's inside." list is gone, and so is the three-block "What it does." that replaced it for an hour: the owner found neither useful beside the one-liner and the film. Under Links, one line says a bank or card the list doesn't name connects through SimpleFIN. A link shared anywhere shows `website/og-<date>.png` (1200×630); rename the file when it changes, so no service serves an old one.
 
 ## The docs page is the one source (2026-11-14)
 
