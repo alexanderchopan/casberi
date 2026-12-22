@@ -75,7 +75,6 @@ struct ReceiveCard<Content: View>: View {
     @Environment(\.colorScheme) private var pageScheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.receiveDealRise) private var dealRise
     /// The page that keeps an opening card in view, when one holds the deck.
     @Environment(\.receiveFollow) private var follow
     /// Dealt: the card lies at its overlap. False for the deal's first frame.
@@ -208,11 +207,10 @@ struct ReceiveCard<Content: View>: View {
         } action: { follow?.moved(id, to: $0) }
         .padding(.top, first ? 0 : -overlap)
         // Dealt, a card rises the last of the way into place as it lands.
-        .offset(y: dealt ? 0 : dealRise)
-        .opacity(dealt || dealRise > ReceiveDeck.dealRise ? 1 : 0)
+        .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
         .onAppear {
             guard let deal, !dealt else { return }
-            withAnimation(ReceiveDeck.open.delay(Double(deal) * 0.05)) { dealt = true }
+            withAnimation(ReceiveDeck.open.delay(Double(deal) * ReceiveDeck.dealStep)) { dealt = true }
         }
     }
 
@@ -367,7 +365,6 @@ struct ReceiveTitleCard: View {
     @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
     private var overlap: CGFloat { max(scaledOverlap, ReceiveDeck.minOverlap) }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.receiveDealRise) private var dealRise
     @State private var dealt: Bool
 
     init(_ title: String, figure: Double? = nil, deal: Int? = nil, act: (word: String, run: () -> Void)? = nil,
@@ -419,13 +416,12 @@ struct ReceiveTitleCard: View {
             .accessibilityRemoveTraits(.isButton)
             // In front of its last place, over that card's foot.
             .padding(.top, alone ? -ReceivePocketShape.lip : -overlap)
-            .offset(y: dealt ? 0 : dealRise)
-            .opacity(dealt || dealRise > ReceiveDeck.dealRise ? 1 : 0)
+            .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
             .onAppear {
                 guard let deal, !dealt else { return }
                 // Never dealt under Reduce Motion (spec item 11): it lies at its overlap.
                 if reduceMotion { dealt = true; return }
-                withAnimation(ReceiveDeck.open.delay(Double(deal) * 0.05)) { dealt = true }
+                withAnimation(ReceiveDeck.open.delay(Double(deal) * ReceiveDeck.dealStep)) { dealt = true }
             }
     }
 }
@@ -596,11 +592,14 @@ enum ReceiveDeck {
     /// reveal stops at its lines' full height, so a spring that overshoots
     /// hit that stop at speed and the deck halted dead. This one arrives.
     static let open = Animation.smooth(duration: 0.42)
-    /// How far below its place a dealt card starts: it rises the last of the way.
+    /// How far below its place a dealt card starts: it rises the last of the
+    /// way, `dealStep` after the card before it. **NEVER FROM OUT OF SIGHT
+    /// (owner, 2026-12-22: "things land jittery or rolling"; "keep, but
+    /// tidier"):** Move's cards rose 640pt from behind its verbs and left the
+    /// pockets standing as empty grey blocks. A card is drawn in its pocket
+    /// from the first frame and only settles.
     static let dealRise: CGFloat = 24
-    /// On Move's screen a card starts wholly under the balance and is drawn
-    /// up from behind it (owner, 2026-12-15), so its layout never changes.
-    static let dealFromBehind: CGFloat = 640
+    static let dealStep: Double = 0.03
     /// A credit card's proportion (85.6 × 54 mm) at the phone's deck width.
     static let cardHeight: CGFloat = 216
 }
@@ -691,18 +690,6 @@ enum ReceiveCardTint {
 enum ReceiveFront {
     /// The stack has been dealt this launch (spec item 11): it deals once.
     static var dealt = false
-}
-
-private struct ReceiveDealRiseKey: EnvironmentKey {
-    static let defaultValue: CGFloat = ReceiveDeck.dealRise
-}
-
-extension EnvironmentValues {
-    /// How far below its place a dealt card starts.
-    var receiveDealRise: CGFloat {
-        get { self[ReceiveDealRiseKey.self] }
-        set { self[ReceiveDealRiseKey.self] = newValue }
-    }
 }
 
 private struct ReceiveOnCardKey: EnvironmentKey {

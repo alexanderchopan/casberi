@@ -171,7 +171,6 @@ struct ReceivePlaces: View {
             }
             .padding(.top, privateShown ? DS.Space.s3 : 0)
         }
-        .environment(\.receiveDealRise, behindMove ? ReceiveDeck.dealFromBehind : ReceiveDeck.dealRise)
         .onAppear {
             // Dealt once a launch: from here the stack never moves by itself.
             if dealing { ReceiveFront.dealt = true }
