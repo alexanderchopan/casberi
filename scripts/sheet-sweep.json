@@ -886,7 +886,7 @@
    ],
    "steps": [
     {
-     "hold": "button:^Note, Composer grammar notes"
+     "hold": "button:^Composer grammar notes"
     },
     {
      "tap": "button:=Delete"
@@ -895,7 +895,7 @@
      "tap": "button:=Delete note"
     },
     {
-     "tap": "button:=Folders"
+     "tap": "button:^Folders"
     },
     {
      "tap": "button:^Recently deleted"
