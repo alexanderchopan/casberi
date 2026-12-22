@@ -229,6 +229,8 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-poolCoverMine "<SYMBOL>:<amount>"` — a deposit of yours, three days old, in Send's count, so a leak line and its fix show (`PoolCover`)
 - `-privateCoverSample go|back|stay` — with `-openMove YES -moveToPrivate YES`, walk the amount's dots (review, proof, proven, every 11s) with nothing sent (NSLogs `privateCover:`)
 - `-homeStampSample <hours>[|reading]` — Home's balance read that long ago, so "as of 4h ago" stands across from the change
+- `-homeBackupAsk YES` — Home says your account isn't backed up, in a demo that is, so the ask, its reply and Not now can be seen
+- `-homeAtRest YES` — Home with nothing waiting and nothing under way, to see that it is one screen
 - `-homeOneAsk YES` — Home's Needs you with one thing waiting, as most people have it
 - `-homeWidgetsSample "roundUps,spending,watchlist"` — Home with those widgets alone beside Transactions, to see how any number fills
 - `-homeJumpWidgets YES` — 4s after mount, scroll Home to its places (the money card's widgets), as a finished move lands there

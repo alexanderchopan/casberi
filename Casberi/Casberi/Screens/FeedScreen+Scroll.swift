@@ -687,6 +687,16 @@ extension FeedScreen {
     /// One row per app is drawn; this is room for the asks among them.
     static let walletFeedFetchLimit = 200
 
+    /// `-homeAtRest YES`: nothing waits and nothing is under way, so Home is
+    /// the one screen it is most days.
+    static var homeAtRest: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "homeAtRest")
+        #else
+        false
+        #endif
+    }
+
     /// `-homeOneAsk YES`: one thing waits, as most people have it.
     static var homeOneAsk: Bool {
         #if DEBUG

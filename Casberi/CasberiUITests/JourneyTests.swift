@@ -44,11 +44,12 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    /// Write a note from Home: the card's Notes mark, New note, a title,
+    /// Write a note from Home: the +, Notes, New note, a title,
     /// Done.
     @MainActor func testNote() {
         let w = Walk("note", launch: Walk.demo, test: self)
-        w.tap(w.visible(.button, "label == %@", "Notes"), "Notes on Home")
+        w.tap(w.visible(.button, "label == %@", "Add"), "+ on Home")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Notes"), "Notes in the + list")
         // Tap, never hold: a hold records a voice note instead.
         w.tap(w.visible(.button, "label == %@", "New note"), "New note")
         w.see(w.el(.textField, "label == %@ OR placeholderValue == %@", "Title", "Title"), "note page")

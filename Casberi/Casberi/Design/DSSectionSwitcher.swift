@@ -46,9 +46,8 @@ extension DSSectionScope {
 ///
 /// Everything else is deliberately identical, because two switchers a few
 /// points apart on the same screen that behave differently read as a bug: the
-/// glass capsule, the horizontal scroll **clipped to that capsule** (§357's own
-/// 2026-08-11 fix — `dsGlass` paints a capsule but does not bound its content,
-/// so a half-scrolled chip draws past the glass onto the page), the
+/// capsule, the horizontal scroll **clipped to that capsule** (§357's own
+/// 2026-08-11 fix: a half-scrolled chip drew past the bar onto the page), the
 /// `matchedGeometryEffect` travel on the selected fill with its Reduce Motion
 /// branch (§360 — swapping in `glassEffectID` silently deletes the travel it
 /// replaces, since the decoration is inert on a shape carrying no
@@ -70,9 +69,8 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
     /// optional so the caller is never forced to decide which one "the" alarm
     /// belongs to — several can want you at once, and each says so for itself.
     var attention: Set<Scope> = []
-    /// `false` for a pair that always fits (prd §767): the same chips in the
-    /// same glass, hugging their words, with no scroll view to fight a
-    /// neighbour for width.
+    /// `false` for a few that always fit (prd §767): equal parts of the whole
+    /// width, with no scroll view (Home's All, Private and Public).
     var scrolls = true
     // **`embedded` IS DELETED (prd §747, 2026-09-15).** It was §547's flag for
     // drawing this switcher as the lower deck of `DSRoomRailSlab` — no glass of
@@ -136,29 +134,34 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
     }
 
     private var fitted: some View {
-        DSGlassContainer(spacing: 2) {
-            HStack(spacing: 2) {
-                ForEach(sections) { section in
-                    chip(section)
-                }
+        HStack(spacing: DS.Space.hair) {
+            ForEach(sections) { section in
+                chip(section).frame(maxWidth: .infinity)
             }
         }
-        .padding(4)
-        .clipShape(Capsule(style: .continuous))
-        .dsGlass(cornerRadius: 999)
+        .padding(DS.Space.s1)
+        .background(Self.ground, in: Capsule(style: .continuous))
     }
+
+    /// **ONE SOLID BAR, NO GLASS (owner, 2026-12-21: "stick w the rulings on
+    /// glass. don't need it here").** It stands in the content, where glass
+    /// never goes; the pick is the white capsule every pick wears.
+    private static var ground: Color { DSBubble.quiet }
 
     private var scrolling: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                DSGlassContainer(spacing: 2) {
-                    HStack(spacing: 2) {
-                        ForEach(sections) { section in
-                            chip(section)
-                        }
+                HStack(spacing: DS.Space.hair) {
+                    ForEach(sections) { section in
+                        chip(section)
+                            .scrollTransition(.interactive, axis: .horizontal) { content, phase in
+                                content
+                                    .scaleEffect(reduceMotion || phase.isIdentity ? 1 : 0.9)
+                                    .opacity(phase.isIdentity ? 1 : 0.6)
+                            }
                     }
                 }
-                .padding(4)
+                .padding(DS.Space.s1)
                 .background(GeometryReader { g in
                     Color.clear.onAppear { contentWidth = g.size.width }
                         .onChange(of: g.size.width) { _, w in contentWidth = w }
@@ -169,14 +172,14 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
                     .onChange(of: g.size.width) { _, w in viewportWidth = w }
             })
             .scrollBounceBehavior(.basedOnSize)
-            // §553's fade, INSIDE the clip: it fades the chips, and the glass
-            // capsule painted behind them by `dsGlass` stays whole. Only when
+            // §553's fade, INSIDE the clip: it fades the chips, and the bar
+            // painted behind them stays whole. Only when
             // the strip actually overflows — a permanent fade would dim the
             // last scope of every short strip, which is the same lie pointing
             // the other way.
             .mask(overflows ? AnyView(edgeFade) : AnyView(Color.black))
             .clipShape(Capsule(style: .continuous))
-            .dsGlass(cornerRadius: 999)
+            .background(Self.ground, in: Capsule(style: .continuous))
             .onAppear { proxy.scrollTo(active.id, anchor: .center) }
             .onChange(of: active) { _, now in
                 withAnimation(DS.Motion.standard) { proxy.scrollTo(now.id, anchor: .center) }
@@ -200,8 +203,9 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
                 // The word carries the attention, never a dot (user, 2026-09-24).
                 Text(section.label)
                     .dsText(.label15)
-                    .foregroundStyle(wants ? DS.attentionInk : isOn ? DS.textPrimary : DS.textSecondary)
+                    .foregroundStyle(isOn ? DS.page : wants ? DS.attentionInk : DS.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(scrolls ? 1 : 0.6)
                     // **A CHIP'S WORD NEVER ACCEPTS A NARROWER WIDTH (prd §724,
                     // 2026-09-13).** This strip sits in a `List` row, and a
                     // horizontal scroll inside a List row keeps the content
@@ -214,18 +218,17 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
                     // the affordance. Fixed horizontally, the strip scrolls
                     // instead; `DSChip` carries the same modifier for the
                     // same reason.
-                    .fixedSize(horizontal: true, vertical: false)
+                    .fixedSize(horizontal: scrolls, vertical: false)
             }
-            .padding(.horizontal, DS.Space.s3)
+            .padding(.horizontal, scrolls ? DS.Space.s3 : DS.Space.s1)
             .padding(.vertical, DS.Space.s2)
+            .frame(maxWidth: scrolls ? nil : .infinity)
             .background {
                 ZStack {
-                    Capsule(style: .continuous).fill(DS.fillFaint)
                     if isOn {
-                        // `DS.pickDim` — the token whose documented job is exactly this
-                        // (the pick's wash, prd §1385), rather than a second
-                        // hand-spelled 0.18 that drifts from it.
-                        let fill = pickShape.fill(DS.pickDim)
+                        // White with the page's colour in it, as every picked
+                        // chip is (`DSBubbleChip`).
+                        let fill = pickShape.fill(DS.textPrimary)
                         if reduceMotion {
                             fill
                         } else {
@@ -244,13 +247,9 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
         // but not self-explaining.
         .accessibilityLabel(wants
                             ? String(localized: "\(section.label), \(section.summary), needs you")
+                            : section.summary == section.label ? section.label
                             : String(localized: "\(section.label), \(section.summary)"))
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
         .dsTooltip(section.summary)
-        .scrollTransition(.interactive, axis: .horizontal) { content, phase in
-            content
-                .scaleEffect(reduceMotion || phase.isIdentity ? 1 : 0.9)
-                .opacity(phase.isIdentity ? 1 : 0.6)
-        }
     }
 }

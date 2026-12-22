@@ -4,6 +4,9 @@ import SwiftUI
 /// most first, Tacit (the rarest) last (owner, 2026-12-20).
 enum HomeAddItem: String, CaseIterable, Identifiable {
     case follow, link, subscription, watch, goal, roundUps, tacit
+    /// Not things to add: two pages that stand at the list's end for now
+    /// (owner, 2026-12-21), until the + has its own design.
+    case notes, settings
     var id: String { rawValue }
 
     /// **NOUNS FIRST, THE VERB LAST (owner, 2026-12-20: "focus on the nouns,
@@ -17,6 +20,8 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .goal: String(localized: "Savings goal")
         case .roundUps: String(localized: "Round-ups")
         case .link: String(localized: "Account")
+        case .notes: String(localized: "Notes")
+        case .settings: WalletSection.yourAccount.label
         }
     }
 
@@ -44,6 +49,8 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .goal: goalSet ? String(localized: "Change your goal") : String(localized: "A target for your private balance")
         case .roundUps: String(localized: "Earn on Aave in Privacy Pools")
         case .tacit: String(localized: "Read your private balance")
+        case .notes: String(localized: "Write one, or read yours")
+        case .settings: String(localized: "Your accounts, security and the app")
         }
     }
 }
@@ -114,7 +121,10 @@ struct HomeAddTray: View {
                     }
                 }
                 .padding(.bottom, DS.Space.trayFoot)
+                // Room for the bubbles' tails, which a scroll cuts at its edge.
+                .padding(.horizontal, DSTailedBubble.reach)
             }
+            .padding(.horizontal, -DSTailedBubble.reach)
             .scrollDismissesKeyboard(.interactively)
             }
         }
@@ -188,7 +198,7 @@ struct HomeAddTray: View {
                 .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .padding(.horizontal, DSThreadBubble.padH)
                 .padding(.vertical, DSThreadBubble.padV)
-                .background(DSBubble.quiet, in: DSBubble.reply(DSThreadBubble.radius))
+                .background(DSBubble.quiet, in: DSBubble.says(yours: true))
         }
         .buttonStyle(RowPress())
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -271,7 +281,7 @@ struct HomeAddTray: View {
                 .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .padding(.horizontal, DSThreadBubble.padH)
                 .padding(.vertical, DSThreadBubble.padV)
-                .background(DSBubble.quiet, in: DSBubble.reply(DSThreadBubble.radius))
+                .background(DSBubble.quiet, in: DSBubble.says(yours: true))
         }
         .buttonStyle(RowPress())
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -332,7 +342,7 @@ struct HomeAddTray: View {
                 .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .padding(.horizontal, DSThreadBubble.padH)
                 .padding(.vertical, DSThreadBubble.padV)
-                .background(DSBubble.quiet, in: DSBubble.reply(DSThreadBubble.radius))
+                .background(DSBubble.quiet, in: DSBubble.says(yours: true))
         }
         .buttonStyle(RowPress())
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -427,7 +437,7 @@ struct HomeAddTray: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, DSThreadBubble.padH)
             .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.quiet, in: DSBubble.told(DSThreadBubble.radius))
+            .background(DSBubble.quiet, in: DSBubble.says())
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

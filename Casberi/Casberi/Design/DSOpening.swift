@@ -143,7 +143,7 @@ struct DSReplyActs: View {
                 .contentTransition(.opacity)
                 .padding(.horizontal, rung.h)
                 .padding(.vertical, rung.v)
-                .background(DSBubble.lifted, in: DSBubble.reply(rung.r))
+                .background(DSBubble.lifted, in: DSBubble.says(rung.r, yours: true))
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressSpring())

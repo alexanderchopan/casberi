@@ -1,24 +1,28 @@
 import SwiftUI
 
-/// **NEEDS YOU IS YOURS, NOT THE FEED'S (owner, 2026-12-16: "in a way its odd
-/// that needs you looks like feed but isnt part of the feed").** On Home the
-/// full-width cards are yours and the bubbles are the feed, so what waits on
-/// you is a card, right under the money card (2026-12-17, 2b): a row an ask, what it is and what
-/// ends it. What stands here stands nowhere in the feed, and with nothing
-/// waiting there is no card.
+/// **WHAT NEEDS YOU IS SAID TO YOU, AND YOU ANSWER (owner, 2026-12-21, over the
+/// card of 2026-12-16).** The ask is a bubble under the money card, the button
+/// that ends it stands under it on your side, and under that the small "Not now" that puts
+/// it off (`HomeAskLater`). With nothing waiting there is nothing here.
 struct HomeAsk: Identifiable {
-    enum Lead { case app(String), glyph(String) }
+    enum Lead { case app(String), glyph(String), casberi }
     let id: String
     let lead: Lead
     let title: String
     let line: String
+    /// The words as they are drawn, where part of them takes the amber.
+    var words: Text? = nil
+    /// Put off, it comes back after a week or once money arrives.
+    var returns = false
     /// The thing asking, for its long press.
     var thing: Thing? = nil
     /// The Wallet's own: it can be marked as seen.
     var seeable = false
-    /// What you would answer, on your side under the card, where it is the
-    /// card's one ask: its line says it otherwise.
+    /// What you would answer, on your side under it. Without one its line
+    /// says what it means, and the bubble opens it.
     var reply: String? = nil
+    /// What the reply does, where the bubble opens something else.
+    var answer: (() -> Void)? = nil
     /// Its long press's one word, when it is no thing of yours: a spotted
     /// subscription's "Not a subscription".
     var decline: (label: String, act: () -> Void)? = nil
@@ -26,114 +30,66 @@ struct HomeAsk: Identifiable {
 }
 
 extension FeedScreen {
-    /// How many stand before the rest fold behind "9 more".
-    static let homeAsksShown = 3
+    /// The most that stand whole: past it one stands, the rest behind a line.
+    static let homeAsksShown = 2
 
     @ViewBuilder
     func homeNeedsCard(_ visible: [Thing]) -> some View {
         let asks = homeAsks(visible)
         if !asks.isEmpty {
             let fold = HoldingsFold.shared
-            // A fold hides at least two, or its own line is the row it hid.
-            let folds = asks.count > Self.homeAsksShown + 1
-            let shown = folds && !fold.asksOpen ? Array(asks.prefix(Self.homeAsksShown)) : asks
-            // **ONE ASK IS ANSWERED ON YOUR SIDE (owner, 2026-12-17, canvas
-            // "Home as a chat", 2):** "Open Wise" under the card, grey, as a
-            // page's verbs are (`DSReplyActs`); its line goes, the reply says it.
-            let answer = asks.count == 1 ? asks[0].reply.map { (asks[0], $0) } : nil
-            // **EACH ASK IS A BUBBLE THAT HUGS ITS WORDS (owner, 2026-12-17:
-            // "needs you items should come in like chat bubbles spanning
-            // length of content not width of screen"; retires 2026-12-16's
-            // one full-width card).** The amber label over them, the asks a
-            // run (`DSThreadRun`: tucked corners, the point on the last), each
-            // at most the told side's width, and your reply under them.
-            let n = shown.count + (folds ? 1 : 0)
-            VStack(alignment: .leading, spacing: 2 * DSThreadRun.tight) {
-                Text(verbatim: WalletSection.needsYou.label)
-                    .dsText(.label15).foregroundStyle(DS.attentionInk)
-                    .padding(.leading, DS.Space.s4)
-                    .padding(.bottom, DS.Space.s1)
-                    .accessibilityAddTraits(.isHeader)
+            let folds = asks.count > Self.homeAsksShown
+            let shown = folds && !fold.asksOpen ? Array(asks.prefix(1)) : asks
+            VStack(spacing: HomeThread.gap) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, ask in
-                    homeAskRow(ask, line: answer == nil)
-                        .padding(.horizontal, DS.Space.s4)
-                        .padding(.vertical, DS.Space.s1)
-                        .background(HomeSlipPaper.fill, in: DSBubble.told(DSThreadBubble.radius, run: .at(i, of: n)))
-                        .clipShape(DSBubble.told(DSThreadBubble.radius, run: .at(i, of: n)))
-                        .padding(.trailing, HomeSlipPaper.short)
+                    homeAskRow(ask)
                         .bubbleArrives(2 + i, from: DSBubble.dealt)
                         .transition(.opacity)
                 }
                 if folds {
-                    Button {
-                        DSHaptic.selection()
+                    homeDoorLine(fold.asksOpen ? String(localized: "Show less")
+                                     : String(localized: "\(asks.count - 1) more need you"),
+                                 ink: fold.asksOpen ? DS.textSecondary : DS.attentionInk) {
                         withAnimation(DS.Motion.standard) { fold.toggleAsks() }
-                    } label: {
-                        Text(fold.asksOpen ? String(localized: "Less")
-                                 : String(localized: "\(asks.count - Self.homeAsksShown) more"))
-                            .dsText(.body20).foregroundStyle(DS.textSecondary)
-                            .padding(.horizontal, DS.Space.s4)
-                            .padding(.vertical, DS.Space.s3)
-                            .background(HomeSlipPaper.fill, in: DSBubble.told(DSThreadBubble.radius, run: .at(n - 1, of: n)))
                     }
-                    .buttonStyle(RowPress())
-                }
-                if let answer {
-                    DSReplyActs(acts: [.init(answer.1, act: answer.0.open)], largest: 1)
-                        .padding(.top, DS.Space.s1)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .environment(\.rowPressGlows, true)
             .id(Self.scrollAnchor(WalletSection.needsYou.label))
-            .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: HomeSlipPaper.gap,
+            .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: HomeThread.gap,
                                  trailing: HomeSlipPaper.margin))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
+            // An app that works again and breaks again is a new ask.
+            .onChange(of: bridges.attention.map(\.id)) { was, now in
+                HomeAskLater.shared.forget(was.filter { !now.contains($0) }.map { "app:" + $0 })
+            }
         }
     }
 
-    private func homeAskRow(_ ask: HomeAsk, line: Bool = true) -> some View {
-        Button {
-            DSHaptic.selection()
-            ask.open()
-        } label: {
-            HStack(alignment: .center, spacing: HomeHoldingLine<EmptyView>.gap) {
-                Group {
-                    switch ask.lead {
-                    case .app(let name): BridgeIcon(name: name, size: DS.Mark.row)
-                    case .glyph(let glyph): DSGlyphLead(glyph: glyph, tint: DS.attention)
-                    }
-                }
-                .frame(width: DS.Mark.row)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: ask.title).dsText(.heading20).fontWeight(.medium)
-                        .foregroundStyle(DS.textPrimary).lineLimit(2)
-                    if line {
-                        Text(verbatim: ask.line).dsText(.label15)
-                            .foregroundStyle(DS.textSecondary).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, DS.Space.s2)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(Text(verbatim: "\(ask.title). \(ask.line)"))
-        .contextMenu {
-            if let thing = ask.thing, thing.isLive {
-                RowVerbMenu(thing: thing, room: source, run: { run($0, on: $1) }, onDelete: askDeleteNote,
-                            onFile: fileThing, onNewFolder: { folderPrompt = .make(filing: $0) })
-                    .environment(\.dsNeedsYouSeeable, ask.seeable)
-            } else if let decline = ask.decline {
-                Button(decline.label, systemImage: "xmark") {
-                    withAnimation(DS.Motion.standard) { decline.act() }
+    private func homeAskRow(_ ask: HomeAsk) -> some View {
+        HomeAskThread(later: { HomeAskLater.shared.later(ask.id, words: ask.title) }) {
+            HomeTold(words: ask.words ?? Text(verbatim: ask.title).foregroundStyle(DS.textPrimary),
+                     line: ask.reply == nil ? ask.line : nil,
+                     said: "\(ask.title). \(ask.line)", open: ask.open) {
+                switch ask.lead {
+                case .app(let name): BridgeIcon(name: name, size: DS.Face.row, circular: true)
+                case .casberi: CasberiSeal(size: DS.Mark.row)
+                case .glyph(let glyph): DSGlyphLead(glyph: glyph, tint: DS.attention)
                 }
             }
+            .contextMenu {
+                if let thing = ask.thing, thing.isLive {
+                    RowVerbMenu(thing: thing, room: source, run: { run($0, on: $1) }, onDelete: askDeleteNote,
+                                onFile: fileThing, onNewFolder: { folderPrompt = .make(filing: $0) })
+                        .environment(\.dsNeedsYouSeeable, ask.seeable)
+                } else if let decline = ask.decline {
+                    Button(decline.label, systemImage: "xmark") {
+                        withAnimation(DS.Motion.standard) { decline.act() }
+                    }
+                }
+            }
+        } reply: {
+            if let reply = ask.reply { DSAskButton(word: reply, action: ask.answer ?? ask.open) }
         }
     }
 
@@ -143,6 +99,7 @@ extension FeedScreen {
     /// waits on now, a loan near its line, what your apps ask, an app that
     /// stopped, then what is dated ahead.
     private func homeAsks(_ visible: [Thing]) -> [HomeAsk] {
+        if Self.homeAtRest { return [] }
         var out: [HomeAsk] = []
         let money = activityMoneyRows(visible)
         if let account = homeAccountAsk(moved: !money.isEmpty) { out.append(account) }
@@ -170,8 +127,8 @@ extension FeedScreen {
         if !homeFeedless { out += activityNeedThings(visible).filter(\.isLive).map(homeAppAsk) }
         // **A BROKEN APP IS AN ASK (improve spec 2026-12-10 item 20).**
         out += bridges.attention.map { app in
-            HomeAsk(id: "app:" + app.id, lead: .app(app.name), title: String(localized: "Reconnect \(app.name)"),
-                    line: String(localized: "Nothing new until you do")) {
+            HomeAsk(id: "app:" + app.id, lead: .app(app.name), title: String(localized: "\(app.name) stopped updating"),
+                    line: String(localized: "Nothing new until you reconnect"), reply: String(localized: "Reconnect")) {
                 ActivitySeen.shared.leavingForPage()
                 route.openAccount(BridgeRouter.destination(forID: app.id))
             }
@@ -180,6 +137,16 @@ extension FeedScreen {
         out += homeSubscriptionAsks()
         var seen: Set<String> = []
         out = out.filter { seen.insert($0.id).inserted }
+        // Put off, and nothing new to say since.
+        let kept = HomeAskLater.shared.kept
+        if !kept.isEmpty {
+            out = out.filter { ask in
+                guard let later = kept[ask.id] else { return true }
+                let arrived = ask.returns ? Self.walletMoves(money.filter { $0.isLive && $0.capturedAt > later.at && $0.capturedAt <= .now
+                    && $0.transferDirection == "received" }).first?.capturedAt : nil
+                return !HomeAskLaterRule.hides(later, words: ask.title, returns: ask.returns, arrived: arrived, now: .now)
+            }
+        }
         return Self.homeOneAsk ? Array(out.prefix(1)) : out
     }
 
@@ -189,24 +156,46 @@ extension FeedScreen {
         guard let yours = YourAccountDemo.shownAddress else { return nil }
         let name = String(localized: "Your account")
         if YourAccountArrived.shown {
-            return HomeAsk(id: "account", lead: .glyph(WalletSection.yourAccount.glyph),
-                           title: String(localized: "Found in iCloud"), line: name) {
+            return HomeAsk(id: "account", lead: .casberi, title: String(localized: "Your account was found in iCloud"),
+                           line: name, returns: true, reply: String(localized: "Open")) {
                 chrome.moveArrived = true
                 chrome.moveTray = true
             }
         }
-        guard moved else { return nil }
-        if chrome.walkClosed >= 0, YourAccountFirstOpen.setupPending(yours) {
-            return HomeAsk(id: "account", lead: .glyph(WalletSection.yourAccount.glyph),
-                           title: String(localized: "Finish setup"), line: name) {
+        // Without the money card its line says it, over the page's figure.
+        if homeSetupPending, homeMoneyMerged || moved {
+            return HomeAsk(id: "account", lead: .casberi, title: String(localized: "Your account isn't set up yet"), line: name,
+                           words: Text("Your account \(Text("isn't set up yet").fontWeight(.medium).foregroundStyle(DS.attentionInk))")
+                               .foregroundStyle(DS.textPrimary),
+                           returns: true, reply: String(localized: "Finish setup")) {
                 chrome.moveWalk = true
                 chrome.moveTray = true
             }
         }
-        guard let wants = yourAccountNeeds ?? LegacySeedAsk.word else { return nil }
-        return HomeAsk(id: "account", lead: .glyph(WalletSection.yourAccount.glyph), title: wants, line: name) {
+        // **NOT BACKED UP IS SAID ON HOME (2026-12-21):** the gear that wore
+        // the amber left it, and Settings is a list away.
+        if homeNotBackedUp(yours) {
+            return HomeAsk(id: "backup", lead: .casberi, title: String(localized: "Your account isn't backed up"), line: name,
+                           words: Text("Your account \(Text("isn't backed up").fontWeight(.medium).foregroundStyle(DS.attentionInk))")
+                               .foregroundStyle(DS.textPrimary),
+                           returns: true, reply: String(localized: "Back up")) {
+                homeOpen(.settingsSecurity)
+            }
+        }
+        guard moved, let wants = yourAccountNeeds ?? LegacySeedAsk.word else { return nil }
+        return HomeAsk(id: "account", lead: .casberi, title: wants, line: name, returns: true) {
             chrome.openWalletPage(.yourAccount, fromActivity: WalletSection.needsYou.label)
         }
+    }
+
+    /// Known not to be backed up: what Security last found, or no iCloud here.
+    private func homeNotBackedUp(_ account: String) -> Bool {
+        #if DEBUG
+        // `-homeBackupAsk YES`: the ask, in a demo that is backed up.
+        if UserDefaults.standard.bool(forKey: "homeBackupAsk") { return true }
+        #endif
+        guard !homeSetupPending else { return false }
+        return HomeAskLater.shared.signedOut || SettingsBackup.shared.last(account) == false
     }
 
     /// One of the Wallet's: "Wise is holding £200" over "Open Wise to
@@ -240,12 +229,13 @@ extension FeedScreen {
                 let price = mask ?? CardSpendRoom.money(s.amount, code: s.currency)
                 let cadence = s.yearly ? String(localized: "\(price) a year") : String(localized: "\(price) a month")
                 return HomeAsk(id: "subscription:" + s.id, lead: .glyph(SubscriptionWords.planGlyph),
-                               title: String(localized: "Track \(s.name)"),
-                               line: "\(cadence) · \(s.paysWith)",
-                               reply: String(localized: "Track \(s.name)"),
+                               title: String(localized: "\(s.name) charges you \(cadence)"),
+                               line: s.paysWith,
+                               reply: String(localized: "Track it"),
+                               answer: { homeTrack(s) },
                                decline: (String(localized: "Not a subscription"),
                                          { SubscriptionAsks.shared.decline(s.id) })) {
-                    homeTrack(s)
+                    homeOpen(.subscriptions)
                 }
             }
     }

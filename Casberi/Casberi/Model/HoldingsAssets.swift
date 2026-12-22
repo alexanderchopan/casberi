@@ -138,6 +138,13 @@ enum HoldingsAssets {
     }
     static let shutRows = 4
 
+    /// Whether Linked has a row on the shut card: only as one of the biggest
+    /// it shows (2026-12-21). Under that, a bubble says it.
+    static func linkedLeads(_ linked: Double, over worths: [Double]) -> Bool {
+        let room = shutRows - 1
+        return worths.count < room || linked > worths[room - 1]
+    }
+
     /// A place's height in a view of `count`: the card keeps one height, so a
     /// shorter list takes the room in its own rows, up to a limit.
     static func placePitch(_ count: Int, lines: Int, line: Double, tallest: Double) -> Double {

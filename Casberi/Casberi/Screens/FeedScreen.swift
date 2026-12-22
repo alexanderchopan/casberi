@@ -1659,6 +1659,7 @@ struct FeedScreen: View {
         .overlay(alignment: .top) { feedSectionPill(proxy) }
         // The title rides the bar once it scrolls away (prd §2070).
         .bandTitleHooks(self, proxy)
+        .homePlusHooks(self)
         // Home has no title to ride: its chips hold the top instead.
         .overlay { homeChipsVeil }
         .overlay(alignment: .top) { homePinnedChips }

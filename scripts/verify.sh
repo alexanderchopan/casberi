@@ -2457,6 +2457,8 @@ harness "Wallet-dust self-test" "wallet dust self-test" "scripts/wallet-dust-sel
 # Steady rows on Transactions (owner, 2026-12-10): a swap absorbs its money-
 # less legs and its approval, a day's repeats fold, nothing counted is hidden.
 harness "Wallet-row-fold self-test" "wallet row fold self-test" "scripts/wallet-row-fold-selftest.sh" "the wallet-row-fold self-test failed — run scripts/wallet-row-fold-selftest.sh"
+# Home's "Not now": quiet until it is news, and backup comes back.
+harness "Home-ask-later self-test" "home-ask-later self-test" "scripts/home-ask-later-selftest.sh" "the home-ask-later self-test failed — run scripts/home-ask-later-selftest.sh"
 # Home drops by your own send at once (user, 2026-12-09): taken off once,
 # ended by the read or the second re-read, never under zero.
 harness "Own-send-pending self-test" "own send pending self-test" "scripts/own-send-pending-selftest.sh" "the own-send-pending self-test failed — run scripts/own-send-pending-selftest.sh"

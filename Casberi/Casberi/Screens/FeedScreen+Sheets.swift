@@ -296,6 +296,14 @@ extension FeedScreen {
                     case .goal: feedSheet = .savingsGoal
                     case .roundUps: homeOpen(.settingsSaving)
                     case .link: self.route.present(.apps)
+                    case .notes:
+                        ActivitySeen.shared.leavingForPage()
+                        self.route.push(.notes)
+                    case .settings:
+                        // No account, or one half made: its setup comes first,
+                        // as the gear's did.
+                        if YourAccountDemo.shownAddress != nil, !homeSetupPending { homeOpen(.yourAccount) }
+                        else { chrome.moveWalk = homeSetupPending; chrome.moveTray = true }
                     }
                 }
             }

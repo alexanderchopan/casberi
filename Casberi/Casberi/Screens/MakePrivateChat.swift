@@ -150,7 +150,7 @@ struct MakePrivateChat: View {
             .foregroundStyle(DS.textPrimary)
             .padding(.horizontal, DSThreadBubble.padH)
             .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.quiet, in: DSBubble.reply(DSThreadBubble.radius))
+            .background(DSBubble.quiet, in: DSBubble.says(yours: true))
             .frame(maxWidth: .infinity, alignment: .trailing)
             .transition(arrives)
             .id(words)
@@ -233,7 +233,7 @@ struct MakePrivateChat: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, DSThreadBubble.padH)
             .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.quiet, in: DSBubble.told(DSThreadBubble.radius))
+            .background(DSBubble.quiet, in: DSBubble.says())
             .frame(maxWidth: .infinity, alignment: .leading)
             .transition(arrives)
     }

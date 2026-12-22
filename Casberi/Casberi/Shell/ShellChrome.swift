@@ -519,6 +519,10 @@ final class ShellChrome {
     /// §1133) from whatever room was showing; the Wallet raises its tray
     /// once it stands, and clears this.
     var walletFollowPending = false
+    /// Home is in front with an account on it: the + stands across from Move
+    /// (`HomePlusButton`). `homeAddPending` is its tap, which Home answers.
+    var homePlus = false
+    var homeAddPending = false
     /// The watched token the Wallet's token page shows (prd §1632).
     var watchedTokenID: String?
 

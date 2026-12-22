@@ -8,7 +8,7 @@ struct HomeBalanceLine: View {
     @Binding var scrub: Int?
     let touchable: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .title3) private var height: CGFloat = 34
+    @ScaledMetric(relativeTo: .title3) private var height: CGFloat = 42
     @State private var drawn: CGFloat = Self.drew ? 1 : 0
     /// It draws itself once a launch.
     @MainActor private static var drew = false
@@ -58,6 +58,6 @@ struct HomeBalanceLine: View {
 }
 
 private struct HomeBalanceLineRoom: View {
-    @ScaledMetric(relativeTo: .title3) private var height: CGFloat = 34
+    @ScaledMetric(relativeTo: .title3) private var height: CGFloat = 42
     var body: some View { Color.clear.frame(height: height).accessibilityHidden(true) }
 }

@@ -3278,7 +3278,7 @@ extension FeedScreen {
     func homeUnderWay() -> some View {
         let moves = homeUnderWayMoves
         let moving = MoveUnderWayRow.shown
-        if moving || !moves.isEmpty {
+        if !Self.homeAtRest, moving || !moves.isEmpty {
             Group {
                 if moving {
                     MoveUnderWayRow()

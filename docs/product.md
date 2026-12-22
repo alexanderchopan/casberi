@@ -132,21 +132,22 @@ and a new rule lands with its check in the same commit.
 ### Home
 One scroll and the only root.
 - **The order:** your money, a move under way, Needs you, the "Make private" ask,
-  the month's statement, then the bubbles. It scrolls when they run past the
-  screen, and the Move button floats over its foot.
+  the month's statement, then the bubbles. At rest it is one screen (owner,
+  2026-12-21); it scrolls only for a notice or a list you open. + and Move float
+  at its foot, left and right.
 - **Your money is one card:** the balance in whole dollars, the day's percent in
-  grey ("+0.2% today"), its line, the All · Private · Public chips, then what
-  you hold. Beside the chips stand three bare marks: Add (+), Notes and
-  Settings (gear). No address or copy: Receive has them.
+  grey ("+0.2% today"), its line, one bar of All, Private and Public, then what
+  you hold. No address or copy: Receive has them.
 - **The balance** counts every dollar you have, once: your wallets, your private
   money and what linked apps hold for you, never a wallet you follow. It
-  follows the chip you pick. Drag the line and it says what you had that day; a
+  follows the side you pick. Drag the line and it says what you had that day; a
   tap hides it. "as of 15m ago" shows once the reading is over ten minutes old.
   After your own send or swap lands it is read again at 30 and 150 seconds.
-- **The chips carry no amounts:** the balance over them is the picked side's.
+- **The bar carries no amounts:** the balance over them is the picked side's.
 - **What you hold is on Home; there is no Holdings page.**
-  - All: Linked first (or the app's own name when one app holds it all), then
-    your biggest tokens, then "8 more". The rows add up to the balance.
+  - All: your biggest tokens, then "8 more". Linked leads (by the app's own name
+    when one app holds it all) while it is one of the biggest; smaller, its
+    bubble says it and "8 more" counts it. The rows add up to the balance.
   - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
     Base, Robinhood, Ethereum). A place opens where it stands, its tokens under
     it; opening another closes the first. Private ends in "Add your Tacit
@@ -160,20 +161,24 @@ One scroll and the only root.
 - **Private before Public,** in every list: Home, Receive, Move, Settings, the
   widget. The first run alone says Public first, since that is where you are paid.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
-  rise, a loan near its line, a broken app), one bubble an ask under an amber
-  label, three and then "6 more". Your account's asks lead, then the Wallet's,
-  then your apps', newest first. One ask alone is answered on your side ("Open
-  Wise"). A card's offer is not an ask: it stays on its card. A price rise is
-  said once, as its two prices.
-- **Make private** is asked once, in one line, when public money arrives on
-  Ethereum. It stays until tapped or swiped away.
-- **The bubbles are the rest of Home:** Transactions, Rounded up and Risks in the
-  wide column; Following, Linked and Watchlist in the narrow one. Each shows
-  its newest fact and opens its page; nothing lists under them. Rounded up
-  stands while Round-ups are on, Following while you follow a wallet, Watchlist
-  while you watch a token, Linked only when something is linked and none of it
-  holds money (the card has its row otherwise). No bubble stands empty to
-  nudge. Risks wears its three scans' marks (Walletbeat, ETHBEAT, Nymis).
+  rise, a loan near its line, a broken app), said as a bubble, with a button
+  under it ("Open Wise") and "Not now". Your account's asks lead (not set up,
+  not backed up), then the Wallet's, then your apps', newest first. Past two,
+  one stands and "3 more need you" opens the rest. A card's offer is not an
+  ask: it stays on its card. A price rise is said once, as its two prices.
+- **Not now** puts an ask off (owner, 2026-12-21; `HomeAskLater`). Your account's
+  own come back after a week, or once money arrives, because until then losing
+  the phone loses the money; Settings keeps saying "Not backed up". Any other
+  stays away until it has something new to say.
+- **Make private** is asked once, the same way, when public money arrives on
+  Ethereum. It stays until answered, put off or swiped away.
+- **The bubbles are the rest of Home:** what your money did today, or the last day
+  it did something ("$143 spent today", over "Transactions"), Rounded up,
+  Following, Linked, Watchlist and Risks. Each says one fact as a sentence and
+  opens its page; nothing lists under them. Rounded up stands while Round-ups are
+  on, Following while you follow a wallet, Watchlist while you watch a token,
+  Linked when something is linked and the card has no row for it. No bubble
+  stands empty to nudge.
 - Empty, Home draws the start: set up your wallet.
 
 ### Add (the +)
@@ -183,7 +188,8 @@ answer brings the list back.
 - **What it lists:** Wallet, Account, Subscription, Watchlist token, Savings goal,
   Round-ups, Tacit account. Most-added first, Tacit last. Tacit leaves once
   yours is added; the goal and Round-ups wait until you have an account. Nouns
-  lead, and "Watchlist token" so no one reads it as importing a token.
+  lead, and "Watchlist token" so no one reads it as importing a token. Notes and
+  Settings stand at its end for now (owner, 2026-12-21), until the + is designed.
 - **In the thread:** Wallet, Watchlist token and Subscription search there. Account
   lists every app and bank A–Z, and a tap opens that app's own setup. The goal
   asks an amount and an optional date. Round-ups asks for the next $1 or $5.
@@ -548,8 +554,8 @@ Pages behind Home, each with a way back by swiping right.
   account, Track a subscription) is one look: your reply, trailing (2026-12-15).
   Track a subscription leads its list, under the calendar (owner, 2026-12-18:
   a long list put it a scroll away). A charge your card made twice at one
-  price, the dearest two, is also an ask in Home's Needs you, last: "Track
-  Netflix" over its price and card. A tap tracks it; its long press says "Not
+  price, the dearest two, is also an ask in Home's Needs you, last: "Netflix
+  charges you $15 a month". Track it adds it; the bubble's long press says "Not
   a subscription", and it is never asked again (`SubscriptionAsks`).
 - **The icon's long press (2026-12-18):** Move, Risks (its count, "7 new",
   as Home's widget says it), Transactions and Hide balances (Show balances

@@ -49,7 +49,6 @@ ALLOWED = {
     "Casberi/Casberi/Screens/FeedScreen+SettingsBubbles.swift": 1,
     "Casberi/Casberi/Screens/CheckSheets.swift": 1,
     "Casberi/Casberi/Screens/FeedScreen+DaySections.swift": 1,
-    "Casberi/Casberi/Screens/FeedScreen+HomeHead.swift": 2,
     "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift": 1,
     # The Add tray's bubbles and fields (2026-12-20), sized as the thread's.
     "Casberi/Casberi/Screens/HomeAddTray.swift": 5,

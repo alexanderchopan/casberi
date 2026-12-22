@@ -187,7 +187,7 @@ struct IntroCover: View {
         .padding(.horizontal, DS.Space.s3)
         .padding(.vertical, DS.Space.s2 + DS.Space.s1)
         .background(line.yours ? DSBubble.lifted : DSBubble.news,
-                    in: line.yours ? DSBubble.reply() : DSBubble.told())
+                    in: DSBubble.says(yours: line.yours))
     }
 
     /// Home's own ask (`homeAskPrivateRow`), as it reads there.

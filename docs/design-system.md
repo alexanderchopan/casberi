@@ -100,7 +100,9 @@ Widgets keep their own `widget*` rungs.
 | The one explaining sentence | `DSFootnote` |
 | Something happened | `ShellChrome.flash()` |
 | A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it |
-| The one verb an ask waits for, in pink | `DSReplyBubble` |
+| The one verb an ask waits for, in pink | `DSReplyBubble`; on Home `DSAskButton`, a white pill |
+| A few scopes in content | `DSSectionSwitcher`, one solid bar, never glass |
+| What is said, with its tail | `DSBubble.says()`; slabs, fields and chips keep `told()` / `reply()` |
 | What you can do | `DSReplyActs`; a page's own pages `DSReplyDoors` |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |
 | A room's head | `DSRoomChassis` |
@@ -108,7 +110,7 @@ Widgets keep their own `widget*` rungs.
 | A price over time | `TokenChartView` |
 | The iPad | `PadPhoneColumn`; sheets `padSheet()` |
 
-There are two pills only: `Chip`, a choice, and `DSStamp`, a fact. A feed row never presents its own sheet: one screen gets one `.sheet`. On the phone a page pushes and a thing rises as a sheet.
+There are three pills only: `Chip`, a choice; `DSStamp`, a fact; and `DSAskButton`, the act that answers an ask on Home. A feed row never presents its own sheet: one screen gets one `.sheet`. On the phone a page pushes and a thing rises as a sheet.
 
 ## The chat: Messages and WhatsApp are the bar
 
@@ -117,14 +119,15 @@ Owner, 2026-12-21: these pieces "were meant to look like chat features but are j
 1. **One bubble to a line.** Two bubbles never stand side by side. The empty half of the line is what says who is speaking.
 2. **A bubble hugs its words** and stops at about three quarters of the width. Left is told, right is yours, and yours is visibly lighter.
 3. **One bubble, one thought, in words:** "You spent $143 today", not a label over a figure. A second thought is a second bubble.
-4. **Space shows who is speaking.** Bubbles in one run stand close (`DSThreadRun`), with the point on the last one only. A change of speaker or subject gets clear air.
+4. **Space shows who is speaking.** Bubbles in one run stand close (`DSThreadRun`), with the tail on the last one only (`DSBubble.says`). The tail is Messages' own hook; only what is said has one. Cards, fields and chips keep the pointed corner. A change of speaker or subject gets clear air.
 5. **A face stands beside the bubble,** at the foot of its run, as a group chat's does. It says who the bubble is about.
 6. **A tapback is one small mark** on the bubble's top corner, on the side away from its speaker. It reacts to the bubble. It covers no words, touches nothing above it, and is never a row of logos.
-7. **A centred grey line is a time or an event,** smaller than the bubbles, and not a door. What opens a page is a bubble or a row.
-8. **A reply stands under what it answers,** on your side.
-9. **Not everything is chat.** The balance is pinned above the thread. A list you pick from, and a page where you look something up, are lists, as they are in Messages.
+7. **A centred grey line is a time or an event,** smaller than the bubbles. It may open its page when it carries an arrow ("December $1,380 ›").
+8. **A reply stands under what it answers,** on your side. Where the other bubbles open pages, the verb is a white pill instead (`DSAskButton`), so nobody reads an act as one more page (owner, 2026-12-21), with a small grey "Not now" under it.
+9. **What opens says so.** Every bubble on Home that opens a page ends in an arrow (owner, 2026-12-21, reversing 2026-12-16 under the card only). What acts has none.
+10. **Not everything is chat.** The balance is pinned above the thread. A list you pick from, and a page where you look something up, are lists, as they are in Messages.
 
-Home's lower half breaks 1, 3, 6 and 7 today and is due to be redrawn. Add and Make private break 2: your answer wears the told grey. What stands under Surfaces and Screens below describes the app as it ships; where it disagrees with this section, new work follows this section.
+Home follows this since 2026-12-21. Add and Make private break 2: your answer wears the told grey. What stands under Surfaces and Screens below describes the app as it ships; where it disagrees with this section, new work follows this section.
 
 ## Surfaces
 
@@ -137,7 +140,11 @@ Home's lower half breaks 1, 3, 6 and 7 today and is due to be redrawn. Add and M
 
 ## Screens
 
-- **Home.** One money card: the green balance (whole dollars), "−4.2% today" in grey, "as of …" only when the reading is over ten minutes old, one plain line drawn once a launch, the All · Private · Public chips (no amounts; the balance follows the pick), then Add (+), Notes and Settings (gear) as bare marks, then what you hold. Holdings use one height and 30pt marks, and order shows size, not type. Needs you comes next: an amber label, then one bubble per ask, hugging its words. A move under way stands under the money. Public Ethereum money that arrived asks "Make private" in one line under the card and over Statement; it stays until tapped or swiped away. Then come Statement's month as a centred line and two columns of widgets, which are the whole feed: nothing lists under them. Widgets about you point right and a step lighter, those told to you point left. The + holds every add (account, follow, watch, subscription, savings goal, Round-ups, link; Tacit until yours is added, goal and Round-ups once you have an account) and never leaves: it replaced the grey Add bubble, which could not be dismissed (2026-12-20). A bubble with marks on its corner keeps air over it. Home has no charts but the balance's line, no chevrons but the lines at rest, and no fold.
+- **Home.** One screen at rest, a thread under one card (owner, 2026-12-21). It scrolls only for notices or a list you open; nothing is shrunk to fit.
+  - **The card:** the green balance (`price104`, no taller than `HomeArrivalBalance.tallest`), "−4.2% today" in grey, "as of …" only when the reading is over ten minutes old, one plain line drawn once a launch, then All, Private and Public as one solid bar inside the card (`DSSectionSwitcher`; no amounts, the balance follows the pick), then what you hold in 44pt rows. "7 more" wears the next four tokens' marks. No chevrons inside the card. It stands as tall as All; picking a side with more places grows it.
+  - **What needs you** comes first in the thread: a bubble ("Your account isn't backed up"), its amber on the words that ask, a white pill under it on your side, then "Not now". Up to two stand whole; past that, one and "3 more need you".
+  - **Then the month** as a centred line, **what your money did** on your side ("$143 spent today" over "Transactions", with who it was with), your round-ups as a line under it, and **what you are told** on the left: Following, Linked, Watchlist, Risks, a face beside each.
+  - **The foot:** + on the left and Move on the right, both on glass. The + opens a words-only list, with Notes and Settings at its end for now. It never leaves while Home stands.
 - **Settings.** Your face and name centred, then one full-width bubble per setting: name left (a grey line under it when it adds a fact), the real marks of what it holds inline, state right in its ink, a chevron last. Never a glyph circle, and no mark hangs over the bubble above. Three groups with air between them: yours, safety, the app. Not backed up, Security moves to the top with "Back up" inside it. Privacy, App and Linked accounts stand on the same bubbles (`settingsBubble()`).
 - **A thread** (Make private, Add). It reads down: what Casberi asks on the left, your answer on your side, the next step under it. A tap on your answer brings the choices back. The tray is full height, because a field under a short sheet moves it. The choices stand in one card.
 - **Transactions.** Each row is a 40pt round mark (who or what, never the card that paid), a name and its money. The grey line appears only when it adds a fact. A swap shows both sides. A day's repeats fold when they are one act, with one other side and one token. Money in is green and semibold, out is white. Under way is a thread of bubbles.

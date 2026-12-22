@@ -84,6 +84,8 @@ final class HoldingsFold {
 /// up to the balance; Private and Public are their places. A place or a token
 /// opens here, Linked goes to its page, and the rows inside open a sheet;
 /// none wears a chevron at rest (owner, 2026-12-16: "take all chevrons off").
+extension HoldingsLens: DSSectionScope {}
+
 extension FeedScreen {
     /// The lens is your own money's: never an app's pick nor a followed
     /// wallet's, which hold one kind of thing.
@@ -95,10 +97,10 @@ extension FeedScreen {
     /// **YOUR MONEY IS ONE CARD (owner, 2026-12-17, canvas "Casberi Home
     /// alternatives", A5: "ok on a5"; retires "the balance stands on the
     /// page" and the doors over it, which "crowd the balance").** The
-    /// balance, its day and line, All · Private · Public with Apps and
-    /// Settings as two marks after them, then what you hold. The chips say no
-    /// amount: the balance over them is the picked side's, and a $38,176
-    /// left no room for the marks.
+    /// balance, its day and line, then All, Private and Public as one bar
+    /// inside the card (owner, 2026-12-21: "we want the all public private bar
+    /// inside the card right not on top of it"), then what you hold. The bar
+    /// says no amount: the balance over it is the picked side's.
     @ViewBuilder
     func homeMoneyWidget() -> some View {
         let lens: HoldingsLens = walletHoldingsLensOn ? HoldingsFold.shared.lens : .all
@@ -113,90 +115,28 @@ extension FeedScreen {
                     .animation(DS.Motion.slip, value: sending.at)
                     .padding(.top, DS.Space.s2)
             }
-            HStack(spacing: DS.Space.s2) {
-                if walletHoldingsLensOn {
-                    homeHoldingChips(lens)
-                } else {
-                    Spacer(minLength: 0)
+            if walletHoldingsLensOn {
+                DSSectionSwitcher(sections: HoldingsLens.allCases, active: lens, scrolls: false) { one in
+                    withAnimation(DS.Motion.standard) { HoldingsFold.shared.pick(one) }
                 }
-                homeCornerDoors.fixedSize()
+                .padding(.top, DS.Space.s2)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text("Holdings by"))
             }
-            // The line's own air under it (2026-12-17): it was pressed
-            // between the day and the chips.
-            .padding(.top, DS.Space.s4 + DS.Space.s1)
             Group {
                 if homePlated { homeHoldingList() } else { homeHoldingsPlaceholder }
             }
             // The rows' own air makes up the rest.
-            .padding(.top, HomeSlipPaper.near - (HomeHoldingPitch.line - DS.Mark.row) / 2)
+            .padding(.top, DS.Space.s1)
         }
         .padding(.horizontal, DS.Space.s4)
-        .padding(.top, HomeSlipPaper.pad)
-        .padding(.bottom, HomeSlipPaper.pad - (HomeHoldingPitch.line - DS.Mark.row) / 2)
+        .padding(.top, DS.Space.s3)
+        .padding(.bottom, DS.Space.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
         // Rows on their way out stay inside the card as it shortens.
         .clipShape(DSBubble.told(HomeSlipPaper.corner))
         .bubbleArrives(0, from: DSBubble.dealt)
-    }
-
-    /// **ADD, NOTES AND SETTINGS, THREE MARKS AFTER PUBLIC (A5; Notes took
-    /// Apps' place, money only, 2026-12-19; Add left its own bubble for a +
-    /// here, owner, 2026-12-20).** Bare, so they read as doors and not
-    /// as two more filters, ending where the amounts under them do. Settings
-    /// takes the attention hue while your account's setup waits.
-    private var homeCornerDoors: some View {
-        let yours = YourAccountDemo.shownAddress
-        let pending = homeSetupPending
-        return HStack(spacing: 0) {
-            Button {
-                DSHaptic.selection()
-                feedSheet = .homeAdd
-            } label: {
-                HomePlusGlyph()
-            }
-            .buttonStyle(PressSpring())
-            .accessibilityLabel(Text("Add"))
-            Button {
-                DSHaptic.selection()
-                ActivitySeen.shared.leavingForPage()
-                route.push(.notes)
-            } label: {
-                homeCornerGlyph("note.text", ink: DS.textPrimary)
-            }
-            .buttonStyle(PressSpring())
-            .accessibilityLabel(Text("Notes"))
-            Button {
-                if yours == nil {
-                    DSHaptic.selection()
-                    chrome.moveTray = true
-                } else if pending {
-                    DSHaptic.selection()
-                    chrome.moveWalk = true
-                    chrome.moveTray = true
-                } else {
-                    homeOpen(.yourAccount)
-                }
-            } label: {
-                homeCornerGlyph("gearshape", ink: pending ? DS.attention : DS.textPrimary)
-            }
-            .buttonStyle(PressSpring())
-            .accessibilityLabel(Text(verbatim: WalletSection.yourAccount.label))
-            .accessibilityValue(pending ? Text("Finish setup") : Text(verbatim: ""))
-        }
-        .padding(.trailing, -Self.homeCornerInset)
-    }
-
-    /// The air inside a corner mark's target, beside its glyph.
-    static let homeCornerInset: CGFloat = DS.Space.s3
-
-    private func homeCornerGlyph(_ name: String, ink: Color) -> some View {
-        Image(systemName: name)
-            .dsGlyph(.body)
-            .foregroundStyle(ink)
-            // The chips' height, a finger's width.
-            .frame(width: 46, height: 46)
-            .contentShape(Rectangle())
     }
 
     /// What you hold, by the view picked over it.
@@ -208,28 +148,28 @@ extension FeedScreen {
         let lens: HoldingsLens = lensOn ? fold.lens : .all
         let lent = walletLentStanding
         let tokens = portfolioShown?.tokensOnly(appsApart: walletOnAll).positions ?? []
-        let listed = walletAssetEntries(tokens: tokens, lent: lent, mask: mask)
-        let assets = HoldingsAssets.fold(listed.entries)
+        let (assets, opens) = homeListedAssets(mask: mask)
         let apps = homeApps
         let privately = lensOn ? homePrivatePlaces : []
         let publicly = lensOn ? homePublicGroups(tokens: tokens, lent: lent) : []
         let extras = homeHoldingExtras(mask: mask)
         // A new account holds nothing yet: the two tokens most arrive as.
-        let rows = HoldingsAssets.shut(max(assets.count, assets.isEmpty ? 2 : 0), linked: !apps.isEmpty, extras: !extras.isEmpty)
-        // One height for every view, so a pick moves nothing under the card.
-        let lines = max(rows.lines, privately.count, publicly.count)
+        let leads = !apps.isEmpty && HoldingsAssets.linkedLeads(homeAppsUSD, over: assets.map(\.worth))
+        let rows = HoldingsAssets.shut(max(assets.count, assets.isEmpty ? 2 : 0), linked: leads,
+                                       extras: !extras.isEmpty || (!apps.isEmpty && !leads))
+        // **AS TALL AS ALL (owner, 2026-12-21: Home is one screen at rest).**
+        // A shorter view takes that height; one with more places grows the
+        // card when you pick it, never Home as it opens.
+        let lines = rows.lines
 
         let list = HomeHoldingsCard(lines: lines, view: lens, plain: true) {
             switch lens {
             case .all:
-                homeAllRows(assets, opens: listed.opens, tokens: tokens, shown: rows.shown, apps: apps,
+                homeAllRows(assets, opens: opens, tokens: tokens, shown: rows.shown, apps: apps, leads: leads,
                             extras: extras, mask: mask)
                     // A short list takes the card's height in its own air.
                     .environment(\.homeHoldingTall, fold.more ? 1
                         : HoldingsAssets.placePitch(rows.lines, lines: lines, line: 1, tallest: HomeHoldingPitch.tallest))
-                    // "3 more" wears no mark, so the air under it read as
-                    // more than the air over the first: centred by eye.
-                    .offset(y: rows.shown < assets.count || !extras.isEmpty ? 3 : 0)
             case .privately:
                 homeRestoring
                 ForEach(privately) { place in
@@ -255,25 +195,7 @@ extension FeedScreen {
         if lensOn { list.homeHoldingReads(self, lent: lent) } else { list }
     }
 
-    // MARK: - The chips
-
-    /// All, Private and Public, words alone (A5, 2026-12-17): the balance over
-    /// them says what the picked one comes to. One size with the feed's chips
-    /// (2026-12-16): a step larger read as a miss. They wrap before a figure
-    /// is cut.
-    private func homeHoldingChips(_ lens: HoldingsLens) -> some View {
-        let fold = HoldingsFold.shared
-        let chip: (HoldingsLens) -> DSBubbleChip = { one in
-            DSBubbleChip(words: one.label, on: lens == one, small: true) { fold.pick(one) }
-        }
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: DS.Space.s1) { ForEach(HoldingsLens.allCases) { chip($0) } }
-            FlowLayout(spacing: DS.Space.s1) { ForEach(HoldingsLens.allCases) { chip($0) } }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Holdings by"))
-    }
+    // MARK: - Linked
 
     /// One linked account: whose it is, what it holds, on to its app.
     private func homeLinkedAccountRow(_ holder: WalletPortfolio.Holder, mask: String?) -> some View {
@@ -282,22 +204,41 @@ extension FeedScreen {
                                figure: mask ?? WalletValue.exactMoney(holder.usd.rounded()),
                                figureInk: DS.textSecondary,
                                act: { homeOpenLinked(holder) }) {
-            Group {
-                if let app = Self.privyApp(holder.address), app.logoURL != nil {
-                    PrivyAppMark(logoURL: app.logoURL)
-                } else if let bank = SimpleFINShape.connID(fromHolder: holder.address) {
-                    BankMark(connID: bank, size: size)
-                } else {
-                    BridgeIcon(name: Self.venueMark(holder), size: size)
-                }
-            }
-            .frame(width: size, height: size)
-            .frame(width: DS.Mark.row, height: DS.Mark.row)
+            homeLinkedMark(holder, size: size)
+                .frame(width: DS.Mark.row, height: DS.Mark.row)
         }
     }
 
+    /// Whose a linked account is: its app's mark, or its bank's.
+    func homeLinkedMark(_ holder: WalletPortfolio.Holder, size: CGFloat) -> some View {
+        Group {
+            if let app = Self.privyApp(holder.address), app.logoURL != nil {
+                PrivyAppMark(logoURL: app.logoURL)
+            } else if let bank = SimpleFINShape.connID(fromHolder: holder.address) {
+                BankMark(connID: bank, size: size)
+            } else {
+                BridgeIcon(name: Self.venueMark(holder), size: size)
+            }
+        }
+        .frame(width: size, height: size)
+    }
+
+    /// What you hold by token, biggest first, as All lists it.
+    private func homeListedAssets(mask: String?)
+        -> (assets: [HoldingsAssets.Asset], opens: [String: () -> Void]) {
+        let tokens = portfolioShown?.tokensOnly(appsApart: walletOnAll).positions ?? []
+        let listed = walletAssetEntries(tokens: tokens, lent: walletLentStanding, mask: mask)
+        return (HoldingsAssets.fold(listed.entries), listed.opens)
+    }
+
+    /// Linked has a row on the card only as one of the biggest it shows;
+    /// smaller, a bubble under the card says it and "7 more" counts it.
+    var homeLinkedLeads: Bool {
+        HoldingsAssets.linkedLeads(homeAppsUSD, over: homeListedAssets(mask: nil).assets.map(\.worth))
+    }
+
     /// Its app's transactions, which go back to Home; never its setup.
-    private func homeOpenLinked(_ holder: WalletPortfolio.Holder) {
+    func homeOpenLinked(_ holder: WalletPortfolio.Holder) {
         DSHaptic.selection()
         ActivitySeen.shared.leavingForPage()
         if let seat = RoomAccounts.seats(for: CategoryFold.walletRoom).first(where: { $0.holds(holder.address) }) {
@@ -312,7 +253,7 @@ extension FeedScreen {
 
     @ViewBuilder
     private func homeAllRows(_ assets: [HoldingsAssets.Asset], opens: [String: () -> Void],
-                             tokens: [WalletPortfolio.Position], shown: Int, apps: [HomePlace],
+                             tokens: [WalletPortfolio.Position], shown: Int, apps: [HomePlace], leads: Bool,
                              extras: [HomeHoldingExtra], mask: String?) -> some View {
         let fold = HoldingsFold.shared
         let moves = walletHoldingMoves
@@ -331,9 +272,8 @@ extension FeedScreen {
                 .accessibilityHint(Text(MoveMenu.Verb.receive.label))
             }
         }
-        // What your apps hold leads: the biggest part of most balances, and
-        // the one line here that goes to a page.
-        if !apps.isEmpty {
+        // What your apps hold leads where it is one of your biggest.
+        if !apps.isEmpty, leads || fold.more {
             let holders = walletHolderGroups.apps.sorted { $0.usd > $1.usd }
             let marks = holders.map(Self.venueMark)
             // **ONE APP SAYS ITS NAME (2026-12-17):** "Linked" over Wise's
@@ -377,13 +317,19 @@ extension FeedScreen {
                 HomeHoldingLine(name: String(localized: "See all \(assets.count) tokens"), nameInk: DS.textSecondary,
                                 quiet: true, act: { feedSheet = .walletTokens })
             }
-        } else if !rest.isEmpty || !extras.isEmpty {
-            let usd = rest.reduce(0) { $0 + $1.usd }
-            HomeHoldingLine(name: rest.isEmpty ? String(localized: "More") : String(localized: "\(rest.count) more"),
+        } else if !rest.isEmpty || !extras.isEmpty || (!apps.isEmpty && !leads) {
+            // Linked money this list does not show is in its figure, so the
+            // rows still come to the balance.
+            let linked = apps.isEmpty || leads ? 0 : homeAppsUSD
+            let count = rest.count + (linked > 0 ? 1 : 0)
+            let usd = rest.reduce(0) { $0 + $1.usd } + linked
+            HomeHoldingLine(name: count == 0 ? String(localized: "More") : String(localized: "\(count) more"),
                             nameInk: DS.textSecondary,
-                            figure: rest.isEmpty ? nil : mask ?? WalletValue.exactMoney(usd),
+                            figure: count == 0 ? nil : mask ?? WalletValue.exactMoney(usd),
                             figureInk: DS.textSecondary, quiet: true,
-                            act: { withAnimation(DS.Motion.standard) { fold.toggleMore() } })
+                            act: { withAnimation(DS.Motion.standard) { fold.toggleMore() } }) {
+                HomeMarkCluster(marks: rest.map(\.symbol), tokens: true)
+            }
         }
         if fold.more {
             VStack(spacing: 0) {
@@ -717,7 +663,7 @@ struct HomeHoldingsCard<Rows: View>: View {
 
 enum HomeHoldingPitch {
     /// One even row, whatever it is worth.
-    static let line: CGFloat = 40
+    static let line: CGFloat = 44
     /// How much taller a place's row may stand, in a view with fewer rows
     /// than the card is tall.
     /// Three fill five rows' height.
@@ -849,7 +795,7 @@ struct HomeHoldingLine<Mark: View>: View {
     @ViewBuilder private var money: some View {
         if let figure {
             Text(verbatim: figure).dsText(quiet ? .body20 : .price20)
-                .fontWeight(quiet ? .medium : .semibold)
+                .fontWeight(quiet ? .regular : .medium)
                 .monospacedDigit().foregroundStyle(figureInk)
                 .contentTransition(.numericText())
         }
@@ -895,6 +841,8 @@ struct HomeLinkedLine: View {
 /// Two by two in one mark's square; one app wears its whole mark.
 struct HomeMarkCluster: View {
     let marks: [String]
+    /// Tokens' marks, not apps'.
+    var tokens = false
     static let gap: CGFloat = DS.Space.s1 / 2
     private var small: CGFloat { (DS.Mark.row - Self.gap) / 2 }
 
@@ -902,17 +850,21 @@ struct HomeMarkCluster: View {
         var seen: Set<String> = []
         let shown = Array(marks.filter { seen.insert($0).inserted }.prefix(4))
         if shown.count < 2 {
-            ForEach(shown, id: \.self) { BridgeIcon(name: $0, size: DS.Mark.row) }
+            ForEach(shown, id: \.self) { mark($0, DS.Mark.row) }
         } else {
             VStack(alignment: .leading, spacing: Self.gap) {
                 ForEach([0, 2], id: \.self) { row in
                     HStack(spacing: Self.gap) {
-                        ForEach(shown.dropFirst(row).prefix(2), id: \.self) { BridgeIcon(name: $0, size: small) }
+                        ForEach(shown.dropFirst(row).prefix(2), id: \.self) { mark($0, small) }
                     }
                 }
             }
             .accessibilityHidden(true)
         }
+    }
+
+    @ViewBuilder private func mark(_ name: String, _ size: CGFloat) -> some View {
+        if tokens { AssetMark(name: name, size: size) } else { BridgeIcon(name: name, size: size) }
     }
 }
 
@@ -923,6 +875,8 @@ struct HomeMarkCluster: View {
 /// first two Home openings, and rests. Reduce Motion skips it.
 struct HomePlusGlyph: View {
     static let armedKey = "home.plusHint.armed"
+    /// A step under Move's disc: Move is the act.
+    static let side: CGFloat = DS.Face.seat
     @AppStorage(Self.armedKey) private var armed = false
     @AppStorage("home.plusHint.shown") private var shown = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -934,7 +888,7 @@ struct HomePlusGlyph: View {
             .dsGlyph(.body)
             .foregroundStyle(hinting ? DS.newInk : DS.textPrimary)
             .scaleEffect(big ? 1.3 : 1)
-            .frame(width: 46, height: 46)
+            .frame(width: Self.side, height: Self.side)
             .contentShape(Rectangle())
             .task {
                 guard armed, shown < 2, !reduceMotion else { return }

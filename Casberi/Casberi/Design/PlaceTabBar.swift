@@ -156,6 +156,7 @@ struct PlaceTabBar: View {
                 BandTitleView(title: title, height: size)
                     .transition(.opacity)
             }
+            HomePlusButton()
             Spacer(minLength: 0)
             // **MOVE ALONE (prd §1814, retiring §1812's Home seat; user: "now
             // that activity no longer has category pages, do we need to have

@@ -77,41 +77,33 @@ extension FeedScreen {
     }
 }
 
-/// The day's faces, in a row of their own at the foot of Transactions' square
-/// (owner, 2026-12-16: "i want the logos to show on transactions"): beside the
-/// figure a long one left no room for them.
+/// The day's faces beside its figure, overlapping, each ringed in its
+/// bubble's own grey so they read apart.
 struct HomeDayFaces: View {
     let faces: [HomeDayFace]
-    /// On the bubble's corner (`homeTapback`): overlapping, each ringed.
-    var tapback = false
-    @Environment(\.colorScheme) private var scheme
+    let ring: Color
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private static let rim: CGFloat = 2.5
 
     var body: some View {
-        HStack(spacing: tapback ? HomeWidgetShape.tapbackOverlap : DS.Space.s1) {
+        HStack(spacing: -DS.Space.s1 - Self.rim) {
             ForEach(faces, id: \.name) {
-                if tapback {
-                    // **A NEW ONE LANDS AS A REACTION DOES (owner, 2026-12-17:
-                    // "2 is good").** Someone you just paid pops onto the
-                    // corner a beat after the figure turns; Reduce Motion fades.
-                    face($0).clipShape(Circle()).homeTapbackRing()
-                        .transition(reduceMotion ? .opacity
-                            : .scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
-                } else {
-                    face($0)
-                        // A white logo's disc is lost on a white card.
-                        .background(Circle().fill(scheme == .light ? DSBubble.quiet : .clear).padding(-1))
-                }
+                // **A NEW ONE LANDS AS A REACTION DOES (owner, 2026-12-17: "2 is
+                // good").** Someone you just paid pops in a beat after the
+                // figure turns; Reduce Motion fades.
+                face($0).clipShape(Circle())
+                    .background(Circle().fill(ring).padding(-Self.rim))
+                    .transition(reduceMotion ? .opacity
+                        : .scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
             }
         }
-        .animation(tapback ? (reduceMotion ? DS.Motion.fade : DS.Motion.stamp).delay(0.45) : nil,
-                   value: faces.map(\.name))
+        .animation((reduceMotion ? DS.Motion.fade : DS.Motion.stamp).delay(0.45), value: faces.map(\.name))
         .accessibilityHidden(true)
     }
 
     @ViewBuilder
     private func face(_ face: HomeDayFace) -> some View {
-        let size = tapback ? HomeWidgetShape.tapback : DS.Face.row
+        let size = DS.Face.row
         switch face.mark {
         case .shop(let name): SubscriptionFace(name: name, size: size)
         case .place(let name): AssetMark(name: name, size: size)

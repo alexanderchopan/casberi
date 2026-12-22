@@ -75,9 +75,53 @@ enum DSBubble {
                                bottomTrailingRadius: run.ends ? r / 4 : DSThreadRun.joined,
                                topTrailingRadius: run.opens ? r : DSThreadRun.joined, style: .continuous)
     }
+    /// **WHAT IS SAID HAS A TAIL (owner, 2026-12-21: "re bubble tails, good";
+    /// Messages is the bar).** A message, round all the way, its tail out of
+    /// the bottom corner on its speaker's side. Slabs, cards, fields and chips
+    /// keep the pointed corner (`told`, `reply`): they hold things, nobody
+    /// says them. In a run the last bubble alone has the tail.
+    static func says(_ r: CGFloat = DSThreadBubble.radius, yours: Bool = false,
+                     run: DSThreadRun = DSThreadRun(), tail: Bool = true) -> DSTailedBubble {
+        DSTailedBubble(radius: r, yours: yours, run: run, tail: tail && run.ends)
+    }
     /// A list: round all the way.
     static func list(_ r: CGFloat = radius) -> RoundedRectangle {
         RoundedRectangle(cornerRadius: r, style: .continuous)
+    }
+}
+
+/// A message's shape (`DSBubble.says`). The tail reaches `reach` past the
+/// bubble's side and is drawn outside its bounds, so nothing lays out round it
+/// and the words never move for it.
+struct DSTailedBubble: Shape {
+    var radius: CGFloat
+    var yours = false
+    var run = DSThreadRun()
+    var tail = true
+
+    /// How far the tail stands out from the bubble's side.
+    static let reach: CGFloat = 7
+
+    func path(in rect: CGRect) -> Path {
+        let r = min(radius, rect.height / 2, rect.width / 2)
+        let top = run.opens ? r : min(r, DSThreadRun.joined)
+        let foot = run.ends ? r : min(r, DSThreadRun.joined)
+        let body = UnevenRoundedRectangle(
+            topLeadingRadius: yours ? r : top, bottomLeadingRadius: yours ? r : foot,
+            bottomTrailingRadius: yours ? foot : r, topTrailingRadius: yours ? top : r,
+            style: .continuous).path(in: rect)
+        guard tail else { return body }
+        var hook = Path()
+        hook.move(to: CGPoint(x: 7, y: 0))
+        hook.addCurve(to: CGPoint(x: 0, y: 17), control1: CGPoint(x: 7, y: 8), control2: CGPoint(x: 5.5, y: 13.5))
+        hook.addCurve(to: CGPoint(x: 17, y: 12), control1: CGPoint(x: 7, y: 18.2), control2: CGPoint(x: 13, y: 16.5))
+        hook.addLine(to: CGPoint(x: 22, y: 0))
+        hook.closeSubpath()
+        // Told: out of the bottom left corner. Yours: its mirror.
+        let place = yours
+            ? CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: rect.maxX + Self.reach, ty: rect.maxY - 17)
+            : CGAffineTransform(translationX: rect.minX - Self.reach, y: rect.maxY - 17)
+        return body.union(hook.applying(place))
     }
 }
 
@@ -309,7 +353,7 @@ struct DSTypingBubble: View {
             .frame(width: 3 * 8 + 2 * 6, height: 8)
             .padding(.horizontal, DS.Space.s4)
             .padding(.vertical, DS.Space.s3 + 2)
-            .background(trailing ? DSBubble.lifted : DSBubble.quiet, in: trailing ? DSBubble.reply() : DSBubble.told())
+            .background(trailing ? DSBubble.lifted : DSBubble.quiet, in: DSBubble.says(yours: trailing))
             .accessibilityElement()
             .accessibilityLabel(Text("Reading"))
     }
@@ -378,7 +422,6 @@ struct DSThreadBubble: ViewModifier {
     @Environment(\.dsThreadThumb) private var thumb
     @Environment(\.dsThreadTrailing) private var trailing
     func body(content: Content) -> some View {
-        let shape = trailing ? DSBubble.reply(Self.radius, run: run) : DSBubble.told(Self.radius, run: run)
         let markSide = inside ? Self.markPad : Self.padH
         VStack(alignment: .leading, spacing: 0) {
             if let picture { DSThreadPictureView(picture: picture) }
@@ -388,8 +431,9 @@ struct DSThreadBubble: ViewModifier {
                 .padding(.vertical, Self.padV)
         }
             .frame(width: picture == nil ? nil : DSThreadPicture.width, alignment: .leading)
-            .background(trailing ? DSBubble.lifted : fill)
-            .clipShape(shape)
+            // The picture and words stay in the bubble; the tail is its ground's.
+            .clipShape(DSBubble.says(Self.radius, yours: trailing, run: run, tail: false))
+            .background(trailing ? DSBubble.lifted : fill, in: DSBubble.says(Self.radius, yours: trailing, run: run))
             // The words take the line before the air beside them does: with
             // a `Spacer` sharing the row, a title wrapped at half the width.
             .layoutPriority(1)
@@ -642,6 +686,32 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
     }
 }
 
+/// **WHAT ACTS IS A BUTTON, NOT A BUBBLE (owner, 2026-12-21: "is a user going
+/// to understand that as a bubble you press for an action when the other
+/// bubbles open rooms?").** On Home a bubble opens its page, so the verb that
+/// answers an ask is a solid pill: the pick's white, the page's colour in its
+/// words, no tail and no arrow.
+struct DSAskButton: View {
+    let word: String
+    let action: () -> Void
+    var body: some View {
+        Button {
+            DSHaptic.tap()
+            action()
+        } label: {
+            Text(verbatim: word)
+                .dsText(.heading20)
+                .foregroundStyle(DS.onPickInk)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.horizontal, DS.Space.s6)
+                .frame(minHeight: DS.Hit.min)
+                .background(DS.pickInk, in: Capsule(style: .continuous))
+                .contentShape(Capsule(style: .continuous))
+        }
+        .buttonStyle(PressSpring())
+    }
+}
+
 /// **AN ASK IS ANSWERED BY A REPLY (canvas "Home threads polish",
 /// 2026-12-12).** Where a row on Home asks you to do one thing ("Reconnect",
 /// "Finish setup"), the verb stands under it at the trailing edge as your
@@ -661,7 +731,7 @@ struct DSReplyBubble: View {
                 .lineLimit(1)
                 .padding(.horizontal, DSThreadBubble.padH + 2)
                 .padding(.vertical, DSThreadBubble.padV)
-                .background(DS.brand, in: DSBubble.reply(DSThreadBubble.radius))
+                .background(DS.brand, in: DSBubble.says(yours: true))
                 .contentShape(DSBubble.reply(DSThreadBubble.radius))
         }
         .buttonStyle(PressSpring())
