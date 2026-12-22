@@ -184,7 +184,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .nodes:           return String(localized: "Nodes")
         case .settingsAccounts: return String(localized: "Your accounts")
         case .settingsSecurity: return String(localized: "Security")
-        case .settingsSaving:  return String(localized: "Saving")
+        case .settingsSaving:  return String(localized: "Savings")
         case .settingsPrivacy: return String(localized: "Privacy")
         case .settingsApp:     return String(localized: "App")
         }

@@ -83,6 +83,8 @@ struct AccountDetailSheet: View {
                         controls
                     }
                     .padding(.bottom, DS.Space.s6)
+                    // On plates, as every Settings page (2026-12-22).
+                    .environment(\.feedSectionPanelFilled, true)
                 }
                 .scrollIndicators(.hidden)
             case .notifications:
@@ -645,6 +647,8 @@ struct AccountDetailSheet: View {
                                           notifySettings.off = on ? [] : Set(Notifications.Settings.switches)
                                           saveNotify()
                                       }))
+                .padding(.horizontal, HomeWidgetShape.side)
+                .settingsPlate()
         }
         .task { notifyAuthorized = await Notifications.authorized() }
     }

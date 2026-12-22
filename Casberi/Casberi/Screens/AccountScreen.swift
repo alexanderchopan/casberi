@@ -566,20 +566,21 @@ struct SettingsRows: View {
         }
     }
 
-    /// A setting on its own bubble, as Settings stands them: its name, its
-    /// value and its end; a row that flips keeps its two words.
+    /// The App page's settings on one plate, as every Settings page lists
+    /// them (2026-12-22; it was a bubble each): name, value and its end; a
+    /// row that flips keeps its two words.
     private func bubbleList(_ rows: [RowSpec]) -> some View {
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(rows, id: \.title) { row in
                 let name = Text(LocalizedStringKey(row.title))
-                    .dsText(.heading20).foregroundStyle(DS.textPrimary).lineLimit(1)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                 if row.trail == .flips, let flip = row.flip {
                     HStack(spacing: DS.Space.s3) {
                         name
                         Spacer(minLength: DS.Space.s2)
                         AccountSwitch(words: flip.words, second: flip.second) { _ in row.action() }
                     }
-                    .settingsBubble()
+                    .settingsLine()
                 } else {
                     Button {
                         DSHaptic.selection()
@@ -594,12 +595,13 @@ struct SettingsRows: View {
                                 .dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
                                 .accessibilityHidden(true)
                         }
-                        .settingsBubble()
+                        .settingsLine()
                     }
-                    .buttonStyle(PressSpring())
+                    .buttonStyle(RowPress())
                 }
             }
         }
+        .settingsPlate()
     }
 
     private func rowList(_ rows: [RowSpec]) -> some View {

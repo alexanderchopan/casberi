@@ -68,6 +68,20 @@ struct SettingsRowPress: ButtonStyle {
 extension View {
     func settingsBubble() -> some View { modifier(SettingsBubbleShell()) }
 
+    /// **EVERY SETTINGS PAGE IS LISTS ON PLATES (owner, 2026-12-22: "Tidy
+    /// them").** The front page is the thread; what it opens is where you
+    /// look something up: rows at the card's pitch, names in one weight,
+    /// each group on one plate.
+    func settingsPlate() -> some View {
+        padding(.vertical, DS.Space.s2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(HomeSlipPaper.fill,
+                        in: RoundedRectangle(cornerRadius: HomeWidgetShape.corner, style: .continuous))
+    }
+
+    /// One line of a Settings plate.
+    func settingsLine() -> some View { modifier(SettingsRowShell(alone: false)) }
+
     /// A list row holding a Settings page's bubbles.
     func settingsBubblesRow() -> some View {
         listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: DS.Space.s6,
@@ -178,9 +192,7 @@ extension FeedScreen {
     /// backed up) is a bubble, with its reply.
     private func settingsGroup<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: 0, content: rows)
-            .padding(.vertical, DS.Space.s2)
-            .background(HomeSlipPaper.fill,
-                        in: RoundedRectangle(cornerRadius: HomeWidgetShape.corner, style: .continuous))
+            .settingsPlate()
     }
 
     /// Whether this account is known not to be backed up: Security leads then.
@@ -430,12 +442,12 @@ extension FeedScreen {
             VStack(alignment: .leading, spacing: DS.Space.s6) {
                 settingsGroup {
                     HStack(spacing: DS.Space.s3) {
-                        Text("Tor").dsText(.heading20).foregroundStyle(DS.textPrimary)
+                        Text("Tor").dsText(.body20).foregroundStyle(DS.textPrimary)
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: TorFact.word(TorStatus.shared.state))
                             .dsText(.body20).foregroundStyle(TorFact.ink(TorStatus.shared.state))
                     }
-                    .settingsBubble()
+                    .settingsLine()
                     .accessibilityElement(children: .combine)
                     settingsDoor(String(localized: "Nodes")) { feedSheet = .ownNodes }
                 }
@@ -444,21 +456,23 @@ extension FeedScreen {
                                 isOn: Binding(get: { BalancePrivacy.shared.hidden },
                                               set: { on in
                                                   if on != BalancePrivacy.shared.hidden { BalancePrivacy.shared.toggleByHand() }
-                                              }), strong: true)
-                        .settingsBubble()
+                                              }))
+                        .settingsLine()
                     HidePreviewsRow()
-                        .settingsBubble()
+                        .settingsLine()
                 }
-                settingsDoor(String(localized: "Who sees what")) { route.push(.reach) }
+                settingsGroup {
+                    settingsDoor(String(localized: "Who sees what")) { route.push(.reach) }
+                }
             }
             .settingsBubblesRow()
         }
         .environment(\.rowPressGlows, true)
     }
 
-    /// A bubble that only opens: a name and its chevron.
+    /// A line that only opens: a name and its chevron.
     private func settingsDoor(_ name: String, action: @escaping () -> Void) -> some View {
-        settingsRow(name, value: "", alone: true, action: action)
+        settingsRow(name, value: "", action: action)
     }
 
     /// The app itself: its theme, language, support and licenses.
@@ -482,6 +496,6 @@ private struct HidePreviewsRow: View {
 
     var body: some View {
         DSToggleRow(title: Text("Hide previews"),
-                    isOn: Binding(get: { hidden }, set: { hidden = $0; DSHaptic.tap() }), strong: true)
+                    isOn: Binding(get: { hidden }, set: { hidden = $0; DSHaptic.tap() }))
     }
 }

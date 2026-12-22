@@ -143,7 +143,7 @@ struct MoveSecurity: View {
             if part == .saving {
             // **SAVING, ITS OWN PLATE (prd §1947):** round-ups and the goal
             // they fill put money away ("Saving", not "Spending", §1803).
-            AccountPlate(name: String(localized: "Saving"), glyph: Self.savingGlyph) {
+            AccountPlate(name: String(localized: "Savings"), glyph: Self.savingGlyph) {
                 roundUpsRow
                 // Beside Round-ups, which feed it (prd §1700f item 10).
                 if let openGoal { savingsGoalRow(openGoal) }
