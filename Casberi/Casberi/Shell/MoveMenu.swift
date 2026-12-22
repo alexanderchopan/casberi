@@ -161,6 +161,7 @@ struct MoveMenuDim: View {
 /// opens upward; a taller one scrolls behind it.
 struct MoveMenuDeck: View {
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var front: String?
     @State private var reach: [YourAccountOp.Network]?
 
@@ -180,12 +181,16 @@ struct MoveMenuDeck: View {
                 GeometryReader { page in
                     ReceiveDeckScroll(front: front, seat: page.size.height, ground: { MoveMenu.close(chrome) }) {
                         VStack(alignment: .leading, spacing: DS.Space.s2) {
-                            Text("Receive")
-                                .dsText(.heading24)
-                                .foregroundStyle(DS.textPrimary)
-                                .accessibilityAddTraits(.isHeader)
-                                // One edge with Private's, Public's and Move's words.
-                                .padding(.horizontal, DS.Space.s4 + ReceivePocketShape.lip)
+                            // At the largest type its height is what "Make private"
+                            // needs to stand whole, and every card says Copy.
+                            if typeSize < .xxxLarge {
+                                Text("Receive")
+                                    .dsText(.heading24)
+                                    .foregroundStyle(DS.textPrimary)
+                                    .accessibilityAddTraits(.isHeader)
+                                    // One edge with Private's, Public's and Move's words.
+                                    .padding(.horizontal, DS.Space.s4 + ReceivePocketShape.lip)
+                            }
                             ReceivePlaces(account: account, networks: networks, front: $front, behindMove: true, payGas: payGas,
                                           makePrivate: makePrivate)
                         }
@@ -194,8 +199,10 @@ struct MoveMenuDeck: View {
                     .scrollIndicators(.hidden)
                 }
                 .safeAreaInset(edge: .bottom, spacing: DS.Space.s3) {
-                    // A short phone: lower verbs, so Safe is not lost behind them.
-                    MoveMenuCard(verbHeight: screen.size.height < 640 ? 60 : 84)
+                    // A short phone, or larger type, whose pockets stand taller:
+                    // lower verbs, so Safe is not lost behind them, nor Public's
+                    // "Make private" cut through its middle (#691, 2026-12-22).
+                    MoveMenuCard(verbHeight: typeSize >= .xLarge ? 56 : screen.size.height < 640 ? 60 : 84)
                 }
             }
             .padding(.horizontal, DS.Space.s4)

@@ -299,6 +299,10 @@ Make private and Bridge live inside those pages.
   figure is unread, a tie, or Limits and Who you can pay). A tap is your
   answer, and Send opens from the reply under it ("Send USDC to Privacy
   Pools").
+- **Move's cards stand whole at large type (2026-12-22, #691).** From extra
+  large the verbs are lower (56pt, not 84), and at the largest ordinary size
+  the word "Receive" goes, so "Make private" is never cut through by the verbs
+  in front. Accessibility sizes scroll.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or
@@ -804,7 +808,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   asks for little more than the swap needs (0.3%, 0.1% between dollars).
 - How hidden a Privacy Pools move is, is counted on the phone (2026-12-17,
   after Ambire's reference app): every public v2 deposit is read from
-  Blockscout through Tor and kept, and 0xBow is never asked, since asking
+  Routescan through Tor and kept, and 0xBow is never asked, since asking
   would tell it which pool you look at. Send says "Hidden among N deposits":
   other people's deposits of at least that much in 90 days, never your own.
   One amber line, worst first, says what a send gives away, with its fix
