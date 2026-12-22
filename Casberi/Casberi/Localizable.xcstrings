@@ -91,6 +91,34 @@
         }
       }
     },
+    "%@ is your co-signer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ es tu cofirmante"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@が共同署名者になりました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@이(가) 공동 서명자입니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 是你的共同签名者"
+          }
+        }
+      }
+    },
     "%@ isn't trading close enough to a dollar right now" : {
       "localizations" : {
         "es" : {
@@ -3951,6 +3979,62 @@
         }
       }
     },
+    "Round-ups are off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los redondeos están desactivados"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数貯金はオフです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잔돈 모으기 꺼짐"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "零钱凑整已关闭"
+          }
+        }
+      }
+    },
+    "Round-ups are on, to the next $%lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los redondeos están activos, al siguiente $%lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数貯金がオンです（次の$%lldまで）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잔돈 모으기 켜짐, 다음 $%lld까지"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "零钱凑整已开启，凑到下一个 $%lld"
+          }
+        }
+      }
+    },
     "Safe · public" : {
       "localizations" : {
         "es" : {
@@ -5939,6 +6023,34 @@
         }
       }
     },
+    "Tracking" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siguiendo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "追跡中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "추적 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "跟踪中"
+          }
+        }
+      }
+    },
     "Upgrade scheduled" : {
       "localizations" : {
         "es" : {
@@ -6107,6 +6219,62 @@
         }
       }
     },
+    "What should they be now?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cómo deben quedar ahora?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "どう変更しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이제 어떻게 할까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "现在要改成什么？"
+          }
+        }
+      }
+    },
+    "What's its address?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Cuál es su dirección?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "そのアドレスは？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "주소가 무엇인가요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "它的地址是什么？"
+          }
+        }
+      }
+    },
     "Where should it go?" : {
       "localizations" : {
         "es" : {
@@ -6165,6 +6333,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "其在 %1$@ 上合约的控制方已于 %2$@ 变更。"
+          }
+        }
+      }
+    },
+    "Who do you want to add?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿A quién quieres añadir?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "誰を追加しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "누구를 추가할까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你想添加谁？"
           }
         }
       }
@@ -7901,34 +8097,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你上一笔 Tacit 操作仍在上链。未发送任何内容。请一分钟后再试"
-          }
-        }
-      }
-    },
-    "Your round-ups earn on Aave in Privacy Pools" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tus redondeos generan intereses en Aave en Privacy Pools"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "端数貯金はPrivacy PoolsのAaveで利息がつきます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "잔돈 모으기는 Privacy Pools의 Aave에서 이자가 붙습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的零钱凑整在 Privacy Pools 的 Aave 中赚取利息"
           }
         }
       }
@@ -10205,19 +10373,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Morphoの%lld個のボールトで$%@を運用中。"
+            "value" : "Morphoの%2$lld個のボールトで$%1$@を運用中。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Morpho 볼트 %lld개에서 $%@ 수익 창출 중."
+            "value" : "Morpho 볼트 %2$lld개에서 $%1$@ 수익 창출 중."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在 %lld 个 Morpho 金库中赚取 $%@。"
+            "value" : "在 %2$lld 个 Morpho 金库中赚取 $%1$@。"
           }
         }
       }
@@ -12163,19 +12331,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld個のウォレットの%@で%@"
+            "value" : "%3$lld個のウォレットの%2$@で%1$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "지갑 %lld개의 %@에서 %@"
+            "value" : "지갑 %3$lld개의 %2$@에서 %1$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 个钱包中 %@ 的 %@"
+            "value" : "%3$lld 个钱包中 %2$@ 的 %1$@"
           }
         }
       }
@@ -12259,7 +12427,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lldトークンで%@"
+                  "value" : "%2$lldトークンで%1$@"
                 }
               }
             }
@@ -12271,7 +12439,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "토큰 %lld개에 걸쳐 %@"
+                  "value" : "토큰 %2$lld개에 걸쳐 %1$@"
                 }
               }
             }
@@ -15426,19 +15594,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld年間で%@日に%@件のエントリー"
+            "value" : "%3$lld年間で%2$@日に%1$@件のエントリー"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld년 동안 %@일에 걸쳐 %@개의 기록"
+            "value" : "%3$lld년 동안 %2$@일에 걸쳐 %1$@개의 기록"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 年间 %@ 天写下 %@ 条记录"
+            "value" : "%3$lld 年间 %2$@ 天写下 %1$@ 条记录"
           }
         }
       }
@@ -16964,19 +17132,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 日後に %@"
+            "value" : "%2$lld 日後に %1$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld일 후 %@"
+            "value" : "%2$lld일 후 %1$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 天后 %@"
+            "value" : "%2$lld 天后 %1$@"
           }
         }
       }
@@ -16998,19 +17166,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld か月で %@"
+            "value" : "%2$lld か月で %1$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld개월간 %@"
+            "value" : "%2$lld개월간 %1$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 个月内 %@"
+            "value" : "%2$lld 个月内 %1$@"
           }
         }
       }
@@ -21350,19 +21518,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 日間でカード利用 %@"
+            "value" : "%2$lld 日間でカード利用 %1$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld일간 카드 사용 %@"
+            "value" : "%2$lld일간 카드 사용 %1$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld 天内刷卡 %@"
+            "value" : "%2$lld 天内刷卡 %1$@"
           }
         }
       }
@@ -22588,19 +22756,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 件の支払いで %@ を返金"
+            "value" : "%2$lld 件の支払いで %1$@ を返金"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "결제 %lld건에서 %@ 환불"
+            "value" : "결제 %2$lld건에서 %1$@ 환불"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 笔付款共退款 %@"
+            "value" : "%2$lld 笔付款共退款 %1$@"
           }
         }
       }
@@ -32358,13 +32526,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@の入金%lld件"
+            "value" : "%2$@の入金%1$lld件"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 입금 %lld건"
+            "value" : "%2$@ 입금 %1$lld건"
           }
         },
         "zh-Hans" : {
@@ -32392,7 +32560,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ %lld개 들어옴"
+            "value" : "%2$@ %1$lld개 들어옴"
           }
         },
         "zh-Hans" : {
@@ -32698,13 +32866,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アクティブな %@ %lld 件"
+            "value" : "アクティブな %2$@ %1$lld 件"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "활성 %@ %lld개"
+            "value" : "활성 %2$@ %1$lld개"
           }
         },
         "zh-Hans" : {
@@ -32934,19 +33102,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ で %lld 件のエージェント実行"
+            "value" : "%2$@ で %1$lld 件のエージェント実行"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@에서 에이전트 실행 %lld회"
+            "value" : "%2$@에서 에이전트 실행 %1$lld회"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 中有 %lld 次代理运行"
+            "value" : "%2$@ 中有 %1$lld 次代理运行"
           }
         }
       }
@@ -33884,19 +34052,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ に %lld 社"
+            "value" : "%2$@ に %1$lld 社"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@에 %lld개 회사"
+            "value" : "%2$@에 %1$lld개 회사"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 中有 %lld 家公司"
+            "value" : "%2$@ 中有 %1$lld 家公司"
           }
         }
       }
@@ -35020,19 +35188,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@の同時点より%lld件少ない"
+            "value" : "%2$@の同時点より%1$lld件少ない"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 같은 시점보다 %lld개 적음"
+            "value" : "%2$@ 같은 시점보다 %1$lld개 적음"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "比%@同期少 %lld"
+            "value" : "比%2$@同期少 %1$lld"
           }
         }
       }
@@ -36426,13 +36594,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@に見せかけるため%lld文字を借用"
+            "value" : "%2$@に見せかけるため%1$lld文字を借用"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@처럼 보이도록 %lld글자를 빌림"
+            "value" : "%2$@처럼 보이도록 %1$lld글자를 빌림"
           }
         },
         "zh-Hans" : {
@@ -36929,19 +37097,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ に %lld 件の該当があります。"
+            "value" : "%2$@ に %1$lld 件の該当があります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@에서 %lld건이 일치합니다."
+            "value" : "%2$@에서 %1$lld건이 일치합니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 下有 %lld 条匹配。"
+            "value" : "%2$@ 下有 %1$lld 条匹配。"
           }
         }
       }
@@ -37438,19 +37606,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@の%lld個のモジュールが署名なしで資金を動かせます"
+            "value" : "%2$@の%1$lld個のモジュールが署名なしで資金を動かせます"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@의 모듈 %lld개가 서명 없이 자금을 옮길 수 있습니다"
+            "value" : "%2$@의 모듈 %1$lld개가 서명 없이 자금을 옮길 수 있습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 上的 %lld 个模块无需签名即可转移资金"
+            "value" : "%2$@ 上的 %1$lld 个模块无需签名即可转移资金"
           }
         }
       }
@@ -38302,19 +38470,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@の同時点より%lld件多い"
+            "value" : "%2$@の同時点より%1$lld件多い"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 같은 시점보다 %lld개 많음"
+            "value" : "%2$@ 같은 시점보다 %1$lld개 많음"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "比%@同期多 %lld"
+            "value" : "比%2$@同期多 %1$lld"
           }
         }
       }
@@ -41212,19 +41380,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ に %lld 件の記録があります。利用しているチェーンを指定すると、各チェーンに対する ETHBEAT の評価も届きます — 誰があなたの取引を止められるのか、そして資金を引き出すのにどれだけの猶予があるのか。"
+            "value" : "%2$@ に %1$lld 件の記録があります。利用しているチェーンを指定すると、各チェーンに対する ETHBEAT の評価も届きます — 誰があなたの取引を止められるのか、そして資金を引き出すのにどれだけの猶予があるのか。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ %lld건이 기록되어 있습니다. 사용하는 체인을 지정하면 각 체인에 대한 ETHBEAT의 평가도 함께 도착합니다 — 누가 거래를 멈출 수 있는지, 자금을 빼내는 데 얼마나 시간이 있는지."
+            "value" : "%2$@ %1$lld건이 기록되어 있습니다. 사용하는 체인을 지정하면 각 체인에 대한 ETHBEAT의 평가도 함께 도착합니다 — 누가 거래를 멈출 수 있는지, 자금을 빼내는 데 얼마나 시간이 있는지."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@共记录 %lld 起。指定你使用的链，ETHBEAT 对每条链的评估也会一并送达 — 谁能中止你的交易，以及你有多长时间撤出资金。"
+            "value" : "%2$@共记录 %1$lld 起。指定你使用的链，ETHBEAT 对每条链的评估也会一并送达 — 谁能中止你的交易，以及你有多长时间撤出资金。"
           }
         }
       }
@@ -42975,19 +43143,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ で %lld 件の実行が完了しませんでした"
+            "value" : "%2$@ で %1$lld 件の実行が完了しませんでした"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@에서 실행 %lld회가 완료되지 않았습니다"
+            "value" : "%2$@에서 실행 %1$lld회가 완료되지 않았습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 中有 %lld 次运行未完成"
+            "value" : "%2$@ 中有 %1$lld 次运行未完成"
           }
         }
       }
@@ -44404,7 +44572,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@から%lld件"
+                  "value" : "%2$@から%1$lld件"
                 }
               }
             }
@@ -44416,7 +44584,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@에서 %lld개"
+                  "value" : "%2$@에서 %1$lld개"
                 }
               }
             }
@@ -44428,7 +44596,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "来自 %@ 的 %lld 条内容"
+                  "value" : "来自 %2$@ 的 %1$lld 条内容"
                 }
               }
             }
@@ -44481,7 +44649,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@からの%@が%lld件。"
+                  "value" : "%2$@からの%3$@が%1$lld件。"
                 }
               }
             }
@@ -44493,7 +44661,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@에서 온 %@ 항목 %lld개."
+                  "value" : "%2$@에서 온 %3$@ 항목 %1$lld개."
                 }
               }
             }
@@ -44505,7 +44673,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "来自 %@ 的 %@ 有 %lld 条。"
+                  "value" : "来自 %2$@ 的 %3$@ 有 %1$lld 条。"
                 }
               }
             }
@@ -44558,7 +44726,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@アプリからの%@が%lld件。"
+                  "value" : "%2$@アプリからの%3$@が%1$lld件。"
                 }
               }
             }
@@ -44570,7 +44738,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@ 앱에서 온 %@ 항목 %lld개."
+                  "value" : "%2$@ 앱에서 온 %3$@ 항목 %1$lld개."
                 }
               }
             }
@@ -44582,7 +44750,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "来自你的 %@ 类应用的 %@ 有 %lld 条。"
+                  "value" : "来自你的 %2$@ 类应用的 %3$@ 有 %1$lld 条。"
                 }
               }
             }
@@ -44866,7 +45034,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "「%@」がついたものが%lld件。"
+                  "value" : "「%2$@」がついたものが%1$lld件。"
                 }
               }
             }
@@ -44878,7 +45046,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "\"%@\" 태그가 붙은 항목 %lld개."
+                  "value" : "\"%2$@\" 태그가 붙은 항목 %1$lld개."
                 }
               }
             }
@@ -44890,7 +45058,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "标记为“%@”的内容有 %lld 条。"
+                  "value" : "标记为“%2$@”的内容有 %1$lld 条。"
                 }
               }
             }
@@ -45128,19 +45296,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ からの %lld 件、%@。"
+            "value" : "%2$@ からの %1$lld 件、%3$@。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@의 %lld개 항목, %@."
+            "value" : "%2$@의 %1$lld개 항목, %3$@."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "来自 %@ 的 %lld 项，%@。"
+            "value" : "来自 %2$@ 的 %1$lld 项，%3$@。"
           }
         }
       }
@@ -60370,7 +60538,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Aaveは%@で%lldポイント多く支払います（あなたの%@ vaultと比べて）"
+                  "value" : "Aaveは%2$@で%1$lldポイント多く支払います（あなたの%3$@ vaultと比べて）"
                 }
               }
             }
@@ -60382,7 +60550,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Aave가 %@에서 %lld포인트 더 지급해요 (내 %@ vault 대비)"
+                  "value" : "Aave가 %2$@에서 %1$lld포인트 더 지급해요 (내 %3$@ vault 대비)"
                 }
               }
             }
@@ -60394,7 +60562,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Aave 在 %@ 上比你的 %@ vault 多支付约 %lld 个百分点"
+                  "value" : "Aave 在 %2$@ 上比你的 %3$@ vault 多支付约 %1$lld 个百分点"
                 }
               }
             }
@@ -101563,19 +101731,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "先月の %@ から %lld%% 減少"
+            "value" : "先月の %2$@ から %1$lld%% 減少"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "지난달 %@에서 %lld%% 감소"
+            "value" : "지난달 %2$@에서 %1$lld%% 감소"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "较上月的 %@ 下降 %lld%%"
+            "value" : "较上月的 %2$@ 下降 %1$lld%%"
           }
         }
       }
@@ -103090,19 +103258,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ETHBEAT が %@ について %lld 件のインシデントを記録しました"
+            "value" : "ETHBEAT が %2$@ について %1$lld 件のインシデントを記録しました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ETHBEAT가 %@에서 %lld건의 사고를 기록했습니다"
+            "value" : "ETHBEAT가 %2$@에서 %1$lld건의 사고를 기록했습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ETHBEAT 记录了 %@ 上的 %lld 起事件"
+            "value" : "ETHBEAT 记录了 %2$@ 上的 %1$lld 起事件"
           }
         }
       }
@@ -114987,19 +115155,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ から%lld人をフォローしました"
+            "value" : "%2$@ から%1$lld人をフォローしました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@에서 %lld명을 팔로우했습니다"
+            "value" : "%2$@에서 %1$lld명을 팔로우했습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已从 %@ 关注 %lld 人"
+            "value" : "已从 %2$@ 关注 %1$lld 人"
           }
         }
       }
@@ -124388,19 +124556,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ から%lld件のアイテムをインポートしました"
+            "value" : "%2$@ から%1$lld件のアイテムをインポートしました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@에서 %lld개 항목을 가져왔습니다"
+            "value" : "%2$@에서 %1$lld개 항목을 가져왔습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "已从 %@ 导入 %lld 项内容"
+            "value" : "已从 %2$@ 导入 %1$lld 项内容"
           }
         }
       }
@@ -139256,19 +139424,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "大半は %@ — %lld 件の決済手段で %@"
+            "value" : "大半は %1$@ — %3$lld 件の決済手段で %2$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "대부분 %@ — 결제 수단 %lld개에서 %@"
+            "value" : "대부분 %1$@ — 결제 수단 %3$lld개에서 %2$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "主要是 %@ — %lld 个支付渠道共 %@"
+            "value" : "主要是 %1$@ — %3$lld 个支付渠道共 %2$@"
           }
         }
       }
@@ -139290,19 +139458,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "大半は %@ — %lld トークンで %@"
+            "value" : "大半は %1$@ — %3$lld トークンで %2$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "대부분 %@ — 토큰 %lld개에서 %@"
+            "value" : "대부분 %1$@ — 토큰 %3$lld개에서 %2$@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "主要是 %@ — %lld 个代币共 %@"
+            "value" : "主要是 %1$@ — %3$lld 个代币共 %2$@"
           }
         }
       }
@@ -179080,7 +179248,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@に%lld件のコミットをプッシュ"
+                  "value" : "%2$@に%1$lld件のコミットをプッシュ"
                 }
               }
             }
@@ -179092,7 +179260,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%@에 커밋 %lld개 푸시함"
+                  "value" : "%2$@에 커밋 %1$lld개 푸시함"
                 }
               }
             }
@@ -179104,7 +179272,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "向 %@ 推送了 %lld 个提交"
+                  "value" : "向 %2$@ 推送了 %1$lld 个提交"
                 }
               }
             }
@@ -188781,19 +188949,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ の %lld 件をすべて削除しますか？"
+            "value" : "%2$@ の %1$lld 件をすべて削除しますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@의 %lld개 항목을 모두 제거할까요?"
+            "value" : "%2$@의 %1$lld개 항목을 모두 제거할까요?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "要移除 %@ 的全部 %lld 项吗？"
+            "value" : "要移除 %2$@ 的全部 %1$lld 项吗？"
           }
         }
       }
@@ -238875,19 +239043,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "先月の %@ から %lld%% 増加"
+            "value" : "先月の %2$@ から %1$lld%% 増加"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "지난달 %@에서 %lld%% 증가"
+            "value" : "지난달 %2$@에서 %1$lld%% 증가"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "较上月的 %@ 上升 %lld%%"
+            "value" : "较上月的 %2$@ 上升 %1$lld%%"
           }
         }
       }
@@ -255529,19 +255697,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@の投稿%lld件にいいねしました"
+            "value" : "%2$@の投稿%1$lld件にいいねしました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@의 게시물 %lld개에 좋아요를 눌렀습니다"
+            "value" : "%2$@의 게시물 %1$lld개에 좋아요를 눌렀습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你给 %@ 的 %lld 条帖子点了赞"
+            "value" : "你给 %2$@ 的 %1$lld 条帖子点了赞"
           }
         }
       }
@@ -265102,19 +265270,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "あなたの署名は%@で%lld日間待っています"
+            "value" : "あなたの署名は%2$@で%1$lld日間待っています"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "당신의 서명이 %@에서 %lld일째 기다리고 있습니다"
+            "value" : "당신의 서명이 %2$@에서 %1$lld일째 기다리고 있습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "你的签名已在 %@ 上等待 %lld 天"
+            "value" : "你的签名已在 %2$@ 上等待 %1$lld 天"
           }
         }
       }

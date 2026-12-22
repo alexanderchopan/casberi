@@ -157,7 +157,8 @@ struct DSTrayGroup<Content: View, Trailing: View>: View {
     }
 
     var body: some View {
-        if bare { content } else { named }
+        // Bare, its rows keep the group's column: one margin down the page.
+        if bare { content.padding(.horizontal, DSTrayFew.inset) } else { named }
     }
 
     private var named: some View {
@@ -186,7 +187,7 @@ struct DSTrayGroup<Content: View, Trailing: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // No fill (prd §1393): a tray's group is a named block, bare, as a
         // sheet's and a section's are.
-        .padding(.horizontal, DS.Space.s3)
+        .padding(.horizontal, DSTrayFew.inset)
         .padding(.top, DS.Space.s3)
     }
 }
@@ -200,4 +201,11 @@ extension DSTrayGroup where Trailing == EmptyView {
 /// Fewer rows than this and a find tray's groups stand bare, as one list.
 enum DSTrayFew {
     static let rows = 8
+    /// How many of your own stand under a question before what is offered.
+    static let yours = 5
+    /// **ONE COLUMN (owner, 2026-12-22: "should tokens align centered with
+    /// the plus button?").** A find list's rows stand this far inside the
+    /// page margin, grouped or not: a row's mark is centred over the ✕ at
+    /// the foot, and starts where a bubble's words start.
+    static let inset = DS.Space.s3
 }

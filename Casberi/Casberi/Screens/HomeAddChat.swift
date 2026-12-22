@@ -6,7 +6,7 @@ import SwiftData
 /// thing itself ("A contact"), because the question already says "add"
 /// (owner, 2026-12-22).
 enum HomeAddItem: String, CaseIterable, Identifiable {
-    case contact, follow, link, subscription, watch, goal, roundUps, tacit, note
+    case contact, follow, link, subscription, watch, goal, roundUps, coSigner, tacit, note
     var id: String { rawValue }
 
     /// The one word under its face on the menu.
@@ -19,6 +19,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .watch: String(localized: "Token")
         case .goal: String(localized: "Goal")
         case .roundUps: String(localized: "Round-ups")
+        case .coSigner: String(localized: "Co-signer")
         case .tacit: String(localized: "Tacit")
         case .note: String(localized: "Note")
         }
@@ -30,10 +31,13 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .contact: "person.fill"
         case .follow: "wallet.bifold.fill"
         case .link: "building.columns.fill"
-        case .subscription: "repeat"
+        // Subscriptions' own, as on their tile: what comes round again.
+        case .subscription: SubscriptionWords.planGlyph
         case .watch: "chart.line.uptrend.xyaxis"
         case .goal: "target"
-        case .roundUps: "arrow.up.circle.fill"
+        // Spare change. Never an up arrow, which is Send.
+        case .roundUps: "centsign.circle.fill"
+        case .coSigner: "key.fill"
         case .tacit: "" // its logo, never a glyph
         case .note: "note.text"
         }
@@ -49,6 +53,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .watch: String(localized: "A token")
         case .goal: String(localized: "A savings goal")
         case .roundUps: String(localized: "Round-ups")
+        case .coSigner: String(localized: "A co-signer")
         case .tacit: String(localized: "Your Tacit account")
         case .note: String(localized: "A note")
         }
@@ -65,7 +70,9 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
     /// What Casberi asks next.
     @MainActor var ask: String {
         switch self {
-        case .contact: String(localized: "Here are your contacts")
+        // Every face asks for the new thing; what you have stands under it
+        // (owner, 2026-12-22). It said "Here are your contacts".
+        case .contact: String(localized: "Who do you want to add?")
         case .follow: String(localized: "What's the address or name?")
         case .link: String(localized: "Which bank, exchange, card or app?")
         case .subscription: String(localized: "What do you pay for?")
@@ -73,8 +80,9 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .goal: SavingsGoalStore.shared.goal != nil ? String(localized: "What should it be now?")
             : String(localized: "How much do you want to save?")
         case .roundUps: (YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting).on
-            ? String(localized: "Your round-ups earn on Aave in Privacy Pools")
+            ? String(localized: "What should they be now?")
             : String(localized: "Round up each payment and earn on Aave in Privacy Pools?")
+        case .coSigner: String(localized: "What's its address?")
         case .tacit: YourAccountFacts.coSigners.first
             .map { String(localized: "Connect with your co-signer, \(AddressTail.short($0))?") }
             ?? String(localized: "Your account needs a co-signer first")
@@ -147,6 +155,7 @@ struct HomeAddChat: View {
     let onCancel: () -> Void
 
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(HomeRoute.self) private var route
     @Environment(BridgeStore.self) private var bridges
     @Environment(\.modelContext) private var modelContext
@@ -158,7 +167,7 @@ struct HomeAddChat: View {
         case contact, follow
         case link, linking(app: String), wallet(app: String), simplefin
         case subscription, price(SubscriptionAddTray.Pick)
-        case watch, goal, goalBy(Double), roundUps, tacit, note
+        case watch, goal, goalBy(Double), roundUps, coSigner, tacit, note
         case done(HomeAddFace?, Text)
 
         /// Casberi speaks on under its own question: the same side, no air.
@@ -396,9 +405,13 @@ struct HomeAddChat: View {
         .transition(.opacity)
     }
 
-    /// Four to a line, each a disc and its word.
+    /// Three to a line, each a disc and its word: nine is the usual count
+    /// (Co-signer or Tacit, never both), and three lines of three sit even.
     private var faces: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0, alignment: .top), count: 4),
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0, alignment: .top),
+                                 // Two across at the accessibility sizes, where
+                                 // "Subscription" will not fit a third of a line.
+                                 count: typeSize.isAccessibilitySize ? 2 : 3),
                   spacing: DS.Space.s4) {
             ForEach(adding.items) { item in
                 Button {
@@ -407,23 +420,21 @@ struct HomeAddChat: View {
                 } label: {
                     VStack(spacing: DS.Space.s2) {
                         Circle().fill(DSBubble.lifted)
-                            .frame(width: DS.Face.sheet, height: DS.Face.sheet)
+                            .frame(width: seat.side, height: seat.side)
                             .overlay {
                                 // Tacit's face is always its logo (owner, 2026-12-22).
                                 if item == .tacit {
-                                    BridgeIcon(name: TacitAccount.name, size: DS.Face.sheet, circular: true)
+                                    BridgeIcon(name: TacitAccount.name, size: seat.side, circular: true)
                                 } else {
                                     Image(systemName: item.glyph)
-                                        .dsMarkGlyph(DS.Face.sheet)
+                                        .dsMarkGlyph(seat.side)
                                         .foregroundStyle(DS.newInk)
                                 }
                             }
                             .modifier(HomeAddFlies(item: item, flight: flight, source: stage == .menu))
                         Text(verbatim: item.label)
                             .dsText(.label15).foregroundStyle(DS.textPrimary)
-                            .lineLimit(1)
-                            // "Subscription" is a hair wider than a quarter.
-                            .minimumScaleFactor(0.8)
+                            .lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
@@ -616,19 +627,34 @@ struct HomeAddChat: View {
                            page: id.map { .token($0) })
                 }
                 .seeded(seed)
+                .opening { id in opens(.token(id))() }
             case .subscription:
                 SubscriptionAddTray().inThread(said, pick: { pick in
                     answer(pick.name)
                     ask(String(localized: "How much is it?"), .price(pick))
                 }, added: { answer($0.name); tracked($0) })
                 .seeded(seed)
+                .opening { opens(.plans)() }
             case .price(let pick):
                 SubscriptionAddTray(prefill: pick).inThread(said, pick: { _ in }, added: {
                     answer($0.amount == 0 ? SubscriptionWords.free : Self.money($0.amount, $0.currency))
                     tracked($0)
                 })
-            case .roundUps:
-                RoundUpsTray(account: YourAccountDemo.shownAddress, roundUps: $roundUps, head: said)
+            case .coSigner:
+                // **SECURITY'S OWN FIELD, HERE (owner, 2026-12-22: "why can't
+                // it just embed same thing that account has").** One piece
+                // of code adds a key; the + only stands it under its question.
+                HomeAddPage(head: said) {
+                    if let account = YourAccountDemo.shownAddress {
+                        MoveSecurity(part: .coSigner, account: account, added: { owner in
+                            let who = AddressTail.short(owner)
+                            answer(who)
+                            finish(nil, Text("\(HomeThread.figure(who)) is your co-signer"),
+                                   said: String(localized: "\(who) is your co-signer"))
+                        })
+                        .padding(.horizontal, DSTrayFew.inset)
+                    }
+                }
             case .link, .linking:
                 HomeAddAccounts(head: said, pick: link)
             default:
@@ -727,6 +753,7 @@ struct HomeAddChat: View {
             switch stage {
             case .goal: goalAsk
             case .goalBy(let sum): goalBy(sum)
+            case .roundUps: roundUpsAsk
             case .tacit: tacit
             case .simplefin: simplefin
             case .note: recent
@@ -754,10 +781,18 @@ struct HomeAddChat: View {
         } else {
             ending(face, words, opens: false)
         }
+        // One quiet line where it fits (owner, 2026-12-22): they stood
+        // stacked, a second menu under the ending.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) { after }
+            VStack(alignment: .trailing, spacing: 0) { after }
+        }
+    }
+
+    @ViewBuilder private var after: some View {
         if let item, [.contact, .follow, .link, .subscription, .watch, .note].contains(item) {
             quiet(String(localized: "Add another")) { choose(item) }
         }
-        quiet(String(localized: "Something else")) { withAnimation(DS.Motion.standard) { restart() } }
         if item == .note {
             quiet(String(localized: "All notes")) {
                 close {
@@ -766,6 +801,7 @@ struct HomeAddChat: View {
                 }
             }
         }
+        quiet(String(localized: "Something else")) { withAnimation(DS.Motion.standard) { restart() } }
     }
 
     private func ending(_ face: HomeAddFace?, _ words: Text, opens: Bool) -> some View {
@@ -805,6 +841,7 @@ struct HomeAddChat: View {
         case .watch: .watch
         case .goal: .goal
         case .roundUps: .roundUps
+        case .coSigner: .coSigner
         case .tacit: .tacit
         case .note: .note
         }
@@ -1138,6 +1175,48 @@ struct HomeAddChat: View {
         }
     }
 
+    // MARK: Round-ups
+
+    /// **ROUND-UPS IS TWO REPLIES (owner, 2026-12-22):** it was a settings
+    /// page under a chat line, a switch and a pick. The sum is your answer;
+    /// off is the quiet word under it, where they are on.
+    @ViewBuilder private var roundUpsAsk: some View {
+        ForEach([1, 5], id: \.self) { step in
+            let words = String(localized: "To the next $\(step)")
+            reply(words) { keepRoundUps(on: true, step: step, saying: words) }
+        }
+        if roundUps.on {
+            quiet(String(localized: "Turn off")) {
+                keepRoundUps(on: false, step: roundUps.step, saying: String(localized: "Turn off"))
+            }
+        }
+    }
+
+    private func keepRoundUps(on: Bool, step: Int, saying: String) {
+        var next = roundUps.simple
+        next.on = on
+        next.step = step
+        let was = RoundUps.setting.on
+        withAnimation(DS.Motion.standard) { roundUps = next }
+        RoundUps.setting = next
+        // Off, what is set aside reads as lent, so Withdraw offers it.
+        if was != on, let account = YourAccountDemo.shownAddress, !YourAccountDemo.isDemo(account) {
+            Task { await LendMove.holdings.read(account: account) }
+        }
+        answer(saying)
+        guard on else {
+            // Off with money in it: where it is, and the way out.
+            if DustSweep.isPositive(RoundUpsPot.shownPot) {
+                let pot = BalancePrivacy.shared.value(RoundUpsPot.figure(RoundUpsPot.shownPot))
+                lines.append(Line(words: String(localized: "\(pot) is still in Aave on Base. Withdraw it in Earn.")))
+            }
+            finish(nil, Text("Round-ups are off"), said: String(localized: "Round-ups are off"))
+            return
+        }
+        finish(nil, Text("Round-ups are on, to the next $\(step)"),
+               said: String(localized: "Round-ups are on, to the next $\(step)"))
+    }
+
     // MARK: Tacit
 
     /// **NO ACCOUNT YET (2026-12-21):** it is made on tacit.finance with the
@@ -1190,7 +1269,6 @@ struct HomeAddChat: View {
                                 Spacer(minLength: 0)
                                 HomeOpens()
                             }
-                            .padding(.horizontal, DSThreadBubble.padH)
                             .frame(minHeight: DSFeed.headHeight)
                             .padding(.vertical, FeedScreen.rowAir)
                             .contentShape(Rectangle())
@@ -1199,8 +1277,9 @@ struct HomeAddChat: View {
                     }
                 }
             }
-            .padding(.vertical, DS.Space.s1)
-            .background(DSBubble.news, in: DSBubble.told())
+            // Plain rows, as every other face shows yours (owner,
+            // 2026-12-22): they stood on a grey plate of their own.
+            .padding(.horizontal, DSTrayFew.inset)
         }
     }
 
@@ -1383,7 +1462,7 @@ private struct HomeAddAccounts: View {
                     focused = false
                     pick(name)
                 }
-                .padding(.horizontal, DS.Space.s4)
+                .padding(.horizontal, DS.Space.s4 + DSTrayFew.inset)
             }
             .padding(.bottom, DS.Space.trayFoot)
         }

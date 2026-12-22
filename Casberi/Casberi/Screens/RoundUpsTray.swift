@@ -1,13 +1,11 @@
 import SwiftUI
 
 /// Round-ups' own page: the switch, $1 or $5, and where the change goes. Raised
-/// from your account (`MoveSecurity`), and standing in the Add thread
-/// (`HomeAddChat`), one page for both.
+/// from your account (`MoveSecurity`). The + asks it as two replies
+/// (`HomeAddChat`, 2026-12-22).
 struct RoundUpsTray: View {
     let account: String?
     @Binding var roundUps: RoundUps.Setting
-    /// What was said before it, in the thread; nil in a tray of its own.
-    var head: AnyView? = nil
 
     /// Aave's USDC rate on Base; read as this opens, nil until then or unread.
     @State private var baseRate: Double?
@@ -16,12 +14,8 @@ struct RoundUpsTray: View {
         // **THE SWITCH, THEN THE SUM, THEN ONE LINE (prd §1803, user: "no
         // pill buttons; amounts as the large rows Move uses for sums; on/off
         // before the amount; far less text").**
-        Group {
-            if let head { HomeAddPage(head: head) { fields } } else {
-                DSTray(title: String(localized: "Round-ups"), height: 620, detents: [.height(620), .large]) {
-                    fields.padding(.vertical, DS.Space.s4)
-                }
-            }
+        DSTray(title: String(localized: "Round-ups"), height: 620, detents: [.height(620), .large]) {
+            fields.padding(.vertical, DS.Space.s4)
         }
         .task {
             if baseRate == nil {
@@ -54,13 +48,6 @@ struct RoundUpsTray: View {
             // this as a paragraph").** Saved as USDC in public, in Aave on
             // Base; at the target, to private, in Aave on Ethereum; each
             // stage's rate read live (`MoneyPlate.roundUps`).
-            // **IN THE + THREAD, ONE SENTENCE (owner, 2026-12-22: "do all"; the
-            // review: "Round-ups is a manual").** Casberi's question has said
-            // where the change goes; the page under it says what rounds up.
-            if head != nil {
-                DSFootnote(Text("Every buy, send and swap rounds up to the next $\(roundUps.step == 5 ? 5 : 1)."))
-                    .padding(.top, DS.Space.s4)
-            } else {
             Text(verbatim: MoneyPlate.roundUps(
                 step: roundUps.step == 5 ? 5 : 1, baseRate: baseRate,
                 privateRate: DemoMode.isActive ? 0.0379 : PrivateMoneyStore.shared.yieldRate(symbol: "USDC"),
@@ -68,7 +55,6 @@ struct RoundUpsTray: View {
                 .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, DS.Space.s4)
-            }
             Spacer(minLength: 0)
         }
     }

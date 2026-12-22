@@ -27,16 +27,18 @@ struct LinkList: View {
     var body: some View {
         let yours = Set(bridges.bridges.filter { $0.status != .paused }.map(\.name))
         LazyVStack(alignment: .leading, spacing: 0) {
+            // First (owner, 2026-12-22: "we should make it first"): most
+            // banks have no row of their own, and it was under every app.
+            LinkMissing(open: open)
             ForEach(names, id: \.self) { name in
                 LinkRow(name: name, line: LinkKind.word(name), app: name,
                         linked: yours.contains(name)) { open(name) }
             }
-            LinkMissing(open: open)
         }
     }
 }
 
-/// "Don't see yours? Add SimpleFIN": the end of the list, and the answer to a
+/// "Don't see yours? Add SimpleFIN": the head of the list, and the answer to a
 /// bank's name the search does not know.
 struct LinkMissing: View {
     let open: (String) -> Void

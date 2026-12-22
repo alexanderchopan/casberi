@@ -229,6 +229,13 @@ struct SubscriptionAddTray: View {
     /// A name chosen: the thread asks its price. And one tracked whole, from a card.
     private var named: ((Pick) -> Void)?
     private var added: ((Subscriptions.Manual) -> Void)?
+    /// One you track already, tapped in the thread: Subscriptions.
+    private var opensTracked: (() -> Void)?
+    func opening(_ act: @escaping () -> Void) -> Self {
+        var copy = self
+        copy.opensTracked = act
+        return copy
+    }
     /// Typed on the + menu: the search starts with it.
     private var seed = ""
     func seeded(_ words: String) -> Self {
@@ -296,11 +303,21 @@ struct SubscriptionAddTray: View {
         // A name already offered above is not offered twice.
         let above = suggestions.map(\.name) + mine
         let apps = Self.apps(matching: typed).filter { !SubscriptionPlans.isTracked($0.name, among: above) }
+        // **YOURS STAND UNDER THE QUESTION (owner, 2026-12-22):** the plans
+        // you track, ticked, a tap from Subscriptions.
+        let yours: [String] = opensTracked == nil || !typed.isEmpty ? [] : Array(
+            SubscriptionStore.shared.all.map(\.name).reduce(into: [String]()) { out, name in
+                if !out.contains(name) { out.append(name) }
+            }.prefix(DSTrayFew.yours))
         // Under eight rows it is one list: each line says which it is.
-        let few = suggestions.count + mine.count + apps.count < DSTrayFew.rows
+        let few = yours.count + suggestions.count + mine.count + apps.count < DSTrayFew.rows
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if let head { head }
+                ForEach(yours, id: \.self) { name in
+                    pickRow(name, line: Text("Tracking"), tracked: true, opens: opensTracked) {}
+                        .padding(.horizontal, DSTrayFew.inset)
+                }
                 // ONE IN YOUR HEAD (user: "need a way here to add a new
                 // subscription. like if one is in my head"): what you typed
                 // leads, so a name no list holds is the first row, not the
@@ -311,6 +328,7 @@ struct SubscriptionAddTray: View {
                             line: Text("Any other name"), tracked: done) {
                         choose(Pick(name: typed, site: nil))
                     }
+                    .padding(.horizontal, DSTrayFew.inset)
                 }
                 if !suggestions.isEmpty {
                     DSTrayGroup(String(localized: "From your cards"), glyph: "creditcard") {
@@ -381,8 +399,8 @@ struct SubscriptionAddTray: View {
     /// A tracked row stays where it was, ticked, and opens nothing: the
     /// list is the record of what this visit did (prd §1164).
     private func pickRow(_ name: String, title: String? = nil, line: Text, tracked: Bool = false,
-                         action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+                         opens: (() -> Void)? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: opens ?? action) {
             DSFeedRow(name: title ?? name, line: line) {
                 SubscriptionFace(name: name)
             } trailing: {
@@ -396,7 +414,7 @@ struct SubscriptionAddTray: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
-        .disabled(tracked)
+        .disabled(tracked && opens == nil)
         .dsHover()
         .padding(.horizontal, DS.Space.s4)
         .accessibilityLabel(tracked ? Text("Tracking \(name)") : Text(verbatim: title ?? name))

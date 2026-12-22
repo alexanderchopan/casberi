@@ -208,11 +208,66 @@ def check_plural_ternaries(sources_text):
     return findings
 
 
+# --- Check 4: reordered arguments need numbers --------------------------------
+#
+# 2026-12-22: Home crashed on launch in Japanese, Korean and Chinese. 105
+# translations put the count before the name ("%lld個の%@") with no positional
+# specifiers, so the formatter read an integer as an object (SIGSEGV in
+# WalletIngest.subline). A translation whose arguments stand in another order
+# than its key's must number them (%1$@, %2$lld).
+
+ARG_RE = re.compile(r"%(?!%)(\d+\$)?(@|lld|ld|d|lf|f|u|llu)")
+
+
+def arg_types(text: str):
+    return [m.group(2) for m in ARG_RE.finditer(text.replace("%%", "\0\0"))]
+
+
+def string_units(node):
+    if isinstance(node, dict):
+        if "stringUnit" in node:
+            yield node["stringUnit"]
+        for key, value in node.items():
+            if key != "stringUnit":
+                yield from string_units(value)
+
+
+def reordered_arguments(catalog: dict):
+    out = []
+    for key, entry in catalog.get("strings", {}).items():
+        source = arg_types(key)
+        if len(source) < 2 or "%#@" in key:
+            continue
+        for lang, loc in entry.get("localizations", {}).items():
+            for unit in string_units(loc):
+                value = unit.get("value", "")
+                if re.search(r"%\d+\$", value) or "%#@" in value:
+                    continue
+                got = arg_types(value)
+                # A plural's "one" form may drop its trailing count.
+                if got != source[:len(got)]:
+                    out.append((lang, key, value))
+    return out
+
+
+def check_argument_order():
+    findings = []
+    for rel in CATALOGS:
+        path = ROOT / rel
+        if not path.exists():
+            continue
+        for lang, key, value in reordered_arguments(json.loads(path.read_text())):
+            findings.append((rel, 0, "%s reorders unnumbered arguments (crashes): %s → %s"
+                             % (lang, key[:60], value[:60])))
+    return findings
+
+
 def run_checks(sources_text):
     findings = []
     findings += check_unreachable_translations(sources_text)
     findings += check_plist_catalogs()
     findings += check_plural_ternaries(sources_text)
+    findings += check_argument_order()
     return findings
 
 
@@ -321,6 +376,22 @@ def self_test() -> bool:
             else:
                 print("  ✗ %s (expected %d, got %d)" % (name, expected, found))
                 ok = False
+
+    # Check 4: reordered arguments.
+    def unit(v): return {"stringUnit": {"state": "translated", "value": v}}
+    cases4 = [
+        ("a count moved ahead of a name, unnumbered, is caught", "%@ across %lld tokens", "%lld個の%@", 1),
+        ("the same, numbered, passes", "%@ across %lld tokens", "%2$lld個の%1$@", 0),
+        ("the key's own order passes", "%@ across %lld tokens", "%@ en %lld tokens", 0),
+        ("a singular that drops its count passes", "%@ across %lld tokens", "%@ en 1 token", 0),
+    ]
+    for name, key, value, expected in cases4:
+        found = len(reordered_arguments({"strings": {key: {"localizations": {"ja": unit(value)}}}}))
+        if found == expected:
+            print("  ✓ %s" % name)
+        else:
+            print("  ✗ %s (expected %d, got %d)" % (name, expected, found))
+            ok = False
 
     return ok
 

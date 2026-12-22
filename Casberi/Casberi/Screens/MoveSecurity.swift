@@ -14,7 +14,9 @@ import SwiftUI
 struct MoveSecurity: View {
     /// Which of Settings' pages this draws (money only, 2026-12-19): each
     /// bubble opens one plate. The account's reads run whichever it is.
-    enum Part { case accounts, security, saving }
+    /// `coSigner` is the co-signer's field alone, standing in the + thread
+    /// (owner, 2026-12-22: "embed same thing that account has").
+    enum Part { case accounts, security, saving, coSigner }
     var part: Part = .security
     let account: String
     /// Raises the savings goal's tray; nil where there is none to raise.
@@ -26,6 +28,8 @@ struct MoveSecurity: View {
     var following: AnyView? = nil
     /// Your accounts' Private lines: Privacy Pools, Railgun, Aztec (prd §1947).
     var privateLines: AnyView? = nil
+    /// The co-signer added on every network asked: the + thread ends on it.
+    var added: ((String) -> Void)? = nil
     @Environment(ShellChrome.self) private var chrome
 
     typealias Op = YourAccountOp
@@ -97,6 +101,7 @@ struct MoveSecurity: View {
         // Security, who signs and how it is reached, then Saving.
         VStack(alignment: .leading, spacing: DS.Space.s4) {
             if part == .accounts { accountsPlate }
+            if part == .coSigner { coSignerAlone }
             if part == .security {
             AccountPlate(name: String(localized: "Security"), glyph: Self.keysGlyph) {
             row(title: String(localized: "Signs from"), value: deviceValue,
@@ -1057,6 +1062,22 @@ struct MoveSecurity: View {
         return outsideTargets.isEmpty ? nil : String(localized: "Finish")
     }
 
+    /// The co-signer's field alone, once the networks have answered: the
+    /// same field, warning and act as Security's row opens.
+    @ViewBuilder private var coSignerAlone: some View {
+        VStack(alignment: .leading, spacing: DS.Space.s2) {
+            if let unsettled {
+                Text(verbatim: unsettled).dsText(.body20).foregroundStyle(DS.textSecondary)
+            } else {
+                if let working {
+                    Text(verbatim: working.label).dsText(.subhead15).foregroundStyle(DS.textSecondary)
+                }
+                outsideField
+            }
+        }
+        .onAppear { addingOutside = true }
+    }
+
     /// The address to add, the one warning that matters, and the verb.
     private var outsideField: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -1092,11 +1113,14 @@ struct MoveSecurity: View {
                 .buttonStyle(RowPress())
                 .disabled(outsideCandidate == nil || working != nil)
                 Spacer()
+                // In the thread the ✕ and your reply above are the way back.
+                if part != .coSigner {
                 Button { withAnimation(DS.Motion.standard) { addingOutside = false; outsideText = "" } } label: {
                     Text("Cancel").dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
                 }
                 .buttonStyle(RowPress())
                 .disabled(working != nil)
+                }
             }
         }
         .padding(.bottom, DS.Space.s3)
@@ -1157,6 +1181,7 @@ struct MoveSecurity: View {
             await read()
             if failed.isEmpty {
                 chrome.flash(String(localized: "Co-signer on \(NetworkList.words(done))"), tone: .success)
+                added?(owner)
             } else {
                 chrome.flash(failed.joined(separator: " · "), tone: done.isEmpty ? .failure : .neutral, seconds: 6)
             }

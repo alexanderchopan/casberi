@@ -50,6 +50,13 @@ struct WatchTokenSheet: View {
     private var head: AnyView?
     /// The token watched, with its price where one was read: the thread ends on it.
     private var added: ((String, String?) -> Void)?
+    /// One you watch already, tapped in the thread: its page.
+    private var opensWatched: ((String) -> Void)?
+    func opening(_ act: @escaping (String) -> Void) -> Self {
+        var copy = self
+        copy.opensWatched = act
+        return copy
+    }
     init(held: [Held]) { self.held = held }
     /// Typed on the + menu: the search starts with it.
     private var seed = ""
@@ -91,7 +98,7 @@ struct WatchTokenSheet: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if let head { head }
-                if trimmed.isEmpty { before } else { typed }
+                if trimmed.isEmpty { before } else { typed.padding(.horizontal, DSTrayFew.inset) }
             }
             .padding(.bottom, DS.Space.trayFoot)
         }
@@ -100,7 +107,7 @@ struct WatchTokenSheet: View {
     }
 
     private var field: some View {
-        DSTraySearchField(placeholder: String(localized: "A name, a ticker or an address"),
+        DSTraySearchField(placeholder: String(localized: "Name, ticker or address"),
                           text: $query, focus: $fieldFocused, searching: searching,
                           submitLabel: .done) {
             if UIPasteboard.general.hasStrings {
@@ -125,8 +132,16 @@ struct WatchTokenSheet: View {
             .prefix(WatchlistRules.searchCap)
         let known = Set(offered.map(\.symbol))
         let popular = Self.popular.filter { !known.contains($0.symbol) && (!list.contains($0.id) || watchedHere.contains($0.symbol)) }
+        // **YOURS STAND UNDER THE QUESTION (owner, 2026-12-22),** as contacts
+        // and linked accounts do: what you watch, ticked, a tap from its page.
+        let watching = opensWatched == nil ? [] : list.tokens.filter { !watchedHere.contains($0.symbol) }.prefix(DSTrayFew.yours)
         // Under eight rows it is one list: each line says which it is.
-        let few = offered.count + popular.count < DSTrayFew.rows
+        let few = watching.count + offered.count + popular.count < DSTrayFew.rows
+        ForEach(Array(watching)) { token in
+            row(symbol: token.symbol, line: token.name, on: true, key: token.id,
+                opens: { opensWatched?(token.id) }) {}
+                .padding(.horizontal, DSTrayFew.inset)
+        }
         if !offered.isEmpty {
             // Under its own name, on one edge with Popular's.
             DSTrayGroup(String(localized: "Yours"), glyph: "wallet.bifold") {
@@ -185,10 +200,10 @@ struct WatchTokenSheet: View {
     }
 
     private func row(symbol: String, line: String, on: Bool, busy: Bool = false, key: String? = nil,
-                     act: @escaping () async -> Void) -> some View {
+                     opens: (() -> Void)? = nil, act: @escaping () async -> Void) -> some View {
         // The whole row watches, as Follow's follows (owner, 2026-12-21).
         Button {
-            Task { await act() }
+            if let opens { DSHaptic.selection(); opens() } else { Task { await act() } }
         } label: {
             HStack(spacing: DS.Space.s3) {
                 AssetMark(name: symbol, size: DS.Face.list)
@@ -202,7 +217,12 @@ struct WatchTokenSheet: View {
                 if busy {
                     DSSpinner().frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min)
                 } else {
-                    DSFollowMark(on: on, dimmed: false, bounce: justWatched == (key ?? symbol))
+                    // The list's own + and tick, as Link's and Subscriptions'
+                    // rows end (2026-12-22): one glyph, one right edge.
+                    Image(systemName: on ? "checkmark" : "plus")
+                        .dsGlyph(.body)
+                        .foregroundStyle(on ? DS.textTertiary : DS.newInk)
+                        .dsSymbolSwap(on)
                 }
             }
             .frame(minHeight: DSFeed.headHeight)
@@ -211,7 +231,7 @@ struct WatchTokenSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
-        .disabled(on || busy)
+        .disabled((on && opens == nil) || busy)
         .accessibilityLabel(Text(on ? String(localized: "Watching \(symbol)")
                                     : String(localized: "Watch \(symbol)")))
     }

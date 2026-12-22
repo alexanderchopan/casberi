@@ -74,7 +74,9 @@ struct WalletFollowSheet: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if let head { head }
-                if trimmed.isEmpty { before } else { typed }
+                // In the thread, the find lists' one column (`DSTrayFew.inset`).
+                Group { if trimmed.isEmpty { before } else { typed } }
+                    .padding(.horizontal, embedded ? DSTrayFew.inset : 0)
             }
             .padding(.bottom, DS.Space.trayFoot)
         }
@@ -142,9 +144,18 @@ struct WalletFollowSheet: View {
             footnote(Text("You follow \(WalletStore.watchLimit) wallets, the most there can be."))
                 .padding(.bottom, DS.Space.s2)
         }
+        // **YOURS STAND UNDER THE QUESTION (owner, 2026-12-22):** in the
+        // thread the wallets you follow come first; one tapped is the answer.
+        let mine = added == nil ? [] : Array(wallet.followed.prefix(DSTrayFew.yours))
+        let mineKeys = Set(mine.map { WalletFollowSuggest.key(AddressBook.key(for: $0.address)) })
+        ForEach(mine) { one in
+            row(address: one.address, name: one.label.isEmpty ? nil : one.label)
+        }
         // No heading over them (user: "get rid of 'near your money' that
         // is so weird").
-        ForEach(near, id: \.address) { row(address: $0.address, name: $0.name) }
+        ForEach(near.filter { !mineKeys.contains(WalletFollowSuggest.key($0.address)) }, id: \.address) {
+            row(address: $0.address, name: $0.name)
+        }
         // **Connect a wallet, every time (prd §1417).** §690 kept this to
         // a first run because a card overlapped the page's Connection row,
         // and §1090 moved Follow here without it — so anyone already

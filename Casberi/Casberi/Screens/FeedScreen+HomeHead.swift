@@ -1375,6 +1375,8 @@ extension FeedScreen {
             case .tacit: !bridges.bridges.contains { $0.name == TacitAccount.name && $0.status != .paused }
                 && !YourAccountFacts.coSigners.isEmpty
             case .goal, .roundUps: account
+            // While you have none; then Tacit takes its place.
+            case .coSigner: account && YourAccountFacts.coSigners.isEmpty
             default: true
             }
         }
