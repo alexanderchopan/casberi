@@ -21,6 +21,20 @@ struct SavingsGoalTray: View {
 
     private var dollars: Double? { SavingsGoal.dollars(typed: typed) }
 
+    /// Standing in the Add thread, under what was said (`HomeAddChat`).
+    private var head: AnyView?
+    /// The goal saved there; nil once it is removed.
+    private var kept: ((SavingsGoal.Goal?) -> Void)?
+    func inThread(_ head: AnyView, kept: @escaping (SavingsGoal.Goal?) -> Void) -> Self {
+        var copy = self
+        copy.head = head
+        copy.kept = kept
+        return copy
+    }
+    private func done(_ goal: SavingsGoal.Goal?) {
+        if let kept { focused = false; kept(goal) } else { dismiss() }
+    }
+
     var body: some View {
         // **WHAT IT IS, THEN ROWS, THEN WHAT A DATE GIVES (prd §1803, user:
         // "say what it is … and what 'By a date' gives (how much a week gets
@@ -33,65 +47,75 @@ struct SavingsGoalTray: View {
         // lays the presenter out on every frame of that move, re-running
         // Home's whole `List` update (prd §657). A full-height sheet does not
         // move; Watch a token stands the same way.
-        DSTray(title: String(localized: "Savings goal"), height: dated ? 560 : 440, detents: [.large]) {
-            VStack(alignment: .leading, spacing: 0) {
-                DSFootnote("A target for your private balance. Round-ups and sends fill it.")
-                    .padding(.bottom, DS.Space.s3)
+        Group {
+            if let head { HomeAddPage(head: head, act: (String(localized: "Save"), dollars != nil, save)) { fields } } else {
+                DSTray(title: String(localized: "Savings goal"), height: dated ? 560 : 440, detents: [.large]) { fields }
+            }
+        }
+        .onAppear { if !editing { focused = true } }
+    }
+
+    private var fields: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            DSFootnote("A target for your private balance. Round-ups and sends fill it.")
+                .padding(.bottom, DS.Space.s3)
+            HStack(spacing: DS.Space.s2) {
+                Text("Goal").dsText(.body20).foregroundStyle(DS.textSecondary)
+                Spacer(minLength: DS.Space.s2)
+                Text(verbatim: "$").dsText(.heading20).foregroundStyle(typed.isEmpty ? DS.textSecondary : DS.textPrimary)
+                TextField(String(localized: "0"), text: $typed)
+                    .keyboardType(.decimalPad)
+                    .dsText(.heading20).monospacedDigit()
+                    .foregroundStyle(DS.textPrimary)
+                    .tint(DS.pickInk)
+                    .fixedSize()
+                    .focused($focused)
+            }
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
+            .accessibilityAddTraits(.isButton)
+            DSToggleRow(title: Text("By a date"), isOn: $dated.animation(DS.Motion.standard))
+                .frame(minHeight: 48)
+            if dated {
                 HStack(spacing: DS.Space.s2) {
-                    Text("Goal").dsText(.body20).foregroundStyle(DS.textSecondary)
+                    Text("Date").dsText(.body20).foregroundStyle(DS.textSecondary)
                     Spacer(minLength: DS.Space.s2)
-                    Text(verbatim: "$").dsText(.heading20).foregroundStyle(typed.isEmpty ? DS.textSecondary : DS.textPrimary)
-                    TextField(String(localized: "0"), text: $typed)
-                        .keyboardType(.decimalPad)
-                        .dsText(.heading20).monospacedDigit()
-                        .foregroundStyle(DS.textPrimary)
+                    DatePicker("", selection: $by, in: Date.now..., displayedComponents: .date)
+                        .labelsHidden()
                         .tint(DS.pickInk)
-                        .fixedSize()
-                        .focused($focused)
                 }
                 .frame(minHeight: 48)
-                .contentShape(Rectangle())
-                .onTapGesture { focused = true }
-                .accessibilityAddTraits(.isButton)
-                DSToggleRow(title: Text("By a date"), isOn: $dated.animation(DS.Motion.standard))
-                    .frame(minHeight: 48)
-                if dated {
-                    HStack(spacing: DS.Space.s2) {
-                        Text("Date").dsText(.body20).foregroundStyle(DS.textSecondary)
-                        Spacer(minLength: DS.Space.s2)
-                        DatePicker("", selection: $by, in: Date.now..., displayedComponents: .date)
-                            .labelsHidden()
-                            .tint(DS.pickInk)
-                    }
-                    .frame(minHeight: 48)
+                .transition(.opacity)
+            }
+            fact(String(localized: "Saved so far"), WalletValue.money(SavingsGoal.savedNow()), ink: DS.textSecondary)
+                .padding(.top, DS.Space.s3)
+            if dated, let weekly {
+                fact(String(localized: "To get there"), weekly, ink: DS.textPrimary)
                     .transition(.opacity)
+            }
+            Spacer(minLength: DS.Space.s3)
+            if editing {
+                DSDoorRow(icon: "trash", label: "Remove goal", role: .destructive) {
+                    withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(nil) }
+                    done(nil)
                 }
-                fact(String(localized: "Saved so far"), WalletValue.money(SavingsGoal.savedNow()), ink: DS.textSecondary)
-                    .padding(.top, DS.Space.s3)
-                if dated, let weekly {
-                    fact(String(localized: "To get there"), weekly, ink: DS.textPrimary)
-                        .transition(.opacity)
-                }
-                Spacer(minLength: DS.Space.s3)
-                if editing {
-                    DSDoorRow(icon: "trash", label: "Remove goal", role: .destructive) {
-                        withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(nil) }
-                        dismiss()
-                    }
-                }
-                Button {
-                    guard let dollars else { return }
-                    withAnimation(DS.Motion.standard) {
-                        SavingsGoalStore.shared.set(.init(dollars: dollars, by: dated ? by : nil))
-                    }
-                    DSHaptic.success()
-                    dismiss()
-                } label: { MoveSentence.actCard(String(localized: "Save"), on: dollars != nil) }
+            }
+            if head == nil {
+                Button(action: save) { MoveSentence.actCard(String(localized: "Save"), on: dollars != nil) }
                     .buttonStyle(PressSpring())
                     .disabled(dollars == nil)
             }
         }
-        .onAppear { if !editing { focused = true } }
+    }
+
+    private func save() {
+        guard let dollars else { return }
+        let goal = SavingsGoal.Goal(dollars: dollars, by: dated ? by : nil)
+        withAnimation(DS.Motion.standard) { SavingsGoalStore.shared.set(goal) }
+        // The thread buzzes as it ends.
+        if kept == nil { DSHaptic.success() }
+        done(goal)
     }
 
     private func fact(_ name: String, _ value: String, ink: Color) -> some View {

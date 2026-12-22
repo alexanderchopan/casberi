@@ -241,10 +241,17 @@ struct SubscriptionAddTray: View {
 
     var body: some View {
         Group {
-            if embedded { list } else {
+            if embedded, let picked {
+                HomeAddPage(head: head, act: (String(localized: "Track \(picked.name)"), amount != nil, { act(picked) })) {
+                    form(picked)
+                }
+            } else if embedded { list } else {
                 DSTray(title: editing == nil ? SubscriptionWords.track : String(localized: "Edit"),
                        height: 640, detents: [.large], scrollsItself: true) {
-                    if let picked { form(picked) } else { list }
+                    if let picked {
+                        ScrollView { form(picked).padding(.horizontal, DS.Space.s4).padding(.bottom, DS.Space.s6) }
+                            .scrollDismissesKeyboard(.interactively)
+                    } else { list }
                 }
             }
         }
@@ -385,10 +392,11 @@ struct SubscriptionAddTray: View {
     // MARK: - 3 The price
 
     private func form(_ pick: Pick) -> some View {
-        ScrollView {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 // The name is the way back to the list: a wrong pick is one
                 // tap, never a dismissed tray.
+                // In the thread your answer above is the name, and the way back.
+                if !embedded {
                 Button {
                     DSHaptic.selection()
                     picked = nil
@@ -404,6 +412,7 @@ struct SubscriptionAddTray: View {
                 }
                 .buttonStyle(RowPress())
                 .accessibilityLabel(Text("Change name"))
+                }
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
                         // Typed in dollars, as the store keeps a hand-added price.
@@ -475,24 +484,25 @@ struct SubscriptionAddTray: View {
                     }
                     .padding(.vertical, DS.Space.s2)
                 }
-                DSSlabButton(title: editing == nil ? String(localized: "Track \(pick.name)") : String(localized: "Save"),
-                             enabled: amount != nil) {
-                    guard let amount else { return }
-                    if let editing {
-                        save(over: editing, name: pick.name, amount: amount)
-                        return
-                    }
-                    add(name: pick.name, amount: amount, currency: "USD", yearly: yearly,
-                        anchor: renews, paysWith: paysWith, site: site)
+                if !embedded {
+                    DSSlabButton(title: editing == nil ? String(localized: "Track \(pick.name)") : String(localized: "Save"),
+                                 enabled: amount != nil) { act(pick) }
                 }
             }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.bottom, DS.Space.s6)
-        }
-        .scrollDismissesKeyboard(.interactively)
     }
 
     // MARK: - Acts
+
+    /// The form's own act: tracked, or saved over what was there.
+    private func act(_ pick: Pick) {
+        guard let amount else { return }
+        if let editing {
+            save(over: editing, name: pick.name, amount: amount)
+            return
+        }
+        add(name: pick.name, amount: amount, currency: "USD", yearly: yearly,
+            anchor: renews, paysWith: paysWith, site: site)
+    }
 
     private func choose(_ pick: Pick) {
         DSHaptic.selection()

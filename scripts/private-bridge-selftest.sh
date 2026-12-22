@@ -88,7 +88,7 @@ xcrun swiftc -Onone -o "$TMP/run" "$BRIDGE" "$ACROSS" "Casberi/Shared/AddressTai
   || { cat "$TMP/err" | head -20; echo "✗ PrivateBridge.swift does not compile alone"; exit 1; }
 "$TMP/run" || { echo "✗ the bridged save drifted — see above"; exit 1; }
 # Save now is deleted (prd §1578): a round-up saves with your sends only.
-grep -qF 'saveRoundUpsNow' Casberi/Casberi/Screens/MoveSecurity.swift \
+grep -qF 'saveRoundUpsNow' Casberi/Casberi/Screens/MoveSecurity.swift Casberi/Casberi/Screens/RoundUpsTray.swift \
   && { echo "✗ Save now is back: round-ups save with your sends only (prd §1578)"; exit 1; }
 # Since §1690 the bridged save is Round-ups' move from Base.
 grep -qF 'var ride = try await PrivateBridge.ride(budget: total, from: base, account: account)' Casberi/Casberi/Model/RoundUpsPot+Chain.swift \

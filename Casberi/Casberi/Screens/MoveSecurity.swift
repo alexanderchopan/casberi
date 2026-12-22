@@ -76,9 +76,6 @@ struct MoveSecurity: View {
     /// Whether there is a private root to export Railgun's words from, read
     /// once as the tray opens (a Keychain read is never a body's, §628).
     @State private var exportHasRoot = false
-    /// Aave's USDC rate on Base, for the Round-ups plate's Earns row; read
-    /// when the tray opens, nil until then or when unread.
-    @State private var roundUpsBaseRate: Double?
     /// Whether private money is on this phone alone (prd §1562), read in a
     /// task: the Keychain and the store, never in a body.
     @State private var privateBackup: PrivateRoot.Backup = .fine
@@ -164,7 +161,7 @@ struct MoveSecurity: View {
         .sheet(isPresented: Binding(get: { coSignerTray != nil }, set: { shown in
             if !shown { coSignerTray = nil; if !coSignerWalking { coSignerSteps = [:] } }
         })) { coSignerTraySheet }
-        .sheet(isPresented: $roundUpsTray) { roundUpsTraySheet }
+        .sheet(isPresented: $roundUpsTray) { RoundUpsTray(account: account, roundUps: $roundUps) }
         .sheet(isPresented: $guideOpen) { AccountsGuideTray() }
         .sheet(isPresented: $exportOpen) {
             ExportKeysTray(safe: exportSafeLine,
@@ -409,66 +406,6 @@ struct MoveSecurity: View {
             // deposit, read live for the sentence below (prd §1567).
             if PrivateMove.available {
                 await PrivateMoneyStore.shared.readYield(including: .ethereum)
-            }
-        }
-    }
-
-    private func saveRoundUps(_ change: (inout RoundUps.Setting) -> Void) {
-        withAnimation(DS.Motion.standard) { change(&roundUps) }
-        let was = RoundUps.setting.on
-        RoundUps.setting = roundUps
-        // Off, what is set aside reads as lent, so Withdraw offers it.
-        if was != roundUps.on, !YourAccountDemo.isDemo(account) {
-            Task { await LendMove.holdings.read(account: account) }
-        }
-    }
-
-    /// **ROUND-UPS IN A TRAY (user, 2026-10-27: "same for roundups").** One
-    /// sentence, Move's way: its pink words are the choices, the target's in
-    /// the glass box Move opens (tokens by network, then your private
-    /// balance); the example under it; the switch at the foot.
-    @ViewBuilder private var roundUpsTraySheet: some View {
-        // **THE SWITCH, THEN THE SUM, THEN ONE LINE (prd §1803, user: "no
-        // pill buttons; amounts as the large rows Move uses for sums; on/off
-        // before the amount; far less text").**
-        DSTray(title: String(localized: "Round-ups"), height: 620, detents: [.height(620), .large]) {
-            VStack(alignment: .leading, spacing: 0) {
-                DSToggleRow(title: Text("Round up what you send"),
-                            isOn: Binding(get: { roundUps.on }, set: { on in saveRoundUps { $0 = $0.simple; $0.on = on } }))
-                    .walletRowPitch()
-                if roundUps.on {
-                    // $1 or $5 (prd §1741): the walk's pick, changed here after.
-                    RoundUpStepPick(setting: Binding(get: { roundUps },
-                                                     set: { picked in saveRoundUps { $0 = picked } }))
-                        .padding(.top, DS.Space.s2)
-                        .transition(.opacity)
-                }
-                // Off with money in it: where it is, and the way out.
-                if !roundUps.on, DustSweep.isPositive(RoundUpsPot.shownPot) {
-                    Text("\(BalancePrivacy.shared.value(RoundUpsPot.figure(RoundUpsPot.shownPot))) is still in Aave on Base. Withdraw it in Earn.")
-                        .dsText(.body20).foregroundStyle(DS.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, DS.Space.s4)
-                }
-                // **WHERE THE CHANGE GOES, IN ORDER (user, 2026-11-22:
-                // "nobody's gonna know that from all of this"; then "write
-                // this as a paragraph").** Saved as USDC in public, in Aave on
-                // Base; at the target, to private, in Aave on Ethereum; each
-                // stage's rate read live (`MoneyPlate.roundUps`).
-                Text(verbatim: MoneyPlate.roundUps(
-                    step: roundUps.step == 5 ? 5 : 1, baseRate: roundUpsBaseRate,
-                    privateRate: DemoMode.isActive ? 0.0379 : PrivateMoneyStore.shared.yieldRate(symbol: "USDC"),
-                    privateFee: DemoMode.isActive ? "20" : PrivateMoneyStore.shared.yieldFeePercent(symbol: "USDC")))
-                    .dsText(.body20).foregroundStyle(DS.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, DS.Space.s4)
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, DS.Space.s4)
-            .task {
-                if roundUpsBaseRate == nil {
-                    roundUpsBaseRate = await MoneyPlate.baseUSDCRate(demo: DemoMode.isActive || YourAccountDemo.isDemo(account))
-                }
             }
         }
     }

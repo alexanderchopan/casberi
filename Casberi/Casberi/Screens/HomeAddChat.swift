@@ -33,8 +33,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .watch: String(localized: "Which token?")
         case .goal: SavingsGoalStore.shared.goal != nil ? String(localized: "What should it be now?")
             : String(localized: "How much do you want to save?")
-        case .roundUps: RoundUps.setting.on ? String(localized: "Round-ups are on, to the next $\(RoundUps.setting.step). Change it?")
-            : String(localized: "Round up each payment and earn on Aave in Privacy Pools?")
+        case .roundUps: String(localized: "Round up each payment and earn on Aave in Privacy Pools?")
         case .tacit: YourAccountFacts.coSigners.first
             .map { String(localized: "Connect with your co-signer, \(AddressTail.short($0))?") }
             ?? String(localized: "Your account needs a co-signer first")
@@ -117,20 +116,8 @@ struct HomeAddChat: View {
         case contact, follow
         case link, linking(app: String), wallet(app: String)
         case subscription, price(SubscriptionAddTray.Pick)
-        case cadence(SubscriptionAddTray.Pick, Double)
-        case renews(SubscriptionAddTray.Pick, Double, yearly: Bool)
-        case watch
-        case goal, goalDate(Double), goalDay(Double)
-        case roundUps, tacit, note
+        case watch, goal, roundUps, tacit, note
         case done(HomeAddFace?, Text)
-
-        /// A calendar stands under the question.
-        var calendar: Bool {
-            switch self {
-            case .renews, .goalDay: true
-            default: false
-            }
-        }
 
         /// Casberi speaks on under its own question: the same side, no air.
         var speaks: Bool {
@@ -152,7 +139,7 @@ struct HomeAddChat: View {
     @State private var stage: Stage = .menu
     @State private var lines: [Line] = []
     @State private var typed = ""
-    @State private var day = Date.now
+    @State private var roundUps = YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting
     @State private var notes: [Thing] = []
     @State private var tacitSite = false
     @State private var ground = false
@@ -334,6 +321,15 @@ struct HomeAddChat: View {
                     answer(pick.name)
                     ask(String(localized: "How much is it?"), .price(pick))
                 }, added: { answer($0.name); tracked($0) })
+            case .price(let pick):
+                SubscriptionAddTray(prefill: pick).inThread(said, pick: { _ in }, added: {
+                    answer($0.amount == 0 ? SubscriptionWords.free : Self.money($0.amount, $0.currency))
+                    tracked($0)
+                })
+            case .goal:
+                SavingsGoalTray().inThread(said, kept: goalKept)
+            case .roundUps:
+                RoundUpsTray(account: YourAccountDemo.shownAddress, roundUps: $roundUps, head: said)
             case .link, .linking:
                 HomeAddAccounts(head: said, pick: link)
             default:
@@ -343,8 +339,6 @@ struct HomeAddChat: View {
         .transition(arrives)
         // Every page swipes right to the one it came from.
         .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { drag in
-            // The calendar turns its months with the same swipe: there, only from the edge.
-            if stage.calendar, drag.startLocation.x > DS.Space.s6 { return }
             if drag.translation.width > 90, abs(drag.translation.height) < 60 { restart() }
         })
     }
@@ -386,10 +380,10 @@ struct HomeAddChat: View {
     }
 
     /// Added: an answer can no longer be changed here, or it would add a
-    /// second one. A goal and Round-ups replace themselves, so theirs can.
+    /// second one. A goal replaces itself, so its can.
     private var settled: Bool {
         guard case .done = stage else { return false }
-        return item != .goal && item != .roundUps
+        return item != .goal
     }
 
     /// Everything said so far, at the head of every step.
@@ -420,53 +414,6 @@ struct HomeAddChat: View {
     @ViewBuilder private var answers: some View {
         VStack(alignment: .trailing, spacing: DS.Space.s2) {
             switch stage {
-            case .price:
-                reply(String(localized: "It's free"), large: true) { typed = "0"; send() }
-            case .cadence(let pick, let amount):
-                reply(String(localized: "Every month"), large: true) { cadence(pick, amount, yearly: false) }
-                reply(String(localized: "Every year"), large: true) { cadence(pick, amount, yearly: true) }
-            case .renews(let pick, let amount, let yearly):
-                calendar
-                DSAskButton(word: String(localized: "Track \(pick.name)")) {
-                    guard let kept = SubscriptionStore.shared.add(name: pick.name, amount: amount, yearly: yearly, anchor: day,
-                                                                  paysWith: nil, site: pick.site) else { return }
-                    answer(Self.said(day))
-                    tracked(kept)
-                }
-            case .goal where SavingsGoalStore.shared.goal != nil:
-                quiet(String(localized: "Remove goal")) {
-                    SavingsGoalStore.shared.set(nil)
-                    answer(String(localized: "Remove goal"))
-                    finish(nil, Text("Your goal is removed"))
-                }
-            case .goalDate(let dollars):
-                reply(String(localized: "No date"), large: true) {
-                    answer(String(localized: "No date"))
-                    save(dollars, by: nil)
-                }
-                reply(String(localized: "Pick a date"), large: true) {
-                    day = SavingsGoalStore.shared.goal?.by ?? Calendar.current.date(byAdding: .month, value: 3, to: .now) ?? .now
-                    stage = .goalDay(dollars)
-                }
-            case .goalDay(let dollars):
-                calendar
-                DSAskButton(word: String(localized: "Save \(WalletValue.money(dollars))")) {
-                    answer(Self.said(day))
-                    save(dollars, by: day)
-                }
-            case .roundUps:
-                ForEach([1, 5], id: \.self) { step in
-                    reply(Self.roundTo(step), large: true) { roundUp(step) }
-                }
-                if RoundUps.setting.on {
-                    quiet(String(localized: "Turn off")) {
-                        var setting = RoundUps.setting
-                        setting.on = false
-                        RoundUps.setting = setting
-                        answer(String(localized: "Turn off"))
-                        finish(nil, Text("Round-ups are off"))
-                    }
-                }
             case .tacit: tacit
             case .note: recent
             case .done(let face, let words): done(face, words)
@@ -474,15 +421,6 @@ struct HomeAddChat: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
-    }
-
-    private var calendar: some View {
-        DatePicker("", selection: $day, in: Date.now..., displayedComponents: .date)
-            .datePickerStyle(.graphical)
-            .labelsHidden()
-            .tint(DS.pickInk)
-            .padding(.horizontal, DS.Space.s2)
-            .background(DSBubble.news, in: DSBubble.told())
     }
 
     // MARK: The end
@@ -580,36 +518,23 @@ struct HomeAddChat: View {
         let placeholder: String
         var keyboard: UIKeyboardType = .default
         var capitals: TextInputAutocapitalization = .never
-        var lead: String? = nil
         var long = false
     }
 
     private var field: Field? {
         switch stage {
-        case .price, .goal: Field(placeholder: String(localized: "0"), keyboard: .decimalPad, lead: "$")
         case .note: Field(placeholder: String(localized: "Note"), capitals: .sentences, long: true)
         default: nil
         }
     }
 
-    private var ready: Bool {
-        let words = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-        switch stage {
-        case .price: return Self.price(words) != nil
-        case .goal: return SavingsGoal.dollars(typed: words) != nil
-        default: return !words.isEmpty
-        }
-    }
+    private var ready: Bool { !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     /// The field at the foot, beside the ✕: what you type is said, not saved
     /// from a form.
     private func composer(_ field: Field) -> some View {
         HStack(alignment: .bottom, spacing: DS.Space.s2) {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                if let lead = field.lead {
-                    Text(verbatim: lead).dsText(.body20)
-                        .foregroundStyle(typed.isEmpty ? DS.textTertiary : DS.textPrimary)
-                }
                 TextField(field.placeholder, text: $typed, axis: field.long ? .vertical : .horizontal)
                     .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
@@ -651,14 +576,6 @@ struct HomeAddChat: View {
         guard ready else { return }
         let words = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         switch stage {
-        case .price(let pick):
-            guard let amount = Self.price(words) else { return }
-            answer(amount == 0 ? SubscriptionWords.free : Self.money(amount, "USD"))
-            ask(String(localized: "How often?"), .cadence(pick, amount))
-        case .goal:
-            guard let dollars = SavingsGoal.dollars(typed: words) else { return }
-            answer(WalletValue.money(dollars))
-            ask(String(localized: "By when?"), .goalDate(dollars))
         case .note:
             keepNote(words)
         default: break
@@ -714,12 +631,6 @@ struct HomeAddChat: View {
 
     // MARK: A subscription
 
-    private func cadence(_ pick: SubscriptionAddTray.Pick, _ amount: Double, yearly: Bool) {
-        answer(yearly ? String(localized: "Every year") : String(localized: "Every month"))
-        day = SubscriptionAddTray.firstRenewal(yearly: yearly)
-        ask(String(localized: "When does it renew next?"), .renews(pick, amount, yearly: yearly))
-    }
-
     private func tracked(_ kept: Subscriptions.Manual) {
         let next = Subscriptions.nextRenewal(anchor: kept.anchor, yearly: kept.yearly, now: .now)
         let price = kept.amount == 0 ? SubscriptionWords.free : Self.money(kept.amount, kept.currency)
@@ -727,28 +638,22 @@ struct HomeAddChat: View {
         Task { await SubscriptionsReading.shared.refresh(modelContext) }
     }
 
-    // MARK: A goal, and Round-ups
+    // MARK: A goal
 
-    private func save(_ dollars: Double, by: Date?) {
-        SavingsGoalStore.shared.set(.init(dollars: dollars, by: by))
-        let sum = HomeThread.figure(WalletValue.money(dollars))
-        guard let by else { finish(nil, Text("Your goal is \(sum)")); return }
-        if let weekly = SavingsGoalTray.weekly(goal: dollars, saved: SavingsGoal.savedNow(), by: by, now: .now) {
+    private func goalKept(_ goal: SavingsGoal.Goal?) {
+        guard let goal else {
+            answer(String(localized: "Remove goal"))
+            finish(nil, Text("Your goal is removed"))
+            return
+        }
+        answer(WalletValue.money(goal.dollars))
+        let sum = HomeThread.figure(WalletValue.money(goal.dollars))
+        guard let by = goal.by else { finish(nil, Text("Your goal is \(sum)")); return }
+        if let weekly = SavingsGoalTray.weekly(goal: goal.dollars, saved: SavingsGoal.savedNow(), by: by, now: .now) {
             finish(nil, Text("Your goal is \(sum) by \(Self.said(by)), \(weekly)"))
         } else {
             finish(nil, Text("Your goal is \(sum) by \(Self.said(by))"))
         }
-    }
-
-    private static func roundTo(_ step: Int) -> String { String(localized: "To the next $\(step)") }
-
-    private func roundUp(_ step: Int) {
-        answer(Self.roundTo(step))
-        var setting = RoundUps.setting.simple
-        setting.on = true
-        setting.step = step
-        RoundUps.setting = setting
-        finish(nil, Text("Round-ups are on, to the next \(HomeThread.figure("$\(step)"))"))
     }
 
     // MARK: Tacit
@@ -904,11 +809,6 @@ struct HomeAddChat: View {
             .precision(.fractionLength(amount == amount.rounded() ? 0 : 2)))
     }
 
-    /// Zero is a price: a plan you hold for nothing (prd §1164).
-    private static func price(_ words: String) -> Double? {
-        guard let value = Double(words.replacingOccurrences(of: ",", with: ".")), value >= 0, value.isFinite else { return nil }
-        return value
-    }
 }
 
 /// Whose face says the thing you added.
@@ -939,14 +839,14 @@ private struct HomeAddAccounts: View {
     @State private var query = ""
     @FocusState private var focused: Bool
 
-    /// What you can still link, A–Z, then what you have, ticked.
+    /// The Linked page's own list and order: every app A–Z, yours ticked.
     private var names: [(name: String, linked: Bool)] {
         let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let yours = Set(bridges.bridges.filter { $0.status != .paused }.map(\.name))
-        let all = BridgeCatalog.offers.filter { SettingsHome.inLibrary($0) }.map(\.name)
+        return BridgeCatalog.offers.filter { SettingsHome.inLibrary($0) }.map(\.name)
             .filter { typed.isEmpty || $0.localizedCaseInsensitiveContains(typed) }
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-        return all.filter { !yours.contains($0) }.map { ($0, false) } + all.filter(yours.contains).map { ($0, true) }
+            .map { ($0, yours.contains($0)) }
     }
 
     var body: some View {
@@ -979,6 +879,39 @@ private struct HomeAddAccounts: View {
         .dsFindField {
             DSTraySearchField(placeholder: String(localized: "Search"), text: $query, focus: $focused,
                               searching: false, submitLabel: .done) { EmptyView() }
+        }
+    }
+}
+
+/// One of the app's own pages, standing in the Add thread: what was said, then
+/// its fields, over room for the ✕.
+struct HomeAddPage<Fields: View>: View {
+    let head: AnyView?
+    /// Its own act, at the foot beside the ✕, over the keyboard.
+    var act: (word: String, on: Bool, run: () -> Void)? = nil
+    @ViewBuilder let fields: () -> Fields
+    @Environment(\.dsFindSeat) private var seat
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if let head { head }
+                fields()
+                    .padding(.horizontal, DS.Space.s4)
+                    .padding(.top, DS.Space.s2)
+                    .padding(.bottom, DS.Space.s4)
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
+        .dsFindField {
+            HStack(spacing: 0) {
+                Spacer(minLength: seat?.field ?? 0)
+                if let act, act.on { DSAskButton(word: act.word, action: act.run).transition(.opacity) }
+            }
+            .frame(height: seat?.side ?? 0)
+            .padding(.trailing, DS.Space.s4)
+            .padding(.bottom, seat?.lift ?? 0)
         }
     }
 }

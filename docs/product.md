@@ -194,12 +194,13 @@ the choices.
   payments, Add a note. Verbs, because each is your reply. Add your Tacit account
   stands before the note until yours is added; the goal and Round-ups wait until
   you have an account.
-- **Add a contact** is Contacts itself, in the chat: import, New contact and
-  everyone you have, with its search at the foot (owner, 2026-12-21: "we have
-  contacts today … that should be embedded here"). New contact is its own tray.
+- **Each is the app's own page, in the chat** (owner, 2026-12-21: "we have
+  contacts today … that should be embedded here"), never questions made up for
+  the +: Contacts whole, with New contact its own tray; Follow; the Linked list;
+  Track a subscription with its form; Watch; Savings goal; Round-ups.
 - **It ends on the thing itself,** with its own face: "Netflix renews on Friday,
   $15". Never "Done". Under it, Add another.
-- **Link an account** lists what you can still link A–Z, then what you have. Only
+- **Link an account** is the Linked page's list, A–Z, yours ticked. Only
   an app's own key or sign-in page rises over the thread, and it comes back to
   "Coinbase is linked". An app read from a wallet asks which wallet.
 - **Add a note** shows your last three and opens them there; All notes leads to
