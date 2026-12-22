@@ -1032,7 +1032,7 @@ check("an id Walletbeat spells its own way resolves",
 
 // A wallet Walletbeat does not rate is the COMMON answer here and must be silent.
 check("a wallet Walletbeat does not rate resolves to nothing",
-      WalletbeatMatch.walletID(forAppNamed: "Exodus", in: real) == nil)
+      WalletbeatMatch.walletID(forAppNamed: "Unlisted Fixture", in: real) == nil)
 check("a near-miss is not a match",
       WalletbeatMatch.walletID(forAppNamed: "Rabby Points", in: real) == nil)
 
@@ -1051,14 +1051,14 @@ let t0 = Date(timeIntervalSince1970: 1_000_000)
 let apps: [(name: String, seenAt: Date)] = [
     (name: "Rabby", seenAt: t0),
     (name: "MetaMask", seenAt: t0.addingTimeInterval(600)),
-    // Exodus, not Trust Wallet: Walletbeat rates Trust since its 2026-10-31
-    // snapshot, which turned four of these checks red.
-    (name: "Exodus", seenAt: t0.addingTimeInterval(900)),
+    // An invented wallet: a real one gets listed in the end, and turned these
+    // checks red twice (Trust Wallet 2026-10-31, Exodus 2026-12-22).
+    (name: "Unlisted Fixture", seenAt: t0.addingTimeInterval(900)),
 ]
 check("the most recent handshake leads",
       WalletbeatMatch.suggestions(apps: apps, watched: [], entries: real) == ["metamask", "rabby"])
 check("a wallet Walletbeat does not rate is not offered",
-      WalletbeatMatch.suggestions(apps: apps, watched: [], entries: real).contains("exodus") == false)
+      WalletbeatMatch.suggestions(apps: apps, watched: [], entries: real).contains("unlisted-fixture") == false)
 check("a wallet already followed is not offered",
       WalletbeatMatch.suggestions(apps: apps, watched: ["metamask"], entries: real) == ["rabby"])
 check("nothing to offer is an empty list, not a nil",
