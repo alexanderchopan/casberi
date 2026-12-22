@@ -57,7 +57,13 @@ struct AccountsGuideTray: View {
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $tacitSite) {
-            DSWebSheet(url: TacitSite.url) { tacitSite = false }
+            // With a co-signer the page can connect it, and only it.
+            if let coSigner = YourAccountFacts.coSigners.first, !DemoMode.isActive {
+                AztecBrowserView(url: TacitSite.url, ethereum: true, throughTor: true, onlyCoSigner: coSigner)
+                    .presentationDragIndicator(.visible)
+            } else {
+                DSWebSheet(url: TacitSite.url) { tacitSite = false }
+            }
         }
         #if DEBUG
         .onAppear {

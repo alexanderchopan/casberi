@@ -90,6 +90,21 @@ check(W.eth("0xde0b6b3a7640000") == 1 && W.eth("0x0") == 0 && W.eth("0x2386f26fc
 check(W.tac("0x3b9aca00") == 10 && W.tac("0x1") == Decimal(string: "0.00000001") && W.tac("zz") == nil, "chain units are misread as TAC")
 check(W.eth("12") == nil && W.eth("0x") == nil && W.eth("0xzz") == nil && W.eth("0x" + String(repeating: "f", count: 65)) == nil, "nonsense reads as an amount")
 
+// The proven spend a stuck Starfish move needs (2026-12-21): kept whole or not
+// at all, by its move, and gone with it.
+typealias S = StarfishSpends
+S.folder = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("spends-\(UUID().uuidString)")
+let whole = "0x" + String(repeating: "ab", count: 124_794)
+check(!S.has("ff01") && S.keep(whole, id: "ff01") && S.has("ff01") && S.read("ff01") == whole, "a proven spend is not kept as it was")
+check(S.keep(whole, id: "local:9A-1") && S.has("local:9A-1"), "a spend its leader never took is not kept")
+check(!S.keep(String(whole.dropLast()), id: "ff02") && !S.keep("0xzz", id: "ff02") && !S.keep("0x" + String(repeating: "ab", count: 126_977), id: "ff02") && !S.has("ff02"), "a spend Ethereum would refuse is kept")
+check(S.name("../../x") == "x" && S.name("/") == nil, "an id reaches out of its folder")
+S.keepOnly([], now: .now)
+check(S.has("ff01"), "a spend goes before its move is written")
+S.keepOnly(["ff01"], now: .now.addingTimeInterval(120))
+check(S.has("ff01") && !S.has("local:9A-1"), "a waiting move's spend goes, or a landed one's stays")
+try? FileManager.default.removeItem(at: S.folder!)
+
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
 print("  ok   Tacit's message, its test wallet's key, a high-s and a malformed signature, wei and chain units")
 SWIFT
@@ -99,7 +114,7 @@ cat > "$work/stub.swift" <<'SWIFT'
 import Foundation
 enum PrivacyEngineWire { struct Failure: Error, Equatable, Decodable { let name: String; let message: String } }
 SWIFT
-OTHERS=("$M/Keccak256.swift" "$M/TacitEngineWire.swift" "$work/stub.swift")
+OTHERS=("$M/Keccak256.swift" "$M/TacitEngineWire.swift" "$M/StarfishSpends.swift" "$work/stub.swift")
 
 xcrun swiftc -O "$SRC" "${OTHERS[@]}" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || true
 [[ -x "$work/t" ]] || fail "the shipped source did not compile"
@@ -221,12 +236,32 @@ has "$SF" "const SENDS = /\/spend\b|\/forced\b|\/starfish-move\/complete|eth_sen
 has "$SF" "if (SENDS.test(url) || SENDS.test(body)) { refused++; throw new Error('the probe sends nothing'); }" "the move's dry run lets a send through its door"
 has "$SF" "if (!priv && !/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw" "a Starfish take-out is not held to a 0x address"
 has "$SF" ": (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())) {" "a Starfish take-out is not checked as an exit to your account"
-has "$SF" "if (priv ? (info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())" "a Starfish private send is not checked as staying inside, to the address asked"
+has "$SF" ": priv ? (info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())" "a Starfish private send is not checked as staying inside, to the address asked"
 has "$SF" "sendTx: async (tx) => { hand(tx); return hash; }" "Starfish's wallet sends its own transaction"
 has "$M/TacitPocket.swift" "digest: TacitIdentity.starfishDigest, signer: coSigner," "the co-signer's Starfish answer is not checked against its message"
 has "$M/TacitStarfish.swift" "guard to == Self.landing, value == Decimal(units) * pow(Decimal(10), 10) else {" "a Starfish deposit is sent without its place and amount checked"
 has "$M/TacitStarfish.swift" "static let landing = \"0x000000000000001a8f86d612db457d7c0252a282\"" "Starfish's landing contract moved"
 hasnt "$M/TacitStarfish.swift" "TokenVault" "Starfish keeps its root"
+# A claim link (2026-12-21): Tacit's own gift, paid to the link's address and
+# nowhere else, given without a PIN's claim it has one, taken back only to
+# these keys. The link is never kept, and claimed is said only of a link that
+# was read holding its money.
+has "$SF" "if (given ? (info.exit || String(info.recipient) !== longName(to))" "a claim link's send is not checked as going to the link"
+has "$SF" "asset: Number(asset), to: mine, feeUnits:" "a link taken back goes somewhere other than your Starfish balance"
+has "$SF" "confirm: async (info) => !info.exit && String(info.recipient) === longName(mine)" "a link taken back is not checked as coming to you"
+has "$SF" "const GIFT_SITE = 'https://tacit.finance';" "a claim link opens somewhere other than Tacit's site"
+has "$M/TacitStarfish.swift" "} else if coming == 0, g.seen == true {" "a link that never landed is said to be claimed"
+has "$M/TacitStarfish.swift" "if gift, let n = q.gift, gifts.contains(where: { \$0.n == n && \$0.coSigner == coSigner.lowercased() })," "two links share one key"
+has "$M/TacitStarfish.swift" "for g in gifts where g.coSigner == coSigner {" "a link under another co-signer's keys is read as claimed"
+[[ "$(sed -n '/struct Gift: Codable/,/^    }/p' "$M/TacitStarfish.swift" | grep -ciE 'url|link:|secret')" == 0 ]] || fail "a claim link is kept with its record"
+# A stuck spend through Ethereum (2026-12-21): Starfish's contract, its queue,
+# this very spend, an escrow under the contract's cap, and only a spend the
+# leader did not refuse. A move outlives two days while its way out is here.
+has "$SF" "if (!proven || (status >= 400 && status < 500)) throw e;" "a refused Starfish spend is offered through Ethereum"
+has "$SF" "if (value > FORCE_CAP) value = FORCE_CAP;" "a forced spend's escrow has no ceiling"
+has "$M/TacitStarfish.swift" 'guard tx.to.lowercased() == Self.landing, tx.data.hasPrefix("0x4965c9d5"),' "a forced spend is not held to Starfish's queue"
+has "$M/TacitStarfish.swift" 'escrow > 0, escrow <= Decimal(string: "0.01")!,' "a forced spend's escrow is not checked"
+has "$M/TacitStarfish.swift" "(m.reclaim != nil || StarfishSpends.has(m.id)) ? 60 : 2" "a stuck Starfish move is forgotten with the only way to its money"
 
 # ── The wallet file is the pinned one, and the bundle is built from it ───────
 python3 - <<'PY' || fail "a vendored file is not the pinned file"
@@ -238,6 +273,7 @@ PY
 [[ -s Casberi/Casberi/Resources/tacit-engine.js ]] || fail "the engine's bundle is missing"
 if command -v node >/dev/null; then
   (cd tools/tacit-engine && node test/two-notes.mjs) || fail "what two notes can send at once is wrong, so a take-out fails after the hold"
+  (cd tools/tacit-engine && node test/gift-link.mjs) || fail "a claim link is not made again as it was given, so its money is lost"
   (cd tools/tacit-engine && node test/chain-scan.mjs) || fail "the chain scan does not find an account's own notes"
   (cd tools/tacit-engine && node test/fingerprint.mjs --check >/dev/null) || fail "the pinned Tacit code derives different addresses from the same keys"
 fi

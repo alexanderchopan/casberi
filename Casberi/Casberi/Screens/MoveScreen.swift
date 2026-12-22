@@ -81,7 +81,7 @@ struct MoveTrayPresenter: ViewModifier {
                               YourAccountFirstOpen.walked(yours)
                               chrome.walkClosed += 1
                           }
-                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; chrome.moveStarfishMove = false; chrome.moveStarfishOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
+                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; chrome.moveStarfishMove = false; chrome.moveStarfishForce = nil; chrome.moveStarfishLink = nil; chrome.moveStarfishOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
             MoveTray()
                 .environment(chrome)
                 .environment(route)
@@ -119,6 +119,8 @@ struct MoveTrayPresenter: ViewModifier {
                 if sf == "add" { chrome.moveStarfish = "ETH" }
                 else if sf.hasPrefix("add:") { chrome.moveStarfish = String(sf.dropFirst(4)) }
                 else if sf == "move" { chrome.moveStarfishMove = true }
+                else if sf == "link" { chrome.moveStarfishLink = 7 }
+                else if sf == "force" { chrome.moveStarfishForce = "s-stuck" }
                 else { chrome.moveStarfishOut = sf }
             }
             #endif
@@ -363,6 +365,14 @@ struct MoveScreen: View, Equatable {
             } else if address != nil, let symbol = chrome.moveStarfish {
                 // Add to Starfish: from its rows, Send's To, or Earn.
                 StarfishDepositSheet(symbol: symbol, leave: { chrome.moveTray = false })
+                    .transition(.opacity)
+            } else if address != nil, let n = chrome.moveStarfishLink {
+                // A Starfish claim link: give it again, or take it back.
+                StarfishLinkSheet(n: n, leave: { chrome.moveTray = false })
+                    .transition(.opacity)
+            } else if address != nil, let id = chrome.moveStarfishForce {
+                // A Starfish spend its leader has not landed, round it.
+                StarfishForceSheet(id: id, leave: { chrome.moveTray = false })
                     .transition(.opacity)
             } else if address != nil, chrome.moveStarfishMove {
                 // TAC from Tacit's first chain into Starfish.

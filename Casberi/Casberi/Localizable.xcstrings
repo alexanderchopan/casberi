@@ -455,6 +455,34 @@
         }
       }
     },
+    "A link needs at least %@, since claiming it has a fee too" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enlace necesita al menos %@, ya que reclamarlo también tiene comisión"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取りにも手数料がかかるため、リンクには%@以上が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받을 때도 수수료가 들기 때문에 링크에는 최소 %@이(가) 필요합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链接至少需要 %@，因为领取也有费用"
+          }
+        }
+      }
+    },
     "A sample: nothing to claim" : {
       "localizations" : {
         "es" : {
@@ -1027,6 +1055,118 @@
         }
       }
     },
+    "Claim link" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace de cobro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取りリンク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받기 링크"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "领取链接"
+          }
+        }
+      }
+    },
+    "Claim link · Being sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace de cobro · Enviándose"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取りリンク · 送信中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받기 링크 · 보내는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "领取链接 · 正在发送"
+          }
+        }
+      }
+    },
+    "Claim link · Coming back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace de cobro · Volviendo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取りリンク · 戻しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받기 링크 · 되돌아오는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "领取链接 · 正在收回"
+          }
+        }
+      }
+    },
+    "Claim link · Not claimed yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace de cobro · Sin reclamar aún"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取りリンク · まだ受け取られていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받기 링크 · 아직 받지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "领取链接 · 尚未领取"
+          }
+        }
+      }
+    },
     "Claim to your public account" : {
       "localizations" : {
         "es" : {
@@ -1107,6 +1247,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已领取到你的公开账户"
+          }
+        }
+      }
+    },
+    "Coming back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volviendo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戻しています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌아오는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在收回"
           }
         }
       }
@@ -1331,6 +1499,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "收益最高"
+          }
+        }
+      }
+    },
+    "Ethereum will show that your account sent this" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum mostrará que tu cuenta envió esto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたのアカウントが送信したことがEthereumに表示されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이더리움에 내 계정이 보낸 것으로 표시됩니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以太坊上会显示这是由你的账户发送的"
           }
         }
       }
@@ -1783,6 +1979,34 @@
         }
       }
     },
+    "In an hour or more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En una hora o más"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1時間以上"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 시간 이상"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一小时或更久"
+          }
+        }
+      }
+    },
     "It costs up to %@, more than your account has" : {
       "localizations" : {
         "es" : {
@@ -1807,6 +2031,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "최대 %@이 들어 계정 잔액보다 많습니다"
+          }
+        }
+      }
+    },
+    "It goes back to your Starfish balance, less Starfish's fee, and the link stops working." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a tu saldo de Starfish, menos la comisión de Starfish, y el enlace deja de funcionar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishの手数料を差し引いてStarfishの残高に戻り、リンクは使えなくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 수수료를 뺀 금액이 Starfish 잔액으로 돌아오고 링크는 작동하지 않게 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它会退回你的 Starfish 余额（扣除 Starfish 费用），链接随即失效。"
+          }
+        }
+      }
+    },
+    "It landed on its own" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegó por sí solo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動的に完了しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저절로 완료되었습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它已自行到账"
+          }
+        }
+      }
+    },
+    "It sees your co-signer (%@) and can ask it to sign." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve a tu cofirmante (%@) y puede pedirle que firme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共同署名者（%@）が表示され、署名を求めることができます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공동 서명자(%@)를 볼 수 있고 서명을 요청할 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它能看到你的共同签名人 (%@)，并可请求其签名。"
           }
         }
       }
@@ -2019,6 +2327,34 @@
         }
       }
     },
+    "Link holds" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El enlace contiene"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクの中身"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크에 든 금액"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链接含有"
+          }
+        }
+      }
+    },
     "Linked accounts" : {
       "localizations" : {
         "es" : {
@@ -2155,6 +2491,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在“转移”中创建账户，即可将消费凑整存下。"
+          }
+        }
+      }
+    },
+    "Make it here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crearla aquí"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここで作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기서 만들기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这里创建"
+          }
+        }
+      }
+    },
+    "Making the link…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creando el enlace…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを作成中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 만드는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在生成链接…"
           }
         }
       }
@@ -2547,6 +2939,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "아직 TAC가 상자에 도착하지 않았습니다"
+          }
+        }
+      }
+    },
+    "No Tacit account yet? Make one at tacit.finance with your co-signer's wallet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Aún no tienes cuenta de Tacit? Créala en tacit.finance con la cartera de tu cofirmante"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitアカウントをお持ちでないですか？共同署名者のウォレットを使ってtacit.financeで作成できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 Tacit 계정이 없나요? 공동 서명자의 지갑으로 tacit.finance에서 만드세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有 Tacit 账户？用你的共同签名人钱包在 tacit.finance 创建一个"
           }
         }
       }
@@ -3055,6 +3475,62 @@
         }
       }
     },
+    "Send the link to your computer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar el enlace a tu ordenador"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクをパソコンに送る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컴퓨터로 링크 보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将链接发送到你的电脑"
+          }
+        }
+      }
+    },
+    "Send through Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar por Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum経由で送信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이더리움으로 보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过以太坊发送"
+          }
+        }
+      }
+    },
     "Sent %@ privately on Starfish" : {
       "localizations" : {
         "es" : {
@@ -3111,6 +3587,34 @@
         }
       }
     },
+    "Sent through Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviado por Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum経由で送信済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이더리움으로 보냄"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已通过以太坊发送"
+          }
+        }
+      }
+    },
     "Set up your private account" : {
       "localizations" : {
         "es" : {
@@ -3135,6 +3639,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "设置你的私密账户"
+          }
+        }
+      }
+    },
+    "Show the link" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar el enlace"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示链接"
           }
         }
       }
@@ -3191,6 +3723,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Starfish 账户，或你自己"
+          }
+        }
+      }
+    },
+    "Starfish didn't answer. Try again, or send it through Ethereum from Tacit's list" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish no respondió. Inténtalo de nuevo o envíalo por Ethereum desde la lista de Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishが応答しませんでした。もう一度試すか、TacitのリストからEthereum経由で送信してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish가 응답하지 않았습니다. 다시 시도하거나 Tacit 목록에서 이더리움으로 보내세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 没有响应。请重试，或从 Tacit 列表中通过以太坊发送"
           }
         }
       }
@@ -3447,6 +4007,34 @@
         }
       }
     },
+    "Starfish's fee" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisión de Starfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishの手数料"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 수수료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 费用"
+          }
+        }
+      }
+    },
     "Start" : {
       "localizations" : {
         "es" : {
@@ -3471,6 +4059,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "시작"
+          }
+        }
+      }
+    },
+    "Stuck · Send through Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atascado · Enviar por Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停滞中 · Ethereum経由で送信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "멈춤 · 이더리움으로 보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已卡住 · 通过以太坊发送"
           }
         }
       }
@@ -4427,6 +5043,34 @@
         }
       }
     },
+    "They claim it at tacit.finance, no app needed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo reclama en tacit.finance, sin app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tacit.financeで受け取れます。アプリは不要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tacit.finance에서 받으며 앱이 필요 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方在 tacit.finance 领取，无需应用"
+          }
+        }
+      }
+    },
     "This key can't read sales. Give it the Sales, Finance, App Manager or Admin role." : {
       "localizations" : {
         "es" : {
@@ -4451,6 +5095,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "此密钥无法读取销售数据。请授予 Sales、Finance、App Manager 或 Admin 角色。"
+          }
+        }
+      }
+    },
+    "This link" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このリンク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 링크"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此链接"
+          }
+        }
+      }
+    },
+    "This link holds nothing to take back. It may be claimed, or still on its way" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace no tiene nada que recuperar. Puede que lo hayan reclamado o que siga en camino"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このリンクには戻せるものがありません。受け取り済みか、まだ処理中の可能性があります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 링크에는 되돌릴 금액이 없습니다. 이미 받았거나 아직 가는 중일 수 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此链接没有可收回的内容。它可能已被领取，或仍在途中"
           }
         }
       }
@@ -4905,6 +5605,90 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的 %1$@ 在 %2$@ 上。要设为私密，请先移到 Ethereum。"
+          }
+        }
+      }
+    },
+    "Your %@ is stuck in Starfish. You can send it through Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus %@ están atascados en Starfish. Puedes enviarlos por Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@がStarfishで停滞しています。Ethereum経由で送信できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) Starfish에 멈춰 있습니다. 이더리움으로 보낼 수 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 %@ 卡在 Starfish 中。你可以通过以太坊发送"
+          }
+        }
+      }
+    },
+    "Your %@ link can be claimed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu enlace de %@ ya se puede reclamar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のリンクを受け取れるようになりました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 %@ 링크를 받을 수 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 %@ 链接现在可以领取"
+          }
+        }
+      }
+    },
+    "Your %@ link was claimed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reclamaron tu enlace de %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のリンクが受け取られました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 링크를 상대방이 받았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 %@ 链接已被领取"
           }
         }
       }

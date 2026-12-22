@@ -97,11 +97,18 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     /// is its alone and its sign-in is kept between visits.
     private static let torStore = UUID(uuidString: "6B0E6C1E-5D0B-4B7B-9C55-3B6C0C7E7A01")!
 
-    init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false, throughTor: Bool = false) {
+    /// **ONLY EVER YOUR CO-SIGNER (2026-12-21).** For a site that makes a key
+    /// out of a signature (Tacit): your account signs differently every time,
+    /// so a key made from it could never be made again, and money sent there
+    /// would be lost. The account is not offered, and the page cannot send.
+    let coSignerOnly: Bool
+
+    init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false, throughTor: Bool = false, onlyCoSigner: String? = nil) {
         start = url
+        coSignerOnly = onlyCoSigner != nil
         self.throughTor = throughTor && TorRoute.available
         self.ethereum = ethereum
-        self.sends = ethereum && sends
+        self.sends = ethereum && sends && onlyCoSigner == nil
         host = url.host(percentEncoded: false) ?? ""
         let controller = WKUserContentController()
         if ethereum {
@@ -132,6 +139,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         page.isInspectable = true
         #endif
         super.init()
+        if let onlyCoSigner { coSigner = onlyCoSigner }
         if ethereum { controller.addScriptMessageHandler(self, contentWorld: .page, name: "casberiEthereum") }
         page.navigationDelegate = self
         watching = [
@@ -248,16 +256,37 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
             return reply
         case .connect:
             choseCoSigner = false
+            if coSignerOnly, coSigner == nil { return .error(code: 4100, message: "This needs a co-signer.") }
             rememberedCoSigner = coSigner != nil && CoSignerApps.remembers(host)
             guard await ask(.ethConnect(id: UUID().uuidString, host: host)) else { return .rejected }
             ethConnectedHost = host
-            ethCoSigner = choseCoSigner ? coSigner : nil
+            ethCoSigner = choseCoSigner || coSignerOnly ? coSigner : nil
             rememberedCoSigner = false
             if coSigner != nil { CoSignerApps.remember(host, coSigner: ethCoSigner != nil) }
             reconnecting = false
             accountSignedAt = nil
             coSignerSigned = false
             return .result("[\"\(ethCoSigner ?? account)\"]")
+        case .signText, .signTyped, .send:
+            // Held here too, whatever a connection was: never your account.
+            if coSignerOnly, ethCoSigner == nil { return .error(code: 4100, message: "This needs a co-signer.") }
+            return await answerSigning(need, host: host, account: account)
+        case .disconnect:
+            ethConnectedHost = nil
+            ethCoSigner = nil
+            accountSignedAt = nil
+            return .result(nil)
+        case .read(let method, let params):
+            guard let value = try? await YourAccountChain.rpc(YourAccountOp.ethereum, method, params),
+                  let data = try? JSONSerialization.data(withJSONObject: value, options: .fragmentsAllowed) else {
+                return .error(code: -32603, message: "Ethereum did not answer.")
+            }
+            return .result(String(data: data, encoding: .utf8))
+        }
+    }
+
+    private func answerSigning(_ need: BrowserEthereum.Need, host: String, account: String) async -> BrowserEthereum.Reply {
+        switch need {
         case .signText(let text):
             guard await ask(.ethSign(id: UUID().uuidString, host: host, text: text)) else { return .rejected }
             if let co = ethCoSigner {
@@ -293,11 +322,6 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
                 NSLog("browserEthereum| sign failed | %@", why)
                 return .error(code: 4001, message: why)
             }
-        case .disconnect:
-            ethConnectedHost = nil
-            ethCoSigner = nil
-            accountSignedAt = nil
-            return .result(nil)
         case .send(let to, let data, let value):
             if let co = ethCoSigner { return await coSend(to: to, data: data, value: value, host: host, signer: co) }
             let said = await reading(to: to, data: data, value: value, account: account)
@@ -331,12 +355,8 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
                 failed = why
                 return .error(code: 4001, message: why)
             }
-        case .read(let method, let params):
-            guard let value = try? await YourAccountChain.rpc(YourAccountOp.ethereum, method, params),
-                  let data = try? JSONSerialization.data(withJSONObject: value, options: .fragmentsAllowed) else {
-                return .error(code: -32603, message: "Ethereum did not answer.")
-            }
-            return .result(String(data: data, encoding: .utf8))
+        default:
+            return .rejected
         }
     }
 
@@ -643,8 +663,8 @@ struct AztecBrowserView: View {
     /// score (prd §1820); nil for every other page.
     private let above: AnyView?
 
-    init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false, throughTor: Bool = false, above: AnyView? = nil) {
-        _model = StateObject(wrappedValue: AztecBrowserModel(url: url, ethereum: ethereum, sends: sends, desktop: desktop, throughTor: throughTor))
+    init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false, throughTor: Bool = false, onlyCoSigner: String? = nil, above: AnyView? = nil) {
+        _model = StateObject(wrappedValue: AztecBrowserModel(url: url, ethereum: ethereum, sends: sends, desktop: desktop, throughTor: throughTor, onlyCoSigner: onlyCoSigner))
         self.above = above
     }
 
@@ -684,7 +704,7 @@ struct AztecBrowserView: View {
         .onDisappear { model.close() }
         .sheet(item: $model.ask, onDismiss: { model.sheetGone() }) { ask in
             AztecAskSheet(ask: ask, sends: model.sends, coSigner: model.coSigner, asCoSigner: model.ethCoSigner != nil, reconnecting: model.reconnecting,
-                          remembered: model.rememberedCoSigner,
+                          remembered: model.rememberedCoSigner, coSignerOnly: model.coSignerOnly,
                           useCoSigner: { Task { await model.connectAsCoSigner(ask) } },
                           addCoSigner: chrome.map { chrome in {
                               // No co-signer to sign in with (prd §1700u): turn
@@ -719,6 +739,8 @@ struct AztecAskSheet: View {
     var reconnecting = false
     /// You signed in here with your co-signer before (prd §1700l item 11).
     var remembered = false
+    /// This site only ever gets your co-signer: your account is not offered.
+    var coSignerOnly = false
     var useCoSigner: () -> Void = {}
     /// Where an app turned your account down and there is no co-signer to
     /// sign in with instead: Your account's keys (prd §1700u). Nil where the
@@ -735,7 +757,7 @@ struct AztecAskSheet: View {
     }
 
     private var leadsWithCoSigner: Bool {
-        if case .ethConnect = ask { return (reconnecting || remembered) && coSigner != nil }
+        if case .ethConnect = ask { return (coSignerOnly || reconnecting || remembered) && coSigner != nil }
         return false
     }
 
@@ -761,7 +783,7 @@ struct AztecAskSheet: View {
                     else if needsCoSigner, let addCoSigner { addCoSigner() }
                     else { answer(true) }
                 }
-                if leadsWithCoSigner || needsCoSigner {
+                if !coSignerOnly, leadsWithCoSigner || needsCoSigner {
                     DSDoorRow(icon: "link", title: Text(reconnecting ? "Connect your account anyway" : "Connect your account instead")) { answer(true) }
                 }
                 DSDoorRow(icon: "xmark", title: Text(declineWord), role: .destructive) { answer(false) }
@@ -788,6 +810,10 @@ struct AztecAskSheet: View {
         switch ask {
         case .ethConnect where needsCoSigner:
             DSProse.text("It needs a co-signer wallet to sign in.")
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        case .ethConnect where coSignerOnly:
+            DSProse.text("It sees your co-signer (\(AddressTail.short(coSigner ?? ""))) and can ask it to sign.")
                 .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .ethConnect where leadsWithCoSigner && reconnecting:

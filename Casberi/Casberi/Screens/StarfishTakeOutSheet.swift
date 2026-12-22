@@ -27,6 +27,9 @@ struct StarfishTakeOutSheet: View {
     private enum Open { case to, amount }
     /// A Starfish account to pay privately; nil is your public account.
     @State private var payee: String?
+    /// Paid to a claim link instead: whoever opens it claims it.
+    @State private var byLink = false
+    private var isSend: Bool { payee != nil || byLink }
     @State private var pasteWords: String?
     /// Saving who you paid (as Tacit's own send, prd §1983).
     @State private var saving: String?
@@ -41,7 +44,7 @@ struct StarfishTakeOutSheet: View {
     private var most: Double { held }
 
     var body: some View {
-        MoveReceiptDeck(title: payee == nil ? String(localized: "Take out") : String(localized: "Send"), inTray: true, backDisabled: starfish.takeOutBusy,
+        MoveReceiptDeck(title: isSend ? String(localized: "Send") : String(localized: "Take out"), inTray: true, backDisabled: starfish.takeOutBusy,
                         paper: open == nil, back: {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
@@ -77,6 +80,7 @@ struct StarfishTakeOutSheet: View {
         }
         .onChange(of: amount) { starfish.dropQuotes() }
         .onChange(of: payee) { starfish.dropQuotes() }
+        .onChange(of: byLink) { starfish.dropQuotes() }
         .task { await starfish.readTerms() }
         .alert("Save this Starfish address", isPresented: Binding(get: { saving != nil }, set: { if !$0 { saving = nil } })) {
             TextField("Name", text: $savingName)
@@ -109,7 +113,7 @@ struct StarfishTakeOutSheet: View {
     /// The amount's digits scramble while the proof is made.
     private var provingCover: MovePrivateCover {
         let proven = switch starfish.takeOut { case .sending, .sent: true; default: false }
-        return MovePrivateCover(from: true, to: payee != nil, working: starfish.takeOut == .proving, proven: proven)
+        return MovePrivateCover(from: true, to: isSend, working: starfish.takeOut == .proving, proven: proven)
     }
 
     private var deckSteps: [MoveDeckStep] {
@@ -117,7 +121,10 @@ struct StarfishTakeOutSheet: View {
             MoveDeckStep(id: "from", word: String(localized: "From"), answered: true, value: "Starfish", glyph: "lock.fill") {
                 if let leave { leave() }
             },
-            payee.map { p in
+            byLink ? MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
+                                  value: String(localized: "Anyone, with a link"), glyph: "link") {
+                toggle(.to)
+            } : payee.map { p in
                 MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
                              value: AddressBook.shared.name(for: p) ?? (p.hasSuffix(".wei") ? p : "Starfish · " + AddressTail.short(p)), glyph: "lock.fill") {
                     toggle(.to)
@@ -156,16 +163,23 @@ struct StarfishTakeOutSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
                 DSHaptic.selection()
-                withAnimation(DS.Motion.standard) { payee = nil; pasteWords = nil; open = .amount }
+                withAnimation(DS.Motion.standard) { payee = nil; byLink = false; pasteWords = nil; open = .amount }
             } label: {
                 toRow(String(localized: "Your public account"), sub: String(localized: "Back to public"), glyph: "person.crop.circle")
             }
             .buttonStyle(RowPress())
             Button {
                 DSHaptic.selection()
+                withAnimation(DS.Motion.standard) { payee = nil; byLink = true; pasteWords = nil; open = .amount }
+            } label: {
+                toRow(String(localized: "Anyone, with a link"), sub: String(localized: "They claim it at tacit.finance, no app needed"), glyph: "link")
+            }
+            .buttonStyle(RowPress())
+            Button {
+                DSHaptic.selection()
                 let text = (UIPasteboard.general.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 if TacitStarfish.isStarfishAddress(text) {
-                    withAnimation(DS.Motion.standard) { payee = text.lowercased(); pasteWords = nil; open = .amount }
+                    withAnimation(DS.Motion.standard) { payee = text.lowercased(); byLink = false; pasteWords = nil; open = .amount }
                 } else {
                     pasteWords = String(localized: "Copy a tacit2: address or a .wei name first")
                 }
@@ -178,7 +192,7 @@ struct StarfishTakeOutSheet: View {
             ForEach(AddressBook.shared.starfishAccounts, id: \.address) { e in
                 Button {
                     DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { payee = e.address.lowercased(); pasteWords = nil; open = .amount }
+                    withAnimation(DS.Motion.standard) { payee = e.address.lowercased(); byLink = false; pasteWords = nil; open = .amount }
                 } label: {
                     toRow(e.name, sub: e.address.hasSuffix(".wei") ? e.address : "Starfish · " + AddressTail.short(e.address), glyph: "person.fill")
                 }
@@ -216,6 +230,10 @@ struct StarfishTakeOutSheet: View {
                 Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Paid: the link, to give. Its row under Tacit has it again.
+            if case .sent = starfish.takeOut, let url = starfish.giftLink {
+                ClaimLinkGive(url: url, figure: "\(amount) \(symbol)")
+            }
             // Sent to someone not in your book: save them, one field.
             if case .sent = starfish.takeOut, let payee, AddressBook.shared.name(for: payee) == nil {
                 Button {
@@ -237,7 +255,7 @@ struct StarfishTakeOutSheet: View {
     private var quotedFacts: [MoveDeckFacts.Fact] {
         guard case .quoted(let arrives, let fee, _) = starfish.takeOut else { return [] }
         return [
-            MoveDeckFacts.Fact(name: String(localized: "You get"), value: text(arrives), lead: .token(symbol)),
+            MoveDeckFacts.Fact(name: byLink ? String(localized: "Link holds") : String(localized: "You get"), value: text(arrives), lead: .token(symbol)),
             MoveDeckFacts.Fact(name: String(localized: "Fee"), value: text(fee), lead: .symbol("dollarsign")),
         ]
     }
@@ -256,7 +274,7 @@ struct StarfishTakeOutSheet: View {
             } else if let typed, typed > 0, let coSigner {
                 MoveFootWord(word: String(localized: "Review")) {
                     withAnimation(DS.Motion.standard) { open = nil }
-                    Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, to: payee, coSigner: coSigner) }
+                    Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, to: payee, gift: byLink, coSigner: coSigner) }
                 }
             } else {
                 MoveFootWord(word: String(localized: "Type an amount"), ink: DS.textSecondary)
@@ -266,7 +284,7 @@ struct StarfishTakeOutSheet: View {
         case .quoting:
             MoveFootWord(word: String(localized: "Reading the fee…"), ink: DS.textSecondary)
         case .quoted:
-            MoveHoldWord(word: payee == nil ? String(localized: "Hold to take out") : String(localized: "Hold to send"), enabled: true) {
+            MoveHoldWord(word: isSend ? String(localized: "Hold to send") : String(localized: "Hold to take out"), enabled: true) {
                 Task { await starfish.sendTakeOut(symbol: symbol) }
             }
         case .proving, .sending:
@@ -283,13 +301,13 @@ struct StarfishTakeOutSheet: View {
                 amount = TacitShieldSheet.maxText(fits)
                 Task {
                     try? await Task.sleep(for: .milliseconds(300))
-                    await starfish.quoteTakeOut(symbol: symbol, amount: fits, to: payee, coSigner: coSigner)
+                    await starfish.quoteTakeOut(symbol: symbol, amount: fits, to: payee, gift: byLink, coSigner: coSigner)
                 }
             }
         case .failed:
             MoveFootWord(word: String(localized: "Try again")) {
                 guard let typed, let coSigner else { return }
-                Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, to: payee, coSigner: coSigner) }
+                Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, to: payee, gift: byLink, coSigner: coSigner) }
             }
         }
     }

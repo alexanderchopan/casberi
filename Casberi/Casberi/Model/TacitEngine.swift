@@ -386,17 +386,41 @@ final class TacitEngine: NSObject {
 
     /// Take out to your account: Tacit's wallet reads the account and states
     /// its fee and what arrives. Nothing is proved or sent.
-    func starfishExitStart(root: [UInt8], asset: Int, units: UInt64, to: String) async throws -> Wire.StarfishExitQuote {
+    func starfishExitStart(root: [UInt8], asset: Int, units: UInt64, to: String, gift: Bool = false) async throws -> Wire.StarfishExitQuote {
         let ask = try starfishAsk(root)
         return try await call(.starfishExitStart, Wire.StarfishExit(root: ask.root, nodes: ask.nodes, asset: asset,
-                                                                    units: "0x" + String(units, radix: 16), to: to),
+                                                                    units: "0x" + String(units, radix: 16), to: to, gift: gift),
                               as: Wire.StarfishExitQuote.self)
+    }
+
+    /// Claim link `index` of these keys, made again.
+    func starfishGiftLink(root: [UInt8], index: Int) async throws -> String {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishGiftLink, Wire.StarfishGiftAsk(root: ask.root, nodes: ask.nodes, index: index, asset: 1), as: Wire.StarfishGiftLink.self).url
+    }
+
+    func starfishGiftState(root: [UInt8], index: Int, asset: Int) async throws -> Wire.StarfishGiftHeld {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishGiftState, Wire.StarfishGiftAsk(root: ask.root, nodes: ask.nodes, index: index, asset: asset), as: Wire.StarfishGiftHeld.self)
+    }
+
+    /// All a link holds, back to these keys' own Starfish address.
+    func starfishGiftBack(root: [UInt8], index: Int, asset: Int) async throws -> Wire.StarfishPosted {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishGiftBack, Wire.StarfishGiftAsk(root: ask.root, nodes: ask.nodes, index: index, asset: asset), as: Wire.StarfishPosted.self)
     }
 
     /// Go: proved and handed to Starfish's leader, which pays your account
     /// when its block lands. No transaction leaves this phone.
     func starfishExitGo() async throws -> Wire.StarfishPosted {
         try await call(.starfishExitGo, Wire.Empty(), as: Wire.StarfishPosted.self)
+    }
+
+    /// A proven spend the leader has not landed, as the one call that queues
+    /// it on Ethereum: its value is the contract's escrow, with no key.
+    func starfishForceCall(payload: String) async throws -> Wire.StarfishTx {
+        let nodes = OwnNodeStore.settings.address(for: 1).map { [$0] } ?? Self.starfishNodes
+        return try await call(.starfishForceCall, Wire.StarfishForceAsk(nodes: nodes, payload: payload), as: Wire.StarfishTx.self)
     }
 
     func starfishDepositCancel() async {

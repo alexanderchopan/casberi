@@ -66,11 +66,24 @@ final class TacitStarfish {
         }
         if let data = UserDefaults.standard.data(forKey: Self.movesKey),
            let list = try? JSONDecoder().decode([Move].self, from: data) {
-            moves = list.filter { Date.now.timeIntervalSince($0.at) < ($0.refused ? 14 : 2) * 86_400 }
+            moves = list.filter(Self.keeps)
         }
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { TacitStarfish.shared.dropKey() }
         }
+    }
+
+    /// A move still waiting is forgotten after two days, but never while
+    /// this phone holds the only way to its money: a deposit's record
+    /// (Starfish gives one back after a week) or a proven spend.
+    private static func keeps(_ m: Move) -> Bool {
+        let days: Double = !m.landed && (m.reclaim != nil || StarfishSpends.has(m.id)) ? 60 : 2
+        return Date.now.timeIntervalSince(m.at) < days * 86_400
+    }
+
+    /// Refused, or in no block a week on: its deposit can come back.
+    func canReclaim(_ m: Move) -> Bool {
+        m.kind == .add && m.reclaim != nil && (m.refused || Date.now.timeIntervalSince(m.at) > 7 * 86_400)
     }
 
     /// The last reading, while it belongs to the Tacit account shown.
@@ -215,12 +228,17 @@ final class TacitStarfish {
             // landing is never added twice.
             for m in moves where m.kind != .tacIn && !m.refused {
                 if m.id.hasPrefix("local:") {
-                    if Date.now.timeIntervalSince(m.at) > 4 * 60 { moves.removeAll { $0.id == m.id } }
+                    // One the leader never took stands until you send it
+                    // through Ethereum, and then until it is due.
+                    let since = m.silent == true ? m.forcedAt.map { $0.addingTimeInterval(90 * 60) } : m.at.addingTimeInterval(4 * 60)
+                    if let since, since < .now { moves.removeAll { $0.id == m.id } }
                 } else if let s = try? await TacitEngine.shared.starfishStatus(id: m.id), s.ok, s.status == "landed" {
+                    if let n = m.gift { updateGift(n) { $0.seen = true } }
                     moves.removeAll { $0.id == m.id }
                 }
             }
             keepMoves()
+            await readGifts(root: root, coSigner: me)
             NSLog("tacitEngine| starfish | read in %d ms", read.ms)
             phase = .idle
             await TacitAccount.shared.readPriceIfStale()
@@ -237,7 +255,7 @@ final class TacitStarfish {
     /// With Tacit itself closed and nothing under way, the page goes. The
     /// key stays here, in memory, for the sitting.
     private func stopEngineIfIdle() {
-        if !TacitAccount.shared.isOpen, !TacitAccount.shared.isBusy, !depositBusy, !takeOutBusy, !moveBusy {
+        if !TacitAccount.shared.isOpen, !TacitAccount.shared.isBusy, !depositBusy, !takeOutBusy, !moveBusy, !forceBusy, !giftBusy {
             TacitEngine.shared.stop()
         }
     }
@@ -408,6 +426,14 @@ final class TacitStarfish {
         var ready: Double? = nil
         /// Whom a private send paid, shortened.
         var to: String? = nil
+        /// The leader never answered: proved here, taken by nobody.
+        var silent: Bool? = nil
+        /// Queued on Ethereum by your account (`force`).
+        var forcedAt: Date? = nil
+        /// You were told it is stuck.
+        var toldStuck: Bool? = nil
+        /// A send that paid a claim link: the link's number (`Gift`).
+        var gift: Int? = nil
     }
 
     private(set) var moves: [Move] = []
@@ -415,6 +441,7 @@ final class TacitStarfish {
     @ObservationIgnored private var watching: Set<String> = []
 
     private func keepMoves() {
+        StarfishSpends.keepOnly(moves.map(\.id))
         if let data = try? JSONEncoder().encode(moves) { DefaultsWrite.set(data, forKey: Self.movesKey) }
     }
 
@@ -440,9 +467,11 @@ final class TacitStarfish {
     func line(_ m: Move) -> String {
         let slow = Date.now.timeIntervalSince(m.at) > max(600, Double(terms?.seconds ?? 300) * 2)
         switch m.kind {
-        case .add where m.refused: return String(localized: "Not taken · Get it back")
+        case .add where canReclaim(m): return String(localized: "Not taken · Get it back")
         case .tacIn where m.ready != nil: return String(localized: "Ready · Finish moving")
         case .tacIn: return String(localized: "Leaving Tacit for Starfish")
+        case _ where m.forcedAt != nil: return String(localized: "Sent through Ethereum")
+        case _ where canForce(m): return String(localized: "Stuck · Send through Ethereum")
         case _ where slow: return String(localized: "Waiting on Starfish's next block")
         case .add: return String(localized: "On its way to Starfish")
         case .takeOut: return String(localized: "On its way back")
@@ -452,6 +481,8 @@ final class TacitStarfish {
 
     /// A TAC box shows once the take-out to it is under way or done.
     func shown(_ m: Move) -> Bool {
+        // A link's own row says it, unless it is stuck.
+        if m.gift != nil { return canForce(m) || m.forcedAt != nil }
         guard m.kind == .tacIn else { return true }
         if m.ready != nil { return true }
         return TacitOut.shared.leaving.contains { $0.to.lowercased() == m.box?.lowercased() }
@@ -464,6 +495,7 @@ final class TacitStarfish {
             let began = Date()
             while Date().timeIntervalSince(began) < 30 * 60 {
                 guard let now = moves.first(where: { $0.id == m.id }), !now.landed, !now.refused else { return }
+                await tellStuck(now)
                 if now.kind == .tacIn {
                     if let box = now.box, let b = try? await TacitEngine.shared.starfishBox(address: box), b.ready,
                        let tac = TacitEngineWire.eth(b.held) {
@@ -505,8 +537,11 @@ final class TacitStarfish {
         }
         moves.removeAll { $0.id == m.id }
         keepMoves()
-        let amount = Self.amountText(m.amount, m.symbol)
+        // Starfish's leader says it holds its money now.
+        if let n = m.gift { updateGift(n) { $0.seen = true } }
+        let amount = Self.amountText(gifts.first { $0.n == m.gift }?.amount ?? m.amount, m.symbol)
         let body = switch m.kind {
+        case .send where m.gift != nil: String(localized: "Your \(amount) link can be claimed")
         case .add: String(localized: "\(amount) is in Starfish")
         case .takeOut: String(localized: "\(amount) left Starfish for your account")
         default: String(localized: "\(amount) sent privately")
@@ -534,6 +569,7 @@ final class TacitStarfish {
 
     /// Refused: a take-out or send never left; an add waits to be got back.
     private func refused(_ m: Move) async {
+        if let n = m.gift { gifts.removeAll { $0.n == n } }
         let amount = Self.amountText(m.amount, m.symbol)
         if m.kind == .add, m.reclaim != nil {
             update(m.id) { $0.refused = true }
@@ -574,6 +610,235 @@ final class TacitStarfish {
                 : Self.depositWords(error)
             NSLog("tacitEngine| starfish | reclaim: %@", String(describing: error))
         }
+        stopEngineIfIdle()
+    }
+
+    // MARK: - Through Ethereum (2026-12-21)
+
+    /// **STARFISH CANNOT KEEP YOUR MONEY BY NOT ANSWERING.** Its leader
+    /// lands a block in 5 to 20 minutes; a take-out or send still waiting
+    /// after two hours, or one it never took, goes round it: your account
+    /// queues the same proven spend on Ethereum, and an hour later
+    /// Starfish's blocks must take it. The page says what it costs (an
+    /// escrow for whoever lands it, never given back) and that Ethereum
+    /// shows your account sent it. The same notes are spent either way, so
+    /// it can never pay twice.
+    static let stuckAfter: TimeInterval = 2 * 3600
+
+    enum Forcing: Equatable {
+        case idle
+        case reading
+        /// The escrow, and about what the send costs in gas, in ETH.
+        case quoted(escrow: Double, network: Double)
+        case sending
+        case sent
+        case failed(String)
+    }
+
+    private(set) var forcing: Forcing = .idle
+    @ObservationIgnored private var forceTx: TacitEngineWire.StarfishTx?
+
+    var forceBusy: Bool { forcing == .reading || forcing == .sending }
+
+    func canForce(_ m: Move) -> Bool {
+        guard m.kind == .takeOut || m.kind == .send, m.forcedAt == nil, !m.landed, !m.refused else { return false }
+        guard m.silent == true || Date.now.timeIntervalSince(m.at) > Self.stuckAfter else { return false }
+        #if DEBUG
+        if DemoMode.isActive || shows { return true }
+        #endif
+        return StarfishSpends.has(m.id)
+    }
+
+    /// Once per move, when it can go round the leader.
+    private func tellStuck(_ m: Move) async {
+        guard m.toldStuck != true, m.silent != true, canForce(m) else { return }
+        update(m.id) { $0.toldStuck = true }
+        await Notifications.outcome(.moveSent, id: "starfish:stuck:" + m.id, place: "Starfish",
+                                    body: String(localized: "Your \(Self.amountText(m.amount, m.symbol)) is stuck in Starfish. You can send it through Ethereum"),
+                                    mark: TacitAccount.name)
+    }
+
+    // MARK: - Claim links (2026-12-21; owner: "make all these things possible")
+
+    /// **SEND TO ANYONE, WITH A LINK.** Tacit's own gift: a private send to a
+    /// one-time Starfish account whose keys are in the link, claimed on
+    /// tacit.finance with no app. Only its number is kept, as Casberi's own
+    /// claim links keep a counter: the link is made again from your
+    /// co-signer's signature, and until it is claimed it can be taken back.
+    struct Gift: Codable, Equatable, Identifiable {
+        let n: Int
+        let symbol: String
+        /// What the link holds, without the send's own fee.
+        let amount: Double
+        let at: Date
+        /// Whose keys number it. Another co-signer's would make another
+        /// link, and read this one as empty.
+        let coSigner: String
+        /// Read holding its money once. Empty after that is claimed; empty
+        /// before it is not, and is never said to be.
+        var seen: Bool? = nil
+        /// Taken back, and on its way.
+        var back: Bool? = nil
+        var id: Int { n }
+    }
+
+    enum GiftWork: Equatable {
+        case idle
+        case signing
+        case reading
+        case link(String)
+        case taking
+        case back
+        case failed(String)
+    }
+
+    private(set) var gifts: [Gift] = {
+        UserDefaults.standard.data(forKey: "tacit.starfish.gifts.v1").flatMap { try? JSONDecoder().decode([Gift].self, from: $0) } ?? []
+    }() {
+        didSet {
+            guard !DemoMode.isActive, !shows, let data = try? JSONEncoder().encode(gifts) else { return }
+            DefaultsWrite.set(data, forKey: "tacit.starfish.gifts.v1")
+        }
+    }
+    /// The shown account's links: another co-signer's wait for their own.
+    var myGifts: [Gift] {
+        let mine = kept?.coSigner
+        return gifts.filter { $0.coSigner == mine }
+    }
+    private(set) var giftWork: GiftWork = .idle
+    /// The link just paid, to give; gone with its page.
+    private(set) var giftLink: String?
+    @ObservationIgnored private var takeOutGift: Gift?
+
+    var giftBusy: Bool {
+        switch giftWork {
+        case .signing, .reading, .taking: true
+        default: false
+        }
+    }
+
+    func giftLine(_ g: Gift) -> String {
+        if g.back == true { return String(localized: "Claim link · Coming back") }
+        if g.seen == true { return String(localized: "Claim link · Not claimed yet") }
+        if moves.contains(where: { $0.gift == g.n && !$0.landed }) { return String(localized: "Claim link · Being sent") }
+        return String(localized: "Claim link")
+    }
+
+    private func updateGift(_ n: Int, _ change: (inout Gift) -> Void) {
+        guard let i = gifts.firstIndex(where: { $0.n == n && $0.coSigner == kept?.coSigner }) else { return }
+        change(&gifts[i])
+    }
+
+    /// What became of each link, on a read that already holds the keys.
+    private func readGifts(root: [UInt8], coSigner: String) async {
+        for g in gifts where g.coSigner == coSigner {
+            guard let asset = Self.assets[g.symbol],
+                  let s = try? await TacitEngine.shared.starfishGiftState(root: root, index: g.n, asset: asset),
+                  let have = TacitEngineWire.tac(s.have), let coming = TacitEngineWire.tac(s.coming) else { continue }
+            if have > 0 {
+                if g.seen != true { updateGift(g.n) { $0.seen = true } }
+            } else if coming == 0, g.seen == true {
+                gifts.removeAll { $0.n == g.n }
+                if g.back != true {
+                    let amount = Self.amountText(g.amount, g.symbol)
+                    await Notifications.outcome(.moveSent, id: "starfish:gift:\(g.n)", place: "Starfish",
+                                                body: String(localized: "Your \(amount) link was claimed"), mark: TacitAccount.name)
+                }
+            }
+        }
+    }
+
+    /// The link again: your co-signer once a sitting, nothing sent.
+    func showGift(_ n: Int, coSigner: String) async {
+        guard !DemoMode.isActive, !giftBusy, gifts.contains(where: { $0.n == n && $0.coSigner == coSigner.lowercased() }) else { return }
+        giftWork = .signing
+        do {
+            let root = try await key(coSigner) {}
+            giftWork = .reading
+            giftWork = .link(try await TacitEngine.shared.starfishGiftLink(root: root, index: n))
+        } catch {
+            giftWork = error is CancellationError ? .idle : .failed(Self.takeOutWords(error))
+        }
+        stopEngineIfIdle()
+    }
+
+    /// Taken back: all it holds, less Starfish's fee, to your Starfish balance.
+    func takeGiftBack(_ g: Gift, coSigner: String) async {
+        guard !DemoMode.isActive, !giftBusy, g.coSigner == coSigner.lowercased(), let asset = Self.assets[g.symbol] else { return }
+        giftWork = .signing
+        do {
+            let root = try await key(coSigner) {}
+            giftWork = .taking
+            _ = try await TacitEngine.shared.starfishGiftBack(root: root, index: g.n, asset: asset)
+            updateGift(g.n) { $0.seen = true; $0.back = true }
+            giftWork = .back
+        } catch {
+            giftWork = error is CancellationError ? .idle : .failed(Self.giftWords(error))
+        }
+        stopEngineIfIdle()
+    }
+
+    static func giftWords(_ error: Error) -> String {
+        if let f = error as? TacitEngineWire.Failure, f.message.contains("nothing to claim") {
+            return String(localized: "This link holds nothing to take back. It may be claimed, or still on its way")
+        }
+        return takeOutWords(error)
+    }
+
+    func endGift() {
+        giftLink = nil
+        if !giftBusy { giftWork = .idle }
+    }
+
+    /// The escrow, read from Starfish's contract. One that landed since is said.
+    func quoteForce(_ m: Move) async {
+        guard !forceBusy, canForce(m), let payload = StarfishSpends.read(m.id) else { return }
+        forcing = .reading
+        forceTx = nil
+        do {
+            if !m.id.hasPrefix("local:"), let s = try? await TacitEngine.shared.starfishStatus(id: m.id), s.ok, s.status == "landed" {
+                forcing = .failed(String(localized: "It landed on its own"))
+                await landed(m)
+                return
+            }
+            let tx = try await TacitEngine.shared.starfishForceCall(payload: payload)
+            // Starfish's contract, its queue, this very spend, and never
+            // more than the most the contract asks (0.01 ETH).
+            guard tx.to.lowercased() == Self.landing, tx.data.hasPrefix("0x4965c9d5"),
+                  tx.data.contains(payload.dropFirst(payload.hasPrefix("0x") ? 2 : 0).lowercased()),
+                  let escrow = TacitEngineWire.eth(tx.value), escrow > 0, escrow <= Decimal(string: "0.01")!,
+                  let network = tx.network.flatMap(TacitEngineWire.eth) else {
+                throw TacitEngineWire.Failure(name: "Unchecked", message: "not a queued spend")
+            }
+            forceTx = tx
+            forcing = .quoted(escrow: NSDecimalNumber(decimal: escrow).doubleValue, network: NSDecimalNumber(decimal: network).doubleValue)
+        } catch {
+            NSLog("tacitEngine| starfish | force quote: %@", String(describing: error))
+            forcing = .failed(Self.depositWords(error))
+        }
+    }
+
+    /// Sent by your account after Face ID, run against Ethereum first.
+    func force(_ m: Move) async {
+        guard case .quoted = forcing, let tx = forceTx, let escrow = TacitEngineWire.eth(tx.value) else { return }
+        forcing = .sending
+        do {
+            let result = try await YourAccountChain.privateCalls(
+                [(to: tx.to, data: tx.data, value: NSDecimalNumber(decimal: escrow * pow(Decimal(10), 18)).stringValue)],
+                on: YourAccountOp.ethereum, reason: String(localized: "Send through Ethereum"), stage: { _ in })
+            if case .dryRun = result.outcome { throw TacitEngineWire.Failure(name: "Unchecked", message: "nothing was sent") }
+            update(m.id) { $0.forcedAt = .now }
+            forceTx = nil
+            forcing = .sent
+        } catch {
+            forcing = error is CancellationError ? .idle : .failed(Self.depositWords(error))
+        }
+    }
+
+    func endForce() {
+        guard !forceBusy else { return }
+        forcing = .idle
+        forceTx = nil
         stopEngineIfIdle()
     }
 
@@ -773,7 +1038,7 @@ final class TacitStarfish {
     /// wallet states the fee and what arrives. Nothing is proved. `to` nil
     /// is your public account; a `tacit2:` address or .wei name is a
     /// private send that never leaves Starfish.
-    func quoteTakeOut(symbol: String, amount: Double, to: String? = nil, coSigner: String) async {
+    func quoteTakeOut(symbol: String, amount: Double, to: String? = nil, gift: Bool = false, coSigner: String) async {
         guard !DemoMode.isActive, !takeOutBusy, let mine = YourAccountKey.address, let asset = Self.assets[symbol],
               amount > 0, let units = UInt64(exactly: (amount * 1e8).rounded(.down)), units > 0 else { return }
         let payee = to.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() } ?? mine
@@ -783,7 +1048,13 @@ final class TacitStarfish {
             takeOut = .signing
             let root = try await key(coSigner) {}
             takeOut = .quoting
-            let q = try await TacitEngine.shared.starfishExitStart(root: root, asset: asset, units: units, to: payee)
+            let q = try await TacitEngine.shared.starfishExitStart(root: root, asset: asset, units: units, to: payee, gift: gift)
+            // Two sends before the first lands would share one link. One the
+            // leader never took is tried again under its own number.
+            if gift, let n = q.gift, gifts.contains(where: { $0.n == n && $0.coSigner == coSigner.lowercased() }),
+               !moves.contains(where: { $0.gift == n && $0.silent == true && $0.forcedAt == nil }) {
+                throw TacitEngineWire.Failure(name: "Waiting", message: "an earlier link is still landing")
+            }
             guard let fee = TacitEngineWire.tac(q.fee), let arrives = TacitEngineWire.tac(q.arrives) else {
                 throw TacitEngineWire.Failure(name: "BadReply", message: "the quote could not be read")
             }
@@ -792,6 +1063,12 @@ final class TacitStarfish {
             // 0.01 ETH out quoted 0.00999 arriving and 0.00016 ETH fee).
             let held = held(symbol)
             takeOutFits = nil
+            // Whoever claims it pays Starfish's fee out of what it holds.
+            if gift, Double(units) / 1e8 < feeAmount * 3 {
+                await TacitEngine.shared.starfishDepositCancel()
+                takeOut = .failed(String(localized: "A link needs at least \(Self.amountText(feeAmount * 3, symbol)), since claiming it has a fee too"))
+                return
+            }
             guard Double(units) / 1e8 + feeAmount <= held + 1e-9 else {
                 await TacitEngine.shared.starfishDepositCancel()
                 let fits = (held - feeAmount * 1.05) * 1e8
@@ -800,6 +1077,8 @@ final class TacitStarfish {
                 return
             }
             takeOutTo = to == nil ? nil : payee
+            takeOutGift = gift ? q.gift.map { Gift(n: $0, symbol: symbol, amount: Double(units) / 1e8, at: .now, coSigner: coSigner.lowercased()) } : nil
+            if gift, takeOutGift == nil { throw TacitEngineWire.Failure(name: "BadReply", message: "the link has no number") }
             takeOutAmount = Double(units) / 1e8 + feeAmount
             takeOut = .quoted(arrives: NSDecimalNumber(decimal: arrives).doubleValue, fee: feeAmount, pays: nil)
         } catch is CancellationError {
@@ -830,10 +1109,17 @@ final class TacitStarfish {
         guard case .quoted = takeOut else { return }
         takeOutSymbol = symbol
         takeOut = .proving
+        let gift = takeOutGift
+        giftLink = nil
+        // Its number is kept before anything leaves: with it the link, and
+        // the money on it, can always be made again.
+        let giftsBefore = gifts
+        if let gift { gifts.removeAll { $0.n == gift.n && $0.coSigner == gift.coSigner }; gifts.append(gift) }
         let steps = PrivateSendSteps.shared
         // Never over another move's run in its own page.
         var away = false
-        if steps.run?.isRunning != true {
+        // A link is given on this page once it is paid, so the page stays.
+        if gift == nil, steps.run?.isRunning != true {
             steps.forget(.move)
             steps.begin(.move, plan: Self.takeOutPlan, quiet: true)
             away = steps.sendAway(from: .starfishOut,
@@ -843,8 +1129,20 @@ final class TacitStarfish {
         }
         do {
             let posted = try await TacitEngine.shared.starfishExitGo()
-            add(Move(id: posted.id.isEmpty ? "local:" + UUID().uuidString : posted.id, kind: takeOutTo == nil ? .takeOut : .send,
-                     symbol: symbol, amount: takeOutAmount, at: .now, to: takeOutTo.map { AddressTail.short($0) }))
+            let id = posted.id.isEmpty ? "local:" + UUID().uuidString : posted.id
+            // Kept before the row that needs it, and whatever comes next.
+            let kept = posted.payload.map { StarfishSpends.keep($0, id: id) } ?? false
+            // This one spends the notes of any the leader never took.
+            for old in moves where old.silent == true && old.forcedAt == nil && old.symbol == symbol {
+                if let n = old.gift, n != gift?.n { gifts.removeAll { $0.n == n } }
+                moves.removeAll { $0.id == old.id }
+            }
+            let silent = posted.silent == true
+            if !silent || kept {
+                add(Move(id: id, kind: takeOutTo == nil && gift == nil ? .takeOut : .send, symbol: symbol, amount: takeOutAmount, at: .now,
+                         to: takeOutTo.map { AddressTail.short($0) }, silent: silent ? true : nil, gift: gift?.n))
+            }
+            if silent { throw TacitEngineWire.Failure(name: "Silent", message: "Starfish's leader did not answer") }
             if away {
                 steps.mark(.sent, from: .starfishOut)
                 steps.finish(from: .starfishOut)
@@ -852,9 +1150,12 @@ final class TacitStarfish {
                 takeOut = .idle
                 stopEngineIfIdle()
             } else {
+                giftLink = posted.link
                 takeOut = .sent
             }
         } catch {
+            // Nothing left, unless its send stands to go through Ethereum.
+            if let gift, !moves.contains(where: { $0.gift == gift.n && $0.at >= gift.at }) { gifts = giftsBefore }
             await TacitEngine.shared.starfishDepositCancel()
             let cancelled = error is CancellationError
             let words = Self.takeOutWords(error)
@@ -886,6 +1187,7 @@ final class TacitStarfish {
         if takeOutBusy { return }
         takeOut = .idle
         takeOutFits = nil
+        giftLink = nil
         Task { await TacitEngine.shared.starfishDepositCancel(); stopEngineIfIdle() }
     }
 
@@ -920,6 +1222,7 @@ final class TacitStarfish {
     static func takeOutWords(_ error: Error) -> String {
         if let f = error as? TacitEngineWire.Failure {
             if f.name == "Tor" { return String(localized: "Tor could not connect") }
+            if f.name == "Silent" { return String(localized: "Starfish didn't answer. Try again, or send it through Ethereum from Tacit's list") }
             if f.message.contains("still landing") { return String(localized: "Wait for your last Starfish move to land") }
             if f.message.contains("name could not") || f.name == "BadAddress" { return String(localized: "That name or address could not be checked") }
         }
@@ -1100,6 +1403,8 @@ final class TacitStarfish {
             let f = part.split(separator: ":").map(String.init)
             if f.first == "in", f.count == 2, let v = Double(f[1]) { list.append(Move(id: "s-in", kind: .add, symbol: "ETH", amount: v, at: .now)) }
             if f.first == "out", f.count == 3, let v = Double(f[2]) { list.append(Move(id: "s-out", kind: .takeOut, symbol: f[1], amount: v, at: .now)) }
+            if f.first == "link", f.count == 3, let v = Double(f[2]) { gifts = [Gift(n: 7, symbol: f[1], amount: v, at: .now.addingTimeInterval(-7200), coSigner: coSigner, seen: true)] }
+            if f.first == "stuck", f.count == 3, let v = Double(f[2]) { list.append(Move(id: "s-stuck", kind: .takeOut, symbol: f[1], amount: v, at: .now.addingTimeInterval(-3 * 3600))) }
             if f.first == "refused", f.count == 2, let v = Double(f[1]) {
                 list.append(Move(id: "s-ref", kind: .add, symbol: "ETH", amount: v, at: .now.addingTimeInterval(-8 * 86_400),
                                  reclaim: .init(asset: "", shares: "", amount: "", body: "", refund: ""), refused: true))
@@ -1122,6 +1427,10 @@ final class TacitStarfish {
             deposit = .quoted(arrives: amount, fee: terms?.fee[adding] ?? 0, pays: usd / (TacitAccount.shared.ethPrice ?? 3000))
         }
     }
+
+    /// `-starfishOpen force`: the page quoted at the escrow measured
+    /// 2026-12-21, nothing sent.
+    func sampleForce() { forcing = .quoted(escrow: 0.0013001, network: 0.00045) }
 
     /// `-starfishMoveSample finish`: the finish page, nothing sent.
     func sampleMove(_ how: String) {

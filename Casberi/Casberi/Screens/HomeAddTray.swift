@@ -118,6 +118,12 @@ struct HomeAddTray: View {
             .scrollDismissesKeyboard(.interactively)
             }
         }
+        #if DEBUG
+        .onAppear {
+            // `-homeAddPick tacit`: that noun answered as the tray opens.
+            if let pick = UserDefaults.standard.string(forKey: "homeAddPick").flatMap(HomeAddItem.init) { chosen = pick }
+        }
+        #endif
         .animation(reduceMotion ? nil : DS.Motion.standard, value: chosen)
         .animation(reduceMotion ? nil : DS.Motion.standard, value: dated)
     }
@@ -338,7 +344,13 @@ struct HomeAddTray: View {
     @Environment(BridgeStore.self) private var bridgeStore
     @Environment(ShellChrome.self) private var chrome
 
+    /// tacit.finance open over the thread, to make an account there.
+    @State private var tacitSite = false
+
     /// Your answer, what Tacit needs, and the reply: Connect with the co-signer.
+    /// **NO ACCOUNT YET (2026-12-21):** it is made on tacit.finance with the
+    /// co-signer's own wallet, here or on your computer, so it opens in both;
+    /// Casberi never makes one.
     @ViewBuilder private var tacitThread: some View {
         let coSigner = YourAccountFacts.coSigners.first
         let can = coSigner != nil || DemoMode.isActive
@@ -346,6 +358,16 @@ struct HomeAddTray: View {
         told(coSigner.map { String(localized: "Connect with your co-signer, \(AddressTail.short($0))?") }
              ?? String(localized: "Your account needs a co-signer first"))
             .padding(.top, DS.Space.s2)
+        if !can {
+            Button {
+                DSHaptic.selection()
+                dismiss()
+                chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
+            } label: {
+                MoveSentence.actCard(String(localized: "Add a co-signer"), on: true)
+            }
+            .buttonStyle(PressSpring())
+        } else {
         Button {
             DSHaptic.success()
             bridgeStore.registerConnected(id: TacitAccount.seatID, name: TacitAccount.name,
@@ -356,10 +378,46 @@ struct HomeAddTray: View {
             }
             dismiss()
         } label: {
-            MoveSentence.actCard(String(localized: "Connect"), on: can)
+            MoveSentence.actCard(String(localized: "Connect"), on: true)
         }
         .buttonStyle(PressSpring())
-        .disabled(!can)
+        }
+        told(String(localized: "No Tacit account yet? Make one at tacit.finance with your co-signer's wallet"))
+            .padding(.top, DS.Space.s4)
+        VStack(spacing: 0) {
+            if can {
+                Button {
+                    DSHaptic.selection()
+                    tacitSite = true
+                } label: {
+                    tacitDoor(String(localized: "Make it here"), glyph: "chevron.right")
+                }
+                .buttonStyle(RowPress())
+            }
+            ShareLink(item: TacitSite.url) {
+                tacitDoor(String(localized: "Send the link to your computer"), glyph: "square.and.arrow.up")
+            }
+            .buttonStyle(RowPress())
+        }
+        .padding(.vertical, DS.Space.s1)
+        .background(DSBubble.news, in: RoundedRectangle(cornerRadius: DSBubble.radius, style: .continuous))
+        .sheet(isPresented: $tacitSite) {
+            AztecBrowserView(url: TacitSite.url, ethereum: true, throughTor: true, onlyCoSigner: coSigner)
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    private func tacitDoor(_ words: String, glyph: String) -> some View {
+        HStack(spacing: DS.Space.s3) {
+            Text(verbatim: words).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Image(systemName: glyph).dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, DSThreadBubble.padH)
+        .frame(minHeight: DSFeed.headHeight)
+        .contentShape(Rectangle())
     }
 
     private func told(_ words: String) -> some View {

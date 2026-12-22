@@ -334,8 +334,14 @@ extension FeedScreen {
                         : OnItsWay.tacitOut(id: "starfish:" + m.id, title: figure ?? m.symbol, usd: nil, collecting: false, paid: m.kind == .send)
                     walletTacitWaitingRow(item, line: starfish.reclaiming == m.id ? String(localized: "Getting it back…") : starfish.line(m),
                                           figure: figure, symbol: m.symbol,
-                                          action: m.refused && m.reclaim != nil ? { Task { await starfish.reclaim(m) } }
+                                          action: starfish.canReclaim(m) ? { Task { await starfish.reclaim(m) } }
+                                              : starfish.canForce(m) ? { chrome.moveStarfishForce = m.id; chrome.moveTray = true }
                                               : m.kind == .tacIn && m.ready != nil ? { chrome.moveStarfishMove = true; chrome.moveTray = true } : nil)
+                }
+                ForEach(starfish.myGifts) { g in
+                    walletTacitWaitingRow(OnItsWay.tacitOut(id: "starfish:gift:\(g.n)", title: TacitStarfish.amountText(g.amount, g.symbol), usd: nil, collecting: false, paid: true),
+                                          line: starfish.giftLine(g), figure: TacitStarfish.amountText(g.amount, g.symbol), symbol: g.symbol,
+                                          action: { chrome.moveStarfishLink = g.n; chrome.moveTray = true })
                 }
                 if let words = starfish.reclaimWords {
                     Text(verbatim: words).dsText(.label15).foregroundStyle(DS.attentionInk)

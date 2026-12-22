@@ -370,6 +370,15 @@ Make private and Bridge live inside those pages.
   proven spend, so it can never pay twice. Yours over Private: the way out
   cannot depend on Tacit's server. The proof is kept on this phone, out of
   backups, until the move lands (`Model/StarfishSpends.swift`).
+  **Send to anyone, with a link** (2026-12-21): To on a Starfish token's page
+  also takes "Anyone, with a link", Tacit's own gift. The link holds a
+  one-time Starfish account; whoever opens it claims the money at
+  tacit.finance with no app, to Starfish or to an Ethereum address, and pays
+  Starfish's fee out of it (so a link holds at least three fees). Its row
+  under Tacit gives the link again or takes it back until it is claimed, and
+  you are told when it can be claimed and when it was. Casberi keeps the
+  link's number, never the link: your co-signer's signature makes it again.
+  Tacit's own page can find every link too, so losing the phone loses none.
   **Moves land on their own:** each add, take-out and send is kept with its
   id at Starfish's leader for two days (60 while this phone holds a deposit's
   record or a proven spend), asked after every wallet pass with

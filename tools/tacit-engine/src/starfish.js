@@ -15,6 +15,7 @@ import { keccak_256 } from '../vendor/dapp/vendor/tacit-deps.min.js';
 import { twoNoteMax } from './two-notes.js';
 import { scanBoxes, boxState, relayQuote, completeMove, DUST, MOVE_BASE, TAC as MOVE_TAC } from '../vendor/dapp/starfish/wallet/move.js';
 import { tacRoom } from '../vendor/dapp/starfish/wallet/move-guard.js';
+import { giftAt, giftIndexOf, giftSecretAt, giftUrl, giftContents, sweepGift } from '../vendor/dapp/starfish/wallet/gift.js';
 
 // The block the beta's landing contract was deployed in (Tacit's
 // `dapp/starfish/wallet/page.js`), and the span one node answers for logs.
@@ -69,6 +70,15 @@ const eachOf = (asks) => new Promise((ok) => {
 // `nodes`: the Ethereum nodes to read. Two or more and Tacit's wallet wants
 // two of them to agree on the contract's settings and the pool's rate; one
 // is your own node, read alone.
+// The last proven spend handed to Starfish's leader, as it left. Tacit's
+// wallet gives it back only once the leader has answered, and the time it is
+// needed most is when the leader does not (`starfishForceCall`).
+let proven = null;
+function keepSpend(url, init) {
+  if (!/\/spend$/.test(String(url)) || typeof init?.body !== 'string') return;
+  try { proven = String(JSON.parse(init.body).payload || '') || null; } catch { proven = null; }
+}
+
 function configure(nodes, extra = {}) {
   const all = nodes.map((url) => rpcAt(url, nodes.length > 1 ? 2 : 4));
   // A read one node answers goes to the next when it cannot.
@@ -79,7 +89,7 @@ function configure(nodes, extra = {}) {
   };
   const call = (to, data) => [{ to, data }, 'latest'];
   // Every request leaves through the engine's one door (net.js).
-  (globalThis.__tacitV2 ||= {}).routeFetch = (url, init) => fetch(url, init);
+  (globalThis.__tacitV2 ||= {}).routeFetch = (url, init) => { keepSpend(url, init); return fetch(url, init); };
   const getLogs = async (filter) => {
     const head = BigInt(await first('eth_blockNumber', []));
     const asks = [];
@@ -257,24 +267,37 @@ export async function starfishDepositCancel() {
 // wallet is handed no `sendTx` and no `owner`. Only to a 0x address: a
 // `tacit2:` or name would be a private send, which this does not offer.
 const EXIT_ASSETS = new Set([1, 2, 3, 4]);
-export async function starfishExitStart({ root, nodes, asset, units, to }) {
+export async function starfishExitStart({ root, nodes, asset, units, to, gift = false }) {
   if (flow) flow.go(false);
-  const priv = /^tacit2:[0-9a-f]{64}$/i.test(String(to || '')) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.wei$/.test(String(to || ''));
+  // A claim link (`starfishGift…` below): paid to the link's own address.
+  let given = null;
+  if (gift) {
+    configure(nodes);
+    const w = wallets.forRoot(rootOf(root));
+    await w.balances();
+    given = await giftAt(giftEnv(root, w), giftIndexOf(await w.notes()), false);
+    to = given.address;
+  }
+  const priv = !!given || /^tacit2:[0-9a-f]{64}$/i.test(String(to || '')) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.wei$/.test(String(to || ''));
   if (!priv && !/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw Object.assign(new Error('not an Ethereum address'), { name: 'BadAddress' });
   if (!EXIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
   const [quoted, quote] = gate(), [decided, go] = gate();
   configure(nodes);
   const wallet = wallets.forRoot(rootOf(root));
-  const run = wallet.send(Number(asset), BigInt(units), String(to).toLowerCase(), {
+  const run = wallet.send(Number(asset), BigInt(units), given ? to : String(to).toLowerCase(), {
+    // A leader that is restarting is asked again for a minute, not Tacit's
+    // five: after that the proven spend is kept, to try again or to send
+    // through Ethereum.
+    postWindowMs: 60000,
     confirm: async (info) => { quote(info); return decided; },
   });
   run.catch(() => {});
-  flow = { go, run };
+  flow = { go, run, link: given ? { index: given.index, url: giftUrl(GIFT_SITE, given.link) } : null };
   const info = await first(quoted, run);
   // A take-out pays exactly the address asked; a private send stays inside
   // and names exactly the Starfish address or .wei name asked (Tacit's
   // wallet checks a short address against the whole one its node returns).
-  if (priv ? (info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())
+  if (given ? (info.exit || String(info.recipient) !== longName(to)) : priv ? (info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())
     : (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())) {
     flow.go(false); flow = null;
     throw Object.assign(new Error('the exit is not to your account'), { name: 'BadAddress' });
@@ -291,18 +314,102 @@ export async function starfishExitStart({ root, nodes, asset, units, to }) {
     amount: '0x' + BigInt(info.amount).toString(16),
     fee: '0x' + BigInt(info.fee).toString(16),
     arrives: '0x' + BigInt(info.exitProceeds ?? info.amount).toString(16),
+    gift: given ? given.index : null,
   };
 }
 
-// Go: proved and handed to the leader. Its id, once Starfish took it.
+// ── A claim link (2026-12-21) ────────────────────────────────────────────
+// Tacit's own gift (vendor/.../gift.js): an ordinary private send to a
+// one-time Starfish account whose keys are in the link, so whoever opens it
+// on tacit.finance claims it with no app, to their Starfish account or to an
+// Ethereum address. The link is made again from these keys and its number,
+// so Casberi keeps the number and never the link; until it is claimed the
+// same keys take it back.
+const GIFT_SITE = 'https://tacit.finance';
+const giftEnv = (root, wallet) => ({ root: () => rootOf(root), factory: wallets, wallet: () => wallet });
+// How Tacit's wallet names a whole address when it asks to go ahead.
+const longName = (x) => (String(x).length > 80 ? `${String(x).slice(0, 24)}…${String(x).slice(-12)} (${String(x).length} characters)` : String(x));
+const giftNumber = (n) => { if (!Number.isSafeInteger(n) || n < 0) throw Object.assign(new Error('not a link'), { name: 'BadAsset' }); return n; };
+
+export async function starfishGiftLink({ root, index }) {
+  return { url: giftUrl(GIFT_SITE, { secret: await giftSecretAt(rootOf(root), giftNumber(index)), pinned: false }) };
+}
+
+// What link `index` holds of `asset` now, and what is on its way to it.
+export async function starfishGiftState({ root, nodes, index, asset }) {
+  configure(nodes);
+  const g = await giftAt(giftEnv(root, null), giftNumber(index), false);
+  const c = await giftContents(g.adapter);
+  const hexOf = (x) => '0x' + BigInt(x ?? 0).toString(16);
+  return { have: hexOf(c.have[asset]), coming: hexOf(c.coming[asset]) };
+}
+
+// Taken back: all the link holds, less Starfish's fee, to these keys' own
+// address. Proved here and handed to the leader, as any private send.
+export async function starfishGiftBack({ root, nodes, index, asset }) {
+  configure(nodes);
+  if (!EXIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
+  const mine = String(await wallets.forRoot(rootOf(root)).address());
+  const g = await giftAt(giftEnv(root, null), giftNumber(index), false);
+  const a = (await readV2Fee()).assets?.find((x) => Number(x.asset) === Number(asset));
+  if (!a) throw new Error('no fee');
+  const pool = BigInt(a.pool), shares = BigInt(a.shares), fee = BigInt(a.fee ?? 0);
+  const posted = await sweepGift(g.adapter, {
+    asset: Number(asset), to: mine, feeUnits: shares > 0n ? fee * pool / shares : fee,
+    hooks: { confirm: async (info) => !info.exit && String(info.recipient) === longName(mine) },
+  });
+  return { id: String(posted?.pending?.id ?? posted?.id ?? '') };
+}
+
+// Go: proved and handed to the leader. Its id, once Starfish took it, and
+// the proven spend itself, which Casberi keeps until it lands: this page's
+// storage is gone when the app is. A leader that did not answer (never one
+// that refused, a 4xx) leaves the spend too, `silent`.
 export async function starfishExitGo() {
   if (!flow || flow.sent) throw new Error('no exit is waiting');
   const f = flow;
+  proven = null;
   f.go(true);
   try {
     const posted = await f.run;
-    return { id: String(posted?.pending?.id ?? posted?.id ?? '') };
-  } finally { if (flow === f) flow = null; }
+    return { id: String(posted?.pending?.id ?? posted?.id ?? ''), payload: posted?.payload ? String(posted.payload) : proven, silent: false, link: f.link?.url ?? null };
+  } catch (e) {
+    const status = Number(e?.status || 0);
+    if (!proven || (status >= 400 && status < 500)) throw e;
+    return { id: '', payload: proven, silent: true, link: f.link?.url ?? null };
+  } finally { proven = null; if (flow === f) flow = null; }
+}
+
+// ── A spend the leader has not landed, through Ethereum (2026-12-21) ─────
+// The landing contract's own way round its leader: `force(bytes)` queues the
+// proven spend, and an hour later blocks must take it in order. Needs no key
+// and hands the leader nothing. The value is an escrow for whoever lands it,
+// never given back: what the contract asks now with Tacit's own margin
+// (`forceFee`, 30% and 1e11 wei), a whole number of 1e10 wei, never above the
+// contract's 0.01 ETH. Your account sends it, so Ethereum shows it did.
+const FORCE_UNIT = 10n ** 10n, FORCE_CAP = 10n ** 16n, FORCE_MOST = 126976, FORCE_GAS = 6_000_000n;
+export async function starfishForceCall({ nodes, payload }) {
+  const p = String(payload || '').replace(/^0x/, '').toLowerCase();
+  if (!/^(?:[0-9a-f]{2})+$/.test(p) || p.length < 130 || p.length / 2 > FORCE_MOST) throw Object.assign(new Error('the kept spend is not whole'), { name: 'BadReply' });
+  const env = configure(nodes);
+  const ask = async (selector) => {
+    const out = String(await env.read(V2_CONTRACTS.chain, selector)).replace(/^0x/, '');
+    if (!/^[0-9a-f]{64}$/i.test(out)) throw new Error('no fee');
+    return BigInt('0x' + out);
+  };
+  let value;
+  try {
+    const now = await ask('0xe6a772b5');
+    value = (now + now * 30n / 100n + 10n * FORCE_UNIT + FORCE_UNIT - 1n) / FORCE_UNIT * FORCE_UNIT;
+    if (now > FORCE_CAP || now % FORCE_UNIT !== 0n) throw new Error('not a fee this chain asks');
+  } catch (e) { throw Object.assign(new Error(String(e?.message || e)), { name: 'ForceFee' }); }
+  if (value > FORCE_CAP) value = FORCE_CAP;
+  // What the send itself costs: 125 KB of proof, measured at 5.05M gas for the
+  // call (2026-12-21) and rounded up for your account's own part.
+  let network = null;
+  try { network = '0x' + (BigInt(await env.rpc('eth_gasPrice', [])) * FORCE_GAS).toString(16); } catch { /* said as unread */ }
+  const w = (x) => BigInt(x).toString(16).padStart(64, '0');
+  return { to: V2_CONTRACTS.chain.toLowerCase(), data: `0x4965c9d5${w(32)}${w(p.length / 2)}${p.padEnd(Math.ceil(p.length / 64) * 64, '0')}`, value: '0x' + value.toString(16), network };
 }
 
 // What Starfish holds and the account's own address, for Receive.

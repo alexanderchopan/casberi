@@ -296,6 +296,10 @@ final class ShellChrome {
     var moveStarfish: String?
     /// Move TAC from Tacit's first chain into Starfish (2026-12-17).
     var moveStarfishMove = false
+    /// Send a stuck Starfish take-out or send through Ethereum, by its id.
+    var moveStarfishForce: String?
+    /// One Starfish claim link, by its number.
+    var moveStarfishLink: Int?
     /// Take a Starfish token out to your account, by its symbol.
     var moveStarfishOut: String?
     /// Move opens on Lend (prd §1674): a lent row in Holdings takes it back.

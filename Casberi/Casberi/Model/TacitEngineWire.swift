@@ -23,7 +23,8 @@ enum TacitEngineWire {
         case payQuote, payProve, payCheck
         case starfishRead, starfishTime, starfishAddress
         case starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel
-        case starfishExitStart, starfishExitGo
+        case starfishExitStart, starfishExitGo, starfishForceCall
+    case starfishGiftLink, starfishGiftState, starfishGiftBack
         case starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry
     }
 
@@ -82,16 +83,46 @@ enum TacitEngineWire {
         let asset: Int
         let units: String
         let to: String
+        /// Paid to a new claim link instead of `to`.
+        var gift = false
     }
 
     struct StarfishExitQuote: Decodable, Equatable {
         let amount: String
         let fee: String
         let arrives: String
+        /// The claim link's number under these keys.
+        var gift: Int? = nil
+    }
+
+    /// One claim link, by its number: the link, what it holds, taken back.
+    struct StarfishGiftAsk: Encodable {
+        let root: String
+        let nodes: [String]
+        let index: Int
+        let asset: Int
+    }
+
+    struct StarfishGiftLink: Decodable, Equatable { let url: String }
+
+    struct StarfishGiftHeld: Decodable, Equatable {
+        let have: String
+        let coming: String
     }
 
     struct StarfishPosted: Decodable, Equatable {
         let id: String
+        /// The proven spend, 0x-hex, kept until it lands (`starfishForceCall`).
+        var payload: String? = nil
+        /// Starfish's leader did not answer: proved, and nobody took it.
+        var silent: Bool? = nil
+        /// The claim link it paid, handed over once and never kept.
+        var link: String? = nil
+    }
+
+    struct StarfishForceAsk: Encodable {
+        let nodes: [String]
+        let payload: String
     }
 
     struct StarfishDeposit: Encodable {
@@ -229,6 +260,8 @@ enum TacitEngineWire {
         /// The spend's id at Starfish's leader, and what a reclaim needs.
         var id: String? = nil
         var reclaim: StarfishReclaim? = nil
+        /// About what sending it costs in gas, wei (`starfishForceCall`).
+        var network: String? = nil
     }
 
     /// The account's whole `tacit2:` address and its short form.
