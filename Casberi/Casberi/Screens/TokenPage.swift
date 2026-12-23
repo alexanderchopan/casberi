@@ -76,10 +76,9 @@ struct TokenPage<Places: View>: View {
                         .minimumScaleFactor(0.5)
                         .padding(.top, DS.Space.s3)
                     if !line.isEmpty {
-                        Text(verbatim: line)
-                            .dsText(.body20)
+                        // Whole facts to a line, no loose dot (`DSFactLines`).
+                        DSFactLines(line)
                             .foregroundStyle(DS.textSecondary) // never a place's colour (prd §1973 item 3)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                     // One plain line, as every Wallet page draws its chart
                     // (2026-12-15); the pill says which way (2026-12-22).

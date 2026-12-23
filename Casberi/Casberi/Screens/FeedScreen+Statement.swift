@@ -282,10 +282,10 @@ extension FeedScreen {
                 .accessibilityHidden(true)
         } else {
             Text(verbatim: String(name.prefix(1)))
-                .dsText(.badgeInitial12).foregroundStyle(DS.textSecondary)
+                .dsText(.badgeInitial12).foregroundStyle(DS.textPrimary)
                 .minimumScaleFactor(0.6)
                 .frame(width: size, height: size)
-                .background(Circle().fill(DS.fillFaint))
+                .background(Circle().fill(DS.fillStrong))
                 .accessibilityHidden(true)
         }
     }

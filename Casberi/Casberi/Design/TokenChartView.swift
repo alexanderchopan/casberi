@@ -1119,7 +1119,14 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
         let fresh = TokenChartStyle.isFresh(chart.fetchedAt)
         return TokenChartPlot(chart: chart, accent: accent,
                               height: opens ? 112 : boxed ? Self.boxedPlotHeight : 140,
-                              pulses: fresh, endpointDot: !fresh,
+                              pulses: fresh,
+                              // **ONE PLAIN LINE WHERE THE PRICE OPENS
+                              // (2026-12-23):** a token's sheet and Watchlist
+                              // are Wallet pages, whose chart is a line and
+                              // nothing under it (design-system, 2026-12-15).
+                              // The sheet still drew the area.
+                              fillOpacity: opens ? 0 : 0.22,
+                              endpointDot: !fresh,
                               // The fill falls to the series' low, never to
                               // zero (prd §1471): to zero it pinned every
                               // price line to the top of its box (§1632).

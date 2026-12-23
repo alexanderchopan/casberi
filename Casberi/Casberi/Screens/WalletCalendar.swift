@@ -226,16 +226,16 @@ struct SubscriptionFace: View {
             // in a 120pt circle).
             Text(verbatim: initial)
                 .dsMarkGlyph(size)
-                .foregroundStyle(DS.textSecondary)
+                .foregroundStyle(DS.textPrimary)
                 .frame(width: size, height: size)
                 .background(RoundedRectangle(cornerRadius: circular ? size / 2 : size * 0.225,
-                                             style: .continuous).fill(DS.fillFaint))
+                                             style: .continuous).fill(DS.fillStrong))
                 .accessibilityHidden(true)
         } else {
             Text(verbatim: initial)
-                .dsText(.badgeInitial12).foregroundStyle(DS.textSecondary)
+                .dsText(.badgeInitial12).foregroundStyle(DS.textPrimary)
                 .frame(width: size, height: size)
-                .background(Circle().fill(DS.fillFaint))
+                .background(Circle().fill(DS.fillStrong))
                 .accessibilityHidden(true)
         }
     }

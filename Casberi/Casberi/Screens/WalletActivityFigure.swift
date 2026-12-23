@@ -238,6 +238,61 @@ struct WalletPaceLines: View {
 
     static let height: CGFloat = 96
 
+    /// The room a window's name takes beside the ring: "Last week" at
+    /// `label15`, with a little air.
+    static let nameBox = CGSize(width: 76, height: 22)
+
+    /// Where the dotted line's name stands: its trailing edge and its middle
+    /// height. Over the ring, then under it, at the ring's own edge; where
+    /// either line crosses every one of those, the same heights a step to
+    /// the left. Never on a line.
+    static func namePlace(end: CGPoint, height: CGFloat,
+                          dotted: [CGPoint], white: [CGPoint]) -> (trailing: CGFloat, y: CGFloat) {
+        func clear(_ trailing: CGFloat, _ y: CGFloat) -> Bool {
+            guard trailing >= nameBox.width, y >= 8, y <= height - 4 else { return false }
+            let box = CGRect(x: trailing - nameBox.width, y: y - nameBox.height / 2,
+                             width: nameBox.width, height: nameBox.height)
+            return !crosses(dotted, box) && !crosses(white, box.insetBy(dx: -6, dy: -4))
+        }
+        for y in [end.y - 16, end.y + 16, end.y + 30, end.y + 44] where clear(end.x, y) {
+            return (end.x, y)
+        }
+        // No room by the ring: the name hugs the dotted line itself, over it
+        // or under it, as near the ring as it is clear. Loose in the chart it
+        // read as the white line's name.
+        for back in stride(from: CGFloat(24), through: 200, by: 8) {
+            let trailing = end.x - back
+            guard let on = level(dotted, at: trailing - nameBox.width / 2) else { continue }
+            for y in [on - 18, on + 18] where clear(trailing, y) { return (trailing, y) }
+        }
+        return (end.x, max(8, end.y - 16))
+    }
+
+    /// A stroke's height at `x`, nil outside it.
+    static func level(_ line: [CGPoint], at x: CGFloat) -> CGFloat? {
+        for (a, b) in zip(line, line.dropFirst()) where min(a.x, b.x) <= x && x <= max(a.x, b.x) {
+            return a.x == b.x ? a.y : a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)
+        }
+        return nil
+    }
+
+    /// Whether a stroke through `line` passes through `box`.
+    static func crosses(_ line: [CGPoint], _ box: CGRect) -> Bool {
+        if line.count == 1, let only = line.first { return box.contains(only) }
+        return zip(line, line.dropFirst()).contains { a, b in
+            let lo = max(min(a.x, b.x), box.minX), hi = min(max(a.x, b.x), box.maxX)
+            guard lo <= hi else { return false }
+            let ys: (CGFloat, CGFloat)
+            if a.x == b.x {
+                ys = (min(a.y, b.y), max(a.y, b.y))
+            } else {
+                let at: (CGFloat) -> CGFloat = { a.y + (b.y - a.y) * ($0 - a.x) / (b.x - a.x) }
+                ys = (min(at(lo), at(hi)), max(at(lo), at(hi)))
+            }
+            return ys.1 >= box.minY && ys.0 <= box.maxY
+        }
+    }
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// How much of this period's line is drawn.
     @State private var drawn: CGFloat = 1
@@ -276,20 +331,22 @@ struct WalletPaceLines: View {
                         // Over the ring, or under it when the ring is at the
                         // top or today's line ends where the name would sit.
                         // Never on the dotted line itself (2026-12-15).
-                        let today = now.indices.last.map { point($0, now[$0]) }
-                        let trail = before.indices.map { point($0, before[$0]) }.filter { $0.x > end.x - 72 && $0.x < end.x }
-                        let crowded: (CGFloat) -> Bool = { y in
-                            if let today, today.x > end.x - 96, abs(today.y - y) < 18 { return true }
-                            return trail.contains { abs($0.y - y) < 12 }
-                        }
-                        let y = [end.y - 16, end.y + 16, end.y + 30, end.y + 44]
-                            .first { $0 >= 8 && !crowded($0) } ?? max(8, end.y - 16)
+                        // **NOR ACROSS A RISE BETWEEN TWO DAYS (2026-12-23).**
+                        // The test read the dotted line's days, so a month
+                        // that jumped in one day ran its riser straight
+                        // through "November". Both lines are read as the
+                        // strokes they are; where no height beside the ring
+                        // is clear, the name hugs the dotted line, as near the ring as it can.
+                        let dotted = before.indices.map { point($0, before[$0]) }
+                        let white = now.indices.map { point($0, now[$0]) }
+                        let spot = Self.namePlace(end: end, height: geo.size.height, dotted: dotted, white: white)
+                        let y = spot.y
                         Text(verbatim: beforeName)
                             .dsText(.label15)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
-                            .frame(width: end.x, alignment: .trailing)
-                            .position(x: end.x / 2, y: y)
+                            .frame(width: spot.trailing, alignment: .trailing)
+                            .position(x: spot.trailing / 2, y: y)
                     }
                 }
                 Path { path in
