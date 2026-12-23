@@ -1381,7 +1381,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     /// Gas is bought with what you move (prd §1700aa), so holding no AZTEC
     /// stops nobody here: only holding nothing Shield moves does.
     private var fundsLine: String {
-        String(localized: "Shield moves USDC, ETH or WETH from your account on Ethereum.")
+        String(localized: "Shield moves USDC, ETH or WETH from your public account on Ethereum.")
     }
 
     /// How long the send took, tap to block, so the next wait feels known (prd §1700w).
@@ -1420,7 +1420,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // Said as what happens and what you do (2026-11-27, user: "i don't
             // think that is clear"): ready in an hour, told, one tap on Home.
             move.toEthereum ? String(localized: "It's ready to claim on Ethereum in about an hour. You'll be told, then tap Claim on Home to receive it.")
-                : move.paidInTheOpen ? String(localized: "Its gas was paid by your account, in the open.")
+                : move.paidInTheOpen ? String(localized: "Its gas was paid by your public account, in the open.")
                 : PrivateFinish.took(sentTotal)
         }
     }

@@ -201,10 +201,10 @@ struct MoveKeysWalk: View {
             MoveSecurity.RoundUpStepPick(setting: $roundUps)
                 .padding(.top, DS.Space.s2)
             // The same words as Account's Round-ups tray (user, 2026-11-22):
-            // where the change goes, as USDC, in public then private, and
-            // what each earns, read live (`MoneyPlate.roundUps`).
+            // what the change earns and when it turns private, read live
+            // (`MoneyPlate.roundUps`).
             small(MoneyPlate.roundUps(
-                step: roundUps.step == 5 ? 5 : 1, baseRate: roundUpsBaseRate,
+                baseRate: roundUpsBaseRate,
                 privateRate: YourAccountDemo.isDemo(account) ? 0.0379 : PrivateMoneyStore.shared.yieldRate(symbol: "USDC"),
                 privateFee: YourAccountDemo.isDemo(account) ? "20" : PrivateMoneyStore.shared.yieldFeePercent(symbol: "USDC")))
                 .task {
@@ -312,7 +312,7 @@ struct MoveKeysWalk: View {
     private static var signerWords: AttributedString {
         var lead = AttributedString(String(localized: "Recommended."))
         lead.foregroundColor = DS.textPrimary
-        return lead + AttributedString(" " + String(localized: "Use another wallet to approve every transaction. It also serves as the external wallet Aztec requires."))
+        return lead + AttributedString(" " + String(localized: "Use another wallet to approve every transaction. Aztec needs it above $100 a day."))
     }
 
     private func side(_ title: String, _ line: String, _ places: String, yours: Bool) -> some View {

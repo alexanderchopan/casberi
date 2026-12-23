@@ -188,7 +188,7 @@ extension YourAccountChain {
             if a.deployed, entry == .adapter, try await knownThreshold(net, account) >= 2 {
                 // `operate` refuses this at signing; say so now.
                 guard let first = try await knownSigners(net, account).first else {
-                    return empty(a, route: route, refusal: String(localized: "Your Signer signs this too, and none is on \(net.name)"))
+                    return empty(a, route: route, refusal: String(localized: "Your co-signer signs this too, and none is on \(net.name)"))
                 }
                 coSigner = first
             }

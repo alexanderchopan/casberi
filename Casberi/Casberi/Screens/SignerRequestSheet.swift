@@ -29,7 +29,7 @@ struct SignerRequestSheet: View {
     private let onPhone = UIDevice.current.userInterfaceIdiom == .phone
 
     var body: some View {
-        DSTray(title: ask.title ?? (signer == nil ? String(localized: "Your Signer") : String(localized: "Your Signer signs too")),
+        DSTray(title: ask.title ?? (signer == nil ? String(localized: "Your co-signer") : String(localized: "Your co-signer signs too")),
                height: onPhone ? 420 : 600, detents: [.large]) {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 if ask.kept {
@@ -138,7 +138,7 @@ struct SignerRequestSheet: View {
         HStack(spacing: DS.Space.s2) {
             DSSpinner()
             Text(ask.reads && ask.link == nil ? String(localized: "Getting a link")
-                 : signer == nil ? String(localized: "Waiting for your wallet") : String(localized: "Waiting for your Signer"))
+                 : signer == nil ? String(localized: "Waiting for your wallet") : String(localized: "Waiting for your co-signer"))
                 .dsText(.body20)
                 .foregroundStyle(DS.textSecondary)
         }
@@ -232,10 +232,10 @@ struct SignerRequestSheet: View {
     static func words(_ error: Error) -> String {
         if error is CancellationError { return String(localized: "Cancelled, so nothing was sent") }
         switch error as? YourAccountSignerLink.Failure {
-        case .declined?, .refused?: return String(localized: "Your Signer declined, so nothing was sent")
-        case .timedOut?: return String(localized: "Your Signer did not answer, so nothing was sent")
-        case .notTheSigner?: return String(localized: "That wallet is not your Signer, so nothing was sent")
-        case .unavailable?, .malformedURI?, .gone?: return String(localized: "Could not reach your Signer's wallet, so nothing was sent")
+        case .declined?, .refused?: return String(localized: "Your co-signer declined, so nothing was sent")
+        case .timedOut?: return String(localized: "Your co-signer did not answer, so nothing was sent")
+        case .notTheSigner?: return String(localized: "That wallet is not your co-signer, so nothing was sent")
+        case .unavailable?, .malformedURI?, .gone?: return String(localized: "Could not reach your co-signer's wallet, so nothing was sent")
         default: return String(localized: "Not sent")
         }
     }

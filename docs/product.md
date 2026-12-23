@@ -494,10 +494,26 @@ Make private and Bridge live inside those pages.
   on the Round-ups page, and tries again with the next one (2026-12-15).
   A payment waits at most 10 seconds on each part of it, then goes alone (2026-12-22).
   The page draws in a month with nothing spent. Its line says where Round-ups
-  goes, what you have and what is left ("Round-ups move to your private balance
+  goes, what you have and what is left ("Round-ups moves to your private balance
   at $10. You have $6.20, $3.80 to go."); set aside and still owed are one
   figure, and Aave is not in it (owner, 2026-12-22: "it needs to be eli5"). Turned off, what is set aside reads as lent, so Earn's
   Withdraw offers it; on again, it is Round-ups (2026-12-15).
+  Its words (2026-12-23): the switch, the + thread and the tray all say "every
+  buy, send and swap"; the pot is singular ("Round-ups is on", "Round-ups
+  moves"); a pick's row reads "$3.40 saves 60¢"; and the tray and the keys walk
+  say one sentence, what the change earns and when it turns private, with the
+  fee as a share "of the interest". It was three paragraphs naming USDC, the
+  public balance and both networks (2026-11-22); Minimal outranked the detail.
+- **One name for one thing (2026-12-23, owner: "yes" to a walk of every
+  account's words).** Beside a private place the Safe is "your public account";
+  alone it stays "your account", and "Safe" is its mark and Export's word. "Your
+  private balance" is all private money together; one place is named ("your
+  Railgun balance", "Privacy Pools"). The second key is "your co-signer", never
+  "your Signer". A fresh address is "a new address of yours"; Tacit's yield is
+  "a share of Tacit's fees"; the guide names the device it runs on. "How your
+  accounts work" follows the app: Privacy Pools has a Swap part, Aztec needs a
+  co-signer above $100 a day, a Tacit account is made on Tacit's site from the
+  + thread, and no line names a spend limit (deleted, prd §2074).
   **A new account's first move has two halves (2026-12-15):** Privacy Pools
   takes a bridged deposit only from an account it knows, so the first time
   Round-ups crosses to your own account on Ethereum, and one Face ID there

@@ -233,7 +233,7 @@ struct MoveExportKey: View {
             }
         }
         step(1, String(localized: "Import it into a Railgun wallet"), String(localized: "As a recovery phrase."))
-        step(2, String(localized: "Your private balance is there"), String(localized: "The wallet reads Railgun again first; that takes a while."))
+        step(2, String(localized: "Your Railgun balance is there"), String(localized: "The wallet reads Railgun again first; that takes a while."))
     }
 
     private func phraseColumn(_ words: [String], _ range: Range<Int>) -> some View {

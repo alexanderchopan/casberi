@@ -20,7 +20,7 @@ enum AppReads {
         case "Privy": return String(localized: "Reads which apps made you an account, and what each holds.")
         case "Wise": return String(localized: "Reads your Wise balances and the transfers you sent.")
         case "SimpleFIN": return String(localized: "Reads your banks' accounts, balances and transactions.")
-        case "Tacit": return String(localized: "Reads your private balance in your Tacit account.")
+        case "Tacit": return String(localized: "Reads what your Tacit account holds.")
         case "Coinbase": return String(localized: "Reads your Coinbase balances.")
         case "Kraken": return String(localized: "Reads your Kraken balances.")
         case "Binance": return String(localized: "Reads your Binance balance.")

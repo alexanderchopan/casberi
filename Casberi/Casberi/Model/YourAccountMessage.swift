@@ -68,7 +68,7 @@ enum YourAccountMessage {
         var signature: [UInt8]
         if try await Chain.threshold(net, account) >= 2 {
             guard let coSigner = await Chain.defaultCoSigner(net, account) else {
-                throw Failure(message: String(localized: "Your account needs your Signer too, and none is set on \(net.name)"))
+                throw Failure(message: String(localized: "Your account needs your co-signer too, and none is set on \(net.name)"))
             }
             guard let typed = safeMessageTypedData(hash: hash, chainId: net.chainId, account: account),
                   let messageHash = SafeMessageEncoder.safeMessageHash(chainId: net.chainId, safe: account, message: hash),

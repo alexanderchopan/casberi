@@ -154,7 +154,7 @@ check(F.budget(c, held: "11000000", reserve: "1000000", poolMinimum: "10060000")
 func line(_ have: Double, stayed: String? = nil, masked: Bool = false) -> String {
     P.pageWords(have: have, target: 10.06, targetWords: "$10", stayed: stayed, masked: masked) { String(format: "$%.2f", $0) }
 }
-let goes = "Round-ups move to your private balance at $10."
+let goes = "Round-ups moves to your private balance at $10."
 check(line(0) == goes, "an empty Round-ups does not say where it goes")
 check(line(6.2) == goes + " You have $6.20, $3.80 to go.", "the line does not say what you have and what is left")
 check(line(10.02) == goes + " You have $10.02, almost there.", "the pool's cents read as nothing or less to go")

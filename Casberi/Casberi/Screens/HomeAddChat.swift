@@ -97,7 +97,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
             : String(localized: "How much do you want to save?")
         case .roundUps: (YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting).on
             ? String(localized: "What should they be now?")
-            : String(localized: "Round up each payment and earn on Aave in Privacy Pools?")
+            : String(localized: "Round up every buy, send and swap, and earn on the change?")
         case .coSigner: String(localized: "What's its address?")
         case .tacit: YourAccountFacts.coSigners.first
             .map { String(localized: "Connect with your co-signer, \(AddressTail.short($0))?") }
@@ -1310,11 +1310,11 @@ struct HomeAddChat: View {
                 let pot = BalancePrivacy.shared.value(RoundUpsPot.figure(RoundUpsPot.shownPot))
                 lines.append(Line(words: String(localized: "\(pot) is still in Aave on Base. Withdraw it in Earn.")))
             }
-            finish(nil, Text("Round-ups are off"), said: String(localized: "Round-ups are off"))
+            finish(nil, Text("Round-ups is off"), said: String(localized: "Round-ups is off"))
             return
         }
-        finish(nil, Text("Round-ups are on, to the next $\(step)"),
-               said: String(localized: "Round-ups are on, to the next $\(step)"))
+        finish(nil, Text("Round-ups is on, to the next $\(step)"),
+               said: String(localized: "Round-ups is on, to the next $\(step)"))
     }
 
     // MARK: Tacit

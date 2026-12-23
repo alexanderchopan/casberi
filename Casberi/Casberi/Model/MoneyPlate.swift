@@ -31,38 +31,32 @@ enum MoneyPlate {
     static var ready: String { String(localized: "When") }
     static var earns: String { String(localized: "Earns") }
 
-    /// **ROUND-UPS, AS SENTENCES (user, 2026-11-22: "instead of the
-    /// sections we should just write this as a paragraph"; "we need to say
-    /// the parts about USDC"; "if we say private balance we need to also say
-    /// public balance").** Round-ups is one sequence, not a place to compare
-    /// on Receive, so it reads in order: the change is saved as USDC in your
-    /// public balance, in Aave on Base, where sends cannot spend it; at the
-    /// target the next send moves it, still USDC, into your private balance,
-    /// in Aave on Ethereum (Privacy Pools' ppUSDC lends to Aave's Ethereum
-    /// market, `PrivateYield.aavePool`).
+    /// **ROUND-UPS, IN ONE BREATH (owner, 2026-12-23: "apply all six"; it was
+    /// three paragraphs since 2026-11-22, naming USDC, the public balance
+    /// and both networks).** What the change earns, when it turns private
+    /// and what it earns there. The pick's rows above say what rounds up, so
+    /// this does not; the fee is said as a share of the interest, because
+    /// "keeps 20%" alone read as a fifth of the money.
     ///
     /// `baseRate` is Aave's USDC supply rate on Base; `privateRate` Privacy
     /// Pools' USDC rate on Ethereum, net of 0xBow's fee; `privateFee` that
     /// fee as a whole percent. Either may be unread
     /// (nil): the sentence then says it earns interest, never a guessed figure.
     @MainActor
-    static func roundUps(step: Int, baseRate: Double?, privateRate: Double?, privateFee: String?) -> String {
+    static func roundUps(baseRate: Double?, privateRate: Double?, privateFee: String?) -> String {
         let target = RoundUpsPot.targetWords
-        let publicEarns = AaveLend.rateOnly(baseRate).map { String(localized: "where it earns \($0)") }
-            ?? String(localized: "where it earns interest")
-        // Why the rate drops when it turns private (user, 2026-11-22: "say
-        // it"): Privacy Pools keeps a share of the interest, read off the
-        // pool (`feeBps`, 2000 measured that day). Unread, the clause goes.
-        let keeps = privateFee.map { String(localized: ", after Privacy Pools keeps \($0)%") } ?? ""
-        let privateEarns = (AaveLend.rateOnly(privateRate).map { String(localized: "where it earns \($0) in Aave") }
-            ?? String(localized: "where it earns interest in Aave")) + keeps
-        return [
-            String(localized: "Every buy, send and swap rounds up to the next $\(step)."),
-            String(localized: "The change is saved as USDC in your public balance, in Aave on Base, \(publicEarns). Your sends can't spend it."),
-            String(localized: "At \(target), it moves as USDC to your private balance in Privacy Pools, on Ethereum, \(privateEarns)."),
-        // Three short paragraphs with a line between (user, 2026-11-22:
-        // "the paragraph is too long. need to break it up").
-        ].joined(separator: "\n\n")
+        let publicEarns = AaveLend.rateOnly(baseRate).map { String(localized: "The change earns \($0) in Aave.") }
+            ?? String(localized: "The change earns interest in Aave.")
+        // The fee is only said beside the rate it explains. Unread, both go.
+        let privateEarns: String
+        if let rate = AaveLend.rateOnly(privateRate) {
+            privateEarns = privateFee.map {
+                String(localized: "At \(target) it moves to your private balance, where it earns \(rate) after Privacy Pools keeps \($0)% of the interest.")
+            } ?? String(localized: "At \(target) it moves to your private balance, where it earns \(rate).")
+        } else {
+            privateEarns = String(localized: "At \(target) it moves to your private balance, where it keeps earning.")
+        }
+        return publicEarns + " " + privateEarns
     }
 
     /// Aave's USDC supply rate on Base, read once: one `eth_call` to the

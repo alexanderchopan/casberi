@@ -183,7 +183,7 @@ enum ReceiveWords {
         case .tacit:
             return [Fact(label: takes, value: "TAC"),
                     Fact(label: on, value: String(localized: "Tacit chain")),
-                    Fact(label: earns, value: String(localized: "A share of the chain's fees"))]
+                    Fact(label: earns, value: String(localized: "A share of Tacit's fees"))]
         // Your Tacit address: private ETH, Tacit to Tacit.
         case .tacitETH:
             return [Fact(label: takes, value: "ETH"),

@@ -1875,7 +1875,7 @@ enum YourAccountChain {
         var coSigner = coSigner
         if coSigner == nil, deployed, entry == .adapter, try await bothRead {
             guard let asked = await defaultCoSigner(net, account) else {
-                throw Failure(message: String(localized: "Your Signer signs this too, and none is on \(net.name)"))
+                throw Failure(message: String(localized: "Your co-signer signs this too, and none is on \(net.name)"))
             }
             coSigner = asked
         }

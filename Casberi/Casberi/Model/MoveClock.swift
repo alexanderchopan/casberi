@@ -17,7 +17,7 @@ struct MoveClock: Equatable, Sendable {
             switch self {
             case .preparing: String(localized: "preparing")
             case .faceID: String(localized: "Face ID")
-            case .signer: String(localized: "your Signer")
+            case .signer: String(localized: "your co-signer")
             case .sending: String(localized: "sending")
             case .landing: String(localized: "landing")
             }

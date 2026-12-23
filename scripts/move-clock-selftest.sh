@@ -28,7 +28,7 @@ let spans = c.spans(until: at(45))
 check(spans.map(\.mark) == [.preparing, .faceID, .signer, .sending, .landing], "every stage, in order")
 check(spans.map(\.seconds) == [2, 1.5, 36.5, 1, 4], "each stage until the next")
 check(c.total(until: at(45)) == 45, "the total runs from the tap")
-check(c.words(until: at(45)) == "45s: preparing 2.0s, Face ID 1.5s, your Signer 37s, sending 1.0s, landing 4.0s", "the words")
+check(c.words(until: at(45)) == "45s: preparing 2.0s, Face ID 1.5s, your co-signer 37s, sending 1.0s, landing 4.0s", "the words")
 
 var d = MoveClock(at: t0)
 d.enter(.faceID, at: at(1))
@@ -44,7 +44,7 @@ check(MoveClock.seconds(9.94) == "9.9s" && MoveClock.seconds(10.4) == "10s", "te
 let trips = [MoveClock.Trip(start: at(0.1), seconds: 0.9), MoveClock.Trip(start: at(0.5), seconds: 1.4),
              MoveClock.Trip(start: at(40.2), seconds: 0.6)]
 let counted = c.words(until: at(45), trips: trips, retries: [at(1.0)])
-check(counted == "45s: preparing 2.0s (2 requests, slowest 1.4s, 1 retried), Face ID 1.5s, your Signer 37s, sending 1.0s (1 requests), landing 4.0s",
+check(counted == "45s: preparing 2.0s (2 requests, slowest 1.4s, 1 retried), Face ID 1.5s, your co-signer 37s, sending 1.0s (1 requests), landing 4.0s",
       "requests and retries counted in the stage they began in: \(counted)")
 check(c.stage(at: at(3.6)) == .signer && c.stage(at: at(-1)) == .preparing, "the stage at a moment")
 

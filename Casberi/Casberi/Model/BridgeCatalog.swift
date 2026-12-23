@@ -237,7 +237,7 @@ enum BridgeCatalog {
         // Tacit: an account you ALREADY have on Tacit, opened by your
         // co-signer's wallet and read, never moved (`TacitAccount`). No key
         // is pasted and nothing is kept that can spend.
-        Offer(name: "Tacit",       tagline: "Your Tacit account, read only", group: "Wallet", connectable: true,
+        Offer(name: "Tacit",       tagline: "Your Tacit account", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 11, 24)),
         // Wallet group by ruling (user, 2026-07-21): the balances MERGE into
         // the combined portfolio, so an exchange belongs beside the wallets

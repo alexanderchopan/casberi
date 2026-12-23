@@ -26,8 +26,12 @@ struct RoundUpsTray: View {
 
     private var fields: some View {
         VStack(alignment: .leading, spacing: 0) {
-            DSToggleRow(title: Text("Round up what you send"),
+            // Under the tray's own name the switch says only what rounds up:
+            // the whole sentence broke over two lines beside the switch
+            // (2026-12-23). VoiceOver still hears it whole.
+            DSToggleRow(title: Text("Every buy, send and swap"),
                         isOn: Binding(get: { roundUps.on }, set: { on in save { $0 = $0.simple; $0.on = on } }))
+                .accessibilityLabel(Text("Round up every buy, send and swap"))
                 .walletRowPitch()
             if roundUps.on {
                 // $1 or $5 (prd §1741): the walk's pick, changed here after.
@@ -43,13 +47,10 @@ struct RoundUpsTray: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, DS.Space.s4)
             }
-            // **WHERE THE CHANGE GOES, IN ORDER (user, 2026-11-22:
-            // "nobody's gonna know that from all of this"; then "write
-            // this as a paragraph").** Saved as USDC in public, in Aave on
-            // Base; at the target, to private, in Aave on Ethereum; each
-            // stage's rate read live (`MoneyPlate.roundUps`).
+            // What the change earns and when it turns private, each rate
+            // read live (`MoneyPlate.roundUps`).
             Text(verbatim: MoneyPlate.roundUps(
-                step: roundUps.step == 5 ? 5 : 1, baseRate: baseRate,
+                baseRate: baseRate,
                 privateRate: DemoMode.isActive ? 0.0379 : PrivateMoneyStore.shared.yieldRate(symbol: "USDC"),
                 privateFee: DemoMode.isActive ? "20" : PrivateMoneyStore.shared.yieldFeePercent(symbol: "USDC")))
                 .dsText(.body20).foregroundStyle(DS.textPrimary)

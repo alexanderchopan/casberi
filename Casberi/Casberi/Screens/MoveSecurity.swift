@@ -499,7 +499,7 @@ struct MoveSecurity: View {
 
         /// What a $3.40 send sets aside at this step.
         static func saves(_ step: Int) -> String {
-            step == 5 ? String(localized: "$1.60 on $3.40") : String(localized: "60¢ on $3.40")
+            step == 5 ? String(localized: "$3.40 saves $1.60") : String(localized: "$3.40 saves 60¢")
         }
     }
 

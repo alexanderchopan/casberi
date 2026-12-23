@@ -77,11 +77,11 @@ enum AccountsGuide {
             Account(id: "aztec", name: "Aztec", kind: .private,
                     parts: [
                         Part(title: receive,
-                             paragraphs: [String(localized: "Move USDC, ETH or WETH in from your public account on Ethereum; ETH is wrapped to WETH on the way. Shield, Aztec's bridge, carries it over. Shield takes 0.5%, and Ethereum's gas comes from your public account. Your first move also turns a little of what you move into Aztec's gas. Another Aztec account can also pay your Aztec address in USDC or WETH. Only Aztec can pay that address.")],
-                             goodToKnow: String(localized: "this iPhone can move in up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. Shield then sets how much each move can be, by that score.")),
+                             paragraphs: [String(localized: "Move USDC, ETH or WETH in from your public account on Ethereum; ETH is wrapped to WETH on the way. Shield, Aztec's bridge, carries it over. Shield takes 0.5%, and Ethereum's gas comes from your public account. Your first move also turns a little of what you move into Aztec's gas. Only another Aztec account can pay your Aztec address, in USDC or WETH.")],
+                             goodToKnow: String(localized: "this \(ThisDevice.name) can move in up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. Shield then sets how much each move can be, by that score.")),
                         Part(title: send,
                              paragraphs: [String(localized: "Send to another Aztec account in about 20 seconds; who, what and how much stay private. Or send out to any Ethereum address, your public account included; it arrives as WETH. Shield takes 0.5%. About an hour later, claim it on Ethereum from Home, one Face ID.")],
-                             goodToKnow: String(localized: "this iPhone can send out up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. With Co-signer on, your co-signer approves every Aztec transaction: each send, each send out, and anything an Aztec app asks for. Moving money in is never asked.")),
+                             goodToKnow: String(localized: "this \(ThisDevice.name) can send out up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. With Co-signer on, your co-signer approves every Aztec transaction: each send, each send out, and anything an Aztec app asks for. Moving money in is never asked.")),
                         Part(title: earns, paragraphs: [String(localized: "Nothing.")]),
                     ],
                     aztec: true),
@@ -89,13 +89,18 @@ enum AccountsGuide {
                     parts: [
                         Part(title: receive,
                              paragraphs: [
-                                String(localized: "Send ETH or USDC on Ethereum or Base, or ETH or USDG on Robinhood, to your Privacy Pools address. It's a new address each time. Casberi moves it into your private balance on Ethereum, bringing it over from Base or Robinhood first. USDG arrives as USDC."),
+                                String(localized: "Send ETH or USDC on Ethereum or Base, or ETH or USDG on Robinhood, to your Privacy Pools address. It's a new address each time. Casberi moves it into Privacy Pools on Ethereum, bringing it over from Base or Robinhood first. USDG arrives as USDC."),
                                 String(localized: "Privacy Pools checks each payment before you can send it, usually within 15 minutes, sometimes a few hours."),
                              ],
                              goodToKnow: poolsMinimum(pools)),
                         Part(title: send,
-                             paragraphs: [String(localized: "Send ETH or USDC to anyone on Ethereum, Base or Robinhood, or USDT on Ethereum. A relayer sends it for you, so your public account never appears, and it takes a small fee. To someone with their own Privacy Pools account, it stays private.")],
-                             goodToKnow: String(localized: "you can send only what Privacy Pools has approved. You can't swap inside Privacy Pools.")),
+                             paragraphs: [String(localized: "Send ETH or USDC to anyone on Ethereum, Base or Robinhood, or USDT on Ethereum. A relayer sends it for you, so your public account never appears. The relayer takes a small fee. To someone with their own Privacy Pools account, it stays private.")],
+                             goodToKnow: String(localized: "you can send only what Privacy Pools has approved.")),
+                        // A swap inside it shipped 2026-12-14 (`PoolsSwapSheet`); the
+                        // guide said there was none until 2026-12-23.
+                        Part(title: swap,
+                             paragraphs: [String(localized: "Swap ETH, USDC and USDT without leaving Privacy Pools.")],
+                             goodToKnow: String(localized: "Privacy Pools checks the swapped money again before you can send it.")),
                         Part(title: earns, paragraphs: [poolsEarns(pools)]),
                     ]),
             Account(id: "railgun", name: "Railgun", kind: .private,
@@ -104,22 +109,22 @@ enum AccountsGuide {
                              paragraphs: [String(localized: "Anyone on Ethereum can pay your Railgun address, in any token. It's usually yours to use within minutes. You can also move any token in from your public account. For ETH and USDC you pick Railgun or Privacy Pools, where they earn. A move in is private in about an hour, once Railgun checks it.")],
                              goodToKnow: String(localized: "any amount moves in. Railgun takes 0.25%.")),
                         Part(title: send,
-                             paragraphs: [String(localized: "Send to anyone with Railgun, and it stays private: only they can see it. Or send to anyone on Ethereum: a Railgun broadcaster, or a one-time address of yours paying gas from your private ETH, sends it for you, so your public account never shows up. You see the cost before you send. You can also send back to your public account.")],
+                             paragraphs: [String(localized: "Send to anyone with Railgun, and it stays private: only they can see it. Or send to anyone on Ethereum: a Railgun broadcaster, or a new address of yours paying gas from your private ETH, sends it for you, so your public account never shows up. You see the cost before you send. You can also send back to your public account.")],
                              goodToKnow: String(localized: "Railgun takes 0.25% when money leaves Railgun. Sending to another Railgun user doesn't leave it.")),
                         Part(title: swap,
-                             paragraphs: [String(localized: "Swap your Railgun tokens for DAI, USDT, WBTC, WETH, LINK, UNI or AAVE without leaving your private balance.")],
+                             paragraphs: [String(localized: "Swap your Railgun tokens for DAI, USDT, WBTC, WETH, LINK, UNI or AAVE without leaving Railgun.")],
                              goodToKnow: String(localized: "the tokens go out to Uniswap and back in, in one transaction, so Railgun takes 0.25% each way, 0.5% in all.")),
                         Part(title: earns, paragraphs: [String(localized: "Nothing.")]),
                     ]),
-            // Casberi opens a Tacit account you already have, never makes
-            // one (user, 2026-12-11), so the guide says where to get one.
+            // A Tacit account is made on Tacit's site, which the + thread opens
+            // in the app ("Make it here"), so the guide says so (2026-12-23).
             Account(id: "tacit", name: TacitAccount.name, kind: .private,
                     parts: [
                         Part(title: receive,
                              paragraphs: [String(localized: "Make the TAC in your public account or your co-signer's wallet private, or swap ETH into private TAC, USD or BTC. Anyone can also pay you with your Tacit link, on Tacit's site, without Casberi.")],
-                             goodToKnow: String(localized: "Casberi doesn't make Tacit accounts. Make one on Tacit's site with a wallet, make that wallet your co-signer, and Casberi opens your Tacit account with it. Casberi never stores its key: the account closes when Casberi does.")),
+                             goodToKnow: String(localized: "make a Tacit account on Tacit's site, here or on a computer, with your co-signer's wallet, and Casberi opens it with that wallet. Casberi never stores its key: the account closes when Casberi does.")),
                         Part(title: send,
-                             paragraphs: [String(localized: "Send to another Tacit account, or back to your public account, your co-signer or a new address of yours, which Tacit pays out on Ethereum. You see the fee before you hold.")],
+                             paragraphs: [String(localized: "Send to another Tacit account, or back to your public account, your co-signer or a new address of yours, which Tacit pays out on Ethereum. You see the fee before you send.")],
                              goodToKnow: String(localized: "private TAC isn't public, but Tacit's servers read it.")),
                         Part(title: earns, paragraphs: [String(localized: "Private TAC earns a share of Tacit's fees. Farms are in Earn.")]),
                     ]),
@@ -127,9 +132,9 @@ enum AccountsGuide {
             Account(id: "safe", name: ReceiveWords.name(.public), kind: .public,
                     parts: [
                         Part(title: receive,
-                             paragraphs: [String(localized: "Any token, on Base, Ethereum or Robinhood, at your public address. Ready in seconds. Your account reads it over Tor.")]),
+                             paragraphs: [String(localized: "Any token, on Base, Ethereum or Robinhood, at your public address. Ready in seconds. Casberi reads it over Tor.")]),
                         Part(title: send,
-                             paragraphs: [String(localized: "Any token, to any address on Base, Ethereum or Robinhood, over Tor. This iPhone signs; with Co-signer on, your co-signer signs too. Anyone can see it.")],
+                             paragraphs: [String(localized: "Any token, to any address on Base, Ethereum or Robinhood, over Tor. This \(ThisDevice.name) signs; with Co-signer on, your co-signer signs too. Anyone can see it.")],
                              goodToKnow: String(localized: "moving your own money between Base, Ethereum and Robinhood goes through Across, over Tor.")),
                         Part(title: earns, paragraphs: [String(localized: "Nothing until you lend it.")]),
                     ]),

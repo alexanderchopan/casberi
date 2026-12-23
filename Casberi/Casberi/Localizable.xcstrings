@@ -1895,34 +1895,6 @@
         }
       }
     },
-    "Ethereum will show that your account sent this" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ethereum mostrará que tu cuenta envió esto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あなたのアカウントが送信したことがEthereumに表示されます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이더리움에 내 계정이 보낸 것으로 표시됩니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "以太坊上会显示这是由你的账户发送的"
-          }
-        }
-      }
-    },
     "Face ID changed on this iPhone, so moving your account here opens %@. Nothing was moved." : {
       "localizations" : {
         "en" : {
@@ -3299,34 +3271,6 @@
         }
       }
     },
-    "Move USDC, ETH or WETH in from your public account on Ethereum; ETH is wrapped to WETH on the way. Shield, Aztec's bridge, carries it over. Shield takes 0.5%, and Ethereum's gas comes from your public account. Your first move also turns a little of what you move into Aztec's gas. Another Aztec account can also pay your Aztec address in USDC or WETH. Only Aztec can pay that address." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Trae USDC, ETH o WETH desde tu cuenta pública en Ethereum; el ETH se convierte en WETH por el camino. Shield, el puente de Aztec, lo lleva. Shield cobra un 0,5 % y el gas de Ethereum sale de tu cuenta pública. Tu primer movimiento también convierte un poco de lo que mueves en gas de Aztec. Otra cuenta de Aztec también puede pagar a tu dirección de Aztec en USDC o WETH. Solo Aztec puede pagar a esa dirección."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum上の公開アカウントからUSDC、ETH、WETHを移します。ETHは途中でWETHに変換されます。Aztecのブリッジ「Shield」が運びます。Shieldの手数料は0.5%で、Ethereumのガスは公開アカウントから支払います。最初の移動では、移す分の一部がAztecのガスになります。別のAztecアカウントからUSDCまたはWETHであなたのAztecアドレスに支払うこともできます。そのアドレスに支払えるのはAztecだけです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum의 공개 계정에서 USDC, ETH, WETH를 옮겨옵니다. ETH는 도중에 WETH로 바뀝니다. Aztec의 브리지인 Shield가 옮깁니다. Shield는 0.5%를 받고, Ethereum 가스는 공개 계정에서 냅니다. 첫 이동에서는 옮기는 금액의 일부가 Aztec 가스가 됩니다. 다른 Aztec 계정도 USDC 또는 WETH로 내 Aztec 주소에 보낼 수 있습니다. 그 주소로는 Aztec에서만 보낼 수 있습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "从 Ethereum 上的公开账户转入 USDC、ETH 或 WETH;ETH 会在途中包装为 WETH。Aztec 的跨链桥 Shield 会将其转入。Shield 收取 0.5%,Ethereum 的 Gas 由你的公开账户支付。首次转入时,会把转入金额的一小部分换成 Aztec 的 Gas。其他 Aztec 账户也可以用 USDC 或 WETH 向你的 Aztec 地址付款。只有 Aztec 能向该地址付款。"
-          }
-        }
-      }
-    },
     "Move in" : {
       "localizations" : {
         "es" : {
@@ -4107,62 +4051,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "凑整储蓄和你的目标"
-          }
-        }
-      }
-    },
-    "Round-ups are off" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Los redondeos están desactivados"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "端数貯金はオフです"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "잔돈 모으기 꺼짐"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "零钱凑整已关闭"
-          }
-        }
-      }
-    },
-    "Round-ups are on, to the next $%lld" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Los redondeos están activos, al siguiente $%lld"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "端数貯金がオンです（次の$%lldまで）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "잔돈 모으기 켜짐, 다음 $%lld까지"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "零钱凑整已开启，凑到下一个 $%lld"
           }
         }
       }
@@ -7085,34 +6973,6 @@
         }
       }
     },
-    "Casberi doesn't make Tacit accounts. Make one on Tacit's site with a wallet, make that wallet your co-signer, and Casberi opens your Tacit account with it. Casberi never stores its key: the account closes when Casberi does." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Casberi no crea cuentas de Tacit. Crea una en el sitio de Tacit con una billetera, haz de esa billetera tu cofirmante y Casberi abrirá tu cuenta de Tacit con ella. Casberi nunca guarda su clave: la cuenta se cierra cuando cierras Casberi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Casberi は Tacit アカウントを作成しません。ウォレットで Tacit のサイト上にアカウントを作り、そのウォレットを共同署名者にすると、Casberi がそれで Tacit アカウントを開きます。Casberi は鍵を保存しません。Casberi を閉じるとアカウントも閉じます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Casberi는 Tacit 계정을 만들지 않습니다. 지갑으로 Tacit 사이트에서 계정을 만들고 그 지갑을 공동 서명자로 지정하면 Casberi가 그 지갑으로 Tacit 계정을 엽니다. Casberi는 키를 저장하지 않으며, Casberi를 닫으면 계정도 닫힙니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Casberi 不会创建 Tacit 账户。用一个钱包在 Tacit 网站上创建账户，把该钱包设为你的共同签名者，Casberi 就能用它打开你的 Tacit 账户。Casberi 从不保存其密钥：关闭 Casberi 时账户即关闭。"
-          }
-        }
-      }
-    },
     "Get a Tacit account" : {
       "localizations" : {
         "es" : {
@@ -7221,34 +7081,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "私密 TAC 可分得 Tacit 的部分手续费。矿池在“赚取”里。"
-          }
-        }
-      }
-    },
-    "Send to another Tacit account, or back to your public account, your co-signer or a new address of yours, which Tacit pays out on Ethereum. You see the fee before you hold." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Envía a otra cuenta de Tacit, o de vuelta a tu cuenta pública, tu cofirmante o una nueva dirección tuya, que Tacit paga en Ethereum. Ves la comisión antes de mantener pulsado."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "別の Tacit アカウントに送るか、公開アカウント、共同署名者、または新しい自分のアドレスに戻します。そこへは Tacit が Ethereum 上で支払います。長押しする前に手数料が表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "다른 Tacit 계정으로 보내거나, 공개 계정, 공동 서명자 또는 내 새 주소로 되돌리세요. 이 경우 Tacit이 이더리움에서 지급합니다. 길게 누르기 전에 수수료가 표시됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "发送到另一个 Tacit 账户，或转回你的公开账户、共同签名者或你的一个新地址，由 Tacit 在以太坊上支付。按住之前会显示手续费。"
           }
         }
       }
@@ -10640,34 +10472,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "有 $%@ 未领取的手续费。"
-          }
-        }
-      }
-    },
-    "$1.60 on $3.40" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "$1.60 sobre $3.40"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "$3.40に$1.60"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "$3.40에 $1.60"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "$3.40 进 $1.60"
           }
         }
       }
@@ -39985,34 +39789,6 @@
         }
       }
     },
-    "TAC, a share of the chain's fees" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC, una parte de las comisiones de la red"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC、チェーンの手数料の一部"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC, 체인 수수료의 일부"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "TAC，链上手续费的一部分"
-          }
-        }
-      }
-    },
     "%@, in a few minutes" : {
       "localizations" : {
         "es" : {
@@ -48738,34 +48514,6 @@
         }
       }
     },
-    ", after Privacy Pools keeps %@%%" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "; Privacy Pools se queda con el %@%%"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "（Privacy Pools が %@%% を差し引いた後）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : ", Privacy Pools가 %@%%를 가져간 후"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "，扣除 Privacy Pools 的 %@%% 后"
-          }
-        }
-      }
-    },
     ", after Privacy Pools keeps %@%%." : {
       "localizations" : {
         "es" : {
@@ -55442,34 +55190,6 @@
         }
       }
     },
-    "60¢ on $3.40" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "60¢ sobre $3.40"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "$3.40に60¢"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "$3.40에 60¢"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "$3.40 进 60¢"
-          }
-        }
-      }
-    },
     "7 days" : {
       "localizations" : {
         "es" : {
@@ -59493,34 +59213,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "一个发件人"
-          }
-        }
-      }
-    },
-    "A share of the chain's fees" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una parte de las comisiones de la cadena"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "チェーン手数料の分配"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "체인 수수료의 일부"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "链上手续费的分成"
           }
         }
       }
@@ -65597,34 +65289,6 @@
         }
       }
     },
-    "Adds your Signer as a second key" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Añade tu Signer como segunda llave"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Signer を2つ目の鍵として追加します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Signer를 두 번째 키로 추가합니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "将你的 Signer 添加为第二把密钥"
-          }
-        }
-      }
-    },
     "Adds your recovery key" : {
       "localizations" : {
         "es" : {
@@ -70891,128 +70555,6 @@
         }
       }
     },
-    "Any token, on Base, Ethereum or Robinhood, at your public address. Ready in seconds. Your account reads it over Tor." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cualquier token, en Base, Ethereum o Robinhood, a tu dirección pública. Listo en segundos. Tu cuenta lo lee a través de Tor."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Base、Ethereum、Robinhood上のあらゆるトークンを公開アドレスで。数秒で使えます。アカウントはTor経由で読み取ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Base, Ethereum, Robinhood의 모든 토큰을 공개 주소로. 몇 초 만에 준비됩니다. 계정은 Tor를 통해 읽습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Base、Ethereum 或 Robinhood 上的任何代币,发送到你的公开地址。几秒内可用。你的账户通过 Tor 读取。"
-          }
-        }
-      }
-    },
-    "Any token, to any address on Base, Ethereum or Robinhood, over Tor. This iPhone signs; with Co-signer on, your co-signer signs too. Anyone can see it." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Any token, to any address on Base, Ethereum or Robinhood, over Tor. This iPad signs; with Co-signer on, your co-signer signs too. Anyone can see it."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Any token, to any address on Base, Ethereum or Robinhood, over Tor. This iPhone signs; with Co-signer on, your co-signer signs too. Anyone can see it."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "Cualquier token, a cualquier dirección en Base, Ethereum o Robinhood, a través de Tor. Este iPad firma; con Cofirmante activado, tu cofirmante también firma. Cualquiera puede verlo."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "Cualquier token, a cualquier dirección en Base, Ethereum o Robinhood, a través de Tor. Este iPhone firma; con Cofirmante activado, tu cofirmante también firma. Cualquiera puede verlo."
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "あらゆるトークンをBase、Ethereum、Robinhood上の任意のアドレスへ、Tor経由で。この iPadが署名し、共同署名者がオンなら共同署名者も署名します。誰でも見ることができます。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "あらゆるトークンをBase、Ethereum、Robinhood上の任意のアドレスへ、Tor経由で。このiPhoneが署名し、共同署名者がオンなら共同署名者も署名します。誰でも見ることができます。"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "모든 토큰을 Base, Ethereum, Robinhood의 어떤 주소로든 Tor를 통해 보냅니다. 이 iPad가 서명하고, 공동 서명자가 켜져 있으면 공동 서명자도 서명합니다. 누구나 볼 수 있습니다."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "모든 토큰을 Base, Ethereum, Robinhood의 어떤 주소로든 Tor를 통해 보냅니다. 이 iPhone이 서명하고, 공동 서명자가 켜져 있으면 공동 서명자도 서명합니다. 누구나 볼 수 있습니다."
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "任何代币,发送到 Base、Ethereum 或 Robinhood 上的任意地址,通过 Tor。由这台 iPad 签名;开启共同签名人后,共同签名人也会签名。任何人都能看到。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "任何代币,发送到 Base、Ethereum 或 Robinhood 上的任意地址,通过 Tor。由这台 iPhone 签名;开启共同签名人后,共同签名人也会签名。任何人都能看到。"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Anyone" : {
       "localizations" : {
         "es" : {
@@ -71177,34 +70719,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ethereum 上的任何人"
-          }
-        }
-      }
-    },
-    "Anyone on Ethereum can pay your Railgun address, in any token. It's usually yours to use within minutes. You can also move any token in from your public account. For ETH and USDC you pick Railgun or Privacy Pools, where they earn. A move in is private in about an hour, once Railgun checks it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cualquiera en Ethereum puede pagar a tu dirección de Railgun, en cualquier token. Normalmente puedes usarlo en minutos. También puedes mover cualquier token desde tu cuenta pública. Para ETH y USDC eliges Railgun o Privacy Pools, donde generan rendimiento. Lo que mueves se vuelve privado en aproximadamente una hora, cuando Railgun lo revisa."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum上の誰でも、あらゆるトークンであなたのRailgunアドレスに支払えます。通常は数分で使えます。公開アカウントからどのトークンでも移すこともできます。ETHとUSDCはRailgunか、利回りが付くPrivacy Poolsかを選べます。移したものはRailgunの確認後、約1時間で非公開になります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum의 누구나 어떤 토큰으로든 내 Railgun 주소로 보낼 수 있습니다. 보통 몇 분 안에 사용할 수 있습니다. 공개 계정에서 어떤 토큰이든 옮겨 올 수도 있습니다. ETH와 USDC는 Railgun 또는 수익이 붙는 Privacy Pools 중에서 고릅니다. 옮긴 금액은 Railgun이 확인한 뒤 약 1시간 후 비공개가 됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum 上的任何人都可以用任意代币向你的 Railgun 地址付款。通常几分钟内即可使用。你也可以从公开账户转入任意代币。ETH 和 USDC 可以选择 Railgun 或 Privacy Pools（在那里会产生收益）。转入的资金在 Railgun 检查后约一小时变为私密。"
           }
         }
       }
@@ -74851,40 +74365,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "达到 %@ 时会转入你的私密余额。"
-          }
-        }
-      }
-    },
-    "At %@, it moves as USDC to your private balance in Privacy Pools, on Ethereum, %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "At %1$@, it moves as USDC to your private balance in Privacy Pools, on Ethereum, %2$@."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Al llegar a %@, pasa como USDC a tu saldo privado en Privacy Pools, en Ethereum, %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ に達すると、USDC として Ethereum の Privacy Pools のプライベート残高へ移ります（%@）。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@에 도달하면 USDC로 Ethereum의 Privacy Pools 비공개 잔액으로 옮겨집니다, %@."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "达到 %@ 时，会以 USDC 转入你在 Ethereum 上 Privacy Pools 的私密余额，%@。"
           }
         }
       }
@@ -92921,34 +92401,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "无法确认 %1$@ 会到达 %2$@，因此没有签署任何内容"
-          }
-        }
-      }
-    },
-    "Could not reach your Signer's wallet, so nothing was sent" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No se pudo contactar con la cartera de tu firmante, así que no se envió nada"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "署名者のウォレットに接続できなかったため、何も送信されませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "서명자의 지갑에 연결할 수 없어 아무것도 보내지 않았습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "无法连接你的签名者钱包，因此未发送任何内容"
           }
         }
       }
@@ -119122,34 +118574,6 @@
         }
       }
     },
-    "From your account, in the open. It links this address to you." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Desde tu cuenta, a la vista. Vincula esta dirección contigo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "あなたのアカウントから、公開で。このアドレスがあなたに結び付きます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "내 계정에서 공개적으로 보냅니다. 이 주소가 나와 연결됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "从你的账户公开支付。这会把此地址与你关联。"
-          }
-        }
-      }
-    },
     "From your accounts" : {
       "localizations" : {
         "es" : {
@@ -128610,34 +128034,6 @@
         }
       }
     },
-    "It goes back to your account on Ethereum, in public. This deposit won't be private." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Vuelve a tu cuenta en Ethereum, en público. Este depósito no será privado."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum上のあなたのアカウントに、公開で戻ります。この入金はプライベートになりません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum의 내 계정으로 공개적으로 돌아갑니다. 이 입금은 비공개가 아닙니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "它会公开退回到你在 Ethereum 上的账户。这笔存款不会是私密的。"
-          }
-        }
-      }
-    },
     "It has transacted with more than one of your wallets." : {
       "localizations" : {
         "es" : {
@@ -130251,34 +129647,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Gas 费需要少量私密 ETH"
-          }
-        }
-      }
-    },
-    "Its gas was paid by your account, in the open." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Su gas lo pagó tu cuenta, a la vista."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ガス代はあなたのアカウントが公開で支払いました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "가스비는 내 계정이 공개적으로 냈습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "其 Gas 由你的账户公开支付。"
           }
         }
       }
@@ -195967,34 +195335,6 @@
         }
       }
     },
-    "Round up what you send" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Redondea lo que envías"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "送金額を切り上げる"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "보내는 금액 올림"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "发送时零钱凑整"
-          }
-        }
-      }
-    },
     "Round up your sends" : {
       "localizations" : {
         "es" : {
@@ -201927,62 +201267,6 @@
         }
       }
     },
-    "Send ETH or USDC on Ethereum or Base, or ETH or USDG on Robinhood, to your Privacy Pools address. It's a new address each time. Casberi moves it into your private balance on Ethereum, bringing it over from Base or Robinhood first. USDG arrives as USDC." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Envía ETH o USDC en Ethereum o Base, o ETH o USDG en Robinhood, a tu dirección de Privacy Pools. Es una dirección nueva cada vez. Casberi lo pasa a tu saldo privado en Ethereum, trayéndolo antes desde Base o Robinhood. El USDG llega como USDC."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "EthereumまたはBase上のETHかUSDC、またはRobinhood上のETHかUSDGを、Privacy Poolsアドレスに送ります。毎回新しいアドレスです。CasberiがBaseやRobinhoodから先に移してから、Ethereum上のプライベート残高に入れます。USDGはUSDCとして届きます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum 또는 Base의 ETH나 USDC, 또는 Robinhood의 ETH나 USDG를 내 Privacy Pools 주소로 보내세요. 매번 새 주소입니다. Casberi가 Base나 Robinhood에서 먼저 옮겨온 뒤 Ethereum의 비공개 잔액으로 넣습니다. USDG는 USDC로 도착합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "将 Ethereum 或 Base 上的 ETH 或 USDC,或 Robinhood 上的 ETH 或 USDG,发送到你的 Privacy Pools 地址。每次都是新地址。Casberi 会先从 Base 或 Robinhood 转过来,再存入你在 Ethereum 上的私密余额。USDG 到账为 USDC。"
-          }
-        }
-      }
-    },
-    "Send ETH or USDC to anyone on Ethereum, Base or Robinhood, or USDT on Ethereum. A relayer sends it for you, so your public account never appears, and it takes a small fee. To someone with their own Privacy Pools account, it stays private." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Envía ETH o USDC a cualquiera en Ethereum, Base o Robinhood, o USDT en Ethereum. Un relayer lo envía por ti, así tu cuenta pública nunca aparece, y cobra una pequeña comisión. A alguien con su propia cuenta de Privacy Pools, se mantiene privado."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum、Base、Robinhood上の誰にでもETHやUSDCを、Ethereum上ではUSDTも送れます。リレイヤーが代わりに送るので公開アカウントは表に出ず、少額の手数料がかかります。相手が自分のPrivacy Poolsアカウントを持っていれば、プライベートのままです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ethereum, Base, Robinhood의 누구에게나 ETH나 USDC를, Ethereum에서는 USDT도 보낼 수 있습니다. 릴레이어가 대신 보내므로 공개 계정이 드러나지 않으며, 소액의 수수료가 듭니다. 상대가 Privacy Pools 계정을 갖고 있으면 비공개로 유지됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "向 Ethereum、Base 或 Robinhood 上的任何人发送 ETH 或 USDC,在 Ethereum 上也可发送 USDT。由中继者代你发送,你的公开账户不会出现,并收取少量费用。发给拥有自己 Privacy Pools 账户的人,则保持私密。"
-          }
-        }
-      }
-    },
     "Send again" : {
       "localizations" : {
         "es" : {
@@ -202855,34 +202139,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "约 20 秒即可发送到另一个 Aztec 账户；收款人、内容和金额都保持私密。也可发送到任意 Ethereum 地址（包括你的公开账户），以 WETH 到账。Shield 收取 0.5%。约一小时后，在首页于 Ethereum 上领取，只需一次 Face ID。"
-          }
-        }
-      }
-    },
-    "Send to anyone with Railgun, and it stays private: only they can see it. Or send to anyone on Ethereum: a Railgun broadcaster, or a one-time address of yours paying gas from your private ETH, sends it for you, so your public account never shows up. You see the cost before you send. You can also send back to your public account." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Envía a cualquiera con Railgun y se mantiene privado: solo esa persona puede verlo. O envía a cualquiera en Ethereum: un broadcaster de Railgun, o una dirección de un solo uso tuya que paga el gas con tu ETH privado, lo envía por ti, así tu cuenta pública nunca aparece. Ves el coste antes de enviar. También puedes devolverlo a tu cuenta pública."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgunを使う人に送ればプライベートのままで、相手だけが見られます。またはEthereum上の誰にでも送れます。Railgunのブロードキャスター、またはプライベートETHでガスを払う使い捨てアドレスが代わりに送るので、公開アカウントは表に出ません。送る前に費用が表示されます。公開アカウントに戻すこともできます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgun 사용자에게 보내면 비공개로 유지되어 상대만 볼 수 있습니다. 또는 Ethereum의 누구에게나 보낼 수 있습니다. Railgun 브로드캐스터나, 비공개 ETH로 가스를 내는 일회용 주소가 대신 보내므로 공개 계정이 드러나지 않습니다. 보내기 전에 비용을 확인할 수 있습니다. 공개 계정으로 되돌려 보낼 수도 있습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "发送给使用 Railgun 的人会保持私密:只有对方能看到。也可以发送给 Ethereum 上的任何人:由 Railgun 广播者,或用你的私密 ETH 支付 Gas 的一次性地址代你发送,你的公开账户不会出现。发送前你会看到费用。你也可以发回你的公开账户。"
           }
         }
       }
@@ -207495,34 +206751,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Shield 从你在 Ethereum 上的账户转移 USDC 或 WETH。"
-          }
-        }
-      }
-    },
-    "Shield moves USDC, ETH or WETH from your account on Ethereum." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shield mueve USDC, ETH o WETH desde tu cuenta en Ethereum."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ShieldはEthereum上のあなたのアカウントからUSDC、ETHまたはWETHを移動します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shield는 Ethereum의 내 계정에서 USDC, ETH 또는 WETH를 옮깁니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Shield 从你在 Ethereum 上的账户转移 USDC、ETH 或 WETH。"
           }
         }
       }
@@ -219650,34 +218878,6 @@
         }
       }
     },
-    "Swap your Railgun tokens for DAI, USDT, WBTC, WETH, LINK, UNI or AAVE without leaving your private balance." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cambia tus tokens de Railgun por DAI, USDT, WBTC, WETH, LINK, UNI o AAVE sin salir de tu saldo privado."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "プライベート残高から出ずに、RailgunのトークンをDAI、USDT、WBTC、WETH、LINK、UNI、AAVEにスワップできます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "비공개 잔액을 벗어나지 않고 Railgun 토큰을 DAI, USDT, WBTC, WETH, LINK, UNI, AAVE로 스왑하세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "无需离开私密余额,即可将 Railgun 代币兑换为 DAI、USDT、WBTC、WETH、LINK、UNI 或 AAVE。"
-          }
-        }
-      }
-    },
     "Swapped" : {
       "localizations" : {
         "es" : {
@@ -224992,34 +224192,6 @@
         }
       }
     },
-    "That wallet is not your Signer, so nothing was sent" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Esa cartera no es tu firmante, así que no se envió nada"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "そのウォレットは署名者ではないため、何も送信されませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "그 지갑은 서명자가 아니어서 아무것도 보내지 않았습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "该钱包不是你的签名者，因此未发送任何内容"
-          }
-        }
-      }
-    },
     "That wallet is not your co-signer" : {
       "localizations" : {
         "es" : {
@@ -226202,34 +225374,6 @@
         }
       }
     },
-    "The account Casberi makes you, its keys, its spend limit and its round-ups." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La cuenta que Casberi te crea, sus claves, su límite de gasto y sus redondeos."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Casberi が作るあなたのアカウント、その鍵、支出上限、切り上げ。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Casberi가 만들어 주는 계정과 그 키, 지출 한도, 올림."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Casberi 为你创建的账户，及其密钥、支出上限和凑整。"
-          }
-        }
-      }
-    },
     "The account deploys with its first transaction — until then there's nothing to read. We check on every refresh." : {
       "localizations" : {
         "es" : {
@@ -227328,34 +226472,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "变更"
-          }
-        }
-      }
-    },
-    "The change is saved as USDC in your public balance, in Aave on Base, %@. Your sends can't spend it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "El cambio se guarda como USDC en tu saldo público, en Aave en Base, %@. Tus envíos no pueden gastarlo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "端数は USDC として公開残高に貯まり、Base の Aave に入ります（%@）。送金には使えません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "잔돈은 USDC로 공개 잔액, Base의 Aave에 저장됩니다, %@. 보내기로는 쓸 수 없습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "零钱以 USDC 存入你的公开余额，放在 Base 上的 Aave 中，%@。你的发送无法使用它。"
           }
         }
       }
@@ -243308,34 +242424,6 @@
         }
       }
     },
-    "Under your limit, so your Signer is not asked." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Por debajo de tu límite, así que no se pide a tu Signer."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "上限内なので Signer には求めません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "한도 이내이므로 Signer에게 요청하지 않습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在你的限额内，因此不需要你的 Signer。"
-          }
-        }
-      }
-    },
     "Undo" : {
       "localizations" : {
         "es" : {
@@ -245472,34 +244560,6 @@
         }
       }
     },
-    "Use another wallet to approve every transaction. It also serves as the external wallet Aztec requires." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Usa otra cartera para aprobar cada transacción. También sirve como la cartera externa que Aztec requiere."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "用另一个钱包批准每笔交易。它也可作为 Aztec 所需的外部钱包。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "別のウォレットですべての取引を承認します。Aztec が必要とする外部ウォレットにもなります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "다른 지갑으로 모든 거래를 승인하세요. Aztec에 필요한 외부 지갑 역할도 합니다."
-          }
-        }
-      }
-    },
     "Use multiple signatures to approve sensitive actions." : {
       "localizations" : {
         "es" : {
@@ -247462,62 +246522,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "等待你批准…"
-          }
-        }
-      }
-    },
-    "Waiting for your Signer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Esperando a tu firmante"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "署名者を待っています"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "서명자를 기다리는 중"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "正在等待你的签名者"
-          }
-        }
-      }
-    },
-    "Waiting for your Signer…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Esperando a tu firmante…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "署名者を待っています…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "서명자를 기다리는 중…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "正在等待你的签名者…"
           }
         }
       }
@@ -265102,90 +264106,6 @@
         }
       }
     },
-    "Your Signer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu firmante"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あなたの署名者"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 서명자"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的签名者"
-          }
-        }
-      }
-    },
-    "Your Signer declined, so nothing was sent" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu firmante lo rechazó, así que no se envió nada"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "署名者が拒否したため、何も送信されませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "서명자가 거부하여 아무것도 보내지 않았습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的签名者拒绝了，因此未发送任何内容"
-          }
-        }
-      }
-    },
-    "Your Signer did not answer, so nothing was sent" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu firmante no respondió, así que no se envió nada"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "署名者から応答がなかったため、何も送信されませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "서명자가 응답하지 않아 아무것도 보내지 않았습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的签名者没有响应，因此未发送任何内容"
-          }
-        }
-      }
-    },
     "Your Signer signs this too" : {
       "localizations" : {
         "es" : {
@@ -265210,62 +264130,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的 Signer 也会签署这一项"
-          }
-        }
-      }
-    },
-    "Your Signer signs this too, and none is on %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu firmante también firma esto, y no hay ninguno en %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "これには署名者の署名も必要ですが、%@には署名者がいません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "서명자도 이것에 서명해야 하지만 %@에는 서명자가 없습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "这也需要你的签名者签名，但 %@ 上没有签名者"
-          }
-        }
-      }
-    },
-    "Your Signer signs too" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu firmante también firma"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "署名者も署名します"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "서명자도 서명합니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的签名者也要签名"
           }
         }
       }
@@ -265434,34 +264298,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 Tacit 账户没有打开。请重试"
-          }
-        }
-      }
-    },
-    "Your Tacit account, read only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu cuenta de Tacit, solo lectura"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "あなたのTacitアカウント（読み取り専用）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "내 Tacit 계정, 읽기 전용"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的 Tacit 账户，只读"
           }
         }
       }
@@ -266092,34 +264928,6 @@
         }
       }
     },
-    "Your account needs your Signer too, and none is set on %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu cuenta también necesita tu firmante, y no hay ninguno en %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アカウントには署名者も必要ですが、%@に設定されていません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "계정에 서명자도 필요한데 %@에 설정된 것이 없습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的账户还需要签名者，但 %@ 上未设置"
-          }
-        }
-      }
-    },
     "Your account now delegates to %@" : {
       "localizations" : {
         "es" : {
@@ -266432,34 +265240,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的账户委托已移除"
-          }
-        }
-      }
-    },
-    "Your account's keys, limit and round-ups" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Las claves, el límite y los redondeos de tu cuenta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アカウントの鍵、上限、切り上げ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "계정의 키, 한도, 올림"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你账户的密钥、上限和凑整"
           }
         }
       }
@@ -295926,194 +294706,6 @@
         }
       }
     },
-    "this iPhone can move in up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. Shield then sets how much each move can be, by that score." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "this iPad can move in up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. Shield then sets how much each move can be, by that score."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "this iPhone can move in up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. Shield then sets how much each move can be, by that score."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "este iPad puede mover hacia dentro hasta 100 $ al día. Más que eso necesita un cofirmante con una puntuación de Human Passport de 20 o más. Shield fija entonces cuánto puede ser cada movimiento, según esa puntuación."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "este iPhone puede mover hacia dentro hasta 100 $ al día. Más que eso necesita un cofirmante con una puntuación de Human Passport de 20 o más. Shield fija entonces cuánto puede ser cada movimiento, según esa puntuación."
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "この iPadで移し入れられるのは1日$100までです。それ以上はHuman Passportスコア20以上の共同署名者が必要です。その後、Shieldがスコアに応じて1回の移動額を決めます。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "このiPhoneで移し入れられるのは1日$100までです。それ以上はHuman Passportスコア20以上の共同署名者が必要です。その後、Shieldがスコアに応じて1回の移動額を決めます。"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "이 iPad는 하루 최대 $100까지 옮겨올 수 있습니다. 그 이상은 Human Passport 점수 20 이상의 공동 서명자가 필요합니다. 그러면 Shield가 그 점수에 따라 한 번에 옮길 수 있는 금액을 정합니다."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "이 iPhone은 하루 최대 $100까지 옮겨올 수 있습니다. 그 이상은 Human Passport 점수 20 이상의 공동 서명자가 필요합니다. 그러면 Shield가 그 점수에 따라 한 번에 옮길 수 있는 금액을 정합니다."
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "这台 iPad 每天最多可转入 $100。超过需要 Human Passport 分数 20 或以上的共同签名人。之后 Shield 会按该分数设定每次可转入的金额。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "这台 iPhone 每天最多可转入 $100。超过需要 Human Passport 分数 20 或以上的共同签名人。之后 Shield 会按该分数设定每次可转入的金额。"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "this iPhone can send out up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. With Co-signer on, your co-signer approves every Aztec transaction: each send, each send out, and anything an Aztec app asks for. Moving money in is never asked." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "this iPad can send out up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. With Co-signer on, your co-signer approves every Aztec transaction: each send, each send out, and anything an Aztec app asks for. Moving money in is never asked."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "this iPhone can send out up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. With Co-signer on, your co-signer approves every Aztec transaction: each send, each send out, and anything an Aztec app asks for. Moving money in is never asked."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "este iPad puede enviar hasta $100 al día. Más requiere un cofirmante con una puntuación de Human Passport de 20 o más. Con Cofirmante activado, tu cofirmante aprueba cada transacción de Aztec: cada envío, cada salida y lo que pida una app de Aztec. Mover dinero hacia dentro nunca se pide."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "este iPhone puede enviar hasta $100 al día. Más requiere un cofirmante con una puntuación de Human Passport de 20 o más. Con Cofirmante activado, tu cofirmante aprueba cada transacción de Aztec: cada envío, cada salida y lo que pida una app de Aztec. Mover dinero hacia dentro nunca se pide."
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "この iPadは1日$100まで送り出せます。それ以上はHuman Passportスコア20以上の共同署名者が必要です。共同署名者がオンのとき、共同署名者はAztecのすべての取引を承認します。送金、送り出し、Aztecアプリの依頼すべてです。資金を入れるときは求められません。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "このiPhoneは1日$100まで送り出せます。それ以上はHuman Passportスコア20以上の共同署名者が必要です。共同署名者がオンのとき、共同署名者はAztecのすべての取引を承認します。送金、送り出し、Aztecアプリの依頼すべてです。資金を入れるときは求められません。"
-                }
-              }
-            }
-          }
-        },
-        "ko" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "이 iPad는 하루 $100까지 내보낼 수 있습니다. 그 이상은 Human Passport 점수 20 이상의 공동 서명자가 필요합니다. 공동 서명자가 켜져 있으면 공동 서명자가 모든 Aztec 거래를 승인합니다: 각 송금, 각 내보내기, Aztec 앱의 모든 요청. 자금을 넣을 때는 요청하지 않습니다."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "이 iPhone은 하루 $100까지 내보낼 수 있습니다. 그 이상은 Human Passport 점수 20 이상의 공동 서명자가 필요합니다. 공동 서명자가 켜져 있으면 공동 서명자가 모든 Aztec 거래를 승인합니다: 각 송금, 각 내보내기, Aztec 앱의 모든 요청. 자금을 넣을 때는 요청하지 않습니다."
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "device" : {
-              "ipad" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "这台 iPad 每天最多可转出 $100。超过需要 Human Passport 分数 20 或以上的共同签名人。开启共同签名人后，共同签名人会批准每笔 Aztec 交易：每次发送、每次转出，以及 Aztec 应用的任何请求。转入资金时从不询问。"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "needs_review",
-                  "value" : "这台 iPhone 每天最多可转出 $100。超过需要 Human Passport 分数 20 或以上的共同签名人。开启共同签名人后，共同签名人会批准每笔 Aztec 交易：每次发送、每次转出，以及 Aztec 应用的任何请求。转入资金时从不询问。"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "this month" : {
       "localizations" : {
         "es" : {
@@ -299030,118 +297622,6 @@
         }
       }
     },
-    "where it earns %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "donde gana %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ の利息がつきます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 수익을 얻는 곳"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在那里赚取 %@"
-          }
-        }
-      }
-    },
-    "where it earns %@ in Aave" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "donde gana %@ en Aave"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aave で %@ の利息がつきます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aave에서 %@ 수익을 얻는 곳"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在 Aave 中赚取 %@"
-          }
-        }
-      }
-    },
-    "where it earns interest" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "donde genera interés"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "利息がつきます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이자를 얻는 곳"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在那里赚取利息"
-          }
-        }
-      }
-    },
-    "where it earns interest in Aave" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "donde genera interés en Aave"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aave で利息がつきます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aave에서 이자를 얻는 곳"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在 Aave 中赚取利息"
-          }
-        }
-      }
-    },
     "where it stands now" : {
       "localizations" : {
         "es" : {
@@ -299743,34 +298223,6 @@
         }
       }
     },
-    "you can send only what Privacy Pools has approved. You can't swap inside Privacy Pools." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "solo puedes enviar lo que Privacy Pools ha aprobado. No puedes hacer cambios dentro de Privacy Pools."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "送れるのはPrivacy Poolsが承認したものだけです。Privacy Pools内ではスワップできません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Privacy Pools가 승인한 것만 보낼 수 있습니다. Privacy Pools 안에서는 스왑할 수 없습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你只能发送 Privacy Pools 已批准的资金。不能在 Privacy Pools 内兑换。"
-          }
-        }
-      }
-    },
     "you followed at %@" : {
       "localizations" : {
         "es" : {
@@ -300187,34 +298639,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的 Safe"
-          }
-        }
-      }
-    },
-    "your Signer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "tu firmante"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "署名者"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "서명자"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的签名者"
           }
         }
       }
@@ -304267,34 +302691,6 @@
         }
       }
     },
-    "Reads your private balance in your Tacit account." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lee tu saldo privado en tu cuenta de Tacit."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit アカウントのプライベート残高を読み込みます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tacit 계정의 비공개 잔액을 읽어요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "读取你 Tacit 账户中的私密余额。"
-          }
-        }
-      }
-    },
     "Reads your Coinbase balances." : {
       "localizations" : {
         "es" : {
@@ -307969,34 +306365,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的 Railgun 钱包密钥不在此%@上"
-          }
-        }
-      }
-    },
-    "Your private balance is there" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu saldo privado está ahí"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "プライベート残高はそこにあります"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "비공개 잔액이 거기에 있습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的私密余额就在那里"
           }
         }
       }
@@ -316195,34 +314563,6 @@
         }
       }
     },
-    "Round-ups move to your private balance at %@." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Los Redondeos pasan a tu saldo privado al llegar a %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "端数の積み立ては%@になるとプライベート残高に移ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "잔돈 모으기는 %@이(가) 되면 비공개 잔액으로 옮겨집니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "零钱达到 %@ 后会转入你的私密余额。"
-          }
-        }
-      }
-    },
     "You have enough to move to your private balance. It goes with your next send on Base." : {
       "localizations" : {
         "es" : {
@@ -317373,34 +315713,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在返回"
-          }
-        }
-      }
-    },
-    "Every buy, send and swap rounds up to the next $%lld." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cada compra, envío e intercambio se redondea al siguiente $%lld."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "購入・送金・スワップのたびに、次の $%lld まで切り上げます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "모든 구매, 보내기, 스왑이 다음 $%lld 단위로 올림됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "每次购买、发送和兑换都会向上取整到下一个 $%lld。"
           }
         }
       }
@@ -319561,34 +317873,6 @@
         }
       }
     },
-    "Round up each payment and earn on Aave in Privacy Pools?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Redondear cada pago y ganar en Aave dentro de Privacy Pools?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "支払いごとに切り上げて、Privacy Pools内のAaveで運用しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "결제할 때마다 반올림해 Privacy Pools의 Aave에서 수익을 낼까요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每次付款取整，并在 Privacy Pools 中通过 Aave 赚取收益？"
-          }
-        }
-      }
-    },
     "Connect with your co-signer, %@?" : {
       "localizations" : {
         "es" : {
@@ -321713,6 +319997,1362 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Casberi Wallet 连接账户、显示余额，\n并私密地转移资金。"
+          }
+        }
+      }
+    },
+    "Round up every buy, send and swap" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redondea cada compra, envío e intercambio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "購入・送金・スワップのたびに切り上げる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든 구매, 보내기, 스왑 올림"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每次购买、发送和兑换都凑整"
+          }
+        }
+      }
+    },
+    "Round up every buy, send and swap, and earn on the change?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Redondear cada compra, envío e intercambio y ganar con el cambio?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "購入・送金・スワップのたびに切り上げて、端数を運用しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든 구매, 보내기, 스왑을 올림하고 잔돈으로 수익을 낼까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每次购买、发送和兑换都凑整，并用零钱赚取收益？"
+          }
+        }
+      }
+    },
+    "Round-ups is off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los redondeos están desactivados"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数貯金はオフです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잔돈 모으기 꺼짐"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "零钱凑整已关闭"
+          }
+        }
+      }
+    },
+    "Round-ups is on, to the next $%lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los redondeos están activos, al siguiente $%lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数貯金がオンです（次の$%lldまで）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잔돈 모으기 켜짐, 다음 $%lld까지"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "零钱凑整已开启，凑到下一个 $%lld"
+          }
+        }
+      }
+    },
+    "Round-ups moves to your private balance at %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los Redondeos pasan a tu saldo privado al llegar a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数の積み立ては%@になるとプライベート残高に移ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잔돈 모으기는 %@이(가) 되면 비공개 잔액으로 옮겨집니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "零钱达到 %@ 后会转入你的私密余额。"
+          }
+        }
+      }
+    },
+    "$3.40 saves $1.60" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "$3.40 ahorra $1.60"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "$3.40で$1.60貯まる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "$3.40이면 $1.60 저축"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "$3.40 存下 $1.60"
+          }
+        }
+      }
+    },
+    "$3.40 saves 60¢" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "$3.40 ahorra 60¢"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "$3.40で60¢貯まる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "$3.40이면 60¢ 저축"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "$3.40 存下 60¢"
+          }
+        }
+      }
+    },
+    "The change earns %@ in Aave." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El cambio gana %@ en Aave."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数は Aave で %@ の利息がつきます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잔돈은 Aave에서 %@ 수익을 얻습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "零钱在 Aave 中赚取 %@。"
+          }
+        }
+      }
+    },
+    "The change earns interest in Aave." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El cambio genera interés en Aave."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数は Aave で利息がつきます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잔돈은 Aave에서 이자를 얻습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "零钱在 Aave 中赚取利息。"
+          }
+        }
+      }
+    },
+    "At %@ it moves to your private balance, where it earns %@ after Privacy Pools keeps %@%% of the interest." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "At %1$@ it moves to your private balance, where it earns %2$@ after Privacy Pools keeps %3$@%% of the interest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al llegar a %1$@ pasa a tu saldo privado, donde gana %2$@ después de que Privacy Pools se quede con el %3$@%% del interés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ に達するとプライベート残高へ移り、Privacy Pools が利息の %3$@%% を差し引いた後、%2$@ の利息がつきます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@에 도달하면 비공개 잔액으로 옮겨지고, Privacy Pools가 이자의 %3$@%%를 가져간 후 %2$@ 수익을 얻습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "达到 %1$@ 时会转入你的私密余额，扣除 Privacy Pools 收取的 %3$@%% 利息后，在那里赚取 %2$@。"
+          }
+        }
+      }
+    },
+    "At %@ it moves to your private balance, where it earns %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "At %1$@ it moves to your private balance, where it earns %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al llegar a %1$@ pasa a tu saldo privado, donde gana %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ に達するとプライベート残高へ移り、%2$@ の利息がつきます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@에 도달하면 비공개 잔액으로 옮겨지고, %2$@ 수익을 얻습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "达到 %1$@ 时会转入你的私密余额，在那里赚取 %2$@。"
+          }
+        }
+      }
+    },
+    "At %@ it moves to your private balance, where it keeps earning." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Al llegar a %@ pasa a tu saldo privado, donde sigue generando interés."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ に達するとプライベート残高へ移り、引き続き利息がつきます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@에 도달하면 비공개 잔액으로 옮겨지고, 계속 이자를 얻습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "达到 %@ 时会转入你的私密余额，并继续赚取利息。"
+          }
+        }
+      }
+    },
+    "Your co-signer signs too" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu cofirmante también firma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "共同署名者も署名します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공동 서명자도 서명합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的共同签名人也要签名"
+          }
+        }
+      }
+    },
+    "Your co-signer declined, so nothing was sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu cofirmante lo rechazó, así que no se envió nada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "共同署名者が拒否したため、何も送信されませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공동 서명자가 거부하여 아무것도 보내지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的共同签名人拒绝了，因此未发送任何内容"
+          }
+        }
+      }
+    },
+    "Your co-signer did not answer, so nothing was sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu cofirmante no respondió, así que no se envió nada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "共同署名者から応答がなかったため、何も送信されませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공동 서명자가 응답하지 않아 아무것도 보내지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的共同签名人没有响应，因此未发送任何内容"
+          }
+        }
+      }
+    },
+    "Could not reach your co-signer's wallet, so nothing was sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo contactar con la cartera de tu cofirmante, así que no se envió nada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "共同署名者のウォレットに接続できなかったため、何も送信されませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공동 서명자의 지갑에 연결할 수 없어 아무것도 보내지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法连接你的共同签名人钱包，因此未发送任何内容"
+          }
+        }
+      }
+    },
+    "Your co-signer signs this too, and none is on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu cofirmante también firma esto, y no hay ninguno en %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "これには共同署名者の署名も必要ですが、%@には共同署名者がいません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공동 서명자도 이것에 서명해야 하지만 %@에는 공동 서명자가 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这也需要你的共同签名人签名，但 %@ 上没有共同签名人"
+          }
+        }
+      }
+    },
+    "Your account needs your co-signer too, and none is set on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu cuenta también necesita tu cofirmante, y no hay ninguno en %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "アカウントには共同署名者も必要ですが、%@に設定されていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "계정에 공동 서명자도 필요한데 %@에 설정된 것이 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的账户还需要共同签名人，但 %@ 上未设置"
+          }
+        }
+      }
+    },
+    "Adds your co-signer as a second key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Añade tu cofirmante como segunda llave"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "共同署名者を2つ目の鍵として追加します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공동 서명자를 두 번째 키로 추가합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将你的共同签名人添加为第二把密钥"
+          }
+        }
+      }
+    },
+    "Under your limit, so your co-signer is not asked." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por debajo de tu límite, así que no se pide a tu cofirmante."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上限内なので共同署名者には求めません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "한도 이내이므로 공동 서명자에게 요청하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在你的限额内，因此不需要你的共同签名人。"
+          }
+        }
+      }
+    },
+    "A share of Tacit's fees" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una parte de las comisiones de Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit の手数料の分配"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 수수료의 일부"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 手续费的分成"
+          }
+        }
+      }
+    },
+    "TAC, a share of Tacit's fees" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TAC, una parte de las comisiones de Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TAC、Tacit の手数料の一部"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TAC, Tacit 수수료의 일부"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TAC，Tacit 手续费的一部分"
+          }
+        }
+      }
+    },
+    "Your Railgun balance is there" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu saldo de Railgun está ahí"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgun の残高はそこにあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgun 잔액이 거기에 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的 Railgun 余额就在那里"
+          }
+        }
+      }
+    },
+    "Reads what your Tacit account holds." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lee lo que tiene tu cuenta de Tacit."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit アカウントの保有分を読み込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 계정에 있는 것을 읽어요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "读取你 Tacit 账户持有的资产。"
+          }
+        }
+      }
+    },
+    "Your account's keys and round-ups" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Las claves y los redondeos de tu cuenta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "アカウントの鍵と切り上げ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "계정의 키와 올림"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你账户的密钥和凑整"
+          }
+        }
+      }
+    },
+    "The account Casberi makes you, its keys and its round-ups." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La cuenta que Casberi te crea, sus claves y sus redondeos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi が作るあなたのアカウント、その鍵と切り上げ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi가 만들어 주는 계정과 그 키, 올림."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi 为你创建的账户，及其密钥和凑整。"
+          }
+        }
+      }
+    },
+    "Shield moves USDC, ETH or WETH from your public account on Ethereum." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield mueve USDC, ETH o WETH desde tu cuenta pública en Ethereum."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ShieldはEthereum上のあなたの公開アカウントからUSDC、ETHまたはWETHを移動します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield는 Ethereum의 내 공개 계정에서 USDC, ETH 또는 WETH를 옮깁니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield 从你在 Ethereum 上的公开账户转移 USDC、ETH 或 WETH。"
+          }
+        }
+      }
+    },
+    "Its gas was paid by your public account, in the open." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Su gas lo pagó tu cuenta pública, a la vista."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ガス代はあなたの公開アカウントが公開で支払いました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가스비는 내 공개 계정이 공개적으로 냈습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其 Gas 由你的公开账户公开支付。"
+          }
+        }
+      }
+    },
+    "It goes back to your public account on Ethereum. This deposit won't be private." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vuelve a tu cuenta pública en Ethereum. Este depósito no será privado."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum上のあなたの公開アカウントに戻ります。この入金はプライベートになりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum의 내 공개 계정으로 돌아갑니다. 이 입금은 비공개가 아닙니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "它会退回到你在 Ethereum 上的公开账户。这笔存款不会是私密的。"
+          }
+        }
+      }
+    },
+    "From your public account. It links this address to you." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Desde tu cuenta pública. Vincula esta dirección contigo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あなたの公開アカウントから。このアドレスがあなたに結び付きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 공개 계정에서 보냅니다. 이 주소가 나와 연결됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从你的公开账户支付。这会把此地址与你关联。"
+          }
+        }
+      }
+    },
+    "Ethereum will show that your public account sent this" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum mostrará que tu cuenta pública envió esto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あなたの公開アカウントが送信したことがEthereumに表示されます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이더리움에 내 공개 계정이 보낸 것으로 표시됩니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以太坊上会显示这是由你的公开账户发送的"
+          }
+        }
+      }
+    },
+    "Use another wallet to approve every transaction. Aztec needs it above $100 a day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa otra cartera para aprobar cada transacción. Aztec la necesita por encima de $100 al día."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用另一个钱包批准每笔交易。在 Aztec 上每天超过 $100 时需要它。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "別のウォレットですべての取引を承認します。Aztec では1日$100を超えると必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다른 지갑으로 모든 거래를 승인하세요. Aztec은 하루 $100를 넘으면 필요합니다."
+          }
+        }
+      }
+    },
+    "you can send only what Privacy Pools has approved." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "solo puedes enviar lo que Privacy Pools ha aprobado."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "送れるのはPrivacy Poolsが承認したものだけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools가 승인한 것만 보낼 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你只能发送 Privacy Pools 已批准的资金。"
+          }
+        }
+      }
+    },
+    "Swap ETH, USDC and USDT without leaving Privacy Pools." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambia ETH, USDC y USDT sin salir de Privacy Pools."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools から出ずに ETH、USDC、USDT をスワップできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools를 벗어나지 않고 ETH, USDC, USDT를 스왑하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无需离开 Privacy Pools，即可兑换 ETH、USDC 和 USDT。"
+          }
+        }
+      }
+    },
+    "Privacy Pools checks the swapped money again before you can send it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools vuelve a revisar el dinero cambiado antes de que puedas enviarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "スワップした資金は、送れるようになる前に Privacy Pools がもう一度確認します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "스왑한 자금은 보내기 전에 Privacy Pools가 다시 확인합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "兑换后的资金在可发送前会由 Privacy Pools 再次检查。"
+          }
+        }
+      }
+    },
+    "Send ETH or USDC to anyone on Ethereum, Base or Robinhood, or USDT on Ethereum. A relayer sends it for you, so your public account never appears. The relayer takes a small fee. To someone with their own Privacy Pools account, it stays private." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Envía ETH o USDC a cualquiera en Ethereum, Base o Robinhood, o USDT en Ethereum. Un relayer lo envía por ti, así tu cuenta pública nunca aparece. El relayer cobra una pequeña comisión. A alguien con su propia cuenta de Privacy Pools, se mantiene privado."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum、Base、Robinhood上の誰にでもETHやUSDCを、Ethereum上ではUSDTも送れます。リレイヤーが代わりに送るので公開アカウントは表に出ません。リレイヤーは少額の手数料を取ります。相手が自分のPrivacy Poolsアカウントを持っていれば、プライベートのままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum, Base, Robinhood의 누구에게나 ETH나 USDC를, Ethereum에서는 USDT도 보낼 수 있습니다. 릴레이어가 대신 보내므로 공개 계정이 드러나지 않습니다. 릴레이어가 소액의 수수료를 받습니다. 상대가 Privacy Pools 계정을 갖고 있으면 비공개로 유지됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "向 Ethereum、Base 或 Robinhood 上的任何人发送 ETH 或 USDC,在 Ethereum 上也可发送 USDT。由中继者代你发送,你的公开账户不会出现。中继者收取少量费用。发给拥有自己 Privacy Pools 账户的人,则保持私密。"
+          }
+        }
+      }
+    },
+    "Send ETH or USDC on Ethereum or Base, or ETH or USDG on Robinhood, to your Privacy Pools address. It's a new address each time. Casberi moves it into Privacy Pools on Ethereum, bringing it over from Base or Robinhood first. USDG arrives as USDC." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Envía ETH o USDC en Ethereum o Base, o ETH o USDG en Robinhood, a tu dirección de Privacy Pools. Es una dirección nueva cada vez. Casberi lo pasa a Privacy Pools en Ethereum, trayéndolo antes desde Base o Robinhood. El USDG llega como USDC."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "EthereumまたはBase上のETHかUSDC、またはRobinhood上のETHかUSDGを、Privacy Poolsアドレスに送ります。毎回新しいアドレスです。CasberiがBaseやRobinhoodから先に移してから、Ethereum上のPrivacy Poolsに入れます。USDGはUSDCとして届きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum 또는 Base의 ETH나 USDC, 또는 Robinhood의 ETH나 USDG를 내 Privacy Pools 주소로 보내세요. 매번 새 주소입니다. Casberi가 Base나 Robinhood에서 먼저 옮겨온 뒤 Ethereum의 Privacy Pools로 넣습니다. USDG는 USDC로 도착합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将 Ethereum 或 Base 上的 ETH 或 USDC,或 Robinhood 上的 ETH 或 USDG,发送到你的 Privacy Pools 地址。每次都是新地址。Casberi 会先从 Base 或 Robinhood 转过来,再存入 Ethereum 上的 Privacy Pools。USDG 到账为 USDC。"
+          }
+        }
+      }
+    },
+    "Send to anyone with Railgun, and it stays private: only they can see it. Or send to anyone on Ethereum: a Railgun broadcaster, or a new address of yours paying gas from your private ETH, sends it for you, so your public account never shows up. You see the cost before you send. You can also send back to your public account." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Envía a cualquiera con Railgun y se mantiene privado: solo esa persona puede verlo. O envía a cualquiera en Ethereum: un broadcaster de Railgun, o una nueva dirección tuya que paga el gas con tu ETH privado, lo envía por ti, así tu cuenta pública nunca aparece. Ves el coste antes de enviar. También puedes devolverlo a tu cuenta pública."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgunを使う人に送ればプライベートのままで、相手だけが見られます。またはEthereum上の誰にでも送れます。Railgunのブロードキャスター、またはプライベートETHでガスを払う新しい自分のアドレスが代わりに送るので、公開アカウントは表に出ません。送る前に費用が表示されます。公開アカウントに戻すこともできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgun 사용자에게 보내면 비공개로 유지되어 상대만 볼 수 있습니다. 또는 Ethereum의 누구에게나 보낼 수 있습니다. Railgun 브로드캐스터나, 비공개 ETH로 가스를 내는 내 새 주소가 대신 보내므로 공개 계정이 드러나지 않습니다. 보내기 전에 비용을 확인할 수 있습니다. 공개 계정으로 되돌려 보낼 수도 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送给使用 Railgun 的人会保持私密:只有对方能看到。也可以发送给 Ethereum 上的任何人:由 Railgun 广播者,或用你的私密 ETH 支付 Gas 的你的一个新地址代你发送,你的公开账户不会出现。发送前你会看到费用。你也可以发回你的公开账户。"
+          }
+        }
+      }
+    },
+    "Swap your Railgun tokens for DAI, USDT, WBTC, WETH, LINK, UNI or AAVE without leaving Railgun." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambia tus tokens de Railgun por DAI, USDT, WBTC, WETH, LINK, UNI o AAVE sin salir de Railgun."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgunから出ずに、RailgunのトークンをDAI、USDT、WBTC、WETH、LINK、UNI、AAVEにスワップできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgun을 벗어나지 않고 Railgun 토큰을 DAI, USDT, WBTC, WETH, LINK, UNI, AAVE로 스왑하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无需离开 Railgun,即可将 Railgun 代币兑换为 DAI、USDT、WBTC、WETH、LINK、UNI 或 AAVE。"
+          }
+        }
+      }
+    },
+    "make a Tacit account on Tacit's site, here or on a computer, with your co-signer's wallet, and Casberi opens it with that wallet. Casberi never stores its key: the account closes when Casberi does." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "crea una cuenta de Tacit en el sitio de Tacit, aquí o en un ordenador, con la billetera de tu cofirmante, y Casberi la abre con esa billetera. Casberi nunca guarda su clave: la cuenta se cierra cuando cierras Casberi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit アカウントは、ここまたはパソコンで Tacit のサイトから、共同署名者のウォレットで作成します。Casberi はそのウォレットでアカウントを開きます。Casberi は鍵を保存しません。Casberi を閉じるとアカウントも閉じます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 계정은 여기 또는 컴퓨터에서 Tacit 사이트에 접속해 공동 서명자의 지갑으로 만드세요. Casberi가 그 지갑으로 계정을 엽니다. Casberi는 키를 저장하지 않으며, Casberi를 닫으면 계정도 닫힙니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在这里或电脑上打开 Tacit 网站，用共同签名人的钱包创建 Tacit 账户，Casberi 就能用该钱包打开它。Casberi 从不保存其密钥：关闭 Casberi 时账户即关闭。"
+          }
+        }
+      }
+    },
+    "Send to another Tacit account, or back to your public account, your co-signer or a new address of yours, which Tacit pays out on Ethereum. You see the fee before you send." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Envía a otra cuenta de Tacit, o de vuelta a tu cuenta pública, tu cofirmante o una nueva dirección tuya, que Tacit paga en Ethereum. Ves la comisión antes de enviar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "別の Tacit アカウントに送るか、公開アカウント、共同署名者、または新しい自分のアドレスに戻します。そこへは Tacit が Ethereum 上で支払います。送る前に手数料が表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다른 Tacit 계정으로 보내거나, 공개 계정, 공동 서명자 또는 내 새 주소로 되돌리세요. 이 경우 Tacit이 이더리움에서 지급합니다. 보내기 전에 수수료가 표시됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "发送到另一个 Tacit 账户，或转回你的公开账户、共同签名者或你的一个新地址，由 Tacit 在以太坊上支付。发送之前会显示手续费。"
+          }
+        }
+      }
+    },
+    "Move USDC, ETH or WETH in from your public account on Ethereum; ETH is wrapped to WETH on the way. Shield, Aztec's bridge, carries it over. Shield takes 0.5%, and Ethereum's gas comes from your public account. Your first move also turns a little of what you move into Aztec's gas. Only another Aztec account can pay your Aztec address, in USDC or WETH." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Trae USDC, ETH o WETH desde tu cuenta pública en Ethereum; el ETH se convierte en WETH por el camino. Shield, el puente de Aztec, lo lleva. Shield cobra un 0,5 % y el gas de Ethereum sale de tu cuenta pública. Tu primer movimiento también convierte un poco de lo que mueves en gas de Aztec. Solo otra cuenta de Aztec puede pagar a tu dirección de Aztec, en USDC o WETH."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum上の公開アカウントからUSDC、ETH、WETHを移します。ETHは途中でWETHに変換されます。Aztecのブリッジ「Shield」が運びます。Shieldの手数料は0.5%で、Ethereumのガスは公開アカウントから支払います。最初の移動では、移す分の一部がAztecのガスになります。あなたのAztecアドレスに支払えるのは別のAztecアカウントだけで、USDCまたはWETHで支払えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum의 공개 계정에서 USDC, ETH, WETH를 옮겨옵니다. ETH는 도중에 WETH로 바뀝니다. Aztec의 브리지인 Shield가 옮깁니다. Shield는 0.5%를 받고, Ethereum 가스는 공개 계정에서 냅니다. 첫 이동에서는 옮기는 금액의 일부가 Aztec 가스가 됩니다. 내 Aztec 주소로는 다른 Aztec 계정만 USDC 또는 WETH로 보낼 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从 Ethereum 上的公开账户转入 USDC、ETH 或 WETH;ETH 会在途中包装为 WETH。Aztec 的跨链桥 Shield 会将其转入。Shield 收取 0.5%,Ethereum 的 Gas 由你的公开账户支付。首次转入时,会把转入金额的一小部分换成 Aztec 的 Gas。只有其他 Aztec 账户可以用 USDC 或 WETH 向你的 Aztec 地址付款。"
+          }
+        }
+      }
+    },
+    "Any token, on Base, Ethereum or Robinhood, at your public address. Ready in seconds. Casberi reads it over Tor." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquier token, en Base, Ethereum o Robinhood, a tu dirección pública. Listo en segundos. Casberi lo lee a través de Tor."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Base、Ethereum、Robinhood上のあらゆるトークンを公開アドレスで。数秒で使えます。CasberiはTor経由で読み取ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Base, Ethereum, Robinhood의 모든 토큰을 공개 주소로. 몇 초 만에 준비됩니다. Casberi는 Tor를 통해 읽습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Base、Ethereum 或 Robinhood 上的任何代币,发送到你的公开地址。几秒内可用。Casberi 通过 Tor 读取。"
+          }
+        }
+      }
+    },
+    "this %@ can move in up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. Shield then sets how much each move can be, by that score." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "este %@ puede mover hacia dentro hasta 100 $ al día. Más que eso necesita un cofirmante con una puntuación de Human Passport de 20 o más. Shield fija entonces cuánto puede ser cada movimiento, según esa puntuación."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この%@で移し入れられるのは1日$100までです。それ以上はHuman Passportスコア20以上の共同署名者が必要です。その後、Shieldがスコアに応じて1回の移動額を決めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 %@은 하루 최대 $100까지 옮겨올 수 있습니다. 그 이상은 Human Passport 점수 20 이상의 공동 서명자가 필요합니다. 그러면 Shield가 그 점수에 따라 한 번에 옮길 수 있는 금액을 정합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这台 %@ 每天最多可转入 $100。超过需要 Human Passport 分数 20 或以上的共同签名人。之后 Shield 会按该分数设定每次可转入的金额。"
+          }
+        }
+      }
+    },
+    "this %@ can send out up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. With Co-signer on, your co-signer approves every Aztec transaction: each send, each send out, and anything an Aztec app asks for. Moving money in is never asked." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "este %@ puede enviar hasta $100 al día. Más requiere un cofirmante con una puntuación de Human Passport de 20 o más. Con Cofirmante activado, tu cofirmante aprueba cada transacción de Aztec: cada envío, cada salida y lo que pida una app de Aztec. Mover dinero hacia dentro nunca se pide."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この%@は1日$100まで送り出せます。それ以上はHuman Passportスコア20以上の共同署名者が必要です。共同署名者がオンのとき、共同署名者はAztecのすべての取引を承認します。送金、送り出し、Aztecアプリの依頼すべてです。資金を入れるときは求められません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 %@은 하루 $100까지 내보낼 수 있습니다. 그 이상은 Human Passport 점수 20 이상의 공동 서명자가 필요합니다. 공동 서명자가 켜져 있으면 공동 서명자가 모든 Aztec 거래를 승인합니다: 각 송금, 각 내보내기, Aztec 앱의 모든 요청. 자금을 넣을 때는 요청하지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这台 %@ 每天最多可转出 $100。超过需要 Human Passport 分数 20 或以上的共同签名人。开启共同签名人后，共同签名人会批准每笔 Aztec 交易：每次发送、每次转出，以及 Aztec 应用的任何请求。转入资金时从不询问。"
+          }
+        }
+      }
+    },
+    "Any token, to any address on Base, Ethereum or Robinhood, over Tor. This %@ signs; with Co-signer on, your co-signer signs too. Anyone can see it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquier token, a cualquier dirección en Base, Ethereum o Robinhood, a través de Tor. Este %@ firma; con Cofirmante activado, tu cofirmante también firma. Cualquiera puede verlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あらゆるトークンをBase、Ethereum、Robinhood上の任意のアドレスへ、Tor経由で。この%@が署名し、共同署名者がオンなら共同署名者も署名します。誰でも見ることができます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든 토큰을 Base, Ethereum, Robinhood의 어떤 주소로든 Tor를 통해 보냅니다. 이 %@이 서명하고, 공동 서명자가 켜져 있으면 공동 서명자도 서명합니다. 누구나 볼 수 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "任何代币,发送到 Base、Ethereum 或 Robinhood 上的任意地址,通过 Tor。由这台 %@ 签名;开启共同签名人后,共同签名人也会签名。任何人都能看到。"
+          }
+        }
+      }
+    },
+    "Anyone on Ethereum can pay your Railgun address, in any token. It's usually yours to use within minutes. You can also move any token in from your public account. For ETH and USDC you pick Railgun or Privacy Pools, where they earn. A move in is private in about an hour, once Railgun checks it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cualquiera en Ethereum puede pagar a tu dirección de Railgun, en cualquier token. Normalmente puedes usarlo en minutos. También puedes mover cualquier token desde tu cuenta pública. Para ETH y USDC eliges Railgun o Privacy Pools, donde generan rendimiento. Lo que mueves se vuelve privado en aproximadamente una hora, cuando Railgun lo revisa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum上の誰でも、あらゆるトークンであなたのRailgunアドレスに支払えます。通常は数分で使えます。公開アカウントからどのトークンでも移すこともできます。ETHとUSDCはRailgunか、利回りが付くPrivacy Poolsかを選べます。移したものはRailgunの確認後、約1時間で非公開になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum의 누구나 어떤 토큰으로든 내 Railgun 주소로 보낼 수 있습니다. 보통 몇 분 안에 사용할 수 있습니다. 공개 계정에서 어떤 토큰이든 옮겨 올 수도 있습니다. ETH와 USDC는 Railgun 또는 수익이 붙는 Privacy Pools 중에서 고릅니다. 옮긴 금액은 Railgun이 확인한 뒤 약 1시간 후 비공개가 됩니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum 上的任何人都可以用任意代币向你的 Railgun 地址付款。通常几分钟内即可使用。你也可以从公开账户转入任意代币。ETH 和 USDC 可以选择 Railgun 或 Privacy Pools（在那里会产生收益）。转入的资金在 Railgun 检查后约一小时变为私密。"
+          }
+        }
+      }
+    },
+    "Every buy, send and swap" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cada compra, envío e intercambio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "購入・送金・スワップのたびに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든 구매, 보내기, 스왑"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每次购买、发送和兑换"
           }
         }
       }

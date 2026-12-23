@@ -971,7 +971,7 @@
      "tap": "button:^Round-ups, On"
     }
    ],
-   "anchor": "switch:=Round up what you send"
+   "anchor": "switch:=Round up every buy, send and swap"
   },
   {
    "id": "your-account-co-signer",

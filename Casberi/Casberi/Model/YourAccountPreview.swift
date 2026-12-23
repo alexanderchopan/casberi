@@ -235,12 +235,12 @@ enum YourAccountPreview {
     }
 
     static var addsRecovery: Step { Step(words: String(localized: "Adds your recovery key")) }
-    static var addsSigner: Step { Step(words: String(localized: "Adds your Signer as a second key")) }
+    static var addsSigner: Step { Step(words: String(localized: "Adds your co-signer as a second key")) }
 
     /// The session key signs under the limit: no key change rides it.
     static var underLimit: Step {
         Step(words: String(localized: "Signed by your spend limit's key"),
-             detail: String(localized: "Under your limit, so your Signer is not asked."))
+             detail: String(localized: "Under your limit, so your co-signer is not asked."))
     }
 
     // MARK: - Hex

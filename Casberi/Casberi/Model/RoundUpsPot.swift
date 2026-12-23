@@ -256,14 +256,14 @@ enum RoundUpsPot {
     static var waitsForBase: String { String(localized: "Round-ups moves with your next send on Base") }
 
     /// **THE PAGE'S ONE LINE (owner, 2026-12-22: "it needs to be eli5"):**
-    /// where Round-ups goes, what you have and what is left. "Round-ups move
+    /// where Round-ups goes, what you have and what is left. "Round-ups moves
     /// to your private balance at $10. You have $6.20, $3.80 to go." Enough
     /// saved, it says what sends it, and why the last try stayed if that is
     /// not already the same thing. What is set aside and what is still owed
     /// are one figure: the difference is not the reader's to keep.
     static func pageWords(have: Double, target: Double, targetWords: String, stayed: String?, masked: Bool,
                           money: (Double) -> String) -> String {
-        let goes = String(localized: "Round-ups move to your private balance at \(targetWords).")
+        let goes = String(localized: "Round-ups moves to your private balance at \(targetWords).")
         guard have >= 0.005 else { return goes }
         if have >= target {
             let ready = masked ? String(localized: "You have enough to move to your private balance. It goes with your next send on Base.")

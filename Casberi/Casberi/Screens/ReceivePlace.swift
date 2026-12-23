@@ -189,7 +189,7 @@ struct ReceivePoolsPlace: View {
                 statusLine(entry)
                 if payGas != nil, waitsForGas(entry), !DemoMode.isActive {
                     // What paying costs in privacy, said where it is offered (prd §1779).
-                    DSFootnote("From your account, in the open. It links this address to you.")
+                    DSFootnote("From your public account. It links this address to you.")
                         .padding(.leading, MoveReceipt.wordsColumn)
                 }
             }
@@ -467,7 +467,7 @@ struct ReceiveTacitPlace: View {
             if let whole = TacitAccount.shared.reading?.tacitAddress, !DemoMode.isActive || TacitWalk.on {
                 requestRow(whole)
             }
-            ReceiveFactLine(label: String(localized: "Earns"), value: String(localized: "TAC, a share of the chain's fees"),
+            ReceiveFactLine(label: String(localized: "Earns"), value: String(localized: "TAC, a share of Tacit's fees"),
                             ink: DS.textPrimary)
         }
         // The inline "Copied" is said, not only drawn (spec 2026-12-10 item 41).

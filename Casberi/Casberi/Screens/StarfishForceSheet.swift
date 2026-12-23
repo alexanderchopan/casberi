@@ -62,7 +62,7 @@ struct StarfishForceSheet: View {
                 Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            DSFootnote("Ethereum will show that your account sent this")
+            DSFootnote("Ethereum will show that your public account sent this")
         }
     }
 

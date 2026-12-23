@@ -63,7 +63,7 @@ struct OnItsWaySheet: View {
         } message: {
             // Where it goes, on the network it is on, and what it gives up.
             Text(!shields.isEmpty || notes.first?.chainId == PrivacyNetwork.ethereum.chainId
-                 ? String(localized: "It goes back to your account on Ethereum, in public. This deposit won't be private.")
+                 ? String(localized: "It goes back to your public account on Ethereum. This deposit won't be private.")
                  : String(localized: "It goes back to \(WalletPrivateAsks.owner) on Sepolia, in public."))
         }
         .onDisappear {
