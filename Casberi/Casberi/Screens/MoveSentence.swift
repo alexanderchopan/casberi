@@ -934,6 +934,14 @@ struct MoveSentence: View, Equatable {
         return draft
     }
 
+    /// Send, to your own Starfish address, the token it takes (2026-12-23).
+    static func starfishDraft(to address: String, symbol: String) -> Draft {
+        var draft = Draft(verb: .send, network: Op.ethereum, networkPicked: true, amount: "", inDollars: false,
+                          withID: nil, buy: nil, buyOn: nil, to: address, at: Date())
+        draft.symbol = symbol
+        return draft
+    }
+
     /// **SEND AGAIN (prd §1752).** A transfer your own account sent, on a
     /// network Move sends on: the same person, the same amount, the same
     /// token. nil for any other row, which keeps Send with To alone. The

@@ -303,6 +303,8 @@ final class ShellChrome {
     var moveStarfish: String?
     /// Move TAC from Tacit's first chain into Starfish (2026-12-17).
     var moveStarfishMove = false
+    /// An address any wallet can pay, into Starfish, by its token.
+    var moveStarfishReceive: String?
     /// Send a stuck Starfish take-out or send through Ethereum, by its id.
     var moveStarfishForce: String?
     /// One Starfish claim link, by its number.

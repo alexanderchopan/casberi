@@ -26,6 +26,7 @@ enum TacitEngineWire {
         case starfishExitStart, starfishExitGo, starfishForceCall
     case starfishGiftLink, starfishGiftState, starfishGiftBack
         case starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry
+        case starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend
     }
 
     typealias Failure = PrivacyEngineWire.Failure
@@ -179,6 +180,8 @@ enum TacitEngineWire {
             let n: Int
             let address: String
             var held: String? = nil
+            /// `starfishReceiveState`: tied to the co-signer for rewards.
+            var rewards: Bool? = nil
         }
         let next: Box
         let waiting: [Box]
@@ -205,6 +208,59 @@ enum TacitEngineWire {
     struct StarfishBox: Decodable, Equatable {
         let held: String
         let ready: Bool
+        /// `starfishReceiveBox`: something was completed there once.
+        var created: Bool? = nil
+    }
+
+    /// The two largest pieces of a token made one: what the new piece is
+    /// and the fee, 1e-8 of the token; `parts` is how many there are now.
+    struct StarfishCombineAsk: Encodable {
+        let root: String
+        let nodes: [String]
+        let asset: Int
+    }
+
+    struct StarfishCombineQuote: Decodable, Equatable {
+        let amount: String
+        let fee: String
+        let parts: Int
+    }
+
+    /// An Ethereum address any wallet can pay, for one token: the one to
+    /// give, those holding a payment (`held` in 1e-18, as `StarfishMoveState`),
+    /// the room under Starfish's cap (1e-8) and the relay's tip (1e-18).
+    struct StarfishReceiveAsk: Encodable {
+        let root: String
+        let nodes: [String]
+        let asset: Int
+        let rewards: Bool
+    }
+
+    struct StarfishReceiveBoxAsk: Encodable {
+        let nodes: [String]
+        let asset: Int
+        let address: String
+    }
+
+    struct StarfishReceiveFinishAsk: Encodable {
+        let root: String
+        let nodes: [String]
+        let asset: Int
+        let n: Int
+        let maxTip: String
+        let maxFee: String
+    }
+
+    /// Proved and not yet with the relay: the deposit's id at Starfish's
+    /// leader, and what brings it back if no block takes it.
+    struct StarfishReceived: Decodable, Equatable {
+        let id: String
+        let reclaim: StarfishReclaim
+    }
+
+    /// False only when the relay, or Ethereum, said no.
+    struct StarfishReceiveSent: Decodable, Equatable {
+        let sent: Bool
     }
 
     /// The move walked with nothing sent (DEBUG probe): the next box and

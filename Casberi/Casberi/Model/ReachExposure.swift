@@ -101,6 +101,7 @@ enum ReachExposure {
         case "Wallet check": String(localized: "Balances to prove")
         case "Railgun": String(localized: "Money in and out")
         case "Tacit engine": String(localized: "Notes, not you")
+        case "Tacit rewards": String(localized: "Your co-signer's address")
         case "Railgun screening": String(localized: "Commitments")
         case "Railgun broadcasters": String(localized: "An encrypted send")
         case "Peer": String(localized: "Your Peer trades")
@@ -138,7 +139,7 @@ enum ReachExposure {
         switch name {
         case "0xBow relayer", "Privacy Pools engine", "Privacy Pools circuits": "Privacy Pools"
         case "Railgun engine", "Railgun screening", "Railgun broadcasters": "Railgun"
-        case "Tacit engine": "Tacit"
+        case "Tacit engine", "Tacit rewards": "Tacit"
         case "Your Aztec account", "Aztec staking", "Aztec proving parameters": "Aztec"
         case "Peer engine": "Peer"
         case "Bitrefill checkout": "Bitrefill"

@@ -401,8 +401,9 @@ Make private and Bridge live inside those pages.
   sign-in to pick (Connect a wallet, then Casberi) until you connect, because
   the site also makes accounts from a passkey, which Casberi cannot read.
   With no co-signer the thread offers
-  "Add a co-signer". Starfish points are not shown: Tacit credits no deposit
-  from a contract account, which yours is (read 2026-12-21).
+  "Add a co-signer". Tacit credits no deposit from a contract account, which
+  yours is, so its rewards are earned only through an address tied to your
+  co-signer (Starfish, below).
 - **Starfish:** Tacit's second chain (2026-12-16). Read Starfish, the last
   row of Tacit's list on Home (Tacit has no page), asks your co-signer for
   Starfish's own signature, and its ETH, TAC, DAI and wstETH stand under
@@ -473,6 +474,28 @@ Make private and Bridge live inside those pages.
   on Starfish's next block" when slow. A deposit Starfish refused, or put in
   no block for a week, stays,
   amber, with Get it back (the landing contract's `reclaim`, Face ID).
+  **An address any wallet can pay** (2026-12-23; owner: "do 1, 2, 3"): Get,
+  on Receive's Tacit card, gives an Ethereum address for ETH, TAC, DAI or
+  wstETH, one for each token, that an exchange or anyone's wallet can pay.
+  It is a deposit box of your Starfish keys, so your co-signer signs once to
+  make it and the keys alone find it again on a new phone. Casberi asks after
+  it with no key for half a year, tells you when it is paid, and Finish
+  proves the deposit here; Tacit's relay sends it and is paid out of it, so
+  your account sends nothing. The page says the most the relay and Starfish
+  may take, and past that it stops. The payment in is public, and the page
+  says so. A paid address is not given out again. Tacit's own site does not
+  list these addresses (its boxes are numbered apart from Casberi's).
+  **Combine** (2026-12-23): Starfish spends two amounts of a token at once,
+  so money that came in small goes out in parts. Where Take out says how much
+  goes at once it also offers Combine it first, Tacit's own: the two largest
+  become one, for one fee, and stay in Starfish.
+  **Tacit's rewards** (2026-12-23): Tacit pays Starfish depositors in TAC. A
+  switch on that address page, off each time, ties the address to your
+  co-signer before any money reaches it: your co-signer signs it, and Tacit's
+  rewards service publishes it for good. It trades Private for Yours, so the
+  switch says anyone can see it, and these addresses come from a range of
+  their own, never one given out without rewards. Your co-signer claims the
+  TAC at tacit.finance; Casberi shows no figure for it.
   **TAC from Tacit's first chain** (Tacit opened it 2026-12-17; "Move to
   Starfish" on Tacit TAC's page) is Tacit's own two-step move: Tacit's
   ordinary private send to a deposit box of your Starfish keys (Tacit's Send

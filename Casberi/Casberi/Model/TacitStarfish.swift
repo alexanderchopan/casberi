@@ -76,7 +76,11 @@ final class TacitStarfish {
     /// A move still waiting is forgotten after two days, but never while
     /// this phone holds the only way to its money: a deposit's record
     /// (Starfish gives one back after a week) or a proven spend.
+    ///
+    /// An address you gave out is asked after for half a year: whoever has it
+    /// may pay it late. The keys alone find it again after that.
     private static func keeps(_ m: Move) -> Bool {
+        if m.kind == .paidIn { return Date.now.timeIntervalSince(m.at) < 180 * 86_400 }
         let days: Double = !m.landed && (m.reclaim != nil || StarfishSpends.has(m.id)) ? 60 : 2
         return Date.now.timeIntervalSince(m.at) < days * 86_400
     }
@@ -176,7 +180,7 @@ final class TacitStarfish {
 
     /// The key, asking your co-signer only when none is held. `signing`
     /// runs just before the ask, so a page says what it waits on.
-    private func key(_ coSigner: String, signing: () -> Void) async throws -> [UInt8] {
+    func key(_ coSigner: String, signing: () -> Void) async throws -> [UInt8] {
         if !root.isEmpty, let rootAt, Date.now.timeIntervalSince(rootAt) < Self.keyFor {
             self.rootAt = .now
             return root
@@ -226,7 +230,7 @@ final class TacitStarfish {
             keep(Reading(coSigner: me, held: held.filter { $0.amount > 0 }, asOf: .now, address: address?.address ?? kept?.address))
             // What the read shows: a move it already counts goes, so its
             // landing is never added twice.
-            for m in moves where m.kind != .tacIn && !m.refused {
+            for m in moves where m.kind != .tacIn && m.kind != .paidIn && !m.refused {
                 if m.id.hasPrefix("local:") {
                     // One the leader never took stands until you send it
                     // through Ethereum, and then until it is due.
@@ -254,8 +258,10 @@ final class TacitStarfish {
 
     /// With Tacit itself closed and nothing under way, the page goes. The
     /// key stays here, in memory, for the sitting.
-    private func stopEngineIfIdle() {
-        if !TacitAccount.shared.isOpen, !TacitAccount.shared.isBusy, !depositBusy, !takeOutBusy, !moveBusy, !forceBusy, !giftBusy {
+    func stopEngineIfIdle() {
+        // A quote on show waits in that page for the hold.
+        for waiting in [deposit, takeOut, combining] { if case .quoted = waiting { return } }
+        if !TacitAccount.shared.isOpen, !TacitAccount.shared.isBusy, !StarfishReceive.shared.isBusy, !combineBusy, !depositBusy, !takeOutBusy, !moveBusy, !forceBusy, !giftBusy {
             TacitEngine.shared.stop()
         }
     }
@@ -408,6 +414,11 @@ final class TacitStarfish {
             /// TAC from Tacit's first chain into one of these keys' boxes,
             /// to be finished into Starfish (`finishMove`).
             case tacIn
+            /// Your address for one token, any wallet can pay it, to be
+            /// finished into Starfish (`StarfishReceive`).
+            case paidIn
+            /// Two pieces of a token made one: only its fee leaves.
+            case combine
         }
         /// The spend's id at Starfish's leader; `box:<n>` for a TAC box.
         let id: String
@@ -434,6 +445,14 @@ final class TacitStarfish {
         var toldStuck: Bool? = nil
         /// A send that paid a claim link: the link's number (`Gift`).
         var gift: Int? = nil
+        /// `paidIn`: handed to the relay then, so what it holds is on its way.
+        var finishedAt: Date? = nil
+        /// `paidIn`: tied to your co-signer for Tacit's rewards.
+        var rewards: Bool? = nil
+        /// `paidIn`: whose Starfish it leads to.
+        var coSigner: String? = nil
+        /// `add`: the `paidIn` row it was finished from.
+        var from: String? = nil
     }
 
     private(set) var moves: [Move] = []
@@ -445,7 +464,7 @@ final class TacitStarfish {
         if let data = try? JSONEncoder().encode(moves) { DefaultsWrite.set(data, forKey: Self.movesKey) }
     }
 
-    private func add(_ move: Move) {
+    func add(_ move: Move) {
         moves.removeAll { $0.id == move.id }
         moves.append(move)
         keepMoves()
@@ -470,12 +489,14 @@ final class TacitStarfish {
         case .add where canReclaim(m): return String(localized: "Not taken · Get it back")
         case .tacIn where m.ready != nil: return String(localized: "Ready · Finish moving")
         case .tacIn: return String(localized: "Leaving Tacit for Starfish")
+        case .paidIn: return String(localized: "Arrived · Finish adding")
         case _ where m.forcedAt != nil: return String(localized: "Sent through Ethereum")
         case _ where canForce(m): return String(localized: "Stuck · Send through Ethereum")
         case _ where slow: return String(localized: "Waiting on Starfish's next block")
         case .add: return String(localized: "On its way to Starfish")
         case .takeOut: return String(localized: "On its way back")
         case .send: return String(localized: "Being sent privately")
+        case .combine: return String(localized: "Combining")
         }
     }
 
@@ -483,6 +504,8 @@ final class TacitStarfish {
     func shown(_ m: Move) -> Bool {
         // A link's own row says it, unless it is stuck.
         if m.gift != nil { return canForce(m) || m.forcedAt != nil }
+        // Another co-signer's address waits until it is yours again.
+        if m.kind == .paidIn { return m.ready != nil && !StarfishReceive.onItsWay(m) && m.coSigner == YourAccountFacts.coSigners.first?.lowercased() }
         guard m.kind == .tacIn else { return true }
         if m.ready != nil { return true }
         return TacitOut.shared.leaving.contains { $0.to.lowercased() == m.box?.lowercased() }
@@ -504,6 +527,10 @@ final class TacitStarfish {
                                                     body: String(localized: "Your TAC is ready to finish moving into Starfish"), mark: TacitAccount.name)
                         return
                     }
+                } else if now.kind == .paidIn {
+                    if await StarfishReceive.shared.look(now) { return }
+                    // Given out a while ago: once a wallet pass is enough.
+                    if Date.now.timeIntervalSince(now.at) > 30 * 60 { stopEngineIfIdle(); return }
                 } else if !now.id.hasPrefix("local:"), let s = try? await TacitEngine.shared.starfishStatus(id: now.id) {
                     if s.ok, s.status == "landed" { await landed(now); return }
                     if s.status == "refused" { await refused(now); return }
@@ -514,7 +541,12 @@ final class TacitStarfish {
         }
     }
 
-    private func update(_ id: String, _ change: (inout Move) -> Void) {
+    func drop(_ id: String) {
+        moves.removeAll { $0.id == id }
+        keepMoves()
+    }
+
+    func update(_ id: String, _ change: (inout Move) -> Void) {
         guard let i = moves.firstIndex(where: { $0.id == id }) else { return }
         change(&moves[i])
         keepMoves()
@@ -544,11 +576,13 @@ final class TacitStarfish {
         case .send where m.gift != nil: String(localized: "Your \(amount) link can be claimed")
         case .add: String(localized: "\(amount) is in Starfish")
         case .takeOut: String(localized: "\(amount) left Starfish for your account")
+        case .combine: String(localized: "Your \(m.symbol) in Starfish is combined")
         default: String(localized: "\(amount) sent privately")
         }
         let rowTitle = switch m.kind {
         case .add: String(localized: "Added \(amount) to Starfish")
         case .takeOut: String(localized: "Took \(amount) out of Starfish")
+        case .combine: String(localized: "Combined your \(m.symbol) in Starfish")
         default: String(localized: "Sent \(amount) privately on Starfish")
         }
         landRow(id: m.id, title: rowTitle)
@@ -558,7 +592,7 @@ final class TacitStarfish {
     /// **IN TRANSACTIONS (2026-12-17):** a move that landed stays, as
     /// Tacit's own do: a Wallet row under the private-activity prefix,
     /// once per move, kept to retry if the save fails (`PrivateActivity`).
-    private func landRow(id: String, title: String) {
+    func landRow(id: String, title: String) {
         guard !DemoMode.isActive, let context = SharedStore.live?.mainContext else { return }
         let ref = PrivateMoney.activityPrefix + "starfish-" + id
         guard ((try? context.fetchCount(FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref }))) ?? 0) == 0 else { return }
@@ -571,7 +605,13 @@ final class TacitStarfish {
     private func refused(_ m: Move) async {
         if let n = m.gift { gifts.removeAll { $0.n == n } }
         let amount = Self.amountText(m.amount, m.symbol)
-        if m.kind == .add, m.reclaim != nil {
+        if m.kind == .combine {
+            // Only its fee is in the record: no figure is "where it was".
+            moves.removeAll { $0.id == m.id }
+            keepMoves()
+            await Notifications.outcome(.moveSent, id: "starfish:refused:" + m.id, place: "Starfish",
+                                        body: String(localized: "Starfish didn't combine your \(m.symbol). It stayed as it was"), mark: TacitAccount.name)
+        } else if m.kind == .add, m.reclaim != nil {
             update(m.id) { $0.refused = true }
             await Notifications.outcome(.moveSent, id: "starfish:refused:" + m.id, place: "Starfish",
                                         body: String(localized: "Starfish didn't take your \(amount). Get it back from Tacit's list"), mark: TacitAccount.name)
@@ -641,7 +681,7 @@ final class TacitStarfish {
     var forceBusy: Bool { forcing == .reading || forcing == .sending }
 
     func canForce(_ m: Move) -> Bool {
-        guard m.kind == .takeOut || m.kind == .send, m.forcedAt == nil, !m.landed, !m.refused else { return false }
+        guard m.kind == .takeOut || m.kind == .send || m.kind == .combine, m.forcedAt == nil, !m.landed, !m.refused else { return false }
         guard m.silent == true || Date.now.timeIntervalSince(m.at) > Self.stuckAfter else { return false }
         #if DEBUG
         if DemoMode.isActive || shows { return true }
@@ -654,7 +694,8 @@ final class TacitStarfish {
         guard m.toldStuck != true, m.silent != true, canForce(m) else { return }
         update(m.id) { $0.toldStuck = true }
         await Notifications.outcome(.moveSent, id: "starfish:stuck:" + m.id, place: "Starfish",
-                                    body: String(localized: "Your \(Self.amountText(m.amount, m.symbol)) is stuck in Starfish. You can send it through Ethereum"),
+                                    body: m.kind == .combine ? String(localized: "Combining your \(m.symbol) is stuck. You can send it through Ethereum")
+                                        : String(localized: "Your \(Self.amountText(m.amount, m.symbol)) is stuck in Starfish. You can send it through Ethereum"),
                                     mark: TacitAccount.name)
     }
 
@@ -1045,13 +1086,14 @@ final class TacitStarfish {
 
     /// A new amount: the quote goes, the opened account stays.
     func dropQuotes() {
-        if depositBusy || takeOutBusy { return }
+        if depositBusy || takeOutBusy || combineBusy { return }
         if case .quoted = deposit { deposit = .idle }
         if case .failed = deposit { deposit = .idle }
         stablePlan = nil
         if case .quoted = takeOut { takeOut = .idle }
         if case .failed = takeOut { takeOut = .idle }
         takeOutFits = nil
+        if !combineBusy { canCombine = false; combining = .idle }
         Task { await TacitEngine.shared.starfishDepositCancel() }
     }
 
@@ -1075,6 +1117,8 @@ final class TacitStarfish {
     private(set) var takeOut: Deposit = .idle
     /// After a quote over what you hold with the fee: the most that fits.
     private(set) var takeOutFits: Double?
+    /// The last quote stopped at two pieces: combining them is offered.
+    private(set) var canCombine = false
     @ObservationIgnored private var takeOutTo: String?
     /// The token being taken out, so a failure behind the sheet reopens it.
     @ObservationIgnored private(set) var takeOutSymbol: String?
@@ -1102,11 +1146,12 @@ final class TacitStarfish {
     /// is your public account; a `tacit2:` address or .wei name is a
     /// private send that never leaves Starfish.
     func quoteTakeOut(symbol: String, amount: Double, to: String? = nil, gift: Bool = false, coSigner: String) async {
-        guard !DemoMode.isActive, !takeOutBusy, let mine = YourAccountKey.address, let asset = Self.assets[symbol],
+        guard !DemoMode.isActive, !takeOutBusy, !combineBusy, let mine = YourAccountKey.address, let asset = Self.assets[symbol],
               amount > 0, let units = UInt64(exactly: (amount * 1e8).rounded(.down)), units > 0 else { return }
         let payee = to.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() } ?? mine
         if to != nil, !Self.isStarfishAddress(payee) { takeOut = .failed(String(localized: "That isn't a Starfish address")); return }
         await TacitEngine.shared.starfishDepositCancel()
+        canCombine = false
         do {
             takeOut = .signing
             let root = try await key(coSigner) {}
@@ -1153,6 +1198,7 @@ final class TacitStarfish {
                 return
             }
             takeOutFits = most
+            canCombine = true
             takeOut = .failed(String(localized: "Up to \(Self.amountText(most, symbol)) goes at once. Take the rest after it lands"))
         } catch {
             takeOut = .failed(Self.takeOutWords(error))
@@ -1233,6 +1279,74 @@ final class TacitStarfish {
         }
     }
 
+    // MARK: - Combining (2026-12-23; owner: "do 1, 2, 3")
+
+    /// **WHAT CAME IN SMALL GOES OUT WHOLE.** Starfish spends two pieces of a
+    /// token at a time, so money that arrived in many parts leaves in parts.
+    /// Tacit's own `combine` makes the two largest one, for one fee, and it is
+    /// offered where the limit is met. `quoted`: what the two make.
+    private(set) var combining: Deposit = .idle
+    /// Which token it is about: another's page never shows it.
+    private(set) var combineSymbol = "ETH"
+    /// Its page was put away while it worked.
+    @ObservationIgnored private var combineLeft = false
+
+    func combining(_ symbol: String) -> Deposit { symbol == combineSymbol ? combining : .idle }
+
+    var combineBusy: Bool {
+        switch combining {
+        case .signing, .quoting, .proving, .sending: true
+        default: false
+        }
+    }
+
+    func quoteCombine(symbol: String, coSigner: String) async {
+        guard !DemoMode.isActive, !combineBusy, !takeOutBusy, let asset = Self.assets[symbol] else { return }
+        combineSymbol = symbol
+        combineLeft = false
+        combining = .signing
+        await TacitEngine.shared.starfishDepositCancel()
+        do {
+            let root = try await key(coSigner) {}
+            combining = .quoting
+            let q = try await TacitEngine.shared.starfishCombineStart(root: root, asset: asset)
+            guard let amount = TacitEngineWire.tac(q.amount), let fee = TacitEngineWire.tac(q.fee) else {
+                throw TacitEngineWire.Failure(name: "BadReply", message: "the quote could not be read")
+            }
+            combining = .quoted(arrives: NSDecimalNumber(decimal: amount).doubleValue, fee: NSDecimalNumber(decimal: fee).doubleValue, pays: nil)
+        } catch is CancellationError {
+            combining = .idle
+        } catch {
+            combining = .failed(Self.takeOutWords(error))
+        }
+        if combineLeft { combining = .idle; endTakeOut() }
+    }
+
+    /// Hold: proved here and handed to Starfish's leader. It stays yours and
+    /// stays private; only the fee leaves.
+    func sendCombine() async {
+        guard case .quoted(_, let fee, _) = combining else { return }
+        combining = .proving
+        do {
+            let posted = try await TacitEngine.shared.starfishExitGo()
+            let id = posted.id.isEmpty ? "local:" + UUID().uuidString : posted.id
+            let kept = posted.payload.map { StarfishSpends.keep($0, id: id) } ?? false
+            // One the leader never took is left standing: it may spend other
+            // pieces than these, and its proof is the only way to send it.
+            let silent = posted.silent == true
+            if !silent || kept {
+                add(Move(id: id, kind: .combine, symbol: combineSymbol, amount: fee, at: .now, silent: silent ? true : nil))
+            }
+            if silent { throw TacitEngineWire.Failure(name: "Silent", message: "Starfish's leader did not answer") }
+            combining = .sent
+        } catch {
+            await TacitEngine.shared.starfishDepositCancel()
+            combining = error is CancellationError ? .idle : .failed(Self.takeOutWords(error))
+        }
+        if combineLeft { combining = .idle; canCombine = false }
+        stopEngineIfIdle()
+    }
+
     /// Proving, then handing it to Starfish's leader.
     @MainActor static var takeOutPlan: PrivateSendSteps.Plan {
         PrivateSendSteps.Plan(steps: [
@@ -1247,9 +1361,12 @@ final class TacitStarfish {
     }
 
     func endTakeOut() {
-        if takeOutBusy { return }
+        if combineBusy { combineLeft = true }
+        if takeOutBusy || combineBusy { return }
         takeOut = .idle
         takeOutFits = nil
+        canCombine = false
+        combining = .idle
         giftLink = nil
         Task { await TacitEngine.shared.starfishDepositCancel(); stopEngineIfIdle() }
     }
@@ -1443,6 +1560,7 @@ final class TacitStarfish {
     }
 
     func forget() {
+        StarfishReceive.shared.forget()
         moves = []
         keepMoves()
         kept = nil
@@ -1513,6 +1631,16 @@ final class TacitStarfish {
     /// `-starfishOpen force`: the page quoted at the escrow measured
     /// 2026-12-21, nothing sent.
     func sampleForce() { forcing = .quoted(escrow: 0.0013001, network: 0.00045) }
+
+    /// `-starfishCombineSample YES|quoted`: Take out stopped at two amounts,
+    /// Combine offered or quoted.
+    func sampleCombine(_ symbol: String, quoted: Bool) {
+        canCombine = true
+        takeOutFits = 0.02
+        takeOut = .failed(String(localized: "Up to \(Self.amountText(0.02, symbol)) goes at once. Take the rest after it lands"))
+        combineSymbol = symbol
+        if quoted { combining = .quoted(arrives: 0.0199, fee: 0.00016, pays: nil) }
+    }
 
     /// `-starfishMoveSample finish`: the finish page, nothing sent.
     func sampleMove(_ how: String) {

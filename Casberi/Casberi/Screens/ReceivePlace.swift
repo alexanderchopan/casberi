@@ -428,6 +428,8 @@ struct ReceiveTacitPlace: View {
     let addresses: [Address]
     let copiedPlace: String?
     let copy: (Address) -> Void
+    /// Starfish's own address for any wallet, made on its page; nil for none.
+    var starfish: (() -> Void)? = nil
     /// The amount typed for a request, as Tacit writes TAC.
     @State private var requestTAC = ""
     @FocusState private var amountFocused: Bool
@@ -463,6 +465,28 @@ struct ReceiveTacitPlace: View {
                 }
                 .buttonStyle(RowPress())
                 .accessibilityLabel(Text("Copy the Tacit address for \(ReceiveWords.name(item.place))"))
+            }
+            if let starfish {
+                Button {
+                    DSHaptic.tap()
+                    starfish()
+                } label: {
+                    HStack(spacing: DS.Space.s2) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Starfish · from any wallet").dsText(.label15).foregroundStyle(DS.textPrimary).lineLimit(1)
+                            Text("An address for each token").dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        Spacer(minLength: DS.Space.s2)
+                        Text("Get").dsText(.body20).fontWeight(onCard ? .semibold : nil)
+                            .foregroundStyle(onCard ? DS.textPrimary : DS.moveInk)
+                    }
+                    .padding(.vertical, DS.Space.s1)
+                    .frame(minHeight: DSFeed.headHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(RowPress())
+                .accessibilityElement(children: .combine)
             }
             if let whole = TacitAccount.shared.reading?.tacitAddress, !DemoMode.isActive || TacitWalk.on {
                 requestRow(whole)

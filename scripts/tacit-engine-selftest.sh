@@ -225,11 +225,27 @@ has "$SF" ".balances()" "Starfish is no longer read by its balances"
 for verb in "signTypedData" "signErc2612" "signDigest" "registerAtStart" ".force(" ".register(" ".exodus(" ".newBox(" ".reclaim(" ".exitAndCall(" ".freeze(" "'/spend'" "sendChainTx"; do
   hasnt "$SF" "$verb" "Starfish is handed $verb"
 done
-[[ "$(grep -oE "(\bwallet|forRoot\(rootOf\(root\)\))\.[a-zA-Z]+\(" "$SF" | sed 's/.*\.//' | sort -u | tr -d '\n')" == "address(balances(benchmark(deposit(notes(send(shortAddress(view(" ]] || fail "Starfish's wallet is asked for something new"
+[[ "$(grep -oE "(\bwallet|forRoot\(rootOf\(root\)\))\.[a-zA-Z]+\(" "$SF" | sed 's/.*\.//' | sort -u | tr -d '\n')" == "address(balances(benchmark(combine(deposit(notes(send(shortAddress(view(" ]] || fail "Starfish's wallet is asked for something new"
 has "$SF" "if (!DEPOSIT_ASSETS.has(Number(asset))) throw" "a Starfish deposit is not held to its tokens"
 # The move from Tacit's first chain, walked for the probe (2026-12-18): the one
 # `.completeBox(` here, stopped at its proof, and its door refuses any send.
-[[ "$(grep -c '\.completeBox(' "$SF")" == 1 ]] || fail "Starfish's wallet completes a box outside the probe's dry run"
+# The other is an address any wallet can pay, finished (2026-12-23).
+[[ "$(grep -c '\.completeBox(' "$SF")" == 2 ]] || fail "Starfish's wallet completes a box from somewhere new"
+grep -A45 "^export async function starfishReceiveFinish" "$SF" | grep -qF "w.completeBox(n, id, units, {" || fail "a paid address is not finished in starfishReceiveFinish"
+has "$SF" "if (quote.tip > BigInt(maxTip)) throw" "the relay may take more than the page showed"
+has "$SF" "String(info.refund).toLowerCase() === address && BigInt(info.fee) <= BigInt(maxFee)," "a finished address may pay back elsewhere, or a fee over the page's"
+has "$SF" "const RECEIVE_BASE = 0x43420000, REWARDS_BASE = 0x43520000;" "the addresses already given out would not be found again"
+RCV="$M/StarfishReceive.swift"
+has "$RCV" '"Tacit Starfish points\nDeposits from box \(box.lowercased()) count for \(address.lowercased())"' "Tacit's rewards message changed: the service would refuse the signature"
+has "$RCV" "if rewards { try await link(state.next.address, coSigner: coSigner) }" "an address is tied to your co-signer without the choice, or after it is shown"
+[[ "$(grep -c "bindURL" "$RCV")" == 2 ]] || fail "Tacit's rewards service is asked from somewhere new"
+has "$RCV" 'IngestSupport.sendRequest(request, service: Self.service)' "the rewards request leaves the declared door"
+has "Casberi/Casberi/Screens/StarfishReceiveSheet.swift" "@State private var rewards = false" "Tacit's rewards are on before you choose them"
+has "$M/TacitPocket.swift" "digest: TacitIdentity.digest(of: message), signer: coSigner," "the rewards signature is not checked against your co-signer"
+grep -B6 "starfishReceiveSend()) == false" "$RCV" | grep -qF "reclaim: made.reclaim, from: id" || fail "a finish leaves before its record is kept"
+grep -A3 "starfishReceiveSend()) == false" "$RCV" | grep -qF "finishedAt = nil" || fail "a refused finish leaves the money marked as on its way"
+grep -A6 "^export async function starfishReceiveBox" "$SF" | grep -qF "receiveBox(reader(nodes)" || fail "a look in the background resets a deposit under way"
+has "Casberi/Casberi/Screens/StarfishReceiveSheet.swift" "receive.symbol == symbol ? receive.phase" "one token's address is shown as another's"
 has "$SF" "if (stage === 'proof') { proof = info; if (info?.fits !== false) throw stop; }" "the move's dry run does not stop at its proof"
 has "$SF" "submit: async () => { throw stop; }," "the move's dry run hands its completion on"
 has "$SF" "const SENDS = /\/spend\b|\/forced\b|\/starfish-move\/complete|eth_sendRawTransaction|eth_sendTransaction/;" "the move's dry run lets a send through its door"
@@ -280,6 +296,7 @@ if command -v node >/dev/null; then
   (cd tools/tacit-engine && node test/fingerprint.mjs --check >/dev/null) || fail "the pinned Tacit code derives different addresses from the same keys"
 fi
 if [[ -d tools/tacit-engine/node_modules/esbuild ]]; then
+  (cd tools/tacit-engine && node test/receive.mjs) || fail "an address given out is not found again, or a paid one is given twice"
   (cd tools/tacit-engine && node build.mjs --check >/dev/null) || fail "tacit-engine.js is not what tools/tacit-engine builds"
   print "  ok   the bundle reproduces from the pinned wallet"
 fi

@@ -470,6 +470,41 @@ final class TacitEngine: NSObject {
         return try await call(.starfishBox, Wire.StarfishBoxAsk(nodes: nodes, address: address), as: Wire.StarfishBox.self)
     }
 
+    /// The two largest pieces of a token, to be made one: quoted, then proved
+    /// and handed over by `starfishExitGo`.
+    func starfishCombineStart(root: [UInt8], asset: Int) async throws -> Wire.StarfishCombineQuote {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishCombineStart, Wire.StarfishCombineAsk(root: ask.root, nodes: ask.nodes, asset: asset),
+                              as: Wire.StarfishCombineQuote.self)
+    }
+
+    /// The address any wallet can pay for `asset`, and those already paid.
+    func starfishReceiveState(root: [UInt8], asset: Int, rewards: Bool) async throws -> Wire.StarfishMoveState {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishReceiveState, Wire.StarfishReceiveAsk(root: ask.root, nodes: ask.nodes, asset: asset, rewards: rewards),
+                              as: Wire.StarfishMoveState.self)
+    }
+
+    /// What one of those addresses holds, with no key.
+    func starfishReceiveBox(asset: Int, address: String) async throws -> Wire.StarfishBox {
+        let nodes = OwnNodeStore.settings.address(for: 1).map { [$0] } ?? Self.starfishNodes
+        return try await call(.starfishReceiveBox, Wire.StarfishReceiveBoxAsk(nodes: nodes, asset: asset, address: address), as: Wire.StarfishBox.self)
+    }
+
+    /// Address `n`'s money proved into Starfish, at most `maxTip` to the
+    /// relay and `maxFee` to Starfish. Nothing leaves until
+    /// `starfishReceiveSend`, so its record is kept first.
+    func starfishReceiveFinish(root: [UInt8], asset: Int, n: Int, maxTip: String, maxFee: String) async throws -> Wire.StarfishReceived {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishReceiveFinish, Wire.StarfishReceiveFinishAsk(root: ask.root, nodes: ask.nodes, asset: asset, n: n, maxTip: maxTip, maxFee: maxFee),
+                              as: Wire.StarfishReceived.self)
+    }
+
+    /// The one just proved, to Tacit's relay.
+    func starfishReceiveSend() async throws -> Bool {
+        try await call(.starfishReceiveSend, Wire.Empty(), as: Wire.StarfishReceiveSent.self).sent
+    }
+
     /// How long this phone takes to prove a Starfish spend; nothing is sent.
     func starfishTime(root: [UInt8]) async throws -> Wire.StarfishTime {
         try await call(.starfishTime, starfishAsk(root), as: Wire.StarfishTime.self)

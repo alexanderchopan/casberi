@@ -1,6 +1,34 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ arrived. Finish adding it to Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegaron %@. Termina de añadirlo a Starfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已到账。完成添加到 Starfish"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が届きました。Starfishへの追加を完了してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 도착. Starfish에 추가를 마치세요"
+          }
+        }
+      }
+    },
     "%@ can't be made private." : {
       "localizations" : {
         "es" : {
@@ -819,6 +847,146 @@
         }
       }
     },
+    "Anyone can see this address belongs to your co-signer. You claim the TAC at tacit.finance." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquiera puede ver que esta dirección es de tu cofirmante. Reclamas el TAC en tacit.finance."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何人都能看到这个地址属于你的共同签署人。你在 tacit.finance 领取 TAC。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアドレスが共同署名者のものだと誰でも見られます。TACはtacit.financeで受け取ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 주소가 공동 서명자의 것임을 누구나 볼 수 있습니다. TAC는 tacit.finance에서 받습니다."
+          }
+        }
+      }
+    },
+    "Pay from any wallet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paga desde cualquier billetera"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从任何钱包付款"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのウォレットからでも払えます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 지갑에서 보내기"
+          }
+        }
+      }
+    },
+    "An address of its own" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su propia dirección"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有自己的地址"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "専用のアドレス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전용 주소"
+          }
+        }
+      }
+    },
+    "An address for each token" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una dirección para cada token"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每种代币一个地址"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トークンごとに1つのアドレス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "토큰마다 주소 하나"
+          }
+        }
+      }
+    },
+    "Arrived · Finish adding" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegó · Termina de añadirlo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已到账 · 完成添加"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "届きました · 追加を完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도착함 · 추가 마치기"
+          }
+        }
+      }
+    },
     "By when?" : {
       "localizations" : {
         "es" : {
@@ -1587,6 +1755,146 @@
         }
       }
     },
+    "Combine your %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combina tu %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并你的 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@をまとめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 합치기"
+          }
+        }
+      }
+    },
+    "Combine it first" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combínalo primero"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先合并"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先にまとめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 합치기"
+          }
+        }
+      }
+    },
+    "Combining your %@ is stuck. You can send it through Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La combinación de tu %@ está atascada. Puedes enviarla por Ethereum"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 %@ 合并卡住了，可以通过 Ethereum 发送"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@をまとめる処理が止まっています。Ethereum経由で送れます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 합치기가 멈췄습니다. Ethereum을 통해 보낼 수 있습니다"
+          }
+        }
+      }
+    },
+    "Combined your %@ in Starfish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinaste tu %@ en Starfish"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已合并你在 Starfish 的 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishの%@をまとめました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish의 %@을(를) 합침"
+          }
+        }
+      }
+    },
+    "Combining" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combinando"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "合并中"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まとめています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "합치는 중"
+          }
+        }
+      }
+    },
     "Coming back" : {
       "localizations" : {
         "es" : {
@@ -1723,6 +2031,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "忽略"
+          }
+        }
+      }
+    },
+    "Earn Tacit's rewards" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gana las recompensas de Tacit"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "赚取 Tacit 奖励"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitの報酬を受け取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 보상 받기"
           }
         }
       }
@@ -2251,6 +2587,34 @@
         }
       }
     },
+    "Get" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받기"
+          }
+        }
+      }
+    },
     "Get back from Starfish" : {
       "localizations" : {
         "es" : {
@@ -2275,6 +2639,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish에서 되찾기"
+          }
+        }
+      }
+    },
+    "Get the address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener la dirección"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取地址"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスを取得"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소 받기"
           }
         }
       }
@@ -2443,6 +2835,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隐藏于"
+          }
+        }
+      }
+    },
+    "Hold to combine" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén para combinar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住以合并"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押しでまとめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "길게 눌러 합치기"
           }
         }
       }
@@ -3663,6 +4083,34 @@
         }
       }
     },
+    "Nothing is waiting there now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no hay nada esperando ahí"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那里现在没有等待的款项"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そこには今何もありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 그곳에는 기다리는 것이 없습니다"
+          }
+        }
+      }
+    },
     "Nothing set yet" : {
       "localizations" : {
         "es" : {
@@ -3883,6 +4331,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish 주소 붙여넣기"
+          }
+        }
+      }
+    },
+    "Pay it from your account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Págala desde tu cuenta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从你的账户付款"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のアカウントから払う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 계정에서 보내기"
           }
         }
       }
@@ -4167,6 +4643,62 @@
         }
       }
     },
+    "Send only %@, on Ethereum. Anything else may be lost." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía solo %@, en Ethereum. Cualquier otra cosa puede perderse."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只能在 Ethereum 上发送 %@，其他任何资产都可能丢失。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum上の%@だけを送ってください。それ以外は失われることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum의 %@만 보내세요. 다른 것은 잃을 수 있습니다."
+          }
+        }
+      }
+    },
+    "Send at least" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envía al menos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "至少发送"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最低送金額"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최소 보낼 금액"
+          }
+        }
+      }
+    },
     "Send the link to your computer" : {
       "localizations" : {
         "es" : {
@@ -4363,6 +4895,34 @@
         }
       }
     },
+    "Share address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir dirección"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享地址"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスを共有"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소 공유"
+          }
+        }
+      }
+    },
     "Show the link" : {
       "localizations" : {
         "es" : {
@@ -4503,6 +5063,34 @@
         }
       }
     },
+    "Starfish didn't combine your %@. It stayed as it was" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish no combinó tu %@. Se quedó como estaba"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 没有合并你的 %@，它保持原样"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishは%@をまとめませんでした。元のままです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish가 %@을(를) 합치지 않았습니다. 그대로 있습니다"
+          }
+        }
+      }
+    },
     "Starfish didn't take it. Your %@ stayed where it was" : {
       "localizations" : {
         "es" : {
@@ -4615,6 +5203,34 @@
         }
       }
     },
+    "Starfish has room for %@ right now. Your money waits at its address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish tiene espacio para %@ ahora mismo. Tu dinero espera en su dirección"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 目前还能容纳 %@。你的钱在它的地址上等待"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishの空きは今%@です。お金はそのアドレスで待っています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish에 지금 %@만큼 자리가 있습니다. 돈은 그 주소에서 기다립니다"
+          }
+        }
+      }
+    },
     "Starfish has room for %@ right now. Your TAC waits in its box" : {
       "localizations" : {
         "es" : {
@@ -4639,6 +5255,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish에 지금 %@까지 넣을 수 있습니다. TAC는 상자에서 기다립니다"
+          }
+        }
+      }
+    },
+    "Starfish is finishing another move. Try again in a minute" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish está terminando otro movimiento. Inténtalo en un minuto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 正在完成另一笔操作，请一分钟后重试"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishは別の移動を処理中です。1分後にもう一度試してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish가 다른 이동을 마치는 중입니다. 1분 뒤 다시 시도하세요"
           }
         }
       }
@@ -4727,6 +5371,34 @@
         }
       }
     },
+    "Starfish · from any wallet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish · desde cualquier billetera"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish · 来自任何钱包"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish · どのウォレットからでも"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish · 모든 지갑에서"
+          }
+        }
+      }
+    },
     "Starfish · Lido's rate, privately" : {
       "localizations" : {
         "es" : {
@@ -4779,6 +5451,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish 费用"
+          }
+        }
+      }
+    },
+    "Starfish's fee went up. Review it again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comisión de Starfish subió. Revísalo de nuevo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 的费用上涨了，请重新查看"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishの手数料が上がりました。もう一度確認してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 수수료가 올랐습니다. 다시 확인하세요"
           }
         }
       }
@@ -5091,6 +5791,34 @@
         }
       }
     },
+    "Tacit's relay didn't take it. Your money is still at its address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El relay de Tacit no lo aceptó. Tu dinero sigue en su dirección"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 的中继没有接受。你的钱仍在它的地址上"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitのリレーが受け付けませんでした。お金はまだそのアドレスにあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 릴레이가 받지 않았습니다. 돈은 아직 그 주소에 있습니다"
+          }
+        }
+      }
+    },
     "Tacit's relay isn't taking moves right now" : {
       "localizations" : {
         "es" : {
@@ -5115,6 +5843,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "지금 Tacit 릴레이가 이동을 받지 않습니다"
+          }
+        }
+      }
+    },
+    "Tacit's rewards, for your co-signer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las recompensas de Tacit, para tu cofirmante"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 奖励，归你的共同签署人"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitの報酬（共同署名者に）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 보상, 공동 서명자에게"
+          }
+        }
+      }
+    },
+    "Tacit's rewards didn't answer. Try again, or turn rewards off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las recompensas de Tacit no respondieron. Inténtalo de nuevo o desactívalas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 奖励没有响应。请重试或关闭奖励"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitの報酬が応答しませんでした。もう一度試すか、報酬をオフにしてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 보상이 응답하지 않았습니다. 다시 시도하거나 보상을 끄세요"
           }
         }
       }
@@ -5283,6 +6067,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "无法读取此链接"
+          }
+        }
+      }
+    },
+    "The payment in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pago de entrada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "转入的付款"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入金"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "들어오는 결제"
+          }
+        }
+      }
+    },
+    "The relay's fee went up. Review it again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comisión del relay subió. Revísalo de nuevo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中继费用上涨了，请重新查看"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リレーの手数料が上がりました。もう一度確認してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "릴레이 수수료가 올랐습니다. 다시 확인하세요"
           }
         }
       }
@@ -5987,6 +6827,34 @@
         }
       }
     },
+    "Too little %@ arrived to pay the fees. Send more to the same address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegó muy poco %@ para pagar las comisiones. Envía más a la misma dirección"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到账的 %@ 太少，不够支付费用。请向同一地址再转一些"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "届いた%@が少なく、手数料を払えません。同じアドレスに追加で送ってください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "도착한 %@이(가) 적어 수수료를 낼 수 없습니다. 같은 주소로 더 보내세요"
+          }
+        }
+      }
+    },
     "Too little to claim privately after its gas." : {
       "localizations" : {
         "es" : {
@@ -6469,6 +7337,90 @@
         }
       }
     },
+    "You finish adding it here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminas de añadirlo aquí"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在这里完成添加"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここで追加を完了します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기서 추가를 마칩니다"
+          }
+        }
+      }
+    },
+    "Your %@ address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu dirección de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 %@ 地址"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のアドレス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 %@ 주소"
+          }
+        }
+      }
+    },
+    "Your %@ in Starfish is combined" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu %@ en Starfish está combinado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在 Starfish 的 %@ 已合并"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishの%@をまとめました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish의 %@을(를) 합쳤습니다"
+          }
+        }
+      }
+    },
     "Your %@ is on %@. To make it private, move it to Ethereum first." : {
       "localizations" : {
         "es" : {
@@ -6605,6 +7557,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的账户及其地址"
+          }
+        }
+      }
+    },
+    "Your co-signer turns on Tacit's rewards" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cofirmante activa las recompensas de Tacit"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的共同签署人开启 Tacit 奖励"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共同署名者がTacitの報酬をオンにします"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공동 서명자가 Tacit 보상을 켭니다"
+          }
+        }
+      }
+    },
+    "Your co-signer's address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección de tu cofirmante"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的共同签署人的地址"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共同署名者のアドレス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공동 서명자의 주소"
           }
         }
       }
@@ -264298,6 +265306,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 Tacit 账户没有打开。请重试"
+          }
+        }
+      }
+    },
+    "Your two largest amounts become" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus dos cantidades mayores pasan a ser"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你最大的两笔将变成"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きい2つの金額はこうなります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가장 큰 두 금액이 이렇게 됩니다"
           }
         }
       }

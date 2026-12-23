@@ -457,6 +457,15 @@ enum NetworkReach {
                          "rpc.mevblocker.io", "rpc.mainnet.chain.robinhood.com"],
                  credentialed: false,
                  throughTor: true),
+        // **TACIT'S REWARDS, ONLY IF YOU TURN THEM ON (2026-12-23).** The
+        // one request that names your co-signer to Tacit, so it stands apart
+        // from the engine, whose reads name nobody.
+        Endpoint(service: "Tacit rewards",
+                 reach: .whenConnected(bridge: "Tacit"),
+                 purpose: "Only when you turn on Tacit's rewards for a Starfish address: sends that address, your co-signer's address and your co-signer's signature to Tacit's rewards service, so deposits from it earn TAC. The two addresses are then tied together where anyone can see it, for good. Never asked otherwise.",
+                 hosts: ["tacit-points.onrender.com"],
+                 credentialed: false,
+                 throughTor: true),
         // The Railgun engine (prd §1713; in every build since §1721):
         // Railgun's open wallet SDK in a hidden web view, the Privacy Pools
         // engine's pattern. The page can reach no

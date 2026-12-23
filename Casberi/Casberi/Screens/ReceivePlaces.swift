@@ -143,7 +143,13 @@ struct ReceivePlaces: View {
                             front: shared, first: stack.first == "tacit", position: at("tacit"),
                             arrival: news("tacit"), copy: paid.map { item in { copyTacit(item) } },
                             copied: copied == ReceiveWords.Place.tacitDeposit.rawValue, deal: deal("tacit")) {
-                    ReceiveTacitPlace(addresses: lines, copiedPlace: copied, copy: copyTacit)
+                    ReceiveTacitPlace(addresses: lines, copiedPlace: copied, copy: copyTacit,
+                                      // Your co-signer's Starfish keys make it.
+                                      starfish: YourAccountFacts.coSigners.isEmpty && !TacitStarfish.shared.shows ? nil : {
+                                          chrome.moveStarfishReceive = "ETH"
+                                          chrome.moveMenu = false
+                                          chrome.moveTray = true
+                                      })
                 }
             }
             ReceiveTitleCard(String(localized: "Private"), figure: pocketFrom?.privateUSD ?? home?.privateUSD, deal: deal("private"),

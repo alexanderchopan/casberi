@@ -39,23 +39,25 @@ struct StarfishTakeOutSheet: View {
     private var typed: Double? { Double(amount.replacingOccurrences(of: ",", with: ".")) }
     private var held: Double { starfish.reading?.held.first { $0.symbol == symbol }?.amount ?? 0 }
     private var price: Double? { starfish.usd(TacitStarfish.Coin(symbol: symbol, amount: 1)) }
+    private var combining: TacitStarfish.Deposit { starfish.combining(symbol) }
+    private var busy: Bool { starfish.takeOutBusy || starfish.combineBusy }
     private var tooMuch: Bool { (typed ?? 0) > held }
     /// What Max means: what you hold, as Tacit's take-back's keys say it.
     private var most: Double { held }
 
     var body: some View {
-        MoveReceiptDeck(title: isSend ? String(localized: "Send") : String(localized: "Take out"), inTray: true, backDisabled: starfish.takeOutBusy,
+        MoveReceiptDeck(title: isSend ? String(localized: "Send") : String(localized: "Take out"), inTray: true, backDisabled: busy,
                         paper: open == nil, back: {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
             }
         }, lines: {
-            MoveReceiptSteps(steps: deckSteps, disabled: starfish.takeOutBusy)
+            MoveReceiptSteps(steps: deckSteps, disabled: busy)
         }, content: {
             Group {
-                if open == .to, !starfish.takeOutBusy {
+                if open == .to, !busy {
                     MoveDeckScroll { toList }.padding(.horizontal, MovePad.inset)
-                } else if open == .amount, !starfish.takeOutBusy {
+                } else if open == .amount, !busy {
                     MoveDeckKeys {
                         MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
                             let text = TacitShieldSheet.maxText(most * Double(p) / 100)
@@ -106,6 +108,7 @@ struct StarfishTakeOutSheet: View {
             open = nil
             try? await Task.sleep(for: .milliseconds(400))
             starfish.sampleQuote(takeOut: symbol, amount: n)
+            if let how = UserDefaults.standard.string(forKey: "starfishCombineSample") { starfish.sampleCombine(symbol, quoted: how == "quoted") }
         }
         #endif
         .onDisappear {
@@ -227,12 +230,18 @@ struct StarfishTakeOutSheet: View {
 
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(title: String(localized: "This send"), facts: quotedFacts + [
-                MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
-            ])
-            if case .failed(let why) = starfish.takeOut {
+            if combining != .idle { combineFacts } else {
+                MoveDeckFacts(title: String(localized: "This send"), facts: quotedFacts + [
+                    MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
+                ])
+            }
+            if case .failed(let why) = combining == .idle ? starfish.takeOut : combining {
                 Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if starfish.canCombine, combining == .idle {
+                DSDoorRow(icon: "plus", title: Text("Combine it first")) { combine() }
+                    .disabled(coSigner == nil)
             }
             // Paid: the link, to give. Its row under Tacit has it again.
             if case .sent = starfish.takeOut, let url = starfish.giftLink {
@@ -256,6 +265,23 @@ struct StarfishTakeOutSheet: View {
         }
     }
 
+    /// Starfish sends two amounts of a token at once, so the two largest are
+    /// made one. It stays yours, in Starfish; only the fee leaves.
+    @ViewBuilder private var combineFacts: some View {
+        MoveDeckFacts(title: String(localized: "Combine your \(symbol)"), facts: {
+            guard case .quoted(let makes, let fee, _) = combining else { return [] }
+            return [
+                .init(name: String(localized: "Your two largest amounts become"), value: text(makes), lead: .token(symbol)),
+                .init(name: String(localized: "Fee"), value: text(fee), lead: .symbol("dollarsign")),
+            ]
+        }() + [.init(name: String(localized: "Ready"), value: starfish.arrives, lead: .symbol("clock.fill"))])
+    }
+
+    private func combine() {
+        guard let coSigner else { return }
+        Task { await starfish.quoteCombine(symbol: symbol, coSigner: coSigner) }
+    }
+
     private var quotedFacts: [MoveDeckFacts.Fact] {
         guard case .quoted(let arrives, let fee, _) = starfish.takeOut else { return [] }
         return [
@@ -269,6 +295,30 @@ struct StarfishTakeOutSheet: View {
     }
 
     @ViewBuilder private var foot: some View {
+        if combining != .idle { combineFoot } else { takeOutFoot }
+    }
+
+    @ViewBuilder private var combineFoot: some View {
+        switch combining {
+        case .idle: EmptyView()
+        case .signing:
+            MoveFootWord(word: starfish.holdsKey ? String(localized: "Reading the fee…") : String(localized: "Waiting on your co-signer"), ink: DS.textSecondary)
+        case .quoting:
+            MoveFootWord(word: String(localized: "Reading the fee…"), ink: DS.textSecondary)
+        case .quoted:
+            MoveHoldWord(word: String(localized: "Hold to combine"), enabled: true) { Task { await starfish.sendCombine() } }
+        case .proving, .sending:
+            MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
+        case .sent:
+            MoveFootWord(word: String(localized: "Done")) {
+                if let leave { leave() } else { dismiss() }
+            }
+        case .failed:
+            MoveFootWord(word: String(localized: "Try again")) { combine() }
+        }
+    }
+
+    @ViewBuilder private var takeOutFoot: some View {
         switch starfish.takeOut {
         case .idle:
             if DemoMode.isActive {
