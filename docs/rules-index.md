@@ -188,7 +188,7 @@ Moved from `.claude/CLAUDE.md` word for word (2026-12-18). Each line points to i
 
 ## Website (casberi.app)
 
-- **RULE: every app added to the catalog also lands on the website in the same session** — a `#catalog` cell and an `.ai-<name>` background (the hero marquee is gone, 2026-12-22) — then bump the `?v=` cache-busters and commit: a push to main that touches `website/` publishes it to casberi.app through GitHub Pages (`.github/workflows/pages.yml`) → docs/website.md
+- **RULE: every app added to the catalog also lands on the website in the same session** — a `#catalog` cell and an `.ai-<name>` background in `home.css` and `styles.css` (the hero marquee is gone, 2026-12-22) — then bump the `?v=` cache-busters and commit: a push to main that touches `website/` publishes it to casberi.app through GitHub Pages (`.github/workflows/pages.yml`) → docs/website.md
 - **RULE: `BridgeCatalog.offers` is the single source of truth for the app catalog, the website catalog and the onboarding marquee**, enforced by `scripts/catalog-sync.sh`; a marquee name must equal its offer name exactly → docs/website.md
 - **RULE: a new bridge is not done until its API hosts are in `Model/NetworkReach.swift`** (prd §205). `network-reach-audit.sh` is a ship gate. A host built at runtime names a declared family; a host the person types names its service through `NetworkLedger.record(host:as:)`. Its `.whenConnected(bridge:)` is the CATALOG NAME, never the seat id, and a keyless rider says `credentialed: false` (prd §1163, `bridge-health-selftest.sh`) → docs/verify.md
 - **RULE: website icons are inlined as base64 data URIs — never hot-link a remote image** → docs/website.md

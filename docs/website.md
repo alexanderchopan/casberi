@@ -42,3 +42,12 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
   left; the line before Claim and the line after say both figures.
 - No analytics, cookies or storage; the key leaves the address bar on load.
   `scripts/claim-links-selftest.sh` holds all of this.
+
+## The home page says its one line, a part at a time (2026-12-23)
+
+- RULING (owner): the page is the hero with a large film and no words over it, then **Links accounts.**, **Shows balances.** and **Moves money privately.**, then the close. This replaces "What it works with." as a heading; the three lists (Links, Moves through, Sends to) stay, every app with its tile and its name.
+- **Shows balances** lists every account by name under the total, Apple Cash included, because the accounts are what the balance is. The rows must add up to the figure for All, Linked, Private and Public; `home.js` sums the rows, so change the figure in `index.html` with them.
+- **Moves money privately** is the app's Make private thread, because private means more than a hidden sender: each place shows which of five facts (who paid, what you hold, who got it, how much, what you did) it hides. The answers are copied from `Model/PrivatePlaces.swift` and the Privacy section of `docs.html`; when either changes, change `F` and `P` in `home.js`. Live rates and fees are never quoted. Tacit is not in the thread: nothing written says what it hides.
+- The page has its own `home.css` and `home.js`; `styles.css` is the docs page's. So an app added to the catalog needs its `.ai-<name>` in BOTH sheets, and a bump of both `?v=`. The font is `figtree-20261223.woff2`, served from the site.
+- Set the film column's width outright. Safari otherwise reserves the video's own width and squeezes the headline, which Chrome does not show.
+- The film is `videos/story-75-quiet.mp4`, rendered from `mockups/reel-styles/social/film-v75-quiet.html` (local only).

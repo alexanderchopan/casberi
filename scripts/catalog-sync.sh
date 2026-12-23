@@ -153,9 +153,8 @@ fi
 [ -z "$docs_missing$docs_extra" ] && say "  ✓ in sync"
 
 # === Check 1c: the app COUNT on the home page is the real one ============
-# The no-JS fallback. `app.js` derives it at runtime from the shelf, so this
-# only pins the server-rendered number — but that number is what a crawler and
-# a JS-less visitor read, and it is the one that was wrong.
+# The number is written in the page and nothing derives it at runtime (since
+# 2026-12-23), so this is the only thing that keeps it true.
 # The claim is "100+" — rounded DOWN to a ten, so it stays true as seats are
 # added and can never over-promise. Checked as: the stated ten must be the
 # shelf's own floor. A stated 100+ over a 99-cell shelf is a lie; over 109 it
