@@ -980,6 +980,15 @@ read and write in place; a voice note is its player over its words. Checklists,
 a sketch, a lock. Typed text in the composer never saves; notes are the one
 place you write.
 
+**A note on a thing (owner, 2026-12-23).** A transaction, a contact and an app
+each take one note, written in place on its own sheet or page: one line, "Add
+a note" until you write it. It is a field on the thing, kept on this device,
+never sent and never on the chain; it is not a memo. A token, your own account
+and a subscription follow the same way. Ruled, not yet built: Notes sorts by
+what a note is about (Transactions, People, Tokens, Apps, your own) in place of
+Folders, and lists these beside the notes you write. The Settings row stays as
+the one place that shows all of them.
+
 ### Things
 Anything that lands (a payment, a payout, a charge, a note) opens as a sheet
 with its own head, the words the app holds, and the doors to its source. Nothing

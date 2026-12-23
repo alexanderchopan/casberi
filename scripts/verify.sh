@@ -3067,6 +3067,9 @@ harness "Save-coalescer self-test" "22 assertions, 5 mutations, 7 drift guards �
 # lit for an agent the page shut out, a second removal verb creeping back, or
 # the reader filter wired at the candidates and not at the tool snapshot.
 harness "Account-page self-test" "6 mutations, 12 drift guards — the account page's words, order, note, and who-may-read list" "scripts/account-page-selftest.sh" "the account-page self-test failed — run scripts/account-page-selftest.sh"
+# One note per transaction, one line, removed when blank, never on a record
+# with no ref.
+harness "Transaction-notes self-test" "9 checks, 4 mutations — a transaction's note is one line, replaced not stacked, gone when blank" "scripts/transaction-notes-selftest.sh" "the transaction-notes self-test failed — run scripts/transaction-notes-selftest.sh"
 
 # The working copy's own sync (scripts/repo-sync.sh). Two opposite behaviours,
 # and either one failing is silent by nature: it must fast-forward a clean stale

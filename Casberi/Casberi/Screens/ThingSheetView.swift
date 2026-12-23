@@ -614,6 +614,13 @@ struct ThingSheetView: View {
                         // A flagged transfer keeps nothing up (prd §1377): no Save
                         // or Follow for whoever sent it, no copy of its link.
                         moneyFactRows(moneyReceipt)
+                        // Your note, under the paper (2026-12-23). A flagged
+                        // transfer keeps nothing up, a note included.
+                        if moneyFlag == nil, let ref = thing.sourceRef, !ref.isEmpty {
+                            TransactionNoteRow(ref: ref)
+                                .padding(.top, DS.Space.s3)
+                                .settleIn(delay: 0.07)
+                        }
                         VerbDial(thing: thing, verbs: moneyFlag == nil ? walletVerbs : flaggedVerbs,
                                  onVerb: runVerb, onName: nil,
                                  keep: moneyFlag == nil ? moneyKeep : nil)
