@@ -72,16 +72,40 @@ enum WidgetChrome {
 /// one black tile on it — so those modes get nothing, and the system's
 /// material shows. **UNVERIFIED in `.vibrant`**: neither the simulator nor any
 /// check can show a tinted Home Screen.
+///
+/// **A TILE IS A CARD FROM THE WALLET (owner, 2026-12-23: "do 6").** Its
+/// ground is the grey of Home's money card (`HomeLensStack.front`, `#1e1e21`,
+/// spelled here because `Design/` is app-side), white in light. The Wallet
+/// tile is `stacked`: the tops of two cards show behind it, as Private and
+/// Public stand behind All on Home. It was black.
 struct WidgetField: View {
+    /// The edges of two more cards over the top, the Wallet tile's alone.
+    var stacked = false
     @Environment(\.widgetRenderingMode) private var mode
     @Environment(\.colorScheme) private var scheme
 
+    /// How much of each card behind shows.
+    static let peek: CGFloat = 8
+    private static let front = WidgetChrome.adaptive(dark: (30, 30, 33), light: (255, 255, 255))
+    private static let behind = [WidgetChrome.adaptive(dark: (19, 19, 21), light: (230, 230, 234)),
+                                 WidgetChrome.adaptive(dark: (24, 24, 27), light: (240, 240, 243))]
+
     var body: some View {
-        if mode == .fullColor {
-            scheme == .dark ? Color.black : Color.white
-        } else {
+        if mode != .fullColor {
             Color.clear
+        } else if stacked {
+            ZStack(alignment: .top) {
+                Self.behind[0]
+                card(Self.behind[1]).padding(.top, Self.peek)
+                card(Self.front).padding(.top, Self.peek * 2)
+            }
+        } else {
+            Self.front
         }
+    }
+
+    private func card(_ fill: Color) -> some View {
+        UnevenRoundedRectangle(cornerRadii: .init(topLeading: 22, topTrailing: 22), style: .continuous).fill(fill)
     }
 }
 

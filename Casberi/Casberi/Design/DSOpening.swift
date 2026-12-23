@@ -16,9 +16,14 @@ struct DSOpening<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: spacing) { content() }
             .environment(\.dsInOpening, true)
-            .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
+            // **A PAGE'S HEAD IS THE WALLET'S CARD (owner, 2026-12-23: "do
+            // 1").** The width, corners and grey of Home's money card
+            // (`HomeLensStack`), so a page opens on a card drawn from the
+            // same wallet. It hugged its words in the feed's grey, and stood
+            // at six widths across the pages; `wide` no longer changes it.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DS.Space.s4)
-            .background(DSBubble.news, in: DSBubble.told(HomeSlipPaper.corner))
+            .background(HomeLensStack.front, in: HomeLensStack.shape)
             .bubbleArrives(0, from: DSBubble.dealt, once: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)

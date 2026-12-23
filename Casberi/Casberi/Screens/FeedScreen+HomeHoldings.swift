@@ -108,8 +108,10 @@ extension FeedScreen {
         let shape = lensOn ? HomeLensStack.shape : DSBubble.told(HomeSlipPaper.corner)
         VStack(alignment: .leading, spacing: 0) {
             if lensOn {
-                HomeLensStack.name(lens, front: true)
-                    .accessibilityAddTraits([.isHeader, .isSelected])
+                // The name's room: its card draws it (`HomeLensStack`).
+                HomeLensStack.name(lens)
+                    .hidden()
+                    .accessibilityHidden(true)
                     .padding(.bottom, DS.Space.s1)
             }
             homeMoneyStack
@@ -129,15 +131,16 @@ extension FeedScreen {
             .padding(.top, DS.Space.s1)
         }
         .padding(.horizontal, DS.Space.s4)
-        .padding(.top, DS.Space.s3)
+        .padding(.top, HomeLensStack.headAir)
         .padding(.bottom, DS.Space.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(lensOn ? HomeLensStack.front : HomeSlipPaper.fill, in: shape)
+        // The three cards are the stack's to draw; one view has its own.
+        .background(lensOn ? Color.clear : HomeSlipPaper.fill, in: shape)
         // Rows on their way out stay inside the card as it shortens.
         .clipShape(shape)
         // All, Private and Public are the cards behind this one.
         .modifier(HomeLensStack(lens: lensOn ? lens : nil) { one in
-            withAnimation(DS.Motion.standard) { HoldingsFold.shared.pick(one) }
+            withAnimation(reduceMotion ? nil : DS.Motion.slip) { HoldingsFold.shared.pick(one) }
         })
         .bubbleArrives(0, from: DSBubble.dealt)
     }

@@ -11,7 +11,7 @@ struct WalletWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetWallet.kind, provider: WalletProvider()) { entry in
             WalletWidgetView(entry: entry)
-                .containerBackground(for: .widget) { WidgetField() }
+                .containerBackground(for: .widget) { WidgetField(stacked: true) }
         }
         .configurationDisplayName("Wallet")
         .description("Your balance, public and private.")
@@ -61,7 +61,8 @@ struct WalletWidgetView: View {
                     WidgetLabel(text: String(localized: "Wallet"))
                     Text(verbatim: home.total.map(MoneyFormat.compactUSD) ?? WidgetMask.figure)
                         .dsText(.widgetFigure24)
-                        .foregroundStyle(.primary)
+                        // Green, as Home's balance is (`DS.balanceInk`).
+                        .foregroundStyle(WidgetChrome.gain)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .privacySensitive()
@@ -86,6 +87,8 @@ struct WalletWidgetView: View {
                     side(String(localized: "Private"), home.privateUSD, hidden: home.hidden)
                     side(String(localized: "Public"), home.publicUSD, hidden: home.hidden)
                 }
+                // Under the two card tops its ground draws (`WidgetField`).
+                .padding(.top, WidgetField.peek)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else {
                 declined

@@ -140,7 +140,8 @@ One scroll and the only root.
   at its foot, left and right.
 - **Your money is one card:** the balance in whole dollars, the day's percent in
   grey ("+0.2% today"), its line, then what you hold. All, Private and Public
-  are three cards stacked as in a wallet: the one you pick comes to the front.
+  are three cards stacked as in a wallet: the one you pick comes to the front. Each view keeps
+  its card, so a pick slides that card forward and the old front slips behind.
   No address or copy: Receive has them.
 - **The balance** counts every dollar you have, once: your wallets, your private
   money and what linked apps hold for you, never a wallet you follow. It

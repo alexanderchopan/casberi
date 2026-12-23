@@ -67,7 +67,7 @@ All tokens live in `Design/DesignTokens.swift` and `Shared/Typography.swift`. A 
 | `mono15` · `mono20` · `mono24` · `monoCode40` | addresses and codes |
 | `dockCaption10` · `badgeInitial12` | the dock's caption; a fallback avatar's initial |
 
-Widgets keep their own `widget*` rungs. Each tile heads with its name alone in pink, and an app's mark on a tile is round (2026-12-22).
+Widgets keep their own `widget*` rungs. Each tile heads with its name alone in pink, and an app's mark on a tile is round (2026-12-22). A tile's ground is the money card's grey, white in light, and the Wallet tile shows the tops of two cards behind it (2026-12-23; the tiles were black).
 
 ## Components
 
@@ -102,7 +102,7 @@ Widgets keep their own `widget*` rungs. Each tile heads with its name alone in p
 | Working; loading; empty | `DSSpinner`; `DSSkeleton`; `DSEmptyState` (draws what would fill it). An empty Wallet page says its short state in its opening bubble (`walletEmptySaid`, 2026-12-22), never grey rows with no word |
 | The one explaining sentence | `DSFootnote` |
 | Something happened | `ShellChrome.flash()` |
-| A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it |
+| A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it. The opening is the wallet's card: full width, Home's money card's corners and grey (2026-12-23; it hugged its words and stood at six widths) |
 | The one verb an ask waits for, in pink | `DSReplyBubble`; on Home `DSAskButton`, a white pill |
 | A few scopes in content | `DSSectionSwitcher`, one solid bar, never glass (the same bar every pick wears) |
 | A note in the Notes list, on the phone | `NoteBubbleRow`, and `.noteBubble()` for a note on a thing: a bubble on your side in the app's type, `DSBubble.quiet`, a voice note led by its wave. Ruled 2026-12-22 (the page "looks dated and like not part of the app"): the bar leads, Record and New note follow as acts, no lead box, no serif in the list. The open note keeps New York (`dsYourWords`) |
