@@ -153,7 +153,7 @@ extension FeedScreen {
     }
 
     /// **THE ASK TO MAKE IT PRIVATE STANDS UNDER THE CARD (owner, 2026-12-20:
-    /// "below the card and above December"; "have it swipe").** Public money
+    /// "below the card and above December"; "have it swipe").** Public money (any network since 2026-12-22)
     /// that arrived on Ethereum, asked once whether to make it private: a door
     /// into Send (2026-12-17). It stays until tapped or swiped away, and a
     /// swipe says no for that arrival only.
@@ -221,8 +221,16 @@ extension FeedScreen {
     var homeAskPrivateRow: some View {
         if let ask = HomeMoneyAsk.shared.ask {
             let act = {
-                guard let draft = MoveSentence.privateDraft(symbol: ask.symbol, parts: nil,
-                                                           account: YourAccountDemo.shownAddress) else { return }
+                // **ANY TOKEN, ANY NETWORK (owner, 2026-12-22: "if someone
+                // sends on base or whatever it can still go private").** On
+                // Ethereum, a token a place takes opens the thread with it
+                // answered. Anything else opens the thread asking, which
+                // already walks it there: "move it to Ethereum first", or
+                // "swap it for one that can" (`MakePrivateChat.after`).
+                guard let account = YourAccountDemo.shownAddress else { return }
+                let answered = ask.network == "Ethereum"
+                    ? MoveSentence.privateDraft(symbol: ask.symbol, parts: nil, account: account) : nil
+                let draft = answered ?? MoveSentence.makePrivateDraft()
                 withAnimation(DS.Motion.standard) { HomeMoneyAsk.shared.ask = nil }
                 chrome.moveDraft = draft
                 chrome.moveTray = true
@@ -1545,7 +1553,7 @@ enum HomeHeadShape {
 }
 
 /// The arrival that asked whether to make its money private: set by the head
-/// when public Ethereum money lands, read by the row under the card.
+/// when public money lands on any network, read by the row under the card.
 @MainActor @Observable
 final class HomeMoneyAsk {
     static let shared = HomeMoneyAsk()
@@ -1768,9 +1776,9 @@ struct HomeArrivalBalance: View {
             plus = MoneyArrival.plus(a.usd)
             if a.first { firstLine = a }
             HomeFirstSteps.shared.addDone = true
-            // Ethereum alone: no private place takes a token on another network.
-            if a.network == "Ethereum", MoveSentence.takesPrivately(a.symbol.uppercased()),
-               YourAccountDemo.shownAddress != nil { HomeMoneyAsk.shared.ask = a }
+            // Every arrival asks: the thread walks a token on another network,
+            // or one no place takes, to a place that does (see the row).
+            if YourAccountDemo.shownAddress != nil { HomeMoneyAsk.shared.ask = a }
         }
         try? await Task.sleep(for: .seconds(2))
         withAnimation(DS.Motion.fade) { plus = nil }
