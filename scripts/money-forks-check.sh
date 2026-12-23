@@ -37,11 +37,38 @@ U="${1:-$(scripts/sim-device.py)}"
 APP="${2:-$(ls -dt ~/Library/Developer/Xcode/DerivedData/Casberi-*/Build/Products/Debug-iphonesimulator/Casberi.app 2>/dev/null | head -1)}"
 [[ -n $U && -d $APP ]] || { echo "✗ no simulator, or no debug simulator build"; exit 1; }
 xcrun simctl bootstatus "$U" -b >/dev/null 2>&1
-trap 'xcrun simctl terminate $U com.casberi.app >/dev/null 2>&1; scripts/money-forks.sh down' EXIT
+# verify.sh leaves the shared simulator inside the demo, where the app makes no
+# account and the run stopped at "the app made no account" (#693). So the run
+# leaves the demo first, and puts it back on the way out.
+WAS_DEMO=0
+indemo() { [[ $(xcrun simctl spawn "$U" defaults read com.casberi.app demo.mode.active 2>/dev/null) == 1 ]]; }
+forget() { for k in "$@"; do xcrun simctl spawn "$U" defaults delete com.casberi.app "$k" >/dev/null 2>&1; done; }
+finish() {
+  xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
+  forget moneyForks moneyForksRun privateNetwork phoneTests phoneTests.other
+  scripts/money-forks.sh down
+  if (( WAS_DEMO )); then
+    xcrun simctl launch "$U" com.casberi.app -onboarded YES -demoEnter YES >/dev/null 2>&1
+    for i in {1..30}; do sleep 1; indemo && break; done
+    sleep 5
+    xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
+    forget demoEnter
+  fi
+}
+trap finish EXIT
 scripts/money-forks.sh up || exit 1
 xcrun simctl install "$U" "$APP" || exit 1
 D=$(xcrun simctl get_app_container "$U" com.casberi.app data)
 rm -f "$D/tmp/fork-next.txt"
+if indemo; then
+  WAS_DEMO=1
+  xcrun simctl launch "$U" com.casberi.app -onboarded YES -demoExit 1 >/dev/null 2>&1
+  for i in {1..30}; do sleep 1; indemo || break; done
+  sleep 3
+  xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
+  forget demoExit
+  indemo && { echo "✗ the simulator would not leave the demo, so the app can make no account"; exit 1; }
+fi
 PID=$(xcrun simctl launch "$U" com.casberi.app -onboarded YES -moneyForks YES -moneyForksRun YES -privateNetwork ethereum \
   -phoneTests YES -phoneTests.other $OTHER | awk '{print $2}')
 [[ -n $PID ]] || { echo "✗ the app did not open"; exit 1; }
