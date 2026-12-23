@@ -35,10 +35,12 @@ struct HomeTold<Face: View>: View {
     let open: () -> Void
     @ViewBuilder let face: Face
     @Environment(\.homeAskPutOff) private var putOff
+    @State private var spot = CardGrowSpot()
 
     var body: some View {
         Button {
             DSHaptic.selection()
+            spot.leave()
             open()
         } label: {
             HStack(alignment: .bottom, spacing: DS.Space.s2) {
@@ -62,6 +64,7 @@ struct HomeTold<Face: View>: View {
                 .padding(.horizontal, DSThreadBubble.padH)
                 .padding(.vertical, DSThreadBubble.padV)
                 .background(DSBubble.quiet, in: DSBubble.says())
+                .cardGrowSource(spot)
                 // **PUT OFF IS A TAPBACK (owner, 2026-12-22: "make all these
                 // changes").** "Not now" stamps the ask's corner, as a
                 // reaction lands in Messages, and then the ask leaves.
@@ -114,10 +117,12 @@ struct HomeDayBubble: View {
     /// Nil when no money moved this week.
     let day: HomeDay?
     let open: () -> Void
+    @State private var spot = CardGrowSpot()
 
     var body: some View {
         Button {
             DSHaptic.selection()
+            spot.leave()
             open()
         } label: {
             ViewThatFits(in: .horizontal) {
@@ -143,6 +148,7 @@ struct HomeDayBubble: View {
             .padding(.horizontal, DSThreadBubble.padH)
             .padding(.vertical, DSThreadBubble.padV)
             .background(DSBubble.lifted, in: DSBubble.says(yours: true))
+            .cardGrowSource(spot)
             .contentShape(Rectangle())
         }
         .buttonStyle(PressSpring())

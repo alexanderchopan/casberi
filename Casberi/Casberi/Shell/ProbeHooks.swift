@@ -2992,8 +2992,9 @@ enum ProbeHooks {
                     // answer nil on a simulator standing in the demo.
                     let json = (try? JSONSerialization.data(withJSONObject: params)).map { String(decoding: $0, as: UTF8.self) } ?? "[]"
                     let v = await ChainVerifySession.shared.read(method, json)
-                    if v != nil { proven += 1 }
-                    let text = (v as? String).map { $0.count > 74 ? String($0.prefix(74)) + "…" : $0 } ?? "nil"
+                    let refused = v is ChainVerifyStore.Disproved
+                    if v != nil, !refused { proven += 1 }
+                    let text = refused ? "disproved" : (v as? String).map { $0.count > 74 ? String($0.prefix(74)) + "…" : $0 } ?? "nil"
                     log(String(format: "%@ %@ in %.2fs", name, text, Date().timeIntervalSince(start)))
                     if lie { await ChainVerifySession.shared.reset() }
                 }

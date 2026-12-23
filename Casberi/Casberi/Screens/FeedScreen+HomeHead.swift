@@ -831,7 +831,12 @@ extension FeedScreen {
                 if places.contains(.roundUps) { homeRoundUpsLine.frame(maxWidth: .infinity, alignment: .trailing) }
             }
             .bubbleArrives(4, from: DSBubble.dealt) }
-            VStack(spacing: HomeThread.close) {
+            // **EACH IS ITS OWN SPEAKER (owner, 2026-12-23: "do 3"; 12-21:
+            // the lower half is "too jammed to read as chat").** Following,
+            // Linked, Watchlist and Risks each wear a face of their own, so
+            // the speakers' gap stands between them, never one speaker's
+            // `close`, which read them as one voice saying four things.
+            VStack(spacing: HomeThread.gap) {
                 // **A PULL TYPES (owner, 2026-12-22):** while the sweep is
                 // still asking, the told side leads with the three dots, as
                 // someone typing does (`SweepAsking`); they leave with it.

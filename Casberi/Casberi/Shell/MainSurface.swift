@@ -3409,6 +3409,8 @@ struct MainSurface: View {
             // content and the avatar door spins (below). Decorative only;
             // hit-testing is off inside TileRain.
             // The figure you tapped, on its way to the page it opened.
+            // The bubble you tapped, growing into the page's card (`CardGrow`).
+            .overlay { CardGrowLayer() }
             .overlay { FigureFlightLayer() }
             .overlay { TileRain(trigger: chrome.refreshPulse,
                                  roster: chrome.refreshRoster) }

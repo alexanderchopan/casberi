@@ -32,7 +32,11 @@ enum ChainVerifyStore {
         #endif
     }
 
-    /// The verified answer, or nil, and then the caller reads the node.
+    /// In place of an answer: the node's did not prove (`ChainVerify.isDisproof`),
+    /// and the caller refuses the read instead of asking the node.
+    struct Disproved {}
+
+    /// The verified answer, `Disproved`, or nil, and then the caller reads the node.
     static func read(_ method: String, _ params: [Any]) async -> Any? {
         guard available, !YourAccountDemo.isOn,
               let paramsJSON = try? JSONSerialization.data(withJSONObject: params),
@@ -173,6 +177,8 @@ actor ChainVerifySession {
     #endif
     private var startingFor: String?
     private var lastFailure: Date?
+    /// When a node's answer last failed its proof.
+    private var disprovedAt: Date?
     private var lastRead = Date.distantPast
     private var idle: Task<Void, Never>?
     /// The Tor address the running session reaches the public hosts by: a
@@ -187,6 +193,8 @@ actor ChainVerifySession {
     private var execOwn = false
 
     func read(_ method: String, _ params: String) async -> Any? {
+        // The node that lied is the one the caller would read next.
+        if ChainVerify.disproved(at: disprovedAt, now: Date()) { return ChainVerifyStore.Disproved() }
         guard ChainVerify.shouldTry(lastFailure: lastFailure, now: Date()) else { return nil }
         #if canImport(HeliosShim)
         do {
@@ -219,6 +227,10 @@ actor ChainVerifySession {
             lastFailure = Date()
             stop()
             ChainVerifyModel.publish(.notVerified(ChainVerify.reason(raw)))
+            if ChainVerify.isDisproof(raw) {
+                disprovedAt = Date()
+                return ChainVerifyStore.Disproved()
+            }
             return nil
         }
         #else
@@ -263,6 +275,7 @@ actor ChainVerifySession {
     /// Forget the cool-off and the session, for a probe's next read.
     func reset() {
         lastFailure = nil
+        disprovedAt = nil
         stop()
     }
     #endif

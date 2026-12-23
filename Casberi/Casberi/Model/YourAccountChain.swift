@@ -93,6 +93,10 @@ enum YourAccountChain {
         // EntryPoint checks both itself, so a lie there fails, never spends.
         if verify, !Self.quickRead, !YourAccountOp.pretending, ChainVerify.verifies(chainId: net.chainId, method: method),
            Self.verifiesSubject(params), let verified = await ChainVerifyStore.read(method, params) {
+            // A disproved answer is refused, never read unproven below.
+            if verified is ChainVerifyStore.Disproved {
+                throw Failure(message: String(localized: "The node's answer did not prove"))
+            }
             return verified
         }
         // YOUR OWN NODE (prd §1517): that network's reads go to it and to

@@ -111,6 +111,14 @@ check(C.isRefusal("execution reverted: GS013") && !C.isRefusal("error sending re
 check(C.reason("did not sync within 20s") == "The beacon chain did not answer in time", "a sync timeout is not said")
 check(C.reason("invalid account proof") == "The node's answer did not prove", "a lie is not said")
 check(C.reason("tor did not connect") == "Tor did not connect", "Tor's failure is not said")
+// A disproof apart from an outage: only the first is refused.
+check(C.isDisproof("invalid account proof for address: 0x1") && C.isDisproof("code hash mismatch for address")
+      && C.isDisproof("execution rpc is for the incorrect network"), "a lie is read from the node unproven")
+check(!C.isDisproof("error sending request") && !C.isDisproof("did not sync within 20s") && !C.isDisproof("tor did not connect")
+      && !C.isDisproof("could not fetch proof") && !C.isDisproof("execution reverted: GS013"), "an outage takes Ethereum away")
+let lied = Date(timeIntervalSince1970: 1_000)
+check(C.disproved(at: lied, now: lied.addingTimeInterval(C.coolOff - 1)) && !C.disproved(at: lied, now: lied.addingTimeInterval(C.coolOff))
+      && !C.disproved(at: nil, now: lied), "a disproof does not stand for the cool-off")
 check(!C.reason("x").isEmpty, "an unknown failure has no words")
 
 // Your nodes: the beacon node is not a network.
@@ -152,6 +160,10 @@ grep -q 'TorClient.shared.proxyURL(isolation: "chain-verification")' "$STORE" \
 grep -q 'throw Failure(text: "tor did not connect")' "$STORE" \
   || { echo "✗ with Tor down the public hosts are asked directly"; exit 1; }
 grep -q 'if ChainVerify.isRefusal(raw) || raw == "stopped" || raw == Self.superseded { return nil }' "$STORE" || { echo "✗ a reverted call stops verification"; exit 1; }
+grep -q 'if verified is ChainVerifyStore.Disproved {' "$TMP/rpc.swift" || { echo "✗ a disproved answer is read from the node unproven"; exit 1; }
+grep -q 'if ChainVerify.isDisproof(raw) {' "$STORE" || { echo "✗ a failed proof is taken for an outage"; exit 1; }
+grep -q 'if ChainVerify.disproved(at: disprovedAt, now: Date()) { return ChainVerifyStore.Disproved() }' "$STORE" \
+  || { echo "✗ the read after a disproof goes to the node that lied"; exit 1; }
 grep -q 'return "socks5h://' "$TOR" || { echo "✗ the proxy resolves names outside Tor (socks5, not socks5h)"; exit 1; }
 grep -q '"ethereum-beacon-api.publicnode.com"' "$REACH" || { echo "✗ the beacon host is not declared in NetworkReach"; exit 1; }
 for h in mainnet.checkpoint.sigp.io mainnet-checkpoint-sync.attestant.io; do

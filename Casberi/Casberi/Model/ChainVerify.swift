@@ -238,6 +238,25 @@ enum ChainVerify {
         raw.lowercased().contains("revert")
     }
 
+    /// **A DISPROOF IS NOT AN OUTAGE (owner, 2026-12-23: "do 10").** The
+    /// node answered and its proof did not hold against the beacon chain, or
+    /// it answers for another chain: that answer is refused, never read from
+    /// the node unproven as a host that is down is. Helios's own words for
+    /// it, and no wider: "proof" alone would catch a node that only failed
+    /// to send one.
+    static func isDisproof(_ raw: String) -> Bool {
+        let t = raw.lowercased()
+        return ["invalid account proof", "invalid storage proof", "code hash mismatch",
+                "root mismatch", "incorrect network"].contains { t.contains($0) }
+    }
+
+    /// How long a disproof stands: the reads after it are refused too, since
+    /// the node asked next is the one that lied.
+    static func disproved(at: Date?, now: Date) -> Bool {
+        guard let at else { return false }
+        return now >= at && now.timeIntervalSince(at) < coolOff
+    }
+
     static let tookTooLong = "took too long"
 
     /// A failure's reason, in a few words: Helios's own text is a chain of

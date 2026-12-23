@@ -536,7 +536,9 @@ Make private and Bridge live inside those pages.
 - **What you hold is what Send and Swap offer (2026-12-15).** A token or a
   network that did not answer stands on its last reading; only an answer of
   zero takes one away. A check against Ethereum holds a read for 8 seconds at
-  most, then the node answers and the Nodes page says Not verified.
+  most, then the node answers and the Nodes page says Not verified. An answer
+  whose proof fails is refused, never read from the node unproven: an outage
+  falls back, a lie does not (2026-12-23).
 - After Face ID the sheet closes; a capsule says the step under way and a toast
   the end. A failure reopens the page.
 
