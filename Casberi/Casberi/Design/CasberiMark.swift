@@ -184,10 +184,13 @@ struct CasberiSeal: View {
     var size: CGFloat = 28
 
     var body: some View {
-        Circle()
-            .fill(Color.adaptive(dark: "#000000", light: "#ffffff"))
+        // The app icon's own art (owner, 2026-12-22, of the drawn arm here:
+        // "this is using old logo"), so the seal and the icon are one mark.
+        Image("casberi-app-icon")
+            .resizable().interpolation(.high)
             .frame(width: size, height: size)
-            .overlay(CasberiMark(size: size * 0.74))
+            .clipShape(Circle())
             .overlay(Circle().strokeBorder(DS.fillLine, lineWidth: 1))
+            .accessibilityLabel(Text(verbatim: "Casberi"))
     }
 }
