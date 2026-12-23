@@ -132,8 +132,6 @@ extension FeedScreen {
                 }
             }
             .settingsBubblesRow()
-            // The nudge's landing (`ShellChrome.openYourAccount`).
-            .id(ShellChrome.settingsAnchor)
         }
         .environment(\.rowPressGlows, true)
     }

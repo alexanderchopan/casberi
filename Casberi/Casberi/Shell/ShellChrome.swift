@@ -1402,17 +1402,19 @@ final class ShellChrome {
     var walletScrollRequest: String?
     /// A held token a door named (Apps' search): Home raises its sheet.
     var tokenPending: String?
-    /// Settings' card on the Account page, as a scroll request.
-    static let settingsAnchor = "account.settings"
-
-    /// **A DOOR TO SETTINGS LANDS ON SETTINGS (prd §1809).** They are the
-    /// last card of the Account page since §1808, so the doors that named
-    /// them (`casberi://settings`, ⌘,, the search's hit, `-openSettings`)
-    /// open the page scrolled to that card, never at the top of Account.
+    /// **A DOOR TO SETTINGS OPENS SETTINGS AT ITS TOP (#692).** Settings is
+    /// the whole page since 2026-12-22, your face and name first, so the
+    /// doors that name it (`casberi://settings`, the search's hit,
+    /// `-openSettings`) open it as a tap does. Under prd §1809 it was the
+    /// Account page's last card and the doors scrolled to its foot, which
+    /// opened the thread past its own first rows.
     func openSettings() {
         // The Mac carries no wallet (prd §1893): Settings are a page.
         guard WalletHere.isOn else { settingsRequest &+= 1; return }
-        openYourAccount(at: Self.settingsAnchor)
+        walletScope = nil
+        landWallet(on: .yourAccount)
+        walletScrollRequest = nil
+        sourceRequest = CategoryFold.walletRoom
     }
 
     /// Settings' own page asked for, where there is no wallet to hold them

@@ -1382,9 +1382,7 @@ struct FeedScreen: View {
             .onChange(of: cardScrollTarget) { _, target in
                 guard let target else { return }
                 withAnimation(DS.Motion.standard) {
-                    // Settings' anchor is the colophon, the page's last row
-                    // (#648): by its foot, so the version clears the band.
-                    proxy.scrollTo(target, anchor: target == ShellChrome.settingsAnchor ? .bottom : .center)
+                    proxy.scrollTo(target, anchor: .center)
                 }
                 // Cleared so tapping the SAME dot twice moves twice — an
                 // unchanged binding would fire `onChange` once and then look
