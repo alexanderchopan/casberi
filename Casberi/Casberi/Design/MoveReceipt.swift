@@ -53,7 +53,17 @@ enum MoveReceipt {
     /// stand there (user, 2026-12-05: "the fact rows could line up w/ the
     /// stuff at the top"), and the pad's own lines (When) start their answer
     /// there (`MovePad.wordWidth`). One column, whatever stands above.
-    static func column(chipsAbove: Bool) -> CGFloat { wordsColumn }
+    ///
+    /// **UNDER THE PAD'S BUBBLES, THEIR COLUMN (owner, 2026-12-22, of Earn:
+    /// "the circles are all different and so is the text").** Since the
+    /// sides became bubbles (2026-12-10) their mark stands `plateOutset` in
+    /// and their words one gap after it, 30 points short of `wordsColumn`:
+    /// a fact's mark stood at the page's edge and its words past theirs.
+    /// With no chip line above, a fact's words start at `padColumn` and its
+    /// mark is centred under the bubbles' (`moveMarkCentred`).
+    static func column(chipsAbove: Bool) -> CGFloat { chipsAbove ? wordsColumn : padColumn }
+    /// Where a pad bubble's words start, from the page's edge.
+    static var padColumn: CGFloat { MovePad.inset + MovePad.plateOutset + MovePad.leadColumn + DS.Space.s3 }
     static let chipHeight: CGFloat = 40
     /// A chip's face or mark: the ramp's row tier (prd §1941), never a
     /// number of its own.
@@ -348,6 +358,7 @@ struct MoveReceiptRow<Lead: View>: View {
             ZStack(alignment: .leading) {
                 Color.clear.frame(height: 1)
                 lead().frame(width: centred ? MovePad.sideMark : nil)
+                    .padding(.leading, centred ? MovePad.inset + MovePad.plateOutset : 0)
             }
                 .frame(width: column, alignment: .leading)
                 .accessibilityHidden(true)

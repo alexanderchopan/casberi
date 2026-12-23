@@ -8441,7 +8441,7 @@ struct MoveSentence: View, Equatable {
                         // under the pills' marks.
                         .padding(.horizontal, padListing || sweepListing ? MovePad.inset : 0)
                         .environment(\.moveWordsColumn, paperOn ? 0 : MoveReceipt.column(chipsAbove: chipLinesShown))
-                        .environment(\.moveMarkCentred, !chipLinesShown && sidesShown)
+                        .environment(\.moveMarkCentred, !chipLinesShown)
                         .safeAreaPadding(.bottom, MoveDeck.footHeight)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 }
@@ -8940,7 +8940,7 @@ struct MoveSentence: View, Equatable {
         }
         .buttonStyle(RowPress())
         .disabled(stage != nil)
-        .environment(\.moveWordsColumn, MoveReceipt.wordsColumn)
+        .environment(\.moveWordsColumn, MoveReceipt.padColumn)
         .environment(\.moveMarkCentred, true)
         // It leads the facts' column, so it takes their pitch: the deck
         // under it opens with its own air (a receipt gap and the facts'

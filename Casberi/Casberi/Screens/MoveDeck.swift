@@ -325,6 +325,7 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
                 ZStack(alignment: .bottom) {
                     content()
                         .environment(\.moveWordsColumn, paper ? 0 : MoveReceipt.column(chipsAbove: chipsAbove))
+                        .environment(\.moveMarkCentred, !chipsAbove)
                         .safeAreaPadding(.bottom, MoveDeck.footHeight + footExtra)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         .padding(.top, MoveReceipt.gap)
