@@ -734,10 +734,13 @@ What each says and holds:
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
 - Anyone with no account gets one, following or adding wallets included
-- **First run:** the cover says "Keep it moving privately." over money-app bubbles
-  that pop up across the screen, each with a line from its app (2026-12-22: ten
-  were a name and a balance, which read as talking about one app), then Home's
-  "Make private" line. It lifts by
+- **First run:** the cover plays the reel itself (2026-12-22, owner, of the
+  story drawn in the app: "terrible", "i wanted it to be like the social reel";
+  English only, his call), cut for the app with no sound and no store line: the
+  narrative's line over the money-app bubbles, the balance, the accounts, Make
+  private, the five moves, the slogan. Under Reduce Motion or a demo it is the
+  still cover: "Keep it moving privately." over the bubbles, each with a line
+  from its app, then Home's "Make private" line. It lifts by
   itself, or on a tap, into one thread (2026-12-21, it was two pages of
   headlines): "Your money is scattered across apps and your crypto moves in
   public.", then "Casberi Wallet shows you all of it and moves it privately.",

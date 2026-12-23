@@ -172,6 +172,12 @@ struct IntroCover: View {
     /// Fills the room in a burst, swaps a third of it, then the ask.
     private func land() async {
         guard !still else { return }
+        // The film tells the story; the cover lifts when it ends.
+        if let film = IntroFilm.url {
+            try? await Task.sleep(for: .seconds(await IntroFilm.seconds(film)))
+            played = true
+            return
+        }
         try? await Task.sleep(for: .seconds(Self.firstBeat))
         while rows == 0 && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(50)) }
         let n = rows
@@ -423,6 +429,14 @@ struct IntroCover: View {
         ZStack {
             DS.page.ignoresSafeArea()
 
+            if let film = IntroFilm.url, !still {
+                // The film's own paper, whatever the theme.
+                Color.black.ignoresSafeArea()
+                IntroFilm(url: film)
+                    .aspectRatio(9.0 / 16.0, contentMode: .fit)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .allowsHitTesting(false)
+            } else {
             VStack(alignment: .leading, spacing: 0) {
                 CasberiAppIcon(size: 56)
                     .padding(.top, DS.Space.s8)
@@ -464,6 +478,7 @@ struct IntroCover: View {
             .padding(.horizontal, DS.Space.s4)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .dsAdaptiveContentWidth()
+            }
         }
         .contentShape(Rectangle())
         .onTapGesture { start() }
