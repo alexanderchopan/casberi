@@ -288,9 +288,11 @@ enum YourAccountSwap {
                pair: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0xdac17f958d2ee523a2206206994597c13d831ec7"]),  // USDC / USDT, $3,206,296
         // cbBTC / WBTC 0.005% and apyUSD / USDC stopped quoting (nightly,
         // 2026-12-03 on); WBTC / ETH's hooked pool and EUROC / USDC 0.025%
-        // take their places (measured 2026-12-10), every later step as it was.
-        V4Pool(fee: 8388608, tickSpacing: 10, hooks: "0x9f7c0d898d94aed87b8fccbe77d419c9677728c0",
-               pair: [native, "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"]),  // WBTC / ETH, $2,192,447
+        // took their places (measured 2026-12-10), every later step as it was.
+        // The WBTC / ETH one refuses every swap since (2026-12-23, two nodes,
+        // both ways); LBTC / cbBTC holds its place.
+        V4Pool(fee: 200, tickSpacing: 2,
+               pair: ["0x8236a87084f8b84306f72007f36f2618a5634494", "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"]),  // LBTC / cbBTC 0.02%, $6,356,424
         V4Pool(fee: 2500, tickSpacing: 50,
                pair: ["0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"]),  // WBTC / wstETH 0.25%, $2,606,497
         V4Pool(fee: 250, tickSpacing: 3,
@@ -317,6 +319,10 @@ enum YourAccountSwap {
                pair: ["0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"]),  // cbBTC / WBTC 0.005%, $3,517,158
         V4Pool(fee: 2500, tickSpacing: 25,
                pair: ["0x118b70df4f06fa5678e7d543e6066e028c8ea0c0", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]),  // kite / USDC 0.25%, $597,462
+        // USDG / USDC's hooked pool, gone on 2026-12-01, quotes again
+        // (2026-12-23: $1,000 for 999.87 USDG).
+        V4Pool(fee: 8388608, tickSpacing: 1, hooks: "0x0000113dcf4add69999fad8f20f2b63f979bfcc0",
+               pair: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0xe343167631d89b6ffc58b88d6b7fb0228795491d"]),  // USDG / USDC, $1,811,828
     ]
 
     /// **Robinhood Chain.** Uniswap v3 from Uniswap's deployments page ("v3
@@ -427,6 +433,9 @@ enum YourAccountSwap {
         // Its hook keeps about 3% each way, inside the quote (2026-12-15).
         V4Pool(fee: 0, tickSpacing: 60, hooks: "0xb17f8f2028325be1ec3e2157e215c4107eae9fec",
                pair: [native, "0x5cdb7aff68bf216cc4cfbf42771c54312cf6eea1"]),  // YIELD / ETH, $1,362,464
+        // Measured 2026-12-23, added at the end so no pinned pool's step moved.
+        V4Pool(fee: 800, tickSpacing: 5,
+               pair: ["0x40858070814a57fdf33a613ae84fe0a8b4a874f7", "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // syrupUSDG / USDG 0.08%, $2,802,869
     ]
 
     static let books: [Book] = [base, ethereum, robinhood]
