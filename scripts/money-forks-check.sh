@@ -151,4 +151,13 @@ if [[ "${WALK:-1}" != 0 ]]; then
     echo "✗ the walk wrote nothing down"; fail=1
   fi
 fi
+
+# **STARFISH'S ADDRESS FOR ANY WALLET (2026-12-23).** Paid, proved and taken by
+# the real contract on the copy, in all four tokens, and got back after a week
+# when no block takes it. Last: it moves the copy's clock on. Its proofs go to
+# a stand-in, never to Tacit's servers.
+if [[ -d tools/tacit-engine/node_modules ]]; then
+  if out=$(cd tools/tacit-engine && node test/receive-fork.mjs http://127.0.0.1:8545 2>/dev/null); then print -r -- "✓ Starfish: an address any wallet can pay, in four tokens"
+  else print -r -- "✗ Starfish's address: ${out##*$'\n'}"; fail=1; fi
+else echo "· Starfish's address not run: tools/tacit-engine has no node_modules"; fi
 exit $fail
