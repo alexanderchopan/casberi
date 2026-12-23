@@ -18,16 +18,20 @@ cd "$(dirname "$0")/.."
 # The test account's own simulator ("Casberi Test Money"): its keys live
 # nowhere else, so nothing here erases it or uninstalls the app.
 HOME_SIM=E226A7C8-A81A-4017-B3A7-4DBB5E7D2CC8
-WAIT="${DRY_WAIT:-25}"
+WAIT="${DRY_WAIT:-40}"
 
 # judge <slips file>: one line a test. "✓" reached a slip it could hold (or,
 # for the two pages with no hold, opened); "–" is not covered, with the word
 # the page stopped at; "✗" is a page that must reach its slip and did not.
-judge() { python3 - "$1" <<'PY'
+judge() { python3 - "$1" "${2:-real}" <<'PY'
 import sys
 # What the test account can pay for today (USDC on Base alone, 2026-12-23):
 # these must reach a slip. Add an id here when the account holds what it needs.
 MUST = {"send-base", "limit", "lend"}
+# On pretend money (`money-forks-check.sh`'s walk) the account holds ETH, USDC
+# and DAI on both networks, so more pages must reach a slip.
+if sys.argv[2] == "pretend":
+    MUST = set()
 # No hold on the page the test opens: the person picks first. The foot's word there.
 OPENS = {"handle": "Choose an address", "gift-card": "Choose a token"}
 bad = ready = opened = 0
@@ -67,6 +71,9 @@ if [[ "${1:-}" == --self-test ]]; then
   exit $bad
 fi
 
+# --judge <slips file> [pretend]: the verdict alone, for a walk made elsewhere.
+if [[ "${1:-}" == --judge ]]; then judge "${2:?a slips file}" "${3:-real}"; exit $?; fi
+
 U="${1:-$HOME_SIM}"
 APP="${2:-$(ls -dt ~/Library/Developer/Xcode/DerivedData/Casberi-*/Build/Products/Debug-iphonesimulator/Casberi.app 2>/dev/null | head -1)}"
 [[ -d $APP ]] || { echo "✗ no debug simulator build"; exit 1; }
@@ -75,7 +82,7 @@ xcrun simctl list devices | grep "$U" | grep -q Booted || { WAS_OFF=1; xcrun sim
 xcrun simctl bootstatus "$U" -b >/dev/null 2>&1
 finish() {
   xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
-  for k in phoneTests phoneTestsWalk phoneTests.other privateNetwork liveChains; do xcrun simctl spawn "$U" defaults delete com.casberi.app $k >/dev/null 2>&1; done
+  for k in phoneTests phoneTestsWalk phoneTestsWalkAfter phoneTestsWalkReady phoneTests.other privateNetwork liveChains; do xcrun simctl spawn "$U" defaults delete com.casberi.app $k >/dev/null 2>&1; done
   (( WAS_OFF )) && xcrun simctl shutdown "$U" >/dev/null 2>&1
 }
 trap finish EXIT
@@ -85,17 +92,16 @@ xcrun simctl install "$U" "$APP" || exit 1
 D=$(xcrun simctl get_app_container "$U" com.casberi.app data)
 rm -f "$D/tmp/phone-test.txt" "$D/tmp/phone-test-slips.txt"
 # A debug simulator build reads no chain unless told to (`-liveChains`), and
-# the first reading of what the account holds took 79 s here (2026-12-23):
-# a page fills only once that is in, so the app is opened once to read it.
-xcrun simctl launch "$U" com.casberi.app -onboarded YES -liveChains YES >/dev/null || { echo "✗ the app did not open"; exit 1; }
-sleep "${DRY_WARM:-90}"
-xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
+# the first reading of what the account holds took 79 s here (2026-12-23): a
+# page fills only once that is in, so the walk starts after it
+# (`-phoneTestsWalkAfter`). A page that reaches its slip is left at once
+# (`-phoneTestsWalkReady`); the rest get WAIT seconds.
 # An address to send to, so the sends can open: nobody's, and nothing is sent.
-PID=$(xcrun simctl launch "$U" com.casberi.app -onboarded YES -liveChains YES -phoneTests YES -phoneTestsWalk "$WAIT" -privateNetwork ethereum \
+PID=$(xcrun simctl launch "$U" com.casberi.app -onboarded YES -liveChains YES -phoneTests YES -phoneTestsWalk "$WAIT" -phoneTestsWalkAfter "${DRY_AFTER:-100}" -phoneTestsWalkReady YES -privateNetwork ethereum \
   -phoneTests.other 0x7de2a10054fc3AAD8e352a84C2e95a45Ae6C6A66 | awk '{print $2}')
 [[ -n $PID ]] || { echo "✗ the app did not open"; exit 1; }
 # Each test stays open WAIT seconds; a minute a test is the most it is given.
-for i in {1..2400}; do
+for i in {1..3000}; do
   sleep 1
   [[ $(cat "$D/tmp/phone-test.txt" 2>/dev/null) == done ]] && break
   kill -0 "$PID" 2>/dev/null \

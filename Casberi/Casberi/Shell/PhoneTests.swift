@@ -276,13 +276,29 @@ extension PhoneTests {
         let wait = UserDefaults.standard.double(forKey: "phoneTestsWalk")
         guard wait > 0 else { return }
         listed = false
-        try? await Task.sleep(for: .seconds(4))
+        // `-phoneTestsWalkAfter <s>`: what the account holds is read first,
+        // and a page fills only once it is in (79 s on a first open).
+        let after = UserDefaults.standard.double(forKey: "phoneTestsWalkAfter")
+        try? await Task.sleep(for: .seconds(after > 0 ? after : 4))
+        // `-phoneTestsWalkReady YES`: a page that reaches a slip it could
+        // hold is left then, the rest get the whole wait.
+        let leaveReady = UserDefaults.standard.bool(forKey: "phoneTestsWalkReady")
         let file = URL.temporaryDirectory.appending(path: "phone-test.txt")
         let slips = URL.temporaryDirectory.appending(path: "phone-test-slips.txt")
         var said: [String] = []
         for test in Self.tests {
+            // The page before takes its words with it; none is read twice.
+            Self.holdNow = nil
+            Self.footNow = nil
             open(test, in: chrome)
-            try? await Task.sleep(for: .seconds(wait))
+            if leaveReady, test.missing() == nil {
+                let until = Date.now.addingTimeInterval(wait)
+                try? await Task.sleep(for: .seconds(3))
+                while Date.now < until, Self.holdNow?.enabled != true { try? await Task.sleep(for: .milliseconds(500)) }
+                try? await Task.sleep(for: .seconds(1))
+            } else {
+                try? await Task.sleep(for: .seconds(test.missing() == nil ? wait : 1))
+            }
             try? (test.id + (test.missing().map { "|" + $0 } ?? "")).write(to: file, atomically: true, encoding: .utf8)
             // How far the page got with nobody holding: `ready` is a slip
             // that could be held, `waiting` one that could not, `asks` a

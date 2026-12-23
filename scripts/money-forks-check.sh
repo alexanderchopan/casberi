@@ -45,7 +45,7 @@ indemo() { [[ $(xcrun simctl spawn "$U" defaults read com.casberi.app demo.mode.
 forget() { for k in "$@"; do xcrun simctl spawn "$U" defaults delete com.casberi.app "$k" >/dev/null 2>&1; done; }
 finish() {
   xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
-  forget moneyForks moneyForksRun privateNetwork phoneTests phoneTests.other
+  forget moneyForks moneyForksRun privateNetwork phoneTests phoneTests.other phoneTestsWalk phoneTestsWalkAfter phoneTestsWalkReady
   scripts/money-forks.sh down
   if (( WAS_DEMO )); then
     xcrun simctl launch "$U" com.casberi.app -onboarded YES -demoEnter YES >/dev/null 2>&1
@@ -127,4 +127,28 @@ try sweep down 400000000000000000 token $DAI "$A"
 try lend up 99000 token $AUSDC "$A"
 try lend-back down 49000 token $AUSDC "$A"
 try pools-usdc down 10190000 usdc1 "$A"   # last: its proof takes about a minute
+
+# **THE WALK (2026-12-23).** Every test in Settings › Tests opened in turn on
+# the copies, nobody holding: here the account holds ETH, USDC and DAI on
+# both networks, so a page can build the slip the real test account is too
+# small for. `scripts/money-dry-run.sh --judge` reads how far each got.
+# WALK=0 leaves it out.
+if [[ "${WALK:-1}" != 0 ]]; then
+  WAIT="${WALK_WAIT:-40}"
+  xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
+  scripts/money-forks.sh fund "$A" >/dev/null; cast rpc anvil_dealERC20 "$A" $DAI 0x6f05b59d3b20000 --rpc-url $BASE >/dev/null
+  rm -f "$D/tmp/phone-test.txt" "$D/tmp/phone-test-slips.txt"
+  PID=$(xcrun simctl launch "$U" com.casberi.app -onboarded YES -moneyForks YES -privateNetwork ethereum \
+    -phoneTests YES -phoneTests.other $OTHER -phoneTestsWalk "$WAIT" -phoneTestsWalkAfter "${WALK_AFTER:-100}" -phoneTestsWalkReady YES | awk '{print $2}')
+  for i in {1..3000}; do
+    sleep 1
+    [[ $(cat "$D/tmp/phone-test.txt" 2>/dev/null) == done ]] && break
+    kill -0 "$PID" 2>/dev/null || { echo "✗ the walk: the app closed, after $(cat "$D/tmp/phone-test.txt" 2>/dev/null || echo nothing)"; fail=1; break; }
+  done
+  if [[ -f "$D/tmp/phone-test-slips.txt" ]]; then
+    scripts/money-dry-run.sh --judge "$D/tmp/phone-test-slips.txt" pretend || fail=1
+  else
+    echo "✗ the walk wrote nothing down"; fail=1
+  fi
+fi
 exit $fail
