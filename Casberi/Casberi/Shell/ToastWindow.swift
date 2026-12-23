@@ -133,7 +133,7 @@ struct ToastPill: View {
             // kept ask (composer delight, 2026-07-21) shares the treatment —
             // both are "your first standing X with Casberi" moments.
             if text == "Your first thing" || text.hasPrefix("Your first standing question") {
-                CasberiMark(size: 18)
+                CasberiAppIcon(size: DS.Face.badge)
             } else if let mark = chrome.toastMark {
                 // A moment's toast wears the brand it's about (prd §384) —
                 // whose news this is, said before a word is read.

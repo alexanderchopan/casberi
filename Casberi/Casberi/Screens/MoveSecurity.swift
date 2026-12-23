@@ -103,7 +103,8 @@ struct MoveSecurity: View {
             if part == .accounts { accountsPlate }
             if part == .coSigner { coSignerAlone }
             if part == .security {
-            AccountPlate(name: String(localized: "Security"), glyph: Self.keysGlyph) {
+            // No name on the plate: the page's bar already says it (2026-12-22).
+            AccountBubble {
             row(title: String(localized: "Signs from"), value: deviceValue,
                 verb: canMoveHere ? (ThisDevice.use, moveHere) : nil)
             // **ONE BACKUP ROW (prd §1803, user: "One 'Backup' row replaces
@@ -143,7 +144,7 @@ struct MoveSecurity: View {
             if part == .saving {
             // **SAVING, ITS OWN PLATE (prd §1947):** round-ups and the goal
             // they fill put money away ("Saving", not "Spending", §1803).
-            AccountPlate(name: String(localized: "Savings"), glyph: Self.savingGlyph) {
+            AccountBubble {
                 roundUpsRow
                 // Beside Round-ups, which feed it (prd §1700f item 10).
                 if let openGoal { savingsGoalRow(openGoal) }
@@ -312,7 +313,6 @@ struct MoveSecurity: View {
     @ViewBuilder private var accountsPlate: some View {
         VStack(alignment: .leading, spacing: DSBubble.gap) {
             VStack(alignment: .leading, spacing: 0) {
-                SectionPanelName(name: String(localized: "Your accounts"), glyph: "", inset: 0)
                 AccountLine(label: String(localized: "How your accounts work"), end: .opens,
                             action: { guideOpen = true })
             }

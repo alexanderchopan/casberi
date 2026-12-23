@@ -434,7 +434,9 @@ struct HomeAddChat: View {
                         // 2026-12-22: flat discs beside it "look weird").
                         Color.clear
                             .frame(width: seat.side, height: seat.side)
-                            .dsGlass(cornerRadius: seat.side / 2, tint: PlaceTabBar.lens)
+                            // Tinted with the new ink: on black a clear
+                            // lens has nothing behind it and reads as grey.
+                            .dsGlass(cornerRadius: seat.side / 2, tint: DS.newInk)
                             .overlay {
                                 // Tacit's face is always its logo (owner, 2026-12-22).
                                 if item == .tacit {

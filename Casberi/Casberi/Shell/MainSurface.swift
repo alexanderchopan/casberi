@@ -1899,7 +1899,7 @@ struct MainSurface: View {
             // alone. The sentence that stood under it described the layout
             // (§248), and on a first run the start box in the list column
             // is the invitation.
-            CasberiMark(size: 44)
+            CasberiAppIcon(size: 44)
                 .opacity(0.32)
                 .accessibilityHidden(true)
                 .padding(DS.Space.s6)

@@ -192,7 +192,7 @@ struct AvatarDoor: View {
             : .scale(scale: 0.6).combined(with: .opacity)
         ZStack {
             if mark {
-                CasberiMark(size: size).frame(width: size, height: size)
+                CasberiAppIcon(size: size)
                     .transition(swap)
             } else {
                 YouFace(size: size).transition(swap)
