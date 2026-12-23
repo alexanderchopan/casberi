@@ -303,6 +303,11 @@ enum SharedStore {
     }
 
     private static func make(cloudKit: ModelConfiguration.CloudKitDatabase) throws -> ModelContainer {
+        #if PHONE_TESTS
+        // Signed for development, it would mirror into CloudKit's Development
+        // copy; your store opens as it stands and syncs with nothing.
+        let cloudKit = ModelConfiguration.CloudKitDatabase.none
+        #endif
         let groupURL = FileManager.default
             .containerURL(forSecurityApplicationGroupIdentifier: containerGroupID)
         if let groupURL { adoptLegacyStoreIfNeeded(into: groupURL) }

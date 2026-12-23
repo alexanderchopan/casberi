@@ -19,6 +19,11 @@
 #       After that commit is on main. Tags it build-<n> and pushes the tag.
 #       Refuses a build the ledger marks dirty: its source is not a commit.
 #
+#   build-record.sh store <build>
+#       Before a build goes to the App Store. Refuses one the ledger marks
+#       "(Tests)": it has the Tests page in Settings (testflight.sh --store
+#       makes one without).
+#
 #   build-record.sh --self-test
 #
 # The source of a clean build <n> is the tree of tag build-<n> (the commit
@@ -87,6 +92,13 @@ tag() {
   [ "${BUILD_RECORD_NO_PUSH:-0}" = "1" ] || git -C "$ROOT" push -q origin "refs/tags/build-$build"
 }
 
+store() {
+  if grep -E "^\| $1 \|" "$LEDGER" | grep -q "(Tests)"; then
+    echo "✗ build-record: build $1 has the Tests page in it and never goes to the App Store. Upload one with scripts/testflight.sh --store" >&2
+    return 1
+  fi
+}
+
 self_test() {
   local tmp fails=0; tmp=$(mktemp -d /tmp/build-record.XXXXXX)
   ok() { echo "  ✓ $1"; }; bad() { echo "  ✗ $1"; fails=$((fails + 1)); }
@@ -122,6 +134,10 @@ self_test() {
   if run tag 99 >/dev/null 2>&1; then bad "an unknown build gets no tag"; else ok "an unknown build gets no tag"; fi
   if run add iOS 9 1.0 spotless "$sha" >/dev/null 2>&1; then bad "a made-up tree state is refused"; else ok "a made-up tree state is refused"; fi
 
+  run add "iOS (Tests)" 10 1.0 clean "$sha" >/dev/null
+  if run store 10 >/dev/null 2>&1; then bad "a build with Tests is refused for the store"; else ok "a build with Tests is refused for the store"; fi
+  if run store 7 >/dev/null 2>&1; then ok "a store build goes to the store"; else bad "a store build goes to the store"; fi
+
   rm -rf "$tmp"
   [ "$fails" -eq 0 ] && echo "✓ build-record self-test passed" || { echo "✗ build-record self-test: $fails failed"; return 1; }
 }
@@ -130,6 +146,7 @@ case "${1:-}" in
   check) check ;;
   add) [ $# -eq 6 ] || { echo "usage: build-record.sh add <platform> <build> <version> <clean|dirty> <sha>" >&2; exit 2; }; add "$2" "$3" "$4" "$5" "$6" ;;
   tag) [ $# -eq 2 ] || { echo "usage: build-record.sh tag <build>" >&2; exit 2; }; tag "$2" ;;
+  store) [ $# -eq 2 ] || { echo "usage: build-record.sh store <build>" >&2; exit 2; }; store "$2" ;;
   --self-test) self_test ;;
-  *) sed -n '2,24p' "$0"; exit 2 ;;
+  *) sed -n '2,29p' "$0"; exit 2 ;;
 esac

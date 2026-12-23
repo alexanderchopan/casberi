@@ -153,6 +153,15 @@ struct MovePrivateSentence<Head: View>: View {
                 if let token = UserDefaults.standard.string(forKey: "movePrivateToken") { move.pick(move.amount, of: token) }
                 NSLog("[Casberi] movePrivate: link %@", move.symbol)
             }
+            #endif
+            #if DEBUG || TESTS
+            if let f = PhoneTests.take(), let a = f.amount, let t = f.token {
+                if f.link { try? move.payLink() } else if let to = f.to { move.recipient = to; await move.checkRecipient() }
+                move.pick(a, of: t)
+                open = nil
+            }
+            #endif
+            #if DEBUG
             NSLog("[Casberi] movePrivate: %@ %@", move.mode == .send ? "send" : "deposit", String(describing: move.stage))
             if UserDefaults.standard.bool(forKey: "movePrivateGo"), move.stage == .ready, ready {
                 await move.run()

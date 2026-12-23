@@ -933,6 +933,15 @@ struct MoveHoldWord: View {
         // A word replaced mid-hold never hears the finger lift.
         .onDisappear { if !fired, fill > 0 { MoveHoldState.shared.held = false } }
         .onChange(of: word) { _, _ in disarm() }
+        #if DEBUG && targetEnvironment(simulator)
+        // The pretend-money run holds for itself, once a test (`forkRun`).
+        .task(id: enabled ? word : "") {
+            guard enabled, PhoneTests.runs else { return }
+            try? await Task.sleep(for: .seconds(6))
+            guard !Task.isCancelled, enabled, PhoneTests.takeHold() else { return }
+            fire()
+        }
+        #endif
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: shown))
         .accessibilityAddTraits(.isButton)

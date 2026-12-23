@@ -108,7 +108,10 @@ final class PrivateMove {
 
     /// `-privateNetwork ethereum` (DEBUG): Ethereum in place of Sepolia.
     nonisolated static var debugNetwork: String? {
-        #if DEBUG
+        #if PHONE_TESTS
+        // The phone tests move real money (`PhoneTests`): never Sepolia.
+        "ethereum"
+        #elseif DEBUG
         UserDefaults.standard.string(forKey: "privateNetwork")
         #else
         nil

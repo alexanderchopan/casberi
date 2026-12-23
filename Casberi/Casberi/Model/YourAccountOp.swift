@@ -38,18 +38,38 @@ enum YourAccountOp {
         var id: Int { chainId }
     }
 
-    static let base = Network(
+    /// **PRETEND MONEY (`-moneyForks YES`, 2026-12-22).** On a DEBUG simulator
+    /// beside `scripts/money-forks.sh`, Base and Ethereum are this Mac's own
+    /// copies: read from them and sent to them, so a throwaway account can
+    /// hold and send with nothing real moving. Never in a build for a phone.
+    static let pretending: Bool = {
+        #if DEBUG && targetEnvironment(simulator)
+        UserDefaults.standard.bool(forKey: "moneyForks")
+        #else
+        false
+        #endif
+    }()
+
+    private static func pretend(_ net: Network) -> Network {
+        guard pretending else { return net }
+        return Network(name: net.name, chainId: net.chainId,
+                       rpcs: ["http://127.0.0.1:\(net.chainId == 1 ? 8545 : 8546)"],
+                       bundlers: ["http://127.0.0.1:8547/\(net.chainId)"],
+                       dollar: net.dollar, isTest: net.isTest, usdcGas: net.usdcGas, pimlicoGas: net.pimlicoGas)
+    }
+
+    static let base = pretend(Network(
         name: "Base", chainId: 8453,
         rpcs: ["https://mainnet.base.org", "https://base-rpc.publicnode.com"],
         bundlers: ["https://public.pimlico.io/v2/8453/rpc", "https://api.candide.dev/public/v3/8453"],
         dollar: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", isTest: false,
-        usdcGas: "0x6C973eBe80dCD8660841D4356bf15c32460271C9")
-    static let ethereum = Network(
+        usdcGas: "0x6C973eBe80dCD8660841D4356bf15c32460271C9"))
+    static let ethereum = pretend(Network(
         name: "Ethereum", chainId: 1,
         rpcs: ["https://rpc.mevblocker.io", "https://ethereum-rpc.publicnode.com"],
         bundlers: ["https://public.pimlico.io/v2/1/rpc", "https://api.candide.dev/public/v3/1"],
         dollar: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", isTest: false,
-        pimlicoGas: "0x777777777777AeC03fd955926DbF81597e66834C")
+        pimlicoGas: "0x777777777777AeC03fd955926DbF81597e66834C"))
     /// Robinhood Chain, back with every feature (prd §1454, amending
     /// §1449): every contract the account and its spend limit use is there,
     /// Safe's adapter published at its own address (§1447 item 18); Pimlico's

@@ -402,7 +402,10 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
         // never ride the public wallet's circuit because the page said so.
         let isolation = PrivacyEngineWire.isolation(body["isolate"], naming: raw + " " + ((body["body"] as? String) ?? ""))
         let declared = MainActor.assumeIsolated { NetworkReach.endpoint(forService: service)?.hosts ?? [] }
-        guard PrivacyEngineWire.allows(url, declared: declared) else {
+        // This Mac's private copy of Ethereum, on pretend money only: never
+        // in a build for a phone (`YourAccountOp.pretending`).
+        let copy = YourAccountOp.pretending && raw.hasPrefix(PrivacyNetwork.ethereum.rpcUrl)
+        guard copy || PrivacyEngineWire.allows(url, declared: declared) else {
             NSLog("privacyEngine| refused | %@", url.host ?? raw)
             replyHandler(nil, "host not declared: \(url.host ?? "?")")
             return

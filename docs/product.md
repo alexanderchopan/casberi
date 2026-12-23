@@ -492,6 +492,7 @@ Make private and Bridge live inside those pages.
   Across's fee comes out of what moves when the account has no USDC to spare
   for it. A move that was due and did not happen says why, on the receipt and
   on the Round-ups page, and tries again with the next one (2026-12-15).
+  A payment waits at most 10 seconds on each part of it, then goes alone (2026-12-22).
   The page draws in a month with nothing spent. Its line says where Round-ups
   goes, what you have and what is left ("Round-ups move to your private balance
   at $10. You have $6.20, $3.80 to go."); set aside and still owed are one

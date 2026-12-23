@@ -72,6 +72,9 @@ struct TacitSwapSheet: View {
             inDollars = false
             amount = fit
         }
+        #if DEBUG || TESTS
+        .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; keys = false } }
+        #endif
         .task(id: amount) {
             ticked = false
             try? await Task.sleep(for: .milliseconds(500))

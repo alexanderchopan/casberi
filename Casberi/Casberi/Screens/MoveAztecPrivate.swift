@@ -992,7 +992,20 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         }
         // A send kept behind its sheet is shown as it stands, running or
         // failed, never read over (prd §1777).
-        .task(id: move.mode) { if AztecMove.kept !== move { await move.read() } }
+        .task(id: move.mode) {
+            #if DEBUG || TESTS
+            let fill = PhoneTests.take()
+            if let to = fill?.to { move.recipient = to }
+            #endif
+            if AztecMove.kept !== move { await move.read() }
+            #if DEBUG || TESTS
+            if let fill, let a = fill.amount {
+                if let t = fill.token { move.pick(t) }
+                move.amount = a
+                open = nil
+            }
+            #endif
+        }
         // Measured while you choose, so the send after Face ID goes straight
         // to its proof (2026-11-28, faster sends).
         .task(id: move.warmPlan) { await move.warm() }

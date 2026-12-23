@@ -139,6 +139,9 @@ struct TacitOutSheet: View {
             if let to, elseTo == nil { await out.readOwed(to) }
         }
         // The rate Withdraw says (prd §2005), read once an hour.
+        #if DEBUG || TESTS
+        .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; open = nil } }
+        #endif
         .task { if payTo == nil, elseTo == nil { await TacitAccount.shared.readChainYield() } }
         // In Move's tray the send goes behind it (prd §2003).
         .onAppear {

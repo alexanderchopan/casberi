@@ -91,7 +91,7 @@ enum YourAccountChain {
         // Helios answers at its verified head, a block or so behind, which
         // could build the next send on the last one's nonce, and the
         // EntryPoint checks both itself, so a lie there fails, never spends.
-        if verify, !Self.quickRead, ChainVerify.verifies(chainId: net.chainId, method: method),
+        if verify, !Self.quickRead, !YourAccountOp.pretending, ChainVerify.verifies(chainId: net.chainId, method: method),
            Self.verifiesSubject(params), let verified = await ChainVerifyStore.read(method, params) {
             return verified
         }

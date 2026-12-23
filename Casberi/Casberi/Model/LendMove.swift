@@ -104,8 +104,11 @@ final class LendMove {
             chainId = at.chainId
             symbol = at.symbol
             Self.opening = nil
+            named = true
         }
     }
+    /// A market was tapped, so nothing but a pick moves off it (`settle`).
+    private var named = false
 
     /// **EARN OPENS ON YOUR MONEY (prd §2000).** Earn's first page is what
     /// is earning and where more could; a deck opened on one position (a
@@ -437,8 +440,12 @@ final class LendMove {
 
     /// After a read or a pick: the first market with something to move,
     /// ready either way (an empty market says so in its line).
+    ///
+    /// Opened on one position it stays there (2026-12-22, found by the
+    /// pretend-money run): a reading minutes old said $0 on Base, and a tap on
+    /// Base's row moved the USDC on Ethereum.
     func settle() {
-        if let m = market, !(Decimal(string: available(m) ?? "0") ?? 0 > 0) {
+        if !named, let m = market, !(Decimal(string: available(m) ?? "0") ?? 0 > 0) {
             if let first = AaveLend.markets.first(where: { (Decimal(string: available($0) ?? "0") ?? 0) > 0 && !refused.contains(Self.key($0)) }) {
                 chainId = first.chainId
                 symbol = first.symbol

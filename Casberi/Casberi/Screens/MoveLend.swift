@@ -93,6 +93,8 @@ struct MoveLendSentence<Head: View>: View {
             #if DEBUG
             NSLog("[Casberi] moveLend| %@ | %@ | %@ | %@", move.mode == .lend ? "lend" : "takeBack", move.figure,
                   move.network?.name ?? "-", rateLine ?? "no rate")
+            #endif
+            #if DEBUG || TESTS
             // `-moveLendAmount <n>`: the amount answered, so the receipt shows.
             if let n = UserDefaults.standard.string(forKey: "moveLendAmount"), !n.isEmpty { move.amount = n; open = nil }
             #endif

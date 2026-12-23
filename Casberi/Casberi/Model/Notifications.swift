@@ -650,6 +650,9 @@ enum Notifications {
     /// you is news either way and passes `awayOnly: false`.
     static func outcome(_ kind: NotifyKind, id: String, place: String, body: String,
                         mark: String? = nil, awayOnly: Bool = true) async {
+        #if DEBUG || TESTS
+        PhoneTests.heard(kind, place: place, body: body)
+        #endif
         if awayOnly, UIApplication.shared.applicationState == .active { return }
         let plan = NotifyPlan(
             id: "move:" + id, kind: kind,

@@ -110,6 +110,9 @@ struct TacitShieldSheet: View {
             takeWanted()
         }
         .onChange(of: accountHeld) { takeWanted() }
+        #if DEBUG || TESTS
+        .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; source = .account; open = nil } }
+        #endif
         // The rate the receipt says (prd §2004), read once an hour.
         .task { await TacitAccount.shared.readChainYield() }
         // Ethereum's gas, for the fee in dollars (2026-11-27).

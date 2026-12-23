@@ -77,7 +77,7 @@ struct PoolsSwapSheet: View {
             swap.reset()
             chrome.moveTall = true
             swap.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil
-            #if DEBUG
+            #if DEBUG || TESTS
             if let draft = UserDefaults.standard.string(forKey: "poolsSwapDraft")?.split(separator: ":"), draft.count == 2 {
                 to = String(draft[0]); amount = String(draft[1]); open = nil
             }

@@ -143,7 +143,9 @@ enum RoundUps {
     /// never offered (no dead control, prd §83). A send elsewhere sets
     /// nothing aside for a private target.
     static var privateChains: Set<Int> {
-        #if DEBUG
+        #if PHONE_TESTS
+        [ethereumPool]
+        #elseif DEBUG
         UserDefaults.standard.string(forKey: "privateNetwork") == "ethereum" ? [ethereumPool] : [11_155_111]
         #else
         [ethereumPool]

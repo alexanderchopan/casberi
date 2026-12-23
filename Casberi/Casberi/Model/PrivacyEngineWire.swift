@@ -557,6 +557,14 @@ struct PrivacyNetwork: Codable, Equatable {
     /// the implementations are verified on Sourcify).
     /// `tools/privacy-pools-engine/mainnet-sim.mjs` runs every move against
     /// these addresses in simulation.
+    /// Its node; `-moneyForks` (DEBUG, simulator) is this Mac's private copy,
+    /// as `YourAccountOp.ethereum`'s is (scripts/money-forks.sh).
+    private static var ethereumNode: String {
+        #if DEBUG && targetEnvironment(simulator)
+        if UserDefaults.standard.bool(forKey: "moneyForks") { return "http://127.0.0.1:8545" }
+        #endif
+        return "https://rpc.mevblocker.io"
+    }
     static let ethereum = PrivacyNetwork(
         chainId: 1,
         // State, calls and logs through Tor from MEV Blocker (§1495): the
@@ -566,7 +574,7 @@ struct PrivacyNetwork: Codable, Equatable {
         // since the keystore's first block, every window answered).
         // PublicNode walls old logs behind a token, Tenderly refuses Tor,
         // and Flashbots answers pruned windows with NOTHING (235 of 2,912).
-        rpcUrl: "https://rpc.mevblocker.io",
+        rpcUrl: ethereumNode,
         aspUrl: "https://api-v2.0xbow.io",
         relayerUrl: "https://relayer-v2-prod-149184580131.us-east1.run.app",
         relayerAddress: "0x9e2f1B234953F46c6091636290E9035618EA3C07",

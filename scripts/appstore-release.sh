@@ -27,6 +27,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 : "${VERSION:?--version required}"; : "${BUILD:?--build required}"; : "${NOTES:?--notes required}"
+"$(dirname "$0")/build-record.sh" store "$BUILD" || exit 1
 
 # ── 1 · the build must exist and be VALID on THIS platform ──────────────────
 BJSON="$(curl -fsS -H "Authorization: Bearer $T" \

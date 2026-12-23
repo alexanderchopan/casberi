@@ -110,6 +110,9 @@ struct StarfishDepositSheet: View {
             if let pay { await starfish.sampleStable(pay, amount: n) } else { starfish.sampleQuote(takeOut: nil, amount: n, adding: symbol) }
         }
         #endif
+        #if DEBUG || TESTS
+        .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; open = nil } }
+        #endif
         .onDisappear { starfish.endDeposit() }
         .task { await starfish.readTerms() }
         .task {

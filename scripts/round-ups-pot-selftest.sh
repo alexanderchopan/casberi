@@ -176,8 +176,9 @@ grep -qF 'RoundUpsPot.setAside(roundUp.carry, on: net, account: account)' "$S" \
   || { echo "✗ a send no longer sets its change aside (prd §1690)"; exit 1; }
 grep -qF 'RoundUps.change(sent, step: RoundUps.setting.step)' "$S" \
   || { echo "✗ the \$1 or \$5 picked is not the step a send rounds up to"; exit 1; }
-grep -qF 'RoundUpsPot.move(account: account, adding: roundUp.joins ? roundUp.carry : "0",' "$S" \
-  || { echo "✗ the send that reaches \$10 leaves its change out of the move"; exit 1; }
+grep -qF 'RoundUpsPot.moveInTime(account: account, adding: roundUp.joins ? roundUp.carry : "0",' "$S" \
+  && grep -qF 'try await move(account: account, adding: adding, leaving: leaving)' Casberi/Casberi/Model/RoundUpsPot+Chain.swift \
+  || { echo "✗ the send that reaches \$10 leaves its change out of the move, or waits on it without end"; exit 1; }
 [ "$(grep -cF 'stayed = RoundUpsPot.why(error)' "$S")" = 2 ] && grep -qF 'moved: moved, crossed: crossed, stayed: stayed)' "$S" \
   || { echo "✗ a Round-ups move that did not happen says nothing"; exit 1; }
 grep -qF 'try await RoundUpsPot.moveAlone(account: account,' "$S" \

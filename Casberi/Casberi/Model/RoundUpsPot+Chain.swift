@@ -153,6 +153,22 @@ extension RoundUpsPot {
         return Move(calls: out.map { ($0.to, $0.data, $0.value) } + ride.calls, ride: ride, moved: sum(kept, adding))
     }
 
+    /// **A PAYMENT NEVER WAITS ON ROUND-UPS (owner, 2026-12-22, a $1 send
+    /// still on "Checking" minutes after Face ID).** The move's proof queues
+    /// behind whatever Privacy Pools is reading (its sync ran 66 s that
+    /// launch), and nothing bounded it. Past `wait` the send goes without
+    /// it: the change stays owed and the next send tries again.
+    static let wait: TimeInterval = 10
+
+    static func moveInTime(account: String, adding: String, leaving: String) async throws -> Move {
+        let made: Result<Move, Error> = await Chain.deadline(wait) {
+            do { return .success(try await move(account: account, adding: adding, leaving: leaving)) } catch { return .failure(error) }
+        } late: {
+            .failure(Chain.Failure(message: String(localized: "\("Privacy Pools") did not answer")))
+        }
+        return try made.get()
+    }
+
     /// Why a move threw, in words.
     /// No full stop: the lines it stands in end their own sentences.
     @MainActor static func why(_ error: Error) -> String {

@@ -63,6 +63,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$VERSION" ] || { echo "✗ --version required (e.g. 1.0.5)"; exit 1; }
 [ -n "$BUILD" ]   || { echo "✗ --build required (e.g. 311)"; exit 1; }
+"$(dirname "$0")/build-record.sh" store "$BUILD" || exit 1
 
 T="$(jwt)"
 

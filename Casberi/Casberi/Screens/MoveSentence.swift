@@ -448,7 +448,7 @@ struct MoveSentence: View, Equatable {
     /// How long the order waits to fill: a week unless "Until" is changed
     /// (prd §1673 item 5).
     @State private var orderSeconds: UInt32 = YourAccountOrder.defaultSeconds
-    #if DEBUG
+    #if DEBUG || TESTS
     @State private var whenDraftPending: String?
     #endif
 
@@ -744,7 +744,7 @@ struct MoveSentence: View, Equatable {
         }
         return out
     }
-    #if DEBUG
+    #if DEBUG || TESTS
     @State private var drafted = false
     #endif
 
@@ -2304,7 +2304,7 @@ struct MoveSentence: View, Equatable {
             // A token a draft picked is on this network: Send asks no
             // network apart from its token (prd §1909).
             if verb == .send, with != nil { networkPicked = true }
-            #if DEBUG
+            #if DEBUG || TESTS
             if Self.drafting {
                 await readLists()
                 draft()
@@ -8209,7 +8209,7 @@ struct MoveSentence: View, Equatable {
         nowPrice = nil
         sellDollars = nil
         guard whenOffered, let with, let buy, let priced = pricedToken else { return }
-        #if DEBUG
+        #if DEBUG || TESTS
         if let draft = whenDraftPending {
             whenDraftPending = nil
             whenFor = limitPair
@@ -10692,7 +10692,7 @@ struct MoveSentence: View, Equatable {
                 // is read before the send is written (prd §1690).
                 var roundUp = roundUp
                 if let r = roundUp, RoundUpsFirstMove.shared.crossing == nil, RoundUpsFirstMove.minimum == nil {
-                    await PrivateMoneyStore.shared.readYield(including: .ethereum)
+                    await Chain.deadline(RoundUpsPot.wait) { await PrivateMoneyStore.shared.readYield(including: .ethereum) } late: {}
                     roundUp = RoundUpsPot.step(change: r.change, owed: RoundUpsPot.owed, pot: RoundUpsPot.shownPot,
                                                moveAt: RoundUpsPot.moveAt(poolMinimum: RoundUpsFirstMove.minimum),
                                                joins: r.joins)
@@ -10712,8 +10712,8 @@ struct MoveSentence: View, Equatable {
                 if let roundUp {
                     if roundUp.moves, net.chainId == RoundUpsPot.home {
                         do {
-                            let m = try await RoundUpsPot.move(account: account, adding: roundUp.joins ? roundUp.carry : "0",
-                                                               leaving: dollarsLeaving)
+                            let m = try await RoundUpsPot.moveInTime(account: account, adding: roundUp.joins ? roundUp.carry : "0",
+                                                                     leaving: dollarsLeaving)
                             move = m
                             ride += m.calls
                             // The change went with it: nothing is left to set aside.
@@ -10723,7 +10723,8 @@ struct MoveSentence: View, Equatable {
                             NSLog("roundUps| move waits | %@", String(describing: error))
                         }
                     }
-                    if carries, !setAside, let calls = await RoundUpsPot.setAside(roundUp.carry, on: net, account: account) {
+                    if carries, !setAside,
+                       let calls = await Chain.deadline(RoundUpsPot.wait, { await RoundUpsPot.setAside(roundUp.carry, on: net, account: account) }, late: { nil }) {
                         ride += calls
                         setAside = true
                     }
@@ -11591,7 +11592,7 @@ struct MoveSentence: View, Equatable {
                 pricedPairs.insert(pair)
                 DSHaptic.selection()
             }
-            #if DEBUG
+            #if DEBUG || TESTS
             // `moveSwapQuote|` (prd §1542): which pools won, in words and as a route.
             let hops = q.route?.hops.map { "\($0.from.suffix(6))>\($0.step)>\($0.to.suffix(6))" }.joined(separator: " ") ?? "-"
             NSLog("moveSwapQuote| %@ %@ %@→%@ | %@ | out=%@ min=%@ | %@ calls=%d", network.name, units, with.token.symbol, buy.token.symbol,
@@ -12530,10 +12531,10 @@ struct MoveSentence: View, Equatable {
         NSLog("moveSwapDraft: %@ %@ for %@ on %@", amount, with?.token.symbol ?? "-", buy?.token.symbol ?? "-", buyOn?.name ?? network.name)
     }
 
-    #if DEBUG
-    /// A launch hook fills the sentence, so the lists are read before it.
+    #if DEBUG || TESTS
+    /// A launch hook, or a row of the Tests page, fills the sentence, so the lists are read before it.
     static var drafting: Bool {
-        ["tacitReelSample", "peerSendTo", "moveWarnProbe", "moveWhenDraft", "moveSwapDraft", "moveSendDraft", "moveBuyDraft", "moveSweepDraft", "moveDepositDraft"]
+        ["phoneTestTacit", "tacitReelSample", "peerSendTo", "moveWarnProbe", "moveWhenDraft", "moveSwapDraft", "moveSendDraft", "moveBuyDraft", "moveSweepDraft", "moveDepositDraft"]
             .contains { UserDefaults.standard.string(forKey: $0)?.isEmpty == false }
     }
 
@@ -12543,6 +12544,16 @@ struct MoveSentence: View, Equatable {
     /// swap is Added once the pools price it, and the send fills the next sentence.
     private func draft() {
         let d = UserDefaults.standard
+        // The phone tests' two Tacit pages with no door on the chrome
+        // (`PhoneTests`): the swap into TAC and a farm deposit.
+        if let tacit = d.string(forKey: "phoneTestTacit"), !tacit.isEmpty {
+            open = nil
+            if tacit == "swap" { verb = .swap; tacitSwapTo = "TAC" } else if let lp = TacitAccount.shared.reading?.farmed?.first?.lpAsset {
+                verb = .lend; tacitFarmJoin = [lp, "TAC/ETH"]
+            }
+            return
+        }
+        #if DEBUG
         // `-tacitReelSample back|pay|out|payto|to|shield|swap|join|receive|earn` (prd §1983): back to public or a
         // private send, finished, or Send's To with a saved Tacit address
         // and Again; for recording, where no co-signer opens the account.
@@ -12602,7 +12613,9 @@ struct MoveSentence: View, Equatable {
                 sendDraft("5|\(to)|USDC")
             }
             NSLog("moveWarnProbe: %@", probe)
-        } else if let swap = d.string(forKey: "moveSwapDraft"), !swap.isEmpty {
+        }
+        #endif
+        if let swap = d.string(forKey: "moveSwapDraft"), !swap.isEmpty {
             swapDraft(swap)
             // The menu's pick opens the first list; a filled draft closes it.
             if !swap.hasPrefix("none") { Task { @MainActor in try? await Task.sleep(for: .seconds(2)); open = nil } }

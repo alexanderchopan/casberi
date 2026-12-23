@@ -1214,7 +1214,16 @@ struct MoveRailgunSentence<Head: View>: View {
         }
         // A send kept behind its sheet is shown as it stands, running or
         // failed, never read over (prd §1806).
-        .task(id: move.mode) { if RailgunMove.kept !== move { await move.read() } }
+        .task(id: move.mode) {
+            if RailgunMove.kept !== move { await move.read() }
+            #if DEBUG || TESTS
+            if let d = PhoneTests.take()?.dollars, let p = move.holding?.price, p > 0 {
+                move.amount = PhoneTests.plain(d / p)
+                move.amountChanged()
+                open = nil
+            }
+            #endif
+        }
         .task(id: move.mode == .takeBack) { if move.mode == .takeBack { readShields() } }
         .onAppear {
             move.onAway = inTray ? { chrome.moveTray = false } : nil

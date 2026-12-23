@@ -1,0 +1,103 @@
+#!/bin/zsh
+# money-forks-check.sh — the public account's moves, made for real on private
+# copies of Ethereum and Base with pretend money, nobody holding the phone:
+# two sends, a swap, a sweep, a lend and its take-back, and a deposit into
+# Privacy Pools. Each passes only when
+# the copy's own balances say the money moved.
+#
+#   money-forks-check.sh [<simulator udid> [<Casberi.app>]]   the shared simulator, the newest build
+#   money-forks-check.sh --self-test
+#
+# It can't answer for Pimlico, a bridge or a private place's servers: those
+# are docs/specs/phone-test-checklist.md. The app is opened once for the whole
+# run, because opening it reads Alchemy.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+ETH=http://127.0.0.1:8545 BASE=http://127.0.0.1:8546
+USDC=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913   # Base
+DAI=0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb    # Base
+AUSDC=0x4e65fE4DbA92790696d040ac24Aa414708F5c0AB  # Aave's USDC on Base
+OTHER=0x7de2a10054fc3AAD8e352a84C2e95a45Ae6C6A66   # nobody's: made from a phrase. anvil's own accounts have forwarders on Ethereum
+
+# moved <before> <after> up|down <at least>: whether a balance changed enough.
+moved() { python3 -c 'import sys; b,a,w,n=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3],int(sys.argv[4]); sys.exit(0 if (a-b if w=="up" else b-a)>=n else 1)' "$@"; }
+
+if [[ "${1:-}" == --self-test ]]; then
+  bad=0
+  moved 0 100000 up 100000 || { echo "✗ a send that landed was not seen"; bad=1; }
+  moved 5 5 up 1 && { echo "✗ nothing moved and it passed"; bad=1; }
+  moved 100 50 up 1 && { echo "✗ money that went the wrong way passed"; bad=1; }
+  moved 100 50 down 50 || { echo "✗ a take-back was not seen"; bad=1; }
+  moved 0 99999 up 100000 && { echo "✗ a send short of its amount passed"; bad=1; }
+  (( bad )) || echo "✓ money-forks-check: every planted case caught"
+  exit $bad
+fi
+
+U="${1:-$(scripts/sim-device.py)}"
+APP="${2:-$(ls -dt ~/Library/Developer/Xcode/DerivedData/Casberi-*/Build/Products/Debug-iphonesimulator/Casberi.app 2>/dev/null | head -1)}"
+[[ -n $U && -d $APP ]] || { echo "✗ no simulator, or no debug simulator build"; exit 1; }
+xcrun simctl bootstatus "$U" -b >/dev/null 2>&1
+trap 'xcrun simctl terminate $U com.casberi.app >/dev/null 2>&1; scripts/money-forks.sh down' EXIT
+scripts/money-forks.sh up || exit 1
+xcrun simctl install "$U" "$APP" || exit 1
+D=$(xcrun simctl get_app_container "$U" com.casberi.app data)
+rm -f "$D/tmp/fork-next.txt"
+PID=$(xcrun simctl launch "$U" com.casberi.app -onboarded YES -moneyForks YES -moneyForksRun YES -privateNetwork ethereum \
+  -phoneTests YES -phoneTests.other $OTHER | awk '{print $2}')
+[[ -n $PID ]] || { echo "✗ the app did not open"; exit 1; }
+SHOTS="${MONEY_FORKS_DIR:-${TMPDIR:-/tmp}/money-forks}"
+
+A=""
+for i in {1..30}; do
+  A=$(python3 -c 'import plistlib,sys; print(plistlib.load(open(sys.argv[1],"rb"))["yourAccount.address"])' \
+    "$D/Library/Preferences/com.casberi.app.plist" 2>/dev/null) && break
+  sleep 1
+done
+[[ -n $A ]] || { echo "✗ the app made no account"; exit 1; }
+token() { cast call "$1" "balanceOf(address)(uint256)" "$2" --rpc-url $BASE | awk '{print $1}'; }
+# A copy's first read of a contract is fetched and slow, so each is read, and
+# paid in, until it answers. 0.5 DAI is for Sweep.
+funded=0
+for i in {1..5}; do
+  scripts/money-forks.sh fund "$A" && cast rpc anvil_dealERC20 "$A" $DAI 0x6f05b59d3b20000 --rpc-url $BASE >/dev/null \
+    && [[ $(token $DAI "$A") == 500000000000000000 && $(token $USDC "$A") == 50000000 ]] && { funded=1; break; }
+  sleep 2
+done
+(( funded )) || { echo "✗ the copies took no pretend money: the public nodes behind them did not answer"; exit 1; }
+fail=0
+# try <test id> <up|down> <at least> <the balance's command...>
+try() {
+  local id=$1 way=$2 least=$3; shift 3
+  # A read that got no answer is no balance: asked again, never counted.
+  read_() { local v; v=$("$@" 2>/dev/null); [[ $v == <-> ]] && echo "$v"; }
+  local before="" after=""
+  for i in {1..20}; do before=$(read_ "$@") && break; sleep 2; done
+  [[ -n $before ]] || { echo "✗ $id: not tried, the copy did not answer"; fail=1; return; }
+  echo "$id" > "$D/tmp/fork-next.txt"
+  for i in {1..120}; do
+    sleep 1; after=$(read_ "$@") || continue
+    moved "$before" "$after" "$way" "$least" && { echo "✓ $id (${i}s)"; sleep 4; return; }
+  done
+  echo "✗ $id: the money did not move ($before, still ${after:-unread})"; fail=1
+  xcrun simctl io "$U" screenshot "$SHOTS/$id.png" >/dev/null 2>&1
+  # What the app was doing: a test it never picked up means it froze.
+  sample "$PID" 2 -file "$SHOTS/$id.sample.txt" >/dev/null 2>&1
+  [[ -f "$D/tmp/fork-next.txt" ]] && echo "  the app never took it up: it is frozen, or gone ($SHOTS/$id.sample.txt)"
+  rm -f "$D/tmp/fork-next.txt"
+}
+for t in $USDC $DAI $AUSDC; do token $t "$A" >/dev/null; done
+sleep 8
+usdc1() { cast call 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "balanceOf(address)(uint256)" "$1" --rpc-url $ETH | awk '{print $1}'; }
+if [[ "${ONLY:-}" == pools ]]; then try pools-usdc down 10190000 usdc1 "$A"; exit $fail; fi
+if [[ -n "${ONLY_LEND:-}" ]]; then   # `ONLY_LEND=5`: Earn alone, that many times
+  for n in {1..$ONLY_LEND}; do try lend up 99000 token $AUSDC "$A"; try lend-back down 49000 token $AUSDC "$A"; (( fail )) && break; done
+  exit $fail
+fi
+try send-base up 100000 token $USDC $OTHER
+try send-eth up 70000000000000 cast balance $OTHER --rpc-url $ETH
+try swap up 1000 token $USDC "$A"
+try sweep down 400000000000000000 token $DAI "$A"
+try lend up 99000 token $AUSDC "$A"
+try lend-back down 49000 token $AUSDC "$A"
+try pools-usdc down 10190000 usdc1 "$A"   # last: its proof takes about a minute
+exit $fail

@@ -24,6 +24,10 @@ way we always do.
    `CHANGELOG.md`, commit, and publish a GitHub Release from the build's tag:
    `gh release create v<version> --target "$(git rev-list -n1 build-<n>)" --title "<version>" --notes-file <its What's New>`.
    One release per store version, never per TestFlight build.
+   **Two kinds of upload (2026-12-22).** Plain, the build is for TestFlight
+   and has Settings › Tests in it; `--store` makes the one for the App Store,
+   without it. The ledger marks the first "(Tests)", and
+   `appstore-release.sh` and `appstore-swap-build.sh` refuse it.
 2. **There is no public-beta step any more (user ruling 2026-10-28).** Most
    people sat on TestFlight builds instead of the App Store version, so every
    build was expired, the public link closed

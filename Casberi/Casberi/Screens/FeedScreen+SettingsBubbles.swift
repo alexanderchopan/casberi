@@ -126,6 +126,9 @@ extension FeedScreen {
                     settingsNotificationsRow
                     settingsNotesRow
                     settingsAppRow
+                    #if DEBUG || TESTS
+                    settingsTestsRow
+                    #endif
                 }
             }
             .settingsBubblesRow()
@@ -417,6 +420,13 @@ extension FeedScreen {
             chrome.walletSection = .settingsApp
         }
     }
+
+    #if DEBUG || TESTS
+    /// Every way money moves, to try one by one. Never in a store build.
+    private var settingsTestsRow: some View {
+        settingsSays("Tests", HomeThread.figure(PhoneTests.shared.fact)) { PhoneTestsWindow.show(in: chrome) }
+    }
+    #endif
 
     // MARK: - Your accounts' linked apps
 

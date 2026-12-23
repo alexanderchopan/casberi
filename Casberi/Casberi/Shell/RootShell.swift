@@ -367,6 +367,9 @@ struct RootShell: View {
             windowScene = scene
             applyMacWindowChrome(to: scene)
             ToastWindow.install(on: scene, chrome: chrome)
+            #if DEBUG
+            if PhoneTests.asked { PhoneTestsWindow.show(in: chrome, on: scene) }
+            #endif
         })
         // The app-language override, applied to the whole tree: reading the
         // observable store here means picking a language repaints every `Text`

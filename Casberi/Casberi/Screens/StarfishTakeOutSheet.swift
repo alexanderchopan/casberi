@@ -82,6 +82,14 @@ struct StarfishTakeOutSheet: View {
         .onChange(of: payee) { starfish.dropQuotes() }
         .onChange(of: byLink) { starfish.dropQuotes() }
         .task { await starfish.readTerms() }
+        #if DEBUG || TESTS
+        .task {
+            guard let f = PhoneTests.take() else { return }
+            byLink = f.link
+            if f.to != nil { payee = AddressBook.shared.starfishAccounts.first?.address.lowercased() }
+            if let a = f.amount { amount = a; open = nil }
+        }
+        #endif
         .alert("Save this Starfish address", isPresented: Binding(get: { saving != nil }, set: { if !$0 { saving = nil } })) {
             TextField("Name", text: $savingName)
             Button("Save") {

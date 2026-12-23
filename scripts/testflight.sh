@@ -10,13 +10,24 @@
 #   ASC_KEY_ID=XXXXXXXXXX \
 #   ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx \
 #   ASC_KEY_PATH="$HOME/asc/AuthKey_XXXXXXXXXX.p8" \
-#   scripts/testflight.sh
+#   scripts/testflight.sh            for TestFlight: Settings has Tests
+#   scripts/testflight.sh --store    for the App Store: no Tests in it
+#
+# The Tests page (Shell/PhoneTests.swift) is compiled in by TESTS, so a build
+# for the App Store is its own upload. The ledger marks the others "(Tests)"
+# and appstore-release.sh and appstore-swap-build.sh refuse them.
 #
 # Why the copy dance: the repo lives in iCloud Drive, whose xattrs make
 # codesign fail ("resource fork … not allowed"). We build from a stripped
 # local copy — the same reason the debug builds use a custom derivedData path.
 
 set -euo pipefail
+
+case "${1:-}" in
+  "")      PLATFORM_WORDS="iOS (Tests)"; CONDITIONS='$(inherited) TESTS' ;;
+  --store) PLATFORM_WORDS="iOS";         CONDITIONS='$(inherited)' ;;
+  *) echo "✗ unknown argument: $1 (only --store)"; exit 2 ;;
+esac
 
 # --- config ---------------------------------------------------------------
 SRC="$(cd "$(dirname "$0")/../Casberi" && pwd)"          # the .xcodeproj folder
@@ -142,6 +153,7 @@ echo "▶ Archiving (Release, signed automatic — entitlements ride the archive
   -authenticationKeyPath "$ASC_KEY_PATH" \
   -authenticationKeyID "$ASC_KEY_ID" \
   -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+  "SWIFT_ACTIVE_COMPILATION_CONDITIONS=$CONDITIONS" \
   archive
 
 echo "▶ Exporting + uploading to App Store Connect"
@@ -159,6 +171,6 @@ echo "✓ Uploaded. It appears in TestFlight after ~5–30 min of processing."
 BUILT=$(grep -oE 'CURRENT_PROJECT_VERSION = [0-9]+' "$PBXPROJ" | grep -oE '[0-9]+' | sort -n | tail -1)
 VERSION=$(grep -oE 'MARKETING_VERSION = [0-9.]+' "$PBXPROJ" | grep -oE '[0-9.]+$' | sort -V | tail -1)
 # shellcheck disable=SC2086  # TREE_STATE is two words: the state and the commit
-"$RECORD" add iOS "$BUILT" "$VERSION" $TREE_STATE || echo "⚠ the build record was not written; add the row to docs/builds.md by hand"
+"$RECORD" add "$PLATFORM_WORDS" "$BUILT" "$VERSION" $TREE_STATE || echo "⚠ the build record was not written; add the row to docs/builds.md by hand"
 echo "  Commit project.pbxproj and docs/builds.md together, push, then: scripts/build-record.sh tag $BUILT"
 echo "  App Store Connect → Casberi → TestFlight → add yourself as an internal tester."
