@@ -85,6 +85,7 @@ Widgets keep their own `widget*` rungs. Each tile heads with its name alone in p
 | A fact | `DSSpecTable` + `DSSpecRow` |
 | A fact with a sentence under it | `DSFactRow` (name, trailing tag or `DSFactReading`, the source's sentence uncut) |
 | An item on a checklist | `DSCheckRow` (tap ticks, hold asks; `DSCheckRowTime` for when it rings) |
+| Your one line about a thing | `DSNoteField` ("Add a note", written in place) |
 | A step in a process | `DSStepRow` + `DSStepMark` |
 | A screen's name | `DSRoomTitleRow` |
 | A section | `heading24` at the left edge, no glyph |
@@ -103,7 +104,7 @@ Widgets keep their own `widget*` rungs. Each tile heads with its name alone in p
 | A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it |
 | The one verb an ask waits for, in pink | `DSReplyBubble`; on Home `DSAskButton`, a white pill |
 | A few scopes in content | `DSSectionSwitcher`, one solid bar, never glass (the same bar every pick wears) |
-| A note in the Notes list, on the phone | `NoteBubbleRow`: a bubble on your side in the app's type, `DSBubble.quiet`, a voice note led by its wave. Ruled 2026-12-22 (the page "looks dated and like not part of the app"): the bar leads, Record and New note follow as acts, no lead box, no serif in the list. The open note keeps New York (`dsYourWords`) |
+| A note in the Notes list, on the phone | `NoteBubbleRow`, and `.noteBubble()` for a note on a thing: a bubble on your side in the app's type, `DSBubble.quiet`, a voice note led by its wave. Ruled 2026-12-22 (the page "looks dated and like not part of the app"): the bar leads, Record and New note follow as acts, no lead box, no serif in the list. The open note keeps New York (`dsYourWords`) |
 | What is said, with its tail | `DSBubble.says()`; slabs, fields and chips keep `told()` / `reply()` |
 | What you can do | `DSReplyActs`; a page's own pages `DSReplyDoors` |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |

@@ -17,14 +17,8 @@ struct TransactionNoteRow: View {
     @FocusState private var writing: Bool
 
     var body: some View {
-        TextField(String(localized: "Add a note"), text: $note, axis: .vertical)
-            .dsText(.body20)
-            .foregroundStyle(DS.textPrimary)
-            .tint(DS.pickInk)
-            .lineLimit(1...4)
-            .textInputAutocapitalization(.sentences)
+        DSNoteField(text: $note, lines: 1...4, minHeight: DSFeed.headHeight)
             .focused($writing)
-            .frame(minHeight: DSFeed.headHeight)
             .padding(.horizontal, DSRoomChassis.leadInset + DS.Space.s1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .onAppear {

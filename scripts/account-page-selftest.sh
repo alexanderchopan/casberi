@@ -248,9 +248,13 @@ stray=$(grep -rl 'dsAccountAct()' Casberi --include='*.swift' | grep -v 'Screens
 #     which render fine: a one-line cap truncates a pasted paragraph into the
 #     row, and a sheet hides it behind a tap. It also must not wear a fill —
 #     the box is what §708 removed.
-grep -q 'lineLimit(1\.\.\.10)' "$TMP/page-bare.swift" \
+NOTE_FIELD="${NOTE_FIELD:-Casberi/Casberi/Design/DSNoteField.swift}"
+#     The field itself is `DSNoteField` (2026-12-23), so both halves are read:
+#     the page asks for ten lines, and the field grows by what it is asked.
+{ grep -q 'DSNoteField(text: \$note, lines: 1\.\.\.10' "$TMP/page-bare.swift" \
+  && grep -q 'axis: \.vertical' "$NOTE_FIELD" && grep -q '\.lineLimit(lines)' "$NOTE_FIELD"; } \
   || { echo "✗ the Notes field no longer grows 1...10 — a pasted note truncates, or a box is back"; exit 1; }
-grep -q 'multilineTextAlignment(.trailing)' "$TMP/page-bare.swift" \
+grep -q 'multilineTextAlignment(.trailing)' "$TMP/page-bare.swift" "$NOTE_FIELD" \
   && { echo "✗ the Notes field is right-aligned again — that is the row shape §640 replaced"; exit 1; }
 grep -q 'AccountNotesSheet\|case .notes' "$TMP/page-bare.swift" \
   && { echo "✗ Notes opens a sheet — §708: the note stays on the page"; exit 1; }

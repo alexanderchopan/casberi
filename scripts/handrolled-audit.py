@@ -85,6 +85,7 @@ ROW_COMPONENTS = (
     "DSMoreRow", "walletListRow", "walletStackRow", "walletRowPitch", "TokenRowLabel",
     "DSSpecRow", "DSSpecTable", "DSStepRow", "DSLineOrStack", "AccountLine",
     "MoveReceiptRow", "DSReplyDoors", "DSReplyActs", "DSFactRow", "DSCheckRow",
+    "DSNoteField", ".noteBubble()",
     # Screen-side wrappers that are themselves a Design row inside.
     "SubscriptionRow", "MoveDeckFacts", "DSSlabButton",
 )

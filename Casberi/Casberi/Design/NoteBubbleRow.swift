@@ -60,15 +60,23 @@ struct NoteBubbleRow: View {
                     .padding(.top, DS.Space.s1)
             }
         }
-        .padding(.horizontal, DSThreadBubble.padH)
-        .padding(.vertical, DSThreadBubble.padV)
-        // A step under the page's own acts (Record, New note), which are
-        // `lifted`: what you said is quieter than what you can do.
-        .background(DSBubble.quiet, in: DSBubble.says(DSThreadBubble.radius, yours: true, run: .init()))
-        .padding(.leading, Self.otherSide)
-        // To the bar's edge, which stands at the cards' margin.
-        .padding(.trailing, HomeSlipPaper.margin - DSRoomChassis.rowInset)
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .noteBubble()
         .accessibilityElement(children: .combine)
+    }
+}
+
+extension View {
+    /// The bubble a note stands in on the Notes page, on your side: a note of
+    /// its own (`NoteBubbleRow`) and a note on a thing (`AttachedNoteRows`).
+    func noteBubble() -> some View {
+        padding(.horizontal, DSThreadBubble.padH)
+            .padding(.vertical, DSThreadBubble.padV)
+            // A step under the page's own acts (Record, New note), which are
+            // `lifted`: what you said is quieter than what you can do.
+            .background(DSBubble.quiet, in: DSBubble.says(DSThreadBubble.radius, yours: true, run: .init()))
+            .padding(.leading, NoteBubbleRow.otherSide)
+            // To the bar's edge, which stands at the cards' margin.
+            .padding(.trailing, HomeSlipPaper.margin - DSRoomChassis.rowInset)
+            .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }

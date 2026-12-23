@@ -781,13 +781,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         HStack(alignment: .top, spacing: DS.Space.s3) {
             AccountFactRow.disc("note.text")
                 .frame(height: AccountFactRow.height)
-            TextField(String(localized: "Add a note"), text: $note, axis: .vertical)
-                .dsText(.body20)
-                .foregroundStyle(DS.textPrimary)
-                .tint(DS.pickInk)
-                .lineLimit(1...10)
-                .textInputAutocapitalization(.sentences)
-                .frame(minHeight: AccountFactRow.height)
+            DSNoteField(text: $note, lines: 1...10, minHeight: AccountFactRow.height)
         }
         .plainAccountRow()
     }

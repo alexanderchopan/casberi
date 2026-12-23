@@ -36,12 +36,7 @@ struct AttachedNoteRows: View {
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
         }
-        .padding(.horizontal, DSThreadBubble.padH)
-        .padding(.vertical, DSThreadBubble.padV)
-        .background(DSBubble.quiet, in: DSBubble.says(DSThreadBubble.radius, yours: true, run: .init()))
-        .padding(.leading, NoteBubbleRow.otherSide)
-        .padding(.trailing, HomeSlipPaper.margin - DSRoomChassis.rowInset)
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .noteBubble()
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
