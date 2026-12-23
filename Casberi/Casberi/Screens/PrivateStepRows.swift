@@ -266,7 +266,7 @@ struct MoveStepCapsule: View {
                 .frame(maxWidth: PhoneHome.isOn ? .infinity : 400, alignment: PhoneHome.isOn ? .leading : .center)
                 // The toast's own slot: clear of the + on Home, and of Move.
                 .padding(.leading, !PhoneHome.isOn ? DSRoomChassis.leadInset
-                    : chrome.homePlus && chrome.bandTitle == nil ? DS.Space.s4 + HomePlusGlyph.side + DS.Space.s2
+                    : chrome.homePlus && chrome.homeStanding && chrome.bandTitle == nil ? DS.Space.s4 + HomePlusGlyph.side + DS.Space.s2
                     : DS.Space.s4)
                 .padding(.trailing, PhoneHome.isOn ? ToastPill.moveClearance : DSRoomChassis.leadInset)
                 // It comes up out of the edge it prints from.

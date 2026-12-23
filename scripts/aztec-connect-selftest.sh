@@ -202,7 +202,7 @@ grep -q 'steps.mark(.signing, from: away)' $RAILGUN_MOVE \
   || { echo "✗ a take-back behind its sheet: the capsule never hears it signing"; exit 1; }
 grep -q 'if away, let onAway, PrivateSendSteps.shared.sendAway(from: .railgun, landed: landed) {' $RAILGUN_MOVE \
   || { echo "✗ Railgun's sheet closes before Face ID, or over another send (prd §1806)"; exit 1; }
-grep -q '.task(id: move.mode) { if RailgunMove.kept !== move { await move.read() } }' $RAILGUN_MOVE \
+awk '/\.task\(id: move\.mode\) \{/{t=1} t && /await move\.read\(\)/{n++; if(/if RailgunMove\.kept !== move \{ await move\.read\(\) \}/)k++} t && /^        }$/{t=0} END{exit !(n==1 && k==1)}' $RAILGUN_MOVE \
   || { echo "✗ a Railgun send behind its sheet is read over when its sentence opens again (prd §1806)"; exit 1; }
 grep -q 'guard mode == .deposit || !anotherIsGoing else {' $RAILGUN_MOVE \
   || { echo "✗ a second Railgun proof can start while one is behind its sheet (prd §1806)"; exit 1; }

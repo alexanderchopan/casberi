@@ -532,6 +532,10 @@ final class ShellChrome {
     /// firing").** A flag Home was not in front to answer stayed up, and
     /// every later tap set it to what it already was.
     var homePlus = false
+    /// Home itself is the room in front, not a page opened from it: the +
+    /// stands on Home only (owner, 2026-12-22), and Home's own flag stays up
+    /// while a Wallet page covers it.
+    var homeStanding = true
     private(set) var homeAddTaps = 0
     /// The + is open: what Home handed it (`HomeAddChat`).
     var homeAdding: HomeAdding?

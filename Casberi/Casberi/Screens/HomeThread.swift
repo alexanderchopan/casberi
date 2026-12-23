@@ -233,7 +233,7 @@ struct HomePlusButton: View {
     @Environment(ShellChrome.self) private var chrome
 
     var body: some View {
-        if chrome.homePlus, chrome.bandTitle == nil, !chrome.moveMenu {
+        if chrome.homePlus, chrome.homeStanding, chrome.bandTitle == nil, !chrome.moveMenu {
             Button {
                 DSHaptic.selection()
                 chrome.askHomeAdd()
