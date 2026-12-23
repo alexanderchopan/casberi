@@ -90,18 +90,14 @@ struct StarfishTakeOutSheet: View {
             if let a = f.amount { amount = a; open = nil }
         }
         #endif
-        .alert("Save this Starfish address", isPresented: Binding(get: { saving != nil }, set: { if !$0 { saving = nil } })) {
-            TextField("Name", text: $savingName)
-            Button("Save") {
-                if let address = saving, !savingName.trimmingCharacters(in: .whitespaces).isEmpty {
-                    AddressBook.shared.setName(savingName, for: address, networks: ["starfish"])
-                }
-                saving = nil
+        .dsNameAlert("Save this Starfish address", isPresented: Binding(holding: $saving), text: $savingName,
+                     message: Text(verbatim: saving.map { $0.hasSuffix(".wei") ? $0 : AddressTail.short($0) } ?? ""),
+                     save: {
+            if let address = saving, !savingName.trimmingCharacters(in: .whitespaces).isEmpty {
+                AddressBook.shared.setName(savingName, for: address, networks: ["starfish"])
             }
-            Button("Cancel", role: .cancel) { saving = nil }
-        } message: {
-            Text(verbatim: saving.map { $0.hasSuffix(".wei") ? $0 : AddressTail.short($0) } ?? "")
-        }
+            saving = nil
+        }, cancel: { saving = nil })
         #if DEBUG
         .task {
             // `-starfishAmount 0.05`: filled and quoted on the demo, for a reel.

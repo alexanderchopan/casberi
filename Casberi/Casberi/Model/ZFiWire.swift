@@ -296,14 +296,7 @@ enum ZFiWire {
     }
 
     private static func hexBytes(_ w: Substring) -> [UInt8] {
-        var out: [UInt8] = []
-        var i = w.startIndex
-        while i < w.endIndex {
-            let j = w.index(i, offsetBy: 2)
-            out.append(UInt8(w[i..<j], radix: 16) ?? 0)
-            i = j
-        }
-        return out
+        Hex.bytes(w) ?? []
     }
 
     // MARK: - Words on the row

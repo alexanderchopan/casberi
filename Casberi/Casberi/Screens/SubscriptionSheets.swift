@@ -263,7 +263,7 @@ struct SubscriptionAddTray: View {
                 DSTray(title: editing == nil ? SubscriptionWords.track : String(localized: "Edit"),
                        height: 640, detents: [.large], scrollsItself: true) {
                     if let picked {
-                        ScrollView { form(picked).padding(.horizontal, DS.Space.s4).padding(.bottom, DS.Space.s6) }
+                        ScrollView { form(picked).padding(.bottom, DS.Space.s6) }
                             .scrollDismissesKeyboard(.interactively)
                     } else { list }
                 }

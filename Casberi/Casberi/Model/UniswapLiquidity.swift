@@ -1016,17 +1016,7 @@ enum UniswapLiquidity {
     /// a malformed RPC response fails the poolId derivation cleanly instead
     /// of hashing garbage.
     private static func hexBytes(_ hex: String) -> [UInt8]? {
-        guard hex.count % 2 == 0 else { return nil }
-        var out: [UInt8] = []
-        out.reserveCapacity(hex.count / 2)
-        var index = hex.startIndex
-        while index < hex.endIndex {
-            let next = hex.index(index, offsetBy: 2)
-            guard let byte = UInt8(hex[index..<next], radix: 16) else { return nil }
-            out.append(byte)
-            index = next
-        }
-        return out
+        Hex.bytes(hex)
     }
 
     /// Solidity sign-extends a negative `intN` across the WHOLE 32-byte ABI

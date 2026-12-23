@@ -24,7 +24,7 @@ struct TransactionNoteRow: View {
             .lineLimit(1...4)
             .textInputAutocapitalization(.sentences)
             .focused($writing)
-            .frame(minHeight: DS.Hit.min)
+            .frame(minHeight: DSFeed.headHeight)
             .padding(.horizontal, DSRoomChassis.leadInset + DS.Space.s1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .onAppear {

@@ -147,7 +147,7 @@ if failures > 0 { print("✗ \(failures) failed"); exit(1) }
 SWIFT
 
 echo "CowOrder, compiled whole"
-xcrun swiftc -Onone -o "$TMP/run" "$COW" "$CLEARSIGN" "$TX" "$KECCAK" "$TMP/main.swift" > "$TMP/build.log" 2>&1 \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$COW" "$CLEARSIGN" "$TX" "$KECCAK" "$TMP/main.swift" > "$TMP/build.log" 2>&1 \
   || { echo "✗ the harness did not compile:"; sed -n '1,30p' "$TMP/build.log"; exit 1; }
 COW_FIX="$PWD/$FIX" "$TMP/run" || exit 1
 
@@ -162,7 +162,7 @@ p = sys.argv[1]; s = open(p).read(); f, t = os.environ["MUT_FROM"], os.environ["
 if f not in s: sys.exit(2)
 open(p, "w").write(s.replace(f, t, 1))
 PY
-  if ! xcrun swiftc -Onone -o "$TMP/mut" "$TMP/CowOrder.swift" "$CLEARSIGN" "$TX" "$KECCAK" "$TMP/main.swift" 2>/dev/null; then
+  if ! xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$TMP/CowOrder.swift" "$CLEARSIGN" "$TX" "$KECCAK" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if COW_FIX="$PWD/$FIX" "$TMP/mut" > /dev/null 2>&1; then

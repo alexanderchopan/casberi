@@ -192,7 +192,7 @@ if failures == 0 { print("  assertions passed") } else { exit(1) }
 SWIFT
 
 echo "wei-names-selftest: compiling the shipped source…"
-swiftc -Onone -o "$TMP/run" "$NAMES" "$KECCAK" "$TMP/main.swift" 2>&1 | head -20
+swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$NAMES" "$KECCAK" "$TMP/main.swift" 2>&1 | head -20
 "$TMP/run" || { echo "✗ assertions failed"; exit 1; }
 
 # --- drift guards -------------------------------------------------------------
@@ -300,7 +300,7 @@ PY
   if [[ $? -ne 0 ]] || ! grep -qF -- "$to" "$WORK/WeiNames.swift"; then
     echo "  ✗ $name — the mutation did not apply (the shipped source moved)"; exit 1
   fi
-  if ! swiftc -Onone -o "$TMP/mut" "$WORK/WeiNames.swift" "$KECCAK" "$TMP/main.swift" 2>/dev/null; then
+  if ! swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$WORK/WeiNames.swift" "$KECCAK" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if "$TMP/mut" > /dev/null 2>&1; then

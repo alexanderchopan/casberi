@@ -57,14 +57,9 @@ extension FeedScreen {
         walletReplies([.init(String(localized: "Follow a wallet")) { feedSheet = .walletFollow }])
         // The read and the rename ride the verb, the one row always drawn.
         .task { FollowedNews.shared.refresh(modelContext) }
-        .alert(String(localized: "Name this account"),
-               isPresented: Binding(get: { walletNaming != nil }, set: { if !$0 { walletNaming = nil } })) {
-            TextField(String(localized: "Name"), text: $walletNameDraft)
-            Button(String(localized: "Save")) { saveWalletName() }
-            Button(String(localized: "Cancel"), role: .cancel) { walletNaming = nil }
-        } message: {
-            Text(String(localized: "Blank shows the address instead."))
-        }
+        .dsNameAlert("Name this account", isPresented: Binding(holding: $walletNaming), text: $walletNameDraft,
+                     message: Text("Blank shows the address instead."),
+                     save: { saveWalletName() }, cancel: { walletNaming = nil })
     }
 
     /// "Since Nov 30" / "2 new". The count of what you can follow went

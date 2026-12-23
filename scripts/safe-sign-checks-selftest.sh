@@ -79,7 +79,7 @@ check(C.hashes(chainId: 8453, safe: safe, tx: tx)!.domain != h.domain, "the doma
 print(bad == 0 ? "safe-sign-checks self-test: \(ran) checks ok" : "safe-sign-checks self-test: \(bad) of \(ran) failed")
 exit(bad == 0 ? 0 : 1)
 SWIFT
-xcrun swiftc -O -o "$TMP/t" "$CHECKS" "$TX" "$KECCAK" "$CLEARSIGN" "$TMP/main.swift" 2>"$TMP/err" \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O -o "$TMP/t" "$CHECKS" "$TX" "$KECCAK" "$CLEARSIGN" "$TMP/main.swift" 2>"$TMP/err" \
   || { cat "$TMP/err"; echo "✗ SafeSignChecks.swift does not compile with the Safe encoders alone"; exit 1; }
 "$TMP/t" || exit 1
 

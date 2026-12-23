@@ -142,21 +142,16 @@ struct AddressesSection: View {
             resolvedWithYou = ContactSheet.things(for: hit.contact, context: modelContext, limit: 3)
             resolved = hit
         }
-        .alert("Name this address",
-               isPresented: $naming) {
-            TextField("Name (e.g. Mom)", text: $draft)
-            Button("Save") {
-                guard let address = namingAddress else { return }
-                AddressBook.shared.setName(draft, for: address)
-                Task { @MainActor in await AddressKind.detect(address) }
-                CounterpartyRetitle.applyCurrentName(for: address, in: modelContext)
-                resolved = nil
-                Task { await refresh() }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("It rides every future transfer with this address. Blank clears it.")
-        }
+        .dsNameAlert("Name this address", isPresented: $naming, text: $draft, prompt: "Name (e.g. Mom)",
+                     message: Text("It rides every future transfer with this address. Blank clears it."),
+                     save: {
+            guard let address = namingAddress else { return }
+            AddressBook.shared.setName(draft, for: address)
+            Task { @MainActor in await AddressKind.detect(address) }
+            CounterpartyRetitle.applyCurrentName(for: address, in: modelContext)
+            resolved = nil
+            Task { await refresh() }
+        })
         .dsOneSheet(item: $askingWho, pushes: { _ in inSheetStack }) { who in
             AddToContactTray(address: who.address) { naming = true }
                 .environment(chrome)
@@ -1265,17 +1260,11 @@ struct ContactSheet: View {
             } message: {
                 Text("Naming them again brings them back.")
             }
-            .alert(contact.isUnnamed ? "Name this address" : "Rename", isPresented: $renaming) {
-                TextField("Name", text: $draft)
-                Button("Save") { rename(draft) }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                if contact.lead.kind == .wallet {
-                    Text("It rides every future transfer with this address. Blank clears it.")
-                } else {
-                    Text("Blank clears it.")
-                }
-            }
+            .dsNameAlert(contact.isUnnamed ? "Name this address" : "Rename", isPresented: $renaming, text: $draft,
+                         message: contact.lead.kind == .wallet
+                             ? Text("It rides every future transfer with this address. Blank clears it.")
+                             : Text("Blank clears it."),
+                         save: { rename(draft) })
             .navigationDestination(item: $pushed) { door in
                 pushedPage(door).dsSheetStep()
             }

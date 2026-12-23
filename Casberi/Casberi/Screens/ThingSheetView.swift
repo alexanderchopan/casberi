@@ -1398,30 +1398,21 @@ struct ThingSheetView: View {
             }
         }
         // Name this counterparty — the name rides every future transfer with it.
-        .alert("Name this address",
-               isPresented: Binding(get: { counterpartyTarget != nil },
-                                    set: { if !$0 { counterpartyTarget = nil } })) {
-            TextField("Name (e.g. Mom)", text: $counterpartyDraft)
-            Button("Save") { nameCounterparty() }
-            Button("Cancel", role: .cancel) { counterpartyTarget = nil }
-        }
+        .dsNameAlert("Name this address", isPresented: Binding(holding: $counterpartyTarget), text: $counterpartyDraft,
+                     prompt: "Name (e.g. Mom)", save: { nameCounterparty() },
+                     cancel: { counterpartyTarget = nil })
         // Name anyone else a thing is from (prd §916 amendment — user: "any
         // address or whatever a person should be able to save easily"): the
         // sender, the poster, the login. Saved into `ContactBook`, and the
         // Addresses list shows them under that name from then on.
-        .alert("Name this address",
-               isPresented: Binding(get: { identityTarget != nil },
-                                    set: { if !$0 { identityTarget = nil } })) {
-            TextField("Name (e.g. Mom)", text: $counterpartyDraft)
-            Button("Save") {
-                if let identity = identityTarget {
-                    ContactBook.shared.save(identity, name: counterpartyDraft)
-                    ContactIndexSources.rebuild(context: modelContext)
-                }
-                identityTarget = nil
+        .dsNameAlert("Name this address", isPresented: Binding(holding: $identityTarget), text: $counterpartyDraft,
+                     prompt: "Name (e.g. Mom)", save: {
+            if let identity = identityTarget {
+                ContactBook.shared.save(identity, name: counterpartyDraft)
+                ContactIndexSources.rebuild(context: modelContext)
             }
-            Button("Cancel", role: .cancel) { identityTarget = nil }
-        }
+            identityTarget = nil
+        }, cancel: { identityTarget = nil })
         // Whoever is behind a tapped face — a person theirs to watch from
         // here, or the address card for a wallet (prd §369 amendment).
         .dsOneSheet(item: $faceTarget, pushes: { _ in pushesHere }) { target in

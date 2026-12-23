@@ -269,14 +269,7 @@ enum WeiNames {
         else { return nil }
         let start = s.index(s.startIndex, offsetBy: lengthStart + 64)
         let end = s.index(start, offsetBy: length * 2)
-        var bytes: [UInt8] = []
-        var i = start
-        while i < end {
-            let j = s.index(i, offsetBy: 2)
-            guard let b = UInt8(s[i..<j], radix: 16) else { return nil }
-            bytes.append(b)
-            i = j
-        }
+        guard let bytes = Hex.bytes(s[start..<end]) else { return nil }
         guard let text = String(bytes: bytes, encoding: .utf8),
               !text.isEmpty else { return nil }
         return text

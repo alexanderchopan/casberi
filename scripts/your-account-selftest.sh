@@ -366,7 +366,7 @@ enum YourAccountDemo {
 enum PrivateMainnet { static let on = true }
 enum YourAccountKey { static var stubbed: String? = "0x4a1a2b3c4d5e6f708192a3b4c5d6e7f809102030"; static var address: String? { stubbed } }
 SWIFT
-xcrun swiftc -O -o "$TMP/t" "Casberi/Shared/AddressTail.swift" "$ACCOUNT" "$OP" "$SWAP" "$ACROSS" "$ADAPTER" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" "Casberi/Casberi/Model/YourAccountGas.swift" "$TMP/demo-stub.swift" "$TMP/main.swift" 2>"$TMP/err" \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O -o "$TMP/t" "Casberi/Shared/AddressTail.swift" "$ACCOUNT" "$OP" "$SWAP" "$ACROSS" "$ADAPTER" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" "Casberi/Casberi/Model/YourAccountGas.swift" "$TMP/demo-stub.swift" "$TMP/main.swift" 2>"$TMP/err" \
   || { cat "$TMP/err"; echo "✗ YourAccount.swift and YourAccountOp.swift do not compile alone (Foundation and the Safe encoders only)"; exit 1; }
 FIXTURES="$FIXTURES" "$TMP/t" || { echo "✗ your account's arithmetic drifted — see above"; exit 1; }
 

@@ -418,23 +418,8 @@ enum BrowserEthereum {
     /// A JSON-RPC quantity ("0x…") as decimal digits; nil when it is not one.
     static func decimal(hexQuantity raw: String) -> String? {
         let lower = raw.lowercased()
-        guard lower.hasPrefix("0x"), lower.count > 2, lower.count <= 66, lower.dropFirst(2).allSatisfy(\.isHexDigit) else { return nil }
-        // Long division of the hex digits by ten, so 256-bit values stay exact.
-        var digits = lower.dropFirst(2).map { Int(String($0), radix: 16)! }
-        var out = ""
-        while !(digits.isEmpty || digits.allSatisfy { $0 == 0 }) {
-            var rest = 0
-            var next: [Int] = []
-            for d in digits {
-                let n = rest * 16 + d
-                let q = n / 10
-                rest = n % 10
-                if !next.isEmpty || q != 0 { next.append(q) }
-            }
-            out = String(rest) + out
-            digits = next
-        }
-        return out.isEmpty ? "0" : out
+        guard lower.hasPrefix("0x"), lower.count > 2, lower.count <= 66 else { return nil }
+        return Wide.decimal(hexDigits: lower.dropFirst(2))
     }
 
     /// An ERC-20 `approve(address,uint256)`: the spender, the amount in base
@@ -463,13 +448,7 @@ enum BrowserEthereum {
     static func text(of raw: String) -> String? {
         let lower = raw.lowercased()
         guard lower.hasPrefix("0x"), lower.count % 2 == 0, lower.dropFirst(2).allSatisfy(\.isHexDigit) else { return raw }
-        var bytes: [UInt8] = []
-        var i = lower.index(lower.startIndex, offsetBy: 2)
-        while i < lower.endIndex {
-            let j = lower.index(i, offsetBy: 2)
-            bytes.append(UInt8(lower[i..<j], radix: 16)!)
-            i = j
-        }
+        guard let bytes = Hex.bytes(lower.dropFirst(2)) else { return raw }
         guard let text = String(bytes: bytes, encoding: .utf8),
               !text.unicodeScalars.contains(where: { $0.value < 0x20 && $0 != "\n" && $0 != "\r" && $0 != "\t" }) else { return nil }
         return text

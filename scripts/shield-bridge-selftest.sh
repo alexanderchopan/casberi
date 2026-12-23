@@ -269,7 +269,7 @@ check(ShieldBridge.message(in: ["logs": [receipt["logs"].map { ($0 as! [[String:
 
 exit(failed == 0 ? 0 : 1)
 EOF
-xcrun swiftc -Onone -o "$TMP/run" "$WIRE" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ the wire did not compile"; exit 1; }
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$WIRE" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ the wire did not compile"; exit 1; }
 "$TMP/run" || exit 1
 
 # ── The provider, run ──────────────────────────────────────────────────
@@ -407,7 +407,7 @@ check(agent.range(of: #"Version/([0-9._]+).*Safari"#, options: .regularExpressio
 check(agent.contains("Macintosh") && agent.contains("Version/26.0 "), "the agent is not this phone's Safari on a Mac")
 exit(failed == 0 ? 0 : 1)
 EOF
-xcrun swiftc -Onone -o "$TMP/prov" "$PROVIDER" "$TMP/prov.d/main.swift" 2>"$TMP/perr" || { cat "$TMP/perr"; echo "✗ the provider did not compile"; exit 1; }
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/prov" "$PROVIDER" "$TMP/prov.d/main.swift" 2>"$TMP/perr" || { cat "$TMP/perr"; echo "✗ the provider did not compile"; exit 1; }
 "$TMP/prov" || exit 1
 if grep -n "eth_sendRawTransaction\|wallet_sendCalls" "$PROVIDER" | grep -v '^\s*[0-9]*:\s*///' | grep -q .; then
   echo "✗ the provider names a raw or batch send: one call per eth_sendTransaction only (prd §1700k)"; exit 1
@@ -482,13 +482,13 @@ pmutate() { # label, perl expression
   sed -e '' "$PROVIDER" > "$TMP/prov.swift"
   perl -0pi -e "$2" "$TMP/prov.swift"
   cmp -s "$PROVIDER" "$TMP/prov.swift" && { echo "✗ mutation '$1' changed nothing (its anchor drifted)"; exit 1; }
-  if xcrun swiftc -Onone -o "$TMP/pmut" "$TMP/prov.swift" "$TMP/prov.d/main.swift" 2>/dev/null && "$TMP/pmut" >/dev/null; then
+  if xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/pmut" "$TMP/prov.swift" "$TMP/prov.d/main.swift" 2>/dev/null && "$TMP/pmut" >/dev/null; then
     echo "✗ mutation survived: $1"; exit 1
   fi
 }
 pmutate "any page sends" 's/guard sends else \{ return \.answer\(\.unsupported\) \}//'
 pmutate "send from any account" 's/from\.lowercased\(\) != account\.lowercased\(\)/false/'
-pmutate "value divided wrong" 's/let q = n \/ 10/let q = n \/ 16/'
+pmutate "value divided wrong" 's/Wide\.decimal\(hexDigits: lower\.dropFirst\(2\)\)/Wide.decimal(hexDigits: lower.dropFirst(3))/'
 pmutate "every approval unlimited" 's/unlimited: amountWord\.prefix\(2\) == "ff"/unlimited: true/'
 pmutate "the co-signer sends anywhere" 's/\["eth_requestAccounts", "wallet_requestPermissions"\]\.contains\(method\), sends\)/["eth_requestAccounts", "wallet_requestPermissions"].contains(method), true)/'
 pmutate "a top-up without the fee" 's/let need = v \+ p \* topUpGas \* 2/let need = v/'
@@ -586,13 +586,13 @@ check(AztecWayIn.progress(24, of: 20) == "24", "an enough score reads \"24 of 20
 if bad > 0 { exit(1) }
 print("ok")
 SWIFT
-xcrun swiftc -Onone -o "$TMP/wayin" "$WAYIN" "$TMP/wmain/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ the way in did not compile (prd §1820)"; exit 1; }
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/wayin" "$WAYIN" "$TMP/wmain/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ the way in did not compile (prd §1820)"; exit 1; }
 "$TMP/wayin" >/dev/null || { "$TMP/wayin"; echo "✗ the way into Aztec is wrong (prd §1820)"; exit 1; }
 waymutate() { # label, perl expression (the way in's own)
   sed -e '' "$WAYIN" > "$TMP/wayin.swift"
   perl -0pi -e "$2" "$TMP/wayin.swift"
   cmp -s "$WAYIN" "$TMP/wayin.swift" && { echo "✗ mutation '$1' changed nothing (its anchor drifted)"; exit 1; }
-  if xcrun swiftc -Onone -o "$TMP/wmut" "$TMP/wayin.swift" "$TMP/wmain/main.swift" 2>/dev/null && "$TMP/wmut" >/dev/null; then
+  if xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/wmut" "$TMP/wayin.swift" "$TMP/wmain/main.swift" 2>/dev/null && "$TMP/wmut" >/dev/null; then
     echo "✗ mutation survived: $1"; exit 1
   fi
 }
@@ -617,14 +617,14 @@ mutate() { # label, perl expression
   sed -e '' "$WIRE" > "$TMP/wire.swift"
   perl -0pi -e "$2" "$TMP/wire.swift"
   cmp -s "$WIRE" "$TMP/wire.swift" && { echo "✗ mutation '$1' changed nothing (its anchor drifted)"; exit 1; }
-  if xcrun swiftc -Onone -o "$TMP/mut" "$TMP/wire.swift" "$TMP/main.swift" 2>/dev/null && "$TMP/mut" >/dev/null; then
+  if xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$TMP/wire.swift" "$TMP/main.swift" 2>/dev/null && "$TMP/mut" >/dev/null; then
     echo "✗ mutation survived: $1"; exit 1
   fi
 }
 mutate "tuples swapped" 's/cleanHands \+ passport/passport + cleanHands/'
 mutate "path offset off" 's/word\(int: 7 \* 32\)/word(int: 6 * 32)/'
 mutate "leaf id without depth" 's/pow\(Decimal\(2\), depth\) \+ l/l/'
-mutate "decimal carry dropped" 's/guard carry == 0 else \{ return nil \}/_ = carry/'
+mutate "decimal carry dropped" 's/Wide\.word\(decimal: decimal\.trimmingCharacters\(in: \.whitespaces\)\)\?/Wide.word(decimal: String(decimal.trimmingCharacters(in: .whitespaces).prefix(60)))?/'
 mutate "any contract's event" 's/\(log\["address"\] as\? String\)\?\.lowercased\(\) == portal\.lowercased\(\),/true,/'
 
 echo "✓ Shield bridge self-test (deposit + withdraw bytes match viem, leaf ids, the deposit event, Passport only, the provider's rules, the browser's Mac agent, a sign-in read, the co-signer's deposit, the way in as steps, any amount, 5 + 4 + 11 mutations caught)"

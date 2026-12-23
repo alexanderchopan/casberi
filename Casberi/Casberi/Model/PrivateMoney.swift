@@ -338,21 +338,10 @@ enum PrivateMoney {
 
     /// A decimal base-unit amount as the 0x-hex a transaction carries.
     static func hex(_ amount: String) -> String? {
-        guard amount.range(of: #"^[0-9]{1,78}$"#, options: .regularExpression) != nil else { return nil }
-        var digits = amount.compactMap { $0.wholeNumberValue }
-        var out: [Character] = []
-        while !(digits.isEmpty || digits.allSatisfy { $0 == 0 }) {
-            var rest: [Int] = [], carry = 0
-            for d in digits {
-                let cur = carry * 10 + d
-                let q = cur / 16
-                carry = cur % 16
-                if !rest.isEmpty || q > 0 { rest.append(q) }
-            }
-            out.append(Character(String(carry, radix: 16)))
-            digits = rest
-        }
-        return "0x" + (out.isEmpty ? "0" : String(out.reversed()))
+        guard amount.range(of: #"^[0-9]{1,78}$"#, options: .regularExpression) != nil,
+              let word = Wide.word(decimal: amount) else { return nil }
+        let digits = word.map { String(format: "%02x", $0) }.joined().drop { $0 == "0" }
+        return "0x" + (digits.isEmpty ? "0" : String(digits))
     }
 
     /// The amounts Move to private offers, in ETH: the ones the account can
@@ -502,19 +491,7 @@ enum PrivateMoney {
     /// A 0x-hex quantity as decimal digits ("0x38d7ea4c68000" → "1000000000000000"); "0" for anything else.
     static func decimal(hex: String) -> String {
         guard hex.hasPrefix("0x"), hex.count > 2 else { return "0" }
-        var digits: [Int] = [0]
-        for c in hex.dropFirst(2) {
-            guard let v = c.hexDigitValue else { return "0" }
-            var carry = v
-            for i in stride(from: digits.count - 1, through: 0, by: -1) {
-                let x = digits[i] * 16 + carry
-                digits[i] = x % 10
-                carry = x / 10
-            }
-            while carry > 0 { digits.insert(carry % 10, at: 0); carry /= 10 }
-        }
-        let s = digits.map(String.init).joined().drop { $0 == "0" }
-        return s.isEmpty ? "0" : String(s)
+        return Wide.decimal(hexDigits: hex.dropFirst(2)) ?? "0"
     }
 
     // MARK: - In Activity (prd §1554)

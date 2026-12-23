@@ -231,7 +231,7 @@ if failures > 0 { print("✗ \(failures) failures"); exit(1) }
 print("✓ bitrefill-buy-selftest: the fold, the sign-in, the invoice, the authorization, the order")
 SWIFT
 
-compile() { xcrun swiftc -O "$1" "$TX" "$KECCAK" "$CLEARSIGN" "$TYPED" "$work/main.swift" -o "$2" 2>"$work/err.txt"; }
+compile() { xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O "$1" "$TX" "$KECCAK" "$CLEARSIGN" "$TYPED" "$work/main.swift" -o "$2" 2>"$work/err.txt"; }
 compile "$SRC" "$work/t" || { cat "$work/err.txt" | head -40; fail "did not compile"; }
 "$work/t" || fail "the self-test failed"
 

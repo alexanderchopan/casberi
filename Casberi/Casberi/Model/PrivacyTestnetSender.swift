@@ -117,18 +117,7 @@ enum PrivacyTestnetSender {
 
     static func hexToDecimal(_ hex: String) -> String {
         guard let bytes = TestnetTx.quantity(hex) else { return "0" }
-        var digits: [Int] = [0]
-        for byte in bytes {
-            var carry = Int(byte)
-            for i in stride(from: digits.count - 1, through: 0, by: -1) {
-                let v = digits[i] * 256 + carry
-                digits[i] = v % 10
-                carry = v / 10
-            }
-            while carry > 0 { digits.insert(carry % 10, at: 0); carry /= 10 }
-        }
-        let s = digits.map(String.init).joined().drop { $0 == "0" }
-        return s.isEmpty ? "0" : String(s)
+        return Wide.decimal(bytes)
     }
 
     /// The sender's Sepolia ETH, base units, decimal.

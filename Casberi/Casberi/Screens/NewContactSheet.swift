@@ -36,7 +36,6 @@ struct NewContactSheet: View {
                     DSFootnote(Text(verbatim: failure))
                 }
             }
-            .padding(.horizontal, DS.Space.s4)
         }
         .onAppear { nameFocused = true }
     }

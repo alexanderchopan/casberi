@@ -93,19 +93,15 @@ struct TacitOutSheet: View {
             }
         }, word: { foot })
         .animation(DS.Motion.standard, value: open)
-        .alert("Save this Tacit address", isPresented: Binding(get: { saving != nil }, set: { if !$0 { saving = nil } })) {
-            TextField("Name", text: $savingName)
-            Button("Save") {
-                if let address = saving, !savingName.trimmingCharacters(in: .whitespaces).isEmpty {
-                    AddressBook.shared.setName(savingName, for: address, networks: ["tacit"])
-                    DSHaptic.success()
-                }
-                saving = nil
+        .dsNameAlert("Save this Tacit address", isPresented: Binding(holding: $saving), text: $savingName,
+                     message: Text(verbatim: saving.map { AddressTail.short($0) } ?? ""),
+                     save: {
+            if let address = saving, !savingName.trimmingCharacters(in: .whitespaces).isEmpty {
+                AddressBook.shared.setName(savingName, for: address, networks: ["tacit"])
+                DSHaptic.success()
             }
-            Button("Cancel", role: .cancel) { saving = nil }
-        } message: {
-            Text(verbatim: saving.map { AddressTail.short($0) } ?? "")
-        }
+            saving = nil
+        }, cancel: { saving = nil })
         // **THE SCAN STARTS WITH THE SHEET (2026-11-27, user: "it says
         // reading the fee, which takes a while, a long while").** A quote
         // scans the chain for your notes first; the engine keeps what it

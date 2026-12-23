@@ -311,14 +311,6 @@ enum PlasmaOneSettlement {
     }
 
     private static func bytes(_ hex: String) -> [UInt8] {
-        var out: [UInt8] = []
-        out.reserveCapacity(hex.count / 2)
-        var index = hex.startIndex
-        while index < hex.endIndex {
-            let next = hex.index(index, offsetBy: 2)
-            out.append(UInt8(hex[index..<next], radix: 16) ?? 0)
-            index = next
-        }
-        return out
+        Hex.bytes(hex) ?? []
     }
 }

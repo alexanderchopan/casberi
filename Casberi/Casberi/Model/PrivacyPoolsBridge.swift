@@ -1322,26 +1322,7 @@ enum PrivacyPoolsBridge {
     /// base-conversion on bytes, exact by construction (a Double round-trip
     /// here would corrupt every label silently).
     static func decimalString(hexWord: String) -> String {
-        var bytes: [UInt8] = []
-        var iter = hexWord.makeIterator()
-        while let hi = iter.next(), let lo = iter.next() {
-            guard let h = hi.hexDigitValue, let l = lo.hexDigitValue else { return "0" }
-            bytes.append(UInt8(h << 4 | l))
-        }
-        var digits: [UInt8] = [0]
-        for byte in bytes {
-            var carry = Int(byte)
-            for i in digits.indices {   // digits × 256 + byte, little-endian
-                let v = Int(digits[i]) * 256 + carry
-                digits[i] = UInt8(v % 10)
-                carry = v / 10
-            }
-            while carry > 0 {
-                digits.append(UInt8(carry % 10))
-                carry /= 10
-            }
-        }
-        return String(digits.reversed().map { Character(String($0)) })
+        Wide.decimal(hexDigits: hexWord) ?? "0"
     }
 
     private static func hex(_ n: Int) -> String { "0x" + String(n, radix: 16) }

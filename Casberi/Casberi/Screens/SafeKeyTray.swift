@@ -63,7 +63,7 @@ struct SafeKeyTray: View {
                     if needsASafe, let url = URL(string: "https://app.safe.global/new-safe/create") {
                         AccountLine(label: String(localized: "Set up a Safe"), end: .leaves) { openURL(url) }
                     }
-                    DSFootnote(prose: cost, scale: .page)
+                    DSFootnote(prose: cost)
                         .padding(.top, DS.Space.s3)
                     Spacer(minLength: DS.Space.s4)
                     AccountLine(label: key == .signer

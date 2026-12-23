@@ -237,7 +237,7 @@ if failed > 0 { print("\n✗ \(failed) clear-signing check(s) failed"); exit(1) 
 SWIFT
 
 build() {   # <clearsign.swift> <out>
-  xcrun swiftc -Onone -o "$2" "$1" "$TX" "$KECCAK" "$TMP/main.swift" 2>/dev/null
+  xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$2" "$1" "$TX" "$KECCAK" "$TMP/main.swift" 2>/dev/null
 }
 run() {     # <binary>
   cp "$BUNDLE" "$(dirname "$1")/ClearSignRegistry.json"

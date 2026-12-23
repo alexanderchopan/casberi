@@ -80,7 +80,7 @@ check(YourAccountSignerProof.chain(of: [], preferring: 8453) == nil, "none when 
 exit(failures == 0 ? 0 : 1)
 SWIFT
 
-swiftc -Onone -o "$TMP/run" "${SOURCES[@]}" "$TMP/main.swift" 2>"$TMP/build.log" \
+swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "${SOURCES[@]}" "$TMP/main.swift" 2>"$TMP/build.log" \
   || { cat "$TMP/build.log"; echo "✗ the harness did not compile"; exit 1; }
 "$TMP/run" "$TMP/typed.json" "$TMP/digest.txt" || { echo "✗ signer-proof self-test failed"; exit 1; }
 

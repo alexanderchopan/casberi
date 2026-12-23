@@ -93,7 +93,7 @@ if failures > 0 { exit(1) }
 print("  ok   the market, the simulated calls byte for byte, what is refused, the reads, the rate")
 SWIFT
 
-xcrun swiftc -O "$SRC" "$AAVE" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || true
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O "$SRC" "$AAVE" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || true
 [[ -x "$work/t" ]] || fail "the Olla self-test did not compile"
 "$work/t" || fail "the Olla self-test failed"
 
@@ -113,7 +113,7 @@ mutate() {
   cp "$SRC" "$work/m.swift"
   perl -0pi -e "$expr" "$work/m.swift"
   cmp -s "$SRC" "$work/m.swift" && fail "mutation matched nothing: $why"
-  xcrun swiftc -O "$work/m.swift" "$AAVE" "$work/main.swift" -o "$work/m" >/dev/null 2>&1 || fail "mutation did not compile: $why"
+  xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O "$work/m.swift" "$AAVE" "$work/main.swift" -o "$work/m" >/dev/null 2>&1 || fail "mutation did not compile: $why"
   if "$work/m" >/dev/null 2>&1; then fail "mutation SURVIVED — $why"; fi
   print "  ok   catches  $why"
 }

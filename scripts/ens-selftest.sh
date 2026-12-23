@@ -453,7 +453,7 @@ SWIFT
 # so this file was proven equivalent run-for-run by
 # `scripts/support/harness-opt-probe.sh` before the swap (2026-09-05, 2.2x faster).
 # Re-probe before trusting it again after adding mutations.
-if ! swiftc -Onone -o "$TMP/run" "$NAME" "$KECCAK" "$TMP/main.swift" 2>"$TMP/build.log"; then
+if ! swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$NAME" "$KECCAK" "$TMP/main.swift" 2>"$TMP/build.log"; then
   echo "✗ the shipped ENSName.swift did not compile against the harness"
   grep -E 'error:' "$TMP/build.log" | head -30
   exit 1
@@ -481,7 +481,7 @@ PY
   if [[ $? -ne 0 ]] || ! grep -qF -- "$to" "$WORK/ENSName.swift"; then
     echo "  ✗ $name — the mutation did not apply (the shipped source moved)"; exit 1
   fi
-  if ! swiftc -Onone -o "$TMP/mut" "$WORK/ENSName.swift" "$KECCAK" "$TMP/main.swift" 2>/dev/null; then
+  if ! swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$WORK/ENSName.swift" "$KECCAK" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if "$TMP/mut" > /dev/null 2>&1; then

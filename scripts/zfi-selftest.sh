@@ -205,7 +205,7 @@ if failures > 0 { print("✗ \(failures) failed"); exit(1) }
 SWIFT
 
 echo "ZFiWire + Tacit, compiled whole"
-if ! swiftc -Onone -o "$TMP/run" "Casberi/Shared/AddressTail.swift" "$WIRE" "$TACIT" "$TMP/main.swift" > "$TMP/build.log" 2>&1; then
+if ! swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "Casberi/Shared/AddressTail.swift" "$WIRE" "$TACIT" "$TMP/main.swift" > "$TMP/build.log" 2>&1; then
   echo "✗ the harness did not compile:"; sed -n '1,30p' "$TMP/build.log"; exit 1
 fi
 ZFI_FIX="$PWD/$FIX" "$TMP/run" || exit 1
@@ -225,7 +225,7 @@ open(p, "w").write(s.replace(f, t, 1))
 PY
   then echo "  ✗ $name — the mutation did not apply"; exit 1; fi
   if cmp -s "$file" "$target"; then echo "  ✗ $name — changed nothing"; exit 1; fi
-  if ! swiftc -Onone -o "$TMP/mut" "Casberi/Shared/AddressTail.swift" "$WORK/ZFiWire.swift" "$WORK/Tacit.swift" "$TMP/main.swift" 2>/dev/null; then
+  if ! swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "Casberi/Shared/AddressTail.swift" "$WORK/ZFiWire.swift" "$WORK/Tacit.swift" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if ZFI_FIX="$PWD/$FIX" "$TMP/mut" > /dev/null 2>&1; then

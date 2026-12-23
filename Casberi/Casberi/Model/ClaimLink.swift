@@ -59,14 +59,7 @@ enum ClaimLink {
         guard parts.count == 3, parts[0] == version,
               let chainId = networks.first(where: { $0.word == parts[1] })?.chainId,
               parts[2].count == 64, parts[2].allSatisfy({ $0.isHexDigit && !$0.isUppercase }) else { return nil }
-        var key: [UInt8] = []
-        var i = parts[2].startIndex
-        while i < parts[2].endIndex {
-            let j = parts[2].index(i, offsetBy: 2)
-            guard let b = UInt8(parts[2][i..<j], radix: 16) else { return nil }
-            key.append(b)
-            i = j
-        }
+        guard let key = Hex.bytes(parts[2]) else { return nil }
         return (chainId, key)
     }
 

@@ -144,31 +144,16 @@ enum ShieldBridge {
     }
     /// A base-10 integer as one 32-byte word (hex), or nil when it is not one.
     static func word(decimal: String) -> String? {
-        let s = decimal.trimmingCharacters(in: .whitespaces)
-        guard !s.isEmpty, s.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
-        var acc = [UInt8](repeating: 0, count: 32)
-        for ch in s {
-            var carry = Int(ch.asciiValue! - 48)
-            for i in stride(from: 31, through: 0, by: -1) {
-                let v = Int(acc[i]) * 10 + carry
-                acc[i] = UInt8(v & 0xff); carry = v >> 8
-            }
-            guard carry == 0 else { return nil } // past 2^256
-        }
-        return acc.map { String(format: "%02x", $0) }.joined()
+        Wide.word(decimal: decimal.trimmingCharacters(in: .whitespaces))?
+            .map { String(format: "%02x", $0) }.joined()
     }
     static func bytes(hex: String) -> [UInt8]? {
         var s = Substring(hex.lowercased())
         if s.hasPrefix("0x") { s = s.dropFirst(2) }
-        guard s.count % 2 == 0, s.allSatisfy(\.isHexDigit) else { return nil }
-        var out: [UInt8] = []; var i = s.startIndex
-        while i < s.endIndex { let j = s.index(i, offsetBy: 2); out.append(UInt8(s[i..<j], radix: 16)!); i = j }
-        return out
+        return Hex.bytes(s)
     }
     static func decimal(hex: String) -> String? {
-        var value = Decimal(0)
-        for c in hex.lowercased() { guard let d = c.hexDigitValue else { return nil }; value = value * 16 + Decimal(d) }
-        return NSDecimalNumber(decimal: value).stringValue
+        Wide.decimal(hexDigits: hex)
     }
 
     // MARK: - Out of Aztec

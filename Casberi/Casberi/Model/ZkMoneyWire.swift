@@ -619,18 +619,7 @@ enum ZkMoneyWire {
     // MARK: ABI, the few shapes above
 
     private static func hexBytes(_ hex: String) -> [UInt8]? {
-        let body = hex.hasPrefix("0x") ? String(hex.dropFirst(2)) : hex
-        guard body.count % 2 == 0 else { return nil }
-        var out: [UInt8] = []
-        out.reserveCapacity(body.count / 2)
-        var i = body.startIndex
-        while i < body.endIndex {
-            let j = body.index(i, offsetBy: 2)
-            guard let v = UInt8(body[i..<j], radix: 16) else { return nil }
-            out.append(v)
-            i = j
-        }
-        return out
+        Hex.bytes(hex.hasPrefix("0x") ? hex.dropFirst(2) : Substring(hex))
     }
 
     /// `abi.encode(bytes, bytes, …)`.

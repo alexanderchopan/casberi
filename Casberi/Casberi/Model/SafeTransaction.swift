@@ -58,21 +58,7 @@ enum SafeABI {
             else { return nil }
             return [UInt8](repeating: 0, count: 32 - bytes.count) + bytes
         }
-        guard s.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
-        var acc = [UInt8](repeating: 0, count: 32)
-        for ch in s {
-            guard let digit = ch.wholeNumberValue else { return nil }
-            // acc = acc * 10 + digit, big-endian, refusing on carry out of
-            // the top byte rather than silently truncating to 256 bits.
-            var carry = UInt32(digit)
-            for i in stride(from: 31, through: 0, by: -1) {
-                let product = UInt32(acc[i]) * 10 + carry
-                acc[i] = UInt8(product & 0xFF)
-                carry = product >> 8
-            }
-            if carry != 0 { return nil }
-        }
-        return acc
+        return Wide.word(decimal: s)
     }
 
     /// One 32-byte word from a small non-negative integer (`operation`, the
@@ -104,18 +90,7 @@ enum SafeABI {
     static func hexBytes(_ hex: String) -> [UInt8]? {
         var s = hex.trimmingCharacters(in: .whitespacesAndNewlines)
         if s.lowercased().hasPrefix("0x") { s.removeFirst(2) }
-        if s.isEmpty { return [] }
-        guard s.count % 2 == 0 else { return nil }
-        var out = [UInt8]()
-        out.reserveCapacity(s.count / 2)
-        var index = s.startIndex
-        while index < s.endIndex {
-            let next = s.index(index, offsetBy: 2)
-            guard let byte = UInt8(s[index..<next], radix: 16) else { return nil }
-            out.append(byte)
-            index = next
-        }
-        return out
+        return Hex.bytes(s)
     }
 
     /// Lowercase hex, `0x`-prefixed — the form every wire here speaks.
@@ -786,18 +761,7 @@ enum SafeCalldata: Equatable {
     /// A 32-byte word as a decimal string. Long division by 10 on the bytes,
     /// because uint256 has no Swift integer to land in.
     static func decimal(_ word: [UInt8]) -> String {
-        var digits = word
-        var out = ""
-        while digits.contains(where: { $0 != 0 }) {
-            var remainder = 0
-            for i in digits.indices {
-                let current = remainder * 256 + Int(digits[i])
-                digits[i] = UInt8(current / 10)
-                remainder = current % 10
-            }
-            out = String(remainder) + out
-        }
-        return out.isEmpty ? "0" : out
+        Wide.decimal(word)
     }
 
     /// Every token contract a clear-signing description of this call (and of

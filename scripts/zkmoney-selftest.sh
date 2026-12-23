@@ -375,7 +375,7 @@ if failures > 0 { print("✗ \(failures) failed"); exit(1) }
 SWIFT
 
 echo "ZkMoneyWire, compiled whole"
-if ! swiftc -Onone -o "$TMP/run" "$WIRE" "$KECCAK" "$POSEIDON" "$LINK" "$TMP/main.swift" > "$TMP/build.log" 2>&1; then
+if ! swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$WIRE" "$KECCAK" "$POSEIDON" "$LINK" "$TMP/main.swift" > "$TMP/build.log" 2>&1; then
   echo "✗ the harness did not compile against the shipped ZkMoneyWire:"
   sed -n '1,40p' "$TMP/build.log"
   exit 1
@@ -406,7 +406,7 @@ PY
   if cmp -s "$original" "$target"; then
     echo "  ✗ $name — the mutation changed nothing"; exit 1
   fi
-  if ! swiftc -Onone -o "$TMP/mut" "$WORK/ZkMoneyWire.swift" "$KECCAK" "$POSEIDON" "$WORK/ZkMoneyLink.swift" "$TMP/main.swift" 2>/dev/null; then
+  if ! swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$WORK/ZkMoneyWire.swift" "$KECCAK" "$POSEIDON" "$WORK/ZkMoneyLink.swift" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if ZK_FIX="$PWD/$FIX" "$TMP/mut" > /dev/null 2>&1; then

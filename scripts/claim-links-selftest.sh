@@ -125,7 +125,7 @@ if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
 print("  ok   the link reads back, a claim is the key moving, the arithmetic leaves the gas, a USDC link carries its own")
 print("  ok   a link someone gave you: yours never offers a claim, Base never deposits, the deposit leaves its gas")
 SWIFT
-xcrun swiftc -Onone "$SRC" "$work/main.swift" -o "$work/t" 2>"$work/err" || { cat "$work/err"; fail "ClaimLink.swift did not compile alone"; }
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$SRC" "$work/main.swift" -o "$work/t" 2>"$work/err" || { cat "$work/err"; fail "ClaimLink.swift did not compile alone"; }
 "$work/t" || fail "assertions failed against the shipped source"
 
 mutate() {
@@ -133,7 +133,7 @@ mutate() {
   cp "$SRC" "$work/m.swift"
   perl -0pi -e "$expr" "$work/m.swift"
   cmp -s "$SRC" "$work/m.swift" && fail "mutation matched nothing: $why"
-  xcrun swiftc -Onone "$work/m.swift" "$work/main.swift" -o "$work/m" >/dev/null 2>&1 || fail "mutation did not compile: $why"
+  xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$work/m.swift" "$work/main.swift" -o "$work/m" >/dev/null 2>&1 || fail "mutation did not compile: $why"
   if "$work/m" >/dev/null 2>&1; then fail "mutation SURVIVED — $why"; fi
   print "  ok   catches  $why"
 }

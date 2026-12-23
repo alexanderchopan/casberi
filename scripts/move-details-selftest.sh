@@ -116,7 +116,7 @@ print(bad == 0 ? "move-details self-test: \(ran) checks ok" : "move-details self
 exit(bad == 0 ? 0 : 1)
 SWIFT
 
-xcrun swiftc -O -o "$TMP/t" "Casberi/Shared/AddressTail.swift" "$PREVIEW" "$ACCOUNT" "$OP" "$SWAP" "$ACROSS" "$ADAPTER" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O -o "$TMP/t" "Casberi/Shared/AddressTail.swift" "$PREVIEW" "$ACCOUNT" "$OP" "$SWAP" "$ACROSS" "$ADAPTER" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" \
   "$TMP/demo-stub.swift" "$TMP/main.swift" 2>"$TMP/err" \
   || { cat "$TMP/err"; echo "✗ YourAccountPreview.swift does not compile with Foundation and the Safe encoders alone"; exit 1; }
 "$TMP/t" || exit 1
@@ -185,7 +185,7 @@ expect(L.lines([100, 100, 100, 300], limit: 338, spacing: 10), [[0, 1, 2], [3]],
 exit(bad == 0 ? 0 : 1)
 SWIFT
 } > "$TMPL/main.swift"
-xcrun swiftc -o "$TMPL/lines" "$TMPL/main.swift" 2>"$TMPL/err" && "$TMPL/lines" \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -o "$TMPL/lines" "$TMPL/main.swift" 2>"$TMPL/err" && "$TMPL/lines" \
   || { cat "$TMPL/err"; echo "✗ a clause can leave one word alone on its last line again (prd §1872)"; rm -rf "$TMPL"; exit 1; }
 rm -rf "$TMPL"
 grep -q 'let lines = Self.lines(pieces.map(\\.1.width), limit: limit + Self.slack, spacing: spacing)' "$MS" \

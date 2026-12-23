@@ -173,6 +173,6 @@ if bad > 0 { print("✗ \(bad) limit-order check(s) failed"); exit(1) }
 print("✓ limit orders: the id CoW answered, exact calls, prices rounded down, when only where CoW fills")
 SWIFT
 
-xcrun swiftc -O -o "$TMP/t" "Casberi/Shared/AddressTail.swift" "$ORDER" "$ACCOUNT" "$OP" "$SWAP" "$ACROSS" "$ADAPTER" "$COW" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" "$TMP/stub.swift" "$TMP/main.swift" 2>"$TMP/err" \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O -o "$TMP/t" "Casberi/Shared/AddressTail.swift" "$ORDER" "$ACCOUNT" "$OP" "$SWAP" "$ACROSS" "$ADAPTER" "$COW" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" "$TMP/stub.swift" "$TMP/main.swift" 2>"$TMP/err" \
   || { cat "$TMP/err"; echo "✗ YourAccountOrder.swift does not compile alone"; exit 1; }
 "$TMP/t"

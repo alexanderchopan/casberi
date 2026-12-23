@@ -147,7 +147,7 @@ check(ClearSign.describe(chainId: 1, to: settlement, data: preSign(uid, signed: 
 if failures > 0 { print("✗ \(failures) failed"); exit(1) }
 SWIFT
 
-build() { xcrun swiftc -Onone -o "$1" "$CLEARSIGN" "$TX" "$KECCAK" "$TMP/main.swift" 2>"$TMP/build.log"; }
+build() { xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$1" "$CLEARSIGN" "$TX" "$KECCAK" "$TMP/main.swift" 2>"$TMP/build.log"; }
 echo "Casberi's descriptors through ClearSign, compiled whole"
 build "$TMP/run" || { echo "✗ the harness did not compile:"; sed -n '1,30p' "$TMP/build.log"; exit 1; }
 CS_BUNDLE="$PWD/$BUNDLE" CS_CALLS="$PWD/$CALLS" "$TMP/run" || exit 1
@@ -216,7 +216,7 @@ f = "return values[0].comparable == ClearSign.comparable(when.equals)"
 if f not in s: sys.exit(2)
 open(p, "w").write(s.replace(f, "return true", 1))
 PY
-if xcrun swiftc -Onone -o "$TMP/mut" "$TMP/ClearSign.swift" "$TX" "$KECCAK" "$TMP/main.swift" 2>/dev/null \
+if xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$TMP/ClearSign.swift" "$TX" "$KECCAK" "$TMP/main.swift" 2>/dev/null \
    && CS_BUNDLE="$PWD/$BUNDLE" CS_CALLS="$PWD/$CALLS" "$TMP/mut" > /dev/null 2>&1; then
   echo "  ✗ a condition not checked — the harness still passed"; exit 1
 fi

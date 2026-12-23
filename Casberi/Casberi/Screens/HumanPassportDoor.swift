@@ -14,21 +14,7 @@ struct HumanPassportDoor: View {
     let act: () -> Void
 
     var body: some View {
-        Button {
-            DSHaptic.selection()
-            act()
-        } label: {
-            HStack(spacing: DS.Space.s2) {
-                Text(verbatim: "Human Passport").dsText(.heading20).foregroundStyle(DS.aztecInk)
-                Spacer(minLength: DS.Space.s2)
-                Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)
-                    .foregroundStyle(DS.aztecInk)
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: DSFeed.headHeight)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .accessibilityHint(Text("Opens Human Passport"))
+        DSNamedDoor(title: Text(verbatim: "Human Passport"), ink: DS.aztecInk, chevronInk: DS.aztecInk,
+                  hint: Text("Opens Human Passport"), act: act)
     }
 }

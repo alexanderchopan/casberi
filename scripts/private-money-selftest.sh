@@ -153,7 +153,7 @@ check(PoolCover.deposit(amount: 0.0234, symbol: "ETH", others: others, fits: [0.
 check(PoolCover.deposit(amount: 0.1, symbol: "ETH", others: others, fits: [0.01, 0.1], now: now).isEmpty, "a common deposit")
 exit(ok ? 0 : 1)
 SWIFT
-  swiftc -Onone "$d/PoolCover.swift" "$d/main.swift" -o "$d/run" 2>"$d/err" || { cat "$d/err"; rm -rf "$d"; return 2; }
+  swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$d/PoolCover.swift" "$d/main.swift" -o "$d/run" 2>"$d/err" || { cat "$d/err"; rm -rf "$d"; return 2; }
   "$d/run"; local r=$?
   rm -rf "$d"; return $r
 }
@@ -1176,7 +1176,7 @@ print("ok")
 SWIFT
 
 compile_and_run() {
-    swiftc -Onone "$1" "$2" "$3" "$4" "$5" "${6:-$YIELD}" "${7:-$FTX}" "$KECCAK" "$ART" "$PINS" "$REACH" "$TMP/main.swift" -o "$TMP/run" 2>"$TMP/err" \
+    swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$1" "$2" "$3" "$4" "$5" "${6:-$YIELD}" "${7:-$FTX}" "$KECCAK" "$ART" "$PINS" "$REACH" "$TMP/main.swift" -o "$TMP/run" 2>"$TMP/err" \
         || { head -20 "$TMP/err"; return 2; }
     "$TMP/run"
 }
@@ -1353,8 +1353,8 @@ let failures = await test()
 if failures > 0 { exit(1) }
 print("queue ok")
 SWIFT
-run_queue() { swiftc -Onone "$1" "$TMP/q/main.swift" -o "$TMP/queue" 2>"$TMP/queue-err" || { head -20 "$TMP/queue-err"; return 2; }; "$TMP/queue" >/dev/null 2>&1; }
-swiftc -Onone "$QUEUE" "$TMP/q/main.swift" -o "$TMP/queue" 2>"$TMP/queue-err" || { head -20 "$TMP/queue-err"; echo "✗ PrivacyEngineQueue does not compile alone"; exit 1; }
+run_queue() { swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$1" "$TMP/q/main.swift" -o "$TMP/queue" 2>"$TMP/queue-err" || { head -20 "$TMP/queue-err"; return 2; }; "$TMP/queue" >/dev/null 2>&1; }
+swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$QUEUE" "$TMP/q/main.swift" -o "$TMP/queue" 2>"$TMP/queue-err" || { head -20 "$TMP/queue-err"; echo "✗ PrivacyEngineQueue does not compile alone"; exit 1; }
 "$TMP/queue" || { echo "✗ the engine queue lets flows swap the open account"; exit 1; }
 echo "  ok   one flow at a time through the engine: three interleaved flows each keep their own account, a nested one runs in place"
 qmutate() {
@@ -1434,7 +1434,8 @@ use "$HOLD" 'MoveMenu.pick(.receive, chrome)' "a waiting row no longer opens Rec
 echo "  ok   a one-time address: the token first while its own ETH pays, what waits shown in Holdings"
 # prd §1779: the redesign's wiring, by reading.
 # prd §1781: the menu whole and A–Z, no Make private; the sentence no control.
-use "$SENT" 'ForEach(offeredVerbs, id: \.self) { v in' "Move's menu is no longer every verb, A–Z (prd §1781)"
+! grep -qE 'verbList|open = \.verb' "$SENT" || { echo "✗ the old word list of verbs is back: the cards are Move's only menu"; exit 1; }
+use "$SENT" 'withAnimation(DS.Motion.standard) { chrome.moveMenu = true }' "a door with no verb no longer raises Move's cards"
 # Make private is a thread (MakePrivateChat) since 2026-12-17, never a verb.
 ! grep -qE 'case makePrivate|static let leadVerbs|func makePrivate\(' "$SENT" || { echo "✗ Make private or the ranked menu is back in Move (prd §1781)"; exit 1; }
 awk '/    private func blank\(_ text: String, ink: Color/,/^    }$/' "$SENT" > "$TMP/blank"
@@ -1476,14 +1477,14 @@ use "Casberi/Casberi/Screens/MoveBack.swift" 'Image(systemName: "chevron.down").
 # prd §1897 (retiring §1892's pinned title): the sentence stands on top and
 # the deck is the page's foot, on Home's panel.
 # §1931: the deck is the whole page, on no panel.
-use "$SENT" '.overlay { if open != .verb, !rawOpen { deck.transition(.opacity) } }' "Move's receipt is no longer the page (prd §1931)"
+use "$SENT" '.overlay { if !rawOpen { deck.transition(.opacity) } }' "Move's receipt is no longer the page (prd §1931)"
 ! grep -q 'HomePanelSurface()' "$SENT" || { echo "✗ Move stands on Home's panel again (prd §1931)"; exit 1; }
 use "$SENT" 'if !saidInItsRow(warning), !readyListed {' "a first send is said twice again, in its row and under the rows (prd §1892, §2068)"
 use "$SENT" 'guard now == nil, advances, !menuUp else { return }' "a list opens by itself after one closed by hand, or never (prd §1782)"
 # prd §1784: a row's list is a menu on the row, in every sentence; the next
 # one waits for the last to be gone. §1889: it opens in place under its row.
 use "$SENT" 'if menuShown(r.opens).wrappedValue, let which = r.opens {' "Move's rows no longer open their lists in place under them (prd §1889)"
-use "$SENT" 'guard let open, open != .verb, choiceRowList.contains(where: { $0.opens == open }) else { return nil }' "the verbs' menu is a popover, or a list with no row has nowhere to open (prd §1784)"
+use "$SENT" 'guard let open, choiceRowList.contains(where: { $0.opens == open }) else { return nil }' "a list with no row has nowhere to open (prd §1784)"
 use "$SENT" '.onDisappear { menuGone() }' "the next menu no longer waits for the last to leave (prd §1784)"
 use "$SENT" 'searches: Self.searches(o) && !Self.searchesInChip(o), which: o, named: false) { list(for: o) }' "a step's list no longer stands in the deck, or its chip is not its search (prd §1897 item 3, §1931)"
 for f in MovePrivate MoveAztecPrivate MoveRailgunPrivate MoveLend; do
@@ -1563,8 +1564,8 @@ check(aztec.steps.count == 3 && aztec.current == 1 && aztec.needs == nil, "Aztec
 check(Set([gas.id, approval.id, railgun.id, aztec.id]).count == 4 && gas.id != "a", "two trips can share an id")
 if failures > 0 { exit(1) }
 SWIFT
-run_way() { swiftc -Onone "$1" "$TMP/way/main.swift" -o "$TMP/way/run" 2>"$TMP/way/err" || { head -20 "$TMP/way/err"; return 2; }; "$TMP/way/run" >/dev/null 2>&1; }
-swiftc -Onone "$WAY" "$TMP/way/main.swift" -o "$TMP/way/run" 2>"$TMP/way/err" || { head -20 "$TMP/way/err"; echo "✗ OnItsWay does not compile alone"; exit 1; }
+run_way() { swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$1" "$TMP/way/main.swift" -o "$TMP/way/run" 2>"$TMP/way/err" || { head -20 "$TMP/way/err"; return 2; }; "$TMP/way/run" >/dev/null 2>&1; }
+swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$WAY" "$TMP/way/main.swift" -o "$TMP/way/run" 2>"$TMP/way/err" || { head -20 "$TMP/way/err"; echo "✗ OnItsWay does not compile alone"; exit 1; }
 "$TMP/way/run" || { echo "✗ On its way names the wrong step"; exit 1; }
 wmutate() {
     local name="$1" perl_expr="$2"
@@ -1609,7 +1610,7 @@ let all: [RelayerRefusal] = [.busy, .budgetShort, .staleFee, .inFlight, .outOfGa
 for k in all { let w = RelayerRefusal.words(k); if !w.contains("Nothing was sent") || w.contains("{") || w.hasSuffix("…") { print("✗ \(k) says: \(w)"); bad += 1 } }
 exit(bad == 0 ? 0 : 1)
 SWIFT
-swiftc -Onone "$TMP/refusal/RelayerRefusal.swift" "$TMP/refusal/main.swift" -o "$TMP/refusal/run" 2>"$TMP/refusal/err" \
+swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$TMP/refusal/RelayerRefusal.swift" "$TMP/refusal/main.swift" -o "$TMP/refusal/run" 2>"$TMP/refusal/err" \
   || { head -20 "$TMP/refusal/err"; echo "✗ RelayerRefusal does not compile alone"; exit 1; }
 "$TMP/refusal/run" || { echo "✗ a relayer refusal is sorted wrong or said unplainly"; exit 1; }
 use "$PMOVE" 'RelayerRefusal.kind(f.message) == .budgetShort ? false' "a budget short of the gas re-proves as if the fee were stale"

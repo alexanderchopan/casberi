@@ -1761,7 +1761,7 @@ struct MoveSentence: View, Equatable {
                 .opacity(ownSentence ? 0 : 1)
                 .allowsHitTesting(!ownSentence)
                 .accessibilityHidden(ownSentence)
-            if verb == .lend, privateMode == nil, open != .verb {
+            if verb == .lend, privateMode == nil {
                 // Its page is named as the menu names it (prd §1896): "Earn",
                 // where it said "Lend"; the sentence keeps the verb.
                 MoveLendSentence(move: lendMove, account: account, inTray: inTray, title: pageTitle(.lend), tacit: { mode in
@@ -1799,7 +1799,7 @@ struct MoveSentence: View, Equatable {
                     .opacity(tacitOpen || tacitOutOpen || tacitFarm != nil || tacitFarmJoin != nil ? 0 : 1)
                     .transition(.opacity)
             }
-            if railgunOpen, privateMode == nil, open != .verb {
+            if railgunOpen, privateMode == nil {
                 MoveRailgunSentence(move: railgunMove, inTray: inTray, leave: { why in
                     withAnimation(DS.Motion.standard) {
                         railgunOpen = false
@@ -1815,26 +1815,26 @@ struct MoveSentence: View, Equatable {
                 }) { verbWord(title(railgunMove.mode == .swap ? .swap : .send)) }
                 .transition(.opacity)
             }
-            if tacitOutOpen, privateMode == nil, open != .verb {
+            if tacitOutOpen, privateMode == nil {
                 TacitOutSheet(leave: { withAnimation(DS.Motion.standard) { tacitOutOpen = false; tacitPayTo = nil; tacitElse = nil; tacitAgainAmount = nil; tacitFromEarn = false } },
                               payTo: tacitPayTo, payName: tacitName(tacitPayTo), elseTo: tacitElse?.address, elseName: tacitElse?.name,
                               startAmount: tacitAgainAmount,
                               header: tacitFromEarn && tacitPayTo == nil && tacitElse == nil ? earnKinds(.takeBack) : nil)
                     .transition(.opacity)
             }
-            if let lpAsset = tacitFarm, privateMode == nil, open != .verb {
+            if let lpAsset = tacitFarm, privateMode == nil {
                 TacitFarmOutSheet(lpAsset: lpAsset,
                                   leave: { withAnimation(DS.Motion.standard) { tacitFarm = nil; tacitFromEarn = false } },
                                   header: farmKinds(.takeBack))
                     .transition(.opacity)
             }
-            if let join = tacitFarmJoin, privateMode == nil, open != .verb {
+            if let join = tacitFarmJoin, privateMode == nil {
                 TacitFarmJoinSheet(lpAsset: join[0], name: join[1], header: farmKinds(.lend),
                                    leave: { withAnimation(DS.Motion.standard) { tacitFarmJoin = nil; tacitFromEarn = false } },
                                    have: ethOnEthereum)
                     .transition(.opacity)
             }
-            if let pick = peerPick, privateMode == nil, open != .verb {
+            if let pick = peerPick, privateMode == nil {
                 PeerSendSheet(app: pick.app, handle: pick.handle, leave: {
                     // Its To line goes back to Send's To, on that app.
                     withAnimation(DS.Motion.standard) { peerPick = nil; peerApp = pick.app; to = pick.handle; open = .to }
@@ -1844,7 +1844,7 @@ struct MoveSentence: View, Equatable {
                 }, draft: pick.amount)
                 .transition(.opacity)
             }
-            if let to = tacitSwapTo, privateMode == nil, open != .verb {
+            if let to = tacitSwapTo, privateMode == nil {
                 TacitSwapSheet(to: to, leave: { withAnimation(DS.Motion.standard) { tacitSwapTo = nil } },
                                header: kindsShown ? AnyView(MoveDeckKinds(title: pageTitle(verb), kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
                                    MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) {
@@ -1855,7 +1855,7 @@ struct MoveSentence: View, Equatable {
                                have: ethOnEthereum)
                     .transition(.opacity)
             }
-            if let from = poolsSwapFrom, privateMode == nil, open != .verb {
+            if let from = poolsSwapFrom, privateMode == nil {
                 PoolsSwapSheet(from: from, leave: { withAnimation(DS.Motion.standard) { poolsSwapFrom = nil } },
                                header: kindsShown ? AnyView(MoveDeckKinds(title: pageTitle(verb), kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
                                    MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) {
@@ -1883,12 +1883,12 @@ struct MoveSentence: View, Equatable {
                         chatRatesReading = false
                     }
             }
-            if tacitOpen, privateMode == nil, open != .verb {
+            if tacitOpen, privateMode == nil {
                 TacitShieldSheet(leave: { withAnimation(DS.Motion.standard) { tacitOpen = false; tacitFromEarn = false } },
                                  header: tacitFromEarn ? earnKinds(.lend) : nil)
                     .transition(.opacity)
             }
-            if aztecMode != nil, privateMode == nil, open != .verb {
+            if aztecMode != nil, privateMode == nil {
                 MoveAztecPrivateSentence(move: aztecMove, inTray: inTray, leave: { why in
                     withAnimation(DS.Motion.standard) {
                         aztecMode = nil
@@ -1898,7 +1898,7 @@ struct MoveSentence: View, Equatable {
                 }) { verbWord(title(.send)) }
                 .transition(.opacity)
             }
-            if privateMode != nil, open != .verb {
+            if privateMode != nil {
                 MovePrivateSentence(move: privateMove, inTray: inTray, leave: { why in
                     withAnimation(DS.Motion.standard) {
                         privateMode = nil
@@ -1934,7 +1934,7 @@ struct MoveSentence: View, Equatable {
     /// scrolled its name away and cut its top row against the grabber,
     /// which read as a fault; the foot already fades what passes under it
     /// (§1610), and the head now does the same.
-    private var titlePinned: Bool { sentenceLow && open != .verb && !rawOpen }
+    private var titlePinned: Bool { sentenceLow && !rawOpen }
 
     /// The verb's two kinds are drawn under the title (`verbKindRow`).
     private var kindsShown: Bool { verbKinds.count == 2 && stage == nil && receipt == nil }
@@ -1970,14 +1970,6 @@ struct MoveSentence: View, Equatable {
                             // Its last row clears the foot's back arrow.
                             .padding(.bottom, MoveDeck.footHeight)
                             .transition(.opacity)
-                    } else if open == .verb {
-                        // The menu stands under Move's own name (prd §1781).
-                        // What was being filled is kept, and its verb's row
-                        // goes back to it.
-                        word(String(localized: "Move"), ink: DS.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        space(room: geo.size.height, inset: listReach(geo))
-                            .padding(.top, DS.Space.s4)
                     } else {
                         // **THE SENTENCE STANDS STILL ON TOP (prd §1897 item
                         // 1).** It begins with the verb, so the page has no
@@ -2039,8 +2031,6 @@ struct MoveSentence: View, Equatable {
         .overlay { TileRain(trigger: landedPulse, roster: [Self.rainSeat]) }
         // An open list reaches the sheet's bottom edge: past the tray's own
         // air and under the home bar (prd §1616 item 5).
-        .ignoresSafeArea(.container, edges: reachesEdge ? .bottom : [])
-        .padding(.bottom, reachesEdge ? -DSTray<EmptyView>.bottomPadding : 0)
         .scrollContentBackground(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
@@ -2048,7 +2038,7 @@ struct MoveSentence: View, Equatable {
         // changed: its steps, what the step on asks, and the foot.
         // **THE RECEIPT IS THE PAGE (prd §1931).** It covers the unseen
         // sentence, edge to edge, from the top.
-        .overlay { if open != .verb, !rawOpen { deck.transition(.opacity) } }
+        .overlay { if !rawOpen { deck.transition(.opacity) } }
         // **RAW TRANSACTION HAS THE FOOT'S BACK ARROW (user, 2026-11-21:
         // "add the back arrow").** The deck, and its foot, step aside for
         // the page; the arrow stands where the deck's does, so the way back
@@ -2081,7 +2071,7 @@ struct MoveSentence: View, Equatable {
         .onChange(of: verb, initial: true) { _, _ in if inTray { chrome.moveTall = true } }
         // **THE PAD IS WHOLE (prd §2076):** its keys stand on the foot, so a
         // short tray cut them off; the pad's page always opens tall.
-        .onChange(of: padShown, initial: true) { _, on in if on, inTray, open != .verb { chrome.moveTall = true } }
+        .onChange(of: padShown, initial: true) { _, on in if on, inTray { chrome.moveTall = true } }
         // A price typed over is no longer the preset it started as (prd §1683).
         .onChange(of: priceText) { if focus == .price { whenPreset = nil } }
         .onChange(of: chrome.moveTall) { _, tall in
@@ -2111,19 +2101,16 @@ struct MoveSentence: View, Equatable {
             }
             guard picksUpDraft, receipt == nil, stage == nil else { return }
             if let d = chrome.moveDraft, Date().timeIntervalSince(d.at) < 5 * 60, !d.kept { return }
-            // **ON THE PHONE THE VERBS ARE THE MENU (prd §1852; user,
-            // 2026-11-19, of the old list page: "this is old build").** A
-            // door that opens Move with no verb raises the menu over the
-            // page, never the list of verbs in the tray.
-            if inTray, MoveMenu.rises {
+            // **THE CARDS ARE THE ONLY VERB MENU (prd §1852; the old word
+            // list went 2026-12-23).** A door with no verb raises them.
+            guard MoveMenu.rises else { return }
+            if inTray {
                 // Not while the tray is going: a page swiped away (Add, Take
                 // out) mounts this for a moment, and it left the menu up.
                 guard chrome.moveTray else { return }
                 chrome.moveTray = false
-                withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
-                return
             }
-            open = .verb
+            withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
         }
         .onDisappear { chrome.moveDraft = keptDraft }
         // **THE NEXT LIST OPENS BY ITSELF (prd §1782).** After a pick, the
@@ -3544,14 +3531,6 @@ struct MoveSentence: View, Equatable {
         DSHaptic.selection()
     }
 
-    /// The verbs Move offers here, A–Z in the reader's language (prd §1547).
-    private var offeredVerbs: [Verb] {
-        // Five (prd §1852): gift cards are Buy's and Sweep is Swap's, each
-        // picked on its own page (`verbKinds`).
-        Verb.allCases.filter { $0 != .buy && $0 != .sweep && ($0 != .lend || AaveLend.on) }
-            .sorted { title($0).localizedStandardCompare(title($1)) == .orderedAscending }
-    }
-
     /// **THE VERB IS THE SENTENCE'S FIRST WORD (prd §1681, retiring the
     /// verbs' own line, §1438a, and its scroll, §1679 item 2).** Pink, as
     /// every word that changes is; a tap opens the verbs under the sentence.
@@ -3581,32 +3560,6 @@ struct MoveSentence: View, Equatable {
         case (.lend, true): String(localized: "Earning with")
         case (.takeBack, false): String(localized: "Take back")
         case (.takeBack, true): String(localized: "Took back")
-        }
-    }
-
-    /// The verbs as Move's list rows (prd §1681): a glyph and the verb, no
-    /// line under it (a verb says what it does); the current one pink.
-    /// **THE WHOLE MENU, A–Z, AT ONE SIZE (prd §1781, restoring §1547 and
-    /// retiring §1779's ranking and its Make private; user, 2026-11-13:
-    /// "the row of move verbs needs to stay alphabetical. it's confusing if
-    /// not", "we want to see that entire menu", and of Make private, "its
-    /// still confusing").** Private is a place, not a verb: Send's To leads
-    /// with your private balance and your private account, and From offers
-    /// them where money is.
-    private var verbList: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // **THE MENU IS WORDS AT THE SENTENCE'S SIZE (prd §1805, retiring
-            // §1681's and §1737's glyphs):** a verb says what it does, and
-            // the one pressed grows toward the title it becomes.
-            ForEach(offeredVerbs, id: \.self) { v in
-                Button { pickVerb(v) } label: {
-                    Text(verbatim: title(v)).dsText(MoveSentence.rung)
-                        .foregroundStyle(DS.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(MoveVerbPress())
-            }
         }
     }
 
@@ -3745,7 +3698,7 @@ struct MoveSentence: View, Equatable {
     /// **MAKE PRIVATE'S THREAD STANDS OVER SEND (2026-12-17):** while no
     /// place's page is open over it.
     private var chatShown: Bool {
-        privateOnly && verb == .send && privateMode == nil && aztecMode == nil && !railgunOpen && !tacitOpen && open != .verb
+        privateOnly && verb == .send && privateMode == nil && aztecMode == nil && !railgunOpen && !tacitOpen
     }
 
     /// Your public tokens on every network, biggest first, as From lists
@@ -4043,8 +3996,7 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    /// Back goes to the menu over the page, where the phone's menu is (prd
-    /// §1852); elsewhere the menu is the tray's own first page.
+    /// Back goes to the cards over the page.
     private func backToMenu(shrinks: Bool = true) {
         // A place opened from Make private's thread goes back to the thread,
         // its answers as they stood.
@@ -4068,19 +4020,15 @@ struct MoveSentence: View, Equatable {
         }
         // Sweep opens from Swap's From, so its back is Swap (2026-12-09).
         if verb == .sweep, stage == nil, receipt == nil { pickVerb(.swap); return }
-        if inTray, MoveMenu.rises {
-            // Receive's own page rises from a door on Home or Holdings, so
-            // its way back is the page it rose over (2026-12-08).
-            guard verb != .receive else { chrome.moveTray = false; return }
-            // The page shrinks back into its bubble (2026-12-17).
-            if shrinks, let v = MoveGrow.menuVerb("\(Self.page(verb))"),
-               MoveGrow.shared.close(v, chrome, reduceMotion: reduceMotion) { return }
-            chrome.moveTray = false
-            withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
-        } else {
-            open = .verb
-            focus = nil
-        }
+        guard MoveMenu.rises else { return }
+        // Receive's own page rises from a door on Home or Holdings, so its
+        // way back is the page it rose over (2026-12-08).
+        if verb == .receive, inTray { chrome.moveTray = false; return }
+        // The page shrinks back into its bubble (2026-12-17).
+        if shrinks, let v = MoveGrow.menuVerb("\(Self.page(verb))"),
+           MoveGrow.shared.close(v, chrome, reduceMotion: reduceMotion) { return }
+        chrome.moveTray = false
+        withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
     }
 
     /// **THE AMOUNT IS TYPED IN ITS ROW (prd §1791).** The field stands in
@@ -4460,7 +4408,7 @@ struct MoveSentence: View, Equatable {
     /// One blank's list, wherever it is drawn.
     @ViewBuilder private func list(for which: Blank) -> some View {
         switch which {
-        case .verb: verbList
+        case .verb: EmptyView()
         // From is the token's list since §2076: nothing opens `.from` alone.
         case .with, .from: withList
         case .buy: buyList
@@ -4490,7 +4438,7 @@ struct MoveSentence: View, Equatable {
     /// verbs' menu is the page and stays whole; a list with no row on screen
     /// to hang from still opens in the page.
     private var menuOpen: Blank? {
-        guard let open, open != .verb, choiceRowList.contains(where: { $0.opens == open }) else { return nil }
+        guard let open, choiceRowList.contains(where: { $0.opens == open }) else { return nil }
         return open
     }
 
@@ -4500,7 +4448,7 @@ struct MoveSentence: View, Equatable {
     /// Another sentence is mounted over this page (Lend, a private send,
     /// Receive privately): this one is hidden and takes no touch.
     private var coveredByAnother: Bool {
-        (privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || peerPick != nil || verb == .lend || chatShown) && open != .verb
+        (privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || peerPick != nil || verb == .lend || chatShown)
     }
 
     /// Whether this row's menu is up; closed by a tap outside it, the list
@@ -5406,16 +5354,6 @@ struct MoveSentence: View, Equatable {
         max(140, room - sentenceHeight - DS.Space.s4 - (inTray ? DS.Space.s2 : DS.Space.s6))
     }
 
-    /// An open list in the tray, keys down (with them up they are the edge).
-    /// Only the verbs' menu runs to the edge: every other list stands in the
-    /// deck, over the foot (prd §1897).
-    private var reachesEdge: Bool { inTray && open == .verb && !chrome.keyboardUp }
-
-    /// The home bar's inset an open list's last row clears at the end.
-    private func listReach(_ geo: GeometryProxy) -> CGFloat {
-        reachesEdge ? geo.safeAreaInsets.bottom : 0
-    }
-
     /// The rows' own height, so a short list draws a short box (§1442b).
     @State private var rowsHeight: CGFloat = 0
 
@@ -5437,10 +5375,9 @@ struct MoveSentence: View, Equatable {
     /// above never moves (§1442b). A token list leads with its search.
     private func choices<Rows: View>(room: CGFloat, inset: CGFloat = 0, searches: Bool, which: Blank,
                                      named: Bool = true, @ViewBuilder _ rows: () -> Rows) -> some View {
-        // Every list but the verbs' leads with its own name, which closes it
-        // (prd §1781): the sentence's word no longer does.
+        // A list leads with its own name, which closes it (prd §1781): the
+        // sentence's word no longer does.
         // A menu closes by a tap outside it and needs no name (prd §1784).
-        let named = named && which != .verb
         let head: CGFloat = (searches ? max(searchHeight, Self.listRowHeight) : 0) + (named ? Self.listRowHeight : 0)
         return VStack(alignment: .leading, spacing: 0) {
             if named { MoveListBack(name: Self.rowName(which, verb: verb)) { tapBlank(which) } }
@@ -8392,8 +8329,8 @@ struct MoveSentence: View, Equatable {
         inTray ? DSRoomChassis.leadInset - DS.Space.s4 : DSRoomChassis.leadInset
     }
 
-    /// The step whose list stands in the deck: every list but the verbs'.
-    private var deckOpen: Blank? { open == .verb ? nil : open }
+    /// The step whose list stands in the deck.
+    private var deckOpen: Blank? { open }
 
     /// **THE DECK (prd §1897 item 1, on Home's panel since §1900).** Its steps
     /// as words, what the step on asks, and the foot, at one height whichever

@@ -84,7 +84,7 @@ check(B.calls(from: 8453, input: "10175000", budget: "10100000", fees: wrongPool
       "a quote naming another SpokePool is used")
 exit(bad == 0 ? 0 : 1)
 SWIFT
-xcrun swiftc -Onone -o "$TMP/run" "$BRIDGE" "$ACROSS" "Casberi/Shared/AddressTail.swift" "$SWAP" "$ACCOUNT" "$OP" "$ADAPTER" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" "$TMP/stub.swift" "$TMP/main.swift" 2>"$TMP/err" \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$BRIDGE" "$ACROSS" "Casberi/Shared/AddressTail.swift" "$SWAP" "$ACCOUNT" "$OP" "$ADAPTER" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" "$TMP/stub.swift" "$TMP/main.swift" 2>"$TMP/err" \
   || { cat "$TMP/err" | head -20; echo "✗ PrivateBridge.swift does not compile alone"; exit 1; }
 "$TMP/run" || { echo "✗ the bridged save drifted — see above"; exit 1; }
 # Save now is deleted (prd §1578): a round-up saves with your sends only.

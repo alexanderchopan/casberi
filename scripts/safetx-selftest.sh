@@ -1159,7 +1159,7 @@ echo "safetx-selftest: compiling SafeTransaction + Keccak256 WHOLE and unmodifie
 # so this file was proven equivalent run-for-run by
 # `scripts/support/harness-opt-probe.sh` before the swap (2026-09-05, 5.1x faster).
 # Re-probe before trusting it again after adding mutations.
-swiftc -Onone -o "$TMP/run" "$TX" "$KECCAK" "$CLEARSIGN" "$SIMULATION" "$TMP/signer.swift" "$TMP/main.swift" \
+swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$TX" "$KECCAK" "$CLEARSIGN" "$SIMULATION" "$TMP/signer.swift" "$TMP/main.swift" \
   || { echo "✗ the shipped encoder does not compile Foundation-only — something reached the Keychain, the curve or SwiftData"; exit 1; }
 "$TMP/run" || exit 1
 
@@ -1229,7 +1229,7 @@ PY
   if [[ $? -ne 0 ]]; then
     echo "  ✗ $name — the mutation did not apply (the shipped source moved)"; exit 1
   fi
-  if ! swiftc -Onone -o "$TMP/mut" "$TMP/SafeTransaction.swift" "$KECCAK" "$CLEARSIGN" "$SIMULATION" "$TMP/signer.swift" "$TMP/main.swift" 2>/dev/null; then
+  if ! swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$TMP/SafeTransaction.swift" "$KECCAK" "$CLEARSIGN" "$SIMULATION" "$TMP/signer.swift" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if "$TMP/mut" > /dev/null 2>&1; then
@@ -1318,8 +1318,8 @@ mutate "the uint256 answer is shifted into an Int again" \
 
 # A uint256 that wraps rather than refusing — an amount nobody agreed to.
 mutate "uint256 overflow wraps instead of refusing" \
-  'if carry != 0 { return nil }' \
-  'if carry != 0 { }'
+  'return Wide.word(decimal: s)' \
+  'return Wide.word(decimal: s) ?? [UInt8](repeating: 0, count: 32)'
 
 # An address word whose top twelve bytes are not checked: a 32-byte word of
 # junk read as its own last twenty bytes.
@@ -1485,7 +1485,7 @@ if frm not in src:
     sys.exit(1)
 open(path, "w").write(src.replace(frm, to, 1))
 PY
-  if ! swiftc -Onone -o "$TMP/mut" "$TX" "$KECCAK" "$CLEARSIGN" "$TMP/SafeSimulation.swift" "$TMP/signer.swift" "$TMP/main.swift" 2>/dev/null; then
+  if ! swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$TX" "$KECCAK" "$CLEARSIGN" "$TMP/SafeSimulation.swift" "$TMP/signer.swift" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if "$TMP/mut" > /dev/null 2>&1; then

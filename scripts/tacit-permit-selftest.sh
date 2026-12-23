@@ -82,7 +82,7 @@ if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
 print("  ok   ethers' permit digest, the inbox and nonces calls, and every check")
 SWIFT
 
-xcrun swiftc -O "$M/TacitPermit.swift" "$M/SafeTypedData.swift" "$M/SafeTransaction.swift" "$M/Keccak256.swift" \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O "$M/TacitPermit.swift" "$M/SafeTypedData.swift" "$M/SafeTransaction.swift" "$M/Keccak256.swift" \
   "$M/ClearSign.swift" "$M/TacitEngineWire.swift" "$work/stub.swift" "$work/main.swift" -o "$work/t" 2>&1 | grep -E "error" || true
 [[ -x "$work/t" ]] || fail "the shipped source did not compile"
 "$work/t" || fail "assertions failed against the shipped source"
@@ -92,7 +92,7 @@ mutate() {
   cp "$M/TacitPermit.swift" "$work/m.swift"
   perl -0pi -e "$expr" "$work/m.swift"
   cmp -s "$M/TacitPermit.swift" "$work/m.swift" && fail "mutation matched nothing: $why"
-  xcrun swiftc -O "$work/m.swift" "$M/SafeTypedData.swift" "$M/SafeTransaction.swift" "$M/Keccak256.swift" \
+  xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O "$work/m.swift" "$M/SafeTypedData.swift" "$M/SafeTransaction.swift" "$M/Keccak256.swift" \
     "$M/ClearSign.swift" "$M/TacitEngineWire.swift" "$work/stub.swift" "$work/main.swift" -o "$work/m" >/dev/null 2>&1 || fail "mutation did not compile: $why"
   if "$work/m" >/dev/null 2>&1; then fail "mutation SURVIVED — $why"; fi
   print "  ok   catches  $why"

@@ -72,16 +72,11 @@ extension FeedScreen {
             ForEach(shown) { slot in walletAccountRow(slot) }
             walletHomeDoor("accounts", total: slots.count)
         }
-        .alert(String(localized: "Name this account"),
-               isPresented: Binding(get: { walletNaming != nil }, set: { if !$0 { walletNaming = nil } })) {
-            TextField(String(localized: "Name"), text: $walletNameDraft)
-            Button(String(localized: "Save")) { saveWalletName() }
-            Button(String(localized: "Cancel"), role: .cancel) { walletNaming = nil }
-        } message: {
-            Text(walletNaming.map(Self.isYourAccount) == true
-                 ? String(localized: "Blank names it You.")
-                 : String(localized: "Blank shows the address instead."))
-        }
+        .dsNameAlert("Name this account", isPresented: Binding(holding: $walletNaming), text: $walletNameDraft,
+                     message: walletNaming.map(Self.isYourAccount) == true
+                         ? Text("Blank names it You.")
+                         : Text("Blank shows the address instead."),
+                     save: { saveWalletName() }, cancel: { walletNaming = nil })
     }
 
     /// This phone's own account, or the demo's while the demo is on.

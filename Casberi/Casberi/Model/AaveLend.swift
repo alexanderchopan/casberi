@@ -217,21 +217,7 @@ enum AaveLend {
     /// A decimal amount as one 32-byte word; nil past 2^256 or not digits.
     static func word(_ amount: String) -> String? {
         guard amount.range(of: #"^[0-9]{1,78}$"#, options: .regularExpression) != nil else { return nil }
-        var digits = amount.compactMap(\.wholeNumberValue)
-        var out: [Character] = []
-        while !(digits.isEmpty || digits.allSatisfy { $0 == 0 }) {
-            var rest: [Int] = [], carry = 0
-            for d in digits {
-                let cur = carry * 10 + d
-                let q = cur / 16
-                carry = cur % 16
-                if !rest.isEmpty || q > 0 { rest.append(q) }
-            }
-            out.append(Character(String(carry, radix: 16)))
-            digits = rest
-        }
-        guard out.count <= 64 else { return nil }
-        return String(repeating: "0", count: 64 - out.count) + String(out.reversed())
+        return Wide.word(decimal: amount)?.map { String(format: "%02x", $0) }.joined()
     }
 
     private static func words(_ data: String) -> [String] {
@@ -249,18 +235,6 @@ enum AaveLend {
 
     /// A hex word (no 0x) or a 0x quantity as decimal digits.
     static func decimal(hex: String) -> String {
-        var digits: [Int] = [0]
-        for ch in hex.hasPrefix("0x") ? Substring(hex.dropFirst(2)) : Substring(hex) {
-            guard let v = ch.hexDigitValue else { return "0" }
-            var carry = v
-            for i in stride(from: digits.count - 1, through: 0, by: -1) {
-                let cur = digits[i] * 16 + carry
-                digits[i] = cur % 10
-                carry = cur / 10
-            }
-            while carry > 0 { digits.insert(carry % 10, at: 0); carry /= 10 }
-        }
-        let s = digits.map(String.init).joined().drop { $0 == "0" }
-        return s.isEmpty ? "0" : String(s)
+        Wide.decimal(hexDigits: hex.hasPrefix("0x") ? hex.dropFirst(2) : Substring(hex)) ?? "0"
     }
 }

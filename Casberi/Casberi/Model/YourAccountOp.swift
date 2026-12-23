@@ -361,21 +361,7 @@ enum YourAccountOp {
 
     /// A big-endian word in decimal, for typed data's numbers.
     static func decimal(_ word: [UInt8]) -> String {
-        var digits = word.drop { $0 == 0 }.map { UInt32($0) }
-        var out: [Character] = []
-        while !digits.isEmpty {
-            var rest: UInt32 = 0
-            var next: [UInt32] = []
-            for d in digits {
-                let cur = rest << 8 | d
-                let q = cur / 10
-                rest = cur % 10
-                if !next.isEmpty || q != 0 { next.append(q) }
-            }
-            out.append(Character(String(rest)))
-            digits = next
-        }
-        return out.isEmpty ? "0" : String(out.reversed())
+        Wide.decimal(word)
     }
 
     /// The SafeOp as EIP-712 typed data — what the Signer's wallet is asked

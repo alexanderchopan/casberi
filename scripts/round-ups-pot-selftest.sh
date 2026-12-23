@@ -164,7 +164,7 @@ check(line(14.17, stayed: "Ethereum did not answer") == ready + " Last try: Ethe
 check(!line(6.2, masked: true).contains("6.20") && !line(14.17, masked: true).contains("14.17"), "hidden balances are said in the line")
 exit(bad == 0 ? 0 : 1)
 SWIFT
-xcrun swiftc -Onone -o "$TMP/run" "$M/RoundUpsPot.swift" "$M/RoundUpsFirst.swift" "$M/RoundUpsPot+Across.swift" "$M/AaveLend.swift" "$M/OllaStake.swift" "$M/PrivateBridge.swift" \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$M/RoundUpsPot.swift" "$M/RoundUpsFirst.swift" "$M/RoundUpsPot+Across.swift" "$M/AaveLend.swift" "$M/OllaStake.swift" "$M/PrivateBridge.swift" \
   "$M/YourAccountAcross.swift" "Casberi/Shared/AddressTail.swift" "$M/YourAccountSwap.swift" "$M/YourAccount.swift" "$M/YourAccountOp.swift" \
   "$M/YourAccount7579.swift" "$M/SafeTransaction.swift" "$M/Keccak256.swift" "$M/ClearSign.swift" "$M/SafeWebAuthnSignature.swift" \
   "$M/SafeTypedData.swift" "$M/RoundUps.swift" "$TMP/stub.swift" "$TMP/main.swift" 2>"$TMP/err" \

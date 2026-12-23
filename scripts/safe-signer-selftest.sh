@@ -497,7 +497,7 @@ SWIFT
 
 SOURCES=("$TX" "$KECCAK" "$CLEARSIGN" "$TYPED" "$STATEMENT" "$RECOVERY" "$WEBAUTHN" "$PEERREQ")
 echo "safe-signer-selftest: compiling the five §913 encoders WHOLE and unmodified…"
-swiftc -Onone -o "$TMP/run" "${SOURCES[@]}" "$TMP/main.swift" \
+swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "${SOURCES[@]}" "$TMP/main.swift" \
   || { echo "✗ the shipped encoders do not compile Foundation-only — something reached the Keychain, the curve, the network or SwiftData"; exit 1; }
 "$TMP/run" || exit 1
 
@@ -570,7 +570,7 @@ PY
   if [[ $? -ne 0 ]]; then
     echo "  ✗ $name — the mutation did not apply (the shipped source moved)"; exit 1
   fi
-  if ! swiftc -Onone -o "$TMP/mut" "${mutated[@]}" "$TMP/main.swift" 2>/dev/null; then
+  if ! swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "${mutated[@]}" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if "$TMP/mut" > /dev/null 2>&1; then

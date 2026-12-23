@@ -284,16 +284,7 @@ enum IngestSupport {
     }
 
     private static func hexBytes(_ hex: String) -> [UInt8]? {
-        guard hex.count % 2 == 0 else { return nil }
-        var bytes: [UInt8] = []
-        var idx = hex.startIndex
-        while idx < hex.endIndex {
-            let next = hex.index(idx, offsetBy: 2)
-            guard let b = UInt8(hex[idx..<next], radix: 16) else { return nil }
-            bytes.append(b)
-            idx = next
-        }
-        return bytes
+        Hex.bytes(hex)
     }
 
     // MARK: - Dates

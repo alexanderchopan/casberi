@@ -193,21 +193,6 @@ private struct TacitDoor: View {
     let act: () -> Void
 
     var body: some View {
-        Button {
-            DSHaptic.selection()
-            act()
-        } label: {
-            HStack(spacing: DS.Space.s2) {
-                Text("Get a Tacit account").dsText(.heading20).foregroundStyle(DS.textPrimary)
-                Spacer(minLength: DS.Space.s2)
-                Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)
-                    .foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: DSFeed.headHeight)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .accessibilityHint(Text("Opens tacit.finance"))
+        DSNamedDoor(title: Text("Get a Tacit account"), hint: Text("Opens tacit.finance"), act: act)
     }
 }

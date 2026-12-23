@@ -585,17 +585,7 @@ extension ENSName {
         private static func bytes(_ hex: String) -> [UInt8]? {
             var s = Substring(hex.lowercased())
             if s.hasPrefix("0x") { s = s.dropFirst(2) }
-            guard s.count % 2 == 0 else { return nil }
-            var out: [UInt8] = []
-            out.reserveCapacity(s.count / 2)
-            var i = s.startIndex
-            while i < s.endIndex {
-                let j = s.index(i, offsetBy: 2)
-                guard let v = UInt8(s[i..<j], radix: 16) else { return nil }
-                out.append(v)
-                i = j
-            }
-            return out
+            return Hex.bytes(s)
         }
     }
 }

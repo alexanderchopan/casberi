@@ -373,13 +373,3 @@ struct MoveMenuCheck: View {
             .accessibilityLabel(Text("Picked"))
     }
 }
-
-/// **A VERB PRESSED GROWS TOWARD THE TITLE IT BECOMES (prd §1805).** From
-/// its leading edge, so the word stays on its margin.
-struct MoveVerbPress: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 1.08 : 1, anchor: .leading)
-            .animation(DS.Motion.standard, value: configuration.isPressed)
-    }
-}

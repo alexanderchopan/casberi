@@ -573,7 +573,7 @@ SWIFT
 
 SOURCES=("Casberi/Shared/AddressTail.swift" "$SWAP" "$ACCOUNT" "$OP" "$ADAPTER" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" "$TMP/demo-stub.swift")
 echo "across-swap-selftest: compiling YourAccountAcross.swift AS SHIPPED…"
-xcrun swiftc -Onone -o "$TMP/run" "$ACROSS" "${SOURCES[@]}" "$TMP/main.swift" 2>"$TMP/err" \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$ACROSS" "${SOURCES[@]}" "$TMP/main.swift" 2>"$TMP/err" \
   || { cat "$TMP/err"; echo "✗ YourAccountAcross.swift does not compile alone (Foundation and the account's encoders only)"; exit 1; }
 FIXTURES="$FIXTURES" "$TMP/run" || { echo "✗ the Across crossing drifted — see above"; exit 1; }
 echo "  ok   assertions pass"
@@ -641,7 +641,7 @@ PY
   if [[ $? -ne 0 ]] || ! grep -qF -- "$to" "$target"; then
     echo "  ✗ $name — the mutation did not apply (the shipped source moved)"; exit 1
   fi
-  if ! xcrun swiftc -Onone -o "$TMP/mut" "$target" "${SOURCES[@]}" "$TMP/main.swift" 2>/dev/null; then
+  if ! xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$target" "${SOURCES[@]}" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if FIXTURES="$FIXTURES" "$TMP/mut" > /dev/null 2>&1; then

@@ -980,18 +980,7 @@ enum ClearSign {
     /// A uint256 as a decimal string. Long division, because no Swift integer
     /// holds one.
     fileprivate static func decimal(_ word: [UInt8]) -> String {
-        var digits = word
-        var out = ""
-        while digits.contains(where: { $0 != 0 }) {
-            var remainder = 0
-            for i in digits.indices {
-                let current = remainder * 256 + Int(digits[i])
-                digits[i] = UInt8(current / 10)
-                remainder = current % 10
-            }
-            out = String(remainder) + out
-        }
-        return out.isEmpty ? "0" : out
+        Wide.decimal(word)
     }
 
     fileprivate static func signedDecimal(_ word: [UInt8]) -> String {
@@ -1014,32 +1003,11 @@ enum ClearSign {
     /// A `0x` hex or decimal constant as 32 bytes, or nil.
     fileprivate static func word(_ s: String) -> [UInt8]? {
         let t = s.trimmingCharacters(in: .whitespaces)
-        if t.lowercased().hasPrefix("0x") {
-            var hex = String(t.dropFirst(2))
-            guard !hex.isEmpty, hex.count <= 64, hex.allSatisfy(\.isHexDigit) else { return nil }
-            if hex.count % 2 == 1 { hex = "0" + hex }
-            var bytes: [UInt8] = []
-            var i = hex.startIndex
-            while i < hex.endIndex {
-                let j = hex.index(i, offsetBy: 2)
-                bytes.append(UInt8(hex[i..<j], radix: 16) ?? 0)
-                i = j
-            }
-            return Array(repeating: 0, count: 32 - bytes.count) + bytes
-        }
-        guard !t.isEmpty, t.allSatisfy(\.isNumber) else { return nil }
-        var out = zeroWord
-        for ch in t {
-            guard let d = ch.wholeNumberValue else { return nil }
-            var carry = d
-            for i in out.indices.reversed() {
-                let v = Int(out[i]) * 10 + carry
-                out[i] = UInt8(v & 0xff)
-                carry = v >> 8
-            }
-            guard carry == 0 else { return nil }
-        }
-        return out
+        guard t.lowercased().hasPrefix("0x") else { return Wide.word(decimal: t) }
+        var hex = String(t.dropFirst(2))
+        if hex.count % 2 == 1 { hex = "0" + hex }
+        guard !hex.isEmpty, hex.count <= 64, let bytes = Hex.bytes(hex) else { return nil }
+        return Array(repeating: 0, count: 32 - bytes.count) + bytes
     }
 
     fileprivate static func less(_ a: [UInt8], _ b: [UInt8]) -> Bool {

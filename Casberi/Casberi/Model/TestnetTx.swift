@@ -106,19 +106,8 @@ enum TestnetTx {
     /// 0x-hex to bytes ("0x" is empty); nil for anything else.
     static func bytes(_ hex: String) -> [UInt8]? {
         guard hex.hasPrefix("0x") else { return nil }
-        var s = String(hex.dropFirst(2))
-        guard s.allSatisfy(\.isHexDigit) else { return nil }
-        if s.count % 2 == 1 { s = "0" + s }
-        var out: [UInt8] = []
-        out.reserveCapacity(s.count / 2)
-        var i = s.startIndex
-        while i < s.endIndex {
-            let j = s.index(i, offsetBy: 2)
-            guard let b = UInt8(s[i..<j], radix: 16) else { return nil }
-            out.append(b)
-            i = j
-        }
-        return out
+        let s = hex.dropFirst(2)
+        return Hex.bytes(s.count % 2 == 1 ? "0" + s : String(s))
     }
 
     /// A 0x-hex quantity as its minimal big-endian bytes (zero is empty).

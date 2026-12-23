@@ -161,7 +161,7 @@ if failures > 0 { exit(1) }
 SWIFT
 
 build_and_run() {  # SafeTransaction.swift path, table out
-  swiftc -Onone -o "$TMP/run" "$1" "$KECCAK" "$CLEARSIGN" "$TMP/main.swift" 2>"$TMP/swiftc.log" || {
+  swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$1" "$KECCAK" "$CLEARSIGN" "$TMP/main.swift" 2>"$TMP/swiftc.log" || {
     echo "✗ swiftc failed:"; cat "$TMP/swiftc.log"; return 2
   }
   "$TMP/run" "$SPECS" > "$2"

@@ -112,7 +112,7 @@ SWIFT
 
 compile_and_run() {
   local src=$1
-  swiftc -O -o "$work/t" "$src" "$KECCAK" "$work/main.swift" 2>"$work/err" || { cat "$work/err" >&2; return 2; }
+  swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O -o "$work/t" "$src" "$KECCAK" "$work/main.swift" 2>"$work/err" || { cat "$work/err" >&2; return 2; }
   "$work/t" "$FIXTURE"
 }
 
