@@ -999,6 +999,11 @@ spacing together, to fill the screen less a 20pt margin a side (at most
 pane, no card grid; Move is the one circle, pages push. Every phone rule
 holds.
 
+The + and a note over it are the same scaled column (2026-12-23): a cover
+raised past the shell scales itself, and the ✕ stands on the + it came from.
+What a page calls "this iPhone" is "this iPad" there, in every language (the
+string catalog's own device variants).
+
 ## Not in Casberi
 
 Declined or removed, and not coming back without a new decision:

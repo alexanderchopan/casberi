@@ -252,7 +252,7 @@ struct NetworkReachScreen: View {
             #endif
         }
         .sheet(item: $opened) { item in
-            ReachDetail(opened: item).dsReadSheet()
+            ReachDetail(opened: item).dsReadSheet().padSheet()
         }
         .confirmationDialog("Forget these receipts?",
                             isPresented: $confirmForget, titleVisibility: .visible) {

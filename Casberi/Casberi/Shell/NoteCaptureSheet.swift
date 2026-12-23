@@ -314,7 +314,7 @@ struct NoteCaptureSheet: View {
             scheduleAutosave()
         }
         .sheet(isPresented: $linkPickerOpen) {
-            NoteLinkPicker { title in insertLink(title) }
+            NoteLinkPicker { title in insertLink(title) }.padSheet()
         }
         // The canvas (prd §1023). Closing keeps: the drawing, flattened over
         // the page and whatever picture was under it, becomes the note's
@@ -1253,6 +1253,7 @@ extension View {
         fullScreenCover(isPresented: Binding(get: { hosted && chrome.noteOpen },
                                              set: { if !$0 { chrome.noteOpen = false } })) {
             wrap(AnyView(NotePageLayer(chrome: chrome))).environment(chrome)
+                .modifier(PadPhoneColumn())
         }
     }
 }

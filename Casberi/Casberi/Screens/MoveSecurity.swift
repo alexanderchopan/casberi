@@ -166,9 +166,9 @@ struct MoveSecurity: View {
         // pulled down, and the row says so.
         .sheet(isPresented: Binding(get: { coSignerTray != nil }, set: { shown in
             if !shown { coSignerTray = nil; if !coSignerWalking { coSignerSteps = [:] } }
-        })) { coSignerTraySheet }
-        .sheet(isPresented: $roundUpsTray) { RoundUpsTray(account: account, roundUps: $roundUps) }
-        .sheet(isPresented: $guideOpen) { AccountsGuideTray() }
+        })) { coSignerTraySheet.padSheet() }
+        .sheet(isPresented: $roundUpsTray) { RoundUpsTray(account: account, roundUps: $roundUps).padSheet() }
+        .sheet(isPresented: $guideOpen) { AccountsGuideTray().padSheet() }
         .sheet(isPresented: $exportOpen) {
             ExportKeysTray(safe: exportSafeLine,
                            railgun: exportHasRoot ? { export(.railgun) } : nil,
@@ -179,6 +179,7 @@ struct MoveSecurity: View {
                                    if let key = await FreshExport.reveal(entry) { FreshExport.present(entry, key: key) }
                                }
                            })
+                .padSheet()
         }
         // Settings' Security bubble says what this page last found, and only
         // what it found (`SettingsBackup`).

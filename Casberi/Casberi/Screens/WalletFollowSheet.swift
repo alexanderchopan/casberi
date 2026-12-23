@@ -107,6 +107,7 @@ struct WalletFollowSheet: View {
             WalletConnectPickerSheet(shared: shared) { _ in }
             .environment(chrome)
             .environment(store)
+            .padSheet()
         }
         .onAppear {
             // The words the tray's search was holding (prd §1185).

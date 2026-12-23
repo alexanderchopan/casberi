@@ -150,7 +150,9 @@ struct HomeAddCover<Page: View>: ViewModifier {
             .fullScreenCover(isPresented: Binding(get: { raised != nil },
                                                   set: { if !$0 { onCancel() } })) {
                 if let raised {
-                    page(raised, onCancel).presentationBackground(.clear)
+                    page(raised, onCancel)
+                        .modifier(PadPhoneColumn(ground: false))
+                        .presentationBackground(.clear)
                 } else {
                     Color.clear.presentationBackground(.clear)
                 }
@@ -195,6 +197,8 @@ struct HomeAddChat: View {
         }
     }
 
+    private struct PageBox: Equatable { var frame: CGRect; var width: CGFloat }
+
     /// One bubble already said. An answer keeps the question it answered.
     struct Line: Identifiable, Equatable {
         let id = UUID()
@@ -236,8 +240,10 @@ struct HomeAddChat: View {
     /// When the page came up.
     @State private var rose = Date.distantPast
     @State private var fits = true
-    /// The screen's safe bottom, in the shell's own space.
-    @State private var floor: CGFloat = 0
+    /// The page's own box on the screen, down to its safe bottom, and how
+    /// far the iPad scales it (`PadPhoneColumn`); 1 on the phone.
+    @State private var box: CGRect = .zero
+    @State private var scale: CGFloat = 1
     @FocusState private var focused: Bool
 
     private var first: String { String(localized: "What do you want to add?") }
@@ -251,8 +257,9 @@ struct HomeAddChat: View {
     private var seat: DSFindSeat {
         let plus = chrome.homePlusFrame
         let side = HomePlusGlyph.side
-        guard floor > 0, plus.width > 0 else { return DSFindSeat(leading: DS.Space.s4, side: side, lift: DS.Space.s2) }
-        return DSFindSeat(leading: plus.minX, side: side, lift: max(DS.Space.s2, floor - plus.maxY))
+        guard box.maxY > 0, plus.width > 0 else { return DSFindSeat(leading: DS.Space.s4, side: side, lift: DS.Space.s2) }
+        return DSFindSeat(leading: (plus.minX - box.minX) / scale, side: side,
+                          lift: max(DS.Space.s2, (box.maxY - plus.maxY) / scale))
     }
 
     var body: some View {
@@ -261,6 +268,8 @@ struct HomeAddChat: View {
             // behind it for an afternoon: "obviously different experience
             // from when you open Move", and it turned black on typing).
             DS.page.ignoresSafeArea()
+                // On the iPad the page is a scaled column; its black is not.
+                .padding(DS.isPad ? -PadLayout.phoneColumn : 0)
                 .opacity(ground ? (overHome ? Self.dim : 1) : 0)
                 .animation(reduceMotion ? nil : DS.Motion.standard, value: overHome)
             Group {
@@ -292,7 +301,15 @@ struct HomeAddChat: View {
         .environment(\.dsFindSeat, seat)
         .background {
             Color.clear
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { floor = $0 }
+                .onGeometryChange(for: PageBox.self) {
+                    PageBox(frame: $0.frame(in: .global), width: $0.size.width)
+                } action: { now in
+                    // The iPad's column shrinks over the keyboard, which the
+                    // seat must not follow: the same width keeps its floor.
+                    if DS.isPad, now.frame.width == box.width, now.frame.maxY < box.maxY { return }
+                    box = now.frame
+                    scale = now.width > 0 ? now.frame.width / now.width : 1
+                }
                 .ignoresSafeArea(.keyboard)
         }
         .animation(reduceMotion ? nil : DS.Motion.standard, value: stage)

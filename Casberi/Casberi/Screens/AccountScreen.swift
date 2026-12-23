@@ -183,6 +183,7 @@ struct SettingsRows: View {
             .environment(chrome)
             .environment(route)
             .environment(\.locale, LanguageStore.shared.locale)
+            .padSheet()
     }
 
     private struct RowSpec {

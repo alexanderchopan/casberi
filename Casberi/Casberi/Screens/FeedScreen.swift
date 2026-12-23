@@ -2247,7 +2247,7 @@ private struct NoteTrashSheet: ViewModifier {
 
     func body(content: Content) -> some View {
         content.sheet(isPresented: $open) {
-            NoteTrashTray(onRecover: onRecover, onErase: onErase)
+            NoteTrashTray(onRecover: onRecover, onErase: onErase).padSheet()
         }
     }
 }

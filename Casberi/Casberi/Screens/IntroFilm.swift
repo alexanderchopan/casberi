@@ -4,9 +4,10 @@ import AVFoundation
 /// **THE FIRST SCREEN PLAYS THE FILM (owner, 2026-12-22, of the story drawn
 /// in SwiftUI: "that onboarding is terrible", "i wanted it to be like the
 /// social reel", then "it is ok if we use the same video and it remains in
-/// english in the app").** The reel itself, cut for the app: no sound track,
-/// no store line on its end card (`mockups/reel-styles/social/build-v67.py`,
-/// `?app`). It trades translated words for the film's staging; the cover's
+/// english in the app").** A sixteen second cut of the reel (2026-12-23), no
+/// sound track and no end card: the opening line over the thread, then "Buy,
+/// send, swap, earn and round up", out on black
+/// (`mockups/reel-styles/social/build-v72.py`, `?app&intro`). It trades translated words for the film's staging; the cover's
 /// spoken label still says the slogan in the reader's language, and Reduce
 /// Motion keeps the still bubbles.
 struct IntroFilm: UIViewRepresentable {

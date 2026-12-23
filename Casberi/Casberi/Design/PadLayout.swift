@@ -322,6 +322,9 @@ final class PadDetailSelection {
 struct PadPhoneColumn: ViewModifier {
     /// The air either side; a sheet's own box is its margin.
     var margin: CGFloat = PadLayout.padMargin
+    /// The page's ground behind the column. Off for a cover that stands over
+    /// Home and draws its own (`HomeAddCover`).
+    var ground = true
     func body(content: Content) -> some View {
         if DS.isPad {
             GeometryReader { g in
@@ -334,7 +337,7 @@ struct PadPhoneColumn: ViewModifier {
                     .frame(width: width * k, height: g.size.height, alignment: .topLeading)
                     .frame(width: g.size.width, height: g.size.height)
             }
-            .background(DS.page.ignoresSafeArea())
+            .background { if ground { DS.page.ignoresSafeArea() } }
         } else {
             content
         }
