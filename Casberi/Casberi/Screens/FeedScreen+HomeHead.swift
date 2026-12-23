@@ -904,6 +904,8 @@ extension FeedScreen {
                     Text(verbatim: figure).fontWeight(.medium).monospacedDigit()
                         .foregroundStyle(DS.textPrimary)
                         .contentTransition(.numericText())
+                        // It rolls whoever changed it (2026-12-22): a figure never jumps.
+                        .animation(DS.Motion.standard, value: figure)
                         .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textPrimary)
                         .modifier(HomeSavedCircle(words: circled))
                 }
@@ -1650,6 +1652,8 @@ struct HomeArrivalBalance: View {
                     Text(verbatim: change)
                         .dsText(.subhead15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(2)
                         .contentTransition(.numericText())
+                        // It rolls whoever changed it (2026-12-22): a figure never jumps.
+                        .animation(DS.Motion.standard, value: change)
                 }
             } else {
                 stampWords

@@ -48,7 +48,7 @@ enum DSBubble {
     /// How long after a page opens its bubbles still land, and the beat
     /// between two of them.
     static let landWindow: TimeInterval = 0.7
-    static let landStep: Double = 0.045
+    static let landStep: Double = 0.06
     /// Home's bubbles start here and grow (`BubbleArrives.from`).
     static let dealt: CGFloat = 0.72
     static let markEdge: CGFloat = (MovePad.pillMark - MoveDeck.lead) / 2
@@ -197,9 +197,16 @@ extension ContainerValues {
 /// that appears later (a list opening) is simply there. Reduce Motion lands
 /// them still.
 struct DSBubbleClock: ViewModifier {
+    /// When the page is first SEEN, where that is later than when it is
+    /// built. Home stands hidden until it is seated (`homeSeated`): the
+    /// clock ran out behind the black, and its bubbles were all simply
+    /// there (recorded 2026-12-22: nothing landed, ever). The clock starts
+    /// again when this turns true.
+    var shown = true
     @State private var opened = Date()
     func body(content: Content) -> some View {
         content.environment(\.bubblesOpened, opened)
+            .onChange(of: shown) { _, now in if now { opened = Date() } }
     }
 }
 
@@ -224,10 +231,24 @@ private struct BubbleArrives: ViewModifier {
             .opacity(fresh ? 0 : 1)
             .offset(y: fresh ? DS.Space.s3 : 0)
             .scaleEffect(fresh ? from : 1, anchor: trailing ? .bottomTrailing : .bottomLeading)
+            // Out of a blur, as the words of a reply arrive (2026-12-22).
+            .blur(radius: fresh ? DS.Space.s1 : 0)
             .onAppear {
                 guard !landed else { return }
                 if once { Self.landedFor = opened }
                 withAnimation(DS.Motion.folder.delay(Double(min(order, 8)) * DSBubble.landStep)) { landed = true }
+            }
+            // The clock started again (the page is only now seen): a bubble
+            // that landed behind the cover lands where it can be watched.
+            .onChange(of: opened) { _, _ in
+                guard !still else { return }
+                var quiet = Transaction()
+                quiet.disablesAnimations = true
+                withTransaction(quiet) { landed = false }
+                DispatchQueue.main.async {
+                    if once { Self.landedFor = opened }
+                    withAnimation(DS.Motion.folder.delay(Double(min(order, 8)) * DSBubble.landStep)) { landed = true }
+                }
             }
     }
 }

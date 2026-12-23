@@ -801,6 +801,8 @@ struct HomeHoldingLine<Mark: View>: View {
                 .fontWeight(quiet ? .regular : .medium)
                 .monospacedDigit().foregroundStyle(figureInk)
                 .contentTransition(.numericText())
+                // It rolls whoever changed it (2026-12-22): a figure never jumps.
+                .animation(DS.Motion.standard, value: figure)
         }
     }
 

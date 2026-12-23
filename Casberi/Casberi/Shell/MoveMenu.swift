@@ -92,6 +92,9 @@ private struct MoveMenuScreen: View {
                 .compositingGroup()
                 .opacity(up ? 1 : 0)
                 .offset(y: up || reduceMotion ? 0 : 56)
+                // Out of the $ at the right foot, as the + menu's faces leave
+                // the + (2026-12-22): it grows from that corner as it rises.
+                .scaleEffect(up || reduceMotion ? 1 : 0.9, anchor: .bottomTrailing)
             // A verb's bubble growing into its page, or its page shrinking back.
             MoveGrowLayer()
         }
@@ -115,7 +118,7 @@ private struct MoveMenuScreen: View {
             return
         }
         withAnimation(DS.Motion.glide.speed(1.8)) { ground = true }
-        withAnimation(DS.Motion.glide.delay(0.07)) { up = true }
+        withAnimation(reduceMotion ? DS.Motion.glide : DS.Motion.bubble.delay(0.07)) { up = true }
     }
 }
 

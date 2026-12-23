@@ -424,7 +424,9 @@ struct HomeAddChat: View {
                                  // "Subscription" will not fit a third of a line.
                                  count: typeSize.isAccessibilitySize ? 2 : 3),
                   spacing: DS.Space.s4) {
-            ForEach(adding.items) { item in
+            let cols = typeSize.isAccessibilitySize ? 2 : 3
+            let lines = (adding.items.count + cols - 1) / cols
+            ForEach(Array(adding.items.enumerated()), id: \.element.id) { i, item in
                 Button {
                     DSHaptic.selection()
                     choose(item)
@@ -457,6 +459,17 @@ struct HomeAddChat: View {
                 }
                 .buttonStyle(PressSpring())
                 .accessibilityLabel(Text(verbatim: item.menuWords))
+                // **DEALT OUT OF THE + (owner, 2026-12-22, of a menu that cut
+                // in over Home in two frames: "why aren't ours smoother").**
+                // Each face leaves the + at the left foot and springs to its
+                // seat, the nearest first; closing, they go back together.
+                .scaleEffect(up || reduceMotion ? 1 : 0.4)
+                .offset(x: up || reduceMotion ? 0 : -CGFloat(i % cols) * 56 - DS.Space.s6,
+                        y: up || reduceMotion ? 0 : CGFloat(lines - 1 - i / cols) * 48 + DS.Space.s8)
+                .animation(reduceMotion ? nil : up
+                           ? DS.Motion.folder.delay(0.04 + Double(i % cols + (lines - 1 - i / cols)) * 0.035)
+                           : DS.Motion.glide.speed(1.6),
+                           value: up)
             }
         }
         .padding(.top, DS.Space.s2)

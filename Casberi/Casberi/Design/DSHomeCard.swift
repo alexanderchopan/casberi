@@ -62,6 +62,7 @@ struct DSHomeCard<Lead: View>: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .contentTransition(.numericText())
+                            .animation(DS.Motion.standard, value: figure)
                     } else if let trailing {
                         trailing.accessibilityHidden(true)
                     }

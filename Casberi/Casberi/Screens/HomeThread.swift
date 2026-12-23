@@ -152,6 +152,8 @@ struct HomeDayBubble: View {
             // stood larger than the others and was harder to scan past).
             Text(verbatim: day.money).dsText(.heading20).monospacedDigit().foregroundStyle(DS.textPrimary)
                 .contentTransition(.numericText())
+                // It rolls whoever changed it (2026-12-22): a figure never jumps.
+                .animation(DS.Motion.standard, value: day.money)
                 .homeFigureCircle(day.said, air: 0)
             Text(verbatim: day.words).dsText(.body20).foregroundStyle(DS.newsInk)
         } else {
