@@ -138,6 +138,6 @@ footer{color:var(--quiet);font-size:15.5px;padding-block:44px 60px}footer p{marg
  .cap{margin-top:clamp(8px,1.8svh,20px);font-size:clamp(16px,min(1.5vw,2.4svh),20px);min-height:2.9em}
  .slip{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 20px;padding:14px 20px}.big{font-size:44px;line-height:1.1}.stamp{position:static}
  .scr>h3:first-child{margin-top:0}h3{margin-top:clamp(36px,8svh,84px)}
- .close{margin-top:0;min-height:calc(100svh - 150px)}
+ .close{margin-top:0;min-height:calc(100svh - 150px)}.arm{width:min(47vw,680px,calc(100svh - 136px))}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
