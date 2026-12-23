@@ -1069,13 +1069,15 @@ struct MoveSecurity: View {
     /// same field, warning and act as Security's row opens.
     @ViewBuilder private var coSignerAlone: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            if let unsettled {
-                Text(verbatim: unsettled).dsText(.body20).foregroundStyle(DS.textSecondary)
-            } else {
+            // One or the other, never a title over its line: the field with
+            // its working word, or the sentence that says why it waits.
+            if unsettled == nil {
                 if let working {
                     Text(verbatim: working.label).dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
                 outsideField
+            } else if let unsettled {
+                Text(verbatim: unsettled).dsText(.body20).foregroundStyle(DS.textSecondary)
             }
         }
         .onAppear { addingOutside = true }
