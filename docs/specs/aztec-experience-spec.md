@@ -3,7 +3,7 @@
 A proposal, ranked. Built from a read of Casberi's Aztec code (`Model/Aztec/`,
 `tools/aztec-engine/`, the frozen prd) and checked against Aztec's own v6 skill
 (`AztecProtocol/aztec-skill` at 0638bf6, its §17.1 wallet checklist, §8.10, §11.4,
-§18.10, §10.1). Nothing here is built. Each item says what is wrong, what fixes it,
+§18.10, §10.1). What was built since is under Status. Each item says what is wrong, what fixes it,
 and how it is checked.
 
 ## Status, 2026-12-18 (the owner's yes/no, item by item)

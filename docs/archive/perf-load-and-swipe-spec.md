@@ -1,6 +1,6 @@
 # Perf pass 7 — "laggy on load, and swiping between screens" (2026-09-04)
 
-*Written against the tree at `4a1fdac5` (Build 516) with 25 dirty files from another session. Third spec on this symptom pair; the first two are `docs/specs/perf-spec.md` (2026-09-01) and `docs/specs/perf-swipe-and-rise-spec.md` (2026-08-21). Every claim below either carries a measurement or says it doesn't.*
+*Written against the tree at `4a1fdac5` (Build 516) with 25 dirty files from another session. Third spec on this symptom pair; the first two are `docs/specs/perf-spec.md` (2026-09-01) and `docs/archive/perf-swipe-and-rise-spec.md` (2026-08-21). Every claim below either carries a measurement or says it doesn't.*
 
 ## The one fact that decides the order
 

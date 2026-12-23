@@ -29695,7 +29695,7 @@ The connections card's contents (§295 and its 2026-08-20 follow-up), the watch 
 
 ## §434 — The swipe and the rise, as one perf pass — and the one thing a person is now shown a beat later (user: "the app is starting to lag, swiping between screens, and also the agent launching is still janky — for a split second it tries to launch the composer only and you see a greeting glitch on top of the composer before the brief shows. it's unacceptable", 2026-08-21)
 
-The full record is `docs/specs/perf-swipe-and-rise-spec.md`. This entry is the ledger's
+The full record is `docs/archive/perf-swipe-and-rise-spec.md`. This entry is the ledger's
 half: the two rulings that change what somebody SEES, and the one that does not
 change what they see and had to be argued anyway.
 
@@ -30284,7 +30284,7 @@ A gradient overlay now fades the document into the ground over its last 40pt. **
 
 ### Unproven
 
-iOS Simulator and Mac Catalyst build green; every static audit and the extended guard pass. **No simulator run and no device.** The rise is animation-frame timing, which a simulator distorts and which no static check can exercise — the reading that would close it is `risePhase|` on a device, a cold first open and a same-day re-open, which is the same open item `docs/specs/perf-swipe-and-rise-spec.md` already carries. The bottom fade is a render, unverified at any Dynamic Type size.
+iOS Simulator and Mac Catalyst build green; every static audit and the extended guard pass. **No simulator run and no device.** The rise is animation-frame timing, which a simulator distorts and which no static check can exercise — the reading that would close it is `risePhase|` on a device, a cold first open and a same-day re-open, which is the same open item `docs/archive/perf-swipe-and-rise-spec.md` already carries. The bottom fade is a render, unverified at any Dynamic Type size.
 
 ## §446 — The address card becomes one dated spine (design handoff, 2026-08-22)
 
@@ -49168,7 +49168,7 @@ The reach list GROWS while you read it — the names land asynchronously — and
 
 ## §600 — The source room's list is bounded and its head is not (user: "how would you optimize the app. feels laggy on load and also swiping between screens", then "do all of what you suggest and recommend", 2026-09-04)
 
-Third report of this symptom pair in fifteen days, after the passes recorded in `docs/specs/perf-swipe-and-rise-spec.md` (2026-08-21) and `docs/specs/perf-spec.md` (2026-09-01). **The fact that decides everything here: no number has ever been taken on a phone in Release.** Every measurement in this project's perf record is Debug on a simulator, so a report arriving three days after a green pass has two readings — the fixes landed and the lag is something no instrument spans, or the fixes landed and the phone is not the simulator — and nothing on this machine can tell them apart. The full plan, the mechanism table and the decision table live in `docs/specs/perf-load-and-swipe-spec.md`; this entry records the rulings and the four changes that did not need the phone first.
+Third report of this symptom pair in fifteen days, after the passes recorded in `docs/archive/perf-swipe-and-rise-spec.md` (2026-08-21) and `docs/specs/perf-spec.md` (2026-09-01). **The fact that decides everything here: no number has ever been taken on a phone in Release.** Every measurement in this project's perf record is Debug on a simulator, so a report arriving three days after a green pass has two readings — the fixes landed and the lag is something no instrument spans, or the fixes landed and the phone is not the simulator — and nothing on this machine can tell them apart. The full plan, the mechanism table and the decision table live in `docs/archive/perf-load-and-swipe-spec.md`; this entry records the rulings and the four changes that did not need the phone first.
 
 **THE RULING: a source room's LIST may be bounded while its HEAD reads the whole room.** The 2026-08-14 ruling refused a permanent `fetchLimit` there, and it was right about what it was refusing: `sourceHead` composed from `visible`, so a bound made `XRoom`'s "your loudest year" describe the newest N posts — §83 fake status in the room whose entire promise is that it holds your history. But that is an argument about the HEAD, not about the list. Nothing on screen ever shows more than `windowRowBudget` rows. So the two readers are separated rather than the bound refused: the `@Query` carries `sourceRoomFetchLimit` (600, twenty "Show older" windows), and `recomputeHeads` makes its own unbounded, predicated, unprojected fetch through `FeedScreen.fullRoomRows`. The head still sees every row it ever saw.
 
@@ -49186,7 +49186,7 @@ Third report of this symptom pair in fifteen days, after the passes recorded in 
 
 **WHAT WAS DELIBERATELY NOT BUILT, and each is gated on a measurement rather than parked.** Snapshotting the outgoing room during a slide (two live `@Query`s mid-transition) waits on the `sample` A/B that would say whether it matters — proposing it without one is the "plausible fix before the cheap instrument" mistake this project has a standing rule against, and it has now been deferred on that ground three times. Freezing the bottom bar's glass backdrop during a transition waits on an Instruments hitches trace, because it is a design change and no main-thread instrument here can see a GPU cost. Persisting the chip order waits on the `span` line above. Moving head composition off the main actor waits on a value projection of the row, which is the same projection that would end the SwiftData liveness class and is its own pass.
 
-**UNMEASURED, and that is the honest grade for every number in this entry.** The build is green on both platforms, the guard is green, and not one frame of any of it has been observed on a device. `docs/specs/perf-load-and-swipe-spec.md` Phase 0 is the reading that would change that, and it needs the phone.
+**UNMEASURED, and that is the honest grade for every number in this entry.** The build is green on both platforms, the guard is green, and not one frame of any of it has been observed on a device. `docs/archive/perf-load-and-swipe-spec.md` Phase 0 is the reading that would change that, and it needs the phone.
 
 ## §598 — The Privacy devnet's ring, its plain words, its own moments (user: "how else would you improve the Privacy devnet UI", then "and also add surprise and delight", then "can you make sure we are not hand rolling anything either and are using components from the other wallet and devnet rooms", 2026-09-04)
 
@@ -52413,7 +52413,7 @@ Two motions, both wrong for an indicator. `ChipLean` (2026-09-05) slid the fill 
 
 **The asymmetry named the cause.** A tap on **All** closes any folder and deals the room: one thing. A tap on another category did, since §663, all of this at once — the folder's spring (`DS.Motion.folder`, a bouncy 0.42s), the room card's flight (`DS.Motion.standard`), and then, 280ms in and mid-stagger, the new room's mount together with a **full rebuild of the folder row** (the row is handed `standing: filter.source`, which the landing changes). All was fast because it does none of it.
 
-**The spec's own guess was half wrong, and the code said so.** `docs/specs/spec-dock-tab-switch-lag.md` read the folder as twenty Liquid Glass elements; `VenueGlass` returns its content unchanged unless the venue is lit, so it is ONE lens, plus the row's glass and its container. The glass is not the cost here and §637's lens survives untouched. What was per-venue-per-body was cheaper-looking and worse:
+**The spec's own guess was half wrong, and the code said so.** `docs/archive/spec-dock-tab-switch-lag.md` read the folder as twenty Liquid Glass elements; `VenueGlass` returns its content unchanged unless the venue is lit, so it is ONE lens, plus the row's glass and its container. The glass is not the cost here and §637's lens survives untouched. What was per-venue-per-body was cheaper-looking and worse:
 
 - **`bridges.bridges.contains { … }` per venue** — a linear scan of a sixty-seat store for each of up to twenty marks, on every body build, on a row that rebuilds every landing. Hoisted to `DockFolderRow.brokenVenues`: one filter over the store, then a `Set` membership per venue. `BridgeCatalog.seatName` went with it.
 - **`BridgeIcon` re-derived its asset name and re-looked-up its image in `body`** — a diacritic fold plus three `replacingOccurrences` and a `UIImage(named:)` per mark per build, at **64 call sites** including every feed row. `BridgeIconArt` memoises both, `nil` included; the brands are a closed set of ~90 so the memo is bounded by construction. This is the pass's broadest win and it is not about the dock.
@@ -57495,7 +57495,7 @@ Also: the file header claimed "only `verified` draws" while the card draws `laps
 
 **Keyless, and it adds no host.** Every read is an `eth_call` or `eth_getLogs` on World Chain through the host §785a gave the World ID read of its own. No account, no key, no service, no World App. The `leafIndex` is a SECRET in this app's terms — the 4.0 spec names authenticator-side knowledge of it as the tracking risk — so it lives in the Keychain, is never logged, never reaches a receipt, and takes a row in the redaction audit.
 
-**Specced, not built** (`docs/specs/worldid-seat-spec.md`): the ruling, the offer's fields, all thirteen registration points traced through `"Safe"`, the website parity gate, the icon's home, and the three measurements that come first. The seat's entire content rests on a contract read nobody has run — and the largest unknown is whether a World App wallet address is an ADMIN authenticator at all, since WIP-104 allows proving-only keys that hold no address. If it is not, the seat cannot find an account from an address and needs a different door. Measure before building.
+**Specced, not built** (`docs/archive/worldid-seat-spec.md`): the ruling, the offer's fields, all thirteen registration points traced through `"Safe"`, the website parity gate, the icon's home, and the three measurements that come first. The seat's entire content rests on a contract read nobody has run — and the largest unknown is whether a World App wallet address is an ADMIN authenticator at all, since WIP-104 allows proving-only keys that hold no address. If it is not, the seat cannot find an account from an address and needs a different door. Measure before building.
 
 ## §787 — The World ID seat has no door, and neither does the authenticator route: MEASURED before a line was built (user: "Build the World ID seat … MEASURE, before writing a line of the seat", then "we are not doing a server. yes for sure lets do walletkit route", then "i don't see a way on the app to create new keys for guardians and stuff. i don't see a recovery", 2026-09-16)
 
@@ -57509,7 +57509,7 @@ Also: the file header claimed "only `verified` draws" while the card draws `laps
 
 **The authenticator door (WalletKit) is shut in World's app, not in the protocol.** WalletKit (`worldcoin/walletkit`, Swift mirror `walletkit-swift`, 127 MB compressed xcframework plus ~38 MB of proving artifacts) derives an authenticator from a 32-byte seed; a new authenticator joins an existing World ID only when an authenticator ALREADY on it calls `insert_authenticator` — the SDK's own pubkey validator names "a key scanned during pairing". So the door is a pairing screen in World's app. **The user looked, on their phone: no way to add keys or guardians, and no recovery choice.** Sign in with Apple in World's native app is not a door either — its token is minted for World's bundle and World's servers, and a Casberi token would be refused. Casberi creating its own World ID (`createAccount` is permissionless) makes a World ID with no Orb credential, which is not the person's.
 
-**What is recorded so the next session does not re-spend this.** `docs/specs/worldid-seat-spec.md` and `docs/specs/worldid-authenticator-spec.md` carry these results at the top. The authenticator spec's "Stage 3 waits, no 4.0 transport published" is stale — IDKit 4.x ships a 4.0 transport, Swift included — and is corrected there; it changes nothing, because proving needs a key on the account first.
+**What is recorded so the next session does not re-spend this.** `docs/archive/worldid-seat-spec.md` and `docs/archive/worldid-authenticator-spec.md` carry these results at the top. The authenticator spec's "Stage 3 waits, no 4.0 transport published" is stale — IDKit 4.x ships a 4.0 transport, Swift included — and is corrected there; it changes nothing, because proving needs a key on the account first.
 
 **Re-open when World's app ships device pairing or a recovery-agent picker** — the one product change that turns the authenticator route on. Until then §83 forbids a door that opens on nothing.
 
@@ -69639,9 +69639,9 @@ Guards: `tor-health-selftest.sh` (a return resets, never NEWNYM), `tor-route-sel
 
 **Mac half (§1402).** The Mac has no Tor (`TorRoute.available` false), so it keeps the networks' names; item 3 holds there.
 
-## §1598 — Peer: Deposit comes before Cash out, both are Move's verbs, the proof runs in the app, never handed to Peer's app (direction for `docs/specs/peer-spec.md`) (user, 2026-10-28: "add cash first. deposit and cash out", "we can't do it where it requires hand off to peer's app", and on the payment apps' terms, "i'm sure they work or peer wouldn't be able to provide this service and get app store approval") — RULED, not built
+## §1598 — Peer: Deposit comes before Cash out, both are Move's verbs, the proof runs in the app, never handed to Peer's app (direction for `docs/archive/peer-spec.md`) (user, 2026-10-28: "add cash first. deposit and cash out", "we can't do it where it requires hand off to peer's app", and on the payment apps' terms, "i'm sure they work or peer wouldn't be able to provide this service and get app store approval") — RULED, not built
 
-**Measured from the Mac, no money moved (2026-10-28).** The full record is `docs/specs/peer-spec.md` § "Measured, 2026-10-28".
+**Measured from the Mac, no money moved (2026-10-28).** The full record is `docs/archive/peer-spec.md` § "Measured, 2026-10-28".
 
 1. **Deposit ships before Cash out.** The two are Move's new verbs (Buy · Cash out · Deposit · Receive · Send · Swap · Sweep, §1547), drawn only where the phone holds an account (§83, as Buy).
 2. **The proof runs in Casberi, never in Peer's app.** Peer's mobile web verifies only methods that prove by email (today Zelle through Capital One); every other method sends a phone to Peer's own app, so a handoff is declined. Deposit signs the intent, shows the seller to pay, captures the payment app's session in our own web view from Peer's public provider template, encrypts it to Peer's attestation enclave and fulfils the intent. The canvas is `design/mockups/peer-add-cash.html`.
@@ -69703,7 +69703,7 @@ Guards: `tor-health-selftest.sh` (a return resets, never NEWNYM), `tor-route-sel
 
 ## §1603 — Deposit's proof, its first half: Peer's enclave key proven and the session sealed, in the app, before Peer answers (amends §1598 item 5's "nothing built until Peer answers Q1") (user, 2026-10-29: "why do we have to wait on them for questions" → "start it") — BUILT, DEBUG ONLY; NOT SEEN ON A PHONE
 
-1. **Why now.** Every door the proof uses is keyless and public, so §1598's wait was ours, not Peer's. Of the questions sent, three we answered ourselves (item 4, below, and docs/specs/peer-spec.md "Measured, 2026-10-29"). Two are still Peer's: may a third-party wallet run the proof (permission, rate limits, an `x-pp-key`), and has App Review asked Peer's own app about the in-app sign-in. Deposit does not ship until both are answered; the core is built behind DEBUG meanwhile.
+1. **Why now.** Every door the proof uses is keyless and public, so §1598's wait was ours, not Peer's. Of the questions sent, three we answered ourselves (item 4, below, and docs/archive/peer-spec.md "Measured, 2026-10-29"). Two are still Peer's: may a third-party wallet run the proof (permission, rate limits, an `x-pp-key`), and has App Review asked Peer's own app about the in-app sign-in. Deposit does not ship until both are answered; the core is built behind DEBUG meanwhile.
 2. **The enclave's key is refused unless proven (`Model/PeerAttestation.swift`).** One fresh document per proof from `attestation-service.zkp2p.xyz`, never cached (the leaf lives hours), never from a fallback host (the React Native SDK's Railway fallback trusts whatever PCR8 that host advertises; we pin by the host we asked, and there is no other). Refused unless: COSE_Sign1 with ES384; `user_data` is our 32-byte nonce; the timestamp within five minutes; PCR8 equals the pin the app carries; the chain runs to AWS's Nitro root (carried, checked by its SHA-256 on every use, SecTrust with that root as the only anchor); the COSE signature verifies with the leaf; the key is RSA of at least 2048 bits. A CBOR reader that takes the indefinite-length map the Nitro payload uses, and nothing else.
 3. **The session sealed as the enclave reads it (`Model/PeerSessionEnvelope.swift`).** Compact JWE, RSA-OAEP-256 and A256GCM, the header as AAD, over `{actionType, boundPubKeySha256, platform, sessionMaterial}` and nothing else (the enclave's schema refuses extra fields). Sealed once, sent once, never stored.
 4. **A Safe can signal (measured 2026-10-29, no money).** `/v3/sign` signed a Revolut intent ($20, deposit 5298) with a Safe as `callerAddress`, exactly as for a key-held wallet; `signalIntent` from that Safe simulated clean (`eth_call`, mainnet.base.org and publicnode), and the same signature from another sender reverted `InvalidSignature` (0x8baa579f). Peer's 0.95% arrives as a referral fee the curator adds itself (`0x0bc26ff5…0227`, 9.5e15), and its signature lives 70 minutes.
@@ -72816,7 +72816,7 @@ One Wallet row per transaction Casberi sent for an Aztec app, and per authorizat
 
 1. **Send's rows are To, From, Token, Amount** (`MoveSentence.rowRank`). Who it goes to leads; where it leaves from follows.
 2. **The token stands before its amount in every verb.** An amount is a sum of a token, and the token is already asked first (§1782): the rows now stand in the order they are answered. So Swap reads Token, For, Amount, Arrives on; Buy reads Token, Amount, Network; Spend reads Category, Merchant, Pay with, Amount.
-3. The private sentences and Lend keep their own order until the Move template is built (`docs/specs/redesign-list-2026-11-13.md`, item 13).
+3. The private sentences and Lend keep their own order until the Move template is built (`docs/archive/redesign-list-2026-11-13.md`, item 13).
 
 **Seen:** see the build's check below. **Mac half (§1402).** The same on Catalyst.
 
@@ -72905,7 +72905,7 @@ One Wallet row per transaction Casberi sent for an Aztec app, and per authorizat
 
 ## §1797 — Move, as settled on the mocks: "To" on its own line, no badge on a token, "And" for every added line, facts in grey (amends §1794, §1795, §1796, §1792 item 1, §1781's Added rows) (user, 2026-11-13 and -14, on the Design canvases: "lets do all the design work on mocks not sim. then build after"; "i want the rows to be network token to network token"; "we don't need to show the network icon bc you already show it in network"; "lets do D but perhaps the AND needs to be pink"; "Keep it locked"; "i'm good w/ these all of them")
 
-The whole settled design, with its canvases, is in `docs/specs/redesign-list-2026-11-13.md`. This ruling is what this build changes.
+The whole settled design, with its canvases, is in `docs/archive/redesign-list-2026-11-13.md`. This ruling is what this build changes.
 
 1. **Swap's rows are Network, Token, "To", Network, Token, Amount, When.** "To" is a line of its own between the two sides (`toHead`). §1796's "To network" and "To token" row names are retired.
 2. **A token's mark carries no network badge** in Move's rows and menus: the Network row above it says where (`rowMark`). §1792's badge is retired; a network still wears its own mark.

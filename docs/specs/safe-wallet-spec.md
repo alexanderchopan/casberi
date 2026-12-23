@@ -1,9 +1,8 @@
 # Your account (a Safe) — design spec (2026-10-12, revised 2026-10-19)
 
-**Status: the user's spec; nothing is built yet.** Apple approved the switch to
-an organization account on 2026-10-19 (3.1.5(i); the paperwork is still
-finalising), so building can start. Section 6 lists what is decided and what
-is still open.
+**Status: built and shipped.** Kept for the reasoning and because code cites it.
+What the account does today is in `docs/product.md` ("Your account"), which wins
+where the two disagree.
 
 ## 0. Principles and goals
 

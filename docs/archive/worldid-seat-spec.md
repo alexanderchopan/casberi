@@ -98,7 +98,7 @@ auditability as a requirement nobody ships. It `standsAlone` in notifications
 ### 2.4 What it must never do
 
 - Claim to hold your World ID, prove anything, or verify a person. It reads a
-  public registry. The authenticator work (`docs/specs/worldid-authenticator-spec.md`)
+  public registry. The authenticator work (`docs/archive/worldid-authenticator-spec.md`)
   is a different, larger thing and is not this.
 - Say "not verified" about anybody. §785's four-case rule carries over whole.
 - Read the leaf index of an address the person did not name.

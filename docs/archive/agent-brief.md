@@ -125,7 +125,7 @@ Canonical mockups (visual reference, in ruling order):
     for either"): no new mechanism required. `WalletScreen`'s own combined
     portfolio (`portfolioTotal`/`portfolioSamples`) already aggregates over
     EVERY watched address unconditionally — it never read `pinnedToHome`
-    ([WalletScreen.swift:442](../Casberi/Casberi/Screens/WalletScreen.swift:442)).
+    ([WalletScreen.swift:442](../../Casberi/Casberi/Screens/WalletScreen.swift)).
     Per-address rows already exist too. So both asks the user needs — "How's
     my money?" (aggregate) and a per-wallet ask — already have their data
     sitting in the feed, untouched by the board's deletion; the kept-ask

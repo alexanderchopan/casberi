@@ -185,24 +185,19 @@ One scroll and the only root.
 - Empty, Home draws the start: set up your wallet.
 
 ### Add (the +)
-It opens on black, as Move does, and it is a chat from the first tap to the
-last (owner, 2026-12-21: "we want to feel like user can do it all there not
-navigate to some far corner of the app"). Casberi asks "What do you want to
-add?", your reply is a bubble on your side, and the next question comes under
-it. What you type goes in the field beside the ✕, which stands where the +
-stood. A tap on an answer goes back to its question; a swipe right goes back to
-the choices.
-- **The choices are four runs** (2026-12-21), as Messages sends several in a
-  row: who and where (contact, wallet, account), what you track, what you
-  save, the note. Joined corners inside a run, one tail at its end, air
-  between runs, a message's own weight. The + is Move's size; Move alone is
-  pink. A toast is a glass bar the search field's size between the two
-  (owner, 2026-12-21: "Make it glass"), where Messages keeps its field.
-- **What it lists, in this order:** Add a contact, Follow a wallet, Link an
-  account, Track a subscription, Watch a token, Set a savings goal, Round up
-  payments, Add a note. Verbs, because each is your reply. Add your Tacit account
-  stands before the note until yours is added; the goal and Round-ups wait until
-  you have an account.
+It opens as a list on glass over Home, dimmed (owner, 2026-12-22), and once you
+pick it is a chat to the last (owner, 2026-12-21: "we want to feel like user can
+do it all there not navigate to some far corner of the app"). The field beside
+the ✕, which stands where the + stood, asks "What do you want to add?"; your pick
+is a bubble on your side, the page goes black, and the next question comes under
+it. What you type goes in that field. A tap on an answer goes back to its
+question; a swipe right goes back to the choices. A toast is a glass bar the
+search field's size between the + and Move (owner, 2026-12-21: "Make it glass").
+- **What it lists, in this order:** Contact, Wallet, Account, Subscription,
+  Token, Goal, Round-ups, Co-signer, Tacit, Note, each with what it is in grey.
+  One that cannot be answered yet is not offered: Goal and Round-ups wait until
+  you have an account, Co-signer stands while you have none, and Tacit takes its
+  place until yours is added.
 - **Each is the app's own page, in the chat** (owner, 2026-12-21: "we have
   contacts today … that should be embedded here"), never questions made up for
   the +: Contacts whole, with New contact its own tray; Follow; the Linked list;
@@ -235,7 +230,7 @@ the choices.
   ends on "Don't see yours? Add SimpleFIN", and so does a search that finds
   nothing.
 - **Add a note** shows your last three and opens them there; All notes leads to
-  Notes. Co-signers and backup stay in Settings.
+  Notes. Backup stays in Settings.
 - **Settings is not in the +.** It is your account's face in the corner of
   Home's card (owner, 2026-12-21: "in the card seems natural"), as Messages
   keeps your face up top and the bottom for the composer. The bottom stays the
@@ -728,10 +723,10 @@ you, then three lists, each on one plate as Home's card is (owner, 2026-12-21,
 of a bubble per setting: "its terrible"): a row is its name on the left, the
 marks of what it holds, its state on the right and a chevron. Only what needs
 you (not backed up) is a bubble, with its reply, above the lists.
-- **Yours:** Your accounts, Contacts, Round-ups (once you have an account),
-  Notes.
-- **Safety:** Security, Data, Privacy.
-- **The app:** Notifications, App.
+- **Wallet:** Your accounts, Contacts, Savings (the goal and Round-ups, once you
+  have an account).
+- **Safety:** Security, Privacy, Data.
+- **App:** Notifications, Notes, App.
 
 What each says and holds:
 - **Security** says "Backed up" in green or "Not backed up" in amber, only as its
@@ -744,7 +739,7 @@ What each says and holds:
 - **Privacy** holds Tor, Nodes, Hide balances, the app switcher's preview and Who
   sees what.
 - **App** holds the theme, language, support and licenses.
-- Privacy, App and Linked accounts stand on the same bubbles.
+- What a row opens stands its lists on the same plates.
 
 ### Your account
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
@@ -752,9 +747,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - Anyone with no account gets one, following or adding wallets included
 - **First run:** the cover plays the reel itself (2026-12-22, owner, of the
   story drawn in the app: "terrible", "i wanted it to be like the social reel";
-  English only, his call), cut for the app with no sound and no store line: the
-  narrative's line over the money-app bubbles, the balance, the accounts, Make
-  private, the five moves, the slogan. Under Reduce Motion or a demo it is the
+  English only, his call), cut for the app to eight seconds with no sound (2026-12-23): "Casberi Wallet
+  links accounts, shows balances and moves money privately." over the money-app
+  bubbles, Home, then Make private. Under Reduce Motion or a demo it is the
   still cover: "Keep it moving privately." over the bubbles, each with a line
   from its app, then Home's "Make private" line. It lifts by
   itself, or on a tap, into one thread (2026-12-21, it was two pages of
@@ -773,7 +768,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   co-signer (Security does). Round-ups start on only where nothing was here yet.
 - This phone's own account comes back by itself after a reinstall. A recovery
   saved from another phone is never made over, and Home says "Restore account".
-- Private money through Privacy Pools, Railgun and Aztec; Tacit inside Aztec.
+- Private money through Privacy Pools, Railgun, Aztec and Tacit.
 - Security review (2026-12-18): money and keys ask Face ID wherever it is
   set up, the passcode only on a phone without it; a pairing that arrives
   by link always waits for Pair; the phone never co-signs a Safe
@@ -1018,8 +1013,8 @@ under a thing is a guess.
   arrival. Your own moves ending are said only while you are away.
   A public send, swap or crossing you leave keeps running in the background
   and says when it lands (2026-12-08).
-- **Four widgets:** Notes, Wallet, Feed, Watchlist, each a small tile; no
-  Quick Note control.
+- **Four widgets:** Notes, Wallet, Feed, Watchlist, each a small tile, and
+  two Control Center buttons, capture and New note.
 
 ## iPad
 
@@ -1057,15 +1052,12 @@ Declined or removed, and not coming back without a new decision:
 - **Lifestyle apps,** cut 2026-12-05: Apple Health, Strava, Garmin, Apple Music,
   Spotify, Duolingo, Kindle, Raindrop, Readwise; and Bankr, Radicle, Splits,
   ETH Validators. **Peer as an app** went too; Send's cash-out through Peer
-  stays, and Peer trades keep their names in Activity.
+  stays, and Peer trades keep their names in Transactions.
 - **A demo for users.** The demo is a testing and screenshot tool.
 - **Writing through a cookie session,** and a World ID seat (not buildable).
 - **A Mac app,** for now.
 
 ## Open questions
 
-1. **Home's lower half:** how it becomes a real thread. The owner likes that it
-   feels like a chat, but it is too jammed to read as one (2026-12-21). The rules
-   are in `docs/design-system.md` "The chat"; the layout is ruled from drawings.
-2. **The private total on Home:** it shows only once Private is picked, since the
+1. **The private total on Home:** it shows only once Private is picked, since the
    chips carry no amounts (ruled 2026-12-17). The goal above may ask for it.

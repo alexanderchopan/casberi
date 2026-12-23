@@ -280,7 +280,7 @@ non-Base destination.
 
 ## Prompt for the Mac session
 
-> Read `docs/specs/peer-spec.md` and the files it lists under "Read first". Do
+> Read `docs/archive/peer-spec.md` and the files it lists under "Read first". Do
 > Phase 0 only: answer its seven questions with the smallest real money the
 > user approves (ask before spending), add the `-peerCashProbe` hook, and
 > record what you measured. Then draw a canvas in `design/mockups/` for

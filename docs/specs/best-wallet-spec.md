@@ -9,9 +9,7 @@ ruling stands. A budget marked "proposed" is a target to argue with.*
 
 **Keep it Moving, Privately.**
 
-Your life is scattered across a hundred apps and wallets. You spend the
-day switching apps to get anything done. Casberi is a wallet that keeps
-you posted and private.
+The words for it are in `docs/product.md` ("What it is").
 
 ## How the work is guided
 
