@@ -31,11 +31,13 @@ struct HomeLensStack: ViewModifier {
         [.publicly, .privately, .all].filter { $0 != lens }
     }
 
-    /// A view's name, at the head of its card.
+    /// A view's name, at the head of its card. All three are white (owner,
+    /// 2026-12-23: "i think they all need to be brighter"): the card in front
+    /// says which is picked, so the names need not.
     static func name(_ lens: HoldingsLens, front: Bool) -> some View {
         Text(lens.label)
             .dsText(.widgetChrome15)
-            .foregroundStyle(front ? DS.textPrimary : DS.textSecondary)
+            .foregroundStyle(DS.textPrimary)
     }
 
     func body(content: Content) -> some View {
