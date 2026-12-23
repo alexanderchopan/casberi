@@ -65,7 +65,7 @@ struct MoveReceiptPaper<Content: View>: View {
             .padding(.top, MoveReceiptPaperMetrics.inset)
             .padding(.bottom, MoveReceiptPaperMetrics.inset + MoveReceiptTornEdge.depth)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(DS.receiptPaper, in: MoveReceiptTornEdge())
+            .background { MoveReceiptTornEdge().fill(DS.receiptPaper).overlay(MoveReceiptFoot(edge: MoveReceiptTornEdge())) }
             .overlay(alignment: .topTrailing) {
                 if let stamp {
                     MoveReceiptStamp(word: stamp, ink: stampInk)
@@ -159,6 +159,34 @@ struct MoveReceiptTornEdge: Shape {
         }
         p.closeSubpath()
         return p
+    }
+}
+
+/// **TORN PAPER LIFTS AT ITS FOOT (owner, 2026-12-23, of the canvas "Home
+/// card, elevated": the fold, grain and mottle were turned down, "less like
+/// paper and more like a fuzzy monitor"; the foot stayed).** The last of the
+/// strip curls up off the page: a soft shade over the tear, then the teeth a
+/// step lighter where they catch the light. Shape alone says paper on a dark
+/// page; no texture is drawn. Every torn paper lays it over its fill, cut to
+/// its own outline.
+struct MoveReceiptFoot<Edge: Shape>: View {
+    let edge: Edge
+    /// How much of the strip's end lifts.
+    static var reach: CGFloat { 34 }
+    private static var shade: Color { Color.adaptive(dark: "#00000047", light: "#00000014") }
+    private static var lit: Color { Color.adaptive(dark: "#ffffff12", light: "#ffffff99") }
+
+    var body: some View {
+        LinearGradient(stops: [.init(color: .clear, location: 0),
+                               .init(color: Self.shade, location: 0.55),
+                               .init(color: .clear, location: 0.8),
+                               .init(color: Self.lit, location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: Self.reach)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .clipShape(edge)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

@@ -446,6 +446,7 @@ struct MoveReadyPaper: View {
     var body: some View {
         MoveSlipEdge(torn: true)
             .fill(DS.receiptPaper)
+            .overlay(MoveReceiptFoot(edge: MoveSlipEdge(torn: true)))
             .frame(height: end > 0 ? end - top + DS.Space.s1 + MoveReceiptTornEdge.depth : nil)
             // **THE PAPER STANDS IN THE BUBBLES' COLUMN (2026-12-10):** it
             // reached 12pt past them each side; its lines inset instead.

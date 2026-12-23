@@ -97,14 +97,21 @@ extension FeedScreen {
     /// **YOUR MONEY IS ONE CARD (owner, 2026-12-17, canvas "Casberi Home
     /// alternatives", A5: "ok on a5"; retires "the balance stands on the
     /// page" and the doors over it, which "crowd the balance").** The
-    /// balance, its day and line, then All, Private and Public as one bar
-    /// inside the card (owner, 2026-12-21: "we want the all public private bar
-    /// inside the card right not on top of it"), then what you hold. The bar
-    /// says no amount: the balance over it is the picked side's.
+    /// picked view's name, the balance, its day and line, then what you hold.
+    /// All, Private and Public are three cards, the picked one in front
+    /// (`HomeLensStack`, owner, 2026-12-23; retires the bar inside the card).
+    /// A name says no amount: the balance under it is the picked side's.
     @ViewBuilder
     func homeMoneyWidget() -> some View {
-        let lens: HoldingsLens = walletHoldingsLensOn ? HoldingsFold.shared.lens : .all
+        let lensOn = walletHoldingsLensOn
+        let lens: HoldingsLens = lensOn ? HoldingsFold.shared.lens : .all
+        let shape = lensOn ? HomeLensStack.shape : DSBubble.told(HomeSlipPaper.corner)
         VStack(alignment: .leading, spacing: 0) {
+            if lensOn {
+                HomeLensStack.name(lens, front: true)
+                    .accessibilityAddTraits([.isHeader, .isSelected])
+                    .padding(.bottom, DS.Space.s1)
+            }
             homeMoneyStack
             // Under way's bubble says it, under the card (`homeUnderWay`).
             if let sending = homeSendLine, !homeUnderWayShown {
@@ -114,14 +121,6 @@ extension FeedScreen {
                     .clipped()
                     .animation(DS.Motion.slip, value: sending.at)
                     .padding(.top, DS.Space.s2)
-            }
-            if walletHoldingsLensOn {
-                DSSectionSwitcher(sections: HoldingsLens.allCases, active: lens, scrolls: false) { one in
-                    withAnimation(DS.Motion.standard) { HoldingsFold.shared.pick(one) }
-                }
-                .padding(.top, DS.Space.s2)
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(Text("Holdings by"))
             }
             Group {
                 if homePlated { homeHoldingList() } else { homeHoldingsPlaceholder }
@@ -133,9 +132,13 @@ extension FeedScreen {
         .padding(.top, DS.Space.s3)
         .padding(.bottom, DS.Space.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
+        .background(lensOn ? HomeLensStack.front : HomeSlipPaper.fill, in: shape)
         // Rows on their way out stay inside the card as it shortens.
-        .clipShape(DSBubble.told(HomeSlipPaper.corner))
+        .clipShape(shape)
+        // All, Private and Public are the cards behind this one.
+        .modifier(HomeLensStack(lens: lensOn ? lens : nil) { one in
+            withAnimation(DS.Motion.standard) { HoldingsFold.shared.pick(one) }
+        })
         .bubbleArrives(0, from: DSBubble.dealt)
     }
 
