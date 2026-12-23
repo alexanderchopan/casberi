@@ -45,6 +45,8 @@ struct TransactionNoteRow: View {
                 }
                 TransactionNotes.set(now, for: ref)
             }
+            // Notes lists it, and may be the page under this sheet.
+            .onDisappear { AttachedNotes.shared.reload() }
             .accessibilityLabel(Text("Note"))
     }
 }

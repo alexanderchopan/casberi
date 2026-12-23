@@ -154,6 +154,9 @@ extension NotesScope: DSTileScope {
         case .all:     return ScopeTileGlyph.all
         case .folders: return ScopeTileGlyph.folders
         case .voice:   return ScopeTileGlyph.voice
+        case .transactions: return ScopeTileGlyph.activity
+        case .people:  return ScopeTileGlyph.accounts
+        case .apps:    return ScopeTileGlyph.apps
         case .new:     return ScopeTileGlyph.new
         }
     }

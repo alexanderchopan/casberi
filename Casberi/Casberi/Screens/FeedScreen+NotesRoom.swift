@@ -39,6 +39,9 @@ extension FeedScreen {
             }
             guard let filed = thing.folder else { return false }
             return NoteFolderName.key(filed) == NoteFolderName.key(open)
+        case .transactions, .people, .apps:
+            // A note on a thing is that thing's field, never a row here.
+            return false
         case .all, .new:  return true
         }
     }
@@ -99,8 +102,12 @@ extension FeedScreen {
         Section {
             // The bar leads, as it leads Home's card; what you can do
             // follows on your side, over what you said (2026-12-22).
-            DSSectionSwitcher(sections: NotesScope.allCases.filter { !$0.isVerb },
-                              active: chrome.notesScope, scrolls: false) { pickNotesScope($0) }
+            // An about scope stands only while it holds a note, so nothing
+            // lights onto an empty list (§83).
+            let scopes = NotesScope.allCases.filter { !$0.isVerb && (!$0.isAbout || attached.scopes.contains($0)) }
+            DSSectionSwitcher(sections: scopes,
+                              active: chrome.notesScope, scrolls: scopes.count > 3) { pickNotesScope($0) }
+            .onAppear { attached.refresh(in: modelContext, seats: bridges.bridges.map { ($0.id, $0.name) }) }
             .feedRowBackground()
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: DS.Space.s2, leading: HomeSlipPaper.margin,
@@ -121,7 +128,8 @@ extension FeedScreen {
     var notesInlineTiles: some View {
         if !DSScopeDock<NotesScope>.atBottom(roomSizeClass) {
             Section {
-                DSScopeTiles(sections: NotesScope.allCases, active: chrome.notesScope,
+                DSScopeTiles(sections: NotesScope.allCases.filter { !$0.isAbout || attached.scopes.contains($0) },
+                             active: chrome.notesScope,
                              strip: true, verbs: [.new], hold: notesHold) { pickNotesScope($0) }
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
@@ -153,8 +161,9 @@ extension FeedScreen {
         // Notes is off You's tiles (prd §1207 item 9) and its own tiles left
         // the bar (prd §1209a): on the phone they stand under the box, as
         // every page's do; beside the rail, the strip below.
+        let about = chrome.notesScope.isAbout
         if DSScopeDock<NotesScope>.atBottom(roomSizeClass) {
-            notesOpening(cover: cover, empty: visible.isEmpty)
+            notesOpening(cover: cover, empty: visible.isEmpty && !about && attached.notes.isEmpty)
         } else {
             standaloneLead(cover: cover, tiles: DSScopeTiles<NotesScope>?.none,
                            listEmpty: visible.isEmpty, emptyWords: Text(emptyLine))
@@ -162,12 +171,17 @@ extension FeedScreen {
         notesInlineTiles
         if folderList {
             noteFolderRows(visible)
+        } else if about {
+            AttachedNoteRows(notes: attached.notes.filter { $0.scope == chrome.notesScope }, open: openAttached)
         } else {
             if chrome.notesScope == .all {
                 // One plain list, no day dividers (§969); the Pinned group
                 // that led it (§983, §985) went with Pin (§1175).
                 daySection(Pinboard.room, visible, nextEventID: nextEventID, dated: false,
                            cover: coverID, headed: false)
+                // All is all of them: what you wrote on things follows
+                // what you wrote here.
+                AttachedNoteRows(notes: attached.notes, open: openAttached)
             } else {
                 daySection(Pinboard.room, visible, nextEventID: nextEventID, dated: false,
                            cover: coverID, headed: false)
@@ -175,8 +189,27 @@ extension FeedScreen {
         }
     }
 
+    /// The index of notes written on things; a memory read, refreshed as the
+    /// page appears.
+    var attached: AttachedNotes { AttachedNotes.shared }
+
+    /// A note on a thing opens the thing it is on.
+    func openAttached(_ note: AttachedNote) {
+        DSHaptic.selection()
+        switch note.door {
+        case .thing(let id):
+            var fetch = FetchDescriptor<Thing>(predicate: #Predicate { $0.id == id })
+            fetch.fetchLimit = 1
+            if let thing = try? modelContext.fetch(fetch).first, thing.isLive { openThing(thing) }
+        case .person(let name):
+            route.push(.contacts(name))
+        case .app(let seat):
+            route.openAccount(BridgeRouter.destination(forID: seat))
+        }
+    }
+
     #if DEBUG
-    /// `-notesScope folders|voice` lands on Folders or Voice at mount (prd
+    /// `-notesScope folders|voice|transactions|people|apps` lands on that scope at mount (prd
     /// §1099, §1127; NSLogs `notesProbe:`).
     /// Once per launch.
     func notesProbe() {

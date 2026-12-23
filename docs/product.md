@@ -984,10 +984,13 @@ place you write.
 each take one note, written in place on its own sheet or page: one line, "Add
 a note" until you write it. It is a field on the thing, kept on this device,
 never sent and never on the chain; it is not a memo. A token, your own account
-and a subscription follow the same way. Ruled, not yet built: Notes sorts by
-what a note is about (Transactions, People, Tokens, Apps, your own) in place of
-Folders, and lists these beside the notes you write. The Settings row stays as
-the one place that shows all of them.
+and a subscription follow the same way. Notes says what a note is about:
+Transactions, People and Apps each list the notes written on those things, a
+bubble of yours with the thing's name under it, opening the thing. Each stands
+only while it holds a note, after All and Voice, and All lists them after the
+notes written in Notes. Tokens joins when a token takes a note. Ruled, not yet
+done: Folders goes. The Settings row stays as the one place that shows all of
+them.
 
 ### Things
 Anything that lands (a payment, a payout, a charge, a note) opens as a sheet

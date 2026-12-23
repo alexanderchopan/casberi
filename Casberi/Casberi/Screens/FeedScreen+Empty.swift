@@ -249,6 +249,10 @@ extension FeedScreen {
                     : String(localized: "\(DS.secondaryGesture) anything in All to move it here.")
             case .voice:
                 return String(localized: "Nothing recorded yet.")
+            case .transactions, .people, .apps:
+                // Never drawn: an about scope stands only while it holds a
+                // note (`AttachedNotes.scopes`).
+                return ""
             case .all, .new:
                 return String(localized: "Write or record a note.")
             }

@@ -132,7 +132,12 @@ enum NotesScope: String, CaseIterable, Identifiable, Hashable, Sendable {
     /// Voice (prd §1127) took the title row's Notes · Voice notes pill when
     /// Home's You pill took the title row: the voice notes you spoke. Search
     /// is deleted (prd §1171): the tray's search finds your notes.
-    case all, folders, voice, new
+    ///
+    /// **What a note is about (owner, 2026-12-23: "about not folders").**
+    /// Transactions, People and Apps list the one note written on each
+    /// thing (`AttachedNotes`). Each stands only while it holds a note, and
+    /// they stand last, so one arriving moves no other.
+    case all, folders, voice, transactions, people, apps, new
 
     var id: String { rawValue }
 
@@ -141,6 +146,9 @@ enum NotesScope: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .all:     return String(localized: "All")
         case .folders: return String(localized: "Folders")
         case .voice:   return String(localized: "Voice")
+        case .transactions: return String(localized: "Transactions")
+        case .people:  return String(localized: "People")
+        case .apps:    return String(localized: "Apps")
         case .new:     return String(localized: "New")
         }
     }
@@ -151,10 +159,16 @@ enum NotesScope: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .all:     return String(localized: "Your notes")
         case .folders: return String(localized: "What you filed")
         case .voice:   return String(localized: "What you recorded")
+        case .transactions: return String(localized: "Your notes on transactions")
+        case .people:  return String(localized: "Your notes on people")
+        case .apps:    return String(localized: "Your notes on apps")
         case .new:     return String(localized: "Write or record a note")
         }
     }
 
     /// The tiles that SCOPE the list; New is a verb and never stands.
     var isVerb: Bool { self == .new }
+
+    /// A scope that lists notes written on things, never notes of their own.
+    var isAbout: Bool { self == .transactions || self == .people || self == .apps }
 }
