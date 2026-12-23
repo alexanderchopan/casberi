@@ -350,7 +350,9 @@ extension FeedScreen {
                         .accessibilityAddTraits(.isHeader)
                         ForEach(group.entries) { entry in
                             DSFeedRow(name: entry.name, line: Text(verbatim: Self.statementDay(entry.at))) {
-                                EmptyView()
+                                // Who you paid, as Places and Transactions
+                                // mark them (2026-12-22): the rows had none.
+                                SubscriptionFace(name: entry.name)
                             } trailing: {
                                 walletRowFigure(mask ?? "+" + AppleWalletRoom.money(entry.change, "USD"))
                             }

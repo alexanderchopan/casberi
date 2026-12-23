@@ -74,7 +74,7 @@ struct WalletUnsignedSection: View {
                 AccountSubhead(text: String(localized: "Safes you sign for"))
                 ForEach(roster.safes.filter { !$0.isYourAccount }) { safe in
                     HStack(spacing: DS.Space.s2) {
-                        ReceiveMark(image: "brand-safe")
+                        ReceiveMark(image: "brand-safe", side: DS.Face.row)
                         AccountLine(label: safe.name,
                                     value: SafeRoster.need(safe).map { String(localized: "\($0) signers") },
                                     end: .opens, action: { onOpenSafe(safe) })

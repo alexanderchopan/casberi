@@ -241,6 +241,7 @@ struct AccountSwitch: View {
     let second: Bool
     var disabled = false
     let pick: (Bool) -> Void
+    @Namespace private var track
 
     var body: some View {
         HStack(spacing: 0) {
@@ -264,10 +265,15 @@ struct AccountSwitch: View {
             Text(verbatim: word)
                 .dsText(.label15)
                 .lineLimit(1)
-                .foregroundStyle(lit ? DS.textPrimary : DS.textSecondary)
+                // The bar's own pick at a row's size (2026-12-22, after "one
+                // bar for every pick"): the white pick slides, its word in
+                // the pick's ink. It was a grey pill of its own.
+                .foregroundStyle(lit ? DS.onPickInk : DS.textSecondary)
                 .padding(.horizontal, 10)
                 .frame(minWidth: 40, minHeight: 26)
-                .background { if lit { Capsule().fill(DS.fillStrong) } }
+                .background {
+                    if lit { Capsule().fill(DS.pickInk).matchedGeometryEffect(id: "pick", in: track) }
+                }
                 .dsTapTarget()
                 .contentShape(Rectangle())
         }
@@ -310,20 +316,20 @@ struct AccountCopyRow: View {
 
     var body: some View {
         HStack(spacing: DS.Space.s2) {
+            // The mark leads the row at the list's size, centred on the name
+            // and its line, as every list's does (cohesion pass,
+            // 2026-12-22): it stood 22pt beside the name alone.
+            if let mark { ReceiveMark(image: mark, side: DS.Face.row).padding(.trailing, DS.Space.s1) }
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: DS.Space.s2) {
-                    if let mark { ReceiveMark(image: mark) }
-                    Text(verbatim: name)
-                        .dsText(.body20)
-                        .foregroundStyle(ink)
-                        .lineLimit(1)
-                }
+                Text(verbatim: name)
+                    .dsText(.body20)
+                    .foregroundStyle(ink)
+                    .lineLimit(1)
                 if let line {
                     Text(verbatim: line)
                         .dsText(.label15)
                         .foregroundStyle(ink == DS.textPrimary ? DS.textSecondary : ink)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.leading, mark == nil ? 0 : ReceiveMark.side + DS.Space.s2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

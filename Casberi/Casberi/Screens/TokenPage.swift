@@ -5,7 +5,7 @@ import SwiftUI
 /// and swap buttons are so small and close to each other i feel like these
 /// token pages could be improved"; of three mocked, "Verbs at the foot").**
 /// What it is worth leads, then how much of it and where, its price, the
-/// places it is in, what it last did; its verbs are two big words at the
+/// places it is in, what it last did; its verbs are your replies at the
 /// foot, where the thumb is. A public token (`WalletTokenSheet`) and every
 /// other holding (`WalletHoldingSheet`) compose this one page.
 struct TokenPage<Places: View>: View {
@@ -81,7 +81,10 @@ struct TokenPage<Places: View>: View {
                             .foregroundStyle(DS.textSecondary) // never a place's colour (prd §1973 item 3)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    // One plain line, as every Wallet page draws its chart
+                    // (2026-12-15); the pill says which way (2026-12-22).
                     chart.padding(.top, DS.Space.s6)
+                        .environment(\.priceOpens, true)
                     places()
                 }
                 .padding(.horizontal, DSRoomChassis.leadInset)
@@ -117,33 +120,16 @@ struct TokenPage<Places: View>: View {
 
     // MARK: - The verbs
 
-    /// One size for every word, stepping down together until they fit.
+    /// **ITS VERBS ARE YOUR REPLIES (owner, 2026-12-22, "do all the things
+    /// you suggest"; over the bare words of 2026-12-04).** Still at the
+    /// foot, where the thumb is, but said as a transaction's Share and an
+    /// account's Send are: grey bubbles on your side (`DSReplyActs`). Two
+    /// large words on the bare page were the one sheet whose acts were not.
     private var foot: some View {
-        ViewThatFits(in: .horizontal) {
-            words(.heading34)
-            words(.heading28)
-            words(.heading24)
-        }
-        .padding(.horizontal, DSRoomChassis.leadInset)
-        .frame(height: MoveDeck.footHeight)
-    }
-
-    private func words(_ rung: DSTextStyle) -> some View {
-        HStack(spacing: DS.Space.s4) {
-            ForEach(verbs) { verb in
-                Button(action: verb.act) {
-                    Text(verbatim: verb.word)
-                        .dsText(rung)
-                        .foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressSpring())
-                .accessibilityLabel(Text(verbatim: "\(verb.word) \(title)"))
-            }
-        }
+        DSReplyActs(acts: verbs.map { verb in .init(verb.word) { verb.act() } }, line: true)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.horizontal, DSRoomChassis.inset)
+            .frame(minHeight: MoveDeck.footHeight, alignment: .bottom)
     }
 
     // MARK: - What it last did

@@ -110,7 +110,10 @@ struct ContactsPage: View {
 
     private var page: some View {
         DSTray(title: String(localized: "Contacts"), height: 600) {
+            // Pushed as a page, the rows stand in the title's column, as a
+            // Wallet page's do (cohesion pass, 2026-12-22).
             everyone
+                .padding(.horizontal, Self.ownsFoot(route) ? DSRoomChassis.titleIndent : 0)
         }
         .scrollDismissesKeyboard(.interactively)
         .dsFindField { field.environment(\.dsFindSeat, backSeat) }

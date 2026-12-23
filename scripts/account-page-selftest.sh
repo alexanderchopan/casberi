@@ -210,8 +210,10 @@ grep -q 'DSRoomTitleRow(title:' "$TMP/page-bare.swift" \
   || { echo "✗ the account page lost the room's title row"; exit 1; }
 grep -q '\.dsRoomBox()' "$TMP/page-bare.swift" \
   || { echo "✗ the account page's card is not the room's box (dsRoomBox)"; exit 1; }
-grep -q 'DSScopeTiles(sections:' "$TMP/page-bare.swift" \
-  || { echo "✗ the account page's verbs are not the rooms' tiles (DSScopeTiles)"; exit 1; }
+# Its verbs are replies on your side since 2026-12-22 (`DSReplyActs`), as an
+# account's Send and a transaction's Share are; they were the rooms' tiles.
+grep -q 'DSReplyActs(acts: shown.map' "$TMP/page-bare.swift" \
+  || { echo "✗ the account page's verbs are not replies on your side (DSReplyActs)"; exit 1; }
 grep -q 'BridgeIcon(name: name, size: DS.Mark.hero)' "$TMP/page-bare.swift" \
   || { echo "✗ the box's mark is not on DS.Mark.hero"; exit 1; }
 

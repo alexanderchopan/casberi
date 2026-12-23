@@ -783,7 +783,14 @@ extension FeedScreen {
         let onAll = walletOnAll
         let cards = onAll ? SpendingReading.shared.cards.filter { Self.cardAsk($0) != nil } : []
         if walletNeedsCount(upcoming: upcoming) == 0 { walletSkeletonRowsSection }
-        walletSignaturesSection(upcoming: upcoming)
+        // **THE PAGE IS HOME'S THREAD, WHOLE (owner, 2026-12-22, "do all the
+        // things you suggest"; design-decisions 12-17, "Needs you is a run
+        // of bubbles").** It spoke three ways: Signatures on a named plate,
+        // the next asks bare, the dated ones under a day. Each ask is one
+        // told bubble that hugs its words, its mark beside it as the
+        // speaker, as Risks' thread is drawn (`dsThread`).
+        Group {
+        walletSignaturesSection(upcoming: upcoming, threaded: true)
         // Money of yours waiting on 0xBow, or refused (prd §1561).
         if walletShowsPrivate { WalletPrivateAsks() }
         // A limit order waiting for its price (prd §1673 item 7).
@@ -801,11 +808,12 @@ extension FeedScreen {
         }
         if !needs.isEmpty {
             walletDaySections([(Self.needsYouGroup, needs)], boundary: nil,
-                              named: [Self.needsYouGroup], headless: true, nextEventID: nextEventID)
+                              named: [Self.needsYouGroup], headless: true, nextEventID: nextEventID,
+                              tellsRows: true)
                 .environment(\.dsNeedsYouSeeable, true)
         }
         if !cards.isEmpty {
-            walletCard(String(localized: "Cards"), glyph: ScopeTileGlyph.cards) {
+            Section {
                 ForEach(cards) { card in
                     let app = BridgeCatalog.seatName(forSource: card.app)
                     Button {
@@ -823,9 +831,13 @@ extension FeedScreen {
             }
         }
         if !dated.isEmpty {
-            walletDaySections(dated, boundary: nil, nextEventID: nextEventID)
+            walletDaySections(dated, boundary: nil, nextEventID: nextEventID, tellsRows: true)
                 .environment(\.dsNeedsYouSeeable, true)
         }
+        }
+        .environment(\.dsThread, true)
+        .environment(\.dsThreadLine, true)
+        .environment(\.dsThreadFill, SectionPanel.said)
     }
 
     /// The Linked page: what you linked, each opening its setup (user,
@@ -833,7 +845,10 @@ extension FeedScreen {
     @ViewBuilder
     func walletHolderAppsPage(all: [Thing], nextEventID: UUID?) -> some View {
         if !homeLinkedSources.isEmpty {
-            Section {
+            // In a bubble, as every list that does not run by date is
+            // (owner, 2026-12-22, "do all the things you suggest"; the
+            // 12-19 page had brought back the bare list 12-15 ruled out).
+            walletCard(WalletSection.apps.label, glyph: WalletSection.apps.glyph) {
                 ForEach(homeLinkedSources, id: \.name) { app in
                     Button {
                         DSHaptic.selection()
@@ -850,11 +865,8 @@ extension FeedScreen {
             }
         }
         // Where an account is linked (money only, 2026-12-19; the Apps door
-        // left Home).
-        Section {
-            DSDoorRow(icon: "link", title: Text("Link an account")) { route.present(.apps) }
-                .walletListRow()
-        }
+        // left Home): your reply under the list, as Follow a wallet is.
+        walletReplies([.init(String(localized: "Link an account")) { route.present(.apps) }])
     }
 
     /// A venue row's mark: its own name's when one is bundled ("Apple

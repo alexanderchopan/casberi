@@ -19,7 +19,7 @@ struct BankMark: View {
                     .padding(size * 0.14)
                     .frame(width: size, height: size)
                     .background(Color.white)
-                    .clipShape(circular ? AnyShape(Circle())
+                    .clipShape(circular || size <= DS.Face.row ? AnyShape(Circle())
                                : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(size), style: .continuous)))
             } else {
                 // **A BANK, NEVER THE PIPE (prd §2039, after §1702):** a bank
@@ -30,7 +30,7 @@ struct BankMark: View {
                     .foregroundStyle(DS.textSecondary)
                     .frame(width: size, height: size)
                     .background(DS.fillFaint)
-                    .clipShape(circular ? AnyShape(Circle())
+                    .clipShape(circular || size <= DS.Face.row ? AnyShape(Circle())
                                : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(size), style: .continuous)))
                     .accessibilityHidden(true)
             }

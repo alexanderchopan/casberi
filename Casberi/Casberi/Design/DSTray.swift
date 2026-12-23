@@ -221,7 +221,10 @@ struct DSTray<Content: View>: View {
         .padding(.horizontal, DS.Space.s4)
         // The title clears the grabber — this is the fix for titles crowding
         // the top edge; every tray inherits it.
-        .padding(.top, DS.Space.s6)
+        // A page pushed under its own way back has no grabber to clear: its
+        // name stands where every Wallet page's does (cohesion pass,
+        // 2026-12-22; it sat 12pt lower on Contacts, Data and Notifications).
+        .padding(.top, inPane && titleBack != nil ? DS.Space.s3 : DS.Space.s6)
         // A find tray's field is the bottom edge: it brings its own air, and
         // 24pt more under it stood the field off the keyboard (below).
         .padding(.bottom, liftsField || flushBottom ? 0 : Self.bottomPadding)

@@ -127,13 +127,15 @@ struct SettingsHome: View {
             // with Home, pressable, as Home's own pages do.
             Group {
                 if sizeClass == .compact, route.sheet == nil {
-                    DSRoomTitleRow(title: PlaceTab.wallet.label, pick: String(localized: "Linked"),
+                    // Named as its door is (2026-12-22): it shared "Linked"
+                    // with the page of what you have linked.
+                    DSRoomTitleRow(title: PlaceTab.wallet.label, pick: String(localized: "Link an account"),
                                    onTitle: {
                                        DSHaptic.selection()
                                        withAnimation(DS.Motion.standard) { chrome.openWallet() }
                                    })
                 } else {
-                    DSRoomTitleRow(title: String(localized: "Linked"))
+                    DSRoomTitleRow(title: String(localized: "Link an account"))
                 }
             }
                 .demoTagOnTitle()

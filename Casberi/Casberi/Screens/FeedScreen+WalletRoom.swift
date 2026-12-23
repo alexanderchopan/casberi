@@ -561,9 +561,29 @@ extension FeedScreen {
     }
 
     @ViewBuilder
-    func walletSignaturesSection(upcoming: [Thing]) -> some View {
+    func walletSignaturesSection(upcoming: [Thing], threaded: Bool = false) -> some View {
         let waiting = walletSignatureWarnings
-        if !waiting.isEmpty {
+        if !waiting.isEmpty, threaded {
+            // On Needs you's page each is said as every ask there is: its
+            // own bubble, no name over it and no plate (2026-12-22).
+            Section {
+                ForEach(waiting) { warning in
+                    // `DSFeedRow`, whose bubble keeps the line under the name.
+                    Button {
+                        DSHaptic.selection()
+                        walletOpenSignature(warning, upcoming: upcoming)
+                    } label: {
+                        DSFeedRow(name: warning.rowName ?? warning.title,
+                                  line: (warning.rowLine ?? warning.subtitle).map { Text(verbatim: $0) }) {
+                            walletDoorLead(warning.kind.glyph)
+                        } trailing: { EmptyView() }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(RowPress())
+                    .walletListRow()
+                }
+            }
+        } else if !waiting.isEmpty {
             // Five rows, then one door (prd §1408).
             let open = walletSecurityOpen(.signatures)
             let shown = open ? waiting : Array(waiting.prefix(Self.walletHomeCap))
@@ -1812,6 +1832,7 @@ extension FeedScreen {
                            nextEventID: UUID?,
                            movingLeads: Bool = false,
                            ledger: Bool = false,
+                           tellsRows: Bool = false,
                            steady: WalletSteadyBook = .init()) -> some View {
         ForEach(Array(groups.enumerated()), id: \.element.0) { groupIndex, group in
             let (label, dayRows) = group
@@ -1949,7 +1970,8 @@ extension FeedScreen {
                             } else if thing.transferDirection == "received" || thing.transferDirection == "sent" {
                                 walletMoveRow(thing, index: i,
                                               underNeedsYou: label == Self.needsYouGroup,
-                                              told: told)
+                                              // Needs you's page is a thread (2026-12-22).
+                                              told: told || tellsRows, asked: tellsRows)
                             } else {
                                 shapedListRow(thing, index: i, nextEventID: nextEventID,
                                               position: positions[i],
@@ -2650,7 +2672,7 @@ extension FeedScreen {
     /// tile over are mark, name, amount.
     @ViewBuilder
     func walletMoveRow(_ thing: Thing, index: Int, underNeedsYou: Bool = false,
-                       told: Bool = false) -> some View {
+                       told: Bool = false, asked: Bool = false) -> some View {
         let received = thing.transferDirection == "received"
         let sign = received ? "+" : "−"
         // **WHO, THEN DOLLARS, THEN THE QUANTITY ON THE LINE (prd §1090).**
@@ -2781,7 +2803,9 @@ extension FeedScreen {
                 // them").** A send of yours still moving is your words, so it
                 // points right as your replies do; money coming to you stays
                 // on the left, told to you.
-                let mine = !received
+                // An ask is told to you whichever way its money runs
+                // (Needs you's page, 2026-12-22).
+                let mine = !received && !asked
                 HStack(alignment: .center, spacing: DS.Space.s2) {
                     if mine { Spacer(minLength: 0) }
                     // Its mark inside, the bubble at Home's edge (2026-12-14).

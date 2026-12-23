@@ -446,12 +446,13 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             // Verbs, so none ever lights (prd §1178) — the user, of a filled
             // primary in the mockup: "don't have it be blue if it's not
             // active".
-            let scopes = shown.map(\.scope)
-            DSScopeTiles(sections: scopes, active: SheetTile.none, verbs: Set(scopes),
-                         inert: Set(shown.filter { !$0.enabled }.map(\.scope)), bare: true) { pick in
-                guard let tile = shown.first(where: { $0.id == pick.id }), tile.enabled else { return }
-                tile.act()
-            }
+            // **WHAT YOU CAN DO STANDS ON YOUR SIDE (owner, 2026-12-22, "the
+            // other suggestions … seem fine to change").** They were small
+            // told chips at the left edge; an account's Send and a
+            // transaction's Share are replies on the right (`DSReplyActs`).
+            DSReplyActs(acts: shown.map { tile in
+                .init(tile.label, id: tile.id, waits: !tile.enabled) { if tile.enabled { tile.act() } }
+            }, line: true)
             .padding(.horizontal, DSRoomChassis.inset)
             .padding(.top, DSRoomChassis.leadGap)
             .settleIn(delay: 0.08)

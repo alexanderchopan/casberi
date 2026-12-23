@@ -170,8 +170,15 @@ struct BridgeIcon: View {
         // An app is a rounded square and a person a circle (prd §1122,
         // reversing 2026-09-26's round leads): the feed row and the tray
         // draw an app's mark in its own shape.
-        circular ? AnyShape(Circle())
-                 : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(size), style: .continuous))
+        // **EVERY LIST'S MARK IS ROUND (owner, 2026-12-22, "do all the
+        // things you suggest"; over §1122 and §2020 at this size).** Linked
+        // and Transactions drew circles while Needs you and the rows under
+        // way drew squares. At a row's size and under, an app is a circle as
+        // a token and a person are; a sheet's head and a seat keep the
+        // app's own shape.
+        circular || size <= DS.Face.row
+            ? AnyShape(Circle())
+            : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(size), style: .continuous))
     }
 
     /// **A NOTE OF YOURS WEARS THE NOTE, NOT THE PERSON (user: "there is a
