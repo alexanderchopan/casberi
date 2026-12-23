@@ -191,6 +191,11 @@ print("A bare address reads as its site (prd §1099)")
 check("the scheme and slashes go, the page's last part stays",
       NotePreview.readableLinks("Start at https://en.wikipedia.org/wiki/Bauhaus_Archive.")
           == "Start at en.wikipedia.org › Bauhaus Archive.")
+check("an address after a tab or a no-break space reads as its site",
+      NotePreview.readableLinks("a\thttps://www.apple.com b\u{00a0}https://example.org/x")
+          == "a\tapple.com b\u{00a0}example.org › x")
+check("an id in the path is not words",
+      NotePreview.readableLinks("https://apps.apple.com/us/app/casberi/id6788637831") == "apps.apple.com")
 check("a site with no path is its site", NotePreview.readableLinks("see https://www.apple.com") == "see apple.com")
 
 print("The page draws a bare address as its site (design pass D53)")

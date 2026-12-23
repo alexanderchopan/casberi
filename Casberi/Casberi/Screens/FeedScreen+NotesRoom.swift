@@ -39,14 +39,14 @@ extension FeedScreen {
             }
             guard let filed = thing.folder else { return false }
             return NoteFolderName.key(filed) == NoteFolderName.key(open)
-        case .transactions, .people, .apps:
+        case .things:
             // A note on a thing is that thing's field, never a row here.
             return false
-        case .all, .new:  return true
+        case .text, .new: return thing.kind != .voice
         }
     }
 
-    /// The Notes room's tiles (prd §969, §1099, §1127, §1171): All · Folders ·
+    /// The Notes room's tiles (prd §969, §1099, §1127, §1171): Text · Folders ·
     /// Voice · New, on the same template as every room's. New is a VERB in
     /// the row — it never lights. New raises the note
     /// page; held, it raises the page with the mic live (prd §970), and
@@ -84,39 +84,70 @@ extension FeedScreen {
     /// narrow the list, as Home's do. Record was the New tile's hold, which
     /// nobody could see; now it says so.
     @ViewBuilder
-    private func notesOpening(cover: Thing?, empty: Bool) -> some View {
+    private func notesOpening(cover: Thing?) -> some View {
         if let cover {
             Section { ledeListRow(cover, bottom: DS.Space.s1, hugs: true) }
-        } else if empty {
-            Section {
-                Text(emptyLine)
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .feedRowBackground()
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: DS.Space.s2, leading: DSRoomChassis.leadInset,
-                                              bottom: DS.Space.s4, trailing: DSRoomChassis.leadInset))
-            }
         }
         Section {
             // The bar leads, as it leads Home's card; what you can do
             // follows on your side, over what you said (2026-12-22).
-            // An about scope stands only while it holds a note, so nothing
-            // lights onto an empty list (§83).
-            let scopes = NotesScope.allCases.filter { !$0.isVerb && (!$0.isAbout || attached.scopes.contains($0)) }
-            DSSectionSwitcher(sections: scopes,
-                              active: chrome.notesScope, scrolls: scopes.count > 3) { pickNotesScope($0) }
-            .onAppear { attached.refresh(in: modelContext, seats: bridges.bridges.map { ($0.id, $0.name) }) }
+            // On things stands only while something has a note, so nothing
+            // lights onto an empty list (§83). Four at most, so the bar
+            // always fits and never slides.
+            DSSectionSwitcher(sections: NotesScope.allCases.filter { !$0.isVerb && (!$0.isAbout || !attached.notes.isEmpty) },
+                              active: chrome.notesScope, scrolls: false) { pickNotesScope($0) }
+            .onAppear {
+                attached.refresh(in: modelContext, seats: bridges.bridges.map { ($0.id, $0.name) })
+                openOnWhatYouHave()
+            }
+            // The last note on a thing cleared on its sheet: its pick goes.
+            .onChange(of: attached.notes.isEmpty) { _, none in
+                if none, chrome.notesScope.isAbout { chrome.notesScope = .text }
+            }
             .feedRowBackground()
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: DS.Space.s2, leading: HomeSlipPaper.margin,
                                       bottom: DS.Space.s3, trailing: HomeSlipPaper.margin))
-            DSReplyActs(acts: [
-                .init(String(localized: "Record"), id: "record") { chrome.newNoteByVoice() },
-                .init(String(localized: "New note"), id: "new") { chrome.newNote += 1 },
-            ], line: true)
-            .walletRepliesRow()
+            // Each pick offers what it lists; a folder takes either. A note
+            // on a thing is written on the thing.
+            if !notesActs.isEmpty {
+                DSReplyActs(acts: notesActs, line: true)
+                    .walletRepliesRow()
+            }
+        }
+    }
+
+    private var notesActs: [DSReplyActs.Act] {
+        let record = DSReplyActs.Act(String(localized: "Record"), id: "record") { chrome.newNoteByVoice() }
+        let write = DSReplyActs.Act(String(localized: "New note"), id: "new") { chrome.newNote += 1 }
+        switch chrome.notesScope {
+        case .text, .new: return [write]
+        case .voice:      return [record]
+        case .folders:    return [record, write]
+        case .things:     return []
+        }
+    }
+
+    /// Notes opens on Text, unless recordings are all you have.
+    private func openOnWhatYouHave() {
+        guard chrome.notesScope == .text, attached.notes.isEmpty else { return }
+        let mine = notesOrder(things)
+        if !mine.isEmpty, mine.allSatisfy({ $0.kind == .voice }) { chrome.notesScope = .voice }
+    }
+
+    /// What an empty pick says, under the bar and never over it: the line
+    /// stood on top until 2026-12-23, so each pick held the
+    /// bar at a different height and it jumped under the finger.
+    private var notesEmptyRow: some View {
+        Section {
+            Text(emptyLine)
+                .dsText(.body20)
+                .foregroundStyle(DS.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .feedRowBackground()
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: DS.Space.s4, leading: DSRoomChassis.leadInset,
+                                          bottom: DS.Space.s4, trailing: DSRoomChassis.leadInset))
         }
     }
 
@@ -128,7 +159,7 @@ extension FeedScreen {
     var notesInlineTiles: some View {
         if !DSScopeDock<NotesScope>.atBottom(roomSizeClass) {
             Section {
-                DSScopeTiles(sections: NotesScope.allCases.filter { !$0.isAbout || attached.scopes.contains($0) },
+                DSScopeTiles(sections: NotesScope.allCases.filter { !$0.isAbout || !attached.notes.isEmpty },
                              active: chrome.notesScope,
                              strip: true, verbs: [.new], hold: notesHold) { pickNotesScope($0) }
                     .feedRowBackground()
@@ -162,8 +193,12 @@ extension FeedScreen {
         // the bar (prd §1209a): on the phone they stand under the box, as
         // every page's do; beside the rail, the strip below.
         let about = chrome.notesScope.isAbout
-        if DSScopeDock<NotesScope>.atBottom(roomSizeClass) {
-            notesOpening(cover: cover, empty: visible.isEmpty && !about && attached.notes.isEmpty)
+        // Notes on things are listed under Text alone, so only Text counts them.
+        let saysEmpty = notesAsThread && visible.isEmpty && !about
+            && (chrome.notesScope != .text || attached.notes.isEmpty)
+        if notesAsThread {
+            notesOpening(cover: cover)
+            if saysEmpty, !folderList { notesEmptyRow }
         } else {
             standaloneLead(cover: cover, tiles: DSScopeTiles<NotesScope>?.none,
                            listEmpty: visible.isEmpty, emptyWords: Text(emptyLine))
@@ -171,16 +206,17 @@ extension FeedScreen {
         notesInlineTiles
         if folderList {
             noteFolderRows(visible)
+            // How to fill a folder follows the folders, once there is one.
+            if saysEmpty, !NoteFolderStore.shared.list(with: visible).isEmpty { notesEmptyRow }
         } else if about {
-            AttachedNoteRows(notes: attached.notes.filter { $0.scope == chrome.notesScope }, open: openAttached)
+            AttachedNoteRows(notes: attached.notes, open: openAttached)
         } else {
-            if chrome.notesScope == .all {
+            if chrome.notesScope == .text {
                 // One plain list, no day dividers (§969); the Pinned group
                 // that led it (§983, §985) went with Pin (§1175).
                 daySection(Pinboard.room, visible, nextEventID: nextEventID, dated: false,
                            cover: coverID, headed: false)
-                // All is all of them: what you wrote on things follows
-                // what you wrote here.
+                // What you wrote on things follows what you wrote here.
                 AttachedNoteRows(notes: attached.notes, open: openAttached)
             } else {
                 daySection(Pinboard.room, visible, nextEventID: nextEventID, dated: false,
@@ -209,7 +245,7 @@ extension FeedScreen {
     }
 
     #if DEBUG
-    /// `-notesScope folders|voice|transactions|people|apps` lands on that scope at mount (prd
+    /// `-notesScope folders|voice|things` lands on that scope at mount (prd
     /// §1099, §1127; NSLogs `notesProbe:`).
     /// Once per launch.
     func notesProbe() {
@@ -232,11 +268,11 @@ extension FeedScreen {
     private func noteFolderRows(_ filed: [Thing]) -> some View {
         let names = NoteFolderStore.shared.list(with: filed)
         let counts = NoteFolderName.counts(filed: filed.map { $0.isLive ? $0.folder : nil })
-        // THE FOLDERS ARE THE FEED'S CARD (prd §1267): its name and pink
-        // glyph on top, each folder a Feed row — the mark bare in the 46pt
-        // column, its count trailing, no chevron.
+        // THE FOLDERS ARE THE FEED'S CARD (prd §1267): each folder a Feed
+        // row — the mark bare in the 46pt column, its count trailing, no
+        // chevron. No name over them: the bar's lit pick says Folders.
         SectionPanelGroup {
-            SectionPanelName(name: String(localized: "Folders"), glyph: ScopeTileGlyph.folders)
+            EmptyView()
         } rows: {
             ForEach(names, id: \.self) { name in
                 DSPushRow(title: Text(verbatim: name),
@@ -292,9 +328,25 @@ extension FeedScreen {
                 .frame(minHeight: DSFeed.headHeight)
                 .noteFolderRowChrome()
             }
-            // RECENTLY DELETED (prd §985), after the folders as in Apple
-            // Notes, and only while it holds something: an empty one is a
-            // door onto nothing.
+            // New folder after the folders (prd §983): the list is what you
+            // have, and the verb that adds one follows it.
+            // The folders' own anatomy (prd §986): the same 26pt mark column
+            // and gap, so its word starts where every folder's does — the
+            // sheet door's 18pt column put it 16pt left of them. A verb, so
+            // no chevron and no circle.
+            DSPushRow(title: Text("New folder"), opens: false,
+                      action: { folderPrompt = .make(filing: nil) }) {
+                Image(systemName: "folder.badge.plus")
+                    .dsGlyph(.body, weight: .medium)
+                    .foregroundStyle(DS.brandInk)
+                    .frame(width: DS.Face.seat, height: DS.Face.seat)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: DSFeed.headHeight)
+            .noteFolderRowChrome()
+            // RECENTLY DELETED (prd §985), last (owner, 2026-12-23): what you
+            // threw away never leads what you can make. Only while it holds
+            // something: an empty one is a door onto nothing.
             let trashed = NoteTrash.shared.entries.count
             if trashed > 0 {
                 DSPushRow(title: Text("Recently deleted"),
@@ -310,22 +362,6 @@ extension FeedScreen {
                 .frame(minHeight: DSFeed.headHeight)
                 .noteFolderRowChrome()
             }
-            // New folder LAST (prd §983), Apple Notes' place for it: the
-            // list is what you have, and the verb that adds one follows it.
-            // The folders' own anatomy (prd §986): the same 26pt mark column
-            // and gap, so its word starts where every folder's does — the
-            // sheet door's 18pt column put it 16pt left of them. A verb, so
-            // no chevron and no circle.
-            DSPushRow(title: Text("New folder"), opens: false,
-                      action: { folderPrompt = .make(filing: nil) }) {
-                Image(systemName: "folder.badge.plus")
-                    .dsGlyph(.body, weight: .medium)
-                    .foregroundStyle(DS.brandInk)
-                    .frame(width: DS.Face.seat, height: DS.Face.seat)
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: DSFeed.headHeight)
-            .noteFolderRowChrome()
         }
     }
 
@@ -358,7 +394,7 @@ extension FeedScreen {
         DSHaptic.tap()
     }
 
-    /// Delete a folder, confirmed: its rows are unfiled and stay in All.
+    /// Delete a folder, confirmed: its rows are unfiled and stay in Text or Voice.
     func deleteFolder(_ name: String) {
         NoteFolderStore.shared.remove(name, in: modelContext)
         modelContext.saveHonestly()

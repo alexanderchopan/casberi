@@ -133,22 +133,29 @@ enum NotesScope: String, CaseIterable, Identifiable, Hashable, Sendable {
     /// Home's You pill took the title row: the voice notes you spoke. Search
     /// is deleted (prd §1171): the tray's search finds your notes.
     ///
-    /// **What a note is about (owner, 2026-12-23: "about not folders").**
-    /// Transactions, People and Apps list the one note written on each
-    /// thing (`AttachedNotes`). Each stands only while it holds a note, and
-    /// they stand last, so one arriving moves no other.
-    case all, folders, voice, transactions, people, apps, new
+    /// **Text, not All (owner, 2026-12-23: "that way folders can have voice
+    /// and text in it").** Text is what you wrote, Voice what you recorded,
+    /// and a folder holds both, so every note is under one of the two.
+    ///
+    /// **On things (owner, 2026-12-23).** The one note written on each
+    /// transaction, contact and app (`AttachedNotes`), in one pick. They
+    /// were three for a day, and with six the bar had to scroll, so it slid
+    /// under the finger: it never holds more than four. It stands only while
+    /// something has a note.
+    ///
+    /// **Folders last (owner, 2026-12-23, of Text · Folders · Voice: "this
+    /// order is weird").** It holds the kinds, so it never stands between
+    /// them; Notes opens on the first, Text.
+    case text, voice, things, folders, new
 
     var id: String { rawValue }
 
     var label: String {
         switch self {
-        case .all:     return String(localized: "All")
+        case .text:    return String(localized: "Text")
         case .folders: return String(localized: "Folders")
         case .voice:   return String(localized: "Voice")
-        case .transactions: return String(localized: "Transactions")
-        case .people:  return String(localized: "People")
-        case .apps:    return String(localized: "Apps")
+        case .things:  return String(localized: "On things")
         case .new:     return String(localized: "New")
         }
     }
@@ -156,12 +163,10 @@ enum NotesScope: String, CaseIterable, Identifiable, Hashable, Sendable {
     /// Read by VoiceOver and the tooltip.
     var summary: String {
         switch self {
-        case .all:     return String(localized: "Your notes")
+        case .text:    return String(localized: "What you wrote")
         case .folders: return String(localized: "What you filed")
         case .voice:   return String(localized: "What you recorded")
-        case .transactions: return String(localized: "Your notes on transactions")
-        case .people:  return String(localized: "Your notes on people")
-        case .apps:    return String(localized: "Your notes on apps")
+        case .things:  return String(localized: "Your notes on things")
         case .new:     return String(localized: "Write or record a note")
         }
     }
@@ -169,6 +174,9 @@ enum NotesScope: String, CaseIterable, Identifiable, Hashable, Sendable {
     /// The tiles that SCOPE the list; New is a verb and never stands.
     var isVerb: Bool { self == .new }
 
+    /// Where a note just kept is listed, so it is never kept out of sight.
+    static func holding(voice: Bool) -> NotesScope { voice ? .voice : .text }
+
     /// A scope that lists notes written on things, never notes of their own.
-    var isAbout: Bool { self == .transactions || self == .people || self == .apps }
+    var isAbout: Bool { self == .things }
 }

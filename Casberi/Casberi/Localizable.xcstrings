@@ -875,6 +875,34 @@
         }
       }
     },
+    "On things" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En cosas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "項目のメモ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "항목 메모"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "附在项目上"
+          }
+        }
+      }
+    },
     "Pay from any wallet" : {
       "localizations" : {
         "es" : {
@@ -7701,6 +7729,34 @@
         }
       }
     },
+    "Your notes on things" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus notas sobre cosas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "項目に付けたメモ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "항목에 쓴 메모"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你写在项目上的笔记"
+          }
+        }
+      }
+    },
     "Your private ETH pays part of its gas." : {
       "localizations" : {
         "es" : {
@@ -14239,58 +14295,58 @@
         }
       }
     },
-    "%@ anything in All to move it here." : {
+    "%@ a note to move it here." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ cualquier cosa en Todo para moverla aquí."
+            "value" : "%@ una nota para moverla aquí."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「すべて」で項目を%@すると、ここに移動できます。"
+            "value" : "メモを%@すると、ここに移動できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "전체에서 항목을 %@로 여기에 옮기세요."
+            "value" : "메모를 %@로 여기에 옮기세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在“全部”中%@任意项目即可移到这里。"
+            "value" : "%@笔记即可移到这里。"
           }
         }
       }
     },
-    "%@ anything in All to move it into a folder." : {
+    "%@ a note to move it into a folder." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ cualquier cosa en Todo para moverla a una carpeta."
+            "value" : "%@ una nota para moverla a una carpeta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "「すべて」で項目を%@すると、フォルダに移動できます。"
+            "value" : "メモを%@すると、フォルダに移動できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "전체에서 항목을 %@로 폴더에 옮기세요."
+            "value" : "메모를 %@로 폴더에 옮기세요."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "在“全部”中%@任意项目即可移到文件夹。"
+            "value" : "%@笔记即可移到文件夹。"
           }
         }
       }

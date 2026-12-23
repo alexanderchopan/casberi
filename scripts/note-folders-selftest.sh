@@ -46,7 +46,12 @@ guard() {  # name, pattern, file
 echo "Drift guards"
 guard "Thing carries its folder"                    'var folder: String\? = nil'                "$THING"
 guard "CD_folder is in the checked-in schema"       'CD_folder +STRING'                         "$CKDB"
-guard "the tile row has a Folders case"             'case all, folders, voice, transactions, people, apps, new$' "$PINBOARD"
+guard "the tile row has a Folders case"             'case text, voice, things, folders, new$' "$PINBOARD"
+guard "Text leaves the recordings to Voice"         'case \.text, \.new: return thing\.kind != \.voice' "$FEED"
+# Nothing conditional stands over the bar: an empty pick's line once did, and
+# the bar moved with every pick.
+guard "an empty pick's line stands under the bar"   'if saysEmpty, !folderList \{ notesEmptyRow \}' "$FEED"
+guard "the bar fits, so it never slides"            'active: chrome\.notesScope, scrolls: false\)' "$FEED"
 guard "the Folders tile wears the folder glyph"     'case \.folders: return ScopeTileGlyph\.folders' "$GLYPHS"
 guard "the room scopes on the open folder"          'NoteFolderName\.key\(filed\) == NoteFolderName\.key\(open\)' "$FEED"
 guard "the folder list reads the store and the rows" 'NoteFolderStore\.shared\.list\(with: filed\)' "$FEED"

@@ -96,7 +96,7 @@ Widgets keep their own `widget*` rungs. Each tile heads with its name alone in p
 | Reading a thing | `dsReadSheet(detent:)` |
 | A web page | `DSWebSheet` |
 | A filter that can be off, or a pick that may be empty | `Chip`, `DSBubbleChip` |
-| One of a few, one always picked (Week, Month; a chart's range; Notes' All, Folders, Voice; Month, Year) | the bar: `DSSectionSwitcher(scrolls: false)`, which `DSRangeChips(bubbles: true)` draws. Ruled 2026-12-22, "one bar for every pick": one track, the white pick sliding, the width of the card it changes |
+| One of a few, one always picked (Week, Month; a chart's range; Notes' Text, Voice, On things, Folders; Month, Year) | the bar: `DSSectionSwitcher(scrolls: false)`, which `DSRangeChips(bubbles: true)` draws. Ruled 2026-12-22, "one bar for every pick": one track, the white pick sliding, the width of the card it changes |
 | A fact as a pill | `DSStamp` |
 | A room's scopes | `DSScopeTiles` |
 | Working; loading; empty | `DSSpinner`; `DSSkeleton`; `DSEmptyState` (draws what would fill it). An empty Wallet page says its short state in its opening bubble (`walletEmptySaid`, 2026-12-22), never grey rows with no word |

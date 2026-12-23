@@ -55,10 +55,6 @@ FOLD = f"{APP}/Model/CategoryFold.swift"
 
 # A case that wears another name's constant, with the reason it is one meaning.
 ALIASES = {
-    # Notes' scopes say what a note is about: a transaction is what Activity
-    # lists, and People are drawn as Accounts are.
-    ("NotesScope", "transactions"): "activity",
-    ("NotesScope", "people"): "accounts",
     # (The Wallet's verb was Follow wearing Watch's eye until prd §1105 named
     # it Watch; it wears its own name now, so its alias is gone.)
     # (Reading's Follow wore Watch's eye until prd §1118 made it the first

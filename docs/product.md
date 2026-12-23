@@ -1013,8 +1013,8 @@ PayPal). Each list is data on the Wallet offer, and `catalog-sync.sh` pins it.
 
 ### Notes
 A row in Settings, for now (owner, 2026-12-21: "we will just have to figure it
-out"), and Add a note in the +. Your own notes: All · Folders · Voice, with Record and New note as replies under the newest. A note is one page you
-read and write in place; a voice note is its player over its words. Checklists,
+out"), and Add a note in the +. Your own notes: Text · Voice · Folders (Folders is last, since it holds the other two; Text was All until 2026-12-23: Text is what you wrote, Voice what you recorded, a folder holds both, and a note just kept turns the bar to its own pick), with what the pick lists as the reply under the bar: New note, Record, or both in Folders. Notes opens on Text, or on Voice when recordings are all you have. The bar holds one place in every pick: what an empty pick says stands under it (owner, 2026-12-23, "the bar moves"). A note is one page you
+read and write in place, on black (paper is a receipt's; tried and declined 2026-12-23); a voice note is its player over its words. Checklists,
 a sketch, a lock. Typed text in the composer never saves; notes are the one
 place you write.
 
@@ -1022,12 +1022,13 @@ place you write.
 each take one note, written in place on its own sheet or page: one line, "Add
 a note" until you write it. It is a field on the thing, kept on this device,
 never sent and never on the chain; it is not a memo. A token, your own account
-and a subscription follow the same way. Notes says what a note is about:
-Transactions, People and Apps each list the notes written on those things, a
-bubble of yours with the thing's name under it, opening the thing. Each stands
-only while it holds a note, after All and Voice, and All lists them after the
+and a subscription follow the same way. Notes lists them
+under one pick, On things (it was Transactions, People and Apps until later that
+day: six picks made the bar scroll, and it holds four at most), a
+bubble of yours with the thing's name under it, opening the thing. It stands
+only while something has a note, before Folders, and Text lists them after the
 notes written in Notes. Search finds a thing by its note: "plumber" finds the
-payment. Tokens joins when a token takes a note. Folders stay,
+payment. A token's note joins them when a token takes one. Folders stay,
 for the notes written in Notes (owner, 2026-12-23, reversing "about not
 folders" the same day): a note on a thing is sorted by what it is on, and a
 note of its own has only the folder you file it in. The Settings row stays as

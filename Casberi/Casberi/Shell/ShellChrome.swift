@@ -817,12 +817,12 @@ final class ShellChrome {
     /// drift apart.
     var walletSections: [WalletSection] = []
 
-    /// Which of the Notes room's tiles is standing (prd §969, §1127) — All,
+    /// Which of the Notes room's tiles is standing (prd §969, §1127) — Text,
     /// Folders or Voice; never New or Search, which are verbs. Here rather than
     /// in `FeedScreen.@State` because the screen is destroyed on every room
     /// change (`.id(filter.source)`), so a pick held inside it cannot survive
     /// the shell-mounted tiles that set it. Cleared on every source change.
-    var notesScope: NotesScope = .all
+    var notesScope: NotesScope = .text
 
     /// The folder standing open under the Folders tile (prd §980), by name;
     /// nil is the folder list. Only ever set while `notesScope == .folders`,

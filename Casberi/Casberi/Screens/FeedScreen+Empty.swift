@@ -245,16 +245,16 @@ extension FeedScreen {
             switch chrome.notesScope {
             case .folders:
                 return chrome.notesFolder == nil
-                    ? String(localized: "\(DS.secondaryGesture) anything in All to move it into a folder.")
-                    : String(localized: "\(DS.secondaryGesture) anything in All to move it here.")
+                    ? String(localized: "\(DS.secondaryGesture) a note to move it into a folder.")
+                    : String(localized: "\(DS.secondaryGesture) a note to move it here.")
             case .voice:
                 return String(localized: "Nothing recorded yet.")
-            case .transactions, .people, .apps:
-                // Never drawn: an about scope stands only while it holds a
-                // note (`AttachedNotes.scopes`).
+            case .things:
+                // Never drawn: On things stands only while something has a
+                // note.
                 return ""
-            case .all, .new:
-                return String(localized: "Write or record a note.")
+            case .text, .new:
+                return String(localized: "Nothing written yet.")
             }
         }
         // A merged room narrowed to one app names the app, not the room.

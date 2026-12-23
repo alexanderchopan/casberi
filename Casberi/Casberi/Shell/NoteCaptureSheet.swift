@@ -270,6 +270,8 @@ struct NoteCaptureSheet: View {
             // so the bar sits on the keyboard while typing.
             if !chrome.keyboardUp { seatBand }
         }
+        // Black, never the slips' paper (tried 2026-12-23): on that grey Done
+        // sank into the page and the page ran into the keyboard.
         .background(DS.page.ignoresSafeArea())
         // The band arriving and leaving moves the rows above it; that move
         // eases with the rest of the sheet's changes (prd §973).
@@ -1224,6 +1226,13 @@ struct NotePageLayer: View {
             }, onLand: { thing in
                 chrome.flash(String(localized: "Kept in Notes"), tone: .success)
                 chrome.flight = ShellChrome.Flight(kind: thing.kind, title: thing.title)
+                // Notes turns to the pick that lists it; an open folder
+                // took it in and stays.
+                if chrome.notesFolder == nil {
+                    withAnimation(DS.Motion.standard) {
+                        chrome.notesScope = .holding(voice: thing.kind == .voice)
+                    }
+                }
             })
         }
     }

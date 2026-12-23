@@ -101,25 +101,35 @@ enum NotePreview {
     /// the scheme and the slashes, which filled the Notes box with
     /// "https://en.wikipedia.org/wiki/". Only the address's own words: no
     /// page title is fetched or guessed. The page keeps the address whole.
+    ///
+    /// Any space ends a word, a tab or a pasted no-break one too: split on
+    /// the plain space alone, an address after one kept all its slashes. A
+    /// last part that is mostly digits is an id, not words, so the site
+    /// stands alone.
     static func readableLinks(_ line: String) -> String {
-        guard line.contains("://") else { return line }
+        guard line.contains("://"),
+              let rx = try? NSRegularExpression(pattern: #"(?<!\S)https?://\S+"#)
+        else { return line }
         let trailing = CharacterSet(charactersIn: ".,;:!?)\"'")
-        return line.split(separator: " ", omittingEmptySubsequences: false).map { word -> String in
-            let token = String(word)
-            guard token.hasPrefix("http://") || token.hasPrefix("https://") else { return token }
-            var address = token
+        var out = line
+        let whole = NSRange(line.startIndex..., in: line)
+        for match in rx.matches(in: line, range: whole).reversed() {
+            guard let range = Range(match.range, in: line) else { continue }
+            var address = String(line[range])
             var tail = ""
             while let last = address.unicodeScalars.last, trailing.contains(last) {
                 tail = String(address.removeLast()) + tail
             }
-            guard let url = URL(string: address), var host = url.host, !host.isEmpty else { return token }
+            guard let url = URL(string: address), var host = url.host, !host.isEmpty else { continue }
             if host.hasPrefix("www.") { host.removeFirst(4) }
             let page = url.pathComponents.last { $0 != "/" }
                 .map { ($0.removingPercentEncoding ?? $0)
                     .replacingOccurrences(of: "_", with: " ")
                     .replacingOccurrences(of: "-", with: " ") }
-            return (page.map { "\(host) › \($0)" } ?? host) + tail
+                .flatMap { $0.filter(\.isNumber).count * 2 > $0.count ? nil : $0 }
+            out = (out as NSString).replacingCharacters(in: match.range,
+                                                        with: (page.map { "\(host) › \($0)" } ?? host) + tail)
         }
-        .joined(separator: " ")
+        return out
     }
 }

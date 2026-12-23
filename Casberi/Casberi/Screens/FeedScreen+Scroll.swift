@@ -1865,7 +1865,7 @@ extension FeedScreen {
                 // plus button should also offer an 'all notes' in its
                 // menu").** The Notes page Library's folder opens, on All.
                 SectionAdd(label: String(localized: "All notes"), apart: true, glyph: ScopeTileGlyph.all) {
-                    chrome.notesScope = .all
+                    chrome.notesScope = .text
                     chrome.notesFolder = nil
                     route.push(.notes)
                 },

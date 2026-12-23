@@ -65,6 +65,10 @@ enum ScopeTileGlyph {
     /// have 'All' elsewhere in the app b/c it needs to be same icon"): the
     /// inbox tray it wore is Today's alone now.
     static let all         = "square.stack"
+    /// Notes' Text: the notes you wrote, beside Voice's.
+    static let text        = "text.alignleft"
+    /// Notes' On things: a note fixed to a payment, a person or an app.
+    static let things      = "paperclip"
     /// You's Today (prd §1168): the dock's own All glyph, the inbox tray,
     /// read from its one table rather than retyped. Today IS the "All" source.
     static var feed: String { CategoryFold.glyph(for: "All") }
@@ -151,12 +155,10 @@ extension MediaScope: DSTileScope {
 extension NotesScope: DSTileScope {
     var glyph: String {
         switch self {
-        case .all:     return ScopeTileGlyph.all
+        case .text:    return ScopeTileGlyph.text
         case .folders: return ScopeTileGlyph.folders
         case .voice:   return ScopeTileGlyph.voice
-        case .transactions: return ScopeTileGlyph.activity
-        case .people:  return ScopeTileGlyph.accounts
-        case .apps:    return ScopeTileGlyph.apps
+        case .things:  return ScopeTileGlyph.things
         case .new:     return ScopeTileGlyph.new
         }
     }

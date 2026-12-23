@@ -2175,8 +2175,8 @@ struct MainSurface: View {
                 return
             }
             CategoryFold.remember(source)
-            // Every room opens on All (prd §969).
-            chrome.notesScope = .all
+            // Every room opens on its first pick (prd §969).
+            chrome.notesScope = .text
             chrome.notesFolder = nil
             chrome.workScope = .all
             chrome.mediaScope = .all
