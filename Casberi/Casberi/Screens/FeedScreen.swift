@@ -1674,7 +1674,7 @@ struct FeedScreen: View {
         .environment(\.feedWaveAt, shapeWaveAt)
         // Home's thread lands in its first moments, as Move's pages do
         // (`bubbleArrives`, canvas "Home threads polish").
-        .modifier(DSBubbleClock(shown: !homeHeadShown || homeSeated))
+        .modifier(DSBubbleClock(shown: !homeHeadShown || homeSeated, step: homeHeadShown ? DSBubble.homeStep : DSBubble.landStep))
         // Every Wallet page but Home stands at the airier pitch (B1, 2026-12-10).
         .environment(\.dsAiryRows, walletPageLarger)
         // ONE pull, both outcomes. This List carried TWO `.refreshable` until

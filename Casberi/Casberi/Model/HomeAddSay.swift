@@ -15,6 +15,8 @@ enum HomeAddSay {
         case watch(String)
         case goal(Double)
         case note(String)
+        /// One of the menu's own faces, by its id: you typed its word.
+        case face(String)
     }
 
     /// The most replies offered: past it a list is a menu again.
@@ -55,7 +57,13 @@ enum HomeAddSay {
 
     /// What `typed` could mean, most exact first. `offers` says which
     /// questions the menu holds today (no goal without an account).
+    /// `faces` are the menu's own words ("Account", "Goal") with their ids.
+    /// **THE MENU'S WORD MEANS THE MENU'S FACE (owner, 2026-12-22: "i typed
+    /// 'account' and it looked for a token named account to follow").** A
+    /// word that starts one of them leads with that face, and is neither a
+    /// ticker nor a plan's name.
     static func replies(to typed: String, apps: [String], plans: [String], held: [String],
+                        faces: [(id: String, label: String)] = [],
                         offers: (Reply) -> Bool = { _ in true }) -> [Reply] {
         let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return [] }
@@ -65,6 +73,9 @@ enum HomeAddSay {
         } else if let sum = money(text) {
             out.append(.goal(sum))
         } else if text.count >= 2 {
+            let said = text.lowercased()
+            let menu = said.count >= 3 ? faces.filter { $0.label.lowercased().hasPrefix(said) } : []
+            out += menu.map { .face($0.id) }
             let ticker = text.uppercased()
             if held.contains(ticker) { out.append(.watch(ticker)) }
             let known = matches(plans, text).prefix(2)
@@ -73,9 +84,9 @@ enum HomeAddSay {
                 .prefix(2).map { .link($0) }
             // A word that names a plan or an app whole is not a ticker.
             let named = (known + apps).contains { $0.caseInsensitiveCompare(text) == .orderedSame }
-            if isTicker(text), !held.contains(ticker), !named { out.append(.watch(ticker)) }
+            if isTicker(text), !held.contains(ticker), !named, menu.isEmpty { out.append(.watch(ticker)) }
             // Any other name, while it reads as a name and not a sentence.
-            if known.isEmpty, text.count <= 40, text.split(separator: " ").count <= 3 { out.append(.subscription(text)) }
+            if known.isEmpty, menu.isEmpty, text.count <= 40, text.split(separator: " ").count <= 3 { out.append(.subscription(text)) }
         }
         out = Array(out.filter(offers).prefix(cap - 1))
         if offers(.note(text)) { out.append(.note(text)) }

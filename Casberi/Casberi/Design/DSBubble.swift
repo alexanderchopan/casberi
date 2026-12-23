@@ -49,6 +49,8 @@ enum DSBubble {
     /// between two of them.
     static let landWindow: TimeInterval = 0.7
     static let landStep: Double = 0.06
+    /// Home's own step: slow enough that each bubble is seen to land.
+    static let homeStep: Double = 0.12
     /// Home's bubbles start here and grow (`BubbleArrives.from`).
     static let dealt: CGFloat = 0.72
     static let markEdge: CGFloat = (MovePad.pillMark - MoveDeck.lead) / 2
@@ -203,9 +205,15 @@ struct DSBubbleClock: ViewModifier {
     /// there (recorded 2026-12-22: nothing landed, ever). The clock starts
     /// again when this turns true.
     var shown = true
+    /// Seconds between one bubble and the next. Home deals slower than a
+    /// Move page (owner, 2026-12-22, on build 1227: "on home everything
+    /// loads at once for me"; recorded, its rows were 60 ms apart, which
+    /// is two frames, and the list faded in over them).
+    var step = DSBubble.landStep
     @State private var opened = Date()
     func body(content: Content) -> some View {
         content.environment(\.bubblesOpened, opened)
+            .environment(\.bubbleStep, step)
             .onChange(of: shown) { _, now in if now { opened = Date() } }
     }
 }
@@ -221,12 +229,13 @@ private struct BubbleArrives: ViewModifier {
     var once = false
     @MainActor private static var landedFor: Date?
     @Environment(\.bubblesOpened) private var opened
+    @Environment(\.bubbleStep) private var step
     @Environment(\.dsThreadTrailing) private var trailing
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var landed = false
 
     func body(content: Content) -> some View {
-        let fresh = !still && !landed && !(once && opened != nil && Self.landedFor == opened) && opened.map { Date().timeIntervalSince($0) < DSBubble.landWindow } ?? false
+        let fresh = !still && !landed && !(once && opened != nil && Self.landedFor == opened) && opened.map { Date().timeIntervalSince($0) < max(DSBubble.landWindow, 8 * step + 0.4) } ?? false
         content
             .opacity(fresh ? 0 : 1)
             .offset(y: fresh ? DS.Space.s3 : 0)
@@ -236,7 +245,7 @@ private struct BubbleArrives: ViewModifier {
             .onAppear {
                 guard !landed else { return }
                 if once { Self.landedFor = opened }
-                withAnimation(DS.Motion.folder.delay(Double(min(order, 8)) * DSBubble.landStep)) { landed = true }
+                withAnimation(DS.Motion.folder.delay(Double(min(order, 8)) * step)) { landed = true }
             }
             // The clock started again (the page is only now seen): a bubble
             // that landed behind the cover lands where it can be watched.
@@ -247,7 +256,7 @@ private struct BubbleArrives: ViewModifier {
                 withTransaction(quiet) { landed = false }
                 DispatchQueue.main.async {
                     if once { Self.landedFor = opened }
-                    withAnimation(DS.Motion.folder.delay(Double(min(order, 8)) * DSBubble.landStep)) { landed = true }
+                    withAnimation(DS.Motion.folder.delay(Double(min(order, 8)) * step)) { landed = true }
                 }
             }
     }
@@ -287,6 +296,10 @@ private struct DSInBubbleKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
     /// The row stands inside a list's bubble: its head needs no air above.
     /// When the page holding these bubbles opened (`DSBubbleClock`).
+    var bubbleStep: Double {
+        get { self[BubbleStepKey.self] }
+        set { self[BubbleStepKey.self] = newValue }
+    }
     var bubblesOpened: Date? {
         get { self[BubblesOpenedKey.self] }
         set { self[BubblesOpenedKey.self] = newValue }
@@ -758,4 +771,8 @@ struct DSReplyBubble: View {
         .buttonStyle(PressSpring())
         .accessibilityHidden(true)
     }
+}
+
+private struct BubbleStepKey: EnvironmentKey {
+    static let defaultValue: Double = DSBubble.landStep
 }

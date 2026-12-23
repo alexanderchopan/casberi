@@ -834,7 +834,8 @@ extension FeedScreen {
                 if places.contains(.spending) { homeStatementLine.frame(maxWidth: .infinity) }
                 homeTransactionsLead(Self.homeDayNet(Self.walletMoves(activityMoneyRows(visible))))
                 if places.contains(.roundUps) { homeRoundUpsLine.frame(maxWidth: .infinity, alignment: .trailing) }
-            } }
+            }
+            .bubbleArrives(4, from: DSBubble.dealt) }
             VStack(spacing: HomeThread.close) {
                 // **A PULL TYPES (owner, 2026-12-22):** while the sweep is
                 // still asking, the told side leads with the three dots, as
@@ -847,13 +848,15 @@ extension FeedScreen {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .transition(.opacity)
                 }
-                if places.contains(.following) { homeFollowingLine }
-                if places.contains(.apps) { homeLinkedBubble(visible) }
-                if places.contains(.watchlist) { homeWatchLine }
-                if places.contains(.threats), !adding { homeRisksLine }
+                // **EACH LANDS IN ITS TURN (owner, 2026-12-22, on build 1227:
+                // "on home everything loads at once").** The thread arrived
+                // as one view, so the deal was one fade.
+                if places.contains(.following) { homeFollowingLine.bubbleArrives(5, from: DSBubble.dealt) }
+                if places.contains(.apps) { homeLinkedBubble(visible).bubbleArrives(6, from: DSBubble.dealt) }
+                if places.contains(.watchlist) { homeWatchLine.bubbleArrives(7, from: DSBubble.dealt) }
+                if places.contains(.threats), !adding { homeRisksLine.bubbleArrives(8, from: DSBubble.dealt) }
             }
         }
-        .bubbleArrives(1, from: DSBubble.dealt)
         // A finished move lands Home here (`chrome.feedJump`), where
         // Transactions names it.
         .id(Self.scrollAnchor(Self.homeWalletName))
@@ -1201,7 +1204,7 @@ extension FeedScreen {
             let said = change.map { up ? String(localized: "\(symbol) is up \($0)") : String(localized: "\(symbol) is down \($0)") }
                 ?? (quotes[first.id]?.change == nil ? String(localized: "You watch \(symbol)")
                     : String(localized: "\(symbol) has not moved today"))
-            HomeTold(words: words, said: "\(WalletSection.watchlist.label), \(said)", open: { homeOpen(.watchlist) }) {
+            HomeTold(title: WalletSection.watchlist.label, words: words, said: "\(WalletSection.watchlist.label), \(said)", open: { homeOpen(.watchlist) }) {
                 AssetMark(name: symbol, size: DS.Mark.row)
             }
             .task(id: tokens.map(\.id)) { await walletWatchlistRefresh(tokens) }
@@ -1304,7 +1307,7 @@ extension FeedScreen {
             let words = money.map { followed.count == 1 ? Text("\(who) holds \(HomeThread.figure($0))")
                                         : Text("\(who) hold \(HomeThread.figure($0))") }
                 ?? (followed.count == 1 ? Text("You follow \(who)") : Text("You follow \(followed.count) wallets"))
-            HomeTold(words: words, said: [WalletSection.following.label, followed.count == 1 ? who : nil, money]
+            HomeTold(title: WalletSection.following.label, words: words, said: [WalletSection.following.label, followed.count == 1 ? who : nil, money]
                          .compactMap { $0 }.joined(separator: ", "),
                      // One wallet has no list to choose from: straight to it.
                      open: { if followed.count == 1 { homeOpenFollowed(followed[0]) } else { homeOpen(.following) } }) {
@@ -1335,7 +1338,7 @@ extension FeedScreen {
         // static, so this read invalidates nothing.
         let _ = { QuickActions.risksNew = risks }()
         let words = risks == 1 ? String(localized: "1 new risk") : String(localized: "\(risks) new risks")
-        HomeTold(words: risks > 0 ? Text(verbatim: words).fontWeight(.semibold).foregroundStyle(DS.attentionInk)
+        HomeTold(title: WalletSection.threats.label, words: risks > 0 ? Text(verbatim: words).fontWeight(.semibold).foregroundStyle(DS.attentionInk)
                      : Text("No new risks").foregroundStyle(DS.textSecondary),
                  said: "\(WalletSection.threats.label), " + (risks > 0 ? words : String(localized: "No new risks")),
                  open: { homeOpen(.threats) }) {
@@ -1367,7 +1370,7 @@ extension FeedScreen {
         if let top = holders.first {
             let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : Self.statementMoney(holders.reduce(0) { $0 + $1.usd })
             let name = Self.linkedName(top)
-            HomeTold(words: holders.count == 1 ? Text("\(name) has \(HomeThread.figure(money))")
+            HomeTold(title: WalletSection.apps.label, words: holders.count == 1 ? Text("\(name) has \(HomeThread.figure(money))")
                          : Text("\(holders.count) linked accounts have \(HomeThread.figure(money))"),
                      said: "\(WalletSection.apps.label), " + (holders.count == 1 ? "\(name), " : "") + money,
                      open: { if holders.count == 1 { homeOpenLinked(top) } else { homeOpen(.apps) } }) {
@@ -1389,7 +1392,7 @@ extension FeedScreen {
             .max { $0.capturedAt < $1.capturedAt }
         if let app = newest.flatMap({ thing in linked.first { $0.source == thing.source }?.name }) ?? linked.first?.name {
             let words = BalancePrivacy.shared.withheld ? app : newest?.title ?? app
-            HomeTold(words: Text(verbatim: words), said: "\(WalletSection.apps.label), \(words)", open: { homeOpen(.apps) }) {
+            HomeTold(title: WalletSection.apps.label, words: Text(verbatim: words), said: "\(WalletSection.apps.label), \(words)", open: { homeOpen(.apps) }) {
                 BridgeIcon(name: app, size: DS.Face.row, circular: true)
             }
         }

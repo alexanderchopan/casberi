@@ -436,9 +436,11 @@ struct HomeAddChat: View {
                         // 2026-12-22: flat discs beside it "look weird").
                         Color.clear
                             .frame(width: seat.side, height: seat.side)
-                            // Tinted with the new ink: on black a clear
-                            // lens has nothing behind it and reads as grey.
-                            .dsGlass(cornerRadius: seat.side / 2, tint: DS.newInk)
+                            // The lens the + and the ✕ stand on (owner,
+                            // 2026-12-22, of discs tinted with the new ink:
+                            // the icons "look weird" in pink circles). The
+                            // glyph alone is pink.
+                            .dsGlass(cornerRadius: seat.side / 2, tint: PlaceTabBar.lens)
                             .overlay {
                                 // Tacit's face is always its logo (owner, 2026-12-22).
                                 if item == .tacit {
@@ -472,7 +474,8 @@ struct HomeAddChat: View {
                            value: up)
             }
         }
-        .padding(.top, DS.Space.s2)
+        // Air between the question and what answers it (owner, 2026-12-22).
+        .padding(.top, DS.Space.s4)
     }
 
     // MARK: Just say it
@@ -482,7 +485,8 @@ struct HomeAddChat: View {
         guard stage == .menu else { return [] }
         let apps = BridgeCatalog.offers.filter { SettingsHome.inLibrary($0) && $0.name != "Contacts" }.map(\.name)
         return HomeAddSay.replies(to: typed, apps: apps, plans: SubscriptionPlans.popular(matching: "").map(\.name),
-                                  held: adding.held.map { $0.symbol.uppercased() }) { reply in
+                                  held: adding.held.map { $0.symbol.uppercased() },
+                                  faces: adding.items.map { ($0.rawValue, $0.label) }) { reply in
             switch reply {
             case .goal: adding.items.contains(.goal)
             default: true
@@ -500,6 +504,7 @@ struct HomeAddChat: View {
         case .watch(let symbol): String(localized: "Watch \(symbol)")
         case .goal(let sum): String(localized: "Set a goal of \(WalletValue.money(sum))")
         case .note: String(localized: "Keep it as a note")
+        case .face(let id): HomeAddItem(rawValue: id)?.menuWords ?? id
         }
     }
 
@@ -532,6 +537,8 @@ struct HomeAddChat: View {
         case .note(let text):
             choose(.note, saying: said)
             typed = text
+        case .face(let id):
+            if let item = HomeAddItem(rawValue: id) { choose(item) }
         }
     }
 
@@ -753,18 +760,21 @@ struct HomeAddChat: View {
 
     /// Everything said so far, at the head of every step.
     private var said: AnyView {
-        AnyView(VStack(alignment: .leading, spacing: DS.Space.s2) {
+        // **AIR BETWEEN SPEAKERS (owner, 2026-12-22: "some spacing between the
+        // questions and replies").** A reply sits a step under its question,
+        // and the next question two steps under that, as Messages parts turns.
+        AnyView(VStack(alignment: .leading, spacing: DS.Space.s3) {
             told(first)
             ForEach(lines) { line in
                 if let at = line.answers, !settled {
                     // Your pick flew here from its place on the menu.
                     reply(line.words, flies: at == .menu ? item : nil) { back(to: at) }
                         .accessibilityHint(Text("Choose something else"))
-                        .padding(.bottom, DS.Space.s2)
+                        .padding(.bottom, DS.Space.s3)
                 } else if line.answers != nil {
                     bubble(line.words)
                         .padding(.leading, DS.Space.s8)
-                        .padding(.bottom, DS.Space.s2)
+                        .padding(.bottom, DS.Space.s3)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 } else {
                     told(line.words).transition(arrives)
@@ -773,7 +783,7 @@ struct HomeAddChat: View {
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, DS.Space.s2)
-        .padding(.bottom, DS.Space.s2))
+        .padding(.bottom, DS.Space.s3))
     }
 
     /// What you can answer with, under the question.

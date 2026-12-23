@@ -20,6 +20,11 @@ struct HomeOpens: View {
 
 /// One thing you are told: who says it, and the words, opening its page.
 struct HomeTold<Face: View>: View {
+    /// **THE PAGE IT OPENS, ITS FIRST LINE (owner, 2026-12-22: "these other
+    /// thread items on home probably need their titles so its clear why they
+    /// are there eg following watchlist and risks same way transactions has",
+    /// and "the title should be on top").** An ask carries none: it says itself.
+    var title: String? = nil
     let words: Text
     /// A second, smaller line: what an ask with no reply of its own means.
     var line: String? = nil
@@ -41,6 +46,9 @@ struct HomeTold<Face: View>: View {
                     .accessibilityHidden(true)
                 HStack(spacing: DS.Space.s2) {
                     VStack(alignment: .leading, spacing: 2) {
+                        if let title {
+                            Text(verbatim: title).dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                        }
                         words.dsText(.body20).monospacedDigit().foregroundStyle(DS.newsInk)
                             .contentTransition(.numericText())
                         if let line {
@@ -115,8 +123,9 @@ struct HomeDayBubble: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: DS.Space.s2) {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) { sentence.fixedSize() }
+                        // The title leads, as on every bubble (owner, 2026-12-22).
                         page.fixedSize()
+                        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) { sentence.fixedSize() }
                     }
                     faces
                     HomeOpens()
@@ -124,8 +133,8 @@ struct HomeDayBubble: View {
                 // Large text: the day under its figure, the faces under both.
                 HStack(spacing: DS.Space.s2) {
                     VStack(alignment: .leading, spacing: 0) {
-                        sentence.fixedSize(horizontal: false, vertical: true)
                         page
+                        sentence.fixedSize(horizontal: false, vertical: true)
                         faces.padding(.top, DS.Space.s2)
                     }
                     HomeOpens()
