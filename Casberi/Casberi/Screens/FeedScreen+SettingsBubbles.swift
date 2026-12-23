@@ -91,20 +91,19 @@ extension View {
     }
 }
 
-/// **SETTINGS IS A HEADED THREAD (owner, 2026-12-22, canvas "Casberi
-/// Settings", artboard 4: "this is good ready to build").** Three centred
-/// headers, as a chat centres its dates: Wallet, Safety, App. Under each, one
-/// bubble a setting, hugging its words, pointed on the told side: the
-/// setting's name in white on top, its state small and grey under it
-/// (flipped the same day: you look for the name), any real mark, and the
-/// arrow that says it
-/// opens. A tick tapback stands on a bubble whose state is good (backed up,
-/// Tor on). It was three lists (2026-12-21) after a run of full-width
-/// bubbles the owner called terrible; these hug, and the headers and names
-/// make them scan. When the account is not backed up, Security still leads
-/// as a bubble that says "Back up" itself: one warning, not two.
+/// **SETTINGS IS THREE PLATES (owner, 2026-12-23, of the headed thread:
+/// "i'm not sure if those chat threads really work for it"; canvas
+/// `design/home-settings-scan/settings-lists.html`, "Build it").** Three
+/// centred headers: Wallet, Safety, App. Under each, one plate, a line a
+/// setting: its name on the left, the real marks of what it holds, its state
+/// in grey and the chevron on the right, as every page it opens already
+/// stands. A bubble is something said, and a setting says nothing: the thread
+/// (2026-12-22) drew nine bubbles of nine widths and ran App under the bar.
+/// A good state is a green word (Backed up, Tor On), not a tapback. When the
+/// account is not backed up, Security leaves its plate and leads as the one
+/// bubble, with "Back up" inside it: the one thing being said.
 extension FeedScreen {
-    /// A mark on a setting's bubble.
+    /// A mark on a setting's line.
     static let settingsMark: CGFloat = 30
 
     @ViewBuilder
@@ -136,27 +135,25 @@ extension FeedScreen {
         .environment(\.rowPressGlows, true)
     }
 
-    /// One header and the bubbles under it.
+    /// One header and the plate under it.
     private func settingsThread<Rows: View>(_ title: String, @ViewBuilder _ rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: HomeThread.close) {
             Text(verbatim: title).dsText(.label15).foregroundStyle(DS.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, DS.Space.s1)
                 .accessibilityAddTraits(.isHeader)
-            rows()
+            settingsGroup(rows)
         }
     }
 
-    /// A fact inside a setting's state. Plain: the state is all one grey,
-    /// so the name over it is the only white word (see `settingsSays`).
+    /// A fact inside a setting's state.
     static func settingsFact(_ words: String) -> Text { Text(verbatim: words) }
 
-    /// A setting as the thread tells it: its name, what stands, its marks.
+    /// A setting on its group's plate: its name, its marks, what stands.
     /// **THE NAME IS WHITE, THE STATE GREY (owner, 2026-12-22: "the user is
-    /// going to be looking for categories not statuses"; "they aren't looking
-    /// for '3' they are looking for 'contacts'").** It was the other way
-    /// round. Only a state that needs you keeps an ink of its own.
-    private func settingsSays<Marks: View>(_ name: String, _ says: Text, also: Text? = nil, good: Bool = false,
+    /// going to be looking for categories not statuses").** Only a state that
+    /// needs you, or is good, keeps an ink of its own.
+    private func settingsSays<Marks: View>(_ name: String, _ says: Text? = nil,
                                            @ViewBuilder marks: () -> Marks = { EmptyView() },
                                            action: @escaping () -> Void) -> some View {
         Button {
@@ -164,42 +161,28 @@ extension FeedScreen {
             action()
         } label: {
             HStack(spacing: DS.Space.s3) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: name).dsText(.heading20).foregroundStyle(DS.textPrimary)
-                    says.dsText(.label15).foregroundStyle(DS.textSecondary)
-                    if let also { also.dsText(.label15).foregroundStyle(DS.textSecondary) }
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: name).dsText(.body20).foregroundStyle(DS.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                    .layoutPriority(1)
+                Spacer(minLength: DS.Space.s2)
                 marks()
-                HomeOpens()
-            }
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.quiet, in: DSBubble.says())
-            .overlay(alignment: .topTrailing) {
-                if good {
-                    Image(systemName: "checkmark")
-                        .dsGlyph(.tick, weight: .bold)
-                        .foregroundStyle(DS.confirmInk)
-                        .padding(DS.Space.s1 + DS.Space.hair)
-                        .background(DSBubble.lifted, in: Circle())
-                        .offset(x: DS.Space.s2, y: -DS.Space.s2)
-                        .accessibilityHidden(true)
+                if let says {
+                    says.dsText(.body20).foregroundStyle(DS.textSecondary)
+                        .lineLimit(1).minimumScaleFactor(0.75)
                 }
+                Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
+                    .accessibilityHidden(true)
             }
-            .contentShape(Rectangle().inset(by: -HomeThread.close / 2))
+            .settingsLine()
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(SettingsRowPress(alone: false))
         .accessibilityElement(children: .combine)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// **A GROUP IS ONE LIST, AS HOME'S CARD IS (owner, 2026-12-21, of a
-    /// bubble per setting: "its terrible").** Eight full-width bubbles read
-    /// as neither a chat nor a list. A group's rows stand on one plate at the
-    /// card's own pitch, name left and state right; only what needs you (not
-    /// backed up) is a bubble, with its reply.
+    /// bubble per setting: "its terrible").** A group's rows stand on one
+    /// plate at the card's own pitch, name left and state right; only what
+    /// needs you (not backed up) is a bubble, with its reply.
     private func settingsGroup<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: 0, content: rows)
             .settingsPlate()
@@ -269,8 +252,7 @@ extension FeedScreen {
             : privately.count == 1 ? String(localized: "1 private")
             : String(localized: "\(privately.count) private"))
         return settingsSays(String(localized: "Your accounts"),
-                            account != nil && !privately.isEmpty ? Text("\(Self.settingsFact(String(localized: "A Safe"))) and \(count)")
-                                : account != nil ? Self.settingsFact(String(localized: "A Safe")) : count,
+                            account != nil && privately.isEmpty ? Self.settingsFact(String(localized: "A Safe")) : count,
                            marks: {
             HStack(spacing: -8) {
                 if account != nil {
@@ -312,7 +294,7 @@ extension FeedScreen {
     /// see the notes they have. for now add it to settings. we will just have
     /// to figure it out").** The + adds one; this is where you read them.
     private var settingsNotesRow: some View {
-        settingsSays(String(localized: "Notes"), Self.settingsFact(String(localized: "All notes"))) {
+        settingsSays(String(localized: "Notes")) {
             route.push(.notes)
         }
     }
@@ -323,18 +305,15 @@ extension FeedScreen {
         if YourAccountDemo.shownAddress != nil {
             let goal = SavingsGoalStore.shared.shown
             let saved = SavingsGoal.savedNow()
-            // The page's own words for the goal (`MoveSecurity.savingsGoalRow`).
-            let goalSays: Text? = goal.map { goal in
+            // One line: the goal when there is one, else what round-ups do.
+            let says: Text = goal.map { goal in
                 BalancePrivacy.shared.withheld
-                    ? Text("Goal \(Self.settingsFact(SavingsGoal.percent(saved: saved, goal: goal)))")
+                    ? Self.settingsFact(SavingsGoal.percent(saved: saved, goal: goal))
                     : saved >= goal.dollars
-                    ? Text("Goal of \(Self.settingsFact(WalletValue.money(goal.dollars))) reached")
+                    ? Text("\(Self.settingsFact(WalletValue.money(goal.dollars))) reached")
                     : Text("\(Self.settingsFact(WalletValue.money(saved))) of \(WalletValue.money(goal.dollars))")
-            }
-            settingsSays(String(localized: "Savings"),
-                         RoundUps.setting.on ? Text("Round-ups to the next \(Self.settingsFact("$\(RoundUps.setting.step)"))")
-                            : Text("Round-ups \(Self.settingsFact(String(localized: "Off")))"),
-                         also: goalSays,
+            } ?? Text("Round-ups \(Self.settingsFact(RoundUps.setting.on ? "$\(RoundUps.setting.step)" : String(localized: "Off")))")
+            settingsSays(String(localized: "Savings"), says,
                         marks: {
                 BridgeIcon(name: "Privacy Pools", size: FeedScreen.settingsMark)
                     .clipShape(Circle()).accessibilityHidden(true)
@@ -355,16 +334,9 @@ extension FeedScreen {
                 let word = pending ? String(localized: "Finish setup")
                     : backedUp == nil ? String(localized: "Check backup")
                     : backedUp == true ? String(localized: "Backed up") : String(localized: "Not backed up")
-                let ink = pending || backedUp == false ? DS.attentionInk : DS.textSecondary
-                let coSigner = SettingsBackup.shared.coSigner(account)
-                settingsSays(String(localized: "Security"),
-                             backedUp == true && !pending
-                                ? Text("\(Self.settingsFact(word)) to iCloud Keychain")
-                                : Text(verbatim: word).fontWeight(.semibold).foregroundStyle(ink),
-                             also: pending ? nil : coSigner.map {
-                                 Self.settingsFact($0 ? String(localized: "Co-signer") : String(localized: "No co-signer"))
-                             },
-                             good: backedUp == true && !pending) {
+                let good = backedUp == true && !pending
+                let ink = pending || backedUp == false ? DS.attentionInk : good ? DS.confirmInk : DS.textSecondary
+                settingsSays(String(localized: "Security"), Text(verbatim: word).foregroundStyle(ink)) {
                     chrome.walletSection = .settingsSecurity
                 }
             } else {
@@ -382,7 +354,7 @@ extension FeedScreen {
             }
         } else {
             settingsSays(String(localized: "Security"),
-                         Text(verbatim: String(localized: "Create account")).fontWeight(.semibold).foregroundStyle(DS.pickInk)) {
+                         Text(verbatim: String(localized: "Create account")).foregroundStyle(DS.pickInk)) {
                 chrome.moveTray = true
             }
         }
@@ -397,9 +369,8 @@ extension FeedScreen {
 
     private var settingsPrivacyRow: some View {
         let state = TorStatus.shared.state
-        let on: Bool = switch state { case .idle, .ready: true; default: false }
         return settingsSays(String(localized: "Privacy"),
-                            Text("Tor \(Self.settingsFact(TorFact.word(state)))"), good: on) {
+                            Text("Tor \(Self.settingsFact(TorFact.word(state)).foregroundStyle(TorFact.ink(state)))")) {
             chrome.walletSection = .settingsPrivacy
         }
     }
@@ -422,7 +393,7 @@ extension FeedScreen {
     #if DEBUG || TESTS
     /// Every way money moves, to try one by one. Never in a store build.
     private var settingsTestsRow: some View {
-        settingsSays("Tests", HomeThread.figure(PhoneTests.shared.fact)) { PhoneTestsWindow.show(in: chrome) }
+        settingsSays("Tests", Self.settingsFact(PhoneTests.shared.fact)) { PhoneTestsWindow.show(in: chrome) }
     }
     #endif
 
