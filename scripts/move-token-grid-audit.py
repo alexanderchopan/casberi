@@ -41,6 +41,9 @@ ALLOWED = {
     "MoveSentence.swift": {
         "tile": (1, "merchantTile draws a NAME's lettered mark when a shop has no face; it is not a token"),
     },
+    "MoveSlip.swift": {
+        "row": (2, "the foot bar's pair mark for a swap under way (from over to): one mark of a running move, not a token list"),
+    },
     "MovePrivate.swift": {
         "row": (1, "`amounts` lists SUMS of a token (0.01 ETH, 10 USDC): an amount row, not a token pick"),
     },
