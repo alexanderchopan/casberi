@@ -62,6 +62,18 @@ struct WalletScopeEmptyFigure: View {
             .modifier(WaitingBubble(on: padded))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: words))
+        } else if padded, let words = section.emptyBody, let headline = section.emptyHeadline {
+            // **SAID IN THE PAGE'S OPENING BUBBLE (2026-12-22).** The skeleton
+            // figure was drawn for the 300pt box; in a page's opening it is a
+            // line high, and its bars ran through the words like a strike.
+            DSOpening {
+                Text(verbatim: headline).dsText(.heading24).foregroundStyle(DS.textPrimary).lineLimit(2)
+            }
+            .dsOpeningEdge()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: headline))
+            .accessibilityValue(Text(words))
         } else if let words = section.emptyBody {
             DSEmptyState(headline: section.emptyHeadline.map { Text($0) },
                          words: Text(words), scale: .room(section.skeleton))

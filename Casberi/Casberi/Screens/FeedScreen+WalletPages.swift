@@ -782,7 +782,9 @@ extension FeedScreen {
         let dated = groups.filter { $0.0 != Self.needsYouGroup }
         let onAll = walletOnAll
         let cards = onAll ? SpendingReading.shared.cards.filter { Self.cardAsk($0) != nil } : []
-        if walletNeedsCount(upcoming: upcoming) == 0 { walletSkeletonRowsSection }
+        // Said, not drawn as grey rows: the page is a thread now, and a
+        // co-signer's offer may stand under it (2026-12-22).
+        if walletNeedsCount(upcoming: upcoming) == 0 { walletEmptySaid(.needsYou) }
         // **THE PAGE IS HOME'S THREAD, WHOLE (owner, 2026-12-22, "do all the
         // things you suggest"; design-decisions 12-17, "Needs you is a run
         // of bubbles").** It spoke three ways: Signatures on a named plate,
@@ -1005,7 +1007,10 @@ extension FeedScreen {
         // (prd §1762): the page is not empty while one stands.
         if standsEmpty, counts(\.delegations) + counts(\.approvals) == 0, !walletShowsAztecGrants {
             // What you just took back, else the empty rows (§769).
-            if JustRevoked.today(scope: chrome.walletScope).isEmpty { walletSkeletonRowsSection }
+            if JustRevoked.today(scope: chrome.walletScope).isEmpty {
+                walletEmptySaid(.permissions)
+                walletSkeletonRowsSection
+            }
             else { walletRevokedTodaySection }
         }
         // Its own page opens on what apps can spend, with what you can do

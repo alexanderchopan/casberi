@@ -67,7 +67,7 @@ All tokens live in `Design/DesignTokens.swift` and `Shared/Typography.swift`. A 
 | `mono15` · `mono20` · `mono24` · `monoCode40` | addresses and codes |
 | `dockCaption10` · `badgeInitial12` | the dock's caption; a fallback avatar's initial |
 
-Widgets keep their own `widget*` rungs.
+Widgets keep their own `widget*` rungs. Each tile heads with its name alone in pink, and an app's mark on a tile is round (2026-12-22).
 
 ## Components
 
@@ -97,7 +97,7 @@ Widgets keep their own `widget*` rungs.
 | One of a few, one always picked (All, Private, Public; Week, Month; a chart's range; Notes' All, Folders, Voice; Month, Year) | the bar: `DSSectionSwitcher(scrolls: false)`, which `DSRangeChips(bubbles: true)` draws. Ruled 2026-12-22, "one bar for every pick": one track, the white pick sliding, the width of the card it changes |
 | A fact as a pill | `DSStamp` |
 | A room's scopes | `DSScopeTiles` |
-| Working; loading; empty | `DSSpinner`; `DSSkeleton`; `DSEmptyState` (draws what would fill it) |
+| Working; loading; empty | `DSSpinner`; `DSSkeleton`; `DSEmptyState` (draws what would fill it). An empty Wallet page says its short state in its opening bubble (`walletEmptySaid`, 2026-12-22), never grey rows with no word |
 | The one explaining sentence | `DSFootnote` |
 | Something happened | `ShellChrome.flash()` |
 | A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it |

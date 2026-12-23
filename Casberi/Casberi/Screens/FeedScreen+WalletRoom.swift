@@ -753,6 +753,22 @@ extension FeedScreen {
         }
     }
 
+    /// **AN EMPTY PAGE SAYS SO (2026-12-22, the empty-account walk).** Needs
+    /// you, Permissions and Following drew grey rows and no word, which read
+    /// as a page still loading. The short state stands in the page's opening
+    /// bubble, where its answer would (`DSOpening`).
+    @ViewBuilder
+    func walletEmptySaid(_ section: WalletSection) -> some View {
+        if let words = section.emptyHeadline {
+            Section {
+                DSOpening {
+                    Text(verbatim: words).dsText(.heading24).foregroundStyle(DS.textPrimary).lineLimit(2)
+                }
+                .walletOpeningRow()
+            }
+        }
+    }
+
     var walletSkeletonRowsSection: some View {
         Section {
             // In the bubble its rows will stand in (2026-12-15), never grey

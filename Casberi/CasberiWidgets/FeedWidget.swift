@@ -61,13 +61,9 @@ struct FeedWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 5) {
-                Image(systemName: "square.stack")
-                    .dsGlyph(.caption, weight: .semibold)
-                    .foregroundStyle(WidgetChrome.header)
-                    .widgetAccentable()
-                WidgetLabel(text: String(localized: "Feed"))
-            }
+            // Its name alone, as Wallet's and Watchlist's (2026-12-22): two
+            // tiles wore a glyph beside it and two did not.
+            WidgetLabel(text: String(localized: "Feed"))
             if let feed {
                 if feed.rows.isEmpty {
                     line(String(localized: "Nothing yet today"))
@@ -102,10 +98,11 @@ struct FeedWidgetView: View {
     }
 
     /// The app's icon as the app drew it into the app group
-    /// (`WidgetFeedTile.marksFolder`); a blank square while it has not.
+    /// (`WidgetFeedTile.marksFolder`); a blank circle while it has not. Round,
+    /// as every mark at a list's size is in the app (2026-12-22).
     @ViewBuilder
     private func mark(_ source: String) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+        let shape = Circle()
         if let image = Self.markImage(source) {
             Image(uiImage: image).resizable().scaledToFill()
                 .frame(width: 20, height: 20).clipShape(shape)

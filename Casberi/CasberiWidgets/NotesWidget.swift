@@ -54,13 +54,8 @@ struct NotesWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 5) {
-                Image(systemName: "note.text")
-                    .dsGlyph(.caption, weight: .semibold)
-                    .foregroundStyle(WidgetChrome.header)
-                    .widgetAccentable()
-                WidgetLabel(text: String(localized: "Notes"))
-            }
+            // Its name alone, as Wallet's and Watchlist's (2026-12-22).
+            WidgetLabel(text: String(localized: "Notes"))
             if rows.isEmpty {
                 Text("Write a note in Casberi")
                     .dsText(.widgetSubline12)

@@ -20,6 +20,7 @@ extension FeedScreen {
         let fresh = ordered.filter { !(news.moves[$0.id] ?? []).isEmpty }
         let quiet = ordered.filter { (news.moves[$0.id] ?? []).isEmpty }
         if slots.isEmpty {
+            walletEmptySaid(.following)
             walletSkeletonRowsSection
         } else {
             // **THE HEAD IS TYPE (2026-12-07, the Activity canvas):** how many
@@ -30,7 +31,11 @@ extension FeedScreen {
                     .walletOpeningRow()
             }
         }
-        if fresh.isEmpty || quiet.isEmpty {
+        // Nobody followed draws no card: it stood as an empty bubble under
+        // the grey rows (2026-12-22).
+        if ordered.isEmpty {
+            EmptyView()
+        } else if fresh.isEmpty || quiet.isEmpty {
             walletCard(WalletSection.following.label, glyph: WalletSection.following.glyph) {
                 ForEach(ordered) { slot in walletFollowedRow(slot) }
             }
