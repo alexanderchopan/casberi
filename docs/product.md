@@ -423,6 +423,9 @@ Make private and Bridge live inside those pages.
   measured** (2026-12-17): Starfish publishes none, so a share's worth is
   marked about twice a day for two months and the year's pace of its rise
   stands on each token's line, none under a day of marks.
+  **Tacit is one place in Send** (2026-12-22, owner: "starfish should be with
+  Tacit in a Tacit category"): From lists Starfish's tokens under Tacit, each
+  saying Starfish on its line, and To stands Starfish right after Tacit.
   **Take out** (every Starfish token's page, and Send's From): an exit to
   your public account, or a private send to a pasted `tacit2:` address or
   .wei name, or one you saved after paying them (Starfish addresses are
