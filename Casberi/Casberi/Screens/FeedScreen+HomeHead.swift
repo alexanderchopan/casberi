@@ -144,9 +144,7 @@ extension FeedScreen {
                 // feed is these bubbles, no rows under them.
                 homeAddStepRow(visible)
                 homeAskPrivateRow
-                homeEarnStepRow
-                // An empty new account says one thing: where money goes in.
-                if !homeAddStepStands(visible) { homeActivityRows(visible) }
+                homeActivityRows(visible)
             }
             .environment(\.rowPressGlows, true)
         }
@@ -824,15 +822,19 @@ extension FeedScreen {
     @ViewBuilder
     func homeActivityRows(_ visible: [Thing]) -> some View {
         let places = homeWidgets
+        // An empty new account says where money goes in (`HomeFirstSteps`):
+        // the month, the quiet week and the risks wait for money. What you
+        // follow, link and watch is yours already, and stays.
+        let adding = homeAddStepStands(visible)
         VStack(spacing: HomeThread.gap) {
             // The month over the day's bubble and the round-ups under it are
             // that bubble's own lines, as a chat's date and "Delivered" are:
             // they hug it (owner, 2026-12-22).
-            VStack(spacing: HomeThread.close) {
+            if !adding { VStack(spacing: HomeThread.close) {
                 if places.contains(.spending) { homeStatementLine.frame(maxWidth: .infinity) }
                 homeTransactionsLead(Self.homeDayNet(Self.walletMoves(activityMoneyRows(visible))))
                 if places.contains(.roundUps) { homeRoundUpsLine.frame(maxWidth: .infinity, alignment: .trailing) }
-            }
+            } }
             VStack(spacing: HomeThread.close) {
                 // **A PULL TYPES (owner, 2026-12-22):** while the sweep is
                 // still asking, the told side leads with the three dots, as
@@ -848,7 +850,7 @@ extension FeedScreen {
                 if places.contains(.following) { homeFollowingLine }
                 if places.contains(.apps) { homeLinkedBubble(visible) }
                 if places.contains(.watchlist) { homeWatchLine }
-                if places.contains(.threats) { homeRisksLine }
+                if places.contains(.threats), !adding { homeRisksLine }
             }
         }
         .bubbleArrives(1, from: DSBubble.dealt)
@@ -1776,9 +1778,12 @@ struct HomeArrivalBalance: View {
             plus = MoneyArrival.plus(a.usd)
             if a.first { firstLine = a }
             HomeFirstSteps.shared.addDone = true
-            // Every arrival asks: the thread walks a token on another network,
-            // or one no place takes, to a place that does (see the row).
-            if YourAccountDemo.shownAddress != nil { HomeMoneyAsk.shared.ask = a }
+            // Every arrival on a network your public account is on asks: the
+            // thread walks a token off Ethereum, or one no place takes, to a
+            // place that does (see the row). An arrival with no network, or
+            // on one that is not public, is never called "in public".
+            if YourAccountDemo.shownAddress != nil,
+               YourAccountOp.networks.contains(where: { $0.name == a.network }) { HomeMoneyAsk.shared.ask = a }
         }
         try? await Task.sleep(for: .seconds(2))
         withAnimation(DS.Motion.fade) { plus = nil }

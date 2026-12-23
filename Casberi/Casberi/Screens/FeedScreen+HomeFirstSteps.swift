@@ -115,6 +115,9 @@ extension FeedScreen {
     }
 
     /// Private money that is yours to put to work, said once.
+    /// **NOT ON HOME YET (code review, 2026-12-22).** Move's Earn lends your
+    /// PUBLIC account's tokens on Aave, so this line promised one thing and
+    /// opened another. It stands again when its reply opens private earning.
     @ViewBuilder
     var homeEarnStepRow: some View {
         let steps = HomeFirstSteps.shared

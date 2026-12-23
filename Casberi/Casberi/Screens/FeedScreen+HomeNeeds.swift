@@ -103,8 +103,9 @@ extension FeedScreen {
         var out: [HomeAsk] = []
         let money = activityMoneyRows(visible)
         // An empty new account is asked one thing, where money goes in
-        // (`HomeFirstSteps`): what it still wants waits for money.
-        if !homeAddStepStands(visible), let account = homeAccountAsk(moved: !money.isEmpty) { out.append(account) }
+        // (`HomeFirstSteps`): the backup ask waits for money. Finishing setup
+        // and an account found in iCloud are still said.
+        if let account = homeAccountAsk(moved: !money.isEmpty, adding: homeAddStepStands(visible)) { out.append(account) }
         let upcoming = walletUpcoming(money)
         let things = Self.things(walletComingUpDays(upcoming).flatMap(\.1)).filter(\.isLive)
         let isAhead: (Thing) -> Bool = { ($0.dueAt ?? .distantPast) > .now }
@@ -154,7 +155,7 @@ extension FeedScreen {
 
     /// What your own account still wants, one ask at most. Before anything
     /// has moved Home's head says it (prd §1839).
-    private func homeAccountAsk(moved: Bool) -> HomeAsk? {
+    private func homeAccountAsk(moved: Bool, adding: Bool = false) -> HomeAsk? {
         guard let yours = YourAccountDemo.shownAddress else { return nil }
         let name = String(localized: "Your account")
         if YourAccountArrived.shown {
@@ -176,7 +177,7 @@ extension FeedScreen {
         }
         // **NOT BACKED UP IS SAID ON HOME (2026-12-21):** the gear that wore
         // the amber left it, and Settings is a list away.
-        if homeNotBackedUp(yours) {
+        if !adding, homeNotBackedUp(yours) {
             return HomeAsk(id: "backup", lead: .casberi, title: String(localized: "Your account isn't backed up"), line: name,
                            words: Text("Your account \(Text("isn't backed up").fontWeight(.medium).foregroundStyle(DS.attentionInk))")
                                .foregroundStyle(DS.textPrimary),
