@@ -44,6 +44,9 @@ final class StarfishReceive {
     private(set) var symbol = "ETH"
     /// Its page was put away: what it was doing ends, and is not shown.
     @ObservationIgnored private var left = false
+    /// What was reviewed, still shown while it is signed and proved.
+    struct Quote: Equatable { let arrives: Double, tip: Double, fee: Double }
+    private(set) var quoted: Quote?
     /// Too little came: said over the address again, so more can go to it.
     private(set) var short: String?
 
@@ -93,6 +96,7 @@ final class StarfishReceive {
         left = false
         due = []
         short = nil
+        quoted = nil
         do {
             phase = .signing
             let root = try await starfish.key(coSigner) {}
@@ -205,7 +209,9 @@ final class StarfishReceive {
         }
         due = worth.map { Due(n: $0.n, maxTip: maxTip, maxFee: maxFee, arrives: $0.held - tipMost - feeMost) }
         let count = Double(due.count)
-        phase = .finish(arrives: due.reduce(0) { $0 + $1.arrives }, tip: tipMost * count, fee: feeMost * count)
+        let q = Quote(arrives: due.reduce(0) { $0 + $1.arrives }, tip: tipMost * count, fee: feeMost * count)
+        quoted = q
+        phase = .finish(arrives: q.arrives, tip: q.tip, fee: q.fee)
         return true
     }
 
@@ -322,6 +328,7 @@ final class StarfishReceive {
     /// demo, no address anyone could pay, nothing sent.
     func sample(_ how: String) {
         let address = "0x0000000000000000000000000000000000005f15"
+        quoted = how == "finish" ? Quote(arrives: 0.0494, tip: 0.0002, fee: 0.0004) : nil
         phase = how == "finish" ? .finish(arrives: 0.0494, tip: 0.0002, fee: 0.0004) : .ready(address: address, rewards: how == "rewards")
     }
     #endif

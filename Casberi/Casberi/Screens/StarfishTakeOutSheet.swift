@@ -269,7 +269,7 @@ struct StarfishTakeOutSheet: View {
     /// made one. It stays yours, in Starfish; only the fee leaves.
     @ViewBuilder private var combineFacts: some View {
         MoveDeckFacts(title: String(localized: "Combine your \(symbol)"), facts: {
-            guard case .quoted(let makes, let fee, _) = combining else { return [] }
+            guard let (makes, fee) = starfish.combineQuote else { return [] }
             return [
                 .init(name: String(localized: "Your two largest amounts become"), value: text(makes), lead: .token(symbol)),
                 .init(name: String(localized: "Fee"), value: text(fee), lead: .symbol("dollarsign")),

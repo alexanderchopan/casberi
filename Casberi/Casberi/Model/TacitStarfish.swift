@@ -1288,6 +1288,8 @@ final class TacitStarfish {
     private(set) var combining: Deposit = .idle
     /// Which token it is about: another's page never shows it.
     private(set) var combineSymbol = "ETH"
+    /// What was reviewed, still shown while it is proved.
+    private(set) var combineQuote: (makes: Double, fee: Double)?
     /// Its page was put away while it worked.
     @ObservationIgnored private var combineLeft = false
 
@@ -1304,6 +1306,7 @@ final class TacitStarfish {
         guard !DemoMode.isActive, !combineBusy, !takeOutBusy, let asset = Self.assets[symbol] else { return }
         combineSymbol = symbol
         combineLeft = false
+        combineQuote = nil
         combining = .signing
         await TacitEngine.shared.starfishDepositCancel()
         do {
@@ -1313,7 +1316,9 @@ final class TacitStarfish {
             guard let amount = TacitEngineWire.tac(q.amount), let fee = TacitEngineWire.tac(q.fee) else {
                 throw TacitEngineWire.Failure(name: "BadReply", message: "the quote could not be read")
             }
-            combining = .quoted(arrives: NSDecimalNumber(decimal: amount).doubleValue, fee: NSDecimalNumber(decimal: fee).doubleValue, pays: nil)
+            let makes = NSDecimalNumber(decimal: amount).doubleValue, costs = NSDecimalNumber(decimal: fee).doubleValue
+            combineQuote = (makes, costs)
+            combining = .quoted(arrives: makes, fee: costs, pays: nil)
         } catch is CancellationError {
             combining = .idle
         } catch {
@@ -1639,6 +1644,7 @@ final class TacitStarfish {
         takeOutFits = 0.02
         takeOut = .failed(String(localized: "Up to \(Self.amountText(0.02, symbol)) goes at once. Take the rest after it lands"))
         combineSymbol = symbol
+        combineQuote = quoted ? (0.0199, 0.00016) : nil
         if quoted { combining = .quoted(arrives: 0.0199, fee: 0.00016, pays: nil) }
     }
 
