@@ -166,7 +166,7 @@ grep -q 'guard mode != .send || !anotherIsGoing else {' $AZTEC_MOVE \
   || { echo "✗ a second send can start while one is behind its sheet (prd §1777)"; exit 1; }
 grep -q 'move.onAway = inTray ? { chrome.moveTray = false } : nil' $AZTEC_MOVE \
   || { echo "✗ Send no longer closes its sheet, or closes a page that has no sheet (prd §1777)"; exit 1; }
-grep -q '.task(id: move.mode) { if AztecMove.kept !== move { await move.read() } }' $AZTEC_MOVE \
+awk '/\.task\(id: move\.mode\) \{/{t=1} t && /await move\.read\(\)/{n++; if(/if AztecMove\.kept !== move \{ await move\.read\(\) \}/)k++} t && /^        }$/{t=0} END{exit !(n==1 && k==1)}' $AZTEC_MOVE \
   || { echo "✗ a send behind its sheet is read over when its sentence opens again (prd §1777)"; exit 1; }
 grep -q 'if Self.kept === self, steps.away != nil { steps.failAway(raw, nothingMoved: sure, next: next) }' $AZTEC_MOVE \
   || { echo "✗ a failure behind the sheet fails whatever is in the sheet (prd §1777)"; exit 1; }

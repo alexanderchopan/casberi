@@ -130,8 +130,12 @@ first=$(grep -n 'ChainVerifyStore.read(method, params)' "$TMP/rpc.swift" | head 
 own=$(grep -n 'if let own = OwnNodeStore.settings.address(for: net.chainId) {' "$TMP/rpc.swift" | head -1 | cut -d: -f1)
 [[ -n "$first" && -n "$own" && "$first" -lt "$own" ]] \
   || { echo "✗ Your account's Ethereum reads no longer ask the light client first"; exit 1; }
-grep -q 'if verify, !Self.quickRead, ChainVerify.verifies(chainId: net.chainId, method: method),' "$TMP/rpc.swift" \
+grep -q 'if verify, !Self.quickRead, !YourAccountOp.pretending, ChainVerify.verifies(chainId: net.chainId, method: method),' "$TMP/rpc.swift" \
   || { echo "✗ every read goes to the light client, not only the ones it proves"; exit 1; }
+# Pretend money skips the light client, so it must be off outside a DEBUG simulator.
+awk '/static let pretending: Bool = \{/{t=1} t{print} t && /\}\(\)/{exit}' Casberi/Casberi/Model/YourAccountOp.swift | tr -s ' \n' ' ' \
+  | grep -qF '#if DEBUG && targetEnvironment(simulator) UserDefaults.standard.bool(forKey: "moneyForks") #else false #endif' \
+  || { echo "✗ pretend money can be on outside a DEBUG simulator, where reads would go unproven"; exit 1; }
 grep -q 'let word = try await ethCall(net, to: YourAccount.entryPoint, data: data, verify: false)' "$CHAIN" \
   || { echo "✗ an operation's nonce is read at the light client's head, a block behind: the next send reuses the last nonce"; exit 1; }
 grep -q 'rpc(net, "eth_getCode", \[account, "latest"\], verify: false)' "$CHAIN" \
