@@ -14,10 +14,16 @@ anyway, so only a non-standard key (a hook, an odd fee or spacing) is listed.
     python3 scripts/uniswap-v4-pools.py --check
         DRIFT (nightly, through live-integrations.sh, warn-only): every pool
         holding --min-usd that is not pinned, and every pinned key that no
-        longer quotes. Exit 0 clean, 1 drift, 2 the networks could not be read.
+        longer quotes. Exit 0 clean, 1 drift, 2 a network could not be read
+        (named, and never counted as a pool that stopped quoting).
     python3 scripts/uniswap-v4-pools.py --self-test
         Offline (full verify, a gate): the parser against the real Swift file,
         the key hash against a measured pool id, the sort, the diff.
+
+The networks are read side by side, and a pool whose key is already known (a
+standard one, or one pinned) is recognised by hashing it, with no log read.
+Ethereum has a spare node: from 2026-12-20 the only one it asked kept going
+quiet, each read waited five minutes on it, and four nightlies checked nothing.
 
 Measuring, per network:
   1. GeckoTerminal's busiest Uniswap v4 pools (dev-time only; the app never
@@ -32,12 +38,13 @@ Measuring, per network:
      through the pinned quoter, so a pool that does not answer is never pinned.
 A pool of the network's WETH itself is never pinned: Swap's v4 venue swaps ETH.
 """
-import argparse, json, os, re, signal, sys, time, urllib.request
+import argparse, json, os, re, signal, sys, threading, time, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 INIT = "0xdd466e674ea557f56295e2d0218a125ea4b4f0f6f3307b95f85e6110838d6438"
 NETS = {
-    "eth": dict(gt="eth", dex="uniswap-v4-ethereum", rpc="https://rpc.mevblocker.io",
+    "eth": dict(gt="eth", dex="uniswap-v4-ethereum", rpc="https://rpc.mevblocker.io", spare="https://gateway.tenderly.co/public/mainnet", spare_logs=1500,
                 pm="0x000000000004444c5dc75cb358380d2e3de08a90",
                 quoter="0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203", window=60_000, blocktime=12,
                 swift="ethereumV4Pools"),
@@ -145,21 +152,98 @@ def too_new(created, now):
         return True
 
 
+def known_key(net, pid, tokens, pinned):
+    """The pool's key when it is a standard or pinned one, proven by its hash; else None."""
+    if len(tokens) == 2:
+        # GeckoTerminal may name ETH by its WETH, so both spellings are tried.
+        for swap in (False, True):
+            pair = sorted(ZERO if swap and t == WETH[net] else t for t in tokens)
+            for fee, ts in STANDARD:
+                if pool_id(*pair, fee, ts, ZERO) == pid: return (*pair, fee, ts, ZERO)
+    return next((k for k in pinned if pool_id(*k) == pid), None)
+
+
 # ── Network ──────────────────────────────────────────────────────────────────
-def get(url, body=None):
-    for _ in range(6):
+class Unread(RuntimeError):
+    """Nothing answered: never the same as an answer of no."""
+
+
+def get(url, body=None, tries=1, timeout=12, wait=3):
+    """The JSON a server answered, an error's body included; None when nothing did."""
+    for i in range(tries):
+        if i: time.sleep(wait)
         try:
             req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
                                          headers={"content-type": "application/json", "accept": "application/json",
                                                   "user-agent": "curl/8"})
-            return json.load(urllib.request.urlopen(req, timeout=40))
+            return json.load(urllib.request.urlopen(req, timeout=timeout))
+        except urllib.error.HTTPError as e:
+            if e.code == 429 or not body: continue
+            try: return json.load(e)
+            except Exception: continue
         except Exception:
-            time.sleep(12)
-    return {}
+            continue
+    return None
+
+
+_gecko = threading.Lock()
+
+
+def gecko(path):
+    """GeckoTerminal allows about 30 calls a minute, so the networks take turns."""
+    with _gecko:
+        r = get("https://api.geckoterminal.com/api/v2/" + path, tries=6, timeout=20, wait=12)
+        time.sleep(2.5)
+    if not r or "data" not in r: raise Unread("GeckoTerminal did not answer")
+    return r["data"]
+
+
+def settled(r):
+    """Whether a node's reply answers the question: a result, or the contract's own refusal."""
+    if not isinstance(r, dict): return False
+    if "result" in r: return r["result"] is not None
+    e = r.get("error")
+    return isinstance(e, dict) and (e.get("code") == 3 or "revert" in str(e.get("message", "")).lower())
+
+
+_quiet = set()  # networks whose own node went silent this run: the spare is asked first
 
 
 def rpc(net, method, params):
-    return get(NETS[net]["rpc"], {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+    n, last = NETS[net], None
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+
+    def own():
+        r = get(n["rpc"], body)
+        if r is None: _quiet.add(net)
+        return r
+
+    for wait in (0, 3, 8, 15):
+        time.sleep(wait)
+        asks = [own] + ([lambda: spare(n, method, params)] if "spare" in n else [])
+        for ask in reversed(asks) if net in _quiet else asks:
+            r = ask()
+            if settled(r): return r
+            last = r or last
+    raise Unread(f"{n['rpc']} kept refusing: {(last or {}).get('error', 'no answer')}")
+
+
+def spare(n, method, params):
+    """The spare node's answer; it reads few blocks of logs at once, so a wide read is cut up."""
+    if method != "eth_getLogs":
+        return get(n["spare"], {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+    found, q = [], params[0]
+    for lo, hi in pieces(int(q["fromBlock"], 16), int(q["toBlock"], 16), n["spare_logs"]):
+        r = get(n["spare"], {"jsonrpc": "2.0", "id": 1, "method": method,
+                             "params": [{**q, "fromBlock": hex(lo), "toBlock": hex(hi)}]}, tries=2)
+        if not settled(r): return r
+        found += r["result"]
+    return {"result": found}
+
+
+def pieces(lo, hi, step):
+    """[lo, hi] in spans of at most `step` blocks, both ends counted."""
+    return [(a, min(a + step - 1, hi)) for a in range(lo, hi + 1, step)]
 
 
 def key_of(net, pid, created):
@@ -174,9 +258,8 @@ def key_of(net, pid, created):
         # 2026-11-24: "range 120000 exceeds limit of 10000"), so the window
         # is walked in pieces, nearest the estimate first.
         step, lo0 = 10_000, b - n["window"]
-        pieces = [(lo0 + i * step, lo0 + (i + 1) * step - 1) for i in range(2 * n["window"] // step)]
-        pieces.sort(key=lambda p: abs((p[0] + p[1]) // 2 - b))
-        spans = [(hex(lo), hex(hi)) for lo, hi in pieces]
+        near = sorted(pieces(lo0, lo0 + 2 * n["window"] - 1, step), key=lambda p: abs((p[0] + p[1]) // 2 - b))
+        spans = [(hex(lo), hex(hi)) for lo, hi in near]
     elif net == "base":
         b = (ts - n["genesis"]) // n["blocktime"]
         spans = [(hex(b - 500), hex(b + 499))]
@@ -184,15 +267,9 @@ def key_of(net, pid, created):
         head = int(rpc(net, "eth_blockNumber", [])["result"], 16)
         spans = [(hex(max(0, hi - n["window"] + 1)), hex(hi)) for hi in range(head, 0, -n["window"])]
     for lo, hi in spans:
-        # A node that is busy answers an error, never an empty list: ask
-        # again, slower, so a throttled read is not taken for no pool.
-        for wait in (0, 5, 15, 30, 60):
-            time.sleep(wait)
-            r = rpc(net, "eth_getLogs", [{"address": n["pm"], "fromBlock": lo, "toBlock": hi, "topics": [INIT, pid]}])
-            if "result" in r: break
-        else:
-            raise RuntimeError(f"{n['rpc']} kept refusing: {r.get('error')}")
-        logs = r.get("result") or []
+        # A node that is busy answers an error, never an empty list: `rpc` asks
+        # again, and raises rather than take a throttled read for no pool.
+        logs = rpc(net, "eth_getLogs", [{"address": n["pm"], "fromBlock": lo, "toBlock": hi, "topics": [INIT, pid]}])["result"]
         if logs:
             l = logs[0]; d = bytes.fromhex(l["data"][2:])
             return ("0x" + l["topics"][2][-40:], "0x" + l["topics"][3][-40:], int.from_bytes(d[0:32], "big"),
@@ -210,27 +287,26 @@ def quotes(net, key, amount):
 
 
 def answers(net, key):
-    small = 10 ** 12  # a millionth of an 18-decimal token, or a million units at 6
-    return quotes(net, key, small) or quotes(net, key, small * 1000)
+    # A millionth of an 18-decimal token, then a thousandth, then one unit at 6
+    # decimals: 10^12 is a million EURC, which a small EURC/USDC pool refuses
+    # and which read as a dead pool (2026-12-23).
+    return any(quotes(net, key, amount) for amount in (10 ** 12, 10 ** 15, 10 ** 6))
 
 
-def measure(net, min_usd, pages, say):
+def measure(net, min_usd, pages, say, pinned=frozenset()):
     """The pools holding min_usd, keyed and quoted: [(key, name, usd)]; says what it skips."""
     out, seen = [], set()
     for page in range(1, pages + 1):
-        data = get(f"https://api.geckoterminal.com/api/v2/networks/{NETS[net]['gt']}/dexes/{NETS[net]['dex']}"
-                   f"/pools?page={page}&sort=h24_volume_usd_desc").get("data", [])
-        time.sleep(2.5)
+        data = gecko(f"networks/{NETS[net]['gt']}/dexes/{NETS[net]['dex']}/pools?page={page}&sort=h24_volume_usd_desc")
         for p in data:
             at = p["attributes"]; pid = at["address"]; usd = float(at.get("reserve_in_usd") or 0)
             if usd < min_usd or pid in seen: continue
             seen.add(pid)
             if too_new(at.get("pool_created_at"), datetime.now(timezone.utc)):
                 say(f"// · {at['name']} (${usd:,.0f}): under {MIN_AGE_DAYS} days old, not pinned yet"); continue
-            try:
-                k = key_of(net, pid, at["pool_created_at"])
-            except RuntimeError as e:
-                say(f"// ? {at['name']} {pid}: {e}"); continue
+            rel = p.get("relationships") or {}
+            tokens = [rel[t]["data"]["id"].split("_")[-1].lower() for t in ("base_token", "quote_token") if t in rel]
+            k = known_key(net, pid, tokens, pinned) or key_of(net, pid, at["pool_created_at"])
             if not k:
                 say(f"// ✗ {at['name']} {pid}: no Initialize log found"); continue
             if pool_id(*k) != pid:
@@ -281,6 +357,16 @@ def self_test():
     line = swift_line(aztec, "AZTEC / ETH", 1.2e7)
     check(parse_pinned("    static let ethereumV4Pools = v4Standard + [\n        " + line + "\n    ]")["eth"] == {aztec},
           "a printed line does not parse back to its key")
+    pid = pool_id(*aztec)
+    check(known_key("eth", pid, [], {aztec}) == aztec, "a pinned pool is not recognised by its id")
+    usdc = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    std_id = pool_id(ZERO, usdc, 500, 10, ZERO)
+    check(known_key("eth", std_id, [usdc, WETH["eth"]], set()) == (ZERO, usdc, 500, 10, ZERO), "a standard ETH pool named by its WETH is not recognised")
+    check(known_key("eth", pid, [aztec[1], ZERO], set()) is None, "a hooked pool passes for a standard one")
+    check(not settled(None) and not settled({"error": {"code": -32602, "message": "Block range too large"}}),
+          "a node that refused or did not answer counts as an answer")
+    check(settled({"error": {"code": 3, "message": "execution reverted"}}) and settled({"result": []}), "a contract's refusal is not an answer")
+    check(pieces(10, 14, 2) == [(10, 11), (12, 13), (14, 14)], "a wide log read is cut up wrong")
     now = datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc)
     check(too_new("2026-12-15T04:52:10Z", now) and too_new("2026-12-01T18:00:01Z", now),
           "a pool under two weeks old is pinned (counterfeit AI / USDG, 2026-12-15)")
@@ -313,7 +399,7 @@ def main():
     # --check walks public nodes' logs with retries, and nothing else bounds
     # it: on 2026-11-22 one node kept it reading for 55 minutes inside the
     # nightly (#556). A warn-only check gets a total budget, then says so.
-    ap.add_argument("--budget", type=int, default=900, help="--check: seconds before giving up (0 = none)")
+    ap.add_argument("--budget", type=int, default=300, help="--check: seconds before giving up (0 = none)")
     a = ap.parse_args()
     if a.self_test: return self_test()
     nets = a.network or list(NETS)
@@ -330,28 +416,37 @@ def main():
     try:
         return check(a, nets)
     except BudgetSpent:
-        print(f"uniswap-v4-pools: gave up after {a.budget}s — the nodes are too slow tonight")
-        return 2
+        print(f"gave up after {a.budget}s: the nodes are too slow tonight", flush=True)
+        os._exit(2)  # the networks' threads may still be waiting on a node
+
+
+def check_net(a, net, pinned):
+    """One network's drift lines, and why it could not be read to the end ("" when it was)."""
+    out = []
+    try:
+        keys = sorted(pinned)
+        with ThreadPoolExecutor(4) as asks:
+            alive = list(asks.map(lambda k: answers(net, k), keys))
+        for k, quoting in zip(keys, alive):
+            if not quoting:
+                out.append(f"{net}: pinned {k[0][:10]}…/{k[1][:10]}… fee {k[2]} no longer quotes — drop it from {NETS[net]['swift']}")
+        for k, name, usd in missing(net, measure(net, a.min_usd, a.pages, lambda _: None, pinned), pinned):
+            out.append(f"{net}: {name} (${usd:,.0f}) is not pinned — run scripts/uniswap-v4-pools.py --network {net} and paste:\n    "
+                       + swift_line(k, name, usd).replace("\n", "\n    "))
+    except Unread as e:
+        return out, str(e)
+    return out, ""
 
 
 def check(a, nets):
     pinned = parse_pinned(open(SWIFT).read())
-    drift, read = 0, 0
-    for net in nets:
-        found = measure(net, a.min_usd, a.pages, lambda _: None)
-        read += 1 if found or pinned[net] else 0
-        for k, name, usd in missing(net, found, pinned[net]):
-            drift += 1
-            print(f"{net}: {name} (${usd:,.0f}) is not pinned — run scripts/uniswap-v4-pools.py --network {net} and paste:")
-            print("    " + swift_line(k, name, usd).replace("\n", "\n    "))
-        for k in sorted(pinned[net]):
-            if not answers(net, k):
-                drift += 1
-                print(f"{net}: pinned {k[0][:10]}…/{k[1][:10]}… fee {k[2]} no longer quotes — drop it from {NETS[net]['swift']}")
-    if not read:
-        print("the networks could not be read"); return 2
-    print(f"uniswap-v4-pools: {'no drift' if not drift else f'{drift} drift'} on {', '.join(nets)}")
-    return 1 if drift else 0
+    with ThreadPoolExecutor(len(nets)) as pool:
+        done = list(pool.map(lambda net: check_net(a, net, pinned[net]), nets))
+    drift = [line for lines, _ in done for line in lines]
+    unread = [f"{net}: not read to the end: {why}" for net, (_, why) in zip(nets, done) if why]
+    for line in drift + unread: print(line)
+    print(f"uniswap-v4-pools: {len(drift) or 'no'} drift on {', '.join(nets)}")
+    return 1 if drift else 2 if unread else 0
 
 
 if __name__ == "__main__":
