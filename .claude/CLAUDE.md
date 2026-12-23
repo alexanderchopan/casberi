@@ -33,6 +33,7 @@ scripts/xcb.sh -project Casberi/Casberi.xcodeproj -scheme Casberi \
 
 - Build through `scripts/xcb.sh`, never bare `xcodebuild`. It holds one machine-wide lock so parallel sessions queue instead of overloading the cores. Use `XCB_NO_LOCK=1` for a cheap `-showBuildSettings`.
 - Self-tests queue on their own lock (`scripts/selftest-lock.sh`). Run one that may wait in the background.
+- The commit hook runs the self-tests that read what a commit stages, except those whose last run took over two minutes (private-money, direct-swap): the nightly and the verify before a ship run those once for every session. `TOUCHED_ALL=1` runs them at the commit.
 - For a single change: make all the edits, do one build, run the one self-test that matches, then commit. Full `scripts/verify.sh` runs before a ship, not after every change.
 - Run `verify.sh` rather than the audits you happen to remember. A build once shipped an undisclosed host because two audits were run by hand and the third was never run.
 - Every check needs a `--self-test`. A check that can't show it catches something certifies nothing.

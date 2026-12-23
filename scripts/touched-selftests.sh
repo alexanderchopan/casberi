@@ -20,6 +20,15 @@
 # index git commits from, so a temp-index commit (GIT_INDEX_FILE) checks what
 # it stages, not the live index. SKIP_TOUCHED=1 skips it for one commit.
 #
+# THE SLOW ONES WAIT FOR THE BATCH (owner, 2026-12-23: "i'd rather run it for
+# all in a batch for sessions not each session separately"). A self-test whose
+# last run took over two minutes (private-money's is eleven) is named and left
+# to the nightly and to the verify before a ship, which run every one: three
+# sessions touching the same files paid for it three times. The time is the
+# harness's own last wall time, which verify and this script record beside the
+# skip stamps, so no list is kept by hand; one never timed is run, and timed.
+# TOUCHED_SLOW=<seconds> moves the line; TOUCHED_ALL=1 runs them here anyway.
+#
 # Usage: scripts/touched-selftests.sh [--self-test] [path ...]
 #   paths default to the staged ones.
 set -uo pipefail
@@ -47,8 +56,30 @@ for h in registered:
 PY
 }
 
+# Left to the batch: its last recorded wall time is over the line.
+DUR="${TOUCHED_DUR_DIR:-${VERIFY_CACHE_DIR:-$HOME/Library/Caches/casberi-verify/harness}/durations}"
+is_slow() {
+  [[ -n "${TOUCHED_ALL:-}" ]] && return 1
+  local f="$DUR/${1:t:r}" sec
+  [[ -f "$f" ]] || return 1
+  sec="$(<"$f")"
+  (( ${sec%.*} >= ${TOUCHED_SLOW:-120} ))
+}
+
 if [[ "${1:-}" == --self-test ]]; then
   bad=0
+  d=$(mktemp -d); print 641.4 > "$d/slow-selftest"; print 12.0 > "$d/quick-selftest"
+  DUR="$d"
+  is_slow scripts/slow-selftest.sh && ! is_slow scripts/quick-selftest.sh && ! is_slow scripts/never-timed-selftest.sh \
+    && print "  ✓ a self-test over two minutes waits for the batch; a quick or untimed one runs" \
+    || { print "  ✗ the slow line is not held: slow, quick or untimed went the wrong way"; bad=1; }
+  TOUCHED_ALL=1 is_slow scripts/slow-selftest.sh \
+    && { print "  ✗ TOUCHED_ALL still leaves the slow one out"; bad=1; } \
+    || print "  ✓ TOUCHED_ALL runs the slow one here"
+  TOUCHED_SLOW=10 is_slow scripts/quick-selftest.sh \
+    && print "  ✓ TOUCHED_SLOW moves the line" \
+    || { print "  ✗ TOUCHED_SLOW does not move the line"; bad=1; }
+  rm -rf "${d:?}"; DUR="${TOUCHED_DUR_DIR:-${VERIFY_CACHE_DIR:-$HOME/Library/Caches/casberi-verify/harness}/durations}"
   got=("${(@f)$(select_for Casberi/Casberi/Screens/CorpusFloor.swift)}")
   (( ${got[(Ie)scripts/feed-seam-selftest.sh]} )) \
     && print "  ✓ a staged source selects the self-test that reads it" \
@@ -77,7 +108,7 @@ fi
 
 [[ -n "${SKIP_TOUCHED:-}" ]] && { print "touched-selftests: skipped (SKIP_TOUCHED)"; exit 0; }
 
-typeset -a TODO
+typeset -a TODO LATER
 if [[ -n "${TOUCHED_ONLY:-}" ]]; then
   TODO=("$TOUCHED_ONLY")          # the self-test's own probe
 else
@@ -100,18 +131,23 @@ else
   for h in "${PICKED[@]}"; do
     nm="${h:t}"
     [[ -n "${KEY[$nm]:-}" && -f "$cache/$nm.${KEY[$nm]}" ]] && continue
+    if is_slow "$h"; then LATER+=("${h:t:r}"); continue; fi
     TODO+=("$ROOT/$h")
   done
-  (( ${#TODO} )) || { print "touched-selftests: ${#PICKED} self-test(s) read this change, all unchanged since they passed"; exit 0; }
+  (( ${#LATER} )) && print "touched-selftests: left to the nightly and the next verify (over ${TOUCHED_SLOW:-120}s; TOUCHED_ALL=1 runs them now): ${(j:, :)LATER}"
+  (( ${#TODO} )) || { (( ${#LATER} )) || print "touched-selftests: ${#PICKED} self-test(s) read this change, all unchanged since they passed"; exit 0; }
 fi
 
 OUT=$(mktemp -d)
 print "touched-selftests: running ${#TODO} self-test(s) that read this change…"
-export OUT
+export OUT DUR
+mkdir -p "$DUR" 2>/dev/null || true
 { for s in "${TODO[@]}"; do print -r -- "$s"; done } \
   | "$ROOT/scripts/selftest-lock.sh" xargs -P 6 -I{} zsh -c '
       s="$1"; b="${s:t:r}"
-      "$s" > "$OUT/$b.log" 2>&1; print $? > "$OUT/$b.rc"' _ {}
+      zmodload zsh/datetime 2>/dev/null; t0=$EPOCHREALTIME
+      "$s" > "$OUT/$b.log" 2>&1; print $? > "$OUT/$b.rc"
+      printf "%.1f\n" $(( EPOCHREALTIME - t0 )) > "$DUR/$b" 2>/dev/null' _ {}
 
 bad=0
 for s in "${TODO[@]}"; do
