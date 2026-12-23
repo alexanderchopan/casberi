@@ -232,7 +232,7 @@ struct HomePlusButton: View {
         if chrome.homePlus, chrome.bandTitle == nil, !chrome.moveMenu {
             Button {
                 DSHaptic.selection()
-                chrome.homeAddPending = true
+                chrome.askHomeAdd()
             } label: {
                 HomePlusGlyph()
                     .dsGlass(cornerRadius: HomePlusGlyph.side / 2, tint: PlaceTabBar.lens)
@@ -257,9 +257,8 @@ extension View {
                 guard screen.source == "All", on != screen.chrome.homePlus else { return }
                 withAnimation(DS.Motion.standard) { screen.chrome.homePlus = on }
             }
-            .onChange(of: screen.chrome.homeAddPending) { _, asked in
-                guard asked, screen.isActive, screen.homeHeadShown else { return }
-                screen.chrome.homeAddPending = false
+            .onChange(of: screen.chrome.homeAddTaps) {
+                guard screen.isActive, screen.homeHeadShown else { return }
                 screen.chrome.homeAdding = screen.homeAdding
             }
             #if DEBUG

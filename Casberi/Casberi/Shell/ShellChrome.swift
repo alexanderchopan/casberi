@@ -527,11 +527,24 @@ final class ShellChrome {
     /// once it stands, and clears this.
     var walletFollowPending = false
     /// Home is in front with an account on it: the + stands across from Move
-    /// (`HomePlusButton`). `homeAddPending` is its tap, which Home answers.
+    /// (`HomePlusButton`). `homeAddTaps` counts its taps, which Home answers.
+    /// **A COUNT, NOT A FLAG (owner, 2026-12-22: "the plus button not always
+    /// firing").** A flag Home was not in front to answer stayed up, and
+    /// every later tap set it to what it already was.
     var homePlus = false
-    var homeAddPending = false
+    private(set) var homeAddTaps = 0
     /// The + is open: what Home handed it (`HomeAddChat`).
     var homeAdding: HomeAdding?
+    /// The +'s tap. It can only be tapped with nothing over it, so a page
+    /// still marked open never rose: that is put down first.
+    func askHomeAdd() {
+        guard homeAdding != nil else { homeAddTaps &+= 1; return }
+        homeAdding = nil
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(50))
+            homeAddTaps &+= 1
+        }
+    }
     /// What was typed in the +'s note and not sent. Never observed.
     @ObservationIgnored var homeNoteDraft = ""
     /// Where the + stands, for the ✕ that takes its place. Never observed.

@@ -215,6 +215,8 @@ struct HomeAddChat: View {
     @State private var ground = false
     @State private var up = false
     @State private var leaving = false
+    /// When the page came up.
+    @State private var rose = Date.distantPast
     @State private var fits = true
     /// The screen's safe bottom, in the shell's own space.
     @State private var floor: CGFloat = 0
@@ -301,6 +303,7 @@ struct HomeAddChat: View {
     }
 
     private func rise() {
+        rose = .now
         alive = Set(HomeAddPastStore.shared.shown.filter { $0.page.map(stands) ?? false }.map(\.id))
         withAnimation(DS.Motion.glide.speed(1.8)) { ground = true }
         withAnimation(DS.Motion.glide.delay(0.07)) { up = true }
@@ -338,6 +341,11 @@ struct HomeAddChat: View {
     private var foot: some View {
         HStack(spacing: 0) {
             Button {
+                // **A SECOND TAP ON THE + IS NOT A CLOSE (owner, 2026-12-22:
+                // "the plus button not always firing").** The ✕ stands where
+                // the + stood: tapped again while the page was slow to rise,
+                // it shut the page as it came, as if the + had done nothing.
+                guard Date.now.timeIntervalSince(rose) > 0.7 else { return }
                 DSHaptic.selection()
                 close()
             } label: {
