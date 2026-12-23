@@ -43,6 +43,9 @@ Everything below is the full list, for when one of these needs a closer look.
 **Run every night with pretend money** (`scripts/money-forks-check.sh`, on private
 copies of Ethereum and Base): send on Base, send on Ethereum, swap, sweep, lend,
 take back, and USDC into Privacy Pools. It can't answer for Pimlico, a bridge or a private place's servers.
+The same run then opens every test's page on the copies and checks that seven
+more reach a slip: the limit order, Sweep, ETH and USDC into Privacy Pools,
+Railgun in, Aztec in, Lend.
 
 **Opened every night on the real networks, nothing sent** (`scripts/money-dry-run.sh`):
 every test in the list, with the test account and nobody holding. A page that

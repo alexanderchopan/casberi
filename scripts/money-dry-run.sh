@@ -30,8 +30,10 @@ import sys
 MUST = {"send-base", "limit", "lend"}
 # On pretend money (`money-forks-check.sh`'s walk) the account holds ETH, USDC
 # and DAI on both networks, so more pages must reach a slip.
+# These seven did on 2026-12-23 with the Mac at a load of 200; Send and Swap
+# had not filled by then, and the check's own moves answer for those.
 if sys.argv[2] == "pretend":
-    MUST = set()
+    MUST = {"limit", "sweep", "pools-eth", "pools-usdc", "rail-in", "aztec-in", "lend"}
 # No hold on the page the test opens: the person picks first. The foot's word there.
 OPENS = {"handle": "Choose an address", "gift-card": "Choose a token"}
 bad = ready = opened = 0
@@ -66,6 +68,10 @@ if [[ "${1:-}" == --self-test ]]; then
   plant $GOOD[1,4] "gift-card\tnone\t-"                    && { echo "✗ a page that did not open passed"; bad=1; }
   plant $GOOD "send-eth ready"                             && { echo "✗ a line it could not read passed"; bad=1; }
   : > "$T/slips"; judge "$T/slips" >/dev/null              && { echo "✗ an empty run passed"; bad=1; }
+  PRETEND=("limit\tready\tHold to place" "sweep\tready\tHold to sweep" "pools-eth\tready\tHold to send" "pools-usdc\tready\tHold to send" "rail-in\tready\tHold to send" "aztec-in\tready\tHold to send" "lend\tready\tHold to deposit" "handle\tasks\tChoose an address" "gift-card\tasks\tChoose a token")
+  printf '%b\n' $PRETEND > "$T/slips"; judge "$T/slips" pretend >/dev/null || { echo "✗ a good pretend walk failed"; bad=1; }
+  printf '%b\n' $PRETEND[2,9] "limit\tasks\tChoose a token" > "$T/slips"; judge "$T/slips" pretend >/dev/null && { echo "✗ a pretend page with no slip passed"; bad=1; }
+  printf '%b\n' $GOOD > "$T/slips"; judge "$T/slips" pretend >/dev/null && { echo "✗ a pretend walk missing its pages passed"; bad=1; }
   rm -rf "$T"
   (( bad )) || echo "✓ money-dry-run: every planted case caught"
   exit $bad
