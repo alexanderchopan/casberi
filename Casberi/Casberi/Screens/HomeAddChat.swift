@@ -432,7 +432,7 @@ struct HomeAddChat: View {
                             .overlay {
                                 // Tacit's face is always its logo (owner, 2026-12-22).
                                 if item == .tacit {
-                                    BridgeIcon(name: TacitAccount.name, size: seat.side, circular: true)
+                                    BridgeIcon(name: TacitAccount.name, size: DS.Face.shelf, circular: true)
                                 } else {
                                     Image(systemName: item.glyph)
                                         .dsMarkGlyph(seat.side)
