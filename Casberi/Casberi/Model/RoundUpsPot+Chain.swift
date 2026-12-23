@@ -174,7 +174,7 @@ extension RoundUpsPot {
         // before is deleted, and since §1570 it missed a co-signer required
         // with no allowance.
         if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {
-            throw Chain.Failure(message: String(localized: "Round-ups moves with your next send on Base"))
+            throw Chain.Failure(message: waitsForBase)
         }
         let mv = try await move(account: account, crossing: crossing)
         let followed = Chain.Followed()

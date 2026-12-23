@@ -489,8 +489,10 @@ Make private and Bridge live inside those pages.
   Across's fee comes out of what moves when the account has no USDC to spare
   for it. A move that was due and did not happen says why, on the receipt and
   on the Round-ups page, and tries again with the next one (2026-12-15).
-  The page draws in a month with nothing spent, and says what is counted but
-  not set aside yet. Turned off, what is set aside reads as lent, so Earn's
+  The page draws in a month with nothing spent. Its line says where Round-ups
+  goes, what you have and what is left ("Round-ups move to your private balance
+  at $10. You have $6.20, $3.80 to go."); set aside and still owed are one
+  figure, and Aave is not in it (owner, 2026-12-22: "it needs to be eli5"). Turned off, what is set aside reads as lent, so Earn's
   Withdraw offers it; on again, it is Round-ups (2026-12-15).
   **A new account's first move has two halves (2026-12-15):** Privacy Pools
   takes a bridged deposit only from an account it knows, so the first time

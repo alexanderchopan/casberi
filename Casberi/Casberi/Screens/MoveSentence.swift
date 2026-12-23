@@ -701,7 +701,7 @@ struct MoveSentence: View, Equatable {
         } else if let crossed {
             parts.append(String(localized: "\(money(RoundUpsPot.dollars(crossed))) of Round-ups is on its way. Finish it in Needs you"))
         } else if let stayed {
-            parts.append(String(localized: "Round-ups did not move. \(stayed)"))
+            parts.append(stayed == RoundUpsPot.waitsForBase ? stayed : String(localized: "Round-ups did not move. \(stayed)"))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

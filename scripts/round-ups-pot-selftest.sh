@@ -150,6 +150,18 @@ check(c.inFlight(t0 + 60) && !c.inFlight(t0 + 1_000), "a finish on its way is of
 check(F.budget(c, held: "11000000", reserve: "300000", poolMinimum: "10060000") == "10700000", "the fee is not left beside the deposit")
 check(F.budget(c, held: "50000000", reserve: "300000", poolMinimum: "10060000") == "11000000", "the deposit takes more than Round-ups")
 check(F.budget(c, held: "11000000", reserve: "1000000", poolMinimum: "10060000") == nil, "a deposit under the pool's minimum is made")
+// The page's one line: what you have, what is left, and what sends it.
+func line(_ have: Double, stayed: String? = nil, masked: Bool = false) -> String {
+    P.pageWords(have: have, target: 10.06, targetWords: "$10", stayed: stayed, masked: masked) { String(format: "$%.2f", $0) }
+}
+let goes = "Round-ups move to your private balance at $10."
+check(line(0) == goes, "an empty Round-ups does not say where it goes")
+check(line(6.2) == goes + " You have $6.20, $3.80 to go.", "the line does not say what you have and what is left")
+check(line(10.02) == goes + " You have $10.02, almost there.", "the pool's cents read as nothing or less to go")
+let ready = "You have $14.17, enough to move to your private balance. It goes with your next send on Base."
+check(line(14.17) == ready && line(14.17, stayed: P.waitsForBase) == ready, "a move that waits for Base is said twice")
+check(line(14.17, stayed: "Ethereum did not answer") == ready + " Last try: Ethereum did not answer.", "a move that did not happen does not say why")
+check(!line(6.2, masked: true).contains("6.20") && !line(14.17, masked: true).contains("14.17"), "hidden balances are said in the line")
 exit(bad == 0 ? 0 : 1)
 SWIFT
 xcrun swiftc -Onone -o "$TMP/run" "$M/RoundUpsPot.swift" "$M/RoundUpsFirst.swift" "$M/RoundUpsPot+Across.swift" "$M/AaveLend.swift" "$M/OllaStake.swift" "$M/PrivateBridge.swift" \

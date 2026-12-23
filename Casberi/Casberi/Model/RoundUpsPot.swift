@@ -251,6 +251,34 @@ enum RoundUpsPot {
 
     // MARK: - Words
 
+    /// Why a move waits where every send on Base needs the co-signer
+    /// (`moveAlone`). It says when Round-ups goes, so nothing is said beside it.
+    static var waitsForBase: String { String(localized: "Round-ups moves with your next send on Base") }
+
+    /// **THE PAGE'S ONE LINE (owner, 2026-12-22: "it needs to be eli5"):**
+    /// where Round-ups goes, what you have and what is left. "Round-ups move
+    /// to your private balance at $10. You have $6.20, $3.80 to go." Enough
+    /// saved, it says what sends it, and why the last try stayed if that is
+    /// not already the same thing. What is set aside and what is still owed
+    /// are one figure: the difference is not the reader's to keep.
+    static func pageWords(have: Double, target: Double, targetWords: String, stayed: String?, masked: Bool,
+                          money: (Double) -> String) -> String {
+        let goes = String(localized: "Round-ups move to your private balance at \(targetWords).")
+        guard have >= 0.005 else { return goes }
+        if have >= target {
+            let ready = masked ? String(localized: "You have enough to move to your private balance. It goes with your next send on Base.")
+                : String(localized: "You have \(money(have)), enough to move to your private balance. It goes with your next send on Base.")
+            guard let stayed, stayed != waitsForBase else { return ready }
+            return ready + " " + String(localized: "Last try: \(stayed).")
+        }
+        if masked { return goes }
+        // Counted to the dollar the line names, so its figures add up; the
+        // pool's few cents over it are "almost there".
+        let left = target.rounded() - have
+        return goes + " " + (left >= 0.01 ? String(localized: "You have \(money(have)), \(money(left)) to go.")
+            : String(localized: "You have \(money(have)), almost there."))
+    }
+
     /// "$6.20": an amount in the dollar's units, as Round-ups says it.
     static func dollars(_ units: String) -> Double {
         NSDecimalNumber(decimal: (Decimal(string: units) ?? 0) / pow(10, decimals)).doubleValue

@@ -436,10 +436,9 @@ extension FeedScreen {
     var walletRoundUpsFigure: some View {
         let page = SpendingReading.shared.page
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let target = max(1, RoundUpsPot.dollars(RoundUpsPot.shownTarget))
         let waiting = page.roundUpsWaiting
         // Counted and not set aside yet (a Buy's change, or too little to
-        // cross networks): listed below, so the sentence says where it is.
+        // cross networks): it is yours all the same, so the line counts it.
         let owed = RoundUpsPot.dollars(RoundUpsPot.shownOwed)
         let month = RoundUpsLedger.month()
         let sum = SpendingReading.shared.roundUpsMonth
@@ -459,24 +458,21 @@ extension FeedScreen {
             .chartArrival(index: 0, reduceMotion: reduceMotion)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: RoundUpsSavedFigure.caption + ", " + (mask ?? AppleWalletRoom.money(sum, "USD"))))
-            let owes = mask == nil && owed >= 0.01
-                ? " " + String(localized: "\(AppleWalletRoom.money(owed, "USD")) more is waiting to join it.") : ""
-            Text(verbatim: (RoundUpsPot.stayed.map { String(localized: "Round-ups did not move. \($0). It tries again with your next transaction.") }
-                ?? RoundUpsFirstMove.shared.words
-                ?? Self.roundUpsWaitingWords(waiting, target: target, mask: mask)) + owes)
+            Text(verbatim: roundUpsWords(waiting, owed: owed, mask: mask))
                 .dsText(.label15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .dsOpeningEdge()
     }
 
-    /// What is set aside now and when it goes: "$6.20 is set aside, earning
-    /// on Aave. At $10 it moves into your private balance."
-    static func roundUpsWaitingWords(_ waiting: Double, target: Double, mask: String?) -> String {
-        let goes = waiting >= target ? String(localized: "It moves into your private balance with your next send.")
-            : String(localized: "At \(RoundUpsPot.targetWords) it moves into your private balance.")
-        guard waiting >= 0.005 else { return goes }
-        return String(localized: "\(mask ?? AppleWalletRoom.money(waiting, "USD")) is set aside, earning on Aave.") + " " + goes
+    /// The page's one line (`RoundUpsPot.pageWords`), or where a first move
+    /// between its halves stands.
+    private func roundUpsWords(_ waiting: Double, owed: Double, mask: String?) -> String {
+        if let first = RoundUpsFirstMove.shared.words { return first }
+        return RoundUpsPot.pageWords(have: waiting + owed, target: RoundUpsPot.dollars(RoundUpsPot.shownTarget),
+                                     targetWords: RoundUpsPot.targetWords, stayed: RoundUpsPot.stayed, masked: mask != nil) {
+            AppleWalletRoom.money($0, "USD")
+        }
     }
 }
 
