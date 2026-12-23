@@ -72,10 +72,12 @@ final class SubscriptionsReading {
         let bills = SubscriptionsSource.bills(from: things, now: now)
         let composed = Subscriptions.compose(found: found, bills: bills,
                                              manual: SubscriptionStore.shared.all, now: now)
+        // Read before the wait below: a row deleted meanwhile traps on its
+        // first read (`SpendingReading.refresh`, 2026-12-23).
+        let offered = SubscriptionsSource.suggestions(from: things, tracked: Set(composed.map(\.id)), now: now)
         let codes = Set(composed.map(\.currency)).subtracting(["USD"])
         let rates = codes.isEmpty ? [:] : await WalletCash.cachedRates(for: codes)
         let sum = Subscriptions.total(composed) { WalletCash.usd($0, $1, rates: rates) }
-        let offered = SubscriptionsSource.suggestions(from: things, tracked: Set(composed.map(\.id)), now: now)
         if composed != items { items = composed }
         Self.announceRises(composed)
         if offered != suggestions { suggestions = offered }

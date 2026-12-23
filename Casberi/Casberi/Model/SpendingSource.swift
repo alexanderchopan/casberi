@@ -98,6 +98,12 @@ final class SpendingReading {
             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
         let things = ((try? context.fetch(d)) ?? []).live
         let raw = SpendingSource.charges(from: things)
+        // **EVERY ROW IS READ BEFORE THE WAIT BELOW (2026-12-23).** The
+        // rates are awaited, and a row deleted meanwhile traps on its first
+        // read: a fresh install crashed at its first open, in `walletMoves`,
+        // as its sample rows left. Past the wait only values are used.
+        let moves = SpendingSource.walletMoves(things)
+        let any = !things.isEmpty
         // The day each was tracked or last changed (`Manual.at`).
         let since = Dictionary(SubscriptionStore.shared.all.map { ($0.id, $0.at) },
                                uniquingKeysWith: { a, _ in a })
@@ -115,15 +121,15 @@ final class SpendingReading {
             WalletCash.usd(c.amount, c.currency, rates: rates)
                 .map { Spending.Charge(place: c.place, usd: $0, at: c.at, via: Subscriptions.byYou) }
         }
-        fed = !things.isEmpty || !tracked.isEmpty
+        fed = any || !tracked.isEmpty
         let next = Spending.read(charges, now: now, calendar: calendar)
         if next != reading { reading = next }
         self.charges = charges
         let followed = SpendingSource.followedWallets()
-        fees = SpendingSource.walletFees(things, followed: followed)
-        unpricedSends = SpendingSource.unpricedSends(things, followed: followed)
-        roundUps = SpendingSource.walletRoundUps(things, followed: followed)
-        arrivals = Spending.walletArrivals(SpendingSource.walletMoves(things), own: followed)
+        fees = Spending.walletFees(moves, own: followed)
+        unpricedSends = SpendingSource.unpricedSends(moves, followed: followed)
+        roundUps = Spending.walletRoundUps(moves, own: followed)
+        arrivals = Spending.walletArrivals(moves, own: followed)
         // What Round-ups holds now, set aside on Aave (prd §1690).
         roundUpsWaiting = RoundUpsPot.dollars(RoundUpsPot.shown)
         readRoundUpsMonth(now: now, calendar: calendar)
@@ -453,19 +459,11 @@ enum SpendingSource {
         }
     }
 
-    /// **FEES (prd §1476):** the gas your wallets' transactions paid, through
-    /// `Spending.walletFees` — one per transaction, followed wallets only.
-    @MainActor
-    static func walletFees(_ things: [Thing], followed own: Set<String>) -> [Spending.Fee] {
-        Spending.walletFees(walletMoves(things), own: own)
-    }
-
     /// When a wallet of yours sent and the row carries no fee: landed before
     /// prd §1476 kept it, or never priced. The Fees row says "from <day>"
     /// while a window holds one of these.
-    @MainActor
-    static func unpricedSends(_ things: [Thing], followed own: Set<String>) -> [Date] {
-        walletMoves(things).compactMap { m in
+    static func unpricedSends(_ moves: [Spending.Move], followed own: Set<String>) -> [Date] {
+        moves.compactMap { m in
             m.way == .sent && own.contains(m.wallet) && m.feeUSD == nil ? m.at : nil
         }
     }
@@ -589,12 +587,5 @@ enum SpendingSource {
         guard !symbol.isEmpty, !network.isEmpty, Self.roundUp(of: thing) == nil else { return false }
         thing.facts.append(ThingFact(symbol, network, .roundUp).encoded)
         return true
-    }
-
-    /// **ROUND-UPS (prd §1523):** what the change bought, through
-    /// `Spending.walletRoundUps` — one per transaction, followed wallets only.
-    @MainActor
-    static func walletRoundUps(_ things: [Thing], followed own: Set<String>) -> [Spending.RoundUp] {
-        Spending.walletRoundUps(walletMoves(things), own: own)
     }
 }
