@@ -1334,7 +1334,6 @@ struct HomeAddChat: View {
                         flies: HomeAddItem? = nil) -> some View {
         Text(verbatim: words)
             .dsText(.body20)
-            .fontWeight(.regular)
             .foregroundStyle(DS.textPrimary)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
