@@ -8591,36 +8591,41 @@ struct MoveSentence: View, Equatable {
                     },
                     disabled: stage != nil)
                     .padding(.bottom, DS.Space.s3)
-                if let price = limitPrice.flatMap(YourAccountOrder.value) {
+                // In the paper's edges, as Sweep's lines are (2026-12-22: they
+                // ran to the paper's cut sides).
+                Group {
+                    if let price = limitPrice.flatMap(YourAccountOrder.value) {
+                        Button {
+                            withAnimation(DS.Motion.standard) { open = .when }
+                            DSHaptic.selection()
+                        } label: {
+                            MoveReceiptRow(title: String(localized: "\(draft.pricedSymbol) at \(Self.dollarWords(price))"),
+                                           sub: Self.rowName(.when, verb: verb), door: true) { EmptyView() }
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(RowPress())
+                        .disabled(stage != nil)
+                        .accessibilityHint(Text("Changes when"))
+                    }
+                    if let nowPrice {
+                        MoveReceiptRow(title: Self.dollarWords(nowPrice),
+                                       sub: String(localized: "\(draft.pricedSymbol) now")) { EmptyView() }
+                    }
                     Button {
-                        withAnimation(DS.Motion.standard) { open = .when }
+                        withAnimation(DS.Motion.standard) { open = .until }
                         DSHaptic.selection()
                     } label: {
-                        MoveReceiptRow(title: String(localized: "\(draft.pricedSymbol) at \(Self.dollarWords(price))"),
-                                       sub: Self.rowName(.when, verb: verb), door: true) { EmptyView() }
+                        MoveReceiptRow(title: untilWords, sub: String(localized: "Until"), door: true) { EmptyView() }
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(RowPress())
                     .disabled(stage != nil)
-                    .accessibilityHint(Text("Changes when"))
+                    .accessibilityHint(Text("Changes how long it waits"))
+                    MoveReceiptRow(title: "CoW Swap · " + YourAccountOrder.feeWords,
+                                   sub: String(localized: "Through")) { EmptyView() }
+                    if let word = stageWord, !stepRowsShown { MoveStatusLine(word: word) }
                 }
-                if let nowPrice {
-                    MoveReceiptRow(title: Self.dollarWords(nowPrice),
-                                   sub: String(localized: "\(draft.pricedSymbol) now")) { EmptyView() }
-                }
-                Button {
-                    withAnimation(DS.Motion.standard) { open = .until }
-                    DSHaptic.selection()
-                } label: {
-                    MoveReceiptRow(title: untilWords, sub: String(localized: "Until"), door: true) { EmptyView() }
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(RowPress())
-                .disabled(stage != nil)
-                .accessibilityHint(Text("Changes how long it waits"))
-                MoveReceiptRow(title: "CoW Swap · " + String(localized: "\(YourAccountOrder.feeWords) fee"),
-                               sub: String(localized: "Through")) { EmptyView() }
-                if let word = stageWord, !stepRowsShown { MoveStatusLine(word: word) }
+                .padding(.horizontal, MovePad.inset + MovePad.plateOutset)
             }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { paperEnd = $0 + DS.Space.s3 }
         }
@@ -8654,11 +8659,12 @@ struct MoveSentence: View, Equatable {
     // MARK: - The pad (prd §2076)
 
     /// **SEND, SWAP AND BUY ARE A PAD (prd §2076).** A batch keeps its
-    /// lines, and a limit order does while it is being chosen (answered, it
-    /// is the paper: `limitReady`, 2026-12-08); Send's From (your public account or a private
+    /// lines; a limit order keeps the pad too since 2026-12-22 (owner: "yes",
+    /// of grey words beside pills on that one screen; answered, it is the
+    /// paper: `limitReady`); Send's From (your public account or a private
     /// place) is a line under the pills, as Swap's When is.
     private var padShown: Bool {
-        [.send, .swap, .buy, .deposit].contains(verb) && receipt == nil && items.isEmpty && !limiting
+        [.send, .swap, .buy, .deposit].contains(verb) && receipt == nil && items.isEmpty
     }
 
     /// Sweep's Network or Under list is open under its well, which is the
