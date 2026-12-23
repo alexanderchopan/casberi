@@ -310,6 +310,8 @@ struct MoveReceiptRow<Lead: View>: View {
                         printedName(sub).fixedSize(horizontal: false, vertical: true)
                         printedAnswer
                     }
+                    // Two lines are one fact: air round them, as a wrapped line has.
+                    .padding(.vertical, DS.Space.s1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {

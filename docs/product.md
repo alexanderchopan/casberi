@@ -742,9 +742,11 @@ signed by this phone's key with a recovery key and an optional co-signer.
   still cover: "Keep it moving privately." over the bubbles, each with a line
   from its app, then Home's "Make private" line. It lifts by
   itself, or on a tap, into one thread (2026-12-21, it was two pages of
-  headlines): "Your money is scattered across apps and your crypto moves in
-  public.", then "Casberi Wallet shows you all of it and moves it privately.",
-  each a bubble said by Casberi, its mark beside the last of the run
+  headlines): "Casberi Wallet links accounts, shows balances and moves money
+  privately.", the film's own sentence, a bubble said by Casberi with its mark
+  beside it (until 2026-12-22 evening "Your money is scattered across apps and
+  your crypto moves in public." stood over it; the owner dropped that line from
+  the reel, and the film now plays right before this page)
   (2026-12-22; the row of app faces between them is gone). The account is made
   under them, once, and backed up to iCloud Keychain; while it is made Casberi
   is typing, three dots in a bubble. "Your account is ready."

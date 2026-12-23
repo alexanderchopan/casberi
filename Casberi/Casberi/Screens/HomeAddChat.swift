@@ -231,6 +231,8 @@ struct HomeAddChat: View {
     @State private var ground = false
     @State private var up = false
     @State private var leaving = false
+    /// Closing: the thread shrinks into the +.
+    @State private var sinking = false
     /// When the page came up.
     @State private var rose = Date.distantPast
     @State private var fits = true
@@ -279,7 +281,12 @@ struct HomeAddChat: View {
                     .accessibilityHidden(true)
             }
             .opacity(up ? 1 : 0)
-            .offset(y: up || reduceMotion ? 0 : 56)
+            // **PUT AWAY INTO THE + (owner, 2026-12-22, asked to tighten the
+            // motion: the close cut to Home, where the open grew out of the
+            // +).** A thread leaves the way the list came, small into the
+            // + at the left foot. The list does this by itself (`faces`).
+            .scaleEffect(sinking && stage != .menu && !reduceMotion ? 0.3 : 1, anchor: .bottomLeading)
+            .offset(y: up || reduceMotion || sinking ? 0 : 56)
             foot
         }
         .environment(\.dsFindSeat, seat)
@@ -343,10 +350,17 @@ struct HomeAddChat: View {
         leaving = true
         holdNote()
         focused = false
-        withAnimation(DS.Motion.glide.speed(1.6)) { up = false }
         // Put away on the thing just added: Home says it (owner, 2026-12-22).
         let added = then == nil ? landing : nil
-        withAnimation(DS.Motion.glide.delay(0.12)) { ground = false } completion: {
+        // **ONE ANIMATION, SO ITS END IS THE END (recorded 2026-12-22: the
+        // close cut to Home in one frame).** Two `withAnimation`s in one
+        // pass, the second with the completion: it ran at once and took the
+        // cover away before anything had moved.
+        withAnimation(DS.Motion.glide.speed(0.9)) {
+            up = false
+            sinking = true
+            ground = false
+        } completion: {
             onCancel()
             if let added {
                 Task { @MainActor in
@@ -808,18 +822,29 @@ struct HomeAddChat: View {
     /// What you can answer with, under the question.
     @ViewBuilder private var answers: some View {
         VStack(alignment: .trailing, spacing: DS.Space.s2) {
-            switch stage {
-            case .goal: goalAsk
-            case .goalBy(let sum): goalBy(sum)
-            case .roundUps: roundUpsAsk
-            case .tacit: tacit
-            case .simplefin: simplefin
-            case .note: recent
-            case .done(let face, let words): done(face, words)
-            default: EmptyView()
+            // **DEALT, NOT ALL AT ONCE (owner, 2026-12-22, asked to tighten
+            // the motion):** each answer lands a beat after the one over it,
+            // as Home's bubbles do; they came with their question in one fade.
+            Group(subviews: choices) { each in
+                ForEach(Array(each.enumerated()), id: \.element.id) { i, one in
+                    one.modifier(HomeAddDealt(order: i))
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    @ViewBuilder private var choices: some View {
+        switch stage {
+        case .goal: goalAsk
+        case .goalBy(let sum): goalBy(sum)
+        case .roundUps: roundUpsAsk
+        case .tacit: tacit
+        case .simplefin: simplefin
+        case .note: recent
+        case .done(let face, let words): done(face, words)
+        default: EmptyView()
+        }
     }
 
     // MARK: The end
@@ -1437,6 +1462,22 @@ struct HomeAddChat: View {
             .precision(.fractionLength(amount == amount.rounded() ? 0 : 2)))
     }
 
+}
+
+/// An answer lands in its turn under the question.
+private struct HomeAddDealt: ViewModifier {
+    let order: Int
+    @State private var here = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(here || reduceMotion ? 1 : 0)
+            .offset(y: here || reduceMotion ? 0 : DS.Space.s2)
+            .onAppear {
+                withAnimation(DS.Motion.standard.delay(0.08 + Double(order) * 0.08)) { here = true }
+            }
+    }
 }
 
 /// One bubble in two places: the menu's choice and the reply it became.

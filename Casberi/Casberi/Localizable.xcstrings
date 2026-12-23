@@ -315064,6 +315064,34 @@
           }
         }
       }
+    },
+    "Casberi Wallet links accounts, shows balances\nand moves money privately." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi Wallet vincula cuentas, muestra saldos\ny mueve dinero en privado."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi Wallet はアカウントをつなぎ、残高を表示し、\nお金を非公開で動かします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi Wallet은 계정을 연결하고 잔액을 보여 주며\n돈을 비공개로 옮깁니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi Wallet 连接账户、显示余额，\n并私密地转移资金。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -8420,6 +8420,10 @@ struct MoveSentence: View, Equatable {
             }
             VStack(alignment: .leading, spacing: 0) {
             receiptLines
+                // **THE PAPER STANDS A ROW'S GAP UNDER THE ROWS (owner,
+                // 2026-12-22: "practically touching the item above").** It
+                // started 4pt under When; now the gap the rows keep.
+                .padding(.bottom, paperOn && !limitReady ? DS.Space.s3 : 0)
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { pickersEnd = $0 }
                 .padding(.top, MoveReceipt.gap)
                 // **THE SLIP SITS ON THE FOOT (round 4, 2026-12-08).** Ready,

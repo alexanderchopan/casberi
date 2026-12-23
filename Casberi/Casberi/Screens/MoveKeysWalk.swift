@@ -224,7 +224,7 @@ struct MoveKeysWalk: View {
     /// what was said, and its two sides arrive last, with your reply at the
     /// thumb. The words are the ones ruled on 2026-12-21.
     @ViewBuilder private var opening: some View {
-        let said = String(localized: "Casberi Wallet shows you all of it\nand moves it privately.").components(separatedBy: "\n")
+        let said = String(localized: "Casberi Wallet links accounts, shows balances\nand moves money privately.").components(separatedBy: "\n")
         // **CASBERI ANSWERS THE RAIN (owner, 2026-12-22: "you can do better on
         // the part that follows").** The cover was every app talking at once;
         // here one speaker answers, its mark beside its last bubble as a
@@ -233,17 +233,16 @@ struct MoveKeysWalk: View {
         // the answer replaces, never a spinner beside a label.
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             VStack(alignment: .leading, spacing: HomeThread.close) {
-                spoken(last: false) {
-                    says(Text(verbatim: String(localized: "Your money is scattered across apps and your crypto moves in public.")),
-                         run: .init(opens: true, ends: false))
-                }
-                .bubbleArrives(0, from: DSBubble.dealt, once: true)
+                // **THE FILM'S OWN SENTENCE (owner, 2026-12-22, of the reel: "we
+                // don't want 'your money is scattered'").** The film before
+                // this page says what Casberi does; the page says it once
+                // more and asks. The problem line stood over it.
                 spoken(last: step != .created && !auto) {
                     says(Text(verbatim: said[0] + " ")
                          + Text(verbatim: said.count > 1 ? said[1] : "").foregroundStyle(DS.moveInk),
-                         run: .init(opens: false, ends: step != .created && !auto))
+                         run: .init(opens: true, ends: step != .created && !auto))
                 }
-                .bubbleArrives(3, from: DSBubble.dealt, once: true)
+                .bubbleArrives(0, from: DSBubble.dealt, once: true)
                 if step == .created {
                     spoken(last: true) {
                         says(Text(verbatim: String(localized: "Your account") + " ")

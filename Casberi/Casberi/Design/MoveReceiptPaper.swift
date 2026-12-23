@@ -111,9 +111,10 @@ struct MoveReceiptPaper<Content: View>: View {
 enum MoveReceiptPaperMetrics {
     /// The paper's own margin.
     static let inset: CGFloat = DS.Space.s4
-    /// A fact line's height: a line of `body20` and a little air, since
-    /// nothing on the paper's lines is a door.
-    static let lineHeight: CGFloat = 30
+    /// A fact line's height: a line of `body20` and air enough that a white
+    /// answer never runs into the grey name under it (owner, 2026-12-22, of
+    /// a swap's slip at 30: "too busy … the white text blurs with the gray").
+    static let lineHeight: CGFloat = 38
     /// Torn off by hand: a degree off straight.
     static let tilt: Double = -1.2
     static let feedSeconds: Double = 1.2
