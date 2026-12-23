@@ -658,12 +658,15 @@ struct MovePrivateSentence<Head: View>: View {
     /// column, the words where a row's answer starts, at Move's list rung,
     /// the pick checked; this page drew its own smaller rows.
     private func listRow<Mark: View>(_ title: String, picked: Bool, @ViewBuilder mark: () -> Mark) -> some View {
-        HStack(spacing: MoveChoiceRowLabel.leadGap) {
-            mark().frame(width: MoveChoiceRowLabel.markSize)
+        // Under the pad's bubbles: the mark centred under theirs, the words
+        // where theirs start (2026-12-22; it stood 12 points left of both).
+        HStack(spacing: DS.Space.s3) {
+            mark().frame(width: MovePad.leadColumn)
             Text(verbatim: title).dsText(MoveSentence.choiceRung).foregroundStyle(DS.textPrimary).monospacedDigit()
             Spacer(minLength: DS.Space.s2)
             if picked { MoveMenuCheck() }
         }
+        .padding(.horizontal, MovePad.inset + MovePad.plateOutset)
         .frame(maxWidth: .infinity, minHeight: MoveSentence.listRowHeight, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityAddTraits(picked ? [.isSelected] : [])

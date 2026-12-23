@@ -567,6 +567,9 @@ struct MovePadSides: View {
             side(from)
             side(to)
         }
+        // In the paper's lines' edges, so their marks stand under the
+        // pad's marks above and their words in its column (2026-12-22).
+        .padding(.horizontal, MovePad.inset + MovePad.plateOutset)
     }
 
     private func side(_ s: Side) -> some View {
