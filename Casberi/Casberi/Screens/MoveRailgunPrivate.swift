@@ -871,6 +871,7 @@ final class RailgunMove {
                 }
                 if shielded == nil { notSeen(); return }
                 if Self.kept === self, steps.away != nil { steps.finishAway(); Self.kept = nil } else { steps.finish() }
+                HomeMoneyAsk.shared.wentPrivate(picked.symbol)
                 stage = .done(String(localized: "Private in about an hour."))
             case .takeBack where toPrivate && viaFresh:
                 guard let plan = transferPlan else { return }
@@ -1723,11 +1724,12 @@ struct MoveRailgunSentence<Head: View>: View {
     }
 
     @Environment(\.moveBack) private var back
+    @Environment(\.makesPrivate) private var makesPrivate
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// **RAILGUN'S DECK (prd §1927, as Earn's §1901).**
     private var deck: some View {
-        MoveReceiptDeck(title: move.mode == .swap ? String(localized: "Swap") : String(localized: "Send"),
+        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : move.mode == .swap ? String(localized: "Swap") : String(localized: "Send"),
                         inTray: inTray, backDisabled: move.acting, paper: open == nil && picking && !isDone, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before (prd §1911).

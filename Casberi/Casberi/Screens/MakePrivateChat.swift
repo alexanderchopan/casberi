@@ -9,18 +9,28 @@ import SwiftUI
 /// thread (Earns, How soon, Cost, Limits, Who you can pay) change those lines
 /// in place. Since 2026-12-18 the thread reads down: answered, it asks
 /// "Where should it go?" and the pocket opens under that, each card ending in
-/// its verb; a tap is your answer, and Send opens from the reply under it.
+/// its verb. Since 2026-12-23 that verb is the act: one tap opens the place's
+/// page, and the choices stand over the cards they change, not under them.
+///
+/// **ONE TAP FROM BASE (2026-12-23).** A token that can cross and go in with
+/// one signature (`Token.rides`) shows Privacy Pools at once; the other
+/// places take it on Ethereum, a reply away.
 ///
 /// No model writes these lines: they are `PrivatePlaces`' facts and the rates
 /// read live. Nothing is picked; places stand A–Z, and the one strictly ahead
 /// on the choice you tapped says so (`PrivatePlaces.best`).
 struct MakePrivateChat: View {
+    /// The page's name, and every page's it opens.
+    static var title: String { String(localized: "Make private") }
+
     /// One public token, as Move's From lists it.
     struct Token: Identifiable, Equatable {
         let id: String
         let symbol: String
         let network: String
         let onEthereum: Bool
+        /// Off Ethereum, and Privacy Pools takes it from there in one go.
+        var rides = false
         /// "$120", or the amount where there is no price.
         let figure: String
     }
@@ -62,8 +72,6 @@ struct MakePrivateChat: View {
         nonmutating set { PrivateCompare.shared.chat = newValue }
     }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The place you tapped: the thread answers it before Send opens.
-    @State private var aimed: PrivatePlaces.Place?
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }
 
     /// **THE POCKET OPENS WHEN IT HAS SOMETHING TO SAY (owner, 2026-12-17).**
@@ -71,12 +79,14 @@ struct MakePrivateChat: View {
     /// places that take it, each with its line. Shut too for a token off
     /// Ethereum or one no place takes: the thread says why.
     private var shown: [PrivatePlaces.Place] {
-        guard let token, token.onEthereum else { return [] }
+        guard let token else { return [] }
+        if token.rides { return [.pools] }
+        guard token.onEthereum else { return [] }
         return PrivatePlaces.takes(token.symbol, open: open)
     }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Make private"), inTray: true, back: leave, lines: { EmptyView() }, content: {
+        MoveReceiptDeck(title: Self.title, inTray: true, back: leave, lines: { EmptyView() }, content: {
             ScrollViewReader { reader in
                 MoveDeckScroll(spacing: DSBubble.gap) {
                     // **THE THREAD READS DOWN (owner, 2026-12-18: "is it
@@ -100,10 +110,15 @@ struct MakePrivateChat: View {
                         if !shown.isEmpty {
                             told(String(localized: "Where should it go?"))
                                 .padding(.top, DS.Space.s3)
-                            pocket.padding(.top, DS.Space.s2)
-                            // What the cards' lines answer, under the cards they change.
+                            // What the cards' lines answer, over the cards they
+                            // change: under them, it lay past the fold.
                             topics.padding(.top, DS.Space.s1)
-                            if let aimed { chose(aimed, token) }
+                            pocket.padding(.top, DS.Space.s1)
+                            if token.rides {
+                                told(String(localized: "The other places take it on Ethereum."))
+                                    .padding(.top, DS.Space.s3)
+                                reply(String(localized: "Move it to Ethereum")) { swap(token) }
+                            }
                         }
                     } else if reading && tokens.isEmpty {
                         DSTypingBubble()
@@ -117,43 +132,12 @@ struct MakePrivateChat: View {
                 .onChange(of: chosen) { _, now in
                     // A new answer asks the cards' first question again.
                     if now != nil { topic = nil }
-                    aimed = nil
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { reader.scrollTo("end", anchor: .bottom) }
-                }
-                // **A TAP ON A PLACE ADDS YOUR ANSWER AND ITS BUTTON BELOW (owner,
-                // 2026-12-20: "i thought it was broken").** The thread follows
-                // what it adds, once the new rows have laid out.
-                .onChange(of: aimed) { _, now in
-                    guard now != nil else { return }
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(120))
-                        withAnimation(reduceMotion ? nil : DS.Motion.standard) { reader.scrollTo("end", anchor: .bottom) }
-                    }
                 }
             }
         }, word: { EmptyView() })
         .animation(reduceMotion ? nil : ReceiveDeck.open, value: chosen)
         .animation(reduceMotion ? nil : DS.Motion.standard, value: topic)
-        .animation(reduceMotion ? nil : DS.Motion.standard, value: aimed)
-    }
-
-    /// Your answer, the place, then the act that opens Send with it filled.
-    @ViewBuilder private func chose(_ place: PrivatePlaces.Place, _ token: Token) -> some View {
-        yours(place.name).padding(.top, DS.Space.s3)
-        reply(String(localized: "Send \(token.symbol) to \(place.name)")) { go(place, token) }
-    }
-
-    /// What you said: on your side, quiet.
-    private func yours(_ words: String) -> some View {
-        Text(verbatim: words)
-            .dsText(.body20)
-            .foregroundStyle(DS.textPrimary)
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.quiet, in: DSBubble.says(yours: true))
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .transition(arrives)
-            .id(words)
     }
 
     // MARK: - The pocket
@@ -170,11 +154,7 @@ struct MakePrivateChat: View {
                                  line: figure ?? (ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check")),
                                  unread: figure == nil, held: held[place], first: i == 0,
                                  best: best?.place == place ? best?.word : nil,
-                                 aimed: aimed == place,
-                                 tap: {
-                                     DSHaptic.selection()
-                                     aimed = place
-                                 })
+                                 tap: { if let token { go(place, token) } })
                     // Each rises out of the pocket, from behind its front.
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 48)))
             }
@@ -198,7 +178,9 @@ struct MakePrivateChat: View {
     }
 
     @ViewBuilder private func after(_ token: Token) -> some View {
-        if !token.onEthereum {
+        if token.rides {
+            EmptyView()
+        } else if !token.onEthereum {
             told(String(localized: "Your \(token.symbol) is on \(token.network). To make it private, move it to Ethereum first."))
             reply(String(localized: "Move it to Ethereum")) { swap(token) }
         } else if PrivatePlaces.takes(token.symbol, open: open).isEmpty {
@@ -261,6 +243,9 @@ struct MakePrivateChat: View {
     var send: PrivatePlaces.Question?
     /// Make private's thread's choice, standing while a place's page opens.
     var chat: PrivatePlaces.Question?
+    /// Starfish's page was opened from the thread, so it keeps its name:
+    /// it stands in the sheet's own place, outside Move's page.
+    var starfish = false
 }
 
 /// **ONE COMPARISON, WHEREVER YOU START (2026-12-17).** Earns, How soon,
@@ -301,8 +286,6 @@ private struct PrivatePlaceCard: View {
     let first: Bool
     /// "Earns most", "Fastest", "Cheapest": this card leads on the choice.
     var best: String? = nil
-    /// You tapped it: its verb says so.
-    var aimed = false
     let tap: (() -> Void)?
     @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
     @ScaledMetric(relativeTo: .body) private var headHeight: CGFloat = 40
@@ -318,12 +301,14 @@ private struct PrivatePlaceCard: View {
         }
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         Group {
             if let tap {
                 Button(action: tap) { card }
                     .buttonStyle(PressSpring())
-                    .accessibilityHint(Text("Chooses \(place.name)"))
+                    .accessibilityHint(Text("Opens \(place.name)"))
             } else {
                 card
             }
@@ -338,7 +323,7 @@ private struct PrivatePlaceCard: View {
                 Text(verbatim: place.name)
                     .dsText(ReceivePlace<EmptyView>.nameRung)
                     .foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                     .minimumScaleFactor(0.75)
                 if let line {
                     Text(verbatim: line)
@@ -365,12 +350,11 @@ private struct PrivatePlaceCard: View {
             // already hold there, grey, as Send's To prints it.
             if tap != nil {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(verbatim: aimed ? String(localized: "Chosen") : String(localized: "Move in"))
+                    Text("Move in")
                         .dsText(.body20).fontWeight(.semibold)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                         .fixedSize()
-                        .contentTransition(.opacity)
                     if let held {
                         Text(verbatim: held)
                             .dsText(.label15).monospacedDigit()

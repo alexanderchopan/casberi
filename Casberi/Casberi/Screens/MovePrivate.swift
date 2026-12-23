@@ -76,6 +76,17 @@ struct MovePrivateSentence<Head: View>: View {
             if move.mode == .send, move.recipient == nil, move.tag == nil {
                 withAnimation(DS.Motion.standard) { open = .recipient }
             }
+            // Moving in, the keys, with Max on them, as Aztec's and Railgun's.
+            if move.mode == .deposit, move.amount.isEmpty {
+                withAnimation(DS.Motion.standard) { open = .amount }
+            }
+        }
+        // What Across keeps, once an amount stands.
+        .task(id: open == nil && move.stage == .ready ? move.crossingKey : nil) {
+            guard open == nil, move.crossingKey != nil else { return }
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await move.readCrossing()
         }
         // **THE ACCOUNT OPENS WHILE YOU TYPE (2026-11-27):** sending from
         // Privacy Pools on Ethereum, the engine opens and reads now, so Hold
@@ -93,17 +104,16 @@ struct MovePrivateSentence<Head: View>: View {
         // "shouldn't it have turned into a banner?").** The send goes on
         // under the toast; nothing on the sheet waits on you.
         .onChange(of: move.stage) { was, now in
-            if inTray, move.mode == .send, was == .opening, now == .preparing,
-               PrivateSendSteps.shared.sendAway(from: .privacyPools, landed: String(localized: "Sent from Privacy Pools")) {
+            if inTray, was == .opening, now == (move.mode == .send ? .preparing : .sending), stepAside() {
                 chrome.moveTray = false
             }
         }
         // Closed on a send still going: the toast says each step and the
         // row lands without the sheet (2026-11-27).
         .onDisappear {
-            guard move.busy, move.mode == .send else { return }
+            guard move.acting else { return }
             // Closed by hand before Face ID was done: behind the sheet too.
-            PrivateSendSteps.shared.sendAway(from: .privacyPools, landed: String(localized: "Sent from Privacy Pools"))
+            stepAside()
             let chrome = chrome, context = context
             move.watcher = { m in MovePrivateToast.say(m, chrome: chrome, context: context) }
             MovePrivateToast.say(move, chrome: chrome, context: context)
@@ -134,8 +144,9 @@ struct MovePrivateSentence<Head: View>: View {
             }
         }
         #endif
-        .task(id: move.mode) {
+        .task(id: "\(move.mode)|\(move.sourceChain)") {
             move.context = context
+            move.pickUpResume()
             await move.read()
             hidden = hiddenWords()
             #if DEBUG
@@ -206,6 +217,16 @@ struct MovePrivateSentence<Head: View>: View {
         }
     }
 
+    /// The move goes on behind its sheet, in or out.
+    @discardableResult private func stepAside() -> Bool {
+        let into = move.mode == .deposit
+        return PrivateSendSteps.shared.sendAway(from: .privacyPools,
+                                                landed: !into ? String(localized: "Sent from Privacy Pools")
+                                                    : move.origin == nil ? String(localized: "Moved into Privacy Pools")
+                                                    : String(localized: "On its way to Privacy Pools"),
+                                                subject: into ? StepSubject(name: "Privacy Pools", amount: figure, brand: "Privacy Pools") : nil)
+    }
+
     private var doneHash: String? {
         if case .done(let hash) = move.stage { return hash }
         return nil
@@ -226,7 +247,7 @@ struct MovePrivateSentence<Head: View>: View {
     }
 
     private var figure: String {
-        PrivateMoney.figure(PrivateMoney.baseUnits(move.amount, decimals: move.decimals) ?? "0", decimals: move.decimals, symbol: move.symbol)
+        PrivateMoney.figure(PrivateMoney.baseUnits(move.amount, decimals: move.decimals) ?? "0", decimals: move.decimals, symbol: move.word(move.symbol))
     }
 
     /// Ready to act: an amount, and switch on, an address.
@@ -256,7 +277,7 @@ struct MovePrivateSentence<Head: View>: View {
                     .accessibilityLabel(move.onEthereum ? Text("Your account, \(address)") : Text("This build's test account, \(address)"))
                     .accessibilityHint(Text("Copies the address"))
             }
-            MovePhrase(move.network.name, glue: String(localized: "on"))
+            MovePhrase(move.sourceName, glue: String(localized: "on"))
             MovePhrase(String(localized: "first."))
         case .nothingPrivate:
             MovePhrase(move.onEthereum ? String(localized: "Nothing private to send on Ethereum yet.")
@@ -397,8 +418,8 @@ struct MovePrivateSentence<Head: View>: View {
                         .foregroundStyle(note?.status == .approved ? DS.confirmInk
                                          : note?.status == .rejected ? DS.destructiveInk : DS.attentionInk)
                 }
-                if !hash.isEmpty, let link = URL(string: PrivateMoney.explorerTx(hash, chainId: move.network.chainId)) {
-                    let explorer = "Etherscan"
+                if !hash.isEmpty, let link = URL(string: PrivateMoney.explorerTx(hash, chainId: move.sourceChain)) {
+                    let explorer = PrivateMoney.explorerName(chainId: move.sourceChain)
                     Button { openURL(link) } label: {
                         Text("View on \(explorer)").dsText(.body20).foregroundStyle(DS.moveInk).frame(minHeight: 44)
                     }
@@ -566,7 +587,8 @@ struct MovePrivateSentence<Head: View>: View {
     /// Send's recipients.
     private var steps: [MoveDeckStep] {
         var out: [MoveDeckStep] = []
-        let token = MoveRowMark(token: move.symbol, network: MoveSentence.networkMark(chainId: move.network.chainId))
+        let sym = move.word(move.symbol)
+        let token = MoveRowMark(token: sym, network: MoveSentence.networkMark(chainId: move.sourceChain))
         if move.mode == .send {
             // **THE SENTENCE'S WORDS ARE THE LINES (prd §1931):** from, to,
             // the network it arrives on, the token, how much.
@@ -593,7 +615,7 @@ struct MovePrivateSentence<Head: View>: View {
         // Finishing an earlier send, its token and amount are fixed (prd §1988).
         let fixed = move.finishing != nil
         out.append(MoveDeckStep(id: "token", word: String(localized: "Token"), on: open == .token, answered: true,
-                                value: "\(move.symbol) · \(move.network.name)", mark: token) { if !fixed { toggle(.token) } })
+                                value: "\(sym) · \(move.sourceName)", mark: token) { if !fixed { toggle(.token) } })
         // **THE OPEN CHIP IS THE FIELD (prd §1989):** the figure in the unit
         // it is typed in, $ | token at its end, what it means under it.
         let typing = open == .amount
@@ -605,8 +627,8 @@ struct MovePrivateSentence<Head: View>: View {
                                     // **THE FIELD SHOWS WHAT WAS TYPED (2026-11-27, user: "i am
                                     // unable to enter a decimal point"):** `figure` rounds, so
                                     // "0." and "0.000" drew "0" and the keys looked dead.
-                                    : (move.amount.isEmpty ? (typing ? "0 \(move.symbol)" : nil)
-                                        : typing ? "\(MoveSentence.grouped(move.amount)) \(move.symbol)" : figure),
+                                    : (move.amount.isEmpty ? (typing ? "0 \(sym)" : nil)
+                                        : typing ? "\(MoveSentence.grouped(move.amount)) \(sym)" : figure),
                                 note: typing ? nil : ((move.isDollar ? move.dollarShort(move.symbol) : nil) ?? depositNote),
                                 accessory: flips ? AnyView(MoveUnitFlip(symbol: move.symbol, dollars: inDollars, tokens: move.amount, price: price) { setDollars($0) }) : nil,
                                 fieldNote: typing ? (text: amountLine.words, ink: amountLine.ink) : nil, warn: blocked != nil,
@@ -648,9 +670,24 @@ struct MovePrivateSentence<Head: View>: View {
                 if let hidden { hiddenLine(hidden) }
             } else {
                 line
+                if move.origin != nil { crossingFacts }
                 if let hidden { hiddenLine(hidden) }
             }
             // "Through Privacy Pools" is the sentence's own word now (prd §1929).
+        }
+    }
+
+    /// From Base or Robinhood: what Across keeps of it, or why it won't go.
+    @ViewBuilder private var crossingFacts: some View {
+        if let why = move.crossingFailure {
+            usdcShortLine(why)
+        } else if move.crossingKey != nil {
+            let fee = move.crossingFee.flatMap { PrivateMoney.numberUp($0, decimals: move.decimals, places: move.isDollar ? 2 : 6) }
+            MoveDeckFacts(title: String(localized: "This move"), facts: [
+                .init(name: String(localized: "Across keeps"),
+                      value: fee.map { String(localized: "about \($0) \(move.word(move.symbol))") } ?? String(localized: "Checking…"),
+                      lead: .brand("Across")),
+            ])
         }
     }
 
@@ -757,7 +794,7 @@ struct MovePrivateSentence<Head: View>: View {
         // Move's one token list (prd §1910, `move-token-grid-audit.py`), as
         // every other place's tokens are drawn.
         MoveTokenGrid(places: [MoveTokenPlace(id: "private", choices: symbols.map { token in
-            MoveTokenChoice(id: token, symbol: token, network: move.network.name, picked: token == move.symbol) {
+            MoveTokenChoice(id: token, symbol: move.word(token), network: move.sourceName, picked: token == move.symbol) {
                 withAnimation(DS.Motion.standard) {
                     // Another token starts empty: a figure typed for one
                     // is not an amount of another.
@@ -846,7 +883,7 @@ struct MovePrivateSentence<Head: View>: View {
         guard move.onEthereum else { return String(localized: "\(held) test ETH in this build's account") }
         // What moves in earns (prd §1563): the rate, read live, or nothing.
         let have = move.isDollar
-            ? move.dollarBalance.map { PrivateMoney.figure($0, decimals: 6, symbol: move.symbol) }.map { String(localized: "\($0) in your account") }
+            ? move.dollarBalance.map { PrivateMoney.figure($0, decimals: 6, symbol: move.word(move.symbol)) }.map { String(localized: "\($0) in your account") }
             : String(localized: "\(held) ETH in your account")
         let parts = [have, store.yieldLine(symbol: move.symbol)].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -874,7 +911,8 @@ struct MovePrivateSentence<Head: View>: View {
 
     private var amountLine: (words: String, ink: Color) {
         if move.isDollar, let short = move.dollarShort(move.symbol) { return (short, DS.attentionInk) }
-        let typedFigure = inDollars ? "$\(dollars.isEmpty ? "0" : dollars)" : "\(move.amount.isEmpty ? "0" : move.amount) \(move.symbol)"
+        let sym = move.word(move.symbol)
+        let typedFigure = inDollars ? "$\(dollars.isEmpty ? "0" : dollars)" : "\(move.amount.isEmpty ? "0" : move.amount) \(sym)"
         let other: String? = {
             guard let price, !move.isDollar, let units = Decimal(string: move.amount) else { return nil }
             if inDollars { return "\(move.amount) \(move.symbol)" }
@@ -883,14 +921,14 @@ struct MovePrivateSentence<Head: View>: View {
         let top = move.most.flatMap { PrivateMoney.number($0, decimals: move.decimals, places: tokenPlaces) }
         if let units = PrivateMoney.baseUnits(move.amount, decimals: move.decimals).flatMap({ Decimal(string: $0) }), units > 0 {
             if let most = move.most.flatMap({ Decimal(string: $0) }), units > most {
-                return (String(localized: "More than you can send · up to \(top ?? "0") \(move.symbol)"), DS.attentionInk)
+                return (String(localized: "More than you can send · up to \(top ?? "0") \(sym)"), DS.attentionInk)
             }
             if units < (Decimal(string: move.least) ?? 1) {
                 let least = PrivateMoney.number(move.least, decimals: move.decimals, places: tokenPlaces) ?? move.least
-                return (String(localized: "At least \(least) \(move.symbol)"), DS.attentionInk)
+                return (String(localized: "At least \(least) \(sym)"), DS.attentionInk)
             }
         }
-        let parts = [inDollars ? other : (other.map { "≈ \($0)" }), top.map { String(localized: "up to \($0) \(move.symbol)") }].compactMap { $0 }
+        let parts = [inDollars ? other : (other.map { "≈ \($0)" }), top.map { String(localized: "up to \($0) \(sym)") }].compactMap { $0 }
         return (parts.isEmpty ? typedFigure : parts.joined(separator: " · "), DS.textSecondary)
     }
 
@@ -990,13 +1028,14 @@ struct MovePrivateSentence<Head: View>: View {
     // MARK: - The foot
 
     @Environment(\.moveBack) private var back
+    @Environment(\.makesPrivate) private var makesPrivate
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var live: Bool { move.stage == .ready || failed }
 
     /// **PRIVACY POOLS' DECK (prd §1927, as Earn's §1901).**
     private var deck: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && move.stage == .ready, back: {
+        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && move.stage == .ready, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before (prd §1911).
                 open = nil; back?()
@@ -1209,7 +1248,7 @@ struct MovePrivateSentence<Head: View>: View {
             move.part.map { String(localized: "Proving \($0.0) of \($0.1)…") } ?? String(localized: "Proving…")
         case .sending:
             move.mode == .send ? (move.part.map { String(localized: "Sending \($0.0) of \($0.1)…") } ?? String(localized: "Sending…"))
-                : move.onEthereum ? String(localized: "Waiting for Ethereum…") : String(localized: "Waiting for Sepolia…")
+                : move.onEthereum ? String(localized: "Waiting for \(move.sourceName)…") : String(localized: "Waiting for Sepolia…")
         default: String(localized: "Send")
         }
     }
@@ -1283,11 +1322,11 @@ enum MovePrivateToast {
         // was deduped against. Holdings shows its note by its commitment.
         guard !hash.isEmpty else { return }
         let figure = PrivateMoney.figure(PrivateMoney.baseUnits(move.amount, decimals: move.decimals) ?? "0",
-                                         decimals: move.decimals, symbol: move.symbol)
+                                         decimals: move.decimals, symbol: move.word(move.symbol))
         let title = PrivateMoney.activityTitle(figure: figure,
                                                to: move.mode == .send ? (move.tag.map(ZkMoneyWire.display)
                                                    ?? (move.link != nil ? String(localized: "a link") : move.recipient.map(YourAccount.short))) : nil)
-        PrivateActivity.land(hash: hash, title: title, chainId: move.network.chainId, context: context)
+        PrivateActivity.land(hash: hash, title: title, chainId: move.sourceChain, context: context)
         // So its row can say when it arrived (prd §2054).
         if let tag = move.tag, let at = move.paidAt {
             ZkMoneyArrivals.shared.noteSent(tx: hash, to: at)

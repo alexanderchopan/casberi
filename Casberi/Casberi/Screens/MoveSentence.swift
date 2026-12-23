@@ -192,6 +192,7 @@ struct MoveSentence: View, Equatable {
     /// Send from your private ETH to a new claim link.
     private func goPrivateLink() {
         privateMove.mode = .send
+        privateMove.origin = nil
         do {
             try privateMove.payLink()
         } catch {
@@ -202,8 +203,10 @@ struct MoveSentence: View, Equatable {
         DSHaptic.selection()
     }
 
-    private func goPrivate(_ mode: PrivateMove.Mode) {
+    /// `origin`: moving in, the network it leaves when that is not Ethereum.
+    private func goPrivate(_ mode: PrivateMove.Mode, from origin: Op.Network? = nil) {
         privateMove.mode = mode
+        privateMove.origin = mode == .deposit ? origin : nil
         // **A TAG GOES AS A TAG (prd §1874).** Its deposit address was handed
         // over as a plain address, where ETH could be picked and paid to an
         // address that takes dollars only. The private sentence asks for a
@@ -215,7 +218,9 @@ struct MoveSentence: View, Equatable {
         }
         // Moving in, the token picked in Send is the one Privacy Pools takes
         // (2026-12-17: USDC picked opened on ETH).
-        if mode == .deposit, let picked = with?.token.symbol.uppercased(),
+        // Off Ethereum its dollar arrives as USDC, whatever it is called there.
+        let taken = origin != nil && with?.token.contract != nil ? "USDC" : with?.token.symbol.uppercased()
+        if mode == .deposit, let picked = taken,
            picked == "ETH" || PrivateMove.isDollar(picked), picked != privateMove.symbol {
             privateMove.pick("", of: picked)
         }
@@ -234,6 +239,11 @@ struct MoveSentence: View, Equatable {
             if aztecMove === AztecMove.kept { aztecMove = AztecMove(); fresh = true }
             aztecMove.mode = mode
             aztecMove.recipient = mode == .send ? recipient : nil
+            // Moving in, the token picked is the one Aztec's page opens on
+            // (2026-12-23: ETH picked in Make private opened on USDC).
+            if mode == .deposit, let picked = with?.token.symbol.uppercased(), AztecMove.takes(picked) {
+                aztecMove.pick(picked)
+            }
             if fresh { let m = aztecMove; Task { await m.read() } }
         }
         withAnimation(DS.Motion.standard) { open = nil; aztecMode = mode }
@@ -986,6 +996,28 @@ struct MoveSentence: View, Equatable {
         var d = Draft(verb: .send, network: Op.ethereum, networkPicked: true, amount: "", inDollars: true,
                       withID: withID, buy: nil, buyOn: nil, to: "", at: Date())
         if withID == nil { d.symbol = sym }
+        d.privateOnly = true
+        return d
+    }
+
+    /// A token put in the Private pocket on Move's screen (`PocketEnvelope`):
+    /// the thread, that token answered.
+    static func pocketDraft(_ t: PocketEnvelope.Token) -> Draft {
+        var d = Draft(verb: .send, network: t.network, networkPicked: true, amount: "", inDollars: true,
+                      withID: t.withID, buy: nil, buyOn: nil, to: "", at: Date())
+        d.privateOnly = true
+        return d
+    }
+
+    /// **WHAT ARRIVED, ANSWERED, WHERE IT ARRIVED (2026-12-23).** Home's
+    /// ask names a token and its network; off Ethereum the thread opened
+    /// asking which token, as if nothing had been said. A network Move does
+    /// not know opens it asking.
+    static func arrivalDraft(_ a: MoneyArrival) -> Draft {
+        guard let net = Op.networks.first(where: { !$0.isTest && $0.name == a.network }) else { return makePrivateDraft() }
+        var d = Draft(verb: .send, network: net, networkPicked: true, amount: "", inDollars: true,
+                      withID: nil, buy: nil, buyOn: nil, to: "", at: Date())
+        d.symbol = a.symbol
         d.privateOnly = true
         return d
     }
@@ -1878,6 +1910,11 @@ struct MoveSentence: View, Equatable {
                                 ratesReading: chatRatesReading)
                     .transition(.opacity)
                     .task {
+                        // Whether Privacy Pools knows this account, which a
+                        // move in from Base or Robinhood needs.
+                        if !DemoMode.isActive, PrivateMove.available { _ = await RoundUpsFirstMove.shared.isRegistered(account) }
+                    }
+                    .task {
                         chatRatesReading = true
                         await PrivateMoneyStore.shared.readYield(including: .ethereum)
                         chatRatesReading = false
@@ -1917,6 +1954,7 @@ struct MoveSentence: View, Equatable {
         .environment(\.moveBack, {
             withAnimation(DS.Motion.standard) { backToMenu() }
         })
+        .environment(\.makesPrivate, privateOnly)
         .animation(DS.Motion.standard, value: privateMode)
         .animation(DS.Motion.standard, value: aztecMode)
         .animation(DS.Motion.standard, value: railgunOpen)
@@ -3712,8 +3750,18 @@ struct MoveSentence: View, Equatable {
         .sorted { ($0.1.usd ?? -1) > ($1.1.usd ?? -1) }
         .map { n, h in
             MakePrivateChat.Token(id: "\(n.chainId)|\(h.id)", symbol: h.token.symbol, network: n.name, onEthereum: n == Op.ethereum,
-                                  figure: h.usd.map { Self.money($0, whole: true) } ?? Op.spoken(left(h), decimals: h.token.decimals))
+                                  rides: Self.rides(h.token, from: n, account: account), figure: h.usd.map { Self.money($0, whole: true) } ?? Op.spoken(left(h), decimals: h.token.decimals))
         }
+    }
+
+    /// **INTO PRIVACY POOLS STRAIGHT FROM BASE OR ROBINHOOD (2026-12-23).**
+    /// ETH or the network's dollar, one signature (`PrivateMove.origin`).
+    /// Only for an account Privacy Pools knows: its first move in must be
+    /// signed on Ethereum itself, by the account.
+    static func rides(_ token: Op.Token, from net: Op.Network, account: String) -> Bool {
+        guard PrivateMove.available, DemoMode.isActive || RoundUpsFirstMove.shared.registered.contains(account.lowercased()) else { return false }
+        if token.contract == nil { return PrivateBridge.carries(.eth, from: net.chainId) }
+        return token.contract?.lowercased() == Op.dollar(on: net).contract?.lowercased() && PrivateBridge.carries(.dollar, from: net.chainId)
     }
 
     /// The same tokens as Send's list draws them: by network, the richest
@@ -3795,11 +3843,11 @@ struct MoveSentence: View, Equatable {
         chatPick(t)
         switch place {
         case .aztec: goAztec(.deposit)
-        case .pools: goPrivate(.deposit)
+        case .pools: goPrivate(.deposit, from: network.chainId == Op.ethereum.chainId ? nil : network)
         case .railgun: goRailgun(.deposit, contract: with?.token.contract)
         case .starfish:
             DSHaptic.selection()
-            withAnimation(DS.Motion.standard) { open = nil; chrome.moveStarfish = t.symbol }
+            withAnimation(DS.Motion.standard) { open = nil; PrivateCompare.shared.starfish = true; chrome.moveStarfish = t.symbol }
         case .tacit where t.symbol.uppercased() == "ETH":
             sendToTacitPool()
         case .tacit:
@@ -3858,7 +3906,8 @@ struct MoveSentence: View, Equatable {
     private func chatRead(_ symbol: String?) -> PrivatePlaces.Read {
         let pools = ReceiveWords.Pools.current
         let store = PrivateMoneyStore.shared
-        let sym = (symbol ?? "").uppercased()
+        // Robinhood's dollar goes in as USDC.
+        let sym = (symbol ?? "").uppercased() == "USDG" ? "USDC" : (symbol ?? "").uppercased()
         let rate: Double? = DemoMode.isActive
             ? (sym == "ETH" ? pools.ethRate : PrivateMove.isDollar(sym) ? pools.usdcRate : nil)
             : store.yieldRate(symbol: sym)
@@ -7404,7 +7453,7 @@ struct MoveSentence: View, Equatable {
             if starfishHere {
                 toRow("Starfish", sub: privateLine(.starfish, base: "Tacit", picked: picked, comparing: comparing), trailing: placeFigure(starfishUSD), image: "brand-tacit") {
                     DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { open = nil; chrome.moveStarfish = picked ?? "ETH" }
+                    withAnimation(DS.Motion.standard) { open = nil; PrivateCompare.shared.starfish = false; chrome.moveStarfish = picked ?? "ETH" }
                 }
             }
             // **PUBLIC (user, 2026-12-07):** your own account, under its own
@@ -11078,7 +11127,7 @@ struct MoveSentence: View, Equatable {
         let n = ride.keep
         PrivateMoneyStore.shared.add(.init(commitment: n.commitment, label: n.label, labelHash: n.labelHash, symbol: n.symbol,
                                            amount: n.amount, decimals: n.decimals, chainId: n.chainId, tx: tx ?? "", at: Date(),
-                                           status: .waiting, root: n.root, share: n.share))
+                                           status: .waiting, root: n.root, share: n.share, until: n.until, from: n.from))
         if let tx, let context {
             PrivateActivity.land(hash: tx, title: PrivateMoney.roundUpsTitle(figure: ride.figure), chainId: n.chainId, context: context)
         }

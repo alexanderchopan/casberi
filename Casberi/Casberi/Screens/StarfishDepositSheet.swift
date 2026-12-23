@@ -64,7 +64,7 @@ struct StarfishDepositSheet: View {
     private var tooMuch: Bool { (pay.map { stables[$0.symbol] != nil } ?? (held != nil)) && (typed ?? 0) > most + 1e-12 && (typed ?? 0) > 0 }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: starfish.depositBusy,
+        MoveReceiptDeck(title: PrivateCompare.shared.starfish ? MakePrivateChat.title : String(localized: "Send"), inTray: true, backDisabled: starfish.depositBusy,
                         paper: open == nil, back: {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }

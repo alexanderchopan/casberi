@@ -767,7 +767,7 @@ awk '/var body: some View \{/,/^    }/' Casberi/Casberi/Screens/ReceivePlaces.sw
 # address is asked fresh at sending; USDC alone, inside zk.money's limits;
 # a deposit address is paid out, never balance to balance.
 PM="Casberi/Casberi/Model/PrivateMove.swift"
-awk '/private func goPrivate\(_ mode: PrivateMove.Mode\) \{/,/^    }/' "$SEND" > "$TMP/gopriv.txt"
+awk '/private func goPrivate\(_ mode: PrivateMove.Mode, from origin/,/^    }/' "$SEND" > "$TMP/gopriv.txt"
 grep -q 'if mode == .send, paysZkMoney {' "$TMP/gopriv.txt" \
   && grep -q 'privateMove.pay(tag: privateMove.onEthereum ? ZkMoneyWire.tag(resolved?.name ?? "") : nil)' "$TMP/gopriv.txt" \
   && ! grep -q 'privateMove.recipient = mode == .send ? resolved?.address : nil' "$TMP/gopriv.txt" \

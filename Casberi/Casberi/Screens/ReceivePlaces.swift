@@ -26,6 +26,9 @@ struct ReceivePlaces: View {
     /// Make private, on Public's pocket: the money it acts on (Move's
     /// screen, owner 2026-12-17). Nil draws none.
     var makePrivate: (() -> Void)? = nil
+    /// One of Public's tokens, put in Private (`PocketEnvelope`).
+    var putPrivate: ((PocketEnvelope.Token) -> Void)? = nil
+    @State private var envelope = PocketEnvelope()
 
     /// The pockets' totals as last shown, while a move between them rolls
     /// to the new ones, and what Private says came in (`PocketMove`).
@@ -148,8 +151,16 @@ struct ReceivePlaces: View {
                                  let figure = String(MoneyArrival.plus(usd))
                                  return pocketSettled ? ReceiveCardNews(words: figure, ink: DS.textSecondary)
                                      : ReceiveCardNews(words: figure + " · " + String(localized: "just now"), ink: DS.confirmInk)
-                             })
-            } }
+                             },
+                             cue: envelope.held == nil ? nil
+                                 : ReceiveCardNews(words: String(localized: "Drop it here"), ink: envelope.over ? DS.moveInk : DS.textSecondary))
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { envelope.pocket = $0 }
+            // The pocket answers the token over it.
+            .scaleEffect(envelope.over && !reduceMotion ? 1.02 : 1, anchor: .bottom)
+            .animation(reduceMotion ? nil : DS.Motion.standard, value: envelope.over)
+            .animation(reduceMotion ? nil : DS.Motion.standard, value: envelope.held)
+            }
             let nowhere = networks.isEmpty
             ReceivePocket {
             ReceiveCard(id: "public", name: "Safe", mark: "brand-safe",
@@ -167,7 +178,10 @@ struct ReceivePlaces: View {
                 if !nowhere { ReceivePlace(facts: facts(.public)) }
             }
             ReceiveTitleCard(String(localized: "Public"), figure: pocketFrom?.publicUSD ?? home?.publicUSD, deal: deal("publicTitle"),
-                             act: makePrivate.map { (String(localized: "Make private"), $0) })
+                             act: makePrivate.map { (String(localized: "Make private"), $0) },
+                             beside: privateShown && !envelope.tokens.isEmpty ? putPrivate.map { put in
+                                 AnyView(PocketTokens(envelope: envelope, put: put))
+                             } : nil)
             }
             .padding(.top, privateShown ? DS.Space.s3 : 0)
         }
@@ -190,6 +204,7 @@ struct ReceivePlaces: View {
         }
         // Money that lands while the deck shows brings its card up (spec item 5).
         .task { await watchArrivals() }
+        .task { await readTokens() }
         .task(id: MoveMenuFigures.shared.home) { await playPocketMove(MoveMenuFigures.shared.home) }
     }
 
@@ -198,6 +213,24 @@ struct ReceivePlaces: View {
     private func stays() async -> Bool {
         if behindMove { try? await Task.sleep(for: .seconds(2)) }
         return !Task.isCancelled
+    }
+
+    /// Public's tokens: what Move last read, at once; else read now, once
+    /// you have stayed.
+    private func readTokens() async {
+        guard putPrivate != nil else { return }
+        if let warm = YourAccountTokens.warmReading(account, within: YourAccountTokens.shownLife) {
+            envelope.load(account, held: warm.held)
+            return
+        }
+        guard await stays() else { return }
+        var found: [Int: [YourAccountTokens.Held]] = [:]
+        await withTaskGroup(of: (Int, [YourAccountTokens.Held]?).self) { group in
+            for net in networks { group.addTask { @MainActor in (net.chainId, await YourAccountTokens.readShared(account, on: net)) } }
+            for await (id, held) in group { found[id] = held }
+        }
+        guard !Task.isCancelled else { return }
+        withAnimation(reduceMotion ? nil : DS.Motion.standard) { envelope.load(account, held: found) }
     }
 
     // MARK: - Copy

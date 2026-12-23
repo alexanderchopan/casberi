@@ -81,7 +81,7 @@ struct MoveTrayPresenter: ViewModifier {
                               YourAccountFirstOpen.walked(yours)
                               chrome.walkClosed += 1
                           }
-                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; chrome.moveStarfishMove = false; chrome.moveStarfishForce = nil; chrome.moveStarfishLink = nil; chrome.moveStarfishOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
+                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; PrivateCompare.shared.starfish = false; chrome.moveStarfishMove = false; chrome.moveStarfishForce = nil; chrome.moveStarfishLink = nil; chrome.moveStarfishOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
             MoveTray()
                 .environment(chrome)
                 .environment(route)
@@ -174,6 +174,18 @@ struct MoveTrayPresenter: ViewModifier {
             NSLog("[Casberi] movePrivately: raised %@", mode == .send ? "send" : "deposit")
             chrome.movePrivately = mode
             chrome.moveTray = true
+        }
+        // `-makePrivate YES|<SYMBOL>[:<network>]` opens Make private's thread,
+        // asking or with that token answered, as Home's ask does.
+        .task {
+            guard let raw = UserDefaults.standard.string(forKey: "makePrivate"), !raw.isEmpty else { return }
+            try? await Task.sleep(for: .seconds(1))
+            NSLog("[Casberi] makePrivate: raised %@", raw)
+            let parts = raw.split(separator: ":").map(String.init)
+            chrome.moveDraft = raw.uppercased() == "YES" || raw == "1" ? MoveSentence.makePrivateDraft()
+                : MoveSentence.arrivalDraft(MoneyArrival(symbol: parts[0], usd: 0, newest: .now, first: false,
+                                                                      from: nil, network: parts.count > 1 ? parts[1] : "Ethereum"))
+            MoveMenu.pick(.send, chrome)
         }
         // `-moveRailgun in|back` raises Railgun's sentence (prd §1721): `in`
         // as a non-ETH/USDC token sent to your private balance on Ethereum,

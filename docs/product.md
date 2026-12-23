@@ -173,8 +173,11 @@ One scroll and the only root.
   own come back after a week, or once money arrives, because until then losing
   the phone loses the money; Settings keeps saying "Not backed up". Any other
   stays away until it has something new to say.
-- **Make private** is asked once, the same way, when public money arrives on
-  Ethereum. It stays until answered, put off or swiped away.
+- **Make private** is asked once, the same way, when public money arrives,
+  and opens the thread with that token answered on the network it arrived on. It
+  stays until you put it off, swipe it away, or that token goes private or is
+  spent, across launches (2026-12-23: it was lost at the next launch, and by a
+  tap that only looked).
 - **The bubbles are the rest of Home:** what your money did today, or the last day
   it did something ("$143 spent today", over "Transactions"), Rounded up,
   Following, Linked, Watchlist and Risks. Each says one fact as a sentence and
@@ -256,19 +259,20 @@ Make private and Bridge live inside those pages.
   To is the one search (2026-12-07).
 - **Make private opens the Private pocket, never a verb (2026-12-17).**
   People who want "my USDC, private" do not think of Send, and could not
-  tell the places apart. Four doors open one page: Make private on Move's
+  tell the places apart. Five doors open one page: Make private on Move's
   Public pocket (the money it acts on), on a token's page and its long press,
-  and a reply under Home's balance when public money arrives on Ethereum.
+  a reply under Home's balance when public money arrives, and the pockets
+  themselves (below). Every page it opens keeps the title "Make private".
   The page leads with your Private pocket, shut: its name and total;
   under it Casberi asks what you want to make private, and your tap on a
   public token is your answer (the doors that know the token answer it for
   you). The places that take it rise out of the pocket, each saying under
   its name what it earns ("Earns nothing", "Earns 2.0% in Aave"). Choices
-  right under the cards (Earns, How soon, Cost, Limits, Who you can pay)
+  right over the cards (Earns, How soon, Cost, Limits, Who you can pay)
   change those lines in place, so the page never grows. Places stand A–Z, nothing is called best, and a figure
   not read says "Not read". A tap on a place opens its own page with the
-  token in hand, and its back returns to the pocket. A token on Base or
-  Robinhood answers "Swap it to Ethereum": Swap opens on the same token on
+  token in hand and the keys up, Max on them, and its back returns to the
+  pocket. Any other token on Base or Robinhood answers "Swap it to Ethereum": Swap opens on the same token on
   Ethereum, and once that swap lands its receipt (or a toast, if the sheet
   has closed) offers Make private with the token answered. The facts are the move-in ones
   (`PrivatePlaces`), not Receive's. Send and Earn are unchanged for anyone
@@ -295,9 +299,20 @@ Make private and Bridge live inside those pages.
   it asks "Where should it go?" and the places open under it, each card
   ending in Move in and what you hold there; the one strictly ahead on the
   chip you tapped says so (Earns most, Fastest, Cheapest; nothing when any
-  figure is unread, a tie, or Limits and Who you can pay). A tap is your
-  answer, and Send opens from the reply under it ("Send USDC to Privacy
-  Pools").
+  figure is unread, a tie, or Limits and Who you can pay). Move in is the act:
+  one tap opens the place (2026-12-23, over a second reply that opened it).
+  **From Base or Robinhood in one go (2026-12-23):** ETH, or the network's
+  dollar, goes into Privacy Pools with one signature where it is. Across fills
+  the deposit on Ethereum; its fee (about $0.50 when measured) comes out of the
+  amount and is shown before the hold. Closing the app changes nothing: it
+  lands whole, or Across returns it to the network it left and Activity says
+  so. An account Privacy Pools does not know yet makes its first move from
+  Ethereum, and the other places take it there too, a reply away. This is
+  Yours over speed: no server of Casberi's carries it.
+  **The pockets are the control (2026-12-23, "the envelope"):** on Move your
+  richest public tokens stand on the Public pocket's front. Hold one, carry it
+  to Private and let go, or just tap it: the thread opens with it answered.
+  Nothing moves until you hold to send.
 - **Move's cards stand whole at large type (2026-12-22, #691).** From extra
   large the verbs are lower (56pt, not 84), and at the largest ordinary size
   the word "Receive" goes, so "Make private" is never cut through by the verbs

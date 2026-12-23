@@ -423,7 +423,7 @@ use "$FRESHV" 'needs a little private ETH to move' "the line no longer says a US
 # restoring line.
 use "$MOVE" 'return suggested(symbol: dollar, ladder: dollarLadder(dollar)) {' "a dollar's amounts no longer offer what others deposit, or lost the ladder"
 use "$MOVE" 'PrivateMoney.choices(balance: held, reserve: "0", decimals: 6, ladder: $0, minimum: floor)' "a dollar's amounts do not start at its pool's minimum"
-use "$MOVE" 'PrivateMoney.ladder(PrivateMoney.usdcLadder, from: dollars[dollar]?.minimum ?? "0", decimals: 6, places: 2)' "a dollar's first step is a round number over the pool's minimum, not the minimum (prd §1694)"
+use "$MOVE" 'PrivateMoney.ladder(PrivateMoney.usdcLadder, from: leastIn(dollar) ?? "0", decimals: 6, places: 2)' "a dollar's first step is a round number over the pool's minimum, not the minimum (prd §1694)"
 use "$MOVE" 'let hash = try await PrivateOnEthereum.send(token: token, amount: value, to: to,' "a private send on Ethereum ignores the token or the recipient"
 use "$MOVE" 'balanceToBalance: tag == nil && balanceToBalance == true' "a private send on Ethereum ignores the recipient's private account (a zk.money tag is paid as an address, §1874)"
 use "$ETH" 'let spend = balanceToBalance ? try await engine.prepareTransfer(tokenId: token, amount: hex, to: to)' "balance to balance is not a transfer inside the pool"

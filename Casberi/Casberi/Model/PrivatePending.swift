@@ -48,8 +48,12 @@ final class PrivatePending {
     /// Asks the chain about each operation still out. Run after the pool's
     /// notes were read, so a note that landed is already in the store.
     func resolve(context: ModelContext?) async {
-        guard !ops.isEmpty, !DemoMode.isActive else { return }
+        guard !DemoMode.isActive else { return }
         let store = PrivateMoneyStore.shared
+        if let context {
+            for n in store.takeCameBack() { PrivateActivity.landCameBack(n, rates: store.rates, context: context) }
+        }
+        guard !ops.isEmpty else { return }
         for op in ops {
             guard !Task.isCancelled else { return }
             guard let net = YourAccountOp.networks.first(where: { $0.chainId == op.chainId }),

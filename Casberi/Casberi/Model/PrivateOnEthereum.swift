@@ -541,15 +541,18 @@ enum PrivateOnEthereum {
         /// What the network it leaves from spends, a bridged ride's input
         /// (prd §1574): the budget and Across's fee; nil on Ethereum.
         var spends: String? = nil
+        /// What a bridged ride's deposit takes on Ethereum: `spends` less Across's fee.
+        var arrives: String? = nil
     }
 
     /// **A DEPOSIT A BRIDGE PAYS (prd §1574):** the ppUSDC router's call for
     /// `budget` of USDC arriving on Ethereum, proved now with the bridge's
     /// headroom, no approvals. An account not registered on Ethereum is told
     /// so: the keystore takes its viewing key only from the account itself.
-    static func bridgedDeposit(budget: String) async throws
+    /// ETH into ppETH, the budget its value (2026-12-23).
+    static func bridgedDeposit(_ asset: YourAccountAcross.Asset = .dollar, budget: String) async throws
         -> (router: String, data: [UInt8], note: PrivateMoney.Note, figure: String) {
-        guard let pool = network.yield.first(where: { !$0.native }), let hex = PrivateMoney.hex(budget) else { throw Failure.noPool }
+        guard let pool = asset == .eth ? network.yieldPool(for: PrivateMove.eth) : network.yield.first(where: { !$0.native }), let hex = PrivateMoney.hex(budget) else { throw Failure.noPool }
         let account = try PrivateRootKey.ensure()
         let d = try await PrivacyEngine.exclusive {
             _ = try await open(account, reason: nil)
@@ -557,10 +560,10 @@ enum PrivateOnEthereum {
             guard try await engine.isRegistered().registered else {
                 throw YourAccountChain.Failure(message: String(localized: "Make one private deposit on Ethereum first"))
             }
-            return try await engine.prepareBridgedYieldDeposit(tokenId: pool.underlying, budget: hex)
+            return try await engine.prepareBridgedYieldDeposit(tokenId: asset == .eth ? PrivateMove.eth : pool.underlying, budget: hex)
         }
         guard d.tx.to.lowercased() == pool.router.lowercased(), d.share.lowercased() == pool.share.lowercased(),
-              PrivateMoney.decimal(hex: d.tx.value) == "0", let data = SafeABI.hexBytes(d.tx.data) else { throw Failure.noPool }
+              PrivateMoney.decimal(hex: d.tx.value) == (asset == .eth ? budget : "0"), let data = SafeABI.hexBytes(d.tx.data) else { throw Failure.noPool }
         let note = PrivateMoney.Note(commitment: d.commitment, label: d.label, labelHash: d.labelHash, symbol: pool.symbol,
                                      amount: PrivateMoney.decimal(hex: d.shares), decimals: pool.shareDecimals, chainId: network.chainId,
                                      tx: "", at: Date(), status: .waiting, root: account, share: pool.share)

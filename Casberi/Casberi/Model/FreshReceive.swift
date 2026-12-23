@@ -883,6 +883,24 @@ enum PrivateActivity {
         NSLog("privateMove| landed aztec | %@", title)
     }
 
+    /// A deposit Across never made (2026-12-23): it gives the money back on
+    /// the network it left. No transaction is known: the row opens the account.
+    @MainActor static func landCameBack(_ note: PrivateMoney.Note, rates: [String: String], context: ModelContext) {
+        let ref = PrivateMoney.activityPrefix + "came-back-" + note.commitment.lowercased()
+        let existing = (try? context.fetchCount(FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref }))) ?? 0
+        guard existing == 0 else { return }
+        let worth = PrivateMoney.worth(note, rates: rates)
+        let figure = PrivateMoney.figure(worth.amount, decimals: worth.decimals, symbol: note.symbol)
+        let title = String(localized: "\(figure) didn't go private. Across returns it on \(PrivateMoney.network(note.from ?? 1))")
+        // The account it comes back to, on that network's explorer.
+        let door = PrivateMoney.explorerTx("", chainId: note.from ?? 1).replacingOccurrences(of: "/tx/", with: "/address/")
+            + (PrivateOnEthereum.owner ?? "")
+        let thing = Thing(kind: .link, title: title, content: door, source: "Wallet", capturedAt: .now, sourceRef: ref)
+        context.insert(thing)
+        keep(Unsaved.Row(ref: ref, title: title, content: door, at: thing.capturedAt), in: context)
+        NSLog("privateMove| came back | %@", title)
+    }
+
     /// A payment in on Aztec (prd §1961): known only as the balance rising,
     /// so it has no transaction to open; keyed by the moment it was seen.
     static func landAztecReceived(title: String, context: ModelContext) {

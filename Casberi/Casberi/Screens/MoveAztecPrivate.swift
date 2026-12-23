@@ -512,6 +512,9 @@ final class AztecMove {
     var toAztec: Bool { recipient.map(AztecAddressText.isAztec) ?? false }
     var toEthereum: Bool { recipient.map(PrivateMoney.isAddress) ?? false }
 
+    /// Whether Aztec takes this token from your public account.
+    static func takes(_ symbol: String) -> Bool { ["ETH", "USDC", "WETH"].contains(symbol) }
+
     /// Picks the token; the typed amount stays.
     func pick(_ symbol: String) {
         self.symbol = symbol
@@ -558,9 +561,11 @@ final class AztecMove {
         }
         #endif
         if DemoMode.isActive {
+            // Moving in, the token picked stands here too (2026-12-23).
             holdings = [Holding(symbol: "USDC", units: "25000000")]
-            symbol = "USDC"
-            if amount.isEmpty { amount = "2" }
+                + (mode == .deposit ? [Holding(symbol: "ETH", units: "40000000000000000")] : [])
+            keepPick()
+            if amount.isEmpty, mode == .send { amount = "2" }
             // The demo's cost is a sample, as Railgun's demo fee is (prd §1700y).
             prices = ["USDC": 1, "ETH": 3000, "WETH": 3000, "AZTEC": 0.0124]
             feePerL2Gas = 2_186_613_113_685
@@ -816,6 +821,7 @@ final class AztecMove {
                     // Counted against the key's day (prd §1922).
                     if let moved { ShieldKey.noteMoved(moved) }
                     if Self.kept === self, steps.away != nil { steps.finishAway(); Self.kept = nil } else { steps.finish() }
+                    HomeMoneyAsk.shared.wentPrivate(symbol)
                     stage = .done(sent.transaction)
                     break
                 }
@@ -824,6 +830,7 @@ final class AztecMove {
                     self.stage = .working(words)
                 }
                 steps.finish()
+                HomeMoneyAsk.shared.wentPrivate(symbol)
                 stage = .done(sent.transaction)
             case .send:
                 guard let recipient, toAztec || toEthereum else { return }
@@ -1551,11 +1558,12 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     }
 
     @Environment(\.moveBack) private var back
+    @Environment(\.makesPrivate) private var makesPrivate
 
     /// **AZTEC'S DECK (prd §1927, as Earn's §1901):** the steps on Home's
     /// panel, the list or Move's keys under them, the foot's word held to act.
     private var deck: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && live, back: {
+        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && live, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before (prd §1911).
                 open = nil; back?()

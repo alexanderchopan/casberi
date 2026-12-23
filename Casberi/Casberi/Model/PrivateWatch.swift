@@ -349,6 +349,7 @@ enum PrivateWatch {
         let known = Set(PrivateRootKey.roots().map(\.id).filter(PrivateRootKey.found))
         await restoreNotes()
         let soon = !PrivatePending.shared.ops.isEmpty || FreshReceive.shared.entries.contains(where: \.isSent)
+            || PrivateMoneyStore.shared.notes.contains { $0.until != nil }
         if force || Date().timeIntervalSince(lastFound) > (soon ? findEverySoon : findEvery) {
             lastFound = Date()
             for root in known.sorted() {

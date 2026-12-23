@@ -46,6 +46,10 @@ enum PrivateMoney {
         /// `amount` is SHARES at `decimals` (18), and what it is worth in
         /// `symbol` is `worth(_:rates:)`. Nil for a plain note (Sepolia).
         var share: String? = nil
+        /// A deposit a bridge carries (2026-12-23): when Across stops trying,
+        /// and the network it left. Cleared once the pool shows the note.
+        var until: Date? = nil
+        var from: Int? = nil
         var id: String { commitment }
     }
 
@@ -182,15 +186,30 @@ enum PrivateMoney {
     /// total (test money states its quantity, never dollars, §949).
     static let testnets: Set<Int> = [11_155_111]
 
-    /// A private move's transaction on its network's Etherscan.
+    /// A private move's transaction on its network's explorer.
     static func explorerTx(_ hash: String, chainId: Int) -> String {
-        (chainId == 1 ? "https://etherscan.io/tx/" : "https://sepolia.etherscan.io/tx/") + hash
+        switch chainId {
+        case 1: "https://etherscan.io/tx/" + hash
+        case 8453: "https://basescan.org/tx/" + hash
+        case 4663: "https://robinhoodchain.blockscout.com/tx/" + hash
+        default: "https://sepolia.etherscan.io/tx/" + hash
+        }
+    }
+
+    /// That explorer's name.
+    static func explorerName(chainId: Int) -> String {
+        switch chainId {
+        case 8453: "Basescan"
+        case 4663: "Blockscout"
+        default: "Etherscan"
+        }
     }
 
     static func network(_ chainId: Int) -> String {
         switch chainId {
         case 1: "Ethereum"
         case 8453: "Base"
+        case 4663: "Robinhood"
         case 11_155_111: "Sepolia"
         default: "Chain \(chainId)"
         }

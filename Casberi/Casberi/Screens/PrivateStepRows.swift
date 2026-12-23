@@ -508,10 +508,13 @@ struct MoveStepCapsule: View {
             if let why { chrome.flash(why, tone: .failure, seconds: 6) }
         } else if steps.awayFrom == .privacyPools {
             // Privacy Pools keeps no sentence: its Send again, the
-            // reason said once more (the review of 2026-11-27).
+            // reason said once more (the review of 2026-11-27). A move in
+            // opens as it was typed (2026-12-23).
             let why = run.reason
             withAnimation(DS.Motion.standard) { steps.clearAway() }
-            chrome.movePrivately = .send
+            PrivateMove.resume = PrivateMove.failedIn
+            PrivateMove.failedIn = nil
+            chrome.movePrivately = PrivateMove.resume == nil ? .send : .deposit
             chrome.moveTray = true
             if let why { chrome.flash(why, tone: .failure, seconds: 6) }
         } else {
@@ -558,6 +561,10 @@ struct MoveStepCapsule: View {
         case .tacitSwap:
             return SlipHead(title: subject.name, line: String(localized: "Privately on Tacit"), stamp: String(localized: "Swapped"))
         case .tacitJoin:
+            // Moving in, what went and where; a send says only its place.
+            if let amount = subject.amount {
+                return SlipHead(title: amount, line: String(localized: "To \(subject.name)"), stamp: String(localized: "Sent"))
+            }
             return SlipHead(title: subject.name, line: String(localized: "Tacit's farm"), stamp: String(localized: "Deposited"))
         case .tacitOut, .starfishOut, .tacitFarm, .earn, nil:
             return SlipHead(title: subject.name, stamp: String(localized: "Done"))

@@ -535,6 +535,38 @@
   ]
  },
  {
+  "id": "private-chat",
+  "launch": [
+   "demo",
+   "-makePrivate",
+   "YES"
+  ],
+  "wait": 10,
+  "scrolls": 2,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
+  "id": "private-chat-base",
+  "launch": [
+   "demo",
+   "-makePrivate",
+   "USDC:Base"
+  ],
+  "wait": 10,
+  "scrolls": 2,
+  "cap": 14,
+  "skip": [
+   "Exit demo",
+   "Sheet Grabber",
+   "Hold"
+  ]
+ },
+ {
   "id": "private-pools-in",
   "launch": [
    "demo",

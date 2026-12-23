@@ -195,7 +195,7 @@ struct MoveMenuDeck: View {
                                     .padding(.horizontal, DS.Space.s4 + ReceivePocketShape.lip)
                             }
                             ReceivePlaces(account: account, networks: networks, front: $front, behindMove: true, payGas: payGas,
-                                          makePrivate: makePrivate)
+                                          makePrivate: makePrivate, putPrivate: putPrivate)
                         }
                     }
                     .scrollBounceBehavior(.basedOnSize)
@@ -220,6 +220,12 @@ struct MoveMenuDeck: View {
     /// (`MakePrivateChat`).
     private func makePrivate() {
         chrome.moveDraft = MoveSentence.makePrivateDraft()
+        MoveMenu.pick(.send, chrome)
+    }
+
+    /// One token, tapped on Public or carried to Private (2026-12-23).
+    private func putPrivate(_ token: PocketEnvelope.Token) {
+        chrome.moveDraft = MoveSentence.pocketDraft(token)
         MoveMenu.pick(.send, chrome)
     }
 

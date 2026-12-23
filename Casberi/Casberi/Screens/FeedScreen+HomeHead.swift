@@ -220,23 +220,17 @@ extension FeedScreen {
         if let ask = HomeMoneyAsk.shared.ask {
             let act = {
                 // **ANY TOKEN, ANY NETWORK (owner, 2026-12-22: "if someone
-                // sends on base or whatever it can still go private").** On
-                // Ethereum, a token a place takes opens the thread with it
-                // answered. Anything else opens the thread asking, which
-                // already walks it there: "move it to Ethereum first", or
-                // "swap it for one that can" (`MakePrivateChat.after`).
-                guard let account = YourAccountDemo.shownAddress else { return }
-                let answered = ask.network == "Ethereum"
-                    ? MoveSentence.privateDraft(symbol: ask.symbol, parts: nil, account: account) : nil
-                let draft = answered ?? MoveSentence.makePrivateDraft()
-                withAnimation(DS.Motion.standard) { HomeMoneyAsk.shared.ask = nil }
-                chrome.moveDraft = draft
+                // sends on base or whatever it can still go private").** The
+                // thread opens with what arrived answered, on the network it
+                // arrived on, and says what that token can do from there.
+                guard YourAccountDemo.shownAddress != nil else { return }
+                chrome.moveDraft = MoveSentence.arrivalDraft(ask)
                 chrome.moveTray = true
             }
             VStack(spacing: HomeThread.close) {
             // The second of a new account's three steps (`HomeFirstSteps`).
             homeStepHeader(String(localized: "Make private"))
-            HomeAskThread(later: { HomeMoneyAsk.shared.ask = nil }) {
+            HomeAskThread(later: { HomeMoneyAsk.shared.answered() }) {
                 HomeTold(words: Text("\(HomeThread.figure(ask.symbol)) arrived, in public"),
                          said: String(localized: "\(ask.symbol) arrived, in public"), arrow: false, open: act) {
                     AssetMark(name: ask.symbol, size: DS.Mark.row)
@@ -251,12 +245,13 @@ extension FeedScreen {
             .listRowSeparator(.hidden)
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                 Button {
-                    withAnimation(DS.Motion.standard) { HomeMoneyAsk.shared.ask = nil }
+                    withAnimation(DS.Motion.standard) { HomeMoneyAsk.shared.answered() }
                 } label: {
                     Text("Dismiss")
                 }
                 .tint(DSBubble.step)
             }
+            .onAppear { HomeMoneyAsk.shared.check() }
             .transition(.opacity.combined(with: .offset(y: 8)))
         }
     }
@@ -1561,10 +1556,62 @@ enum HomeHeadShape {
 
 /// The arrival that asked whether to make its money private: set by the head
 /// when public money lands on any network, read by the row under the card.
+///
+/// **IT STANDS UNTIL IT IS ANSWERED (2026-12-23).** Kept in memory alone, it
+/// was gone at the next launch, and a tap that only looked cleared it too.
+/// It goes when you say Not now, when that token goes private, or when a
+/// reading taken after it finds the token gone from its network.
 @MainActor @Observable
 final class HomeMoneyAsk {
     static let shared = HomeMoneyAsk()
-    var ask: MoneyArrival?
+    private struct Kept: Codable, Equatable {
+        let arrival: MoneyArrival
+        let account: String
+        let at: Date
+    }
+    private static let key = "home.moneyAsk.v1"
+    private var kept: Kept?
+
+    private init() {
+        // In the demo too: `ask` shows only for the account it is kept for.
+        guard let data = UserDefaults.standard.data(forKey: Self.key) else { return }
+        kept = try? JSONDecoder().decode(Kept.self, from: data)
+    }
+
+    /// The arrival still asking, for the account Home shows.
+    var ask: MoneyArrival? {
+        guard let kept, kept.account == YourAccountDemo.shownAddress?.lowercased() else { return nil }
+        return kept.arrival
+    }
+
+    func arrived(_ a: MoneyArrival, account: String) {
+        kept = Kept(arrival: a, account: account.lowercased(), at: .now)
+        save()
+    }
+
+    /// Not now, or done.
+    func answered() { kept = nil; save() }
+
+    /// Some of `symbol` went into a private place.
+    func wentPrivate(_ symbol: String) {
+        if kept?.arrival.symbol.caseInsensitiveCompare(symbol) == .orderedSame { answered() }
+    }
+
+    /// Asked again when Home shows it: spent or moved since, it stops asking.
+    func check() {
+        guard let kept, let net = YourAccountOp.networks.first(where: { $0.name == kept.arrival.network }),
+              let last = YourAccountTokens.warmReading(kept.account), last.at > kept.at.addingTimeInterval(60),
+              let held = last.held[net.chainId] else { return }
+        let left = held.filter { $0.token.symbol.caseInsensitiveCompare(kept.arrival.symbol) == .orderedSame }
+        // A token with no price is still there.
+        if !left.contains(where: { ($0.usd ?? MoneyArrival.floor) >= MoneyArrival.floor }) { answered() }
+    }
+
+    private func save() {
+        guard !DemoMode.isActive else { return }
+        if let kept, let data = try? JSONEncoder().encode(kept) { DefaultsWrite.set(data, forKey: Self.key) }
+        else { DefaultsWrite.remove(Self.key) }
+    }
 }
 
 struct HomeArrivalBalance: View {
@@ -1789,8 +1836,8 @@ struct HomeArrivalBalance: View {
             // thread walks a token off Ethereum, or one no place takes, to a
             // place that does (see the row). An arrival with no network, or
             // on one that is not public, is never called "in public".
-            if YourAccountDemo.shownAddress != nil,
-               YourAccountOp.networks.contains(where: { $0.name == a.network }) { HomeMoneyAsk.shared.ask = a }
+            if let account = YourAccountDemo.shownAddress,
+               YourAccountOp.networks.contains(where: { $0.name == a.network }) { HomeMoneyAsk.shared.arrived(a, account: account) }
         }
         try? await Task.sleep(for: .seconds(2))
         withAnimation(DS.Motion.fade) { plus = nil }

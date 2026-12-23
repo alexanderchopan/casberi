@@ -9,7 +9,18 @@ private struct MoveBackKey: EnvironmentKey {
     static let defaultValue: (() -> Void)? = nil
 }
 
+/// A place's page opened from Make private's thread keeps its name (2026-12-23).
+private struct MakesPrivateKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
+    /// Opened by Make private: the page is titled so, never "Send".
+    var makesPrivate: Bool {
+        get { self[MakesPrivateKey.self] }
+        set { self[MakesPrivateKey.self] = newValue }
+    }
+
     /// Opens Move's menu, set by Move over the sentences it mounts.
     var moveBack: (() -> Void)? {
         get { self[MoveBackKey.self] }

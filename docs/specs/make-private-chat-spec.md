@@ -1,6 +1,9 @@
 # Make something private, as a chat (spec, 2026-12-17, built)
 
 Built the same day: every Make private door opens the thread (the owner's "Yes, build it").
+Since 2026-12-23 one tap opens a place, the choices stand over the cards, and
+ETH and dollars on Base or Robinhood go straight into Privacy Pools
+(`docs/product.md`, Make private).
 
 ## The job
 

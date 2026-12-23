@@ -316,6 +316,9 @@ struct ReceiveCard<Content: View>: View {
 struct ReceiveTitleLine: View {
     let title: String
     var figure: Double? = nil
+    /// Said in the figure's place while a token is carried here: under it,
+    /// it grew the card and moved both pockets beneath the finger.
+    var cue: ReceiveCardNews? = nil
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
@@ -327,12 +330,18 @@ struct ReceiveTitleLine: View {
                 // under Public.
                 .fixedSize()
             Spacer(minLength: 0)
-            if let figure {
+            if let cue {
+                Text(verbatim: cue.words)
+                    .dsText(.heading20)
+                    .foregroundStyle(cue.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            } else if let figure {
                 Text(verbatim: WalletValue.exactMoney(figure))
                     .dsText(.heading20).monospacedDigit()
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.5)
                     // A move between the pockets rolls it (`PocketMove`).
                     .contentTransition(.numericText(value: figure))
             }
@@ -357,25 +366,33 @@ struct ReceiveTitleCard: View {
     var deal: Int? = nil
     /// A verb on the pocket's front, under its name, pink as Move's own.
     var act: (word: String, run: () -> Void)? = nil
+    /// What stands at the verb's end: Public's tokens (`PocketTokens`).
+    var beside: AnyView? = nil
     /// What just came in from the other pocket (`PocketMove`).
     var news: ReceiveCardNews? = nil
+    /// Said in the figure's place (`ReceiveTitleLine.cue`).
+    var cue: ReceiveCardNews? = nil
     /// The pocket shut, with no place in it: the front stands alone, over no
     /// card's foot, its top corners the pocket's.
     var alone = false
     @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
     private var overlap: CGFloat { max(scaledOverlap, ReceiveDeck.minOverlap) }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var dealt: Bool
 
     init(_ title: String, figure: Double? = nil, deal: Int? = nil, act: (word: String, run: () -> Void)? = nil,
-         news: ReceiveCardNews? = nil, alone: Bool = false) {
-        self.title = title; self.figure = figure; self.deal = deal; self.act = act; self.news = news; self.alone = alone
+         beside: AnyView? = nil, news: ReceiveCardNews? = nil, cue: ReceiveCardNews? = nil, alone: Bool = false) {
+        self.title = title; self.figure = figure; self.deal = deal; self.act = act; self.beside = beside; self.news = news; self.cue = cue; self.alone = alone
         _dealt = State(initialValue: deal == nil)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ReceiveTitleLine(title: title, figure: figure)
+            ReceiveTitleLine(title: title, figure: figure, cue: cue)
+                // The card's own tap made its title a button. On the whole card
+                // this took the trait off its real buttons too.
+                .accessibilityRemoveTraits(.isButton)
             if let news {
                 Text(verbatim: news.words)
                     .dsText(.label15).monospacedDigit()
@@ -383,16 +400,22 @@ struct ReceiveTitleCard: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .contentTransition(.opacity)
                     .transition(.opacity)
+                    .accessibilityRemoveTraits(.isButton)
             }
             if let act {
-                Button(action: act.run) {
-                    Text(verbatim: act.word)
-                        .dsText(.body20).fontWeight(.semibold)
-                        .foregroundStyle(DS.moveInk)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
+                // Side by side, or the tokens under the verb at a large type.
+                let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: DS.Space.s2))
+                row {
+                    Button(action: act.run) {
+                        Text(verbatim: act.word)
+                            .dsText(.body20).fontWeight(.semibold)
+                            .foregroundStyle(DS.moveInk)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(RowPress())
+                    beside
                 }
-                .buttonStyle(RowPress())
             }
         }
             .padding(.horizontal, DS.Space.s4)
@@ -413,7 +436,6 @@ struct ReceiveTitleCard: View {
             // it, and would have shut.
             .contentShape(Rectangle())
             .gesture(TapGesture())
-            .accessibilityRemoveTraits(.isButton)
             // In front of its last place, over that card's foot.
             .padding(.top, alone ? -ReceivePocketShape.lip : -overlap)
             .offset(y: dealt ? 0 : ReceiveDeck.dealRise)

@@ -5,7 +5,7 @@
 // transaction; the relayer's `/v1/relay/*` is refused before it leaves.
 //
 //   node mainnet-sim.mjs [scenario ...]     scenarios: eth usdc usdt ragequit withdraw maxnotes fresh transfer usdcsend
-//                                           usdtsend freshusdc roundups (default: all)
+//                                           usdtsend freshusdc roundups bridged (default: all)
 //   node mainnet-sim.mjs --mutate <name>    the same, with one thing broken on purpose: it must FAIL
 //
 // How. A fork made of simulation: every block the scenario "sends" is kept as
@@ -37,7 +37,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_CIRCUIT_MANIFEST, MerkleService, PoseidonHashService } from '@0xbow/privacy-pools-v2-sdk';
-import { decodeFunctionData, encodeFunctionData, getAddress, keccak256, pad, parseAbi, toHex } from 'viem';
+import { decodeFunctionData, encodeAbiParameters, encodeFunctionData, getAddress, keccak256, pad, parseAbi, toHex } from 'viem';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // Node's own fetch: the engine's net.js replaces the global one with the page's door.
@@ -46,7 +46,7 @@ const args = process.argv.slice(2);
 const mutateAt = args.indexOf('--mutate');
 const MUTATION = mutateAt >= 0 ? args[mutateAt + 1] : null;
 const wanted = args.filter((a, i) => !a.startsWith('--') && (mutateAt < 0 || i !== mutateAt + 1));
-const SCENARIOS = wanted.length ? wanted : ['eth', 'usdc', 'usdt', 'ragequit', 'withdraw', 'maxnotes', 'fresh', 'transfer', 'usdcsend', 'usdtsend', 'freshusdc', 'roundups', 'swap'];
+const SCENARIOS = wanted.length ? wanted : ['eth', 'usdc', 'usdt', 'ragequit', 'withdraw', 'maxnotes', 'fresh', 'transfer', 'usdcsend', 'usdtsend', 'freshusdc', 'roundups', 'swap', 'bridged'];
 
 // ------------------------------------------------------------- the network
 // Read 2026-10-26 from 0xBow's production relayer (/v1/details/evm/1), its
@@ -484,6 +484,17 @@ async function makeAccount() {
 }
 
 // USDC's balance slot for an address (FiatTokenV2: mapping at slot 9).
+// WETH9's `balanceOf` is storage slot 3.
+const wethSlot = (who) => keccak256(`0x${pad(who).slice(2)}${pad(toHex(3)).slice(2)}`);
+// Across on Ethereum, as `YourAccountAcross` pins it, and its message.
+const ACROSS_SPOKE = '0x5c7BCd6E7De5423a257D81B442095A1a6ced35C5';
+const ACROSS_HANDLER = getAddress('0x0f7ae28de1c8532170ad4ee566b5801485c13a0e');
+const ZERO = '0x0000000000000000000000000000000000000000';
+const handlerAbi = parseAbi(['function drainLeftoverTokens(address,address)', 'function handleV3AcrossMessage(address,uint256,address,bytes)']);
+const wethAbi = parseAbi(['function withdraw(uint256)']);
+const instructions = [{ type: 'tuple', components: [
+  { name: 'calls', type: 'tuple[]', components: [{ name: 'target', type: 'address' }, { name: 'callData', type: 'bytes' }, { name: 'value', type: 'uint256' }] },
+  { name: 'fallbackRecipient', type: 'address' }] }];
 const usdcSlot = (who) => keccak256(`0x${pad(who).slice(2)}${pad(toHex(9)).slice(2)}`);
 
 // USDT's slots (TetherToken): balances at 2, allowed at 5.
@@ -1151,6 +1162,55 @@ for (const name of SCENARIOS) {
       out.roundups = { batch: batch.toString(), minUnderlying: minUnderlying.toString(), shares: BigInt(y.shares).toString(), gas,
         refusedRideDroppedSendLands: true };
       say(`  ONE operation LANDS: 4.30 USDC sent, ${batch} USDC units of round-ups into ppUSDC (${BigInt(y.shares)} shares); gas ${gas.join(' + ')}`);
+    }
+    if (name === 'bridged') {
+      // ONE TAP FROM BASE OR ROBINHOOD (2026-12-23): Across fills its
+      // MulticallHandler on Ethereum with USDC or WETH and runs the message
+      // `PrivateBridge.message` writes: USDC approves the router, WETH is
+      // unwrapped and paid as the deposit's value; what the router leaves
+      // goes to the account; the zero fallback reverts the fill if any call
+      // fails, so Across refunds the network it left.
+      out.bridged = {};
+      for (const [asset, token, budget] of [['usdc', USDC, 20_000_000n], ['eth', ETH, 10n ** 16n]]) {
+        // BRIDGED=usdc|eth runs one of the two, so both can run side by side.
+        if (process.env.BRIDGED && process.env.BRIDGED !== asset) continue;
+        await newFork([A]);
+        const reg = await openAndRegister();
+        await accountOp('the account registered (an earlier private move)', account, asCalls(account, reg.txs, 'register'));
+        const pool = ETHEREUM.yield[asset === 'eth' ? 0 : 1];
+        const slot = asset === 'eth' ? wethSlot(ACROSS_HANDLER) : usdcSlot(ACROSS_HANDLER);
+        const d = await engine('prepareBridgedYieldDeposit', { tokenId: token, budget: toHex(budget) });
+        const value = asset === 'eth' ? BigInt(d.tx.value) : 0n;
+        if (d.tx.to.toLowerCase() !== pool.router.toLowerCase() || BigInt(d.tx.value) !== (asset === 'eth' ? budget : 0n)) throw new Error(`the bridged ${asset} deposit is not the plan (value ${BigInt(d.tx.value)})`);
+        const paid = MUTATION === 'bridgedshort' ? value / 2n : value;
+        const first = asset === 'eth'
+          ? { target: pool.underlying, callData: encodeFunctionData({ abi: wethAbi, functionName: 'withdraw', args: [budget] }), value: 0n }
+          : { target: USDC, callData: encodeFunctionData({ abi, functionName: 'approve', args: [pool.router, MUTATION === 'bridgedshort' ? budget / 2n : budget] }), value: 0n };
+        const drain = encodeFunctionData({ abi: handlerAbi, functionName: 'drainLeftoverTokens', args: [asset === 'eth' ? ZERO : USDC, account] });
+        const message = encodeAbiParameters(instructions, [{ calls: [first, { target: pool.router, callData: d.tx.data, value: paid },
+          { target: ACROSS_HANDLER, callData: drain, value: 0n }], fallbackRecipient: ZERO }]);
+        const quotes = {};
+        for (const [net, chain, input] of [['base', 8453, asset === 'eth' ? '0x4200000000000000000000000000000000000006' : '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'],
+          ['robinhood', 4663, asset === 'eth' ? '0x0bd7d308f8e1639fab988df18a8011f41eacad73' : '0x5fc5360d0400a0fd4f2af552add042d716f1d168']]) {
+          const q = new URLSearchParams({ inputToken: input, outputToken: pool.underlying, originChainId: chain, destinationChainId: 1,
+            amount: String(budget), depositor: account, recipient: ACROSS_HANDLER, message });
+          const r = await nodeFetch(`https://app.across.to/api/suggested-fees?${q}`, { signal: AbortSignal.timeout(15_000) }).then((x) => x.json()).catch((e) => ({ message: String(e) }));
+          quotes[net] = r.outputAmount ? { fee: String(budget - BigInt(r.outputAmount)), seconds: r.estimatedFillTimeSec, tooLow: r.isAmountTooLow } : { error: String(r.message ?? r.code).slice(0, 160) };
+          say(`  Across asks, ${asset} from ${net}: ${JSON.stringify(quotes[net])}`);
+        }
+        const before = await ethOf(account);
+        fork.overrides[pool.underlying] = { stateDiff: { ...(fork.overrides[pool.underlying]?.stateDiff ?? {}), [slot]: pad(toHex(budget)) } };
+        const fill = encodeFunctionData({ abi: handlerAbi, functionName: 'handleV3AcrossMessage', args: [pool.underlying, budget, ZERO, message] });
+        const block = await fork.commit(`Across fills the ${asset} deposit`, [{ from: ACROSS_SPOKE, to: ACROSS_HANDLER, data: fill, note: 'the handler' }]);
+        const gas = Number(BigInt(block.calls[0].gasUsed));
+        const back = asset === 'eth' ? await ethOf(account) - before : await read(USDC, 'balanceOf', [account]);
+        if (await read(pool.underlying, 'balanceOf', [ACROSS_HANDLER]) !== 0n) throw new Error('the shared handler kept some of it');
+        await engine('open', { seed, revocableKeyIndex: '0x0', owner: account, network: ETHEREUM });
+        const found = await engine('discover');
+        if (!found.notes.find((n) => n.commitment.toLowerCase() === d.commitment.toLowerCase())) throw new Error(`the bridged ${asset} note was not found`);
+        out.bridged[asset] = { budget: String(budget), gas, leftBack: String(back), quotes };
+        say(`  ${asset}: LANDS from the handler (gas ${gas}); ${back} units left over went to the account; the account found its note`);
+      }
     }
     record.scenarios[name] = { ok: true, seconds: Math.round((performance.now() - t0) / 1000), ...out[name] };
   } catch (error) {

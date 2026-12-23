@@ -14,7 +14,7 @@ import SwiftData
 /// wallet's dust line. Dust is something strangers do to your wallet; it
 /// does not get a show. Unpriced money does not play either: the figure it
 /// would say is the one thing this needs.
-struct MoneyArrival: Equatable {
+struct MoneyArrival: Codable, Equatable {
     /// The newest arrival's token, its mark.
     let symbol: String
     /// What arrived, summed, in dollars at the time it moved.

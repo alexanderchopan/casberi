@@ -82,11 +82,43 @@ let wrongPool = YourAccountAcross.Fees(outputAmount: "10050000", quoteTimestamp:
                                        exclusivity: 0, seconds: nil, spokePool: "0x0000000000000000000000000000000000000001", tooLow: false, minDeposit: nil, maxDeposit: nil)
 check(B.calls(from: 8453, input: "10175000", budget: "10100000", fees: wrongPool, message: msg, account: account) == nil,
       "a quote naming another SpokePool is used")
+// ETH (2026-12-23): unwrapped in the handler, sent to the router as value, the rest drained.
+let em = hex(B.message(.eth, router: router, deposit: deposit, budget: "10000000000000000", account: account)!)
+let weth = "c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+check(em.contains(weth) && em.contains(hex(YourAccount.sel("withdraw(uint256)")) + String(format: "%064lx", 10_000_000_000_000_000)),
+      "the handler does not unwrap exactly the budget")
+check(!em.contains(usdc) && !em.contains(hex(YourAccount.sel("approve(address,uint256)"))), "an ETH deposit approves something")
+check(em.contains(hex(deposit)) && em.contains(hex(YourAccount.sel("drainLeftoverTokens(address,address)"))), "the ETH message drops the deposit or the drain")
+check(em.dropFirst(128).prefix(64) == Substring(String(repeating: "0", count: 64)), "ETH's fallback recipient is not zero")
+let eCalls = B.calls(.eth, from: 8453, input: "10300000000000000", budget: "10000000000000000", fees: fees,
+                     message: B.message(.eth, router: router, deposit: deposit, budget: "10000000000000000", account: account)!, account: account)!
+check(eCalls.count == 1 && eCalls[0].value == "10300000000000000" && eCalls[0].to == YourAccountAcross.spokes[8453]!,
+      "ETH does not leave as one deposit carrying its value")
+
+// The fee comes out of what was typed: never more than the total leaves.
+check(B.arriving(20_000_000, fee: 500_000, least: 10_000_000) == 19_450_000, "what arrives is not the total less the fee and a tenth of it")
+check(B.arriving(10_400_000, fee: 500_000, least: 10_000_000) == nil, "a deposit under the pool's least is proved")
+check(B.arriving(400_000, fee: 500_000, least: 0) == nil, "a fee past the amount leaves something to move")
 exit(bad == 0 ? 0 : 1)
 SWIFT
 xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$BRIDGE" "$ACROSS" "Casberi/Shared/AddressTail.swift" "$SWAP" "$ACCOUNT" "$OP" "$ADAPTER" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" "$TMP/stub.swift" "$TMP/main.swift" 2>"$TMP/err" \
   || { cat "$TMP/err" | head -20; echo "✗ PrivateBridge.swift does not compile alone"; exit 1; }
 "$TMP/run" || { echo "✗ the bridged save drifted — see above"; exit 1; }
+# It shows it catches something: the fee added on top, and ETH left wrapped.
+mutant() {
+  sed "$2" "$BRIDGE" > "$TMP/PrivateBridge.swift"
+  cmp -s "$BRIDGE" "$TMP/PrivateBridge.swift" && { echo "✗ the mutation '$1' no longer applies"; exit 1; }
+  xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$TMP/PrivateBridge.swift" "$ACROSS" "Casberi/Shared/AddressTail.swift" "$SWAP" "$ACCOUNT" "$OP" "$ADAPTER" "$TX" "$KECCAK" "$CLEARSIGN" "$WEBAUTHN" "$TYPED" "$ROUNDUPS" "$TMP/stub.swift" "$TMP/main.swift" 2>/dev/null \
+    || { echo "✗ the mutation '$1' does not compile"; exit 1; }
+  "$TMP/mut" >/dev/null && { echo "✗ $1 passes unseen"; exit 1; } || true
+}
+mutant "a fee added on top of the amount" 's/total - fee \* 11/total + fee * 11/'
+mutant "ETH left wrapped" 's/"withdraw(uint256)"/"withdrawn(uint256)"/'
+# Make private from Base takes the fee out of the amount, and its page asks for it before the hold.
+grep -qF 'PrivateBridge.ride(leaving: value' Casberi/Casberi/Model/PrivateMove.swift \
+  || { echo "✗ Make private from Base no longer keeps to the amount typed"; exit 1; }
+grep -qF 'await move.readCrossing()' Casberi/Casberi/Screens/MovePrivate.swift \
+  || { echo "✗ Across's fee is no longer read before the hold"; exit 1; }
 # Save now is deleted (prd §1578): a round-up saves with your sends only.
 grep -qF 'saveRoundUpsNow' Casberi/Casberi/Screens/MoveSecurity.swift Casberi/Casberi/Screens/RoundUpsTray.swift \
   && { echo "✗ Save now is back: round-ups save with your sends only (prd §1578)"; exit 1; }

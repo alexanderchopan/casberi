@@ -515,6 +515,7 @@ final class PrivateMoneyStore {
         // Every note the pool showed, whatever its state: what an operation
         // still out carried is known to have landed once seen here (finding 2).
         poolSeen.formUnion(found.notes.map { $0.commitment.lowercased() })
+        poolReadAt["\(root ?? PrivateRoot.legacy)@\(network.chainId)"] = .now
         // One network's notes at a time: an account's notes on the other
         // network stand as they are.
         let mine = notes.filter { $0.root == root && $0.chainId == network.chainId }
@@ -553,7 +554,8 @@ final class PrivateMoneyStore {
         let gone = Set(found.notes.filter { ["SPENT", "EXITED"].contains($0.status.uppercased()) }.map { $0.commitment.lowercased() })
         next += mine.filter { old in
             !gone.contains(old.commitment.lowercased())
-            && (old.at > recent || out.contains(old.commitment.lowercased()) || outTx.contains(old.tx.lowercased()))
+            // A bridge may still fill it, however old: `takeCameBack` ends it.
+            && (old.at > recent || old.until != nil || out.contains(old.commitment.lowercased()) || outTx.contains(old.tx.lowercased()))
                 && !next.contains { $0.commitment.lowercased() == old.commitment.lowercased() }
         }
         // A changed set of notes leaves the account's earned answer behind:
@@ -567,6 +569,24 @@ final class PrivateMoneyStore {
         NSLog("privateMoney| reconciled | %@ | %@ | %d notes | spendable %@", root ?? PrivateRoot.legacy, network.name, next.count,
               PrivateMoney.spendable(next, chainId: network.chainId, rates: rates))
         #endif
+    }
+
+    /// When each account's notes were last read from each network's pools, this launch.
+    @ObservationIgnored private var poolReadAt: [String: Date] = [:]
+
+    /// **A DEPOSIT THE BRIDGE NEVER MADE (2026-12-23).** Past its fill
+    /// deadline, Across gives the money back on the network it left. A note
+    /// the pool was read without, ten minutes after that, leaves the balance
+    /// and is handed back here, so it is said and never just gone.
+    func takeCameBack(now: Date = .now) -> [PrivateMoney.Note] {
+        // One whose operation is still followed may never have left.
+        let out = Set(PrivatePending.shared.ops.compactMap { $0.commitment?.lowercased() })
+        let back = notes.filter { n in
+            guard !out.contains(n.commitment.lowercased()), let until = n.until?.addingTimeInterval(600), let read = poolReadAt["\(n.root ?? PrivateRoot.legacy)@\(n.chainId)"] else { return false }
+            return until < read && read <= now && !seenInPool(n.commitment)
+        }
+        for n in back { remove(commitment: n.commitment) }
+        return back
     }
 
     private static func isShare(_ token: String, on network: PrivacyNetwork) -> Bool {
@@ -583,7 +603,7 @@ final class PrivateMoneyStore {
             let n = notes[i]
             notes[i] = .init(commitment: n.commitment, label: n.label, labelHash: hash, symbol: n.symbol, amount: n.amount,
                              decimals: n.decimals, chainId: n.chainId, tx: n.tx, at: n.at, status: n.status, root: n.root,
-                             share: n.share)
+                             share: n.share, until: n.until, from: n.from)
             save()
         }
     }

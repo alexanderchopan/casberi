@@ -120,6 +120,34 @@ final class PrivateMove {
 
     var onEthereum: Bool { network.chainId == PrivacyNetwork.ethereum.chainId }
 
+    /// **FROM BASE OR ROBINHOOD, IN ONE GO (2026-12-23).** Moving in, the
+    /// public network the money leaves: one signature there, and Across pays
+    /// the pool's deposit on Ethereum (`PrivateBridge.ride`). It lands whole
+    /// or Across gives it back where it left, so nothing waits on this phone.
+    /// Nil is Ethereum itself.
+    var origin: YourAccountOp.Network? {
+        didSet { if origin?.chainId != oldValue?.chainId { amount = ""; crossingFee = nil; crossingFailure = nil } }
+    }
+    var sourceChain: Int { origin?.chainId ?? network.chainId }
+    var sourceName: String { origin?.name ?? network.name }
+    /// The token as the network it leaves names it: Robinhood's dollar is USDG.
+    func word(_ symbol: String) -> String { symbol == "USDC" ? origin?.dollarSymbol ?? symbol : symbol }
+
+    /// A move in that failed behind its sheet, for its page to open on again.
+    struct Resume {
+        let origin: YourAccountOp.Network?
+        let symbol: String
+        let amount: String
+    }
+    static var failedIn: Resume?
+    static var resume: Resume?
+    func pickUpResume() {
+        guard mode == .deposit, let r = Self.resume else { return }
+        Self.resume = nil
+        origin = r.origin
+        pick(r.amount, of: r.symbol)
+    }
+
     /// On Ethereum: the relayer's quoted fee for a send, base units of ETH
     /// (its fee is gas, quoted in shares at today's price, prd §1563), and
     /// the pool's smallest deposit.
@@ -148,7 +176,9 @@ final class PrivateMove {
     /// Pools holds, "USDC" or "USDT" (prd §1567).
     var symbol = "ETH"
     /// The dollar pools this move offers: Ethereum's, USDC first.
-    var dollarPools: [PrivacyNetwork.YieldPool] { onEthereum ? network.dollars : [] }
+    var dollarPools: [PrivacyNetwork.YieldPool] {
+        onEthereum ? network.dollars.filter { origin == nil || $0.symbol == "USDC" } : []
+    }
     /// Whether `symbol` is a dollar Privacy Pools holds, not ETH.
     static func isDollar(_ symbol: String) -> Bool { PrivacyNetwork.ethereum.dollar(symbol) != nil }
     var isDollar: Bool { Self.isDollar(symbol) }
@@ -194,8 +224,9 @@ final class PrivateMove {
         guard onEthereum, let d = dollars[dollar] else { return [] }
         switch mode {
         case .deposit:
-            guard let held = d.balance, let floor = d.minimum, let balance, let reserve,
-                  (Decimal(string: balance) ?? 0) >= (Decimal(string: reserve) ?? 1) else { return [] }
+            guard let held = d.balance, let floor = leastIn(dollar), let balance, let reserve,
+                  // Off Ethereum the fee can be paid in the dollar itself.
+                  origin.map(Self.takesDollarGas) == true || (Decimal(string: balance) ?? 0) >= (Decimal(string: reserve) ?? 1) else { return [] }
             return suggested(symbol: dollar, ladder: dollarLadder(dollar)) {
                 PrivateMoney.choices(balance: held, reserve: "0", decimals: 6, ladder: $0, minimum: floor)
             }
@@ -213,12 +244,12 @@ final class PrivateMove {
     var leastETH: String? {
         guard mode == .deposit else { return nil }
         return PrivateMoney.leastMoveIn(ladder: onEthereum ? PrivateMoney.mainnetLadder : PrivateMoney.ladder,
-                                        decimals: 18, minimum: onEthereum ? (minimum ?? "0") : "0")?.step
+                                        decimals: 18, minimum: onEthereum ? (leastIn("ETH") ?? "0") : "0")?.step
     }
 
     /// The least step a dollar's pool takes, on Ethereum, once its minimum is read.
     func leastDollar(_ dollar: String) -> String? {
-        guard onEthereum, mode == .deposit, let floor = dollars[dollar]?.minimum else { return nil }
+        guard onEthereum, mode == .deposit, let floor = leastIn(dollar) else { return nil }
         return PrivateMoney.leastMoveIn(ladder: dollarLadder(dollar), decimals: 6, minimum: floor)?.step
     }
 
@@ -257,7 +288,100 @@ final class PrivateMove {
     }
 
     private func dollarLadder(_ dollar: String) -> [String] {
-        PrivateMoney.ladder(PrivateMoney.usdcLadder, from: dollars[dollar]?.minimum ?? "0", decimals: 6, places: 2)
+        PrivateMoney.ladder(PrivateMoney.usdcLadder, from: leastIn(dollar) ?? "0", decimals: 6, places: 2)
+    }
+
+    /// The least that may leave: the pool's smallest deposit, and off
+    /// Ethereum about what Across keeps on top.
+    private func leastIn(_ symbol: String) -> String? {
+        let floor = Self.isDollar(symbol) ? dollars[symbol]?.minimum : minimum
+        guard let origin, let floor, let units = Decimal(string: floor) else { return floor }
+        return PrivateMoney.plain(units + PrivateBridge.usualFee(Self.isDollar(symbol) ? .dollar : .eth, from: origin.chainId) * 6 / 5)
+    }
+
+    // MARK: - The crossing
+
+    /// What Across keeps of the amount in hand, base units, and why it would
+    /// not carry it. Read while the review stands, so the figure is there
+    /// before the hold and the proof is already made when it comes.
+    private(set) var crossingFee: String?
+    private(set) var crossingFailure: String?
+    @ObservationIgnored private var crossing: (key: String, at: Date, task: Task<PrivateOnEthereum.Ride, Error>)?
+    /// A quote older than this is asked again.
+    private static let crossingLife: TimeInterval = 120
+
+    /// The amount a crossing is for; nil on Ethereum, or with none to carry.
+    var crossingKey: String? {
+        guard mode == .deposit, let origin, amountFits, let value = PrivateMoney.baseUnits(amount, decimals: decimals) else { return nil }
+        return "\(origin.chainId)|\(symbol)|\(value)"
+    }
+
+    private func crossingRide() async throws -> PrivateOnEthereum.Ride {
+        guard let key = crossingKey, let origin, let account = PrivateOnEthereum.owner,
+              let value = PrivateMoney.baseUnits(amount, decimals: decimals),
+              let least = isDollar ? dollars[symbol]?.minimum : minimum else { throw PrivateOnEthereum.Failure.noPool }
+        if let c = crossing, c.key == key, Date().timeIntervalSince(c.at) < Self.crossingLife { return try await c.task.value }
+        crossing?.task.cancel()
+        let asset: YourAccountAcross.Asset = isDollar ? .dollar : .eth
+        let task = Task { @MainActor in
+            try await PrivateBridge.ride(leaving: value, asset, least: least, from: origin, account: account)
+        }
+        crossing = (key, .now, task)
+        do { return try await task.value } catch {
+            // A failed one is never handed out again.
+            if crossing?.key == key { crossing = nil }
+            throw error
+        }
+    }
+
+    /// Reads what Across keeps, for the review.
+    func readCrossing() async {
+        crossingFailure = nil
+        guard stage == .ready, let key = crossingKey, !DemoMode.isActive else {
+            if DemoMode.isActive, origin != nil { crossingFee = isDollar ? "470000" : "320000000000000" } else { crossingFee = nil }
+            return
+        }
+        if crossing?.key != key { crossingFee = nil }
+        do {
+            let ride = try await crossingRide()
+            guard crossingKey == key, let s = ride.spends.flatMap({ Decimal(string: $0) }),
+                  let a = ride.arrives.flatMap({ Decimal(string: $0) }) else { return }
+            crossingFee = PrivateMoney.plain(s - a)
+        } catch {
+            guard crossingKey == key, !(error is CancellationError) else { return }
+            crossingFailure = failureWords(error, network: network)
+        }
+    }
+
+    /// One signature on the network it leaves; the note is kept by its
+    /// commitment, waiting, until the pool shows it or Across gives it back.
+    private func runCrossing(from net: YourAccountOp.Network, title: String,
+                             stage report: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
+        let ride = try await crossingRide()
+        // Used once: another move is another deposit.
+        crossing = nil
+        guard let spends = ride.spends, let to = ride.calls.last?.to else { throw PrivateOnEthereum.Failure.noPool }
+        let token = isDollar ? YourAccountOp.dollar(on: net) : YourAccountOp.eth
+        let followed = YourAccountChain.Followed()
+        let sent = try await YourAccountChain.$following.withValue(followed) {
+            try await YourAccountChain.privateCalls(ride.calls, on: net, reason: String(localized: "Move to private"),
+                                                    spending: [.init(network: net, token: token, amount: spends, to: to, toName: nil)],
+                                                    stage: report)
+        }
+        let hash: String?
+        switch sent.outcome {
+        case .landed(let tx, _): hash = tx
+        case .pending: hash = nil
+        case .dryRun: throw YourAccountChain.Failure(message: String(localized: "This send could not be written"))
+        }
+        PrivateMoneyStore.shared.add(ride.keep)
+        if hash == nil, let id = followed.id, let account = PrivateOnEthereum.owner {
+            PrivatePending.shared.add(.init(id: id, chainId: net.chainId, account: account, nonceKey: SafeABI.hex(followed.nonceKey),
+                                            nonce: followed.nonce, at: Date(), commitment: ride.keep.commitment, title: title,
+                                            reserved: nil, toPrivate: true))
+        }
+        deposited = ride.keep.commitment
+        return hash
     }
 
     /// The ETH kept back for the network fee, rounded up.
@@ -360,11 +484,22 @@ final class PrivateMove {
             let held = PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: symbol, limit: Self.maxInputs).worths
             units = held.reduce(Decimal(0), +) - fee
         case .deposit:
-            if isDollar { units = dollarBalance.flatMap { Decimal(string: $0) } }
+            if isDollar { units = dollarBalance.flatMap { Decimal(string: $0) }.map { max($0 - gasFromDollar, 0) } }
             else { units = balance.flatMap { b in reserve.map { (Decimal(string: b) ?? 0) - (Decimal(string: $0) ?? 0) } } }
         }
         guard let units, units > 0 else { return units == nil ? nil : "0" }
         return PrivateMoney.plain(units)
+    }
+
+    /// The network's fee can be paid in its dollar.
+    private static func takesDollarGas(_ net: YourAccountOp.Network) -> Bool { net.usdcGas != nil || net.pimlicoGas != nil }
+
+    /// With no ETH there to pay the fee it comes out of the dollar itself,
+    /// so Max keeps a quarter of one back (the fee is cents).
+    private var gasFromDollar: Decimal {
+        guard origin != nil, let have = balance.flatMap({ Decimal(string: $0) }),
+              let need = reserve.flatMap({ Decimal(string: $0) }), have < need else { return 0 }
+        return 250_000
     }
 
     /// **MAX'S FALLBACK, ONE NOTE PER SEND (2026-11-27).** Should 0xBow's
@@ -388,7 +523,7 @@ final class PrivateMove {
     /// in, else anything over nothing. Base units.
     var least: String {
         guard mode == .deposit, onEthereum else { return "1" }
-        return (isDollar ? dollars[symbol]?.minimum : minimum) ?? "1"
+        return leastIn(symbol) ?? "1"
     }
 
     /// **AN EARLIER SEND TO THE SAME PLACE IS FINISHED, NOT SENT AGAIN (prd
@@ -623,6 +758,17 @@ final class PrivateMove {
             // The relayer's fee measured 2026-11-18 (0.0006 ETH at 0.56 gwei,
             // about $1.40), so the demo never shows a fee nobody pays.
             for pool in dollarPools { dollars[pool.symbol, default: Dollar()].fee = "1400000" }
+            // Moving in, what the demo's account holds where it leaves from.
+            if mode == .deposit {
+                let there = origin ?? YourAccountOp.ethereum
+                let held = YourAccountDemo.held(on: there)
+                if let eth = held.first(where: { $0.token.contract == nil })?.units { balance = eth }
+                for pool in dollarPools {
+                    let word = pool.symbol == "USDC" ? there.dollarSymbol : pool.symbol
+                    dollars[pool.symbol, default: Dollar()].balance = held.first { $0.token.symbol == word }?.units ?? "0"
+                    dollars[pool.symbol, default: Dollar()].minimum = "10000000"
+                }
+            }
             // A tag is paid in USDC (prd §1874), on the demo too.
             if mode == .send, tag != nil {
                 guard let first = options.first else {
@@ -696,15 +842,19 @@ final class PrivateMove {
             #endif
             return
         }
+        // Moving in from Base or Robinhood, what is there and its gas; the
+        // pool's terms are Ethereum's either way.
+        let leaves = origin
+        let there = leaves ?? net
         async let rates: Void = PrivateMoneyStore.shared.readYield(including: network)
-        async let held = YourAccountChain.balance(net, YourAccountOp.eth, of: account)
-        async let price = try? YourAccountChain.rpc(net, "eth_gasPrice", []) as? String
+        async let held = YourAccountChain.balance(there, YourAccountOp.eth, of: account)
+        async let price = try? YourAccountChain.rpc(there, "eth_gasPrice", []) as? String
         async let terms = pool != nil ? PrivateOnEthereum.terms(pool!) : nil
-        async let dollarReads = Self.dollarHoldings(dollarPools, on: net, of: account)
+        async let dollarReads = Self.dollarHoldings(dollarPools, on: there, of: account)
         let (have, gas, config, _, read) = await (held, price, terms, rates, dollarReads)
         guard mine == reads else { return }
         guard let have, let gas, let config, config.enabled else {
-            stage = .failed(String(localized: "Ethereum could not be reached"))
+            stage = .failed(String(localized: "\(leaves?.name ?? "Ethereum") could not be reached"))
             return
         }
         balance = have
@@ -759,7 +909,9 @@ final class PrivateMove {
         await withTaskGroup(of: (String, String?, String?).self) { group in
             for pool in pools {
                 group.addTask {
-                    let token = YourAccountOp.Token(symbol: pool.symbol, decimals: pool.underlyingDecimals, contract: pool.underlying)
+                    let token = net.chainId == PrivacyNetwork.ethereum.chainId
+                        ? YourAccountOp.Token(symbol: pool.symbol, decimals: pool.underlyingDecimals, contract: pool.underlying)
+                        : YourAccountOp.dollar(on: net)
                     async let held = YourAccountChain.balance(net, token, of: account)
                     async let floor = minimumBudget(pool)
                     return (pool.symbol, await held, await floor)
@@ -990,15 +1142,43 @@ final class PrivateMove {
                 stage = .done(hash)
             } else {
                 stage = .preparing
-                let made = try await PrivateOnEthereum.deposit(token: token, budget: value, context: nil, stage: { [weak self] s in
+                // **A MOVE IN HAS THE CAPSULE TOO (2026-12-23).** Closing its
+                // sheet left nothing on screen saying it was still going.
+                let steps = PrivateSendSteps.shared
+                steps.forget(.move)
+                steps.begin(.move, plan: .init(steps: [.checking, .proving, .signing(onThisPhone: true),
+                                                       .init(key: .sent, running: String(localized: "Sending on \(sourceName)"),
+                                                             done: String(localized: "Sent on \(sourceName)"))]), quiet: true)
+                let report: @Sendable (YourAccountChain.Stage) async -> Void = { [weak self] s in
                     await MainActor.run {
                         switch s {
                         case .preparing: self?.stage = .preparing
-                        case .signing, .cosigning: self?.stage = .opening
-                        case .sending, .landing: self?.stage = .sending
+                        case .signing, .cosigning:
+                            self?.stage = .opening
+                            steps.mark(.signing, from: .privacyPools)
+                        case .sending, .landing:
+                            self?.stage = .sending
+                            steps.mark(.sent, from: .privacyPools)
                         }
                     }
-                }, proving: { [weak self] in self?.stage = .proving })
+                }
+                let proving = { [weak self] in
+                    self?.stage = .proving
+                    steps.mark(.proving, from: .privacyPools)
+                }
+                let went = word(symbol)
+                if let origin {
+                    proving()
+                    let figure = PrivateMoney.figure(value, decimals: decimals, symbol: went)
+                    let hash = try await runCrossing(from: origin, title: PrivateMoney.activityTitle(figure: figure, to: nil), stage: report)
+                    steps.finish(from: .privacyPools)
+                    HomeMoneyAsk.shared.wentPrivate(went)
+                    stage = .done(hash ?? "")
+                    return
+                }
+                let made = try await PrivateOnEthereum.deposit(token: token, budget: value, context: nil, stage: report, proving: proving)
+                steps.finish(from: .privacyPools)
+                HomeMoneyAsk.shared.wentPrivate(went)
                 // Kept whether or not Ethereum named its transaction (finding 2):
                 // the sentence follows the note by its commitment. **NO HASH,
                 // NO ACTIVITY ROW (prd §1988):** `.done("")` lands nothing
@@ -1014,6 +1194,7 @@ final class PrivateMove {
         } catch {
             // A USDC link whose gas went and whose USDC did not holds ETH.
             if let sent = linkGasSent { ClaimLinks.shared.gasOnly(sent) }
+            Self.failedIn = mode == .deposit ? Resume(origin: origin, symbol: symbol, amount: amount) : nil
             PrivateSendSteps.shared.fail(failureWords(error, network: network), from: .privacyPools, complete: true)
             stage = .failed(failureWords(error, network: network))
             #if DEBUG
