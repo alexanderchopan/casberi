@@ -988,7 +988,8 @@ and a subscription follow the same way. Notes says what a note is about:
 Transactions, People and Apps each list the notes written on those things, a
 bubble of yours with the thing's name under it, opening the thing. Each stands
 only while it holds a note, after All and Voice, and All lists them after the
-notes written in Notes. Tokens joins when a token takes a note. Folders stay,
+notes written in Notes. Search finds a thing by its note: "plumber" finds the
+payment. Tokens joins when a token takes a note. Folders stay,
 for the notes written in Notes (owner, 2026-12-23, reversing "about not
 folders" the same day): a note on a thing is sorted by what it is on, and a
 note of its own has only the folder you file it in. The Settings row stays as

@@ -618,6 +618,27 @@ struct LibrarySearch: View {
         }
     }
 
+    /// The notes you wrote on things (`AttachedNotes`): "plumber" finds the
+    /// payment whose note says so. The note is the name, what it is on the
+    /// line under it, and it opens that thing.
+    private var attachedHits: [Hit] {
+        AttachedNotes.shared.notes.map { note in
+            Hit(id: "attached:" + note.id, group: TraySearch.you, name: note.text,
+                anyWord: true, line: note.name, mark: .glyph("note.text")) {
+                switch note.door {
+                case .thing(let id):
+                    openThing(id)
+                case .person(let name):
+                    landInSettings(.contacts(name))
+                case .app(let seat):
+                    DSHaptic.selection()
+                    close()
+                    route.openAccount(BridgeRouter.destination(forID: seat))
+                }
+            }
+        }
+    }
+
     /// What you hold, one row a coin across every wallet (`WalletPortfolio`),
     /// its value at the edge through Hide balances; "ethereum" finds ETH.
     private var holdingHits: [Hit] {
@@ -971,6 +992,7 @@ struct LibrarySearch: View {
                                             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
         recent.fetchLimit = Self.corpusSize
         thingCorpus = ((try? context.fetch(recent)) ?? []).filter(\.isLive)
+        AttachedNotes.shared.refresh(in: context, seats: bridges.bridges.map { ($0.id, $0.name) })
         tries = trySuggestions()
         recentSearches = TraySearchHistory.load()
         // The pages search makes, in Spotlight too (item 8), once a day.
@@ -989,7 +1011,7 @@ struct LibrarySearch: View {
     /// names closest to the words, under "Closest to".
     private func search(_ words: String) -> [Found] {
         let titled = thingHits(words)
-        let hits = nameHits + kindHits + noteHits(words)
+        let hits = nameHits + kindHits + noteHits(words) + attachedHits
             + holdingHits + titled + bodyHits(words, excluding: Set(titled.map(\.id))) + addressHits(words)
         let candidates = hits.enumerated().map { i, hit in
             TraySearch.Candidate(index: i, group: hit.group, name: hit.name, aliases: hit.aliases,
