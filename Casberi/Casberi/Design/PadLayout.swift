@@ -353,10 +353,52 @@ extension View {
         if DS.isPad {
             let screen = UIScreen.main.bounds.size
             modifier(PadPhoneColumn(margin: 0))
+                .background(PadSheetSize())
                 .presentationSizing(DSSheetSize.Sizing(width: screen.width - 2 * PadLayout.padMargin,
                                                        height: screen.height - 6 * PadLayout.padMargin))
         } else {
             self
+        }
+    }
+}
+
+/// **THE SHEET'S SIZE, SAID TO UIKIT (2026-12-23).** `presentationSizing` is
+/// ignored for a sheet raised from a pushed page on the iPad: the column calls
+/// itself compact (`PadPhoneColumn`), the pushed page's own controller takes
+/// that as its trait, and the sheet falls back to the system's small box
+/// (seen on How your accounts work and Data; a sheet the shell raises was
+/// right). The presented controller's own preferred size is honoured from
+/// both. It is read off the window, so a turn or a resized window keeps up.
+private struct PadSheetSize: UIViewRepresentable {
+    func makeUIView(context: Context) -> Probe {
+        let probe = Probe()
+        probe.isUserInteractionEnabled = false
+        return probe
+    }
+
+    func updateUIView(_ view: Probe, context: Context) { view.fit() }
+
+    final class Probe: UIView {
+        private var turning: NSKeyValueObservation?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            fit()
+            turning = window?.windowScene?.observe(\.effectiveGeometry) { [weak self] _, _ in
+                Task { @MainActor in self?.fit() }
+            }
+        }
+
+        func fit() {
+            guard let bounds = window?.bounds, bounds.width > 0 else { return }
+            var next = self.next
+            while next != nil, !(next is UIViewController) { next = next?.next }
+            guard var sheet = next as? UIViewController else { return }
+            while let parent = sheet.parent { sheet = parent }
+            guard sheet.presentingViewController != nil else { return }
+            let size = CGSize(width: bounds.width - 2 * PadLayout.padMargin,
+                              height: bounds.height - 6 * PadLayout.padMargin)
+            if sheet.preferredContentSize != size { sheet.preferredContentSize = size }
         }
     }
 }

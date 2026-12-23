@@ -4,10 +4,10 @@ import AVFoundation
 /// **THE FIRST SCREEN PLAYS THE FILM (owner, 2026-12-22, of the story drawn
 /// in SwiftUI: "that onboarding is terrible", "i wanted it to be like the
 /// social reel", then "it is ok if we use the same video and it remains in
-/// english in the app").** Seven seconds of the reel (owner, 2026-12-23), no sound
+/// english in the app").** Eight seconds of the reel (owner, 2026-12-23), no sound
 /// track and no end card: its one line, "Casberi Wallet links accounts, shows
-/// balances and moves money privately.", out on black
-/// (`mockups/reel-styles/social/build-v74.py`, `?app&intro`). It trades
+/// balances and moves money privately.", out on the stamped receipt
+/// (`mockups/reel-styles/social/build-v76.py`, `?app&intro`). It trades
 /// translated words for the film's staging; the cover's spoken label still says the slogan in the reader's language, and Reduce
 /// Motion keeps the still bubbles.
 struct IntroFilm: UIViewRepresentable {
