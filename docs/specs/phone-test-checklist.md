@@ -44,6 +44,20 @@ Everything below is the full list, for when one of these needs a closer look.
 copies of Ethereum and Base): send on Base, send on Ethereum, swap, sweep, lend,
 take back, and USDC into Privacy Pools. It can't answer for Pimlico, a bridge or a private place's servers.
 
+**Opened every night on the real networks, nothing sent** (`scripts/money-dry-run.sh`):
+every test in the list, with the test account and nobody holding. A page that
+reaches a slip it could hold has had its quote, fee and route answered by the
+real servers. It can't say the money lands.
+
+**Sent for real before a ship** (`scripts/money-real-run.sh`): a dime on Base,
+a lend and its take-back, by the test account: the real bundler and the
+paymaster that takes the fee in USDC. First run 2026-12-23: sent in 48 seconds
+for under a cent.
+
+The test account (`0x23cd62DA9098cA5C53f28Fe5168d42f9eA5E529a`) is a throwaway
+whose keys live in one simulator on the Mac, "Casberi Test Money". The app
+holds by itself for that account alone, on a simulator alone.
+
 ## 1. Public account
 
 | | Test | You | Passes when |

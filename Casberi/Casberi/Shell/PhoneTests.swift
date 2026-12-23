@@ -44,6 +44,12 @@ final class PhoneTests {
     @ObservationIgnored private var fill: Fill?
     @ObservationIgnored private var asked: [String] = []
 
+    /// The hold on screen now, as it reads and whether it can be held: what
+    /// a walk writes down for each test. Its own hold takes it away again.
+    @ObservationIgnored static var holdNow: (id: UUID, word: String, enabled: Bool)?
+    /// The foot's word where there is no hold: the step the page still asks for.
+    @ObservationIgnored static var footNow: (id: UUID, word: String)?
+
     static func take() -> Fill? {
         let f = shared.fill
         shared.fill = nil
@@ -272,10 +278,21 @@ extension PhoneTests {
         listed = false
         try? await Task.sleep(for: .seconds(4))
         let file = URL.temporaryDirectory.appending(path: "phone-test.txt")
+        let slips = URL.temporaryDirectory.appending(path: "phone-test-slips.txt")
+        var said: [String] = []
         for test in Self.tests {
             open(test, in: chrome)
             try? await Task.sleep(for: .seconds(wait))
             try? (test.id + (test.missing().map { "|" + $0 } ?? "")).write(to: file, atomically: true, encoding: .utf8)
+            // How far the page got with nobody holding: `ready` is a slip
+            // that could be held, `waiting` one that could not, `asks` a
+            // page still asking for a step, `none` a page with no foot word
+            // at all (`scripts/money-dry-run.sh`).
+            let slip = Self.holdNow
+            let state = test.missing().map { _ in "missing" } ?? slip.map { $0.enabled ? "ready" : "waiting" }
+                ?? Self.footNow.map { _ in "asks" } ?? "none"
+            said.append([test.id, state, test.missing() ?? slip?.word ?? Self.footNow?.word ?? "-"].joined(separator: "\t"))
+            try? said.joined(separator: "\n").write(to: slips, atomically: true, encoding: .utf8)
             try? await Task.sleep(for: .seconds(1.5))
         }
         try? "done".write(to: file, atomically: true, encoding: .utf8)
@@ -290,7 +307,22 @@ extension PhoneTests {
 /// `scripts/money-forks-check.sh` names the tests and reads the copies to see
 /// that the money moved.
 extension PhoneTests {
-    static var runs: Bool { YourAccountOp.pretending && UserDefaults.standard.bool(forKey: "moneyForksRun") }
+    static var runs: Bool {
+        if YourAccountOp.pretending { return UserDefaults.standard.bool(forKey: "moneyForksRun") }
+        return realRun
+    }
+
+    /// **THE REAL-MONEY RUN (user, 2026-12-23: "figure out a way to do
+    /// testing that doesn't require me to manually do all those").**
+    /// `-moneyRealRun YES` holds on the real networks, for one account only:
+    /// the throwaway test account, whose keys live in the simulator "Casberi
+    /// Test Money" and nowhere else. Any other account, and any phone, is
+    /// refused, whatever it is launched with (`scripts/money-real-run.sh`).
+    static let testAccount = "0x23cd62DA9098cA5C53f28Fe5168d42f9eA5E529a"
+    static var realRun: Bool {
+        UserDefaults.standard.bool(forKey: "moneyRealRun")
+            && YourAccountKey.address?.caseInsensitiveCompare(testAccount) == .orderedSame
+    }
     private static var mayHold = false
 
     /// True once for each test opened by the run.
@@ -303,8 +335,8 @@ extension PhoneTests {
         guard Self.runs else { return }
         listed = false
         // A token the Wallet's reading can't know the copy holds, for Sweep.
-        YourAccountTokens.remember(.init(symbol: "DAI", decimals: 18, contract: "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"),
-                                   on: YourAccountOp.base)
+        if YourAccountOp.pretending { YourAccountTokens.remember(.init(symbol: "DAI", decimals: 18, contract: "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb"),
+                                   on: YourAccountOp.base) }
         let file = URL.temporaryDirectory.appending(path: "fork-next.txt")
         while !Task.isCancelled {
             if let id = try? String(contentsOf: file, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines),

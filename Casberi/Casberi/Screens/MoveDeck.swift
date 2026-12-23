@@ -885,6 +885,9 @@ struct MoveHoldWord: View {
     @State private var pressing = false
     /// Two taps: the first armed it, and when.
     @State private var armedAt: Date?
+    #if DEBUG || TESTS
+    @State private var holdID = UUID()
+    #endif
 
     /// Round 3 (2026-12-08): the hold is a well across the foot
     /// (`DSHoldWell`), filling as it is held; two taps where a hold is hard.
@@ -933,6 +936,11 @@ struct MoveHoldWord: View {
         // A word replaced mid-hold never hears the finger lift.
         .onDisappear { if !fired, fill > 0 { MoveHoldState.shared.held = false } }
         .onChange(of: word) { _, _ in disarm() }
+        #if DEBUG || TESTS
+        // What a walk of the tests reads off this page (`PhoneTests.walk`).
+        .onChange(of: enabled ? word : "-" + word, initial: true) { _, _ in PhoneTests.holdNow = (holdID, word, enabled) }
+        .onDisappear { if PhoneTests.holdNow?.id == holdID { PhoneTests.holdNow = nil } }
+        #endif
         #if DEBUG && targetEnvironment(simulator)
         // The pretend-money run holds for itself, once a test (`forkRun`).
         .task(id: enabled ? word : "") {
@@ -1006,7 +1014,22 @@ struct MoveFootWord: View {
     /// foot changed shape between asking and ready. It wears the hold's well
     /// unfilled, its words white; a tap opens the step.
 
+    #if DEBUG || TESTS
+    @State private var footID = UUID()
+    #endif
+
     var body: some View {
+        #if DEBUG || TESTS
+        // What a walk of the tests reads off a page that can't be held yet.
+        foot
+            .onChange(of: word, initial: true) { _, _ in PhoneTests.footNow = (footID, word) }
+            .onDisappear { if PhoneTests.footNow?.id == footID { PhoneTests.footNow = nil } }
+        #else
+        foot
+        #endif
+    }
+
+    @ViewBuilder private var foot: some View {
         if asks, action != nil {
             Button {
                 action?()
