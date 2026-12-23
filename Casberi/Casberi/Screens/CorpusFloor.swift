@@ -51,7 +51,9 @@ struct CorpusFloor: View {
                     // Out as the solid one comes in, so the outline is never
                     // left printed under the fill.
                     .opacity(settled ? 0 : 1)
-                CasberiMark(size: Self.size)
+                // The app icon's art, as the toast, the doors and Settings
+                // wear it since 2026-12-22; the arm alone was the old mark.
+                CasberiAppIcon(size: Self.size)
                     .opacity(settled ? 1 : 0)
             }
             .frame(width: Self.size, height: Self.size)

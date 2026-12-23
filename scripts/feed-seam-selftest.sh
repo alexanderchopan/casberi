@@ -250,7 +250,7 @@ grep -q 'CorpusFloor(oldest:' "$FEED" \
 # Both halves, or it is an outline octopus rather than the app's mark.
 grep -q 'trim(from: 0, to: drawn ? 1 : 0)' "$FLOOR" \
   || { echo "✗ the outline no longer trims — it appears instead of drawing"; exit 1; }
-grep -q 'CasberiMark(size:' "$FLOOR" \
+grep -q 'CasberiAppIcon(size:' "$FLOOR" \
   || { echo "✗ the drawing never settles into the real mark"; exit 1; }
 # THE USE, NOT THE DECLARATION. Both of these first shipped as a grep for the
 # identifier, and both survived a mutation that deleted the line doing the work
