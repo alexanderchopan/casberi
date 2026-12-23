@@ -251,7 +251,7 @@ struct MoveStepCapsule: View {
     /// own edge, just over the home indicator: measured from the safe area,
     /// an empty line stood under its last one (user, 2026-12-15: "like some
     /// large tab").
-    static var overBand: CGFloat { PhoneHome.isOn ? 14 : 84 }
+    static var overBand: CGFloat { PhoneHome.isOn ? DS.Space.s4 : 84 }
     /// The Move button's column on the phone: its disc and the gap before it.
     static let moveColumn: CGFloat = 86
     /// What the stamped slip feeds up, so its last line clears the edge.
@@ -263,9 +263,12 @@ struct MoveStepCapsule: View {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     slip(run, now: context.date)
                 }
-                .frame(maxWidth: .infinity, alignment: PhoneHome.isOn ? .leading : .center)
-                .padding(.leading, DSRoomChassis.leadInset)
-                .padding(.trailing, PhoneHome.isOn ? Self.moveColumn : DSRoomChassis.leadInset)
+                .frame(maxWidth: PhoneHome.isOn ? .infinity : 400, alignment: PhoneHome.isOn ? .leading : .center)
+                // The toast's own slot: clear of the + on Home, and of Move.
+                .padding(.leading, !PhoneHome.isOn ? DSRoomChassis.leadInset
+                    : chrome.homePlus && chrome.bandTitle == nil ? DS.Space.s4 + HomePlusGlyph.side + DS.Space.s2
+                    : DS.Space.s4)
+                .padding(.trailing, PhoneHome.isOn ? ToastPill.moveClearance : DSRoomChassis.leadInset)
                 // It comes up out of the edge it prints from.
                 .transition(.move(edge: .bottom))
             }
@@ -366,10 +369,9 @@ struct MoveStepCapsule: View {
             MoveSlip(run: run, now: now, head: head, stamp: stamp, torn: isTorn)
         }
         .buttonStyle(PressSpring())
-        .rotationEffect(.degrees(isDropped ? -5 : isTorn ? -1.5 : 0), anchor: .bottomLeading)
-        // Stamped, it feeds up by the line the stamp adds (its date and
-        // Details were cut by the screen's edge, 2026-12-07); torn, it lifts.
-        .offset(y: isDropped ? 420 : isTorn ? -Self.stampedLift - 30 : stamp != nil ? -Self.stampedLift : 0)
+        // Glass does not tear or tilt: it sinks away as the toast does.
+        .offset(y: isDropped ? 140 : 0)
+        .opacity(isDropped ? 0 : 1)
         // A landed slip can be put away early: a pull down drops it.
         .simultaneousGesture(DragGesture(minimumDistance: 16).onEnded { drag in
             guard run.ok == true, stamp != nil, drag.translation.height > 24 else { return }

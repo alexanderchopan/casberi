@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// **GLASS SINCE 2026-12-22 (see the body); what follows is how it stood as
+/// paper, kept for the steps it still says.**
 /// **A MOVE BEHIND ITS SHEET IS A SLIP OF PAPER (user, 2026-12-06, of the
 /// mock "the toast is paper from the start": "that is great!").** The same
 /// paper Activity's receipt is printed on (`DS.receiptPaper`), coming up out
@@ -39,44 +41,40 @@ struct MoveSlip: View {
     static let mark: CGFloat = 36
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: DS.Space.s2) {
-                if head.brand != nil || head.network != nil || head.token != nil {
-                    MoveRowMark(token: head.token, network: head.network, brand: head.brand, size: Self.mark)
-                        .accessibilityHidden(true)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: head.title)
-                        .dsText(.heading28)
-                        .foregroundStyle(DS.textPrimary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    if let line = head.line {
-                        Text(verbatim: line)
+        HStack(alignment: .center, spacing: DS.Space.s2) {
+            if head.brand != nil || head.network != nil || head.token != nil {
+                MoveRowMark(token: head.token, network: head.network, brand: head.brand, size: DS.Mark.row)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                // The amount alone: who it went to is on its receipt, and
+                // beside it here the amount was cut ("120 U…").
+                Text(verbatim: head.title)
+                    .dsText(.heading20)
+                    .foregroundStyle(DS.textPrimary)
+                    .monospacedDigit()
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let stamp {
+                    // Landed: the word that was its stamp, then who and
+                    // where, in one line that wraps and never shrinks. The
+                    // outlined stamp itself stays on the receipt: between
+                    // the + and Move there are ~210 points, and beside it
+                    // the amount broke mid-word.
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
+                        Image(systemName: "checkmark")
+                            .dsGlyph(.caption, weight: .semibold)
+                            .foregroundStyle(DS.confirmInk)
+                            .accessibilityHidden(true)
+                        (Text(verbatim: stamp).fontWeight(.semibold).foregroundStyle(DS.textPrimary)
+                         + Text(verbatim: head.line.map { " · " + $0 } ?? "").foregroundStyle(DS.textSecondary))
                             .dsText(.label15)
-                            .foregroundStyle(DS.textSecondary)
-                            .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                }
-                Spacer(minLength: 0)
-            }
-            VStack(alignment: .leading, spacing: DS.Space.s1) {
-                // **THE NAME KEEPS ITS LINE (2026-12-07):** beside the title
-                // the stamp took its room, and a swap read "ETH →…". Landed,
-                // the stamp stands where the last step stood: it says what
-                // that line said.
-                if let stamp {
-                    MoveReceiptStamp(word: stamp, ink: DS.textPrimary)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.bottom, DS.Space.s1)
-                        .transition(reduceMotion ? .opacity : .scale(scale: 1.7).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .scale(scale: 1.4, anchor: .leading).combined(with: .opacity))
                 } else {
                     // A step pushed out leaves inside the lines, never over
-                    // the head. Only the lines are clipped: the stamp, tilted
-                    // past its own frame, lost its corners to the clip (user,
-                    // 2026-12-08: "the sent stamp is clipped").
+                    // the head.
                     VStack(alignment: .leading, spacing: DS.Space.s1) {
                         ForEach(lines) { line in
                             MoveSlipLine(line: line)
@@ -85,52 +83,29 @@ struct MoveSlip: View {
                     }
                     .clipped()
                 }
-                if stamp != nil {
-                    // Landed: when it began, and the door to its receipt.
-                    HStack(spacing: DS.Space.s1) {
-                        Text(verbatim: started.formatted(date: .abbreviated, time: .shortened))
-                            .dsText(.label15)
-                            .foregroundStyle(DS.textSecondary)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                        Spacer(minLength: DS.Space.s2)
-                        Text("Details").dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.textPrimary)
-                        Image(systemName: "chevron.right")
-                            .dsGlyph(.caption, weight: .semibold)
-                            .foregroundStyle(DS.textPrimary)
-                            .accessibilityHidden(true)
-                    }
-                    .transition(.identity)
-                }
             }
-            .padding(.top, DS.Space.s3)
+            Spacer(minLength: 0)
+            if stamp != nil {
+                // The bar is the door to its receipt, where the paper is.
+                Image(systemName: "chevron.right")
+                    .dsGlyph(.caption, weight: .semibold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+            }
         }
+        // **GLASS, THE TOAST'S OWN BAR (owner, 2026-12-22: "we could make
+        // them look like the search bar on imessage … b/c now we have a plus
+        // button on the left").** It was paper feeding up out of the screen's
+        // edge with a torn end (2026-12-06). The toast went to glass on
+        // 12-21 and this did not, so a send still printed paper beside a
+        // glass toast. Now it is the same bar in the same slot, between the
+        // + and Move: the floating layer's glass, growing a line as
+        // Messages' field does.
         .padding(.horizontal, DS.Space.s4)
-        .padding(.top, DS.Space.s3)
-        .padding(.bottom, DS.Space.s3)
-        .frame(maxWidth: 400, alignment: .leading)
-        // **THE PAPER STARTS AT THE HEAD (user, 2026-12-08: "this toast is
-        // so large. look at all that extra space at the top").** The roll
-        // sat in one ZStack with the slip's outline: 240 tall, it made the
-        // ZStack 240 tall, centred on the slip, and the outline filled it,
-        // so ~70pt of blank paper stood over the head. Each is its own
-        // background now: the outline the slip's size, the roll hung under
-        // its bottom edge.
-        .background {
-            // The slip always ends in teeth; on the roll they are covered,
-            // and show only once the roll has gone.
-            MoveSlipEdge(torn: true)
-                .fill(DS.receiptPaper)
-                .padding(.bottom, -MoveReceiptTornEdge.depth)
-        }
-        .background(alignment: .bottom) {
-            Rectangle()
-                .fill(DS.receiptPaper)
-                .frame(height: Self.roll)
-                .offset(y: Self.roll + (torn ? 160 : 0))
-        }
-        // The stamp lands: the paper gives under it, once.
+        .padding(.vertical, DS.Space.s2)
+        .frame(maxWidth: .infinity, minHeight: DSFindSeat.height, alignment: .leading)
+        .dsGlass(cornerRadius: DSFindSeat.height / 2, tint: PlaceTabBar.lens)
+        // The word lands: the bar gives under it, once.
         .keyframeAnimator(initialValue: CGFloat(0), trigger: stamp != nil) { view, dip in
             view.offset(y: reduceMotion ? 0 : dip)
         } keyframes: { _ in

@@ -233,6 +233,9 @@ struct HomeAddChat: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
+            // Black, as Move's menu is (owner, 2026-12-22, of Home blurred
+            // behind it for an afternoon: "obviously different experience
+            // from when you open Move", and it turned black on typing).
             DS.page.ignoresSafeArea()
                 .opacity(ground ? 1 : 0)
             Group {
@@ -427,8 +430,11 @@ struct HomeAddChat: View {
                     choose(item)
                 } label: {
                     VStack(spacing: DS.Space.s2) {
-                        Circle().fill(DSBubble.lifted)
+                        // The glass the + and Move stand on (owner,
+                        // 2026-12-22: flat discs beside it "look weird").
+                        Color.clear
                             .frame(width: seat.side, height: seat.side)
+                            .dsGlass(cornerRadius: seat.side / 2, tint: PlaceTabBar.lens)
                             .overlay {
                                 // Tacit's face is always its logo (owner, 2026-12-22).
                                 if item == .tacit {

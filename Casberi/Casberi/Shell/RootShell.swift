@@ -2050,8 +2050,9 @@ struct RootShell: View {
                             onShell: sceneState.route.path.isEmpty)
                 .environment(chrome)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                // Seated as the toast is, inside the safe area: glass since
+                // 2026-12-22, it no longer feeds up out of the screen's edge.
                 .padding(.bottom, MoveStepCapsule.overBand)
-                .ignoresSafeArea(.container, edges: PhoneHome.isOn ? .bottom : [])
                 .zIndex(2)
 
             // The capture flight (§1): a proxy card glides from the capture
