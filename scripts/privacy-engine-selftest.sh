@@ -44,7 +44,14 @@ echo "privacy-engine self-test"
 use() { grep -qF -- "$2" "$1" || { echo "✗ $3"; exit 1; } }
 # The door is asked BEFORE the funnel sends, and the funnel is the only send.
 awk '/class PrivacyEngineNet/,/^}$/' "$ENGINE" > /tmp/pe-net.$$
-use /tmp/pe-net.$$ 'guard PrivacyEngineWire.allows(url, declared: declared) else {' "the network door no longer asks PrivacyEngineWire.allows"
+# Since bb64f1b48 (2026-12-22) one address passes without it: this Mac's own
+# copy of Ethereum under `-moneyForks YES`. That is honest only while
+# `pretending` cannot be true in a build for a phone, so both halves are held.
+use /tmp/pe-net.$$ 'guard copy || PrivacyEngineWire.allows(url, declared: declared) else {' "the network door no longer asks PrivacyEngineWire.allows"
+use /tmp/pe-net.$$ 'let copy = YourAccountOp.pretending && raw.hasPrefix(PrivacyNetwork.ethereum.rpcUrl)' "the door's one exception is no longer the pretend copy of Ethereum alone"
+awk '/static let pretending: Bool = \{/,/\}\(\)/' Casberi/Casberi/Model/YourAccountOp.swift | tr -d ' \n' \
+    | grep -qF '#ifDEBUG&&targetEnvironment(simulator)UserDefaults.standard.bool(forKey:"moneyForks")#elsefalse#endif' \
+    || { echo "✗ pretend money can be on outside a DEBUG simulator build, and it opens the network door"; exit 1; }
 use /tmp/pe-net.$$ 'IngestSupport.sendRequest(request, service: service)' "the engine's requests no longer go through the funnel"
 # The service a request is filed under comes from the app's own rule, and the
 # door checks that service's hosts (prd §1825); a circuit the page names is
