@@ -432,7 +432,7 @@ struct SafeScreen: View {
         do {
             _ = try SafeEnclaveKey.create()
             enclavePresence = .present
-            chrome.flash(String(localized: "Secure Enclave key made — reading its address"))
+            chrome.flash(String(localized: "Secure Enclave key made"), detail: String(localized: "Reading its address"))
             Task { await readEnclave() }
         } catch SafeEnclaveKey.Failure.noBiometry {
             signerError = String(localized: "This device has no Face ID or Touch ID set up. The key is only worth having behind one, so Casberi won't make it.")

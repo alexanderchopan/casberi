@@ -434,12 +434,12 @@ struct AddressesSection: View {
         switch WalletStore.shared.outcome(ofAdding: address, label: label) {
         case .added:
             bridges.reconcileWalletSeats()
-            chrome.flash(String(localized: "Following \(hit.name)."), tone: .success)
+            chrome.flash(String(localized: "Following"), detail: hit.name, tone: .success)
         case .limitReached:
             if hit.isNamed { AddressBook.shared.setName(hit.name, for: address, kind: .wallet) }
-            chrome.flash(String(localized: "Following \(WalletStore.watchLimit) addresses already — saved \(hit.name) to Addresses instead."))
+            chrome.flash(String(localized: "Saved to Addresses"), detail: String(localized: "\(hit.name). You already follow \(WalletStore.watchLimit)"))
         case .alreadyWatching, .invalid:
-            chrome.flash(String(localized: "Already following \(hit.name)."))
+            chrome.flash(String(localized: "Already following"), detail: hit.name)
         }
         resolved = nil
         Task { await refresh() }
@@ -466,7 +466,7 @@ struct AddressesSection: View {
         } else if let own = hit.identities.first {
             ContactBook.shared.save(own, name: hit.name)
         }
-        chrome.flash(String(localized: "Saved \(hit.name) to Addresses."), tone: .success)
+        chrome.flash(String(localized: "Saved to Addresses"), detail: hit.name, tone: .success)
         resolved = nil
         Task { await refresh() }
     }

@@ -689,7 +689,7 @@ struct WalletBalanceHeadline: View {
                     Self.flashedPulse = arrivals.pulse
                     let name = WalletStore.shared.displayName(forWatched: address) ?? WalletStore.shortAddress(address)
                     let amount = BalancePrivacy.shared.withheld ? nil : arrivals.amount.map { "+" + $0 }
-                    chrome.flash([amount ?? String(localized: "Money arrived"), name].joined(separator: " · "))
+                    chrome.flash(amount ?? String(localized: "Money arrived"), detail: name)
                 }
             }
     }

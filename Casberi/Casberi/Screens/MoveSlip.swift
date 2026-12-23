@@ -41,49 +41,17 @@ struct MoveSlip: View {
     static let mark: CGFloat = 36
 
     var body: some View {
+        let line = lines.first
         HStack(alignment: .center, spacing: DS.Space.s2) {
-            if head.brand != nil || head.network != nil || head.token != nil {
-                MoveRowMark(token: head.token, network: head.network, brand: head.brand, size: DS.Mark.row)
-                    .accessibilityHidden(true)
-            }
+            mark
+            // One word large, the money small under it (owner, 2026-12-23):
+            // "SOL → ETH" large broke in two and read as an error.
             VStack(alignment: .leading, spacing: 0) {
-                // The amount alone: who it went to is on its receipt, and
-                // beside it here the amount was cut ("120 U…").
-                Text(verbatim: head.title)
-                    .dsText(.heading20)
-                    .foregroundStyle(DS.textPrimary)
-                    .monospacedDigit()
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let stamp {
-                    // Landed: the word that was its stamp, then who and
-                    // where, in one line that wraps and never shrinks. The
-                    // outlined stamp itself stays on the receipt: between
-                    // the + and Move there are ~210 points, and beside it
-                    // the amount broke mid-word.
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
-                        Image(systemName: "checkmark")
-                            .dsGlyph(.caption, weight: .semibold)
-                            .foregroundStyle(DS.confirmInk)
-                            .accessibilityHidden(true)
-                        (Text(verbatim: stamp).fontWeight(.semibold).foregroundStyle(DS.textPrimary)
-                         + Text(verbatim: head.line.map { " · " + $0 } ?? "").foregroundStyle(DS.textSecondary))
-                            .dsText(.label15)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .transition(reduceMotion ? .opacity : .scale(scale: 1.4, anchor: .leading).combined(with: .opacity))
-                } else {
-                    // A step pushed out leaves inside the lines, never over
-                    // the head.
-                    VStack(alignment: .leading, spacing: DS.Space.s1) {
-                        ForEach(lines) { line in
-                            MoveSlipLine(line: line)
-                                .transition(reduceMotion ? .opacity : .push(from: .bottom))
-                        }
-                    }
-                    .clipped()
-                }
+                words
+                    .id(landed ? 1000 : line?.id ?? 0)
+                    .transition(reduceMotion ? .opacity : .push(from: .bottom))
             }
+            .clipped()
             Spacer(minLength: 0)
             if stamp != nil {
                 // The bar is the door to its receipt, where the paper is.
@@ -94,17 +62,10 @@ struct MoveSlip: View {
             }
         }
         // **GLASS, THE TOAST'S OWN BAR (owner, 2026-12-22: "we could make
-        // them look like the search bar on imessage … b/c now we have a plus
-        // button on the left").** It was paper feeding up out of the screen's
-        // edge with a torn end (2026-12-06). The toast went to glass on
-        // 12-21 and this did not, so a send still printed paper beside a
-        // glass toast. Now it is the same bar in the same slot, between the
-        // + and Move: the floating layer's glass, growing a line as
-        // Messages' field does.
-        .padding(.horizontal, DS.Space.s4)
-        .padding(.vertical, DS.Space.s2)
-        .frame(maxWidth: .infinity, minHeight: DSFindSeat.height, alignment: .leading)
-        .dsGlass(cornerRadius: DSFindSeat.height / 2, tint: PlaceTabBar.lens)
+        // them look like the search bar on imessage").** Under way it stands
+        // beside the +, which stays yours to tap; landed, the + opens into
+        // it (`FootBar`).
+        .modifier(FootBar())
         // The word lands: the bar gives under it, once.
         .keyframeAnimator(initialValue: CGFloat(0), trigger: stamp != nil) { view, dip in
             view.offset(y: reduceMotion ? 0 : dip)
@@ -139,6 +100,8 @@ struct MoveSlip: View {
         /// Its place on the paper: a line changes its words where it stands.
         let id: Int
         let words: String
+        /// The step or its end in one word, when there is one.
+        var word: String?
         var trailing: String?
         let tone: Tone
     }
@@ -157,8 +120,8 @@ struct MoveSlip: View {
         if run.ok == true {
             return [Line(id: id + 1, words: step.done, tone: .done)]
         } else if run.ok == false {
-            return [Line(id: id + 2, words: run.reason ?? (run.swap ? String(localized: "Not swapped") : String(localized: "Not sent")),
-                         tone: .failed)]
+            let not = run.swap ? String(localized: "Not swapped") : String(localized: "Not sent")
+            return [Line(id: id + 2, words: run.reason ?? not, word: run.reason == nil ? nil : not, tone: .failed)]
         } else if let unseen = run.unseen {
             // Taken, not yet seen on chain: still being checked, so no
             // stamp and no seconds (improve spec 2026-12-10, item 1).
@@ -166,79 +129,95 @@ struct MoveSlip: View {
         } else if let waiting = run.waitingOnYou {
             return [Line(id: id + 3, words: waiting, tone: .waiting)]
         }
-        return [Line(id: id, words: step.running + count,
+        return [Line(id: id, words: step.running + count, word: word(step).map { $0 + count },
                      trailing: PrivateStepRows.seconds(run.started, now), tone: .now)]
     }
 }
 
-/// A printed line of the slip: its sign at the left (a tick once done, the
-/// pick's dot while it runs), its words, its seconds at the right.
-private struct MoveSlipLine: View {
-    let line: MoveSlip.Line
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+extension MoveSlip {
+    /// A swap's two tokens, read off its name ("SOL → ETH").
+    private var pair: (from: String, to: String)? {
+        let sides = head.title.components(separatedBy: "→").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard sides.count == 2, !sides[1].isEmpty else { return nil }
+        return (sides[0], sides[1])
+    }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s1) {
-            HStack(spacing: DS.Space.s2) {
-                sign
-                    .frame(width: 14)
-                    .accessibilityHidden(true)
-                Text(verbatim: line.words)
-                    .dsText(.label15)
-                    .fontWeight(line.tone == .now ? .semibold : .regular)
-                    .foregroundStyle(ink)
-                    // Wraps, never shrinks (owner, 2026-12-18: a long line
-                    // shrunk to fit "looked messy").
-                    .lineLimit(line.tone == .failed ? nil : 2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: DS.Space.s2)
-                if let trailing = line.trailing {
-                    // Fixed digits, so the line never changes width.
-                    Text(verbatim: trailing)
-                        .dsText(.label15)
-                        .foregroundStyle(DS.textSecondary)
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                        .animation(reduceMotion ? nil : .default, value: trailing)
+    /// It landed: said once, in the stamp's word, from the moment it is known
+    /// (it read "ETH to USDC", then flipped to "Swapped" half a second later).
+    private var landed: Bool { stamp != nil || lines.first?.tone == .done }
+
+    /// The money and who has it, in words: a pair is never an arrow that can
+    /// be left at the end of a line.
+    private var what: String {
+        if let pair {
+            return pair.from.isEmpty ? pair.to : String(localized: "\(pair.from) to \(pair.to)")
+        }
+        if let to = head.to { return String(localized: "\(head.title) to \(to)") }
+        return !landed ? head.title : head.line.map { "\(head.title) · \($0)" } ?? head.title
+    }
+
+    @ViewBuilder private var mark: some View {
+        if head.brand == nil, let pair, !pair.from.isEmpty {
+            HStack(spacing: -14) {
+                AssetMark(name: pair.from, size: DS.Mark.row)
+                AssetMark(name: pair.to, size: DS.Mark.row)
+                    .background(Circle().fill(DS.page).padding(-2))
+            }
+            .accessibilityHidden(true)
+        } else if head.brand != nil || head.network != nil || head.token != nil {
+            MoveRowMark(token: head.token, network: head.network, brand: head.brand, size: DS.Mark.row)
+                .accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder private var words: some View {
+        if landed {
+            FootBarWords(word: head.stamp, detail: what, done: true)
+        } else if let line = lines.first {
+            switch line.tone {
+            case .now, .done:
+                if let word = line.word {
+                    FootBarWords(word: word, detail: what) { seconds(line) }
+                } else {
+                    // A step that says more than its kind keeps its own words.
+                    FootBarWords(word: what, detail: line.words) { seconds(line) }
+                }
+            case .waiting:
+                FootBarWords(word: what, detail: line.words, detailInk: DS.moveInk) { EmptyView() }
+            case .failed:
+                VStack(alignment: .leading, spacing: DS.Space.s1) {
+                    FootBarWords(word: line.word ?? line.words, detail: line.word == nil ? what : line.words,
+                                 ink: DS.attentionInk) { EmptyView() }
+                    // A verb is a word (prd §746): the slip is the button.
+                    Text("Try again").dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.moveInk)
                 }
             }
-            if line.tone == .failed {
-                // A verb is a word (prd §746): the slip is the button.
-                Text("Try again").dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.moveInk)
-                    .padding(.leading, 14 + DS.Space.s2)
-            }
-        }
-        // The words change at once (a crossfade laid "Sending" over "Sent");
-        // the sign beside them carries the change.
-        .animation(reduceMotion ? nil : DS.Motion.standard, value: line.tone)
-    }
-
-    @ViewBuilder private var sign: some View {
-        switch line.tone {
-        case .done:
-            Image(systemName: "checkmark")
-                .dsGlyph(.caption, weight: .semibold)
-                .foregroundStyle(DS.confirmInk)
-                .transition(.scale(scale: 0.4).combined(with: .opacity))
-        case .now, .waiting:
-            Circle().fill(DS.moveInk).frame(width: 8, height: 8)
-                .phaseAnimator([1.0, 0.35]) { dot, phase in
-                    dot.opacity(reduceMotion ? 1 : phase)
-                } animation: { _ in DS.Motion.turn }
-        case .failed:
-            Image(systemName: "exclamationmark")
-                .dsGlyph(.caption, weight: .semibold)
-                .foregroundStyle(DS.attentionInk)
         }
     }
 
-    private var ink: Color {
-        switch line.tone {
-        case .done: DS.textSecondary
-        case .now: DS.textPrimary
-        case .waiting: DS.moveInk
-        case .failed: DS.attentionInk
+    /// Fixed digits, so the word beside them never moves.
+    @ViewBuilder private func seconds(_ line: Line) -> some View {
+        if let trailing = line.trailing {
+            Text(verbatim: trailing)
+                .dsText(.label15)
+                .foregroundStyle(DS.textSecondary)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .animation(reduceMotion ? nil : .default, value: trailing)
         }
+    }
+
+    /// The step in one word, where that word is all it says: "Swapping on
+    /// Base" is Swapping, "Paying gas from your private ETH" is not Checking.
+    static func word(_ step: PrivateSendSteps.Step) -> String? {
+        let words: [String] = switch step.key {
+        case .checking: [String(localized: "Checking")]
+        case .proving: [String(localized: "Proving")]
+        case .signing: [String(localized: "Signing")]
+        case .sent: [String(localized: "Swapping"), String(localized: "Sending")]
+        default: []
+        }
+        return words.first { step.running.hasPrefix($0) }
     }
 }
 

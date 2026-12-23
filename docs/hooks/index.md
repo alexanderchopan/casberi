@@ -30,7 +30,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-ratingAskProbe YES` — ask for Apple's rating sheet on the next foreground whatever the rule says (`Model/RatingAsk.swift`: four days of real use, never the demo, once per version; `rating-ask-selftest.sh`; NSLogs `ratingAsk|`) → prd §1477
 - `-roundUpsFirstSample coming|ready` — draw a new account's first Round-ups move between its halves: Needs you's "Finish moving Round-ups" and the page's sentence, nothing sent (`RoundUpsFirstMove`)
 - `-roundUpsSavedSample <dollars>` — with `-openRoom Wallet -openSection roundUps`, play the page's "Saved" stamp over that amount, once per launch (NSLogs `roundUpsSaved:`); on Home, the row's circled "now private"
-- `-toastSample "<words>[|failure]"` — raise one toast 5s after mount, held 8s (NSLogs `toastSample:`); a failure's words take the attention ink
+- `-toastSample "<word>[|<detail>][|failure]"` — raise one toast 5s after mount, held 8s (NSLogs `toastSample:`); a failure's words take the attention ink
 - `-storeVersionProbe <x.y.z>` — pretend the App Store has x.y.z: the shell flashes "Casberi x.y.z is out" and Settings' colophon draws "Update to x.y.z" (`Model/StoreVersion.swift`; NSLogs `storeVersion:`). DEBUG never asks the store; older TestFlight builds expire on each beta ship (`testflight-expire-after.sh`) → prd §1104
 - `-fresh YES|NO` — sticky new-user mode (persists until flipped or reinstall); re-shows onboarding on an empty install only.
 - `-accountDetail <case>` — open a settings detail sheet (`Screens/AccountScreen.swift`, `SettingsRows`' own onAppear, so pair it with `-openRoom Wallet -openSection settingsApp`).

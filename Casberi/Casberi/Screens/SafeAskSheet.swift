@@ -85,9 +85,8 @@ struct SafeAskSheet: View {
     private func deliver(_ signature: String) {
         Task {
             let delivered = await SafePeer.deliver(ask, signature: signature)
-            chrome.flash(delivered
-                         ? String(localized: "Signed — sent back to \(ask.app)")
-                         : String(localized: "Signed, but the relay didn't take the answer — the signature is on your clipboard"),
+            chrome.flash(delivered ? String(localized: "Signed") : String(localized: "Signed, not delivered"),
+                         detail: delivered ? String(localized: "Sent back to \(ask.app)") : String(localized: "Signature copied"),
                          tone: delivered ? .success : .failure)
             if !delivered { DSPasteboard.copySensitive(signature) }
             dismiss()
@@ -326,7 +325,7 @@ struct SafeStatementBlock: View {
             if let signed { SafeStatementSigner.land(context: modelContext, ready: signed, posted: status != 0) }
             if let onSigned { onSigned(signature); return }
             DSPasteboard.copySensitive(signature)
-            chrome.flash(String(localized: "Signed — the signature is on your clipboard"),
+            chrome.flash(String(localized: "Signed"), detail: String(localized: "Signature copied"),
                          tone: status == 0 ? .success : .failure)
         case .refused(let refusal):
             phase = .refused(refusal)
@@ -497,7 +496,7 @@ struct SafeRecoveryBlock: View {
             // Tier 0: whoever submits `multiConfirmRecovery` needs the bytes
             // AND the guardian address they belong to.
             DSPasteboard.copySensitive("\(guardian) \(signature)")
-            chrome.flash(String(localized: "Approved — your guardian address and signature are on your clipboard"),
+            chrome.flash(String(localized: "Approved"), detail: String(localized: "Address and signature copied"),
                          tone: .success)
         case .refused(let refusal):
             phase = .refused(refusal)

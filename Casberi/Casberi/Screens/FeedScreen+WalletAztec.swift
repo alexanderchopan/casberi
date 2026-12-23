@@ -364,7 +364,7 @@ extension FeedScreen {
                            copy: aztec.map { address -> () -> Void in {
                                if DemoMode.isActive { chrome.flash(YourAccountDemo.actsLater); return }
                                DSPasteboard.copy(address)
-                               chrome.flash(String(localized: "Copied · paid from Aztec only"), tone: .success)
+                               chrome.flash(String(localized: "Copied"), detail: String(localized: "Paid from Aztec only"), tone: .success)
                            } })
         }
         if PrivateMove.freshAvailable {
@@ -376,7 +376,7 @@ extension FeedScreen {
                     return
                 }
                 DSPasteboard.copy(entry.address)
-                chrome.flash(String(localized: "Copied · new address each time"), tone: .success)
+                chrome.flash(String(localized: "Copied"), detail: String(localized: "New address each time"), tone: .success)
             })
         }
         if RailgunPocket.available, PrivateMove.freshAvailable {

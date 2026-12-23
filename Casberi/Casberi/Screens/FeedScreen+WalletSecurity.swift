@@ -467,13 +467,13 @@ extension FeedScreen {
                         JustRevoked.mark(ids[net.chainId] ?? [], grants: walletLive.exposure.all,
                                          wallet: YourAccountDemo.shownAddress ?? "")
                     case .pending:
-                        chrome.flash(String(localized: "Sent, and not yet seen on \(net.name). Check before sending again"), seconds: 6)
+                        chrome.flash(String(localized: "Sent, not yet seen"), detail: String(localized: "Check \(net.name) before sending again"), seconds: 6)
                     case .dryRun: break
                     }
                 }
                 walletRevoking = nil
                 if !landed.isEmpty {
-                    chrome.flash(String(localized: "Revoked on \(landed.formatted(.list(type: .and)))"), tone: .success, seconds: 4)
+                    chrome.flash(String(localized: "Revoked"), detail: String(localized: "On \(landed.formatted(.list(type: .and)))"), tone: .success, seconds: 4)
                 } else if networks.isEmpty {
                     chrome.flash(String(localized: "That grant is no longer here."))
                 }

@@ -258,7 +258,7 @@ struct ReceivePoolsPlace: View {
         }
         DSPasteboard.copy(entry.address)
         // One buzz: the flash's success (spec 2026-12-10 item 41).
-        chrome.flash(String(localized: "Copied · new address each time"), tone: .success)
+        chrome.flash(String(localized: "Copied"), detail: String(localized: "New address each time"), tone: .success)
         return true
     }
 

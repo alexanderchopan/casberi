@@ -729,9 +729,8 @@ struct SafeSignBlock: View {
             // tier 0 (paste it into the Safe app) and lands as a thing.
             SafeSigner.land(context: modelContext, ready: ready, posted: status != 0)
             DSPasteboard.copySensitive(signature)
-            chrome.flash(status == 0
-                         ? String(localized: "Signed — the signature is on your clipboard")
-                         : String(localized: "Signed, but Safe's service didn't take it — the signature is on your clipboard"),
+            chrome.flash(status == 0 ? String(localized: "Signed") : String(localized: "Signed, not sent to Safe"),
+                         detail: String(localized: "Signature copied"),
                          tone: status == 0 ? .success : .failure)
         case .refused(let refusal):
             phase = .refused(refusal)

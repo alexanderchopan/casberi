@@ -244,18 +244,19 @@ struct MoveStepCapsule: View {
     /// From landing until the slip has fallen away: its last line, the
     /// stamp, the hold, the tear and the fall. A toast after it waits this.
     static let lands: TimeInterval = 0.45 + 0.12 + 0.6 + holds + 0.45
-    /// Clear of the tab bar (62 pt and its gap). On the phone the bar is
-    /// Move alone (prd §1809), so the slip stands in Move's own row, at the
-    /// left, clear of the button (prd §2026), its paper running on past the
-    /// screen's edge it prints from. There it is measured from the screen's
-    /// own edge, just over the home indicator: measured from the safe area,
-    /// an empty line stood under its last one (user, 2026-12-15: "like some
-    /// large tab").
-    static var overBand: CGFloat { PhoneHome.isOn ? DS.Space.s4 : 84 }
+    /// Clear of the iPad's and the Mac's bar (62 pt and its gap). On the
+    /// phone the bar's foot is the +'s own (`FootBarSeat`).
+    static let overBand: CGFloat = 84
     /// The Move button's column on the phone: its disc and the gap before it.
     static let moveColumn: CGFloat = 86
     /// What the stamped slip feeds up, so its last line clears the edge.
     static let stampedLift: CGFloat = 28
+
+    /// Landed: the bar has the +'s place, and is it, opened (`FootBar`).
+    private var opened: Bool {
+        guard PhoneHome.isOn, !chrome.moveTray, let run = steps.away else { return false }
+        return run.ok == true && !rowSaysIt(run)
+    }
 
     var body: some View {
         ZStack {
@@ -264,15 +265,18 @@ struct MoveStepCapsule: View {
                     slip(run, now: context.date)
                 }
                 .frame(maxWidth: PhoneHome.isOn ? .infinity : 400, alignment: PhoneHome.isOn ? .leading : .center)
-                // The toast's own slot: clear of the + on Home, and of Move.
+                // The toast's own slot. Under way it stands beside the +,
+                // which stays yours to tap; landed, it takes its place.
                 .padding(.leading, !PhoneHome.isOn ? DSRoomChassis.leadInset
-                    : chrome.homePlus && chrome.homeStanding && chrome.bandTitle == nil ? DS.Space.s4 + HomePlusGlyph.side + DS.Space.s2
+                    : chrome.plusStands && !opened ? DS.Space.s4 + HomePlusGlyph.side + DS.Space.s2
                     : DS.Space.s4)
                 .padding(.trailing, PhoneHome.isOn ? ToastPill.moveClearance : DSRoomChassis.leadInset)
                 // It comes up out of the edge it prints from.
-                .transition(.move(edge: .bottom))
+                .transition(FootBarArrival(fromPlus: chrome.plusStands && opened, reduceMotion: reduceMotion))
             }
         }
+        .animation(DS.Motion.standard, value: opened)
+        .onChange(of: opened, initial: true) { _, on in chrome.slipHasPlus = on }
         .animation(DS.Motion.standard, value: steps.away.map { !rowSaysIt($0) } ?? false)
         // **LANDED (prd §2026, amending §1806's toast):** the stamp, the
         // hold, the tear. Under Move's sheet the slip is covered, so the
@@ -351,7 +355,8 @@ struct MoveStepCapsule: View {
             }
             try? await Task.sleep(for: .seconds(PhoneHome.isOn && overHome ? Self.homeHolds : Self.holds))
             guard steps.away?.started == started, steps.away?.ok == true else { stamped = nil; torn = nil; return }
-            if !reduceMotion {
+            // On Home it closes into the +; elsewhere it falls away.
+            if !reduceMotion, !chrome.plusStands {
                 withAnimation(DS.Motion.stamp) { dropped = started }
                 try? await Task.sleep(for: .milliseconds(450))
             }
@@ -391,6 +396,7 @@ struct MoveStepCapsule: View {
             .flatMap { $0.contains(where: \.isLetter) ? $0 : nil }
         head.network = subject.network
         head.brand = subject.brand
+        head.to = subject.amount == nil ? nil : subject.name
         return head
     }
 
@@ -533,6 +539,8 @@ struct MoveStepCapsule: View {
         var token: String?
         var network: String?
         var brand: String?
+        /// Who it is to, where the head is an amount.
+        var to: String?
     }
 
     static func head(from source: PrivateSendSteps.Source?, subject: StepSubject, swap: Bool,

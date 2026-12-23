@@ -18,10 +18,10 @@ enum BridgeConnect {
         // Contacts has no room since prd §916's amendment: the cards land on
         // the Contacts page (§1612), and the toast names that door.
         if offer.name == "Contacts" {
-            return String(localized: "Connected — your contacts are in Contacts.")
+            return String(localized: "Your contacts are in Contacts")
         }
         let room = BridgeCatalog.category(of: offer)
-        return String(localized: "Connected — \(offer.name) lands under \(room).")
+        return String(localized: "\(offer.name) is under \(room)")
     }
 
     static func connect(_ offer: BridgeCatalog.Offer, store: BridgeStore,

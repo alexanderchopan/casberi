@@ -1504,7 +1504,7 @@ use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceiveCard(id: "railgun", na
 # never a place, prd §1973 item 3): no ink of its own.
 use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceiveCard(id: "aztec", name: ReceiveWords.name(.aztec), mark: "brand-aztec",' "Receive's Aztec place is hidden again (prd §1779, §1946)"
 use "Casberi/Casberi/Screens/ReceivePlace.swift" '|| !FreshAddress.isDust(amount, symbol: entry.token)' "Receive says dust arrived again (0 USDC arrived, too little to move)"
-use "Casberi/Casberi/Screens/ReceivePlace.swift" 'chrome.flash(String(localized: "Copied · new address each time"), tone: .success)' "copying Privacy Pools' address no longer says it is new each time (prd §1892, §1946)"
+use "Casberi/Casberi/Screens/ReceivePlace.swift" 'chrome.flash(String(localized: "Copied"), detail: String(localized: "New address each time"), tone: .success)' "copying Privacy Pools' address no longer says it is new each time (prd §1892, §1946)"
 use "$FRESHV" '} else if let payGas, waitsForGas(entry), !DemoMode.isActive {' "a token waiting for gas is a dead end again (prd §1779), or Pay the gas stands where no account can pay (prd §1823)"
 use "$FRESHV" 'case .failed: entry.symbol != nil && shortOfGas.contains(entry.id)' "a failed token move short of gas has no way on (prd §1823)"
 use "$FRESHV" 'ForEach(live) { entry in' "Receive no longer shows the addresses the money is at (prd §1823, §1946)"

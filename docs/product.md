@@ -194,8 +194,9 @@ do it all there not navigate to some far corner of the app"). The field beside
 the ✕, which stands where the + stood, asks "What do you want to add?"; your pick
 is a bubble on your side, the page goes black, and the next question comes under
 it. What you type goes in that field. A tap on an answer goes back to its
-question; a swipe right goes back to the choices. A toast is a glass bar the
-search field's size between the + and Move (owner, 2026-12-21: "Make it glass").
+question; a swipe right goes back to the choices. A toast is glass
+(owner, 2026-12-21: "Make it glass"), and the + opens into it: one word, its
+detail small under it, then it closes back into the + (owner, 2026-12-23).
 - **What it lists, in this order:** Contact, Wallet, Account, Subscription,
   Token, Goal, Round-ups, Co-signer, Tacit, Note, each with what it is in grey.
   One that cannot be answered yet is not offered: Goal and Round-ups wait until

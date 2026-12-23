@@ -240,23 +240,47 @@ struct HomeAskThread<Told: View, Reply: View>: View {
 /// shell, so it stays while Home scrolls; there only while Home is in front.
 struct HomePlusButton: View {
     @Environment(ShellChrome.self) private var chrome
+    /// It is the toast's bar just now (`FootBar`): gone as the bar opens,
+    /// back once it has closed. Taken out, never faded: glass keeps drawing
+    /// at no opacity, and the + showed through the bar.
+    @State private var isBar = false
 
     var body: some View {
-        if chrome.homePlus, chrome.homeStanding, chrome.bandTitle == nil, !chrome.moveMenu {
-            Button {
-                DSHaptic.selection()
-                chrome.askHomeAdd()
-            } label: {
-                HomePlusGlyph()
-                    .dsGlass(cornerRadius: HomePlusGlyph.side / 2, tint: PlaceTabBar.lens)
-                    .dsTapTarget(Circle())
+        ZStack {
+            if chrome.plusStands, !isBar {
+                button.transition(.opacity)
             }
-            .buttonStyle(PressSpring())
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chrome.homePlusFrame = $0 }
-            .accessibilityLabel(Text("Add"))
-            .accessibilityHint(Text("Contacts, wallets, accounts, notes and more"))
-            .transition(.opacity)
         }
+        .onChange(of: chrome.plusTaken, initial: true) { _, taken in
+            guard !taken else { swap(true); return }
+            guard isBar else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(400))
+                if !chrome.plusTaken { swap(false) }
+            }
+        }
+    }
+
+    /// At once, never a fade: the bar closed on this same disc.
+    private func swap(_ on: Bool) {
+        var at = Transaction()
+        at.disablesAnimations = true
+        withTransaction(at) { isBar = on }
+    }
+
+    private var button: some View {
+        Button {
+            DSHaptic.selection()
+            chrome.askHomeAdd()
+        } label: {
+            HomePlusGlyph()
+                .dsGlass(cornerRadius: HomePlusGlyph.side / 2, tint: PlaceTabBar.lens)
+                .dsTapTarget(Circle())
+        }
+        .buttonStyle(PressSpring())
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chrome.homePlusFrame = $0 }
+        .accessibilityLabel(Text("Add"))
+        .accessibilityHint(Text("Contacts, wallets, accounts, notes and more"))
     }
 }
 

@@ -109,11 +109,11 @@ struct NoteRemindTray: View {
         Task { @MainActor in
             switch await NoteReminders.set(item: item, on: note, at: date, context: modelContext) {
             case .success(let entry):
-                chrome.flash(String(localized: "Reminder set for \(NoteReminders.label(entry.date))"),
+                chrome.flash(String(localized: "Reminder set"), detail: NoteReminders.label(entry.date),
                              tone: .success)
                 dismiss()
             case .failure(.refused):
-                chrome.flash(String(localized: "Reminders access is off in Settings"), tone: .failure)
+                chrome.flash(String(localized: "Reminders is off"), detail: String(localized: "Turn it on in Settings"), tone: .failure)
                 busy = false
             case .failure:
                 chrome.flash(String(localized: "Couldn’t save the reminder"), tone: .failure)

@@ -50,7 +50,7 @@ struct NewContactSheet: View {
             return
         }
         // The success flash carries the one buzz (prd §1587).
-        if flashes { chrome?.flash(String(localized: "Added \(name.trimmingCharacters(in: .whitespaces))."), tone: .success) }
+        if flashes { chrome?.flash(String(localized: "Added"), detail: name.trimmingCharacters(in: .whitespaces), tone: .success) }
         dismiss()
         onSaved(name.trimmingCharacters(in: .whitespaces), reach)
     }

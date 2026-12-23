@@ -616,7 +616,8 @@ extension FeedScreen {
                 Button {
                     UserDefaults.standard.set(choice, forKey: DeFiRisk.alertLineKey)
                     DSHaptic.success()
-                    chrome.flash(String(localized: "You'll hear when a borrow falls below \(choice.formatted(.number.precision(.fractionLength(1...2))))"),
+                    chrome.flash(String(localized: "Alert set"),
+                                 detail: String(localized: "When a borrow falls below \(choice.formatted(.number.precision(.fractionLength(1...2))))"),
                                  tone: .success)
                 } label: {
                     if choice == line {

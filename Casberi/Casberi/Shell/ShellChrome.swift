@@ -343,6 +343,26 @@ final class ShellChrome {
     /// Any screen can flash an outcome ("On your list", "Copied", a denial);
     /// the shell renders it, so feedback looks the same everywhere.
     var toast: String?
+    /// The small line under the toast's word ("New address each time" under
+    /// "Copied"): `flash(_:detail:)`, never a sentence broken by its width.
+    var toastDetail: String?
+    /// The + stands at the foot: on Home, with nothing over it that hides it.
+    var plusStands: Bool { homePlus && homeStanding && bandTitle == nil && !moveMenu }
+    /// The toast opens out of the +, and closes into it. Read as it is raised
+    /// and again as it goes: under a sheet there is no + to open from.
+    private(set) var toastFromPlus = false
+    /// A landed move's bar has the +'s place (`MoveStepCapsule`).
+    var slipHasPlus = false
+    /// The + is the bar just now.
+    var plusTaken: Bool { slipHasPlus || (toast != nil && PhoneHome.isOn) }
+
+    /// Whether a sheet covers the shell, and the + with it.
+    private static var sheetUp: Bool {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .filter { $0.activationState == .foregroundActive }
+            .flatMap(\.windows).filter { $0.windowLevel == .normal }
+            .contains { $0.rootViewController?.presentedViewController != nil }
+    }
     /// An optional action riding the toast ("Undo" on a drop-capture). Cleared
     /// with the toast.
     var toastAction: ToastAction?
@@ -1649,16 +1669,20 @@ final class ShellChrome {
     /// something to read and then press (2026-12-07; it was 2s).
     static let toastActionSeconds: Double = 5
 
-    func flash(_ text: String, tone: Tone = .neutral, action: ToastAction? = nil,
+    /// `text` is one word or a short phrase; what else there is to say goes
+    /// in `detail`, small under it (2026-12-23).
+    func flash(_ text: String, detail: String? = nil, tone: Tone = .neutral, action: ToastAction? = nil,
                mark: String? = nil, seconds: Double = 2) {
         switch tone {
         case .neutral: break
         case .success: DSHaptic.success()
         case .failure: DSHaptic.failure()
         }
-        // Replacing an in-flight toast crossfades (id change), never stacks.
+        if toast == nil { toastFromPlus = plusStands && !Self.sheetUp }
+        // Replacing an in-flight toast crossfades its words in the same bar.
         withAnimation(DS.Motion.standard) {
             toast = text
+            toastDetail = detail
             toastAction = action
             toastMark = mark
             toastTone = tone
@@ -1667,14 +1691,23 @@ final class ShellChrome {
         // never focused, so its words are said as it rises, and one carrying
         // an action stays until it is taken or dismissed (`dismissToast`):
         // five seconds is not long enough to find it by swiping.
-        AccessibilityNotification.Announcement(action.map { "\(text), \($0.label)" } ?? text).post()
+        AccessibilityNotification.Announcement([text, detail, action?.label].compactMap { $0 }.joined(separator: ", ")).post()
         if action != nil, UIAccessibility.isVoiceOverRunning { return }
         let seconds = action == nil ? seconds : max(seconds, Self.toastActionSeconds)
         Task {
             try? await Task.sleep(for: .seconds(seconds))
+            guard toast == text, toastDetail == detail else { return }
+            // Where it goes back to is where the + stands now, drawn once
+            // before it leaves.
+            let plus = plusStands && !Self.sheetUp
+            if toastFromPlus != plus {
+                toastFromPlus = plus
+                try? await Task.sleep(for: .milliseconds(50))
+            }
             withAnimation(DS.Motion.standard) {
-                if toast == text {
+                if toast == text, toastDetail == detail {
                     toast = nil
+                    toastDetail = nil
                     toastAction = nil
                     toastMark = nil
                     toastTone = .neutral
@@ -1688,6 +1721,7 @@ final class ShellChrome {
     func dismissToast() {
         withAnimation(DS.Motion.standard) {
             toast = nil
+            toastDetail = nil
             toastAction = nil
             toastMark = nil
             toastTone = .neutral

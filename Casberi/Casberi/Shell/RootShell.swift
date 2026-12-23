@@ -1780,14 +1780,14 @@ struct RootShell: View {
                                  }, seconds: 6)
                 }
                 #if DEBUG
-                // `-toastSample "<words>[|failure]"`: raise one toast 5s
+                // `-toastSample "<word>[|<detail>][|failure]"`: raise one toast 5s
                 // after mount, held 8s, to look at it (2026-12-07).
                 if let sample = UserDefaults.standard.string(forKey: "toastSample") {
                     let parts = sample.components(separatedBy: "|")
                     Task { @MainActor in
                         try? await Task.sleep(for: .seconds(5))
                         NSLog("toastSample: %@", sample)
-                        chrome.flash(parts[0], tone: parts.contains("failure") ? .failure : .neutral, seconds: 8)
+                        chrome.flash(parts[0], detail: parts.dropFirst().first { $0 != "failure" }, tone: parts.contains("failure") ? .failure : .neutral, seconds: 8)
                     }
                 }
                 #endif
@@ -2055,7 +2055,7 @@ struct RootShell: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 // Seated as the toast is, inside the safe area: glass since
                 // 2026-12-22, it no longer feeds up out of the screen's edge.
-                .padding(.bottom, MoveStepCapsule.overBand)
+                .modifier(FootBarSeat(other: MoveStepCapsule.overBand))
                 .zIndex(2)
 
             // The capture flight (§1): a proxy card glides from the capture
@@ -2791,7 +2791,7 @@ struct RootShell: View {
         modelContext.insert(thing)
         modelContext.saveHonestly()
         SpotlightIndex.index([thing])
-        chrome.flash("Kept — it's in your things", tone: .success)
+        chrome.flash("Kept", detail: "It's in your things", tone: .success)
     }
 
     /// Every save ends here (§1): toast, and — unless the person is already

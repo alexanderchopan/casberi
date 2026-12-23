@@ -94,14 +94,14 @@ extension FeedScreen {
             Task {
                 do {
                     try await HandOff.addToCalendar(thing)
-                    chrome.flash(String(localized: "Copied — paste it in Calendar"), tone: .success)
+                    chrome.flash(String(localized: "Copied"), detail: String(localized: "Paste it in Calendar"), tone: .success)
                 } catch { chrome.flash(error.localizedDescription, tone: .failure) }
             }
         case .addToReminders:
             Task {
                 do {
                     try await HandOff.addToReminders(thing)
-                    chrome.flash(String(localized: "Copied — paste it in Reminders"), tone: .success)
+                    chrome.flash(String(localized: "Copied"), detail: String(localized: "Paste it in Reminders"), tone: .success)
                 } catch { chrome.flash(error.localizedDescription, tone: .failure) }
             }
         case .copyText:
@@ -132,7 +132,7 @@ extension FeedScreen {
                 if let failure = await WalletPeerSends.cancel(thing, context: modelContext) {
                     chrome.flash(failure, tone: .failure)
                 } else {
-                    chrome.flash(String(localized: "Cancelled. The money is back in your account."))
+                    chrome.flash(String(localized: "Cancelled"), detail: String(localized: "The money is back in your account"))
                 }
             }
         case .payZkMoney:
@@ -146,7 +146,7 @@ extension FeedScreen {
         case .claimZkMoney:
             // The whole link, read from this device's Keychain on tap (prd §1384).
             if let url = ZkMoneyClaims.link(for: thing.id) { UIApplication.shared.open(url) }
-            else { chrome.flash(String(localized: "The claim link is no longer on this device."), tone: .failure) }
+            else { chrome.flash(String(localized: "Link not found"), detail: String(localized: "It is no longer on this device"), tone: .failure) }
         case .claimZkMoneyHere:
             // Casberi's browser is the sheet's to raise (prd §1822).
             openThing(thing)

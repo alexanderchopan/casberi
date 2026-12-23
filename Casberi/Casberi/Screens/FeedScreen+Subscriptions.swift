@@ -271,7 +271,7 @@ enum StopMenus {
                 SubscriptionStore.shared.remove(manualID)
                 // The list reads its own fetch, so it is read again now.
                 Task { await SubscriptionsReading.shared.refresh(context) }
-                chrome.flash(String(localized: "Stopped tracking \(item.name)"))
+                chrome.flash(String(localized: "Stopped tracking"), detail: item.name)
             } label: {
                 Label(String(localized: "Stop tracking"), systemImage: "trash")
             }
@@ -287,7 +287,7 @@ enum StopMenus {
         let stop = {
             FollowingReading.shared.stop(item, context: context)
             FollowingReading.shared.refresh(room, context: context)
-            chrome.flash(String(localized: "Stopped following \(item.name)"))
+            chrome.flash(String(localized: "Stopped following"), detail: item.name)
         }
         if item.removable {
             if FollowingReading.prunes(item.seat) {

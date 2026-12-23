@@ -252,7 +252,7 @@ struct SettingsHome: View {
         BridgeConnect.connect(offer, store: bridges, context: context) { ok in
             if ok {
                 // The success flash carries the one buzz (prd §1587).
-                chrome.flash(BridgeConnect.landingMessage(offer), tone: .success)
+                chrome.flash(String(localized: "Connected"), detail: BridgeConnect.landingMessage(offer), tone: .success)
             } else {
                 chrome.flash("Couldn't connect \(offer.name).", tone: .failure)
             }

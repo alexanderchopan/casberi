@@ -87,11 +87,10 @@ enum WalletUnwatch {
         }
         FollowPrune.pruneUnwatchedWallets(context: context)
         let dropped = dropRiders(of: gone, context: context, bridges: bridges)
-        let said = keepsEntry
-            ? String(localized: "Stopped following · \(name) is still in your book")
-            : String(localized: "Stopped following \(name)")
-        chrome.flash(dropped.isEmpty ? said
-                     : said + " · " + String(localized: "\(ListFormatter.localizedString(byJoining: dropped)) disconnected"),
+        let said = keepsEntry ? String(localized: "\(name), still in your book") : name
+        chrome.flash(String(localized: "Stopped following"),
+                     detail: dropped.isEmpty ? said
+                         : said + " · " + String(localized: "\(ListFormatter.localizedString(byJoining: dropped)) disconnected"),
                      action: .init(label: String(localized: "Undo")) {
                          undo(gone, label: label, context: context)
                      },

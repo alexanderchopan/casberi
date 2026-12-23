@@ -401,7 +401,7 @@ extension FeedScreen {
         modelContext.saveHonestly()
         SpotlightIndex.remove(ids: [id])
         DSHaptic.tap()
-        chrome.flash(String(localized: "Note deleted, recoverable for \(NoteTrashRules.keepDays) days"))
+        chrome.flash(String(localized: "Note deleted"), detail: String(localized: "Recoverable for \(NoteTrashRules.keepDays) days"))
     }
 
     /// Recently Deleted's Recover (prd §985): the note back in the room,

@@ -253,7 +253,7 @@ extension FeedScreen {
         acts.append(.init(String(localized: "Copy address"), id: "copy") {
             DSPasteboard.copy(hex)
             DSHaptic.tap()
-            chrome.flash(String(localized: "Copied \(name)'s address"))
+            chrome.flash(String(localized: "Copied"), detail: String(localized: "\(name)'s address"))
         })
         return Section { DSReplyActs(acts: acts, line: true).walletRepliesRow() }
     }

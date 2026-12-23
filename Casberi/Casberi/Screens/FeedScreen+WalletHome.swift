@@ -94,7 +94,7 @@ extension FeedScreen {
         let name = draft.isEmpty && Self.isYourAccount(address) ? WalletStore.yourAccountName : draft
         // Only your Casberi account is yours (prd §1526 item 4).
         if !Self.isYourAccount(address), WalletWhose.reservedName(name) {
-            chrome.flash(String(localized: "Only your Casberi account is Yours. Pick another name."), tone: .failure)
+            chrome.flash(String(localized: "Pick another name"), detail: String(localized: "Only your Casberi account is Yours"), tone: .failure)
             return
         }
         if let watched = wallet.addresses.first(where: { WalletWatch.sameAddress($0.address, address) }) {

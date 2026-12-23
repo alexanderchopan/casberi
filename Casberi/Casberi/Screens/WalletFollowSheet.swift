@@ -334,7 +334,7 @@ struct WalletFollowSheet: View {
         case .limitReached:
             chrome?.flash(String(localized: "Following \(WalletStore.watchLimit) of \(WalletStore.watchLimit)."))
         case .invalid:
-            chrome?.flash(String(localized: "That doesn't look like an address."))
+            chrome?.flash(String(localized: "Not an address"), tone: .failure)
         }
     }
 

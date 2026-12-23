@@ -73,6 +73,7 @@ struct ToastLayer: View {
     /// Told the pill's frame while it carries an action, and nil otherwise,
     /// so the window above can take that touch and no other.
     var onInteractive: ((CGRect?) -> Void)? = nil
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack(alignment: PhoneHome.isOn ? .bottomLeading : .bottom) {
@@ -81,21 +82,17 @@ struct ToastLayer: View {
             PrivateStepsPreview()
             #endif
             if let toast = chrome.toast {
-                ToastPill(chrome: chrome, text: toast)
+                ToastPill(chrome: chrome, text: toast, detail: chrome.toastDetail, mark: chrome.toastMark,
+                          tone: chrome.toastTone, action: chrome.toastAction)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
                         onInteractive?(chrome.toastAction == nil ? nil : rect)
                     }
-                    // Beside the Move button, and never under it; on Home,
-                    // clear of the + too (2026-12-21: it stood on the +).
-                    .padding(.leading, !PhoneHome.isOn ? 0
-                        : chrome.homePlus && chrome.homeStanding && chrome.bandTitle == nil ? DS.Space.s4 + HomePlusGlyph.side + DS.Space.s2
-                        : DS.Space.s4)
+                    // From the page's margin to Move, over the +'s place:
+                    // the + opens into it (`FootBar`, 2026-12-23).
+                    .padding(.leading, PhoneHome.isOn ? DS.Space.s4 : 0)
                     .padding(.trailing, PhoneHome.isOn ? ToastPill.moveClearance : 0)
-                    .padding(.bottom, PhoneHome.isOn ? DS.Space.s4 : 140)
-                    // A replacing flash swaps identity — crossfade, never a
-                    // stack (§12). The `.id` rides the whole glass unit.
-                    .id(toast)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .modifier(FootBarSeat(other: 140))
+                    .transition(FootBarArrival(fromPlus: chrome.toastFromPlus, reduceMotion: reduceMotion))
                     // A plain outcome pill lets taps fall through to what is
                     // under it; only a toast carrying an action stays
                     // interactive (perf/hit-test pass 2026-07-13).
@@ -107,6 +104,7 @@ struct ToastLayer: View {
         }
         // The window inherits nothing from the shell: the person's mode and
         // language, the same two the shell applies to its whole tree.
+        .environment(chrome)
         .environment(\.locale, LanguageStore.shared.locale)
         .preferredColorScheme(
             ThemeStore.shared.isLight && ThemeStore.shared.backgroundPhoto == nil ? .light : .dark
@@ -123,55 +121,59 @@ struct ToastLayer: View {
 struct ToastPill: View {
     let chrome: ShellChrome
     let text: String
+    // Handed in, not read off `chrome`: as the bar closes the toast is
+    // already gone there, and its words would blank before it did.
+    var detail: String?
+    var mark: String?
+    var tone: ShellChrome.Tone = .neutral
+    var action: ShellChrome.ToastAction?
 
     /// What the Move button takes of the foot on the phone.
     static let moveClearance: CGFloat = 96
 
     var body: some View {
-        HStack(spacing: DS.Space.s2) {
-            // The first thing ever gets the mark (§8). Once. The first-ever
-            // kept ask (composer delight, 2026-07-21) shares the treatment —
-            // both are "your first standing X with Casberi" moments.
-            if text == "Your first thing" || text.hasPrefix("Your first standing question") {
-                CasberiAppIcon(size: DS.Face.badge)
-            } else if let mark = chrome.toastMark {
-                // A moment's toast wears the brand it's about (prd §384) —
-                // whose news this is, said before a word is read.
-                BridgeIcon(name: mark, size: DS.Face.badge, circular: true)
-            }
-            Text(DSProse.unorphaned(text))
-                .dsText(.body20)
-                .foregroundStyle(chrome.toastTone == .failure ? DS.attentionInk : DS.textPrimary)
-            if let action = chrome.toastAction {
-                // The one action is a word in the pick's ink, as the slip's
-                // Try again is; drawn on the paper, targeted 44.
-                Button {
-                    action.run()
-                    // Kept up for VoiceOver (`ShellChrome.flash`): taken, it goes.
-                    if UIAccessibility.isVoiceOverRunning, chrome.toast == text { chrome.dismissToast() }
-                } label: {
-                    Text(action.label)
-                        .dsText(.label15)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(DS.pickInk)
-                        .padding(.leading, DS.Space.s2)
-                        .dsTapTarget(Rectangle())
+        ZStack(alignment: .leading) {
+            HStack(spacing: DS.Space.s2) {
+                // The first thing ever gets the mark (§8). Once. The first-ever
+                // kept ask (composer delight, 2026-07-21) shares the treatment —
+                // both are "your first standing X with Casberi" moments.
+                if text == "Your first thing" || text.hasPrefix("Your first standing question") {
+                    CasberiAppIcon(size: DS.Face.badge)
+                } else if let mark {
+                    // A moment's toast wears the brand it's about (prd §384) —
+                    // whose news this is, said before a word is read.
+                    BridgeIcon(name: mark, size: DS.Face.badge, circular: true)
                 }
-                .buttonStyle(RowPress())
+                FootBarWords(word: text, detail: detail, ink: tone == .failure ? DS.attentionInk : DS.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let action {
+                    // The one action is a word in the pick's ink, as the slip's
+                    // Try again is; drawn on the paper, targeted 44.
+                    Button {
+                        action.run()
+                        // Kept up for VoiceOver (`ShellChrome.flash`): taken, it goes.
+                        if UIAccessibility.isVoiceOverRunning, chrome.toast == text { chrome.dismissToast() }
+                    } label: {
+                        Text(action.label)
+                            .dsText(.label15)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(DS.pickInk)
+                            .padding(.leading, DS.Space.s2)
+                            .dsTapTarget(Rectangle())
+                    }
+                    .buttonStyle(RowPress())
+                }
             }
+            .accessibilityElement(children: action == nil ? .combine : .contain)
+            // A flash that replaces another crossfades here, in the one bar.
+            .id([text, detail].compactMap { $0 }.joined(separator: "\n"))
+            .transition(.opacity)
         }
-        // **GLASS, THE SEARCH BAR'S SIZE (owner, 2026-12-21: "Make it glass").**
-        // It was the slip's paper with a torn end (2026-12-06, 12-07), which
-        // could not be told from Home's bubbles under it. Now it is the
-        // field Messages keeps between its two buttons: the floating layer's
-        // glass, as tall as the search field, across the room between the +
-        // and Move.
-        // A failure says why: three lines before it is cut.
-        .lineLimit(3).minimumScaleFactor(0.85)
-        .padding(.horizontal, DS.Space.s4)
-        .padding(.vertical, DS.Space.s2)
-        .frame(maxWidth: .infinity, minHeight: DSFindSeat.height, alignment: .leading)
-        .dsGlass(cornerRadius: DSFindSeat.height / 2, tint: PlaceTabBar.lens)
+        // **GLASS (owner, 2026-12-21: "Make it glass"), and the + opened
+        // since 2026-12-23 (`FootBar`).** It was the slip's paper with a
+        // torn end (2026-12-06, 12-07), which could not be told from Home's
+        // bubbles under it.
+        .modifier(FootBar())
         // VoiceOver's escape takes down a toast kept up for it (spec
         // 2026-12-10 item 34).
         .accessibilityAction(.escape) { chrome.dismissToast() }

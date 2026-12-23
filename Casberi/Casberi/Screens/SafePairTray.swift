@@ -21,7 +21,7 @@ struct SafePairTray: View {
                     Task {
                         switch await SafePeer.pair(uri: uri, context: { modelContext }) {
                         case .success:
-                            chrome.flash(String(localized: "Paired — the app can ask this phone to sign"), tone: .success)
+                            chrome.flash(String(localized: "Paired"), detail: String(localized: "The app can ask this phone to sign"), tone: .success)
                             dismiss()
                         case .failure(let error):
                             chrome.flash(SafeScreen.pairSentence(error), tone: .failure)
@@ -64,7 +64,7 @@ struct SafeRequestTray: View {
         let text = request.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         guard let typed = EIP712.parse(text) else {
-            chrome.flash(String(localized: "That isn't typed data Casberi can read."), tone: .failure)
+            chrome.flash(String(localized: "Can't read that"), detail: String(localized: "It isn't typed data"), tone: .failure)
             return
         }
         switch SafePeerRequest.ask(from: typed, chainId: nil) {

@@ -156,7 +156,7 @@ struct ContactsPage: View {
         // is Settings, named at the moment it matters.
         switch CNContactStore.authorizationStatus(for: .contacts) {
         case .denied, .restricted:
-            chrome.flash(String(localized: "Contacts is off for Casberi. Turn it on in Settings."), tone: .failure)
+            chrome.flash(String(localized: "Contacts is off"), detail: String(localized: "Turn it on in Settings"), tone: .failure)
             if let url = URL(string: UIApplication.openSettingsURLString) {
                 UIApplication.shared.open(url)
             }
@@ -166,7 +166,7 @@ struct ContactsPage: View {
         }
         BridgeConnect.connect(offer, store: bridges, context: context) { ok in
             if ok {
-                chrome.flash(BridgeConnect.landingMessage(offer), tone: .success)
+                chrome.flash(String(localized: "Connected"), detail: BridgeConnect.landingMessage(offer), tone: .success)
                 revision += 1
             } else {
                 chrome.flash("Couldn't connect \(offer.name).", tone: .failure)
