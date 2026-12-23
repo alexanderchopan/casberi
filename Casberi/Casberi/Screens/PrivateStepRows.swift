@@ -553,6 +553,10 @@ struct MoveStepCapsule: View {
             }
             return SlipHead(title: place, stamp: swap ? String(localized: "Swapped") : String(localized: "Done"))
         case .privacyPools:
+            // Moving in, what went and where; a send says only its place.
+            if let amount = subject.amount {
+                return SlipHead(title: amount, line: String(localized: "To \(subject.name)"), stamp: String(localized: "Sent"))
+            }
             return SlipHead(title: subject.name, stamp: String(localized: "Sent"))
         case .poolsSwap:
             return SlipHead(title: subject.name, line: String(localized: "Privately in Privacy Pools"), stamp: String(localized: "Swapped"))
@@ -561,10 +565,6 @@ struct MoveStepCapsule: View {
         case .tacitSwap:
             return SlipHead(title: subject.name, line: String(localized: "Privately on Tacit"), stamp: String(localized: "Swapped"))
         case .tacitJoin:
-            // Moving in, what went and where; a send says only its place.
-            if let amount = subject.amount {
-                return SlipHead(title: amount, line: String(localized: "To \(subject.name)"), stamp: String(localized: "Sent"))
-            }
             return SlipHead(title: subject.name, line: String(localized: "Tacit's farm"), stamp: String(localized: "Deposited"))
         case .tacitOut, .starfishOut, .tacitFarm, .earn, nil:
             return SlipHead(title: subject.name, stamp: String(localized: "Done"))
