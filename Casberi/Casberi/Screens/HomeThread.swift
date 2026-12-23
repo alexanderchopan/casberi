@@ -148,7 +148,9 @@ struct HomeDayBubble: View {
 
     @ViewBuilder private var sentence: some View {
         if let day {
-            Text(verbatim: day.money).dsText(.price28).monospacedDigit().foregroundStyle(DS.textPrimary)
+            // The thread's own size (owner, 2026-12-22: at 28 this bubble
+            // stood larger than the others and was harder to scan past).
+            Text(verbatim: day.money).dsText(.heading20).monospacedDigit().foregroundStyle(DS.textPrimary)
                 .contentTransition(.numericText())
                 .homeFigureCircle(day.said, air: 0)
             Text(verbatim: day.words).dsText(.body20).foregroundStyle(DS.newsInk)

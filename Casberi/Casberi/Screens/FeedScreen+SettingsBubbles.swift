@@ -95,8 +95,9 @@ extension View {
 /// Settings", artboard 4: "this is good ready to build").** Three centred
 /// headers, as a chat centres its dates: Wallet, Safety, App. Under each, one
 /// bubble a setting, hugging its words, pointed on the told side: the
-/// setting's name small on top as a chat names its speaker, its state under
-/// it with the fact in white, any real mark, and the arrow that says it
+/// setting's name in white on top, its state small and grey under it
+/// (flipped the same day: you look for the name), any real mark, and the
+/// arrow that says it
 /// opens. A tick tapback stands on a bubble whose state is good (backed up,
 /// Tor on). It was three lists (2026-12-21) after a run of full-width
 /// bubbles the owner called terrible; these hug, and the headers and names
@@ -145,7 +146,15 @@ extension FeedScreen {
         }
     }
 
+    /// A fact inside a setting's state. Plain: the state is all one grey,
+    /// so the name over it is the only white word (see `settingsSays`).
+    static func settingsFact(_ words: String) -> Text { Text(verbatim: words) }
+
     /// A setting as the thread tells it: its name, what stands, its marks.
+    /// **THE NAME IS WHITE, THE STATE GREY (owner, 2026-12-22: "the user is
+    /// going to be looking for categories not statuses"; "they aren't looking
+    /// for '3' they are looking for 'contacts'").** It was the other way
+    /// round. Only a state that needs you keeps an ink of its own.
     private func settingsSays<Marks: View>(_ name: String, _ says: Text, also: Text? = nil, good: Bool = false,
                                            @ViewBuilder marks: () -> Marks = { EmptyView() },
                                            action: @escaping () -> Void) -> some View {
@@ -155,9 +164,9 @@ extension FeedScreen {
         } label: {
             HStack(spacing: DS.Space.s3) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: name).dsText(.label15).foregroundStyle(DS.textSecondary)
-                    says.dsText(.body20).foregroundStyle(DS.newsInk)
-                    if let also { also.dsText(.body20).foregroundStyle(DS.newsInk) }
+                    Text(verbatim: name).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                    says.dsText(.label15).foregroundStyle(DS.textSecondary)
+                    if let also { also.dsText(.label15).foregroundStyle(DS.textSecondary) }
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -255,12 +264,12 @@ extension FeedScreen {
     private var settingsAccountsRow: some View {
         let privately = homePrivatePlaces
         let account = YourAccountDemo.shownAddress
-        let count = HomeThread.figure(privately.isEmpty ? String(localized: "None yet")
+        let count = Self.settingsFact(privately.isEmpty ? String(localized: "None yet")
             : privately.count == 1 ? String(localized: "1 private")
             : String(localized: "\(privately.count) private"))
         return settingsSays(String(localized: "Your accounts"),
-                            account != nil && !privately.isEmpty ? Text("\(HomeThread.figure(String(localized: "A Safe"))) and \(count)")
-                                : account != nil ? HomeThread.figure(String(localized: "A Safe")) : count,
+                            account != nil && !privately.isEmpty ? Text("\(Self.settingsFact(String(localized: "A Safe"))) and \(count)")
+                                : account != nil ? Self.settingsFact(String(localized: "A Safe")) : count,
                            marks: {
             HStack(spacing: -8) {
                 if account != nil {
@@ -284,7 +293,7 @@ extension FeedScreen {
         let people = AddressBook.shared.all.filter { !WalletStore.shared.watches($0.address) }
         let count = people.count
         return settingsSays(String(localized: "Contacts"),
-                            HomeThread.figure(count == 0 ? String(localized: "None yet") : "\(count)"),
+                            Self.settingsFact(count == 0 ? String(localized: "None yet") : "\(count)"),
                            marks: {
             HStack(spacing: -8) {
                 ForEach(people.prefix(2)) { entry in
@@ -302,7 +311,7 @@ extension FeedScreen {
     /// see the notes they have. for now add it to settings. we will just have
     /// to figure it out").** The + adds one; this is where you read them.
     private var settingsNotesRow: some View {
-        settingsSays(String(localized: "Notes"), HomeThread.figure(String(localized: "All notes"))) {
+        settingsSays(String(localized: "Notes"), Self.settingsFact(String(localized: "All notes"))) {
             route.push(.notes)
         }
     }
@@ -316,14 +325,14 @@ extension FeedScreen {
             // The page's own words for the goal (`MoveSecurity.savingsGoalRow`).
             let goalSays: Text? = goal.map { goal in
                 BalancePrivacy.shared.withheld
-                    ? Text("Goal \(HomeThread.figure(SavingsGoal.percent(saved: saved, goal: goal)))")
+                    ? Text("Goal \(Self.settingsFact(SavingsGoal.percent(saved: saved, goal: goal)))")
                     : saved >= goal.dollars
-                    ? Text("Goal of \(HomeThread.figure(WalletValue.money(goal.dollars))) reached")
-                    : Text("\(HomeThread.figure(WalletValue.money(saved))) of \(WalletValue.money(goal.dollars))")
+                    ? Text("Goal of \(Self.settingsFact(WalletValue.money(goal.dollars))) reached")
+                    : Text("\(Self.settingsFact(WalletValue.money(saved))) of \(WalletValue.money(goal.dollars))")
             }
             settingsSays(String(localized: "Savings"),
-                         RoundUps.setting.on ? Text("Round-ups to the next \(HomeThread.figure("$\(RoundUps.setting.step)"))")
-                            : Text("Round-ups \(HomeThread.figure(String(localized: "Off")))"),
+                         RoundUps.setting.on ? Text("Round-ups to the next \(Self.settingsFact("$\(RoundUps.setting.step)"))")
+                            : Text("Round-ups \(Self.settingsFact(String(localized: "Off")))"),
                          also: goalSays,
                         marks: {
                 BridgeIcon(name: "Privacy Pools", size: FeedScreen.settingsMark)
@@ -345,14 +354,14 @@ extension FeedScreen {
                 let word = pending ? String(localized: "Finish setup")
                     : backedUp == nil ? String(localized: "Check backup")
                     : backedUp == true ? String(localized: "Backed up") : String(localized: "Not backed up")
-                let ink = pending || backedUp == false ? DS.attentionInk : DS.textPrimary
+                let ink = pending || backedUp == false ? DS.attentionInk : DS.textSecondary
                 let coSigner = SettingsBackup.shared.coSigner(account)
                 settingsSays(String(localized: "Security"),
                              backedUp == true && !pending
-                                ? Text("\(HomeThread.figure(word)) to iCloud Keychain")
+                                ? Text("\(Self.settingsFact(word)) to iCloud Keychain")
                                 : Text(verbatim: word).fontWeight(.semibold).foregroundStyle(ink),
                              also: pending ? nil : coSigner.map {
-                                 HomeThread.figure($0 ? String(localized: "Co-signer") : String(localized: "No co-signer"))
+                                 Self.settingsFact($0 ? String(localized: "Co-signer") : String(localized: "No co-signer"))
                              },
                              good: backedUp == true && !pending) {
                     chrome.walletSection = .settingsSecurity
@@ -380,7 +389,7 @@ extension FeedScreen {
 
     private var settingsDataRow: some View {
         settingsSays(String(localized: "Data"),
-                     HomeThread.figure(UserDefaults.standard.bool(forKey: "icloud.sync") ? String(localized: "Syncs with iCloud") : String(localized: "This iPhone"))) {
+                     Self.settingsFact(UserDefaults.standard.bool(forKey: "icloud.sync") ? String(localized: "Syncs with iCloud") : String(localized: "This iPhone"))) {
             route.push(.settingsPage(.data))
         }
     }
@@ -389,21 +398,21 @@ extension FeedScreen {
         let state = TorStatus.shared.state
         let on: Bool = switch state { case .idle, .ready: true; default: false }
         return settingsSays(String(localized: "Privacy"),
-                            Text("Tor \(HomeThread.figure(TorFact.word(state)))"), good: on) {
+                            Text("Tor \(Self.settingsFact(TorFact.word(state)))"), good: on) {
             chrome.walletSection = .settingsPrivacy
         }
     }
 
     private var settingsNotificationsRow: some View {
         settingsSays(String(localized: "Notifications"),
-                     HomeThread.figure(Notifications.settings.anyOn ? String(localized: "On") : String(localized: "Off"))) {
+                     Self.settingsFact(Notifications.settings.anyOn ? String(localized: "On") : String(localized: "Off"))) {
             route.push(.settingsPage(.notifications))
         }
     }
 
     private var settingsAppRow: some View {
         settingsSays(String(localized: "App"),
-                     HomeThread.figure(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""),
+                     Self.settingsFact(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""),
                     marks: { CasberiAppIcon(size: FeedScreen.settingsMark).accessibilityHidden(true) }) {
             chrome.walletSection = .settingsApp
         }
