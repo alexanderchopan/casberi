@@ -71,7 +71,7 @@ struct RecoveryCheckNudge: View {
             DSFeedRow(name: String(localized: "Check your recovery key"),
                       line: Text("Not checked in a month")) {
                 if let address = YourAccountDemo.shownAddress {
-                    WalletFace(address: address, size: DS.Face.seat, circular: true)
+                    WalletFace(address: address, size: DS.Face.row, circular: true)
                 }
             } trailing: {
                 EmptyView()
@@ -101,7 +101,7 @@ struct AccountArrivedNudge: View {
             } label: {
                 DSFeedRow(name: String(localized: "Use your other account"),
                           line: Text("\(AddressTail.short(found.address)) is in your iCloud Keychain")) {
-                    WalletFace(address: found.address, size: DS.Face.seat, circular: true)
+                    WalletFace(address: found.address, size: DS.Face.row, circular: true)
                 } trailing: {
                     EmptyView()
                 } below: {

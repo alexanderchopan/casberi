@@ -1367,7 +1367,7 @@ struct OutsideKeyNudge: View {
             DSFeedRow(name: String(localized: "Add a co-signer"),
                       line: Text("If you lose Casberi, a key in a wallet you hold signs instead")) {
                 if let address = YourAccountKey.address {
-                    WalletFace(address: address, size: DS.Face.seat, circular: true)
+                    WalletFace(address: address, size: DS.Face.row, circular: true)
                 }
             } trailing: {
                 EmptyView()
@@ -1408,7 +1408,7 @@ struct RecoveryKeyNudge: View {
             DSFeedRow(name: String(localized: "Add your recovery key"),
                       line: Text("On \(names), only this \(ThisDevice.name) can move it")) {
                 if let address = YourAccountKey.address {
-                    WalletFace(address: address, size: DS.Face.seat, circular: true)
+                    WalletFace(address: address, size: DS.Face.row, circular: true)
                 }
             } trailing: {
                 EmptyView()
