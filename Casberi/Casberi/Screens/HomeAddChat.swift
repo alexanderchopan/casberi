@@ -43,6 +43,22 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         }
     }
 
+    /// What it is, under its word on the menu.
+    var sub: String {
+        switch self {
+        case .contact: String(localized: "Someone you pay")
+        case .follow: String(localized: "An address to follow")
+        case .link: String(localized: "A bank, card or exchange")
+        case .subscription: String(localized: "A bill that repeats")
+        case .watch: String(localized: "A price to watch")
+        case .goal: String(localized: "Something to save for")
+        case .roundUps: String(localized: "Spare change, set aside")
+        case .coSigner: String(localized: "A second key for your account")
+        case .tacit: String(localized: "Your Tacit account")
+        case .note: String(localized: "Anything to keep")
+        }
+    }
+
     /// Your reply.
     var words: String {
         switch self {
@@ -223,6 +239,12 @@ struct HomeAddChat: View {
     @FocusState private var focused: Bool
 
     private var first: String { String(localized: "What do you want to add?") }
+    /// The list stands on glass over Home, dimmed (owner, 2026-12-22, of
+    /// four drawn: "most like Messages"). Black again once you type, open
+    /// Earlier or pick, where a thread needs its page.
+    private var overHome: Bool {
+        stage == .menu && !showsEarlier && typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
     /// The ✕ takes the +'s own seat.
     private var seat: DSFindSeat {
         let plus = chrome.homePlusFrame
@@ -237,7 +259,8 @@ struct HomeAddChat: View {
             // behind it for an afternoon: "obviously different experience
             // from when you open Move", and it turned black on typing).
             DS.page.ignoresSafeArea()
-                .opacity(ground ? 1 : 0)
+                .opacity(ground ? (overHome ? Self.dim : 1) : 0)
+                .animation(reduceMotion ? nil : DS.Motion.standard, value: overHome)
             Group {
                 if stage == .menu { menu } else { thread }
             }
@@ -251,6 +274,7 @@ struct HomeAddChat: View {
                                        startPoint: .top, endPoint: .bottom)
                             .ignoresSafeArea(edges: .top)
                     }
+                    .opacity(overHome ? 0 : 1)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -380,13 +404,13 @@ struct HomeAddChat: View {
             // only what you said, once you have picked.
             VStack(alignment: .trailing, spacing: DS.Space.s3) {
                 if saying.isEmpty { earlier }
-                told(first)
                 // **JUST SAY IT (owner, 2026-12-22).** What you type turns the
                 // choices into the replies it could mean (`HomeAddSay`).
                 let said = saying
                 if said.isEmpty {
                     faces.transition(.opacity)
                 } else {
+                    told(first)
                     VStack(alignment: .trailing, spacing: DSThreadRun.tight * 2) {
                         ForEach(Array(said.enumerated()), id: \.offset) { i, one in
                             reply(words(one),
@@ -416,69 +440,64 @@ struct HomeAddChat: View {
         .transition(.opacity)
     }
 
-    /// Three to a line, each a disc and its word: nine is the usual count
-    /// (Co-signer or Tacit, never both), and three lines of three sit even.
+    /// **A LIST ON GLASS, OUT OF THE + (owner, 2026-12-22, of a canvas of
+    /// four: the grid of faces "feels like a launcher"; a list reads as
+    /// choices, and on glass it is "most like Messages").** The question is
+    /// the field's own words; each choice is its face, its word and what it is.
     private var faces: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0, alignment: .top),
-                                 // Two across at the accessibility sizes, where
-                                 // "Subscription" will not fit a third of a line.
-                                 count: typeSize.isAccessibilitySize ? 2 : 3),
-                  spacing: DS.Space.s4) {
-            let cols = typeSize.isAccessibilitySize ? 2 : 3
-            let lines = (adding.items.count + cols - 1) / cols
-            ForEach(Array(adding.items.enumerated()), id: \.element.id) { i, item in
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(adding.items) { item in
                 Button {
                     DSHaptic.selection()
                     choose(item)
                 } label: {
-                    VStack(spacing: DS.Space.s2) {
-                        // The glass the + and Move stand on (owner,
-                        // 2026-12-22: flat discs beside it "look weird").
+                    HStack(spacing: DS.Space.s3) {
                         Color.clear
-                            .frame(width: seat.side, height: seat.side)
-                            // The lens the + and the ✕ stand on (owner,
-                            // 2026-12-22, of discs tinted with the new ink:
-                            // the icons "look weird" in pink circles). The
-                            // glyph alone is pink.
-                            .dsGlass(cornerRadius: seat.side / 2, tint: PlaceTabBar.lens)
+                            .frame(width: DS.Mark.row, height: DS.Mark.row)
+                            .background(DS.textPrimary.opacity(0.08), in: Circle())
                             .overlay {
                                 // Tacit's face is always its logo (owner, 2026-12-22).
                                 if item == .tacit {
-                                    BridgeIcon(name: TacitAccount.name, size: DS.Face.shelf, circular: true)
+                                    BridgeIcon(name: TacitAccount.name, size: DS.Mark.row, circular: true)
                                 } else {
                                     Image(systemName: item.glyph)
-                                        .dsMarkGlyph(seat.side)
+                                        .dsMarkGlyph(DS.Mark.row)
                                         .foregroundStyle(DS.newInk)
                                 }
                             }
-                            .modifier(HomeAddFlies(item: item, flight: flight, source: stage == .menu))
-                        Text(verbatim: item.label)
-                            .dsText(.label15).foregroundStyle(DS.textPrimary)
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: item.label)
+                                .dsText(.heading20).foregroundStyle(DS.textPrimary)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                            Text(verbatim: item.sub)
+                                .dsText(.label15).foregroundStyle(DS.textSecondary)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        Spacer(minLength: 0)
                     }
-                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, DS.Space.s3)
+                    .frame(minHeight: MoveSentence.factHeight + DS.Space.s2)
                     .contentShape(Rectangle())
+                    // The row you tap is the reply it becomes.
+                    .modifier(HomeAddFlies(item: item, flight: flight, source: stage == .menu))
                 }
-                .buttonStyle(PressSpring())
+                .buttonStyle(RowPress())
                 .accessibilityLabel(Text(verbatim: item.menuWords))
-                // **DEALT OUT OF THE + (owner, 2026-12-22, of a menu that cut
-                // in over Home in two frames: "why aren't ours smoother").**
-                // Each face leaves the + at the left foot and springs to its
-                // seat, the nearest first; closing, they go back together.
-                .scaleEffect(up || reduceMotion ? 1 : 0.4)
-                .offset(x: up || reduceMotion ? 0 : -CGFloat(i % cols) * 56 - DS.Space.s6,
-                        y: up || reduceMotion ? 0 : CGFloat(lines - 1 - i / cols) * 48 + DS.Space.s8)
-                .animation(reduceMotion ? nil : up
-                           ? DS.Motion.folder.delay(0.04 + Double(i % cols + (lines - 1 - i / cols)) * 0.035)
-                           : DS.Motion.glide.speed(1.6),
-                           value: up)
             }
         }
-        // Air between the question and what answers it (owner, 2026-12-22).
-        .padding(.top, DS.Space.s4)
+        .padding(.vertical, DS.Space.s2)
+        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : Self.listWide, alignment: .leading)
+        .dsGlass(cornerRadius: DSFindSeat.height / 2, tint: PlaceTabBar.lens)
+        // **OUT OF THE + (owner, 2026-12-22: "why aren't ours smoother").**
+        // The list grows from the + at the left foot; closing, it goes back.
+        .scaleEffect(up || reduceMotion ? 1 : 0.3, anchor: .bottomLeading)
+        .animation(reduceMotion ? nil : up ? DS.Motion.folder : DS.Motion.glide.speed(1.6), value: up)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
-
-    // MARK: Just say it
+    /// The list's width: its longest line and air, short of the far side.
+    private static let listWide: CGFloat = 300
+    /// How dark Home stands behind the list.
+    private static let dim: Double = 0.68
 
     /// What the words in the field could mean; nothing off the menu.
     private var saying: [HomeAddSay.Reply] {
@@ -977,7 +996,7 @@ struct HomeAddChat: View {
 
     private var field: Field? {
         switch stage {
-        case .menu: Field(placeholder: String(localized: "Or just type it"))
+        case .menu: Field(placeholder: first)
         case .goal: Field(placeholder: String(localized: "Amount"), keyboard: .decimalPad)
         case .note: Field(placeholder: String(localized: "Note"), capitals: .sentences, long: true)
         case .simplefin where !claiming: Field(placeholder: String(localized: "Setup Token"))
