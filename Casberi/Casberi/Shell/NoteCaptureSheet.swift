@@ -117,6 +117,7 @@ struct NoteCaptureSheet: View {
     @State private var pickerItem: PhotosPickerItem?
     /// Change or Remove, over a picture already attached.
     @State private var pictureDialogOpen = false
+    @State private var deleteAsk = false
     /// The note being edited (prd §981), or nil for a new one. Read once, on
     /// appear, from `chrome.noteToEdit`.
     @State private var editing: Thing?
@@ -264,7 +265,11 @@ struct NoteCaptureSheet: View {
             // Checklist, Attach, Link, Share — and the wide key beside it
             // carrying the one verb available (Record, Stop, Done, §971). It
             // stands over the keyboard, where Apple Notes keeps its tools.
-            toolBar
+            // **ONLY WHILE YOU WRITE (owner, 2026-12-24).** At rest the bar
+            // stood over the band as a second foot; a note being read keeps
+            // the band alone. An empty page keeps it for Record, its one
+            // verb, and a recording for Stop.
+            if barStands { toolBar }
 
             // The dock's band under it (D54): the keyboard covers it (§865),
             // so the bar sits on the keyboard while typing.
@@ -589,11 +594,124 @@ struct NoteCaptureSheet: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())
+            moreDisc
         }
         .padding(.leading, DSDock.clusterInset)
-        .padding(.trailing, DS.Space.s4)
+        .padding(.trailing, DSDock.clusterInset)
         .modifier(DSDock.SeatInset())
         .transition(.opacity)
+    }
+
+    private var barStands: Bool {
+        chrome.keyboardUp || isRecording || stopping || keyVerb == .record
+    }
+
+    /// **MORE (owner, 2026-12-24: "if i open a note ther eisn't a way there
+    /// inside to delete it").** The row's own menu, on the page: Move to
+    /// folder, Lock, Share, Delete. Share left the bar for it.
+    @ViewBuilder private var moreDisc: some View {
+        if hasContent || editing != nil {
+            let side = DSDock.agentSize(fold: chrome.fold)
+            Menu {
+                if let note = editing, note.isLive {
+                    let current = note.folder
+                    Menu {
+                        ForEach(NoteFolderName.list(stored: NoteFolderStore.shared.names,
+                                                    filed: [current]), id: \.self) { name in
+                            Button { file(note, in: name) } label: {
+                                if current.map(NoteFolderName.key) == NoteFolderName.key(name) {
+                                    Label(name, systemImage: "checkmark")
+                                } else {
+                                    Text(verbatim: name)
+                                }
+                            }
+                        }
+                        if current != nil {
+                            Button { file(note, in: nil) } label: {
+                                Label("Remove from folder", systemImage: "folder.badge.minus")
+                            }
+                        }
+                    } label: {
+                        Label("Move to folder", systemImage: "folder")
+                    }
+                    if NoteLock.canLock(note) {
+                        Button {
+                            autosave?.cancel()
+                            saveEdit(note, quiet: true)
+                            chrome.lockNote(note, context: modelContext)
+                            if NoteLock.isLocked(note) { onClose() }
+                        } label: {
+                            Label("Lock", systemImage: "lock")
+                        }
+                    }
+                }
+                if hasDraft {
+                    ShareLink(item: draft) { Label("Share", systemImage: "square.and.arrow.up") }
+                }
+                if let note = editing, note.isLive, Pinboard.isNote(note) {
+                    Button(role: .destructive) {
+                        DSHaptic.tap()
+                        deleteAsk = true
+                    } label: {
+                        Label("Delete", systemImage: "trash")
+                    }
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .dsGlyph(.body, weight: .bold)
+                    .foregroundStyle(DS.textPrimary)
+                    .frame(width: side, height: side)
+                    .dsGlassDoor(nil, side: side)
+                    .contentShape(Circle())
+            }
+            .menuStyle(.button)
+            .buttonStyle(PressSpring())
+            .accessibilityLabel(Text("More"))
+            // The row's own dialog, word for word (`NoteDeleteDialog`).
+            .confirmationDialog(String(localized: "Delete this note?"), isPresented: $deleteAsk,
+                                titleVisibility: .visible) {
+                Button(String(localized: "Delete note"), role: .destructive) { deleteThis() }
+                Button(String(localized: "Cancel"), role: .cancel) {}
+            } message: {
+                Text(String(localized: "It stays in Recently deleted for \(NoteTrashRules.keepDays) days."))
+            }
+        }
+    }
+
+    private func file(_ note: Thing, in folder: String?) {
+        guard note.isLive else { return }
+        Pinboard.file(note, in: folder)
+        modelContext.saveHonestly()
+        DSHaptic.tap()
+        chrome.flash(folder.map { String(localized: "Moved to \($0)") }
+                     ?? String(localized: "Removed from folder"))
+    }
+
+    /// The Notes room's own delete (`FeedScreen.deleteNote`): archived first,
+    /// and a note the archive could not write is not deleted. The page
+    /// closes without keeping, or the autosave would write it back.
+    private func deleteThis() {
+        guard let note = editing, note.isLive, Pinboard.isNote(note) else { return }
+        autosave?.cancel()
+        saveEdit(note, quiet: true)
+        guard NoteTrash.shared.keep(note) else {
+            DSHaptic.failure()
+            chrome.flash(String(localized: "Couldn't delete the note"), tone: .failure)
+            return
+        }
+        let id = note.id
+        editing = nil
+        draft = ""
+        autosave?.cancel()
+        modelContext.delete(note)
+        modelContext.saveHonestly()
+        SpotlightIndex.remove(ids: [id])
+        DSHaptic.tap()
+        chrome.flash(String(localized: "Note deleted"),
+                     detail: String(localized: "Recoverable for \(NoteTrashRules.keepDays) days"))
+        // Written from the +: its thread still says "Kept in Notes".
+        chrome.homeAdding = nil
+        onClose()
     }
 
     /// The bar (prd §983): four tools on a capsule and the wide key.
@@ -604,13 +722,13 @@ struct NoteCaptureSheet: View {
                 checklistDisc
                 photoDisc
                 linkKey
-                shareKey
             }
             .padding(.horizontal, DS.Space.s1)
-            .frame(height: AgentWideKey.side)
+            // 56, the foot's disc (2026-12-24); it was the agent key's 88.
+            .frame(height: AgentWideKey.slimSide)
             // The floating layer's glass (§8: glass on the floating layer
             // only) — the bar floats over the keyboard, as Notes' does.
-            .dsGlass(cornerRadius: AgentWideKey.side / 2)
+            .dsGlass(cornerRadius: AgentWideKey.slimSide / 2)
             wideKey
         }
         .padding(.horizontal, DS.Space.s3)
@@ -630,7 +748,7 @@ struct NoteCaptureSheet: View {
         Image(systemName: name)
             .dsGlyph(.title, weight: .regular)
             .foregroundStyle(!live ? DS.textTertiary : lit ? DS.textPrimary : DS.textSecondary)
-            .frame(width: 48, height: AgentWideKey.side)
+            .frame(width: 48, height: AgentWideKey.slimSide)
             .contentShape(Rectangle())
             .animation(DS.Motion.standard, value: lit)
             .animation(DS.Motion.standard, value: live)
@@ -718,18 +836,6 @@ struct NoteCaptureSheet: View {
         .accessibilityLabel(Text("Link something"))
     }
 
-    /// SHARE — the words to the system share sheet, where Apple Notes'
-    /// extension is the one real door into Notes (§969). Greyed with nothing
-    /// written: a share of nothing is §83's dead control.
-    private var shareKey: some View {
-        ShareLink(item: draft) {
-            barGlyph("square.and.arrow.up", live: hasDraft && toolsLive)
-        }
-        .buttonStyle(PressSpring())
-        .disabled(!hasDraft || !toolsLive)
-        .accessibilityLabel(Text("Share the note"))
-    }
-
     /// The CHECKLIST key (prd §982): the words' last line becomes an item,
     /// or stops being one — its glyph in the tint while the line being
     /// written is an item. It acts on the words under the title (§983).
@@ -808,7 +914,7 @@ struct NoteCaptureSheet: View {
         }
         return AgentWideKey(title: title, glyph: glyph,
                             tone: (verb == .stop || verb == .keeping) ? .tint : .ink,
-                            spoken: spoken) {
+                            slim: true, spoken: spoken) {
             switch verb {
             case .record:  DSHaptic.tap(); startRecording()
             case .stop:    DSHaptic.tap(); stopAndKeep()

@@ -23,6 +23,10 @@ struct AgentWideKey: View {
     /// Icon-only keys are round, so Find beside Ask reads as a sibling of the
     /// destination keys rather than as a squashed button.
     var compact = false
+    /// The note's bar (2026-12-24): 56pt, the foot's own disc height, the
+    /// word and glyph a rung down. 88 over a keyboard was the tallest thing
+    /// on the page.
+    var slim = false
     /// What a glyph-only key says to VoiceOver (prd §973). The default is the
     /// wording a bare mic has always carried; a key whose glyph means
     /// something else — dictating, keeping — names it.
@@ -38,12 +42,12 @@ struct AgentWideKey: View {
                 // hard-cutting, and a word arriving or leaving fades.
                 if let glyph {
                     Image(systemName: glyph)
-                        .dsGlyph(.feature, weight: .regular)
+                        .dsGlyph(slim ? .title : .feature, weight: .regular)
                         .dsSymbolSwap(glyph)
                 }
                 if let title {
                     Text(title)
-                        .dsText(.heading24)
+                        .dsText(slim ? .heading20 : .heading24)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .transition(.opacity)
@@ -54,10 +58,10 @@ struct AgentWideKey: View {
             // greedy `ScrollView`, so without a floor of its own the verb is
             // the thing that gets squeezed — and the verb is the one control
             // on the surface that must always be pressable.
-            .frame(minWidth: compact ? nil : Self.side,
+            .frame(minWidth: compact ? nil : height,
                    maxWidth: compact ? nil : .infinity)
-            .frame(width: compact ? Self.side : nil,
-                   height: Self.side)
+            .frame(width: compact ? height : nil,
+                   height: height)
             .background(wash, in: shape)
             .contentShape(shape)
             .dsHover()
@@ -65,6 +69,9 @@ struct AgentWideKey: View {
         .buttonStyle(PressSpring())
         .accessibilityLabel(title ?? spoken ?? (glyph.map { _ in String(localized: "Record a voice note") } ?? ""))
     }
+
+    private var height: CGFloat { slim ? Self.slimSide : Self.side }
+    static let slimSide: CGFloat = 56
 
     private var shape: AnyShape {
         compact ? AnyShape(Circle()) : AnyShape(Capsule(style: .continuous))

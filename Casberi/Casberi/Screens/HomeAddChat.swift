@@ -1570,6 +1570,11 @@ struct HomeAddChat: View {
         let id = note.id
         // Over the thread, as the notes above it open.
         finish(nil, Text("Kept in Notes"), said: String(localized: "Kept in Notes"), page: .note(id))
+        // **YOU LAND IN THE NOTE (owner, 2026-12-24: "it creates one and
+        // just leaves me in the lists but not inside the note").** The first
+        // line is its title; the page opens over the thread, typing, so the
+        // rest follows without a second tap.
+        chrome.editNote(id, typing: true)
     }
 
     // MARK: The parts
