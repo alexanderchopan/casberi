@@ -99,7 +99,7 @@ struct WatchTokenSheet: View {
     }
 
     private var field: some View {
-        DSTraySearchField(placeholder: String(localized: "Name, ticker or address"),
+        DSTraySearchField(placeholder: String(localized: "Name or address"),
                           text: $query, focus: $fieldFocused, searching: searching,
                           submitLabel: .done) {
             if UIPasteboard.general.hasStrings {

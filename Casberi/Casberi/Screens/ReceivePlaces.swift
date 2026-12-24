@@ -225,7 +225,7 @@ struct ReceivePlaces: View {
                 if let said = carried ? ReceiveCardNews(words: String(localized: "Drop it here"),
                                                         ink: envelope.over ? DS.moveInk : DS.textSecondary) : privateNews {
                     Text(verbatim: said.words)
-                        .dsText(.label15).fontWeight(.medium).monospacedDigit()
+                        .dsText(.label15).monospacedDigit()
                         .foregroundStyle(said.ink)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         // At the marks' edge, where a token brought to the
@@ -613,6 +613,7 @@ struct MoveHomeBalance: View {
                 .overlay(alignment: .leading) {
                     sized(words)
                         .foregroundStyle(DS.balanceInk)
+                        .monospacedDigit()
                         .contentTransition(.numericText())
                 }
                 .clipped()

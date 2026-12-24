@@ -119,7 +119,7 @@ struct WalletFollowSheet: View {
     private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var field: some View {
-        DSTraySearchField(placeholder: String(localized: "An address or a name"),
+        DSTraySearchField(placeholder: String(localized: "Address or name"),
                           text: $query, focus: $fieldFocused, searching: searching,
                           submitLabel: .done) {
             // The paste is the common way in: an address is copied, never typed.
@@ -140,6 +140,13 @@ struct WalletFollowSheet: View {
     // MARK: - Before you type
 
     @ViewBuilder private var before: some View {
+        // **WHAT THE FIELD TAKES, SAID UNDER THE QUESTION (owner,
+        // 2026-12-23: "so a user knows").** Only names a follow can find: a
+        // zk.money tag is a private wallet, with nothing to watch.
+        if embedded {
+            footnote(Text(".eth, .base.eth, .sol and .wei names work"))
+                .padding(.bottom, DS.Space.s2)
+        }
         if !wallet.canWatchMore {
             footnote(Text("You follow \(WalletStore.watchLimit) wallets, the most there can be."))
                 .padding(.bottom, DS.Space.s2)

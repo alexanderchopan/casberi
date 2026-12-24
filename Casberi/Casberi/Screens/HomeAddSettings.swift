@@ -22,8 +22,8 @@ enum SettingsAsk: Equatable {
         case .exportKeys: String(localized: "Which account?")
         case .nodes: String(localized: "Which network?")
         case .node: String(localized: "What's your node's address?")
-        case .export: String(localized: "What do you want to export?")
-        case .delete: String(localized: "What do you want to delete?")
+        case .export: String(localized: "Export what?")
+        case .delete: String(localized: "Delete what?")
         case .wipe(let wipe): wipe.warning
         case .language: String(localized: "Which language?")
         }
@@ -370,13 +370,15 @@ private struct SettingsNodes: View {
                     } label: {
                         HStack(spacing: DS.Space.s3) {
                             if let mark = line.mark { MoveRowMark(network: mark) }
-                            Text(verbatim: line.name).dsText(.body20).foregroundStyle(DS.textPrimary)
-                                .lineLimit(1).layoutPriority(1)
-                            Spacer(minLength: DS.Space.s2)
-                            Text(verbatim: mine.map(OwnNodeLine.host) ?? OwnNode.publicWord)
-                                .dsText(.body20)
-                                .foregroundStyle(mine == nil ? DS.textSecondary : DS.textPrimary)
-                                .lineLimit(1).truncationMode(.middle)
+                            // A host is never cut with "…": it drops under
+                            // the network's name.
+                            DSLineOrStack {
+                                Text(verbatim: line.name).dsText(.body20).foregroundStyle(DS.textPrimary)
+                            } figure: {
+                                Text(verbatim: mine.map(OwnNodeLine.host) ?? OwnNode.publicWord)
+                                    .dsText(.body20)
+                                    .foregroundStyle(mine == nil ? DS.textSecondary : DS.textPrimary)
+                            }
                             AccountLine<EmptyView>.chevron
                         }
                         .settingsLine()
@@ -568,6 +570,7 @@ private struct SettingsApp: View {
     let go: (SettingsAsk, String) -> Void
     let read: (SettingsRead) -> Void
     @Environment(\.openURL) private var openURL
+    @Environment(ShellChrome.self) private var chrome
     @AppStorage(AskModel.enabledKey) private var appleIntelligence = false
     /// Mirrored: `Notifications.settings` is not observable.
     @State private var notify = Notifications.settings
@@ -616,6 +619,12 @@ private struct SettingsApp: View {
                         .accessibilityLabel(Text(verbatim: "Apple Intelligence"))
                 }
                 .settingsLine()
+            }
+            // The first screen's film again (owner, 2026-12-22). It plays on
+            // the shell, so the thread is put away first.
+            SettingsLine(name: String(localized: "Intro"), says: Text("Play"), opens: false) {
+                chrome.homeAdding = nil
+                chrome.introReplay = true
             }
             SettingsLine(name: String(localized: "Support"), opens: false, act: {
                 if let url = URL(string: "mailto:privacy@casberi.app?subject=Casberi%20feedback") { openURL(url) }

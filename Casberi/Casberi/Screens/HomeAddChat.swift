@@ -23,7 +23,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .follow: String(localized: "Wallets")
         case .link: String(localized: "Linked")
         case .subscription: String(localized: "Subscriptions")
-        case .watch: String(localized: "Tokens")
+        case .watch: String(localized: "Watchlist")
         case .savings: String(localized: "Savings")
         case .coSigner: String(localized: "Co-signer")
         case .tacit: String(localized: "Tacit")
@@ -52,15 +52,15 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
     var sub: String {
         switch self {
         case .contact: String(localized: "People you pay")
-        case .follow: String(localized: "Addresses to follow")
-        case .link: String(localized: "Banks, cards and exchanges")
-        case .subscription: String(localized: "Bills that repeat")
-        case .watch: String(localized: "Prices to watch")
-        case .savings: String(localized: "A goal and round-ups")
-        case .coSigner: String(localized: "A second key for your account")
+        case .follow: String(localized: "Addresses")
+        case .link: String(localized: "Banks, cards, exchanges")
+        case .subscription: String(localized: "Bills")
+        case .watch: String(localized: "Prices")
+        case .savings: String(localized: "Goal, round-ups")
+        case .coSigner: String(localized: "A second key")
         case .tacit: String(localized: "Your Tacit account")
-        case .note: String(localized: "Anything to keep")
-        case .settings: String(localized: "Security, privacy and the app")
+        case .note: String(localized: "Keep anything")
+        case .settings: String(localized: "Security, privacy, app")
         }
     }
 
@@ -71,7 +71,7 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .follow: String(localized: "A wallet")
         case .link: String(localized: "An account")
         case .subscription: String(localized: "A subscription")
-        case .watch: String(localized: "A token")
+        case .watch: String(localized: "Watchlist")
         case .coSigner: String(localized: "A co-signer")
         case .tacit: String(localized: "Your Tacit account")
         case .note: String(localized: "A note")
@@ -84,19 +84,19 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         switch self {
         // Every face asks for the new thing; what you have stands under it
         // (owner, 2026-12-22). It said "Here are your contacts".
-        case .contact: String(localized: "Who do you want to add?")
-        case .follow: String(localized: "What's the address or name?")
-        case .link: String(localized: "Which bank, exchange, card or app?")
+        case .contact: String(localized: "Add who?")
+        case .follow: String(localized: "Which wallet?")
+        case .link: String(localized: "Which account?")
         case .subscription: String(localized: "What do you pay for?")
         case .watch: String(localized: "Which token?")
-        case .savings: HomeSavings.standing.isEmpty ? String(localized: "How do you want to save?")
-            : String(localized: "What do you want to change?")
-        case .settings: String(localized: "What do you want to change?")
+        case .savings: HomeSavings.standing.isEmpty ? String(localized: "Save how?")
+            : String(localized: "Change what?")
+        case .settings: String(localized: "Change what?")
         case .coSigner: String(localized: "What's its address?")
         case .tacit: YourAccountFacts.coSigners.first
             .map { String(localized: "Connect with your co-signer, \(AddressTail.short($0))?") }
             ?? String(localized: "Your account needs a co-signer first")
-        case .note: String(localized: "What do you want to remember?")
+        case .note: String(localized: "What's the note?")
         }
     }
 }
@@ -121,8 +121,8 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
     }
 
     static var goalAsk: String {
-        SavingsGoalStore.shared.shown != nil ? String(localized: "What should it be now?")
-            : String(localized: "How much do you want to save?")
+        SavingsGoalStore.shared.shown != nil ? String(localized: "New goal?")
+            : String(localized: "How much?")
     }
 
     static var roundUpsAsk: String {
@@ -1241,7 +1241,7 @@ struct HomeAddChat: View {
         answer(app)
         if app == SimpleFINShape.source {
             lines.append(Line(words: String(localized: "SimpleFIN connects your bank")))
-            ask(String(localized: "It's about $1.50 a month, paid to them"), .simplefin)
+            ask(String(localized: "About $1.50 a month, to them"), .simplefin)
             focused = false
             return
         }
@@ -1274,7 +1274,7 @@ struct HomeAddChat: View {
                 .accessibilityLabel(Text("Claiming the token…"))
         } else {
             DSAskButton(word: String(localized: "Open SimpleFIN")) { site = .simplefin }
-            told(String(localized: "Connect your bank there, then paste the Setup Token here"))
+            told(String(localized: "Connect your bank there, paste the token here"))
                 .padding(.top, DS.Space.s2)
         }
     }
@@ -1783,19 +1783,19 @@ enum HomeAddFace: View, Equatable {
     }
 }
 
-/// Every app and bank you can link, A–Z, with its search under it.
+/// Every app and bank you can link, A–Z.
 private struct HomeAddAccounts: View {
     let head: AnyView
     let pick: (String) -> Void
-    @State private var query = ""
-    @FocusState private var focused: Bool
+    @Environment(\.dsFindSeat) private var seat
 
     /// Linked's own list and order. Contacts is Add a contact's.
+    ///
+    /// **NO SEARCH (owner, 2026-12-23: "linked doesn't need a search b/c
+    /// there aren't that many").** The list is short and A–Z; the foot holds
+    /// the ✕ and Back alone.
     private var names: [String] {
-        let typed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return BridgeCatalog.offers.filter { SettingsHome.inLibrary($0) && $0.name != "Contacts" }.map(\.name)
-            .filter { typed.isEmpty || $0.localizedCaseInsensitiveContains(typed)
-                || LinkKind.word($0).localizedCaseInsensitiveContains(typed) }
+        BridgeCatalog.offers.filter { SettingsHome.inLibrary($0) && $0.name != "Contacts" }.map(\.name)
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
@@ -1803,19 +1803,12 @@ private struct HomeAddAccounts: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 head
-                LinkList(names: names) { name in
-                    focused = false
-                    pick(name)
-                }
+                LinkList(names: names) { name in pick(name) }
                 .padding(.horizontal, DS.Space.s4 + DSTrayFew.inset)
             }
             .padding(.bottom, DS.Space.trayFoot)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .dsFindField {
-            DSTraySearchField(placeholder: String(localized: "Search"), text: $query, focus: $focused,
-                              searching: false, submitLabel: .done) { EmptyView() }
-        }
+        .dsFindField { Color.clear.frame(height: (seat?.lift ?? 0) + (seat?.side ?? 0)) }
     }
 }
 

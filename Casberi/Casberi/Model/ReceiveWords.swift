@@ -161,10 +161,10 @@ enum ReceiveWords {
     /// none; Tacit's keeps what its servers read and stays two lines.
     static func about(_ place: Place) -> String? {
         switch place {
-        case .aztec: String(localized: "Private between Aztec accounts. Paid out, the address and amount show, not who sent it.")
-        case .pools: String(localized: "A relayer pays it out: the address and amount show, not who sent it.")
-        case .railgun: String(localized: "Private between Railgun accounts. Paid out, the address and amount show, not who sent it.")
-        case .tacit: String(localized: "Tacit's servers can read your TAC. Paid out, the address and amount show, not who sent it.")
+        case .aztec: String(localized: "Private between Aztec accounts. Paying out shows address and amount, not sender.")
+        case .pools: String(localized: "A relayer pays out: address and amount show, not sender.")
+        case .railgun: String(localized: "Private between Railgun accounts. Paying out shows address and amount, not sender.")
+        case .tacit: String(localized: "Tacit's servers read your TAC. Paying out shows address and amount, not sender.")
         case .public, .tacitETH, .tacitDeposit, .starfish: nil
         }
     }

@@ -64,6 +64,9 @@ FEED_ROWS = {
 
 # Constructed by a row builder but NOT a feed row, and why.
 NOT_ROWS = {
+    "NoteSlipRow": "a note in the Notes pocket is one line on a slip of the "
+                   "money card (`Design/NotePocket.swift`, 2026-12-23), not a "
+                   "lead-and-line feed row",
     "ApprovalCard": "a consent card: two buttons that sign or refuse, which a "
                     "row's single tap-to-open cannot carry (prd §83)",
     "NoteBubbleRow": "the phone's Notes page is a thread: a note is a bubble on "

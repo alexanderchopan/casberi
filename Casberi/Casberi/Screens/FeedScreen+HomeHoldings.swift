@@ -110,9 +110,23 @@ extension FeedScreen {
             if lensOn {
                 // Its name rides the card with the rest (`HomeLensRide`); the
                 // stack's own card says it aloud.
-                HomeLensStack.name(lens)
-                    .accessibilityHidden(true)
-                    .padding(.bottom, DS.Space.s1)
+                // **WHEN IT WAS READ STANDS ON THE CARD'S LIP (owner,
+                // 2026-12-23: under the balance "it makes the placement
+                // different on home than on move").** Beside the view's
+                // name, so the balance and the places under it stand where
+                // Move's do whether the reading is live or old.
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                    HomeLensStack.name(lens)
+                        .accessibilityHidden(true)
+                    Spacer(minLength: 0)
+                    if let status = homeStatus {
+                        homeStamp(status.asOf, readingNow: status.reading)
+                            .dsText(.subhead15).foregroundStyle(DS.textSecondary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .transition(.opacity)
+                    }
+                }
+                .padding(.bottom, DS.Space.s1)
             }
             homeMoneyStack
             // Under way's bubble says it, under the card (`homeUnderWay`).

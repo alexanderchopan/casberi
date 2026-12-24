@@ -142,6 +142,9 @@ One scroll and the only root.
   grey ("+0.2% today"), its line, then what you hold. All, Private and Public
   are three cards stacked as in a wallet: the one you pick comes to the front. Each view keeps
   its card, so a pick slides that card forward and the old front slips behind.
+  When the balance is not live, "as of 2h ago" stands on the front card's lip,
+  beside the view's name (2026-12-23), never under the balance: the balance and
+  the places stand where Move's do.
   No address or copy: Receive has them.
 - **The balance** counts every dollar you have, once: your wallets, your private
   money and what linked apps hold for you, never a wallet you follow. It
@@ -202,7 +205,7 @@ swipe right does the same, and nothing on the screen said so). A toast is glass
 (owner, 2026-12-21: "Make it glass"), and the + opens into it: one word, its
 detail small under it, then it closes back into the + (owner, 2026-12-23).
 - **What it lists, in this order:** Contacts, Wallets, Linked, Subscriptions,
-  Tokens, Savings, Co-signer, Tacit, Notes, Settings, each with what it is in
+  Watchlist, Savings, Co-signer, Tacit, Notes, Settings, each with what it is in
   grey. One that cannot be answered yet is not offered: Savings waits until
   you have an account, Co-signer stands while you have none, and Tacit takes its
   place until yours is added.

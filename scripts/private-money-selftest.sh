@@ -1522,9 +1522,9 @@ use "Casberi/Casberi/Model/ReceiveWords.swift" 'Fact(label: from, value: String(
 # "How your accounts work" left Settings (owner, 2026-12-23): each private
 # account's open card in Move heads itself with its one line, and Tacit's
 # names what Tacit can read.
-for about in 'case .aztec: String(localized: "Private between Aztec accounts. Paid out, the address and amount show, not who sent it.")' \
+for about in 'case .aztec: String(localized: "Private between Aztec accounts. Paying out shows address and amount, not sender.")' \
              "case .pools: String(localized: \"A relayer pays it out: the address and amount show, not who sent it.\")" \
-             'case .railgun: String(localized: "Private between Railgun accounts. Paid out, the address and amount show, not who sent it.")' \
+             'case .railgun: String(localized: "Private between Railgun accounts. Paying out shows address and amount, not sender.")' \
              "case .tacit: String(localized: \"Tacit's servers can read your TAC. Paid out, the address and amount show, not who sent it.\")"; do
     use "Casberi/Casberi/Model/ReceiveWords.swift" "$about" "an account's open card in Move no longer says what it keeps private: $about"
 done

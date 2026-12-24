@@ -355,7 +355,7 @@ struct SubscriptionAddTray: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .dsFindField {
-            DSTraySearchField(placeholder: String(localized: "Search, or type any name"), text: $query,
+            DSTraySearchField(placeholder: String(localized: "Any name"), text: $query,
                               focus: $searchFocused, capitalization: .words, submitLabel: .next,
                               onSubmit: {
                                   guard !trimmedQuery.isEmpty else { return }

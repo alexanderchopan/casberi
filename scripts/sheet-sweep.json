@@ -675,7 +675,7 @@
      "tap": "button:=Track a subscription"
     }
    ],
-   "anchor": "field:?Search, or type any name"
+   "anchor": "field:?Any name"
   },
   {
    "id": "wallet-aztec-gas",
@@ -808,7 +808,7 @@
      "tap": "button:^Follow a wallet"
     }
    ],
-   "anchor": "field:?An address or a name"
+   "anchor": "field:?Address or name"
   },
   {
    "id": "watch-token",
