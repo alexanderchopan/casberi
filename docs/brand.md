@@ -154,8 +154,8 @@ Three 1024 PNGs, all opaque, in `AppIcon.appiconset`:
 
 The filenames keep "octopus" so the asset catalog and pbxproj did not change
 with the art. `tentacle.py` writes all three from `icon_arm()`, the cursive C
-at 1.3× about the tile's centre with its join leaving the right side (prd
-§1708); `scripts/app-icon-audit.py` holds light to a copy of dark.
+at 1.3× about the tile's centre with its join leaving the right side;
+`scripts/app-icon-audit.py` holds light to a copy of dark.
 
 The set is `"platform": "ios"` and **Catalyst inherits it**, so Mac and iOS share
 one artwork. Consequence worth knowing: changing it changes both, so a Mac build
@@ -177,7 +177,7 @@ tall, and the letters beside it are solid.
 Reasoning, in order:
 
 1. **It is a marketing asset, not a product one.** Website header (~19px), hero,
-   App Store, social. The app draws none since prd §2050; the name under the Home
+   App Store, social. The app draws none now; the name under the Home
    Screen icon is drawn by iOS. So it is judged small,
    because that is where it lives.
 2. **The mark carries the personality; the word carries the clarity.** A

@@ -128,7 +128,7 @@ Production sync had never once been exercised and nothing ever complained.
 
 ## `CD_mailMessageID` — deployed to both environments (2026-09-14)
 
-§735 added `Thing.mailMessageID` and updated `docs/cloudkit-schema.ckdb`, so the
+The mail-message door added `Thing.mailMessageID` and updated `docs/cloudkit-schema.ckdb`, so the
 static audit stayed green while neither live environment had the field. It was
 caught by `scripts/cloudkit-schema-audit.py --live production` before build 585
 shipped (1 missing, in both environments). Development: export, insert the one
@@ -140,7 +140,7 @@ that touches `Thing`.
 
 ## `CD_authorAvatarData` — deployed to both environments (confirmed 2026-12-11)
 
-§1660 added `Thing.authorAvatarData` (a Telegram chat's face as bytes) on
+The Telegram chat-photo change added `Thing.authorAvatarData` (a Telegram chat's face as bytes) on
 2026-11-02 and this section recorded it as owed. Checked live on 2026-12-11:
 `scripts/cloudkit-schema-audit.py --live production` and `--live development`
 both read 64 of 64, so it was deployed in a session that never updated this

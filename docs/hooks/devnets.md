@@ -6,8 +6,7 @@
 encoder self-test and its nightly drift rows went with it; the retired seats' sweep
 (`SourceRename.sweepRetiredSeats`) drops its seat record, its `frames` address-book tag, its
 `frames.` defaults and its two Keychain services. The entries that lived here are in git
-history. The one remaining testnet, **Logos**, is documented in `docs/hooks/bridges.md`
-(`-logosWatch`, `-logosProbe`, `-logosRewind`, `-logosNode`).
+history.
 
 ## Kept, because the lesson is not Frames'
 

@@ -95,7 +95,7 @@ Read `docs/design-system.md` first. These are the rulings you'd most likely brea
 - Messages and WhatsApp are the bar for anything that speaks: one bubble to a line, hugging its words, clear sides, one thought each, air between speakers. Read `docs/design-system.md` "The chat" before drawing a bubble.
 - Use the templates before drawing anything by hand: `DSTray`, `DSFeedRow`, `DSSpinner`, `dsReadSheet`, `DSPushRow`, `DSToggleRow`, `DSEmptyState`, `DSCopyRow`, `Chip`, `DSStamp`.
 - Liquid Glass goes on the floating layer only (composer, FAB, toasts), never on content.
-- No plates or cards behind content, and no hairlines. Account is the one exception: lines on plates.
+- No plates or cards behind content except where `docs/design-system.md` names one, and no hairlines.
 - No letter-spacing, `.kerning()` or all-caps eyebrows. Headers are sentence case, and hierarchy comes from size and weight alone.
 - Every text rung is named for the size it draws, and glyphs take a `DSGlyph` rung, never a number.
 - No controls at the top of the screen. Pickers, scopes and back controls go in the content or the bottom band.
@@ -112,7 +112,7 @@ Read `docs/design-system.md` first. These are the rulings you'd most likely brea
 ## Website (casberi.app)
 
 A push to main that touches `website/` publishes through GitHub Pages. Full rules are in `docs/website.md`.
-- `BridgeCatalog.offers` is the single source for the app catalog, the website catalog and the onboarding marquee (`scripts/catalog-sync.sh`). An app added to the catalog lands on the website in the same session: a `#catalog` cell and an `.ai-<name>` background. Then bump the `?v=` cache-busters.
+- `BridgeCatalog.offers` is the single source for the app catalog, the website catalog and the apps the first screen names (`scripts/catalog-sync.sh`). An app added to the catalog lands on the website in the same session: a `#catalog` cell and an `.ai-<name>` background. Then bump the `?v=` cache-busters.
 - Inline website icons as base64 data URIs. Never hot-link.
 - A new bridge isn't done until its API hosts are in `Model/NetworkReach.swift`. `network-reach-audit.sh` is a ship gate.
 

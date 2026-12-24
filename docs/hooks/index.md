@@ -8,10 +8,10 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-chipStats "<source:n[,…]>"|clear` — seed the source strip's tap-learning counters (`Model/ChipMemory.swift`); every mount NSLogs `chipLabels:`.
 - `-openRoom "<seat name>"` — land in a source's room headlessly at mount (`RootShell.openRoomIfRequested`; NSLogs `openRoom:`). Pair with `-demoEnter YES` on a prior launch for a furnished room.
 - `-walletScope <address | seat:Name>` — pick an account or app in the Wallet's menu (`RoomAccounts`); Safe, Privacy Pools, Railgun have no pick, their tiles land in Holdings › Private or Your account
-- `-walletFollow YES` — raise the Wallet's Watch tray (was Follow; the Accounts pill's first row since §1107) at mount (NSLogs `walletFollow:`): suggestions from your moves and book, the field at the bottom
+- `-walletFollow YES` — raise the Wallet's Watch tray (was Follow; the Accounts pill's first row ) at mount (NSLogs `walletFollow:`): suggestions from your moves and book, the field at the bottom
 - `-watchlistAdd` `-watchlistProbe` `-watchToken` `-watchlistSearch` `-watchedToken` `-watchHeldSample` — the Wallet's watchlist → docs/hooks/wallet.md
 - `-delegationSheet YES|unknown|<0x…>` — with `-openRoom Wallet -openSection permissions`, raise a delegation's sheet: Revoke opens the app that set it (MetaMask, only if installed), an unknown contract says "Unknown" (NSLogs `delegationSheet:`)
-- `-subscriptionsSheet add|<name>` — with `-openRoom Wallet -openSection subscriptions` (a tile again since prd §1111), raise the add tray or one subscription's sheet once the tile has read (NSLogs `subscriptionsSheet:` with every item)
+- `-subscriptionsSheet add|<name>` — with `-openRoom Wallet -openSection subscriptions` (a tile again), raise the add tray or one subscription's sheet once the tile has read (NSLogs `subscriptionsSheet:` with every item)
 - `-followingSheet add|<name>` — with `-openRoom Media|Build -openSection subscriptions|watch`, raise the Track/Watch tray or one follow's sheet. **Follow for everything, Track for subscriptions only; a follow is listed where you read it (`Model/Following.swift`, `following-selftest.sh`)** → docs/hooks/system.md
 - `-subscriptionTrack "<Name>:<price>"` — track one by hand, to drive Edit
 - `-serviceDoor "plan:<plan name>"` — with `-openRoom`, take a service door 8s after mount (`ShellChrome.open`): the other room, its Subscriptions tile, the sheet (NSLogs `serviceDoor:`)
@@ -37,7 +37,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-openAddresses YES` — push the Contacts app's page over Library (`ContactsPage`; Library has no box and Contacts is Social's).
 - `-openAddressCard <0x…>` — raise the address card for a book entry when the Wallet page appears (`Screens/WalletScreen.swift`; its door is `-deeplink casberi://account -connectTap Wallet`, `-openSetup` being gone; NSLogs `openAddressCard:`).
 - `-openReach YES` `-seedReceipts YES` `-reachOpen all|ip|tor|apps` — present Who sees what (was What this app reaches; `-reachOpen` unfolds its sections and logs `reachOpen|`) (`HomeRoute.Node.reach`); seed the ledger through `-seedReceipts`, never `defaults write` → docs/hooks/system.md
-- **Pages, not sheets, on the phone (retiring §1132/§1208m/§1220): Notes, Sources, Markets and Wallet tiles are pages under the band; a step deeper pushes (`HomeRoute.pushes`, one `path.append`); titles "Feed Sources", "Wallet · Holdings", "Sources · Data" (`DSTitleBack`); a tray app still rises**
+- **Pages, not sheets, on the phone (retiring the everything-rises-as-a-sheet rule): Notes, Sources, Markets and Wallet tiles are pages under the band; a step deeper pushes (`HomeRoute.pushes`, one `path.append`); titles "Feed Sources", "Wallet · Holdings", "Sources · Data" (`DSTitleBack`); a tray app still rises**
 - **Phone Home: the feed's page with the Wallet at its head (`FeedScreen+HomeHead.swift`, `PhoneHome.isOn`), the bar Move alone; Move's hooks (`-openMove` `-movePreview` `-moveSendDraft` `-moveSwapDraft`, the other seventeen and signing's, listed whole) → docs/hooks/wallet.md**
 - `-contactJoin "<address>:<name>"` — join an address to a contact; logs whether it wears the card's photo
 - `-tagSave "<tag>[:<name>]"|clear` `-tagPaid "<address>:<tag>"` `-contactsQuery "<words>"` — zk.money tags as people → docs/hooks/wallet.md
@@ -45,8 +45,8 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **Home is three cards (2026-12-16): the balance and its line, what you hold (All · Private · Public, opened in place, the balance following the pick), Transactions over its four places, then Needs you as a card; chips filter the feed and pin under the clock (`FeedScreen+HomeChips.swift`); there is no Holdings page → docs/design-decisions.md "Home is three cards"**
 - `-ollaSample YES|waiting|ready` `-ollaOpen lend|back` — Olla in Earn on the demo: AZTEC held and staked, a request waiting or ready, and Earn raised on Olla's Deposit or Withdraw
 - `-moveWhenDraft open|now|<price>|<n>%` — with `-moveSwapDraft`, answer Swap's "when" (limit orders on CoW)
-- **Move is ONE size, always (retiring §1479's fit): every Move sentence and the create flow at `MoveSentence.rung` (`sentence32`); a clause wider than a line wraps inside itself (`MoveClauseLayout`, `FlowLayout(fitsWide:)`), a word wider shrinks; verbs `heading24`, Add and the foot's acts `heading34`; "Robinhood", never "Robinhood Chain"**
-- `-openTray YES` — open Apps with its field focused, no tap (`Shell/LibrarySearch.swift`; NSLogs `openTray:`), prd §1008 · §1715.
+- **Move is ONE size, always (retiring the pick-by-fit sizing): every Move sentence and the create flow at `MoveSentence.rung` (`sentence32`); a clause wider than a line wraps inside itself (`MoveClauseLayout`, `FlowLayout(fitsWide:)`), a word wider shrinks; verbs `heading24`, Add and the foot's acts `heading34`; "Robinhood", never "Robinhood Chain"**
+- `-openTray YES` — open Apps with its field focused, no tap (`Shell/LibrarySearch.swift`; NSLogs `openTray:`), the tray and search rulings.
 - **One search: Apps' field finds every kind you have, grouped by category (`Shell/LibrarySearch.swift`, `Model/TraySearch.swift`, `tray-search-selftest.sh`), after a pause, never in a body; a hit lands as Settings would (`settingsLanding`); no Search on Settings, Notes, Reading.** `-traySearch "<words>"` opens Apps, types, and logs `traySearch|`
 - **Pasted keys sync through iCloud Keychain in the app-id group (`TokenVault.syncs`, an allowlist; sessions and refreshing OAuth stay device-only); Paste commits; `KeyShape`/`ConnectFailure` word a wrong or refused key; Home and the digest name a broken app.** `-seatAttention "<App>"` marks a seat broken; `-keychainProbe` reports `misplaced`/`sharedGroup`
 - `-openDelay <s>` holds `-openSettings` and `-openRoom` until a demo poured in the same launch has landed (the Mac store captures, `-storeScratch`).
@@ -68,7 +68,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **The All feed's Apple pass: `DSFeedRow` draws a 30pt lead in a 32pt head, one-line titles, no ages, no fold counts, no source name in the line, the day divider alone** → docs/hooks/design.md
 - **Home groups by app: every app a header in each day, each as its NEWEST thing (`AppGroups.rowCap = 1`, `Model/AppGroups.swift`), the header is a grey `label15` over its item and no row under it draws a lead (`\.dsGroupedSource` in `DSFeedRow`; `feed-groups-selftest.sh`)**
 - **An Activity row is its app's icon and newest thing, no name; with no feed Home lists the Wallet's six latest moves (`needs-you-selftest.sh`)**
-- **Home is by category: today's rows stand in category sections in `CategoryOrder.current` (the Feed's Reorder tile), each name a door to its combined page, the app's label carrying its time; no away split on Home, and no "Your day" or Coming up door under it since §1154 (`AppGroups.byCategory`, `feed-groups-selftest.sh`)**
+- **Home is by category: today's rows stand in category sections in `CategoryOrder.current` (the Feed's Reorder tile), each name a door to its combined page, the app's label carrying its time; no away split on Home, and no "Your day" or Coming up door under it any more (`AppGroups.byCategory`, `feed-groups-selftest.sh`)**
 - **The All feed's days are FELT, and the floor draws the mark.** `FeedSeam` ticks once as a day divider passes the viewport top. → docs/hooks/design.md
 - **The picture grid stands UNDER the day: `daySection` tiles its own pictures under its header, three to a `List` row, in the room's shape (`PhotoCell.Shape`, a screenshot cropped from the top), caption under the picture, no pill, no scrim** → docs/hooks/design.md
 - **A row lead turns to its APP's mark and back, once (its category's glyph if it already wears the mark) — on landing while you look, or a title moving in place (`Design/LeadCycle.swift`, `lead-cycle-audit.py`).** On the Feed the cover's disc and Newest's app icon turn → docs/hooks/design.md
@@ -87,9 +87,9 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-oembedProbe` — ask an allowlisted host what a saved link IS, keylessly (Model/OEmbed.swift), and NSLog every field → docs/hooks/bridges.md
 - **The keyed agent got tools, a receipt, a model choice and a librarian** → docs/hooks/agent.md
 - **The keyed agent stopped re-paying for its own prompt, learned to read a saved page, and got a ceiling** → docs/hooks/agent.md
-- **The agent rooms, past §367 — and the fold that already existed** → docs/hooks/agent.md
+- **The agent rooms, past the conversation sheet — and the fold that already existed** → docs/hooks/agent.md
 - **No ask: the on-device model reads, never answers; the composer is Find and the keyed agents' and Apple Intelligence's door** → docs/hooks/agent.md
-- **A wallet-family room's verbs are ROWS, never tiles (prd §1108 over §1039): adding an account is the Accounts menu's first row (`accountAction`: Watch a wallet, New account), moving money leads Holdings on All and your own account's page, never a stranger's** → docs/hooks/devnets.md
+- **A wallet-family room's verbs are ROWS, never tiles (the four-tiles ruling over the earlier anatomy): adding an account is the Accounts menu's first row (`accountAction`: Watch a wallet, New account), moving money leads Holdings on All and your own account's page, never a stranger's** → docs/hooks/devnets.md
 - `-viProbe` — run the Visual Intelligence label→corpus matcher headlessly (VisualCorpusMatch → docs/hooks/system.md
 - `-feedRowTarget <n>` `-feedWindowSteps <n>` — shrink a page's row window (30) or open it n steps, so "Show older" can be reached on a few demo rows; the tap adds rows with no crossfade (2026-11-23)
 - `-awayGap <hours>` — fake the away window (`Model/AppVisit.swift`) the All feed's "new since you were away" marks against ("While I was away?" went with the ask, 2026-10-01).
@@ -130,21 +130,21 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **Screenshot OCR reads STRUCTURE on iOS 26, and SEES the shot on iOS 27 (`-visionProbe YES`)** → docs/hooks/system.md
 - `-photoVerbProbe` — what a screenshot's thing sheet OFFERS, and whether each offer can LAND (2026-08-02) → docs/hooks/system.md
 - **On-device intelligence, the librarian half** (`-embeddingProbe`) → docs/hooks/system.md
-- `-relatedProbe` — what the thing sheet shows UNDER a thing: relatedKept| (the earlier copy). The embedding neighbours are NOT drawn since prd §632 and are logged as a diagnostic count only → docs/hooks/system.md
+- `-relatedProbe` — what the thing sheet shows UNDER a thing: relatedKept| (the earlier copy). The embedding neighbours are NOT drawn now and are logged as a diagnostic count only → docs/hooks/system.md
 - **The sheet draws the words the app holds (`enrichedText`), never what a model wrote** → docs/specs/reading-spec.md
-- `-topicMapProbe` — the text treemap, headless (bare `YES` = Obsidian). **Photos, Files and RSS draw no figure since prd §832: the newest thing leads, above the grid** → docs/hooks/rooms.md
+- `-topicMapProbe` — the text treemap, headless (bare `YES` = Obsidian). **Photos, Files and RSS draw no figure: the newest thing leads, above the grid** → docs/hooks/rooms.md
 - `-roomInsightProbe` — what a source's room LEADS with (2026-07-31) → docs/hooks/rooms.md
 - `-stripeRoomProbe` — the room head's readings line by line (2026-08-04; one NSLog per line, the -todayProbe truncation → docs/hooks/rooms.md
-- **The note THING SHEETS, past §366** → docs/hooks/rooms.md
+- **The note THING SHEETS, past the three anatomies** → docs/hooks/rooms.md
 - `-safeRoomProbe` — the wallet-riding reading → docs/hooks/wallet.md
 - **The onchain card head is SHARED (2026-09-20): `CardSpendRoom` serves every onchain card, drawn by one `CardSpendRoomCard(room:seat:)` behind one `FeedScreen` case `.cardSpend(_, seat:)`.** → docs/hooks/wallet.md
 - **`CardSpendSeat` is the ONE rule for which rows in a card's room are SPENDS (`-etherfiCashRoomProbe`), read by all three sources and the door under the card** → docs/hooks/wallet.md
 - **An X notice's post rides `quote`, NEVER `postText`.** Row and sheet both LEAD with `postText`, so stamping it drops the news. `SocialSheet.Shape.notice`: after the words test, before the save fallback, gated on the RECORD
 - `-feedHealthProbe` → docs/hooks/bridges.md
-- **The reading rooms, past §312** → docs/hooks/rooms.md
+- **The reading rooms, past the feed-state pass** → docs/hooks/rooms.md
 - `-for` — Stripe (2026-07-31, Model/StripeBridge.swift, Screens/StripeScreen.swift) → docs/hooks/bridges.md
-- **A connect LANDS in its room: `AccountPage` routes when its seat registers on screen, armed on the seat, never on `state` alone (adopters load `connected` late); GitHub then raises its watch tray once (`ShellChrome.connectLanding`), and Work's tiles end in a Watch verb (`WorkScope.watch` since §1057, `GitHubWatchTray`, `GitHubWatchAdd`)**
-- **Empty-door audit (scripts/empty-door-audit.py) — a landed row with no door; §909 applied to every bridge** → docs/verify.md
+- **A connect LANDS in its room: `AccountPage` routes when its seat registers on screen, armed on the seat, never on `state` alone (adopters load `connected` late); GitHub then raises its watch tray once (`ShellChrome.connectLanding`), and Work's tiles end in a Watch verb (`WorkScope.watch`,`GitHubWatchTray`, `GitHubWatchAdd`)**
+- **Empty-door audit (scripts/empty-door-audit.py) — a landed row with no door; a row names its object and opens it, applied to every bridge** → docs/verify.md
 - App Store Connect (2026-08-06, Model/AppStoreConnectBridge.swift, screen → docs/hooks/bridges.md
 - Apple Wallet (2026-08-06, Model/AppleWalletBridge.swift / AppleWalletRoom.swift / → docs/hooks/bridges.md
 - Peer's reader (2026-07-17, prd 113; no app since 2026-12-05) — names Peer trades in the Wallet's Activity, `-peerProbe` → docs/hooks/wallet.md
@@ -160,11 +160,11 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-solNameProbe` `-solActivityProbe` — Wallet/Solana (2026-07-16) → docs/hooks/wallet.md
 - **Solana reads forward from a cursor, takes v1 transactions (`maxSupportedTransactionVersion: 1`; 0 dropped 18% of mainnet), lands SPL delegates as `wallet:sol-approval:` grants (still standing, never `WalletPrepare`'s), and resolves `.sol` through web3.bio (Bonfida's proxy is dead)**
 - **Wei / Gwei names, and the router the six copies became** (`-weiNameProbe`) → docs/hooks/wallet.md
-- `-addressesProbe YES` `-addressesForget YES` — the Addresses index rebuilt over the stores and the link ledger (prd §916 step 2, `Model/ContactIndex.swift` pure + `ContactIndexSources.swift`) → docs/hooks/wallet.md
+- `-addressesProbe YES` `-addressesForget YES` — the Addresses index rebuilt over the stores and the link ledger (step 2,`Model/ContactIndex.swift` pure + `ContactIndexSources.swift`) → docs/hooks/wallet.md
 - **Addresses suggests from profile links, bios, book provenance and mail senders; a name you gave names the post's author; the receipt says the first transfer; a named book address anchors poisoning; `ThingsWithContactIntent`.** `-addressesProbe fill` reads web3.bio `/profile` first. Never "Waiting on you" from the to-do mark: bridges set it to mean "open"
-- **web3.bio is the resolver behind ENS, and the card gains Base/Linea/Lens rows (Farcaster's went with §1110).** → docs/hooks/wallet.md
+- **web3.bio is the resolver behind ENS, and the card gains Base/Linea/Lens rows (Farcaster's went when Farcaster left the app).** → docs/hooks/wallet.md
 - **Whether an address belongs to a VERIFIED HUMAN, keylessly** → docs/hooks/wallet.md
-- **World Chain is ON by default, MEASURED (§785 landed it off)** → docs/hooks/wallet.md
+- **World Chain is ON by default, MEASURED (it first landed off)** → docs/hooks/wallet.md
 - **Alchemy's `getAssetTransfers` returns NO timestamp on HyperEVM and World Chain; a missing time is read off the block (`TransferTimes`, cached) and a transfer whose block cannot be read is DROPPED, never dated now (`transfer-times-selftest.sh`)** → docs/hooks/wallet.md
 - **World App money is named from World's OWN chain state ("World ID grants" = `RecurringGrantDrop.holder()`, "WLD Vault"), and a World Chain transfer's sheet shows `World ID · Verified human` for a verified counterparty, read on open** → docs/hooks/wallet.md
 - **Stored HyperEVM/World Chain transfer dates are re-timed by a bounded, ledgered heal (never a done flag), and a World ID grant row's dial opens `worldapp://grants` only when World App answers its scheme** → docs/hooks/wallet.md

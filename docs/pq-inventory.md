@@ -135,7 +135,7 @@ Reproduce: `/opt/homebrew/opt/openssl@3/bin/openssl s_client -connect <host>:443
    the proofs other networks read it through.
 2. **TLS: done (2026-12-02), see above.** The gap is Alchemy: ask them for
    X25519MLKEM768, or route wallet reads over Tor by default.
-3. **Words.** Check every Private/Receive/Holdings line under §83: no promise of
+3. **Words.** Check every Private/Receive/Holdings line under the honesty rule: no promise of
    permanent privacy on Aztec/Railgun.
 4. **Watch upstream:** Ethereum post-quantum signatures, Aztec/Railgun note
    encryption, Tor's post-quantum handshake, WalletConnect.

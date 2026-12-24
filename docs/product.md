@@ -151,7 +151,6 @@ One scroll and the only root.
   follows the side you pick. Drag the line and it says what you had that day; a
   tap hides it. "as of 15m ago" shows once the reading is over ten minutes old.
   After your own send or swap lands it is read again at 30 and 150 seconds.
-- **The bar carries no amounts:** the balance over them is the picked side's.
 - **What you hold is on Home; there is no Holdings page.**
   - All: your biggest tokens, then "8 more". Linked leads (by the app's own name
     when one app holds it all) while it is one of the biggest; smaller, its
@@ -159,7 +158,7 @@ One scroll and the only root.
   - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
     Base, Robinhood, Ethereum). A place opens where it stands, its tokens under
     it; opening another closes the first. Private ends in "Add your Tacit
-    account" until you have added yours; Casberi never makes one.
+    account" until you have added yours.
   - One rule: a group opens in place, a token opens its sheet. "8 more" opens
     every token of $10 or more, then the ones under $10, Positions, NFTs and
     Savings goal, and Less. The card is always shut when you come back.
@@ -204,12 +203,12 @@ question; Back, beside the ✕ on every step, goes back one (2026-12-23: the
 swipe right does the same, and nothing on the screen said so). A toast is glass
 (owner, 2026-12-21: "Make it glass"), and the + opens into it: one word, its
 detail small under it, then it closes back into the + (owner, 2026-12-23).
-- **What it lists, in this order:** Contacts, Wallets, Linked, Subscriptions,
-  Watchlist, Savings, Co-signer, Tacit, Notes, Settings, each with what it is in
-  grey. One that cannot be answered yet is not offered: Savings waits until
+- **What it lists, in this order:** Contacts, Followed wallets, Linked accounts,
+  Subscriptions, Watchlist, Round-ups, Co-signer, Tacit, Notes, Settings, each with what it is in
+  grey. One that cannot be answered yet is not offered: Round-ups waits until
   you have an account, Co-signer stands while you have none, and Tacit takes its
   place until yours is added.
-- **Savings** is the goal and Round-ups together (owner, 2026-12-23). It opens on
+- **Round-ups** is the goal and Round-ups together (owner, 2026-12-23). It opens on
   what stands ("You've saved $320 of $500", "Round-ups is on, to the next $1"),
   then asks which to change.
 - **Each is the app's own page, in the chat** (owner, 2026-12-21: "we have
@@ -242,7 +241,7 @@ detail small under it, then it closes back into the + (owner, 2026-12-23).
 - **SimpleFIN is set up in the chat** (2026-12-21): what it is and its price,
   its site inside Casberi, then the Setup Token pasted in the field, never
   said back. It is how a bank with no row of its own is linked, so the list
-  ends on "Don't see yours? Add SimpleFIN", and so does a search that finds
+  opens on "Don't see yours? Add SimpleFIN", and so does a search that finds
   nothing.
 - **Add a note** shows your last three and opens them there; All notes leads to
   Notes. Backup stays in Settings.
@@ -264,7 +263,7 @@ The one button on the bar, always the pink dollar sign, never your avatar
 **Move** card with four verbs and no others: **Buy, Earn, Send, Swap**
 (2026-12-15). Receive was a hold on the button until then, which nobody could
 see. The balance there is a small grey fact, never an amount that looks
-typed. iPad, the Mac and a few doors open Receive as a page. On Receive each
+typed. iPad and a few doors open Receive as a page. On Receive each
 place wears its mark before its name. Sweep,
 Make private and Bridge live inside those pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
@@ -367,7 +366,7 @@ Make private and Bridge live inside those pages.
   on Base"), since a Safe's address differs by network.
 - **Swap:** straight to the exchanges (Uniswap, Aerodrome), across networks
   through Across; limit orders through CoW. ETH on Ethereum also buys TAC,
-  USD or BTC privately (2026-12-08): Tacit is a Private place in Swap's
+  USD or BTC privately (2026-12-08; Tacit's wrapped BTC, held in your Tacit account, not Bitcoin itself): Tacit is a Private place in Swap's
   list, its pick a page that quotes Tacit's pool, its relay's tip and the
   fee, then one transaction to Tacit's router lands it in your Tacit account.
   **Sweep's** Network and Under stand in Swap's well, mark then word over answer; its receipt is Swap's
@@ -423,9 +422,7 @@ Make private and Bridge live inside those pages.
   in the tray (From, To, Amount, 25% · 50% · Max). A farm with no ETH side
   still opens Tacit's site.
 - **Tacit accounts:** Casberi opens the Tacit account you have, through your
-  co-signer's wallet, and never makes one (2026-12-11: its users are on
-  desktop). "How your accounts work" lists Tacit with a door to tacit.finance
-  (2026-12-12). The +'s Tacit thread has both ways to make one (2026-12-21):
+  co-signer's wallet. One is made on Tacit's site, and the +'s Tacit thread has both ways there (2026-12-21):
   "Make it here" opens tacit.finance in the app's browser, and "Send the link
   to your computer" shares it. In that browser the site only ever gets your
   co-signer, never your account, and cannot send: Tacit makes its keys out of
@@ -546,7 +543,7 @@ Make private and Bridge live inside those pages.
   after those fees, not the whole balance. A send handed to Tacit is written
   down and taken up on every wallet pass for two days (2026-12-17: Tacit's
   chain can sit half an hour between blocks, and a closed app lost it):
-  Holdings says "Waiting for Tacit's next block" past five minutes, then
+  Tacit's list on Home says "Waiting for Tacit's next block" past five minutes, then
   "Tacit is paying it out", and "Ready to claim" if Tacit left it owed,
   whose tap opens Send with Claim. The slip states one fact a line, the
   amount to four figures as Home does.
@@ -579,10 +576,7 @@ Make private and Bridge live inside those pages.
   private balance" is all private money together; one place is named ("your
   Railgun balance", "Privacy Pools"). The second key is "your co-signer", never
   "your Signer". A fresh address is "a new address of yours"; Tacit's yield is
-  "a share of Tacit's fees"; the guide names the device it runs on. "How your
-  accounts work" follows the app: Privacy Pools has a Swap part, Aztec needs a
-  co-signer above $100 a day, a Tacit account is made on Tacit's site from the
-  + thread, and no line names a spend limit (deleted).
+  "a share of Tacit's fees"; the guide names the device it runs on.
   **A new account's first move has two halves (2026-12-15):** Privacy Pools
   takes a bridged deposit only from an account it knows, so the first time
   Round-ups crosses to your own account on Ethereum, and one Face ID there
@@ -599,7 +593,7 @@ Make private and Bridge live inside those pages.
   the end. A failure reopens the page.
 
 ### Wallet pages
-Pages behind Home, each with a way back by swiping right.
+Pages behind Home, each with the back disc at its foot, in the +'s seat, and the swipe right.
 - **Size is the amount (2026-12-07, the "bolder" canvas):** on Transactions
   a row that is a twentieth or more of its month's money, in and out
   together, has its dollars on larger rungs (20, 28, the one
@@ -608,7 +602,7 @@ Pages behind Home, each with a way back by swiping right.
   nothing. Money that stayed yours (a swap, a move between your accounts,
   into a private place) is one grey line: a glyph for what it did, the
   pair, the amount; its venue and quantities are on its sheet. Home's lists
-  and the Mac's pane keep every row at the list's size, and so does Places'
+  keep every row at the list's size, and so does Places'
   History, whose sizes are its Most money chart. Fees draws the window's
   fees as they added up, one line per network from zero, the largest in
   white and each smaller one quieter, each ending in its network's mark, and its rows carry no bar. Round-ups draws its change
@@ -656,7 +650,7 @@ Pages behind Home, each with a way back by swiping right.
   Savings", whole dollars, biggest first), and a line opens that app's
   transactions.
   One account: the row goes straight there. Setting accounts up is the
-  catalogue's (Settings, Add), which shows no balances.
+  catalogue's (the +'s Linked accounts), which shows no balances.
 - **Statement (2026-12-06, was Spending):** the month as a statement. It
   opens on Spent, whole dollars, in one bubble with what came in to your wallets; Places,
   Subscriptions and Fees (only when there are some) answer it on
@@ -870,8 +864,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   After the set of enrolled faces changes, private money, key reveals and
   the recovery key wait the same 48 hours, then trust the new set. Why: a
   passcode holder can add their own face, and every Face ID after is theirs.
-- Privacy pass (2026-12-18): no agent ever reads private money (Privacy
-  Pools, Railgun, Aztec, Tacit rows), whatever its seat says; nothing that
+- Privacy pass (2026-12-18): nothing that
   names an address is read around Tor (a host that refuses Tor simply has no
   answer, so a few long-tail DEX prices may be missing); each transaction's
   receipt, and each wallet's prices, ride their own circuit. Why: one
@@ -971,8 +964,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   is left goes back to Railgun. With no private ETH, Send says before it goes
   that the claim shows your public account; a claim never falls back after
   Send said it would not. To your own account it is claimed as before.
-- Security holds where the account signs, Backup, the co-signer and Export. The
-  keys are its lines; there is no spending-limits setting.
+- There is no spending-limits setting.
 - **Who sees what (2026-12-09, was What this app reaches)** groups every
   service by what it sees, read off the registry (`ReachExposure`): Refuse
   Tor (open, amber), See your IP, Through Tor and Your apps (one row an app),
@@ -1022,7 +1014,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   the differing characters marked, with "Send to …49a2 instead". Ready, the slip stands on the foot, its torn edge just over the act. Every act that moves money is a
   well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver it is
   two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
-  network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its slip, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A Holdings row whose check against
+  network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its slip, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A row on Home whose check against
   Ethereum could not run says "Not checked against Ethereum", in grey. Balances on Base and Robinhood come from Zerion and Alchemy, said nowhere (2026-12-10, out of Risks: a wrong figure cannot spend what is not there); only a failed Ethereum proof is said inline. Home drops by your own send as it lands, with "After your send of $20 · checking" until the read shows it; the read wins. Robinhood asks Alchemy's bundler when Pimlico's does not answer. No profit or cost basis per token (ruled out 2026-12-09: it may make errors). Privacy Pools' review says how long it
   usually takes, from your own approvals or its usual range. A send
   refused for want of ETH on a network offers "Get ETH on <network>": a
@@ -1042,13 +1034,11 @@ says in one line what it reads; a card app (MetaMask Card, Plasma One, ether.fi)
 has no page of its own, so its Connect opens the Wallet's, saying it follows the
 accounts added there.
 
-A row's grey line says what it is: Bank, Exchange, Card or App (2026-12-21).
-
 **Categories,** in this order: Wallet · Build (what you earn:
 Stripe, Polar, Dodo Payments, App Store Connect) · Social (Contacts) · Media
 (Walletbeat, ETHBEAT, both Risks' scans and not in the list) · Life (your notes).
 
-**The count.** The catalogue (27), plus what the
+**The count.** The catalogue, plus what the
 Wallet integrates without a catalogue entry: the protocols it reads (Aave,
 Morpho, Uniswap, Hyperliquid, Aerodrome, Spark), the protocols Move runs
 through (Across, CoW, Relay, Safe, Railgun, Privacy Pools, Aztec, zk.money,
@@ -1056,8 +1046,7 @@ Olla, Nymis) and the apps Send cashes out to (Venmo, Cash App, Revolut, Zelle,
 PayPal). Each list is data on the Wallet offer, and `catalog-sync.sh` pins it.
 
 ### Notes
-A row in Settings, for now (owner, 2026-12-21: "we will just have to figure it
-out"), and Add a note in the +. Your own notes: Text · Voice · Folders (Folders is last, since it holds the other two; Text was All until 2026-12-23: Text is what you wrote, Voice what you recorded, a folder holds both, and a note just kept turns the bar to its own pick), with what the pick lists as the reply under the bar: New note, Record, or both in Folders. Notes opens on Text, or on Voice when recordings are all you have. The bar holds one place in every pick: what an empty pick says stands under it (owner, 2026-12-23, "the bar moves"). A note is one page you
+A row of the +, beside Add a note. Your own notes: Text · Voice · Folders (Folders is last, since it holds the other two; Text was All until 2026-12-23: Text is what you wrote, Voice what you recorded, a folder holds both, and a note just kept turns the bar to its own pick), with what the pick lists as the reply under the bar: New note, Record, or both in Folders. Notes opens on Text, or on Voice when recordings are all you have. The bar holds one place in every pick: what an empty pick says stands under it (owner, 2026-12-23, "the bar moves"). A note is one page you
 read and write in place, on black (paper is a receipt's; tried and declined 2026-12-23); a voice note is its player over its words. Checklists,
 a sketch, a lock. Typed text in the composer never saves; notes are the one
 place you write.
@@ -1075,8 +1064,7 @@ notes written in Notes. Search finds a thing by its note: "plumber" finds the
 payment. A token's note joins them when a token takes one. Folders stay,
 for the notes written in Notes (owner, 2026-12-23, reversing "about not
 folders" the same day): a note on a thing is sorted by what it is on, and a
-note of its own has only the folder you file it in. The Settings row stays as
-the one place that shows all of them.
+note of its own has only the folder you file it in.
 
 ### Things
 Anything that lands (a payment, a payout, a charge, a note) opens as a sheet
@@ -1147,5 +1135,5 @@ Declined or removed, and not coming back without a new decision:
 
 ## Open questions
 
-1. **The private total on Home:** it shows only once Private is picked, since the
-   chips carry no amounts (ruled 2026-12-17). The goal above may ask for it.
+1. **The private total on Home:** it shows only once the Private card is in front
+   (ruled 2026-12-17). The goal above may ask for it.
