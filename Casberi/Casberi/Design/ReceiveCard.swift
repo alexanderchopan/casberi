@@ -299,7 +299,7 @@ struct ReceiveCard<Content: View>: View {
             .fixedSize()
             .padding(.horizontal, DS.Space.s3)
             .padding(.vertical, home ? 0 : DS.Space.s1)
-            .frame(minHeight: home ? 30 : 36)
+            .frame(minHeight: home ? HomePlaceBand.chip : 36)
             .background(DS.textPrimary.opacity(0.12), in: DSBubble.reply(home ? 12 : 16))
     }
 

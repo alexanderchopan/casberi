@@ -25,6 +25,8 @@ enum HomePlaceBand {
     /// The money card's own grey under the last card, empty: the same foot
     /// as Move's shell, where Move says "Drop it here".
     static let foot: CGFloat = 46
+    /// A Copy chip on a place, on Home's card and under it.
+    static let chip: CGFloat = 30
     /// What an opened place's rows stand on: a step off Home's card.
     static let neutral = Color.adaptive(dark: "#2c2c30", light: "#f2f2f7")
     private static let dark = Color(hex: "#141416")
