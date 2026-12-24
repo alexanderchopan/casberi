@@ -38,8 +38,6 @@ ALLOW = {
     "Casberi/Casberi/Design/DSTraySearchField.swift": "a field's own glyph beside its words",
     "Casberi/Casberi/Screens/MoveBack.swift": "a back row: the chevron is the control; and `MoveRowGlyph`, "
                                               "a Move row's lead on its disc, never a section name (prd §1892)",
-    "Casberi/Casberi/Design/DSSeenStamp.swift": "Risks' state line (\"N new\", \"All seen\"): its shield is the "
-                                                "stamp the user picked, a fact over the findings, not a section name (prd §1919)",
     "Casberi/Casberi/Screens/TacitAccountRows.swift": "`actionRow`, a verb row (Make private, Buy TAC) at `body20` "
                                                       "with its glyph in the rows' lead column; the window reached "
                                                       "`head`, the next function, whose section name draws no glyph (prd §1971)",

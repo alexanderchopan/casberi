@@ -680,20 +680,25 @@ extension FeedScreen {
         case .permissions:
             walletPermissionRows(standsEmpty: true)
         case .threats:
-            walletRisksOpening
+            let flaggedThreats = walletLive.flagged.live
+            let fakes = flaggedThreats.filter {
+                !ThreatsSeen.shared.contains($0.id) || walletThreatsLeaving[$0.id] != nil
+            }
+            let relied = knownRisks
+            let fresh = knownRisksToLookAt(relied)
+            walletRisksOpening(fresh.count + fakes.count)
+            walletRisksToLookAt(risks: fresh, fakes: fakes)
             // What gives your addresses away, by Nymis (prd §1701).
             let privacy = walletPrivacySlots
             walletPrivacySection(privacy)
             // What Walletbeat and ETHBEAT say about what you use (`BeatScan`).
             walletBeatSection
-            // What your money relies on, and what is known about it (`KnownRisks`).
-            walletKnownRisksSection
             // Empty rows only while the whole page is empty: with a
             // permission under it the page has rows (prd §1809).
             let allowed = selectedSeat == nil && !walletOnFollowing
                 && (counts(\.delegations) + counts(\.approvals) > 0 || walletShowsAztecGrants)
             if walletSecurityCounts.flagged == 0 && privacy.isEmpty && !allowed && !walletShowsBeatScans
-                && knownRisks.isEmpty { walletSkeletonRowsSection }
+                && relied.isEmpty { walletSkeletonRowsSection }
             // **PERMISSIONS ARE RISKS' (prd §1809, user: "we can finally
             // combine permissions and risk").** Both answer "is anything
             // unsafe?". The order is the user's: privacy, then what you
@@ -701,41 +706,10 @@ extension FeedScreen {
             // permissions stuff then the threat stuff"). An app or
             // Following picked keeps Permissions as its own door.
             if selectedSeat == nil, !walletOnFollowing { walletPermissionRows(standsEmpty: false) }
-            // **YOU CAN PUT THEM AWAY, AND IT SAYS SO (prd §1849, user: "i
-            // want a user to be able to know they can dismiss the risks").**
-            // Holding a row was the only way; one row marks every finding
-            // as seen while any is not. **A seen finding leaves (prd §1919):**
-            // each is stamped, then gone; with none left the page says All
-            // seen, and the Seen row under the findings holds the rest.
-            let flaggedThreats = walletLive.flagged.live
-            let unseenThreats = flaggedThreats.filter { !ThreatsSeen.shared.contains($0.id) }
-            let seenThreats = flaggedThreats.filter {
-                ThreatsSeen.shared.contains($0.id) && walletThreatsLeaving[$0.id] == nil
-            }
-            // The findings' own head (`DSRisksStateRow`): how many are new,
-            // the stamped ones counted until they leave, over the verb.
-            let stamping = walletThreatsLeaving.count
-            if !unseenThreats.isEmpty || stamping > 0 {
-                DSRisksStateRow(new: unseenThreats.count + stamping)
-                    .animation(DS.Motion.standard, value: unseenThreats.count + stamping)
-                    .walletListRow()
-                if !unseenThreats.isEmpty {
-                    DSDoorRow(icon: "eye", title: Text("Mark all as seen")) {
-                        walletMarkAllThreatsSeen(unseenThreats)
-                    }
-                    .walletListRow()
-                }
-            } else if !walletAllSeenHeld, !seenThreats.isEmpty {
-                DSRisksStateRow(new: 0)
-                    .walletListRow()
-            }
-            walletFlaggedSection(.poisoning, anchor: .poisoning,
-                                 word: String(localized: "Address poisoning"))
-            walletFlaggedSection(.spoofedSymbol, anchor: .fakeTokens,
-                                 word: String(localized: "Fake tokens"))
-            walletFlaggedSection(.fakeTransfer, anchor: .fakeTransfers,
-                                 word: String(localized: "Fake transfers"))
-            walletSeenThreatsSection(seenThreats)
+            // What you have seen stays at the foot: what your money relies on
+            // (`KnownRisks`), then the fakes behind Seen (prd §1919).
+            walletKnownRisksSection(relied.filter { risk in !fresh.contains { $0.seenID == risk.seenID } })
+            walletSeenThreatsSection(flaggedThreats.filter { thing in !fakes.contains { $0.id == thing.id } })
         case .positions:
             if walletPositionCount == 0 { walletSkeletonRowsSection }
             walletPositionsSections

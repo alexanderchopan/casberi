@@ -677,7 +677,7 @@ Pages behind Home, each with a way back by swiping right.
   is iOS's own. Written as the app leaves the foreground (`QuickActions`).
 - **A tap on Home's balance hides it (owner, 2026-12-18)**, and a tap while
   hidden shows it again; Settings' Hide account balances is the same switch.
-- **Risks:** opens on how many you have not seen, the number on Home's door, and where they are (2026-12-15). Permissions (approvals, including one NFT's, and delegations) and threats (address
+- **Risks:** opens on how many you have not seen, the number on Home's door, then those very ones in one list under it, with one "Mark all as seen" (2026-12-23; they stood in two places with a verb in each). Seen, what you rely on stays at the foot in grey and the fakes go behind "Seen 3". Between them: Privacy, Ratings and Permissions, in that order. Permissions (approvals, including one NFT's, and delegations) and threats (address
   poisoning, fake tokens, fake transfers). Opening a received transfer checks
   its sender again against the addresses you know today, so a lookalike that
   landed before you first paid the real one is flagged before Copy. Three scans, each run only on a

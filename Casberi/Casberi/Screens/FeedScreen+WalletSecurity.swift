@@ -56,7 +56,7 @@ extension FeedScreen {
 
     /// Where a cell's door lands: its section's header.
     enum SecurityAnchor: String {
-        case account, signatures, delegations, approvals, poisoning, fakeTokens, fakeTransfers
+        case account, signatures, delegations, approvals, toLookAt
         var id: String { "wallet.security.\(rawValue)" }
     }
 
@@ -108,59 +108,44 @@ extension FeedScreen {
         }
     }
 
-    /// One kind of flagged transfer under its own name (it was one "Worth a
-    /// look" group, §947). **Each row is ONE transfer and opens its own sheet
-    /// (prd §1377)**, which says what it is in its box; the pile it opened
-    /// (`.flagged`) repeated the section's name over "Nothing to do".
-    ///
-    /// **FIVE ROWS, THEN ONE DOOR (prd §1408, user: "my list of 'fake
-    /// transfers' shows tons, it should show 5 and then 'see more'").** A
-    /// spammed wallet holds hundreds of these; the section shows Home's cap
-    /// (`walletHomeCap`) and ends in the one More row (`DSMoreRow`, §1386):
-    /// "See all N" opens the rest in place, "Show fewer" folds it back.
-    @ViewBuilder
-    func walletFlaggedSection(_ kind: WalletWarning.Kind, anchor: SecurityAnchor,
-                              word: String) -> some View {
-        // **A SEEN FINDING LEAVES (prd §1919, user: "seen risks need to leave
-        // the page").** A section lists what you have not seen, and a row
-        // just put away while it takes its stamp (`walletThreatsLeaving`).
-        let leaving = walletThreatsLeaving
-        let things = walletLive.flagged.live.filter { thing in
-            (kind.securityFlag.map { thing.hasSecurityFlag($0) } ?? false)
-                && (!ThreatsSeen.shared.contains(thing.id) || leaving[thing.id] != nil)
+    /// The fakes drawn: by kind in the page's order, three of each until the
+    /// list is opened (prd §1408, user: "my list of 'fake transfers' shows
+    /// tons"; §1919).
+    func walletFakesShown(_ fakes: [Thing], open: Bool? = nil) -> [Thing] {
+        let open = open ?? walletSecurityOpen(.toLookAt)
+        return Self.walletThreatKinds.flatMap { kind in
+            let rows = fakes.filter { Self.walletThreatKind($0) == kind }
+            return open ? rows : Array(rows.prefix(Self.walletRisksCap))
         }
-        if !things.isEmpty {
-            let open = walletSecurityOpen(anchor)
-            let shown = open ? things : Array(things.prefix(Self.walletRisksCap))
-            walletCard(word, glyph: kind.glyph, anchor: anchor.id) {
-                // One list row each, at the Wallet's pitch (prd §1482).
-                ForEach(shown.keyed) { row in
-                    if let thing = row.live {
-                        let words = Self.flaggedRowWords(thing, kind: kind)
-                        let stamp = leaving[thing.id]
-                        // Every threat's glyph is red (prd §1463), fake transfers
-                        // too, until it is seen: then grey under its stamp.
-                        needsYouRow(glyph: kind.glyph, critical: stamp == nil,
-                                    title: words.title, line: words.line,
-                                    leadTint: stamp == nil ? nil : DS.textTertiary) {
-                            walletSeeThreat(thing, opens: true)
-                        }
-                        .overlay(alignment: .trailing) {
-                            if let stamp { DSSeenStamp(order: stamp) }
-                        }
-                        .contextMenu {
-                            if stamp == nil {
-                                Button { walletSeeThreat(thing, opens: false) } label: {
-                                    Label("Mark as seen", systemImage: "eye")
-                                }
-                            }
-                        }
-                        .walletListRow()
-                    }
+    }
+
+    /// One flagged transfer. **It opens its own sheet (prd §1377)**, which
+    /// says what it is in its box, and its words say the kind ("A copy of",
+    /// "isn't USDC", "You didn't send this"), so no heading repeats it.
+    /// **A SEEN FINDING LEAVES (prd §1919, user: "seen risks need to leave the
+    /// page")**, once it has taken its stamp.
+    func walletFakeRow(_ thing: Thing) -> some View {
+        let kind = Self.walletThreatKind(thing)
+        let words = Self.flaggedRowWords(thing, kind: kind)
+        let stamp = walletThreatsLeaving[thing.id]
+        // Every threat's glyph is red (prd §1463), fake transfers too, until
+        // it is seen: then grey under its stamp.
+        return needsYouRow(glyph: kind.glyph, critical: stamp == nil,
+                           title: words.title, line: words.line,
+                           leadTint: stamp == nil ? nil : DS.textTertiary) {
+            walletSeeThreat(thing, opens: true)
+        }
+        .overlay(alignment: .trailing) {
+            if let stamp { DSSeenStamp(order: stamp) }
+        }
+        .contextMenu {
+            if stamp == nil {
+                Button { walletSeeThreat(thing, opens: false) } label: {
+                    Label("Mark as seen", systemImage: "eye")
                 }
-                walletSecurityDoor(anchor, total: things.count, cap: Self.walletRisksCap)
             }
         }
+        .walletListRow()
     }
 
     /// **THREE FINDINGS A KIND, THEN ONE DOOR (prd §1919, user: "perhaps they
@@ -169,14 +154,12 @@ extension FeedScreen {
     static let walletSeenThreatsKey = "security.seen"
 
     /// The three kinds Risks lists, in the page's order.
-    static let walletThreatKinds: [(kind: WalletWarning.Kind, anchor: SecurityAnchor)] = [
-        (.poisoning, .poisoning), (.spoofedSymbol, .fakeTokens), (.fakeTransfer, .fakeTransfers),
-    ]
+    static let walletThreatKinds: [WalletWarning.Kind] = [.poisoning, .spoofedSymbol, .fakeTransfer]
 
     static func walletThreatKind(_ thing: Thing) -> WalletWarning.Kind {
-        walletThreatKinds.first { pair in
-            pair.kind.securityFlag.map { thing.hasSecurityFlag($0) } ?? false
-        }?.kind ?? .fakeTransfer
+        walletThreatKinds.first { kind in
+            kind.securityFlag.map { thing.hasSecurityFlag($0) } ?? false
+        } ?? .fakeTransfer
     }
 
     /// One finding put away: stamped at once, gone when you are back from its
@@ -207,41 +190,27 @@ extension FeedScreen {
     }
 
     /// **MARK ALL AS SEEN, FELT (prd §1919).** The rows on screen take their
-    /// stamps top to bottom, a tick each; then every finding leaves, the page
-    /// says All seen, and the flash carries the one success beat and Undo.
-    func walletMarkAllThreatsSeen(_ unseen: [Thing]) {
-        let ids = unseen.map(\.id)
+    /// stamps top to bottom, a tick each; then the list leaves, what you rely
+    /// on to its place at the foot, and the flash carries the one success
+    /// beat and Undo.
+    func walletMarkAllSeen(risks: [KnownRisks.Risk], fakes: [Thing]) {
+        let ids = (risks.map(\.seenID) + fakes.map(\.id)).filter { !ThreatsSeen.shared.contains($0) }
         guard !ids.isEmpty else { return }
+        let drawn = (risks.map(\.seenID) + walletFakesShown(fakes).map(\.id)).filter(Set(ids).contains)
         var order: [UUID: Int] = [:]
-        var drawn = 0
-        for pair in Self.walletThreatKinds {
-            let rows = unseen.filter { thing in pair.kind.securityFlag.map { thing.hasSecurityFlag($0) } ?? false }
-            let shown = walletSecurityOpen(pair.anchor) ? rows : Array(rows.prefix(Self.walletRisksCap))
-            for thing in shown where order[thing.id] == nil {
-                order[thing.id] = drawn
-                drawn += 1
-            }
-        }
-        // The ones behind a door are not drawn; they leave with the rest.
-        for id in ids where order[id] == nil { order[id] = drawn }
+        for id in drawn { order[id] = order.count }
+        // The ones behind the door are not drawn; they leave with the rest.
+        for id in ids where order[id] == nil { order[id] = drawn.count }
         walletThreatsLeaving.merge(order) { _, new in new }
         ThreatsSeen.shared.markAll(ids)
-        let run = Double(min(drawn, DSSeenStamp.longestRun)) * DSSeenStamp.beat + 0.48
+        let run = Double(min(drawn.count, DSSeenStamp.longestRun)) * DSSeenStamp.beat + 0.48
         let chrome = chrome
-        // The flash stands over the foot of the page, where All seen lands:
-        // the row waits until the flash has gone, then takes its bounce.
-        let flashSeconds = 4.0   // as every flash that offers Undo
-        walletAllSeenHeld = true
         walletReleaseStampedThreats(after: run) {
             chrome.flash(String(localized: "\(ids.count) marked as seen"), tone: .success,
                          action: .init(label: String(localized: "Undo")) {
                              withAnimation(DS.Motion.standard) { ThreatsSeen.shared.unmark(ids) }
                          },
-                         seconds: flashSeconds)
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(flashSeconds + 0.3))
-                withAnimation(DS.Motion.standard) { walletAllSeenHeld = false }
-            }
+                         seconds: 4)   // as every flash that offers Undo
         }
     }
 
@@ -260,6 +229,8 @@ extension FeedScreen {
                     else { walletOpenSections.insert(Self.walletSeenThreatsKey) }
                 }
             }
+            // Apart from the plate over it: it holds the fakes, not that list.
+            .padding(.top, DS.Space.s6)
             .walletListRow()
             if open {
                 ForEach(seen.keyed) { row in

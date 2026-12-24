@@ -518,9 +518,6 @@ struct FeedScreen: View {
     /// Risks' findings marked seen and still on the page, each with its place
     /// in the run of stamps (`DSSeenStamp`, prd §1919).
     @State var walletThreatsLeaving: [UUID: Int] = [:]
-    /// Mark all as seen's flash stands where All seen lands, so the row
-    /// waits for the flash to go (prd §1919).
-    @State var walletAllSeenHeld = false
     /// The account the Accounts list's Rename is naming, and the draft.
     @State var walletNaming: String?
     @State var walletNameDraft = ""

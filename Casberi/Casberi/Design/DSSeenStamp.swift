@@ -34,39 +34,3 @@ struct DSSeenStamp: View {
             }
     }
 }
-
-/// **THE FINDINGS HAVE A HEAD OF THEIR OWN (prd §1919, user: "shouldn't the
-/// mark as all seen be in a more clearer place so it doesn't look like it is
-/// for the cosigner only thing?").** Mark all as seen stood as a bare row
-/// under whatever section came before it. Now the findings open on their
-/// own state, a section's gap below that section: the red shield and "N
-/// new" with Mark all as seen under it, or the green shield and "All seen",
-/// Home's own word (§1587). The green shield bounces once as it lands.
-struct DSRisksStateRow: View {
-    /// The findings not yet seen; none says All seen.
-    let new: Int
-    @State private var landed = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        HStack(spacing: DS.Space.s3) {
-            ZStack {
-                Color.clear.frame(width: DS.Face.row, height: DS.Face.row)
-                Image(systemName: new > 0 ? "exclamationmark.shield" : "checkmark.shield")
-                    .dsGlyph(.body, weight: .semibold)
-                    .foregroundStyle(new > 0 ? DS.destructive : DS.confirm)
-                    .symbolEffect(.bounce, value: landed)
-                    .accessibilityHidden(true)
-            }
-            Text(verbatim: new > 0 ? String(localized: "\(new) new") : String(localized: "All seen"))
-                .dsText(.heading24)
-                .monospacedDigit()
-                .foregroundStyle(DS.textPrimary)
-                .contentTransition(.numericText())
-            Spacer(minLength: 0)
-        }
-        .frame(minHeight: DSFeed.headHeight)
-        .padding(.top, DSRoomChassis.sectionGap - DS.Space.s4)
-        .onAppear { if new == 0, !reduceMotion { landed += 1 } }
-    }
-}

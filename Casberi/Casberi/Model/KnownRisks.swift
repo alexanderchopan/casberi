@@ -83,8 +83,11 @@ enum KnownRisks {
         let seenID: UUID
         /// The page its sheet opens.
         let page: URL
+        /// Whose marks lead its row: each service it names.
+        let marks: [String]
 
-        init(kind: Kind, name: String, line: String, detail: String) {
+        init(kind: Kind, name: String, line: String, detail: String, marks: [String]? = nil) {
+            self.marks = marks ?? [name]
             self.kind = kind; self.name = name; self.line = line; self.detail = detail
             seenID = kind.id; page = kind.page
         }
@@ -92,6 +95,7 @@ enum KnownRisks {
         /// A change to a contract holding your money: its page is the
         /// transaction that made it.
         init(change name: String, line: String, detail: String, seenID: UUID, page: URL?) {
+            marks = [name]
             kind = .contractChange; self.name = name; self.line = line; self.detail = detail
             self.seenID = seenID
             self.page = page ?? Kind.contractChange.page
@@ -123,7 +127,8 @@ enum KnownRisks {
         if !curve.isEmpty {
             out.append(Risk(kind: .curve, name: ListFormatter.localizedString(byJoining: curve),
                             line: String(localized: "Proof curve unsafe"),
-                            detail: String(localized: "The Ethereum Foundation now calls BN254, the curve behind their proofs, unsafe.")))
+                            detail: String(localized: "The Ethereum Foundation now calls BN254, the curve behind their proofs, unsafe."),
+                            marks: curve))
         }
         if places.contains(where: { $0.id == "aztec" }) {
             out.append(Risk(kind: .passport, name: "Human Passport",
