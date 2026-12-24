@@ -216,9 +216,9 @@ detail small under it, then it closes back into the + (owner, 2026-12-23).
   contacts today … that should be embedded here"), never questions made up for
   the +: Contacts whole, with New contact its own tray; Follow; the Linked list;
   Track a subscription with its form; Watch; Savings goal; Round-ups.
-- **Contacts** is a row of faces, New
-  first and then whoever you last dealt with, then everyone A–Z on one line
-  each, the address's tail at the end, and Search at the foot beside the way
+- **Contacts** is a row of faces, whoever you last dealt with, then New
+  contact as your reply (2026-12-24; it was the row's first disc), then
+  everyone A–Z in one bubble, on one line each, the address's tail at the end, and Search at the foot beside the way
   out. No letter heads, and no wallet badge on every row. Wallets nobody has
   named stay a group of their own, each with Name.
 - **Follow a wallet is one page in two frames** (2026-12-21): the + and the

@@ -807,17 +807,39 @@ extension FeedScreen {
     /// 2026-12-19). No balances: Home's figure carries them.
     @ViewBuilder
     func walletHolderAppsPage(all: [Thing], nextEventID: UUID?) -> some View {
-        if !homeLinkedSources.isEmpty {
+        // **WHAT NEEDS YOU LEADS (owner, 2026-12-24, "All four"):** a link
+        // that broke opens the page and its row says the remedy; with none
+        // broken the page draws no head (no figure here, 2026-12-19).
+        let broken = Set(bridges.bridges.filter { $0.status == .attention }.map(\.name))
+        let linked = homeLinkedSources.filter { broken.contains($0.name) }
+            + homeLinkedSources.filter { !broken.contains($0.name) }
+        if let first = linked.first, broken.contains(first.name) {
+            let count = linked.filter { broken.contains($0.name) }.count
+            Section {
+                DSOpening { DSTypedHead(caption: String(localized: "Needs you"),
+                                        figure: count == 1 ? first.name : "\(count)",
+                                        ink: DS.attentionInk) }
+                    .walletOpeningRow()
+            }
+        }
+        // Where an account is linked (money only, 2026-12-19; the Apps door
+        // left Home): your reply, as Follow a wallet is. The +'s Linked step
+        // since 2026-12-24. It leads the list, as Track a subscription does
+        // (2026-12-24): under twenty rows it was a scroll away.
+        walletReplies([.init(String(localized: "Link an account")) { chrome.homeAdding = homeAdding(at: .link) }])
+        if !linked.isEmpty {
             // In a bubble, as every list that does not run by date is
             // (owner, 2026-12-22, "do all the things you suggest"; the
             // 12-19 page had brought back the bare list 12-15 ruled out).
             walletCard(WalletSection.apps.label, glyph: WalletSection.apps.glyph) {
-                ForEach(homeLinkedSources, id: \.name) { app in
+                ForEach(linked, id: \.name) { app in
                     Button {
                         DSHaptic.selection()
                         route.openSetup(forOffer: app.name)
                     } label: {
-                        DSFeedRow(name: app.name) {
+                        DSFeedRow(name: app.name,
+                                  line: broken.contains(app.name)
+                                      ? Text("Reconnect").foregroundStyle(DS.attentionInk) : nil) {
                             BridgeIcon(name: app.name, size: DS.Face.row, circular: true)
                         } trailing: { EmptyView() }
                         .contentShape(Rectangle())
@@ -827,11 +849,6 @@ extension FeedScreen {
                 }
             }
         }
-        // Where an account is linked (money only, 2026-12-19; the Apps door
-        // left Home): your reply under the list, as Follow a wallet is.
-        // The +'s Linked step since 2026-12-24: it opened the old A to Z
-        // list with a search at its top.
-        walletReplies([.init(String(localized: "Link an account")) { chrome.homeAdding = homeAdding(at: .link) }])
     }
 
     /// A venue row's mark: its own name's when one is bundled ("Apple

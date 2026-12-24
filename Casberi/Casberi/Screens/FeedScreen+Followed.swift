@@ -6,7 +6,7 @@ extension FeedScreen {
     /// **FOLLOWING (prd §1969, over §1504's list and §1536's switch).** One row
     /// per wallet you follow: its face and name, what it did since you last
     /// looked, and what that did to its money; the ones that moved first.
-    /// A tap opens the wallet's own page. Then Follow a wallet.
+    /// A tap opens the wallet's own page. Follow a wallet leads them.
     @ViewBuilder
     var walletFollowingPage: some View {
         let news = FollowedNews.shared
@@ -31,6 +31,9 @@ extension FeedScreen {
                     .walletOpeningRow()
             }
         }
+        // **THE VERB LEADS THE LIST (owner, 2026-12-24, "All four"),** as
+        // Track a subscription does: under a long list it was a scroll away.
+        walletFollowAdd
         // Nobody followed draws no card: it stood as an empty bubble under
         // the grey rows (2026-12-22).
         if ordered.isEmpty {
@@ -48,10 +51,9 @@ extension FeedScreen {
                 ForEach(quiet) { slot in walletFollowedRow(slot) }
             }
         }
-        walletFollowAdd
     }
 
-    /// Follow a wallet: your reply under the list (`DSReplyActs`).
+    /// Follow a wallet: your reply under the head (`DSReplyActs`).
     @ViewBuilder
     var walletFollowAdd: some View {
         // The +'s own step (2026-12-24): this reply raised an older tray for

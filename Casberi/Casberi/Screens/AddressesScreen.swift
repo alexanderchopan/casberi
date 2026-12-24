@@ -94,7 +94,15 @@ struct AddressesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s6) {
-            if query.isEmpty { faces }
+            if query.isEmpty {
+                // Faces, then the page's one act as your reply (owner,
+                // 2026-12-24, "All four"): New left the row of faces.
+                VStack(alignment: .trailing, spacing: DS.Space.s3) {
+                    if hasRecent { faces }
+                    DSReplyActs(acts: [.init(String(localized: "New contact"), act: onNew)])
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
             if !query.isEmpty, let resolved {
                 resolverBlock(resolved)
             }
@@ -515,21 +523,21 @@ struct AddressesSection: View {
     // MARK: - The faces
 
     /// **RECENT IS A ROW OF FACES (owner, 2026-12-21).** It was eight rows
-    /// whose names all came again under their letters. New stands first, the
-    /// one white disc, then whoever you last dealt with, newest first; the
-    /// row runs past the screen's edge, so it is seen to scroll.
-    private var faces: some View {
-        let recent = shown.filter { ($0.lastActedAt ?? .distantPast) > Date.now.addingTimeInterval(-30 * 86400) }
+    /// whose names all came again under their letters. Whoever you last
+    /// dealt with, newest first; the row runs past the screen's edge, so it
+    /// is seen to scroll. New is the reply under it since 2026-12-24.
+    private var recent: [Contact] {
+        shown.filter { ($0.lastActedAt ?? .distantPast) > Date.now.addingTimeInterval(-30 * 86400) }
             .sorted { ($0.lastActedAt ?? .distantPast) > ($1.lastActedAt ?? .distantPast) }
+    }
+
+    /// With nobody recent the row is not drawn: New was its one sure disc.
+    private var hasRecent: Bool { !recent.isEmpty }
+
+    private var faces: some View {
+        let recent = recent
         return ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: 0) {
-                faceTile(Text("New"), spoken: Text("New contact"), action: onNew) {
-                    Image(systemName: "plus")
-                        .dsGlyph(.title, weight: .semibold)
-                        .foregroundStyle(DS.onPickInk)
-                        .frame(width: DS.Face.shelf, height: DS.Face.shelf)
-                        .background(DS.pickInk, in: Circle())
-                }
                 ForEach(recent, id: \.recentKey) { contact in
                     faceTile(Text(contact.name), spoken: Text(contact.name), action: { open(contact) }) {
                         ContactFace(contact: contact, size: DS.Face.shelf)
@@ -592,6 +600,13 @@ struct AddressesSection: View {
         // The wave the list stands on, for `faceCycle` (§901's rule, a
         // contact's saved date in place of a thing's arrival).
         .environment(\.feedWaveAt, waveAt)
+        // **ONE BUBBLE (owner, 2026-12-24, "All four"),** as every list
+        // that does not run by date is: the words keep their column and the
+        // bubble reaches past it.
+        .padding(.vertical, DS.Space.s2)
+        .padding(.horizontal, DS.Space.s4)
+        .background(DSBubble.news, in: DSBubble.told())
+        .padding(.horizontal, -DS.Space.s4)
     }
 
     /// A–Z, a name that starts with a digit or a symbol after the letters,
