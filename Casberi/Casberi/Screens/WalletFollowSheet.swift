@@ -144,7 +144,10 @@ struct WalletFollowSheet: View {
         // 2026-12-23: "so a user knows").** Only names a follow can find: a
         // zk.money tag is a private wallet, with nothing to watch.
         if embedded {
-            footnote(Text(".eth, .base.eth, .sol and .wei names work"))
+            // No air over it: the names start as far under the question as
+            // every other list's first line does.
+            DSFootnote(Text(".eth, .base.eth, .sol and .wei names work"))
+                .padding(.horizontal, DS.Space.s4)
                 .padding(.bottom, DS.Space.s2)
         }
         if !wallet.canWatchMore {

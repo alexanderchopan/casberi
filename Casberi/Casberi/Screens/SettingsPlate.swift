@@ -42,7 +42,9 @@ extension View {
 
     /// One line of a Settings plate.
     func settingsLine() -> some View {
-        padding(.horizontal, HomeWidgetShape.side)
+        // A bubble's own inset, so a plate's words start where the question
+        // above it starts.
+        padding(.horizontal, DSThreadBubble.padH)
             .frame(maxWidth: .infinity, minHeight: HomeHoldingPitch.line, alignment: .leading)
             .contentShape(Rectangle())
     }

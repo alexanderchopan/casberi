@@ -390,7 +390,7 @@ private struct SettingsNodes: View {
             }
             .settingsPlate()
             DSFootnote("Your own node sees your address, even over Tor.")
-                .padding(.horizontal, HomeWidgetShape.side)
+                .padding(.horizontal, DSThreadBubble.padH)
         }
         .task { OwnNodeModel.shared.load() }
     }
@@ -405,7 +405,7 @@ private struct SettingsNodes: View {
                     .foregroundStyle(said.ok ? DS.confirmInk : DS.attentionInk)
                     .multilineTextAlignment(.trailing)
             }
-            .padding(.horizontal, HomeWidgetShape.side)
+            .padding(.horizontal, DSThreadBubble.padH)
             .padding(.bottom, DS.Space.s2)
         }
     }
@@ -434,7 +434,7 @@ private struct SettingsData: View {
                 if let note {
                     Text(verbatim: note.words).dsText(.label15).foregroundStyle(note.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, HomeWidgetShape.side)
+                        .padding(.horizontal, DSThreadBubble.padH)
                         .padding(.bottom, DS.Space.s2)
                 }
                 SettingsLine(name: String(localized: "Export")) { go(.export, SettingsAsk.export.words) }
@@ -445,7 +445,7 @@ private struct SettingsData: View {
             // An end-to-end claim needs Advanced Data Protection (prd §277).
             if icloudSync {
                 DSFootnote("End-to-end only with Advanced Data Protection.")
-                    .padding(.horizontal, HomeWidgetShape.side)
+                    .padding(.horizontal, DSThreadBubble.padH)
             }
         }
         // The export's other half: the file comes back in whole (dedupe by id).
@@ -599,7 +599,7 @@ private struct SettingsApp: View {
                 } label: {
                     Text("Off in \(DS.settingsAppName)").dsText(.label15).foregroundStyle(DS.attentionInk)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, HomeWidgetShape.side)
+                        .padding(.horizontal, DSThreadBubble.padH)
                         .padding(.bottom, DS.Space.s2)
                         .contentShape(Rectangle())
                 }
