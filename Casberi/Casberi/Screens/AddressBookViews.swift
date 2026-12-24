@@ -1709,9 +1709,9 @@ struct AddressCard: View {
     private func partingLine(_ comparison: AddressDiff.Comparison,
                              twins: Int) -> String {
         guard twins == 1, let position = comparison.pivotPosition else {
-            return String(localized: "Same short form, different address. The first character that differs is marked below.")
+            return String(localized: "Same short form, different address. First difference marked.")
         }
-        return String(localized: "Same short form, different address. They first differ at character \(position), marked below.")
+        return String(localized: "Same short form. They differ from character \(position).")
     }
 
     /// Whether a case difference between these addresses is a difference at

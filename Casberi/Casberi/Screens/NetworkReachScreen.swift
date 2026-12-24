@@ -294,7 +294,7 @@ struct NetworkReachScreen: View {
     }
 
     private var ceiling: String {
-        String(localized: "Hosts you named yourself, such as a feed, a store or a saved site, are filed under the app that asked for them. Not recorded: pictures loading as you scroll, and live wallet-app connections.")
+        String(localized: "Hosts you named are filed under their app. Not recorded: scrolled pictures and live wallet connections.")
     }
 
     // MARK: - Rows
@@ -486,7 +486,7 @@ private struct ReachDetail: View {
         case .direct(let direct, let requests):
             var out = [Line(label: String(localized: "Why not Tor"),
                             value: direct.always ? String(localized: "It refuses every Tor exit, so it's read directly")
-                                                 : String(localized: "Tor first. Directly only when every Tor circuit is refused, and the move says Not through Tor when it happened"))]
+                                                 : String(localized: "Tor first; direct only if every circuit refuses, and the move says so"))]
             out.append(Line(label: String(localized: "Asked by"), value: direct.services.formatted(.list(type: .and))))
             out.append(Line(label: String(localized: "Hosts"), value: direct.hosts.joined(separator: "\n")))
             out.append(Line(label: String(localized: "This week"), value: Self.week(requests, nil)))

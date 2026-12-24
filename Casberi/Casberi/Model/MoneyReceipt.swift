@@ -987,7 +987,7 @@ struct MoneyReceipt: Equatable {
                 : Amount(number: (unshield ? "+" : "−") + parts.number,
                          unit: parts.unit, tone: unshield ? .gain : .plain),
             secondary: unshield
-                ? String(localized: "The chain shows where it arrived, and nothing about where it came from.")
+                ? String(localized: "The chain shows where it arrived, not where from.")
                 : worthLine(f.usd),
             sentence: placeSentence(unshield ? String(localized: "Arrived")
                                              : String(localized: "Shielded"), f),
@@ -1047,7 +1047,7 @@ struct MoneyReceipt: Equatable {
                                          : String(localized: "Replaced"), f)
                 // Said in words, because an empty "Receipt —" row reads as a bug
                 // where a sentence reads as the truth.
-                : String(localized: "Proposed \(dayPhrase(f.capturedAt)). Nothing has moved yet, so there's no receipt to show."),
+                : String(localized: "Proposed \(dayPhrase(f.capturedAt)). Nothing moved, so no receipt."),
             stamp: executed ? .settled : replaced ? .replaced : outcome ? nil
                 : yourTurn ? .yourTurn : .waiting,
             finality: outcome ? .torn : .open,

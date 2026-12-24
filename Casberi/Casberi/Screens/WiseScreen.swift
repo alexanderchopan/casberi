@@ -163,7 +163,7 @@ struct WiseScreen: View {
             case .noProfile:
                 undo(String(localized: "Wise accepted the token but showed no profile on it."))
             case .refused:
-                undo(String(localized: "Wise refused that token. Check it hasn't expired, and that you copied the whole thing."))
+                undo(String(localized: "Wise refused it. Check expiry and copy it all."))
             case .unreachable:
                 undo(String(localized: "Couldn't reach Wise — check your connection."))
             }

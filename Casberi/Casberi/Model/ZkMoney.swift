@@ -141,7 +141,7 @@ enum ZkMoney {
     /// A row's note, said once at landing and dated: what is public about a
     /// zk.money move and what is not, and how big the pool was that day.
     static func note(portal: Decimal?, on date: Date = .now) -> String {
-        var note = String(localized: "Money entering and leaving zk.money is public on Ethereum; inside it, payments and balances are private.")
+        var note = String(localized: "Entering and leaving zk.money is public; inside is private.")
         if let portal {
             note += " " + String(localized: "Its portals held \(ZkMoneyLink.plain(portal)) DAI on \(date.formatted(.dateTime.month(.abbreviated).day())).")
         }

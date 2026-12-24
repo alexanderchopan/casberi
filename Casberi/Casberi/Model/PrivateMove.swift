@@ -772,7 +772,7 @@ final class PrivateMove {
             // A tag is paid in USDC (prd §1874), on the demo too.
             if mode == .send, tag != nil {
                 guard let first = options.first else {
-                    stage = .failed(String(localized: "A zk.money tag is paid in USDC, and Privacy Pools has none to send"))
+                    stage = .failed(String(localized: "zk.money tags take USDC; Privacy Pools has none"))
                     return
                 }
                 if symbol != first.symbol { pick("", of: first.symbol) }
@@ -816,7 +816,7 @@ final class PrivateMove {
             let options = self.options
             // A tag is paid in private USDC alone (prd §1874).
             if tag != nil, options.isEmpty {
-                stage = .failed(String(localized: "A zk.money tag is paid in USDC, and Privacy Pools has none to send"))
+                stage = .failed(String(localized: "zk.money tags take USDC; Privacy Pools has none"))
                 return
             }
             // Nothing private yet is said as that, never as the relayer's
@@ -1480,10 +1480,10 @@ final class PrivateMove {
             // Refused is not silent (2026-11-26, user: "one time i get
             // rejected"): the relayer's own reason, as it gave it.
             if throttled(failure) {
-                return String(localized: "0xBow's relayer is busy. Nothing was sent: try again in a minute.")
+                return String(localized: "0xBow's relayer is busy. Nothing sent. Retry in a minute.")
             }
             if staleFee(failure) {
-                return String(localized: "Gas rose while it was proving, past 0xBow's quote. Nothing was sent: try again.")
+                return String(localized: "Gas rose past 0xBow's quote. Nothing sent. Retry.")
             }
             if failure.name == "RelayerRejected" {
                 let why = relayerReason(failure.message)
@@ -1581,16 +1581,16 @@ enum RelayerRefusal: Equatable {
 
     static func words(_ kind: RelayerRefusal) -> String {
         switch kind {
-        case .busy: String(localized: "0xBow's relayer is busy. Nothing was sent: try again in a minute.")
-        case .budgetShort: String(localized: "This send needs more gas than 0xBow's relayer pays right now. Nothing was sent: try again later.")
-        case .staleFee: String(localized: "Gas rose while it was proving, past 0xBow's quote. Nothing was sent: try again.")
-        case .inFlight: String(localized: "An earlier send from this money is still going through. Nothing was sent: wait for your balance to update, then try again.")
-        case .outOfGas: String(localized: "0xBow's relayer can't pay gas on Ethereum right now. Nothing was sent: try again later.")
+        case .busy: String(localized: "0xBow's relayer is busy. Nothing sent. Retry in a minute.")
+        case .budgetShort: String(localized: "Gas is above what 0xBow pays. Nothing sent. Try later.")
+        case .staleFee: String(localized: "Gas rose past 0xBow's quote. Nothing sent. Retry.")
+        case .inFlight: String(localized: "An earlier send is still going. Nothing sent. Wait for your balance.")
+        case .outOfGas: String(localized: "0xBow can't pay Ethereum gas now. Nothing sent. Try later.")
         case .staleRoot: String(localized: "The approved set just updated. Nothing was sent: try again.")
         case .wouldRevert(let name):
-            name.map { String(localized: "0xBow's relayer checked it and Ethereum would refuse it (\($0)). Nothing was sent: try again once your balance updates.") }
-                ?? String(localized: "0xBow's relayer checked it and Ethereum would refuse it. Nothing was sent: try again once your balance updates.")
-        case .unreachable: String(localized: "0xBow's relayer didn't answer. Nothing was sent: try again in a minute.")
+            name.map { String(localized: "Ethereum would refuse it (\($0)). Nothing sent. Retry after your balance updates.") }
+                ?? String(localized: "Ethereum would refuse it. Nothing sent. Retry after your balance updates.")
+        case .unreachable: String(localized: "0xBow didn't answer. Nothing sent. Retry in a minute.")
         }
     }
 }

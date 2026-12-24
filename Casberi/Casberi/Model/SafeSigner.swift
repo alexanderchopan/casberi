@@ -724,7 +724,7 @@ enum SafeSigner {
         if let existing = try? context.fetch(descriptor), !existing.isEmpty { return }
         let title = posted
             ? String(localized: "You signed a Safe transaction from this phone")
-            : String(localized: "You signed a Safe transaction from this phone — Safe's service didn't take it")
+            : String(localized: "Signed here, but Safe's service didn't take it")
         let thing = Thing(kind: .transaction, title: title,
                           source: SafeBridge.sourceName, sourceRef: ref)
         thing.walletAddress = ready.safeAddress

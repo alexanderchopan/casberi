@@ -50,7 +50,7 @@ enum WalletFollow {
             // rather than watch an empty address.
             return .missed(await ZkMoney.resolve(tag: tag) == nil
                 ? String(localized: "No one has claimed \(ZkMoneyWire.display(tag)).")
-                : String(localized: "\(ZkMoneyWire.display(tag)) is a zk.money account: its balance and payments are private. Its deposits and withdrawals show on the accounts that make them."))
+                : String(localized: "\(ZkMoneyWire.display(tag)) is private zk.money. Only deposits and withdrawals show, on the accounts making them."))
         }
         if let family = NameResolve.family(of: input) {
             guard let address = await NameResolve.resolve(input) else {

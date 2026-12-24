@@ -74,7 +74,7 @@ enum SwapPriceCheck {
 
     /// The refusal's words, for a `Failure`.
     static func refusal(_ off: Double, network: String) -> String {
-        String(localized: "\(network)'s pools pay \(figure(off))% under the market price, so this swap was not written")
+        String(localized: "\(network)'s pools pay \(figure(off))% under market. Swap not written")
     }
 
     private static func figure(_ off: Double) -> String {

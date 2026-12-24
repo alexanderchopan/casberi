@@ -171,7 +171,7 @@ struct L2beatRoom: Equatable {
 		if zero == onLadder.count {
 			return onLadder.count == 1
 				? String(localized: "Stage 0 — the operators can still change the rules.")
-				: String(localized: "All \(onLadder.count) are Stage 0 — the operators can still change the rules.")
+				: String(localized: "All \(onLadder.count) are Stage 0: operators can change the rules.")
 		}
 		let above = onLadder.filter { $0 > 0 }.count
 		let best = onLadder.max() ?? 0
@@ -239,12 +239,12 @@ struct L2beatRoom: Equatable {
 	/// the note spends its whole line on what following does not cover.
 	static func newsNote(_ room: L2beatRoom) -> String {
 		guard let news = room.news, news.total > 0 else {
-			return String(localized: "Recorded incidents arrive here. Following the chains you use adds a risk assessment of each.")
+			return String(localized: "Incidents arrive here. Follow your chains for risk reviews.")
 		}
 		let across = news.chains == 1
 			? String(localized: "on one chain")
 			: String(localized: "across \(news.chains) chains")
-		return String(localized: "\(news.total) on record \(across). Following yours adds who can stop your transactions, and how long you'd have to get out.")
+		return String(localized: "\(news.total) on record \(across). Follow yours to see who can stop you and your exit time.")
 	}
 
 	/// The small print. States the snapshot's own age, because a directory bundled with the

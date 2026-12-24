@@ -74,7 +74,7 @@ struct NymisReadingSheet: View {
                         if let reason = reading.reason {
                             Text(verbatim: reason)
                         } else {
-                            Text("Nymis couldn't read all of this address's activity, so some links may be missing.")
+                            Text("Nymis missed some activity; links may be missing.")
                         }
                     }
                     .dsText(.subhead15).foregroundStyle(DS.attentionInk)
@@ -127,7 +127,7 @@ struct NymisReadingSheet: View {
     private func findings(_ reading: NymisScan.Reading) -> some View {
         if reading.findings.isEmpty, (reading.facts ?? []).isEmpty {
             // Nymis: an empty list does not prove no exposure.
-            Text("Nymis found nothing that gives this address away, which doesn't prove nothing does.")
+            Text("Nymis found nothing; that doesn't prove nothing does.")
                 .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, DS.Space.s2)

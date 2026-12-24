@@ -306,7 +306,7 @@ enum SafePeer {
     static func sentence(for refusal: SafePeerRequest.Refusal, method: String) -> String {
         switch refusal {
         case .methodNotOffered(let name):
-            return String(localized: "asked this phone to \(name) — it signs a Safe transaction, statement or recovery and nothing else")
+            return String(localized: "asked to \(name). This phone only signs Safe transactions, statements and recoveries")
         case .paramsUnreadable, .typedDataUnreadable:
             return String(localized: "sent a \(method) request Casberi couldn't read")
         case .notASafeShape(let primaryType):

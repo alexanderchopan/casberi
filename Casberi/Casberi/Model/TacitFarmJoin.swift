@@ -158,7 +158,7 @@ final class TacitFarmJoin {
             if s.done != nil { step = .done; return }
             if let error = s.error {
                 step = .failed(s.share == true
-                    ? String(localized: "Your ETH is a private share; bonding it to the farm didn't finish. Try again later")
+                    ? String(localized: "Your ETH is a private share, not yet bonded. Try later")
                     : error)
                 return
             }

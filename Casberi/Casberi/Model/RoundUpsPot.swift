@@ -266,8 +266,8 @@ enum RoundUpsPot {
         let goes = String(localized: "Round-ups moves to your private balance at \(targetWords).")
         guard have >= 0.005 else { return goes }
         if have >= target {
-            let ready = masked ? String(localized: "You have enough to move to your private balance. It goes with your next send on Base.")
-                : String(localized: "You have \(money(have)), enough to move to your private balance. It goes with your next send on Base.")
+            let ready = masked ? String(localized: "Enough to turn private. Goes with your next Base send.")
+                : String(localized: "\(money(have)) can turn private with your next Base send.")
             guard let stayed, stayed != waitsForBase else { return ready }
             return ready + " " + String(localized: "Last try: \(stayed).")
         }

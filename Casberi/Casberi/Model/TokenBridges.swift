@@ -333,7 +333,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         // switched off, which is the likeliest cause by far and the one thing
         // the person can act on. Names the fix rather than reassuring.
         case .polar:
-            String(localized: "Polar answered — no sales yet, and nothing needs attention. If you connected before sales arrived here, re-mint your token with Orders (read) to see them.")
+            String(localized: "No Polar sales yet. Older connection? Make a token with Orders (read).")
         // Cloudflare's and PagerDuty's case, with an extra cause of its own.
         // Nothing lands until something HAPPENS to an app, so a shipped app in
         // a quiet week legitimately reads empty — AND a first sync deliberately
@@ -342,7 +342,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         // today's news. Both are the healthy answer, and both are exactly as
         // silent as a key Apple refused.
         case .appStoreConnect:
-            String(localized: "Apple answered — nothing has changed. A first sync only records where everything stands.")
+            String(localized: "No change. A first sync only records where things stand.")
         default:
             nil
         }

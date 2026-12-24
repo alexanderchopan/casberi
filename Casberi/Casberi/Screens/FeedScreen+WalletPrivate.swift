@@ -955,7 +955,7 @@ struct WalletPrivateAsks: View {
             } message: { ask in
                 // Where it goes, on the network it is on, and what it gives up.
                 Text(ask.note.chainId == PrivacyNetwork.ethereum.chainId
-                     ? String(localized: "It goes back to your public account on Ethereum. This deposit won't be private.")
+                     ? String(localized: "Returns to your public account on Ethereum, not private.")
                      : String(localized: "It goes back to \(Self.owner) on Sepolia, in public."))
             }
         }

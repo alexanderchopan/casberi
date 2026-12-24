@@ -337,7 +337,7 @@ struct MoveSecurity: View {
     /// it is turned on: here, the keys walk and Create.
     @MainActor static var roundUpsSentence: String {
         let at = RoundUpsPot.targetWords
-        return String(localized: "Round up every buy, send and swap. The change goes to Round-ups and earns interest. At \(at), it moves to Privacy Pools, where it keeps earning.")
+        return String(localized: "Every buy, send and swap rounds up and earns. At \(at) it moves to Privacy Pools, still earning.")
     }
 
     /// A worked send, because "the next $1" read as a $1 round-up: what a
@@ -352,7 +352,7 @@ struct MoveSecurity: View {
     /// balance'" and that it earns "at both steps"): the headline says
     /// interest, this says when it turns private and that it keeps earning.
     @MainActor static var roundUpsMoves: String {
-        String(localized: "Once it reaches \(RoundUpsPot.targetWords), it moves to Privacy Pools and keeps earning.")
+        String(localized: "At \(RoundUpsPot.targetWords) it moves to Privacy Pools and keeps earning.")
     }
 
     /// **$1 OR $5 (prd §1741, its shape §1741a).** The one choice round-ups
@@ -781,7 +781,7 @@ struct MoveSecurity: View {
         let finished = !coSignerSteps.isEmpty && !coSignerWalking
         DSTray(title: on ? String(localized: "Require co-signer") : String(localized: "Stop requiring co-signer"), height: 520) {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
-                Text(on ? String(localized: "Every send and swap will need approval in \(who), on each network.")
+                Text(on ? String(localized: "Every send and swap needs approval in \(who), per network.")
                         : String(localized: "Face ID alone will send and swap again, on each network."))
                     .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1262,7 +1262,7 @@ struct OutsideKeyNudge: View {
             chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
         } label: {
             DSFeedRow(name: String(localized: "Add a co-signer"),
-                      line: Text("If you lose Casberi, a key in a wallet you hold signs instead")) {
+                      line: Text("A wallet key signs if you lose Casberi")) {
                 if let address = YourAccountKey.address {
                     WalletFace(address: address, size: DS.Face.row, circular: true)
                 }

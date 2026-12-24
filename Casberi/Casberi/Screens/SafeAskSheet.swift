@@ -280,27 +280,27 @@ struct SafeStatementBlock: View {
         case .noKey:
             return String(localized: "This phone has no signing key.")
         case .chainUnsupported:
-            return String(localized: "Casberi can't sign on this chain — it can't re-check the hash against the Safe there.")
+            return String(localized: "Can't re-check the Safe on this chain, so no signing.")
         case .chainUnreadable:
-            return String(localized: "Couldn't reach the chain to re-check this statement, so Casberi won't sign it. Try again in a moment.")
+            return String(localized: "Couldn't re-check this statement on-chain. Retry.")
         case .thresholdTooLow(let threshold):
-            return String(localized: "This Safe executes on \(threshold) signature, so signing here would let one key speak for it alone. Raise the threshold to 2 first.")
+            return String(localized: "This Safe needs \(threshold) signature, so this key would act alone. Set 2 first.")
         case .notAnOwner:
             return String(localized: "This phone isn't an owner of this Safe yet.")
         case .hashMismatch, .requesterHashMismatch:
-            return String(localized: "The Safe's own hash for this statement doesn't match what Casberi worked out. Don't sign this anywhere until you know why.")
+            return String(localized: "The Safe's hash doesn't match Casberi's. Sign it nowhere until you know why.")
         case .messageUnknown:
-            return String(localized: "Casberi can't see the words behind this hash: Safe's service has no record of it yet. Paste the statement itself, or have it proposed from your Safe app first.")
+            return String(localized: "No record of this hash's words. Paste them, or propose it from Safe.")
         case .messageMismatch:
-            return String(localized: "The words Casberi found don't hash to what this request names, so it won't sign them.")
+            return String(localized: "The words found don't match this request. Not signing.")
         case .unreadable(let why):
             return why
         case .serviceThrottled:
-            return String(localized: "Safe paused reads right now, so Casberi couldn't fetch the statement.")
+            return String(localized: "Safe paused reads; statement not fetched.")
         case .nothingToDo:
             return String(localized: "This phone already signed this one.")
         case .signerNotDeployed:
-            return String(localized: "This phone's key isn't set up on the Safe yet. Finish it from your other wallet first.")
+            return String(localized: "This phone isn't on the Safe yet. Finish from your other wallet.")
         case .signatureNotAccepted:
             return String(localized: "The Safe didn't accept this phone's signature.")
         }
@@ -416,7 +416,7 @@ struct SafeRecoveryBlock: View {
             factLine(String(localized: "Guardians"),
                      String(localized: "\(ready.guardianThreshold) of \(ready.guardianCount) needed, this phone one of them"))
             if let pending = ready.pending {
-                Text(verbatim: String(localized: "A recovery is already scheduled with \(pending.approvals) approvals, executable \(Date(timeIntervalSince1970: TimeInterval(pending.executableAt)).formatted(.relative(presentation: .named)))."))
+                Text(verbatim: String(localized: "Recovery scheduled, \(pending.approvals) approvals, runs \(Date(timeIntervalSince1970: TimeInterval(pending.executableAt)).formatted(.relative(presentation: .named)))."))
                     .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -462,23 +462,23 @@ struct SafeRecoveryBlock: View {
         case .noKey:
             return String(localized: "This phone has no signing key.")
         case .chainUnsupported:
-            return String(localized: "Casberi can't sign on this chain — it can't re-check the hash against the module there.")
+            return String(localized: "Can't re-check the module on this chain, so no signing.")
         case .chainUnreadable:
-            return String(localized: "Couldn't reach the chain to re-check this recovery, so Casberi won't sign it. Try again in a moment.")
+            return String(localized: "Couldn't re-check this recovery on-chain. Retry.")
         case .notARecoveryModule:
-            return String(localized: "The contract this request names doesn't call itself a recovery module. Don't sign this anywhere.")
+            return String(localized: "That contract isn't a recovery module. Sign it nowhere.")
         case .versionMismatch(let module):
-            return String(localized: "The module says it is version \(module), not the version this request was written for.")
+            return String(localized: "Module version \(module) isn't the one requested.")
         case .moduleNotEnabled:
-            return String(localized: "The account doesn't list this module as enabled, so an approval would change nothing — and a request naming a module the account never enabled is not one to sign.")
+            return String(localized: "This account never enabled that module. Don't sign it.")
         case .notAGuardian:
-            return String(localized: "The module doesn't list this phone as a guardian of this account.")
+            return String(localized: "The module doesn't list this phone as guardian.")
         case .guardianThresholdTooLow(let threshold):
-            return String(localized: "This account's recovery needs \(threshold) guardian, so this phone alone could replace its owners. Casberi won't be a lone guardian — ask the owner to set the guardian threshold to 2.")
+            return String(localized: "Recovery needs only \(threshold) guardian, so this phone could take over. Ask for 2.")
         case .staleNonce(let module):
-            return String(localized: "This request is for an earlier round (the module is at nonce \(module)), so the module would reject it.")
+            return String(localized: "Old request: the module is at nonce \(module).")
         case .hashMismatch, .requesterHashMismatch:
-            return String(localized: "The module's own hash for this recovery doesn't match what Casberi worked out. Don't sign this anywhere until you know why.")
+            return String(localized: "The module's hash doesn't match Casberi's. Sign it nowhere until you know why.")
         case .unreadable:
             return String(localized: "Couldn't read this recovery request well enough to sign it.")
         }

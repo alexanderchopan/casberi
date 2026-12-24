@@ -641,7 +641,7 @@ do {
     check(unshield.mine == nil, "and no person badge")
     check(unshield.finality == .torn, "the arrival is final — privacy is not incompleteness")
     check(unshield.stamp == .unshielded, "and it is stamped UNshielded, never shielded (prd §83)")
-    check(unshield.secondary?.contains("nothing about where it came from") == true,
+    check(unshield.secondary?.contains("not where from") == true,
           "the second line states the ceiling")
 
     f.direction = "sent"
@@ -701,7 +701,7 @@ do {
     check(waiting.stamp == .yourTurn, "a tagged transaction says it's your turn")
     check(waiting.finality == .open, "an unsigned transaction is never torn")
     // An empty "Receipt —" row reads as a bug; a sentence reads as the truth.
-    check(waiting.sentence.contains("no receipt to show"),
+    check(waiting.sentence.contains("no receipt"),
           "it says in words that there is no receipt yet")
     check(waiting.secondary?.contains("one more signature") == true,
           "one short is said as one short")

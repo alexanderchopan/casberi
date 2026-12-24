@@ -162,6 +162,6 @@ enum ImportRemoval {
             ? String(localized: "over a year ago")
             : (months <= 1 ? String(localized: "a month ago")
                            : String(localized: "\(months) months ago"))
-        return String(localized: "Imported \(age). Nothing new arrives on its own — request a fresh export to catch up.")
+        return String(localized: "Imported \(age). Export again to catch up.")
     }
 }

@@ -110,7 +110,7 @@ enum NearIntents {
             throw YourAccountChain.Failure(message: String(localized: "NEAR Intents did not answer on \(name)"))
         }
         guard let (address, quote) = check(json, origin: origin, destination: destination, amount: amount, account: account) else {
-            throw YourAccountChain.Failure(message: String(localized: "NEAR Intents asked for something other than this swap, so nothing was signed"))
+            throw YourAccountChain.Failure(message: String(localized: "NEAR Intents asked for a different swap. Nothing signed"))
         }
         func usd(_ any: Any?) -> Double? { (any as? String).flatMap(Double.init) ?? (any as? Double) }
         let inUSD = usd(quote["amountInUsd"]), outUSD = usd(quote["amountOutUsd"])

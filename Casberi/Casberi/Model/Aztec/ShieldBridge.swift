@@ -112,7 +112,7 @@ extension ShieldBridge {
             guard status != 0 else { throw Failure(message: String(localized: "Shield did not answer")) }
             // Shield's own "needs_passport" refusal names the score (prd §1962).
             throw Failure(message: reason == "pending_hold"
-                            ? String(localized: "Shield is holding part of your limit for an earlier try. It frees up within 35 minutes.")
+                            ? String(localized: "An earlier try holds part of your limit. It frees within 35 minutes.")
                             : why ?? String(localized: "Shield did not give a limit for this move"),
                           forScore: reason == "needs_passport",
                           overLimit: limitReasons.contains(reason) || linkedElsewhere(reason: reason, why: why))
@@ -321,7 +321,7 @@ extension ShieldBridge {
             return pending
         } catch ShieldKey.Failure.refused(let why) {
             NSLog("shieldBridge| key refused | %@", why)
-            throw Failure(message: String(localized: "Your Shield key could not send it. Try again: it keeps what it holds."))
+            throw Failure(message: String(localized: "Shield key couldn't send. Try again: it keeps its funds."))
         }
     }
 
@@ -568,7 +568,7 @@ extension ShieldBridge {
         let found = try? await YourAccountChain.knownSigners(YourAccountOp.ethereum, account).first
         let theirs: Eligibility? = if let found { await eligibility(found) } else { nil }
         guard let coSigner = found, let theirs, theirs.eligible, !theirs.sanctioned else {
-            throw Failure(message: String(localized: "Your co-signer has a Human Passport score of \(Int(theirs?.score ?? 0)). Over $100 a day, Shield needs \(Int(theirs?.threshold ?? threshold))."),
+            throw Failure(message: String(localized: "Co-signer's score is \(Int(theirs?.score ?? 0)). Over $100 a day needs \(Int(theirs?.threshold ?? threshold))."),
                           forScore: true)
         }
         return coSigner

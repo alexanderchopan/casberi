@@ -141,7 +141,7 @@ struct PolarScreen: View {
         // Polar to come back as "Unauthorized" (2026-08-31 — the measured
         // cause of the first report against this bridge).
         guard !PolarFetch.isDoubled(token) else {
-            fail(String(localized: "That looks like the token pasted twice. Clear the field and paste it once."))
+            fail(String(localized: "Pasted twice. Clear and paste once."))
             return
         }
         connecting = true
@@ -162,11 +162,11 @@ struct PolarScreen: View {
                 load()
                 await sync()
             case .rejected(let detail):
-                var message = String(localized: "Polar didn't accept that token. Check you copied the whole thing — and that it's a Production token, not a Sandbox one.")
+                var message = String(localized: "Polar refused it. Copy it all, from Production, not Sandbox.")
                 if let detail { message += String(localized: " (Polar said: \"\(detail)\".)") }
                 fail(message)
             case .missingScope(let detail):
-                var message = String(localized: "That token works, but it's missing a permission this needs. Add Orders (read), Refunds (read) and Subscriptions (read) to the token in Polar.")
+                var message = String(localized: "Add Orders, Refunds and Subscriptions (read) to the token in Polar.")
                 if let detail { message += String(localized: " (Polar said: \"\(detail)\".)") }
                 fail(message)
             case .unreachable:

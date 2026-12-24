@@ -174,7 +174,7 @@ struct BitcoinUnitAccountingTests {
 
     @Test func aWaitingSendSaysBothNumbersAndWhichWayTheyFall() {
         #expect(BitcoinBridge.waitingTitle(paid: 3, need: 12)
-                == "Your send is waiting — it paid 3 sat/vB, and the next hour needs 12")
+                == "Send waiting: paid 3 sat/vB, next hour needs 12")
         #expect(BitcoinBridge.waitingTitle(paid: 2.5, need: 2).contains("enough for the next hour"))
     }
 

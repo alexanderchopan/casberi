@@ -2825,8 +2825,8 @@ struct MoveSentence: View, Equatable {
     static func sweepWhy(_ stay: DustSweep.Stay, _ symbol: String) -> String {
         switch stay {
         case .noPrice: String(localized: "Nothing prices \(symbol), so nothing says it is under the line")
-        case .notVerified: String(localized: "\(symbol) is not on Uniswap's list, and selling it would run its own contract")
-        case .roundUps: String(localized: "Your round-ups wait in \(symbol) until your next send sets them aside")
+        case .notVerified: String(localized: "\(symbol) isn't on Uniswap's list; selling it runs its own code")
+        case .roundUps: String(localized: "Round-ups wait in \(symbol) until your next send")
         case .nextSweep: String(localized: "Ten tokens a sweep: \(symbol) goes in the next one")
         case .noRoute: String(localized: "No pool here trades \(symbol) for ETH")
         case .costsMore: String(localized: "The pools would pay back less than half of what \(symbol) is worth")
@@ -12454,7 +12454,7 @@ struct MoveSentence: View, Equatable {
                 NSLog("moveBuy: failed %@", failure.message)
                 #endif
                 if await paySigned.value {
-                    say(String(localized: "The payment may have gone. Check your Activity before buying again") + " · " + failure.message,
+                    say(String(localized: "It may have gone. Check Activity before rebuying") + " · " + failure.message,
                         failure: true, seconds: 8, from: failure.from)
                 } else if let swapped {
                     say(swapped + ". " + String(localized: "Your USDC is on Base; nothing was paid") + " · " + failure.message,
@@ -12470,7 +12470,7 @@ struct MoveSentence: View, Equatable {
                 NSLog("moveBuy: not paid %@", String(describing: error))
                 #endif
                 if await paySigned.value {
-                    say(String(localized: "The payment may have gone. Check your Activity before buying again"), failure: true, seconds: 8)
+                    say(String(localized: "It may have gone. Check Activity before rebuying"), failure: true, seconds: 8)
                 } else if let swapped {
                     say(swapped + ". " + String(localized: "Your USDC is on Base; nothing was paid"), failure: true, seconds: 8)
                 } else {
@@ -12488,7 +12488,7 @@ struct MoveSentence: View, Equatable {
         let lines = [Line(glue: nil, text: String(localized: "a \(product.money(value)) \(name) \(product.noun)")),
                      Line(glue: String(localized: "with"), text: Op.spoken(invoice.priceUnits, decimals: 6) + " USDC"),
                      Line(glue: String(localized: "on"), text: net.name + ".")]
-        let detail = failed ? String(localized: "Bitrefill could not deliver it · it will refund the wallet that paid")
+        let detail = failed ? String(localized: "Bitrefill didn't deliver · it refunds your wallet")
             : delivered ? String(localized: "Delivered · in Wallet")
             : String(localized: "Paid · Bitrefill is still delivering · it lands in Wallet")
         return Receipt(past: String(localized: "Bought"), lines: lines, detail: detail,

@@ -357,7 +357,7 @@ enum PrivacyPoolsBridge {
     /// exact count is noise, the ORDER OF MAGNITUDE is the privacy fact.
     private static func coverLine(symbol: String, count: Int) -> String {
         let approx = roundedSet(count)
-        return String(localized: "Privacy Pools' \(symbol) pool holds about \(approx) accepted deposits — the anonymity set your deposit hides in.")
+        return String(localized: "\(approx) deposits in Privacy Pools' \(symbol) pool to hide among.")
     }
 
     /// "3,900" from 3,947, "12" from 12 — two significant figures, taken from
@@ -1153,7 +1153,7 @@ enum PrivacyPoolsBridge {
                         .trimmingCharacters(in: .whitespaces)
                     let title = status == "approved"
                         ? String(localized: "Privacy Pools cleared your \(what) deposit — ready to withdraw privately")
-                        : String(localized: "Privacy Pools declined your \(what) deposit — reclaim it to your account")
+                        : String(localized: "Privacy Pools declined your \(what). Reclaim it")
                     let ref = "privacypools:status:\(label)"
                     if !existing.contains(ref) {
                         let thing = Thing(kind: .transaction, title: title,

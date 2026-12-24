@@ -134,10 +134,10 @@ struct ENSRenewCard: View {
     private var footnote: Text {
         let symbol = quote.token.symbol
         if quote.covered == false {
-            return Text("Your wallet holds less than this in USDC or DAI, so the renewal would fail.")
+            return Text("Not enough USDC or DAI to renew.")
         }
         if quote.needsApproval {
-            return Text("Paid in \(symbol). Your wallet first approves exactly this amount for ENS, then renews.")
+            return Text("Paid in \(symbol). You approve that exact amount, then renew.")
         }
         return Text("Paid in \(symbol).")
     }

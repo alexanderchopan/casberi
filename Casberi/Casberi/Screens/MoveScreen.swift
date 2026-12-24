@@ -496,8 +496,8 @@ struct MoveScreen: View, Equatable {
                         // What a person needs (prd §1434): it is theirs, it is
                         // here, and the one real consequence.
                         (arriving
-                         ? Text("Found in your iCloud Keychain. It replaces the new, empty account here, and your other \(ThisDevice.name) stops sending from it.")
-                         : Text("Found in your iCloud Keychain. Your other \(ThisDevice.name) stops sending from it."))
+                         ? Text("From iCloud Keychain. Replaces the empty account; your other \(ThisDevice.name) stops sending.")
+                         : Text("From iCloud Keychain. Your other \(ThisDevice.name) stops sending."))
                             .dsText(.body20).foregroundStyle(DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {

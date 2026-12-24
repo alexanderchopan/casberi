@@ -230,7 +230,7 @@ enum ASCSalesIngest {
         case .none:
             ASCSalesState.failure = nil
         case .forbidden:
-            ASCSalesState.failure = String(localized: "This key can't read sales. Give it the Sales, Finance, App Manager or Admin role.")
+            ASCSalesState.failure = String(localized: "This key can't read sales. Give it Sales, Finance, App Manager or Admin.")
         case .badVendor:
             ASCSalesState.failure = String(localized: "Apple doesn't know that vendor number.")
         case .unreachable:

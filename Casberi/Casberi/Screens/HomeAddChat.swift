@@ -1513,7 +1513,7 @@ struct HomeAddChat: View {
                        said: String(localized: "\(TacitAccount.name) is linked"), page: .app(TacitAccount.name))
             }
         }
-        told(String(localized: "No Tacit account yet? Make one at tacit.finance with your co-signer's wallet"))
+        told(String(localized: "No Tacit account? Make one at tacit.finance with your co-signer"))
             .padding(.top, DS.Space.s2)
         if coSigner != nil || DemoMode.isActive {
             reply(String(localized: "Make it here")) { site = .tacit }

@@ -274,7 +274,7 @@ enum YourAccountChain {
         let add = roundedUp(YourAccountOp.difference(need, held))
         return deployed
             ? String(localized: "Add \(add) ETH on \(net.name) for the fee")
-            : String(localized: "Add \(add) ETH on \(net.name): your first send there also sets up your account")
+            : String(localized: "Add \(add) ETH on \(net.name): your first send sets up the account")
     }
 
     /// Wei as ETH, rounded UP to two significant figures: 0.000719… is
@@ -429,12 +429,12 @@ enum YourAccountChain {
             // The chain answers to a key this phone made but can no longer
             // use (Face ID re-enrolled, a restore without its keys).
             guard YourAccountKey.holds(i) else {
-                throw Failure(message: String(localized: "This device's key for \(net.name) no longer works. Use your account here again from Security"))
+                throw Failure(message: String(localized: "This device's \(net.name) key stopped working. Re-add in Security"))
             }
             index = i
         } else {
             guard YourAccountKey.holdsOrigin else {
-                throw Failure(message: String(localized: "Your account is not on \(net.name) yet, and only the iPhone that made it can put it there"))
+                throw Failure(message: String(localized: "Only the iPhone that made your account can add it to \(net.name)"))
             }
             index = 0
         }
@@ -787,7 +787,7 @@ enum YourAccountChain {
         }
         await stage(.preparing)
         if try await isContract(net, owner) {
-            throw Failure(message: String(localized: "That address is a contract on \(net.name), not a wallet whose key you hold"))
+            throw Failure(message: String(localized: "That's a contract on \(net.name), not your wallet"))
         }
         let deployed = try await isDeployed(net, account)
         if deployed, try await owners(net, account).contains(where: { $0.caseInsensitiveCompare(owner) == .orderedSame }) {
@@ -856,7 +856,7 @@ enum YourAccountChain {
             throw Failure(message: String(localized: "A spend limit is not available yet"))
         }
         if try await isContract(net, signer) {
-            throw Failure(message: String(localized: "That address is a contract on \(net.name), not a wallet whose key you hold"))
+            throw Failure(message: String(localized: "That's a contract on \(net.name), not your wallet"))
         }
         let isOwner = try await owners(net, account).contains { $0.caseInsensitiveCompare(signer) == .orderedSame }
         let call = isOwner
@@ -904,7 +904,7 @@ enum YourAccountChain {
         // the owner to act from elsewhere. A new phone (its first key here
         // is key 0) moves at once.
         if index > 0, case let opens = YourAccountRecovery.sameDeviceOpens(), opens > .now {
-            throw Failure(message: String(localized: "Face ID changed on this iPhone, so moving your account here opens \(opens.formatted(date: .abbreviated, time: .shortened)). Nothing was moved."))
+            throw Failure(message: String(localized: "Face ID changed, so moving here opens \(opens.formatted(date: .abbreviated, time: .shortened)). Nothing moved."))
         }
         let signer = try await recoverySigner(x: key.x, y: key.y)
         await stage(.preparing)
@@ -1102,7 +1102,7 @@ enum YourAccountChain {
         case .notChecked:
             if swaps { throw Failure(message: String(localized: "\(net.name) could not check this swap, so nothing was signed")) }
         case .fails:
-            if s.paysLess { throw Failure(message: String(localized: "The exchange would pay less than it quoted, so nothing was signed"), settled: true) }
+            if s.paysLess { throw Failure(message: String(localized: "Exchange pays below its quote. Nothing signed"), settled: true) }
             throw Failure(message: String(localized: "This would fail on \(net.name), so nothing was signed"), settled: true)
         case .lands, .returnsAtLeast:
             break
@@ -1485,7 +1485,7 @@ enum YourAccountChain {
                 }
                 guard let checked = YourAccountAcross.checked(crossCalls, leg: leg, account: account,
                                                               now: Int(Date().timeIntervalSince1970)) else {
-                    throw Failure(message: String(localized: "Across asked for something other than this swap, so nothing was signed"))
+                    throw Failure(message: String(localized: "Across asked for a different swap. Nothing signed"))
                 }
                 let calls = checked.calls.compactMap(YourAccountSwap.accountCall)
                 guard calls.count == checked.calls.count else { throw Failure(message: String(localized: "This swap could not be written")) }
@@ -1914,7 +1914,7 @@ enum YourAccountChain {
         // this, so one past it is refused, not paid.
         guard maxCost <= feeCeiling(net) else {
             report("fee \(maxCost) over the ceiling \(feeCeiling(net))")
-            throw Failure(message: String(localized: "The fee \(net.name) asked for is far above normal, so nothing was sent. Try again later."))
+            throw Failure(message: String(localized: "\(net.name)'s fee is far above normal. Nothing sent. Try later."))
         }
         report("held=\(held) fee<=\(maxCost)")
         var usdcFee: String?
@@ -1934,7 +1934,7 @@ enum YourAccountChain {
                 // The USDC operation's gas, held under the same ceiling.
                 guard again <= feeCeiling(net) else {
                     report("USDC fee \(again) over the ceiling \(feeCeiling(net))")
-                    throw Failure(message: String(localized: "The fee \(net.name) asked for is far above normal, so nothing was sent. Try again later."))
+                    throw Failure(message: String(localized: "\(net.name)'s fee is far above normal. Nothing sent. Try later."))
                 }
                 op = paid.op
                 maxCost = again
@@ -1988,7 +1988,7 @@ enum YourAccountChain {
         let operationData = entry == .adapter ? answer : nil
         let theirs = entry == .adapter ? answer.map(Keccak256.hash) : answer
         guard theirs == hash, let digest = SafeWebAuthn.signingDigest(challenge: hash) else {
-            throw Failure(message: String(localized: "Safe's module disagrees with this iPhone about what is signed, so nothing was"))
+            throw Failure(message: String(localized: "Safe's module and this iPhone disagree. Nothing signed."))
         }
         // The caller's own gate (a kept preview's recheck), already asked.
         try await beforeSigning()
@@ -2424,7 +2424,7 @@ enum YourAccountChain {
                 let (bound, overflow) = p.multipliedReportingOverflow(by: 5)
                 let (quiet, overflow2) = p.addingReportingOverflow(3_000_000_000)
                 guard overflow || overflow2 || maxFee <= max(bound, quiet) else {
-                    throw Failure(message: String(localized: "The fee \(net.name) asked for is far above normal, so nothing was sent. Try again later."))
+                    throw Failure(message: String(localized: "\(net.name)'s fee is far above normal. Nothing sent. Try later."))
                 }
             }
             return (maxFee, min(tip, maxFee))

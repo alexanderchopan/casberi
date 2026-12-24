@@ -102,7 +102,7 @@ struct FreshKeyPage: View {
                     .frame(minWidth: 64, minHeight: DS.Hit.min)
                 }
                 .buttonStyle(PressSpring())
-                DSFootnote("Import it into any wallet as a private key; the money at this address is there.")
+                DSFootnote("Import it as a private key into any wallet.")
             }
         }
         .background(DS.surfaceSheet.ignoresSafeArea())

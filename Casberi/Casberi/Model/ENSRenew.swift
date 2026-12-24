@@ -305,7 +305,7 @@ enum ENSRenew {
     /// owns, and **paying does not transfer the name.** Nobody should learn
     /// that after signing.
     static func ownershipNote(isYours: Bool) -> String? {
-        isYours ? nil : String(localized: "Renewing pays for this name and does not transfer it — it stays with its current owner.")
+        isYours ? nil : String(localized: "Renewing doesn't transfer the name. Its owner keeps it.")
     }
 
     // MARK: - ABI

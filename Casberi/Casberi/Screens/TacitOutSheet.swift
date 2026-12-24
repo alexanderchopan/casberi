@@ -346,7 +346,7 @@ struct TacitOutSheet: View {
     private var slowBlock: some View {
         TimelineView(.periodic(from: .now, by: 20)) { _ in
             if out.waitsOnBlock {
-                Text("Tacit's chain is between blocks. Casberi keeps watching if you close it.")
+                Text("Between blocks. Casberi watches if you close.")
                     .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -642,7 +642,7 @@ private struct ScreenshotContent: View {
     static func absenceLine() -> String {
         switch PHPhotoLibrary.authorizationStatus(for: .readWrite) {
         case .denied, .restricted:
-            return String(localized: "Photos access is off — the words below were read before it changed")
+            return String(localized: "Photos access is off. These words were read earlier")
         case .limited:
             return String(localized: "Photos access is limited and this one isn't shared")
         case .notDetermined:

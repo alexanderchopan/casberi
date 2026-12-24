@@ -75,7 +75,7 @@ struct BitrefillCodeRows: View {
             return
         }
         if standing.failed {
-            note = String(localized: "Bitrefill could not deliver it and refunds the wallet that paid")
+            note = String(localized: "Bitrefill didn't deliver. It refunds your wallet")
             return
         }
         withAnimation(DS.Motion.standard) {

@@ -189,7 +189,7 @@ struct MoveLendSentence<Head: View>: View {
                         // its day to take back is a fact now (prd §2000). Aave
                         // says where its rate comes from, and that it moves.
                         DSFootnote(prose: market.place == .olla ? String(localized: "Olla's latest contract change isn't covered by its audit.")
-                                   : String(localized: "Aave lends it to borrowers; that is where the rate comes from, and it moves."))
+                                   : String(localized: "Aave lends it out; that sets the rate, which moves."))
                     }
                 }
             }

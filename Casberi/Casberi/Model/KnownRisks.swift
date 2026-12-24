@@ -127,23 +127,23 @@ enum KnownRisks {
         if !curve.isEmpty {
             out.append(Risk(kind: .curve, name: ListFormatter.localizedString(byJoining: curve),
                             line: String(localized: "Proof curve unsafe"),
-                            detail: String(localized: "The Ethereum Foundation now calls BN254, the curve behind their proofs, unsafe."),
+                            detail: String(localized: "The Ethereum Foundation now calls their curve, BN254, unsafe."),
                             marks: curve))
         }
         if places.contains(where: { $0.id == "aztec" }) {
             out.append(Risk(kind: .passport, name: "Human Passport",
                             line: String(localized: "Would see your IP"),
-                            detail: String(localized: "Its page refuses Tor, so opening it would show it your IP address.")))
+                            detail: String(localized: "Refuses Tor, so opening shows your IP.")))
         }
         if places.contains(where: { $0.id == "aztec" }) {
             out.append(Risk(kind: .shield, name: "Shield",
                             line: String(localized: "Can block Aztec moves"),
-                            detail: String(localized: "Shield signs every move into and out of Aztec. If it stops, your money stays in Aztec until it's back.")))
+                            detail: String(localized: "Shield signs every Aztec move. If it stops, your money waits in Aztec.")))
         }
         if places.contains(where: { $0.id == "tacit" }) {
             out.append(Risk(kind: .tacitServers, name: "Tacit",
                             line: String(localized: "Reads your private TAC"),
-                            detail: String(localized: "Tacit's servers read your private TAC. If they stop, Casberi can't show or move it. Money in Tacit's Ethereum pool stays there.")))
+                            detail: String(localized: "Tacit's servers read your private TAC. If they stop, Casberi can't move it. Pool money stays on Ethereum.")))
         }
         return out
     }

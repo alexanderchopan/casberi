@@ -96,8 +96,8 @@ final class RoundUpsFirstMove {
     var words: String? {
         guard crossing != nil else { return nil }
         if crossing?.sent != nil, !ready { return String(localized: "Moving to Privacy Pools…") }
-        return ready ? String(localized: "It is on Ethereum. One Face ID moves it into your private balance.")
-            : String(localized: "On its way to Ethereum. Then one Face ID moves it into your private balance.")
+        return ready ? String(localized: "On Ethereum. One Face ID moves it private.")
+            : String(localized: "Going to Ethereum. Then one Face ID moves it private.")
     }
 
     // MARK: - The first half

@@ -646,7 +646,7 @@ final class TacitStarfish {
         } catch {
             // The week only while it has not passed; otherwise what went wrong.
             reclaimWords = Date.now.timeIntervalSince(m.at) < 7 * 86_400
-                ? String(localized: "Not yet: Starfish lets a deposit come back a week after it was sent")
+                ? String(localized: "Starfish returns deposits after a week")
                 : Self.depositWords(error)
             NSLog("tacitEngine| starfish | reclaim: %@", String(describing: error))
         }
@@ -695,7 +695,7 @@ final class TacitStarfish {
         update(m.id) { $0.toldStuck = true }
         await Notifications.outcome(.moveSent, id: "starfish:stuck:" + m.id, place: "Starfish",
                                     body: m.kind == .combine ? String(localized: "Combining your \(m.symbol) is stuck. You can send it through Ethereum")
-                                        : String(localized: "Your \(Self.amountText(m.amount, m.symbol)) is stuck in Starfish. You can send it through Ethereum"),
+                                        : String(localized: "\(Self.amountText(m.amount, m.symbol)) stuck in Starfish. Send it through Ethereum"),
                                     mark: TacitAccount.name)
     }
 
@@ -821,7 +821,7 @@ final class TacitStarfish {
 
     static func giftWords(_ error: Error) -> String {
         if let f = error as? TacitEngineWire.Failure, f.message.contains("nothing to claim") {
-            return String(localized: "This link holds nothing to take back. It may be claimed, or still on its way")
+            return String(localized: "Nothing to take back: claimed, or still arriving")
         }
         return takeOutWords(error)
     }
@@ -1407,7 +1407,7 @@ final class TacitStarfish {
     static func takeOutWords(_ error: Error) -> String {
         if let f = error as? TacitEngineWire.Failure {
             if f.name == "Tor" { return String(localized: "Tor could not connect") }
-            if f.name == "Silent" { return String(localized: "Starfish didn't answer. Try again, or send it through Ethereum from Tacit's list") }
+            if f.name == "Silent" { return String(localized: "Starfish didn't answer. Retry, or send via Ethereum from Tacit") }
             // Tacit's wallet refuses a fee over 5% of the amount (TAC has no
             // floor under that, so about 14 TAC is the least it takes).
             if f.message.contains("more than this page pays") { return String(localized: "The fee is too big for that amount. Try a larger one") }

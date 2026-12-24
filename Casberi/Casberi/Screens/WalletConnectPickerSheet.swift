@@ -104,7 +104,7 @@ struct WalletConnectPickerSheet: View {
             return String(localized: "Following \(WalletStore.watchLimit) of \(WalletStore.watchLimit).")
         }
         if plan.overflow > 0 {
-            return String(localized: "Room for \(plan.roomLeft) more — \(plan.overflow) of these can't be followed until you unfollow something.")
+            return String(localized: "Room for \(plan.roomLeft) more. Unfollow to fit \(plan.overflow).")
         }
         return nil
     }

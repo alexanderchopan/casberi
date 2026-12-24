@@ -101,6 +101,6 @@ enum CloudSyncReading {
     /// the thing they asked for and then described it as their preference.
     /// This is stated until they act on it.
     static func guardNotice(deviceName: String) -> String {
-        String(localized: "Sync turned itself off after two launches that didn't finish connecting. Nothing was lost — it's all on \(deviceName).")
+        String(localized: "Sync stopped after two failed launches. Everything is on \(deviceName).")
     }
 }

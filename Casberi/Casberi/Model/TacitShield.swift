@@ -488,10 +488,10 @@ final class TacitShield {
             }
             if s.status == "refused" {
                 Task { await Notifications.outcome(.moveFailed, id: "tacit:in:" + id, place: TacitAccount.name,
-                                                   body: String(localized: "Tacit's chain didn't take it. It goes back to your DeFi pool."),
+                                                   body: String(localized: "Tacit refused. It returns to your DeFi pool."),
                                                    mark: TacitAccount.name) }
                 finish(id)
-                if step == .arriving { step = .failed(String(localized: "Tacit's chain didn't take it. It goes back to your DeFi pool.")) }
+                if step == .arriving { step = .failed(String(localized: "Tacit refused. It returns to your DeFi pool.")) }
                 return
             }
         }
@@ -543,7 +543,7 @@ final class TacitShield {
             case .notRead(.balance): return String(localized: "Couldn't read your TAC. Try again")
             case .proofFailed: return String(localized: "Tacit couldn't make the proof. Try again")
             case .notTaken: return String(localized: "Tacit didn't take the deposit. Try again")
-            case .signsDifferently: return String(localized: "Your co-signer signs differently each time, so it can't hold a Tacit key")
+            case .signsDifferently: return String(localized: "Your co-signer's signatures vary, so it can't hold a Tacit key")
             case .refused(let p):
                 switch p {
                 case .notEnough: return String(localized: "More than it holds")

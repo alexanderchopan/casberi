@@ -2054,7 +2054,7 @@ struct ThingSheetView: View {
                     .foregroundStyle(DS.textTertiary)
                     .accessibilityHidden(true)
                 DSFootnote(lockFailure == .noKey
-                    ? Text("This device doesn't have the key yet. It arrives with iCloud Keychain")
+                    ? Text("Key not here yet. It comes with iCloud Keychain")
                     : Text("Sealed with a key in your iCloud Keychain"))
             }
             .padding(.horizontal, DSRoomChassis.leadInset)

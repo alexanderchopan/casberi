@@ -72,7 +72,7 @@ enum Tacit {
     }
 
     static var note: String {
-        String(localized: "Money entering and leaving Tacit is public; inside its pools, amounts and owners are private.")
+        String(localized: "Entering and leaving Tacit is public; inside is private.")
     }
 
     // MARK: - Withdrawals off the pool's own event (prd §1676)

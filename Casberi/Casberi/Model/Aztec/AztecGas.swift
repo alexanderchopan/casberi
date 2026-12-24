@@ -279,7 +279,7 @@ enum AztecGas {
         guard let contract = dollar.contract,
               let sale = saleUnits(sellPrice: usdc, aztecPrice: aztecPrice, decimals: dollar.decimals),
               (Decimal(string: await AztecMove.balance(of: contract, at: account)) ?? 0) >= (Decimal(string: sale) ?? 0) else {
-            throw Failure(message: String(localized: "Your account needs a little USDC on Ethereum to buy gas for Aztec"))
+            throw Failure(message: String(localized: "Your account needs a little USDC on Ethereum for Aztec gas"))
         }
         return try await send(plan(selling: dollar, units: sale, account: account), stage: stage)
     }

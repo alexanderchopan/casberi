@@ -3142,7 +3142,7 @@ struct RootShell: View {
             // live reads were out) went with the kept asks (2026-10-01).
             let corpus = keptCorpus(for: "wallet")
             guard let line = await WalletAsk.answer() else {
-                return proseDoc(String(localized: "Nothing in your Wallet yet — follow an account from Apps → Wallet."))
+                return proseDoc(String(localized: "Follow an account from Apps → Wallet."))
             }
             // The real holdings treemap alongside the summary, plus the
             // landed approvals + latest activity — shared with the kept-ask

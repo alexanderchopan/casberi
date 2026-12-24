@@ -49,7 +49,7 @@ enum MoveFailure {
             }
             return swap ? String(localized: "\(what). Nothing was swapped.") : String(localized: "\(what). Nothing was sent.")
         case .maybe:
-            return String(localized: "\(what). It may have gone through: check Transactions before trying again.")
+            return String(localized: "\(what). It may have gone: check Transactions first.")
         }
     }
 

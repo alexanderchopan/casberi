@@ -47,7 +47,7 @@ enum AztecCoSign {
         let net = YourAccountOp.ethereum
         let threshold: Int
         do { threshold = try await YourAccountChain.threshold(net, safe) } catch {
-            throw Failure(message: String(localized: "Could not read whether your co-signer is on, so nothing was sent"))
+            throw Failure(message: String(localized: "Couldn't read your co-signer setting. Nothing sent."))
         }
         guard threshold >= 2 else { return }
         guard let coSigner = await YourAccountChain.defaultCoSigner(net, safe) else {

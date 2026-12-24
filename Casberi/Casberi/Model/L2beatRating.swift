@@ -95,15 +95,15 @@ enum L2beatRiskAxis: String, CaseIterable, Codable, Sendable {
 	var asks: String {
 		switch self {
 		case .sequencerFailure:
-			return String(localized: "If the chain's operator stops taking your transactions, can you still get one in?")
+			return String(localized: "If the operator ignores you, can you still get a transaction in?")
 		case .stateValidation:
-			return String(localized: "What stops the chain from reporting a balance that isn't real?")
+			return String(localized: "What stops a fake balance?")
 		case .dataAvailability:
-			return String(localized: "Is the data needed to reconstruct your balance published where anyone can read it?")
+			return String(localized: "Is your balance's data published for anyone?")
 		case .exitWindow:
-			return String(localized: "If the rules are changed against you, how long do you have to get your money out?")
+			return String(localized: "If rules change against you, how long to get out?")
 		case .proposerFailure:
-			return String(localized: "If the party posting the chain's state disappears, can your funds still leave?")
+			return String(localized: "If the state poster vanishes, can funds still leave?")
 		}
 	}
 
@@ -250,9 +250,9 @@ enum L2beatStage: String, Codable, Sendable, CaseIterable {
 	var meaning: String {
 		switch self {
 		case .stage0:
-			return String(localized: "Full training wheels — the operators can still change the rules.")
+			return String(localized: "Full training wheels: operators can change the rules.")
 		case .stage1:
-			return String(localized: "Limited training wheels — a security council can still override.")
+			return String(localized: "Limited training wheels: a council can override.")
 		case .stage2:
 			return String(localized: "No training wheels — users are protected by proofs alone.")
 		case .notApplicable:

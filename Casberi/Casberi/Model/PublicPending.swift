@@ -124,7 +124,7 @@ final class PublicPending {
             Task { await Notifications.outcome(.moveFailed, id: note, place: place, body: words) }
         case .unknown:
             // The nonce moving alone could be a revert: never said as landed.
-            let words = String(localized: "Can't tell if it landed · check Transactions before sending again")
+            let words = String(localized: "Can't tell if it landed · check Transactions first")
             WalletIngest.readAgainAfterOwnMove(account: op.account)
             if let started = op.started { steps.settleUnseen(started: started, ok: nil, words: words) }
             // No notification: "Sent" and "Didn't go through" would each be

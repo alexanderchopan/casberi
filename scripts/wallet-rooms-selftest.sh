@@ -813,7 +813,7 @@ let safeBlockedRoom = SafeRoom.compose(
     entries: [safeEntry("a", have: 3, required: 3, nonce: 44, safeNonce: 42)], safeCount: 1)
 check("a headline never promises 'ready to execute' when nothing can be sent",
       !SafeRoom.headline(safeBlockedRoom).contains("ready to execute")
-        && SafeRoom.headline(safeBlockedRoom).contains("waiting its turn"))
+        && SafeRoom.headline(safeBlockedRoom).contains("waiting in the queue"))
 check("…and the plural agrees with itself",
       SafeRoom.headline(SafeRoom.compose(
         entries: [safeEntry("a", have: 3, required: 3, nonce: 44, safeNonce: 42),

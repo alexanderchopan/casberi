@@ -439,7 +439,7 @@ PY2
 # is announced as "Its highest". True, and materially misleading.
 mutateObj "the extremes are ranked above the quiet band again" \
   'if (high - low) / low < quietBand {
-            return String(localized: "Quiet — it hasn'"'"'t moved more than a percent across this \(window) window.")
+            return String(localized: "Quiet: under 1%% across this \(window) window.")
         }' \
   'if false {
             return String(localized: "Quiet")

@@ -173,7 +173,7 @@ struct RocketMoneyScreen: View {
         // automatic this means the pages did not answer, not that the person
         // skipped a step — so the remedy is the ordinary one.
         if reading.taught == 0 {
-            result = .says(String(localized: "Signed in, but Rocket Money didn't hand anything back — connect again."))
+            result = .says(String(localized: "Rocket Money returned nothing. Connect again."))
             register(proof: String(localized: "Signed in"))
             return
         }

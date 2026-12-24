@@ -360,8 +360,8 @@ struct SafeRoom: Equatable {
             // headline says what is actually true instead.
             guard room.executableCount > 0 else {
                 return n == 1
-                    ? String(localized: "1 transaction is fully signed — waiting its turn in the queue")
-                    : String(localized: "\(n) transactions are fully signed — waiting their turn in the queue")
+                    ? String(localized: "1 transaction signed, waiting in the queue")
+                    : String(localized: "\(n) transactions signed, waiting in the queue")
             }
             return n == 1
                 ? String(localized: "1 transaction is fully signed — ready to execute")

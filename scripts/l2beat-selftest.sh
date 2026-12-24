@@ -825,7 +825,7 @@ check("and so does the note", L2beatRoom.note(unread).contains("Reading"))
 // The note's SECOND fact is always the ladder, in the rung's own meaning.
 check("all-Stage-0 is said as what it means",
       L2beatRoom.note(room([item("A", risks: clean), item("B", risks: clean)]))
-        .contains("operators can still change the rules"))
+        .contains("operators can change the rules"))
 check("a mixed ladder counts how many passed Stage 0",
       L2beatRoom.note(room([item("A", stage: .stage0, risks: clean),
                             item("B", stage: .stage1, risks: clean)]))
@@ -865,7 +865,7 @@ check("the note names how many chains, not just how many incidents",
 // instruction; the note carries what naming a chain ADDS, which is the only thing on
 // this card the button cannot say.
 check("the note always states what the upgrade adds",
-      L2beatRoom.newsNote(calm).contains("who can stop your transactions"))
+      L2beatRoom.newsNote(calm).contains("who can stop you"))
 check("the note leaves the verb to the button",
       !L2beatRoom.newsNote(calm).contains("Name the chains"))
 // "none landed" and "none exist" are different claims, and only the second would be a
@@ -874,7 +874,7 @@ let nothing = room([])
 check("nothing landed reads as the read not having run",
       L2beatRoom.headline(nothing).contains("Reading"))
 check("nothing landed offers the upgrade anyway",
-      L2beatRoom.newsNote(nothing).contains("Following the chains you use"))
+      L2beatRoom.newsNote(nothing).contains("Follow your chains"))
 check("a room with no items and no news has no coverage note",
       L2beatRoom.coverageNote(nothing) == nil)
 check("a capped room says how many it is showing",

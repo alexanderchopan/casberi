@@ -256,17 +256,17 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Every send, receipt, swap and charge, by day.")
         case .spending:
             // What counts, and what is left out (§1201).
-            return String(localized: "What your cards and wallets paid to places this week or month, against the last one; a move of your own or a swap never counts.")
+            return String(localized: "Card and wallet spending by week or month, without your own moves or swaps.")
         case .yourAccount:
             return String(localized: "The account Casberi makes you, its keys and its round-ups.")
         case .following:
             return String(localized: "Wallets you watch and apps you connected.")
         case .needsYou:
-            return String(localized: "A signature, a transfer, a key, a renewal or a bill waiting on you.")
+            return String(localized: "Signatures, transfers, keys, renewals and bills due.")
         case .permissions:
             return String(localized: "A delegate or a token approval that can spend from you.")
         case .threats:
-            return String(localized: "An address made to look like yours, a fake token or a fake transfer.")
+            return String(localized: "Lookalike addresses, fake tokens, fake transfers.")
         case .watchlist:
             return String(localized: "Tokens you keep an eye on, priced, with the day's change.")
         case .watchedToken:
@@ -276,21 +276,21 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .positions:
             return String(localized: "Money lent, pooled, staked or held as a perp.")
         case .apps:
-            return String(localized: "Banks, exchanges and apps: what each holds for you, largest first.")
+            return String(localized: "Banks, exchanges and apps, largest first.")
         case .nfts:
             return String(localized: "The collections you chose to show.")
         case .subscriptions:
-            return String(localized: "Plans that renew on a card or account, the bills that repeat, and the ones you add.")
+            return String(localized: "Repeating bills on cards and accounts, plus yours.")
         case .places:
             return String(localized: "Every place you paid this window, largest first.")
         case .fees:
             return String(localized: "Gas on every transaction your wallets sent, by network.")
         case .roundUps:
-            return String(localized: "The change your sends rounded up, and the token it bought; never part of the total.")
+            return String(localized: "Your round-ups and what they bought, outside the total.")
         case .recoveryKey:
-            return String(localized: "Your recovery key, checked once a month with Face ID: no fee, nothing sent.")
+            return String(localized: "Recovery key, checked monthly with Face ID. No fee.")
         case .nodes:
-            return String(localized: "Each network read from its public nodes through Tor, or from a node of your own.")
+            return String(localized: "Public nodes over Tor, or your own node.")
         }
     }
 

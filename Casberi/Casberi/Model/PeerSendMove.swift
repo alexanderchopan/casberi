@@ -119,7 +119,7 @@ final class PeerSendMove {
         // account's Web Profile is on (measured 2026-12-01: off, Peer could
         // not find $accountless; on, it could).
         case "PAYEE_NOT_FOUND" where app == .cashapp:
-            String(localized: "Cash App can't find \(shown). If it's yours, turn on Web Profile in Cash App's privacy settings.")
+            String(localized: "Cash App can't find \(shown). Yours? Turn on Web Profile in its privacy settings.")
         case "PAYEE_NOT_FOUND": String(localized: "\(app.name) doesn't know \(shown)")
         case "PAYEE_VERIFICATION_REQUIRED": String(localized: "\(app.name) needs a check Casberi can't do yet")
         default: f.message

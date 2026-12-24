@@ -110,7 +110,7 @@ struct AddressesSection: View {
             }
             if contacts.isEmpty {
                 DSEmptyState(headline: DSProse.text("Nobody here yet"),
-                             words: Text("Follow an address, follow an account, or connect Contacts, and they land here."),
+                             words: Text("Follow an address or account, or connect Contacts."),
                              scale: .list(rows: 4))
                     .padding(.vertical, DS.Space.s4)
             } else if shown.isEmpty, resolved == nil {
@@ -143,7 +143,7 @@ struct AddressesSection: View {
             resolved = hit
         }
         .dsNameAlert("Name this address", isPresented: $naming, text: $draft, prompt: "Name (e.g. Mom)",
-                     message: Text("It rides every future transfer with this address. Blank clears it."),
+                     message: Text("Stays with this address. Blank clears it."),
                      save: {
             guard let address = namingAddress else { return }
             AddressBook.shared.setName(draft, for: address)
@@ -1262,7 +1262,7 @@ struct ContactSheet: View {
             }
             .dsNameAlert(contact.isUnnamed ? "Name this address" : "Rename", isPresented: $renaming, text: $draft,
                          message: contact.lead.kind == .wallet
-                             ? Text("It rides every future transfer with this address. Blank clears it.")
+                             ? Text("Stays with this address. Blank clears it.")
                              : Text("Blank clears it."),
                          save: { rename(draft) })
             .navigationDestination(item: $pushed) { door in

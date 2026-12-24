@@ -201,9 +201,9 @@ struct WalletFollowSheet: View {
         let mine = matches
         ForEach(mine, id: \.address) { row(address: $0.address, name: $0.name) }
         if let twin = book.lookalikes(of: trimmed).first {
-            warning(String(localized: "Looks like \(twin.name) — but it's a different address. Check every character."))
+            warning(String(localized: "Looks like \(twin.name), but differs. Check every character."))
         } else if AddressSafety.checksum(trimmed) == .failed {
-            warning(String(localized: "That address fails its own checksum — a character is wrong somewhere."))
+            warning(String(localized: "Checksum fails: a character is wrong."))
         } else if previewFor == trimmed, let preview {
             switch preview {
             case .found(let target):

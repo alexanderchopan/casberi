@@ -201,11 +201,11 @@ struct StripeScreen: View {
             // key, a key missing one permission) looking identical to a typo,
             // and the fix for each is different.
             case .testKey:
-                fail(String(localized: "That's a test-mode key — only real money is held here. Mint a live restricted key."))
+                fail(String(localized: "Test-mode key. Make a live restricted key."))
             case .rejected:
-                fail(String(localized: "Stripe didn't accept that key. Check you copied the whole thing."))
+                fail(String(localized: "Stripe refused it. Copy the whole key."))
             case .missingScope:
-                fail(String(localized: "That key works, but it can't read Events — the one permission this needs. Add Events (read) to the key in Stripe."))
+                fail(String(localized: "Add Events (read) to this key in Stripe."))
             case .unreachable:
                 fail(String(localized: "Couldn't reach Stripe — check your connection."))
             }

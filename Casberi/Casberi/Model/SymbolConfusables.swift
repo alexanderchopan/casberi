@@ -183,7 +183,7 @@ enum SymbolConfusables {
             if let impersonating {
                 return String(localized: "Looks like a copy of \(impersonating) — this is a different token.")
             }
-            return String(localized: "This symbol uses look-alike characters — it isn't the token it resembles.")
+            return String(localized: "Look-alike characters: not the token it resembles.")
         }
     }
 

@@ -944,7 +944,7 @@ final class AztecMove {
         // The sale is your account's own, even when your co-signer deposits
         // (prd §1720): it must hold that much itself.
         guard (Decimal(string: ownHeld[symbol] ?? "0") ?? 0) >= (Decimal(string: sale) ?? 0) else {
-            throw AztecGas.Failure(message: String(localized: "Your account needs a little \(symbol) of its own to buy gas for Aztec"))
+            throw AztecGas.Failure(message: String(localized: "Your account needs some \(symbol) for Aztec gas"))
         }
         let sell = YourAccountOp.Token(symbol: asset.symbol, decimals: asset.decimals, contract: asset.ethToken)
         return try await AztecGas.plan(selling: sell, units: sale, account: safe)
@@ -1121,7 +1121,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // tagged from the recipient's address, so it shows they were
             // paid, never by whom or how much (AztecPaid).
             if firstPayment {
-                out.append(.init(name: String(localized: "A first payment shows they were paid, not by whom or how much"), lead: .none))
+                out.append(.init(name: String(localized: "A first payment hides who paid and how much"), lead: .none))
             }
             // Out to Ethereum: who signs in to Shield (prd §1950).
             if live, move.toEthereum {
@@ -1167,7 +1167,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
 
     /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (prd §1952, as Send's §1931).**
     private var addAnotherWord: some View {
-        MoveAddAnotherWord(hint: Text("Keeps this payment in the transaction and starts the next one")) {
+        MoveAddAnotherWord(hint: Text("Keeps this payment and starts the next")) {
             withAnimation(DS.Motion.standard) { move.addAnother(); open = .recipient }
             DSHaptic.selection()
         }
@@ -1381,14 +1381,14 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         case .moreThanHeld(let have): String(localized: "You have \(have).")
         case .leavesNoGas(let most): String(localized: "Up to \(most): a little buys gas for Aztec.")
         case .overShieldCap(let cap): String(localized: "Shield moves up to $\(cap) at a time for your score.")
-        case .overDailyCap(let cap): String(localized: "Up to $\(cap) more today without a co-signer. More needs a co-signer with a Human Passport score of 20.")
+        case .overDailyCap(let cap): String(localized: "$\(cap) more today. Beyond that, a co-signer with Human Passport 20.")
         }
     }
 
     /// Gas is bought with what you move (prd §1700aa), so holding no AZTEC
     /// stops nobody here: only holding nothing Shield moves does.
     private var fundsLine: String {
-        String(localized: "Shield moves USDC, ETH or WETH from your public account on Ethereum.")
+        String(localized: "Shield moves USDC, ETH or WETH from your public Ethereum account.")
     }
 
     /// How long the send took, tap to block, so the next wait feels known (prd §1700w).
@@ -1426,7 +1426,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         case .send:
             // Said as what happens and what you do (2026-11-27, user: "i don't
             // think that is clear"): ready in an hour, told, one tap on Home.
-            move.toEthereum ? String(localized: "It's ready to claim on Ethereum in about an hour. You'll be told, then tap Claim on Home to receive it.")
+            move.toEthereum ? String(localized: "Claimable on Ethereum in about an hour. Tap Claim on Home.")
                 : move.paidInTheOpen ? String(localized: "Its gas was paid by your public account, in the open.")
                 : PrivateFinish.took(sentTotal)
         }

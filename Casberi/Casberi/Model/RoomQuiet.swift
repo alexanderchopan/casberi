@@ -82,7 +82,7 @@ enum RoomQuiet {
         case .paused:
             return Words(
                 headline: String(localized: "\(source) is paused."),
-                detail: String(localized: "Nothing new lands while it's paused. Resume it whenever you like."),
+                detail: String(localized: "Paused. Resume any time."),
                 offersDoor: true)
 
         case .connected:
@@ -91,7 +91,7 @@ enum RoomQuiet {
             // sentence can.
             return Words(
                 headline: String(localized: "\(source) is connected."),
-                detail: emptyRead ?? String(localized: "Nothing has landed here yet. It syncs on its own — this room fills as things arrive."),
+                detail: emptyRead ?? String(localized: "Nothing yet. It fills as things arrive."),
                 offersDoor: false)
         }
     }

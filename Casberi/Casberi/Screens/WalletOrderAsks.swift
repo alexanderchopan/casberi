@@ -37,7 +37,7 @@ struct WalletOrderAsks: View {
                 Button(String(localized: "Cancel order"), role: .destructive) { cancel(order) }
                 Button(String(localized: "Keep it"), role: .cancel) {}
             } message: { _ in
-                Text("Nothing has been swapped. CoW stops filling it once the cancel lands.")
+                Text("Nothing swapped. CoW stops once the cancel lands.")
             }
         }
     }

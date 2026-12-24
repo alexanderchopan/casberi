@@ -1084,17 +1084,17 @@ final class TacitAccount {
         if let f = error as? TacitEngineWire.Failure {
             switch f.name {
             case "NotOpen": return String(localized: "Your Tacit account didn't open. Try again")
-            case "Relay": return String(localized: "Tacit's relay didn't quote. Nothing was sent. Try again in a moment")
+            case "Relay": return String(localized: "No quote from Tacit. Nothing sent. Retry.")
             case "RelayBusy": return String(localized: "Tacit is busy. Nothing was sent. Try again in a minute")
             case "NoPool": return String(localized: "Tacit's pool for that isn't open. Nothing was sent")
             case "TooLittle": return String(localized: "Too little to swap. Nothing was sent")
-            case "Moved": return String(localized: "The price moved since the quote. Nothing was sent. Check the new figures")
+            case "Moved": return String(localized: "Price moved. Nothing sent. Check the new figures")
             case "NothingQuoted", "NothingProved": return String(localized: "The quote ran out. Nothing was sent. Try again")
-            case "NotLanded": return String(localized: "Not landed after half an hour. Check Transactions before trying again")
+            case "NotLanded": return String(localized: "Not landed after 30 minutes. Check Transactions first")
             case "Leader", "ChainRead": return String(localized: "Tacit's chain didn't answer. Try again")
-            case "Settling": return String(localized: "Your last Tacit move is still landing. Nothing was sent. Try again in a minute")
-            case "TooManyNotes": return String(localized: "Your TAC is in too many pieces to send that much at once. Nothing was sent. Send a little less")
-            case "MoreThanHeld": return String(localized: "More than your Tacit account holds with the fee. Nothing was sent")
+            case "Settling": return String(localized: "Your last Tacit move is still landing. Nothing sent. Retry")
+            case "TooManyNotes": return String(localized: "Too many TAC pieces for one send. Nothing sent. Send less")
+            case "MoreThanHeld": return String(localized: "More than Tacit holds, with fee. Nothing sent")
             default: break
             }
         }

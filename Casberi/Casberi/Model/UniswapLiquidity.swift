@@ -534,7 +534,7 @@ enum UniswapLiquidity {
             let pair = "\(position.token0Symbol)/\(position.token1Symbol)"
             let chainName = WalletIngest.displayName(forNetwork: position.network) ?? position.network
             let title = bucket == "out-of-range"
-                ? String(localized: "Your \(pair) position on \(chainName) drifted out of range — it stopped earning fees")
+                ? String(localized: "\(pair) on \(chainName) is out of range, earning no fees")
                 : String(localized: "Your \(pair) position on \(chainName) is back in range and earning again")
             let thing = Thing(kind: .transaction, title: title,
                               content: positionURL(position),

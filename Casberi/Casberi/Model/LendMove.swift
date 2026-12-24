@@ -614,7 +614,7 @@ final class LendMove {
             return
         }
         guard !refused.contains(Self.key(m)) else {
-            stage = .failed(String(localized: "Aave's \(m.symbol) on \(m.network) is not the market Casberi knows, so nothing was signed"))
+            stage = .failed(String(localized: "Casberi doesn't know Aave's \(m.symbol) market on \(m.network). Nothing signed."))
             return
         }
         if ollaUnderMinimum {

@@ -253,7 +253,7 @@ enum ContractChanges {
             guard let from = c.from else {
                 return String(localized: "An upgrade to its contract on \(network) was scheduled on \(day(c.at)).")
             }
-            return String(localized: "An upgrade to its contract on \(network) was scheduled on \(day(c.at)). It can take effect from \(day(from)).")
+            return String(localized: "Contract upgrade on \(network), scheduled \(day(c.at)), live from \(day(from)).")
         case .adminChanged:
             return String(localized: "Who controls its contract on \(network) changed on \(day(c.at)).")
         }

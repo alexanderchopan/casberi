@@ -430,7 +430,7 @@ private struct RocketMoneyLoginWKWebView: UIViewRepresentable {
 
         private func report(_ error: Error) {
             guard !isCancellation(error), !announcedSignIn else { return }
-            fail(String(localized: "Couldn't reach Rocket Money's sign-in — check your connection and tap Try again."))
+            fail(String(localized: "Can't reach Rocket Money sign-in. Check connection and Try again."))
         }
 
         private func isCancellation(_ error: Error) -> Bool {
@@ -468,7 +468,7 @@ private struct RocketMoneyLoginWKWebView: UIViewRepresentable {
                 guard haveBearer || (signedInLongEnough && !header.isEmpty) else {
                     if !self.announcedSignIn,
                        Date().timeIntervalSince(self.startedAt) > Self.absoluteBound {
-                        self.fail(String(localized: "Casberi couldn't read a session from Rocket Money. If you're signed in, nothing is wrong with your account — tap Try again."))
+                        self.fail(String(localized: "No Rocket Money session read. Signed in? Your account is fine. Try again."))
                     }
                     return
                 }

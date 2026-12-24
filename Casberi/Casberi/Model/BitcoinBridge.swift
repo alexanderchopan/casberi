@@ -791,8 +791,8 @@ enum BitcoinBridge {
         let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1))
         let p = paid.formatted(style), n = need.formatted(style)
         return paid < need
-            ? String(localized: "Your send is waiting — it paid \(p) sat/vB, and the next hour needs \(n)")
-            : String(localized: "Your send is still waiting — it paid \(p) sat/vB, enough for the next hour")
+            ? String(localized: "Send waiting: paid \(p) sat/vB, next hour needs \(n)")
+            : String(localized: "Still waiting: \(p) sat/vB, enough for the next hour")
     }
 
     /// Walks every watched entry's waiting sends: lands a row for one that has
@@ -826,7 +826,7 @@ enum BitcoinBridge {
                     var missed = w
                     missed.misses += 1
                     if missed.misses >= 3 {
-                        retitle(String(localized: "Your waiting send left the mempool — it was replaced or dropped"))
+                        retitle(String(localized: "Waiting send left the mempool: replaced or dropped"))
                         list[txid] = nil
                     } else {
                         list[txid] = missed

@@ -188,7 +188,7 @@ struct SafeScreen: View {
             }
             Button("Cancel", role: .cancel) { confirmDisconnect = nil }
         } message: {
-            Text("It can pair again with a new link. Nothing it asked for is affected.")
+            Text("Pair again with a new link.")
         }
         .confirmationDialog("Stop guarding this account?",
                             isPresented: Binding(get: { confirmForgetGuard != nil },
@@ -201,7 +201,7 @@ struct SafeScreen: View {
             }
             Button("Cancel", role: .cancel) { confirmForgetGuard = nil }
         } message: {
-            Text("This forgets the account on this phone. The module still lists this phone as a guardian until the account's owner revokes it.")
+            Text("Forgets it here. The module lists this phone until the owner revokes it.")
         }
     }
 
@@ -365,7 +365,7 @@ struct SafeScreen: View {
     /// second is offered, else what the first costs before it is made.
     private var keysNote: String? {
         if enclavePresence == .none, SafeEnclaveKey.enclaveAvailable, enclaveRoute == true {
-            return String(localized: "A Secure Enclave key can't be copied off this iPhone. Your other wallet pays once to set it up.")
+            return String(localized: "The key stays on this iPhone. Your other wallet pays once for setup.")
         }
         if signerAddress == nil, signerPresence != .destroyed {
             return String(localized: "No recovery phrase. Add a third owner.")
@@ -409,7 +409,7 @@ struct SafeScreen: View {
             Task { signerStanding = await SafeSigner.standing() }
             chrome.flash(String(localized: "Your signing address is ready"))
         } catch SignerKey.Failure.noBiometry {
-            signerError = String(localized: "This device has no Face ID or Touch ID set up. The key is only worth having behind one, so Casberi won't make it.")
+            signerError = String(localized: "No Face ID or Touch ID, so no key.")
         } catch SignerKey.Failure.alreadyExists {
             signerAddress = SignerKey.address()
         } catch {
@@ -435,7 +435,7 @@ struct SafeScreen: View {
             chrome.flash(String(localized: "Secure Enclave key made"), detail: String(localized: "Reading its address"))
             Task { await readEnclave() }
         } catch SafeEnclaveKey.Failure.noBiometry {
-            signerError = String(localized: "This device has no Face ID or Touch ID set up. The key is only worth having behind one, so Casberi won't make it.")
+            signerError = String(localized: "No Face ID or Touch ID, so no key.")
         } catch SafeEnclaveKey.Failure.alreadyExists {
             enclavePresence = .present
         } catch {
@@ -581,7 +581,7 @@ struct SafeScreen: View {
     private func guardLine(_ g: SafeRecoverySigner.GuardStanding) -> String {
         guard g.isGuardian else { return String(localized: "no longer lists this phone as a guardian") }
         if g.isLoneGuardian {
-            return String(localized: "this phone is its only guardian — it could replace the owners alone, so Casberi won't sign")
+            return String(localized: "this phone is the only guardian and could take over, so no signing")
         }
         return String(localized: "guards it with \(g.count - 1) others · \(g.threshold) needed")
     }

@@ -256,7 +256,7 @@ final class PoolsSwap {
             return String(localized: "LI.FI is busy. Nothing was swapped: try again later.")
         }
         return switch f.name {
-        case "PriceMoved": String(localized: "The price fell under what you were shown. Nothing was swapped: try again.")
+        case "PriceMoved": String(localized: "The price fell. Nothing swapped. Try again.")
         case "SwapRouteUnavailable": String(localized: "LI.FI has no route for this amount right now")
         case "SwapQuoteFailed", "SwapQuoteMismatch": String(localized: "LI.FI did not answer. Nothing was swapped: try again.")
         case "RelayFeeExceedsMax", "NoteTooSmall": String(localized: "Too small: the relayer's fee would take too much of it")

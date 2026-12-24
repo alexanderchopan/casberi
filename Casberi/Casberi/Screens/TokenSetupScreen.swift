@@ -262,7 +262,7 @@ struct TokenSetupScreen: View {
                     // A background re-sync of an already-connected bridge failed. The
                     // user didn't just paste anything, so don't accuse the empty field
                     // — say what actually happened: the saved token or the network.
-                    result = .failed(String(localized: "Couldn't refresh \(bridge.rawValue) just now — your saved token may need renewing."))
+                    result = .failed(String(localized: "Couldn't refresh \(bridge.rawValue). The token may need renewing."))
                 }
                 return
             }

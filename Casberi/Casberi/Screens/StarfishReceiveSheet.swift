@@ -132,7 +132,7 @@ struct StarfishReceiveSheet: View {
                     ])
                     if !receive.waiting(symbol) {
                         DSToggleRow(title: Text("Earn Tacit's rewards"),
-                                    detail: Text("Anyone can see this address belongs to your co-signer. You claim the TAC at tacit.finance."),
+                                    detail: Text("Anyone can see it's your co-signer's. Claim TAC at tacit.finance."),
                                     isOn: $rewards)
                             .disabled(receive.isBusy)
                     }

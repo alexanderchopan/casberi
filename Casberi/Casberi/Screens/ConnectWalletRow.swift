@@ -135,7 +135,7 @@ struct ConnectWalletRow: View {
             case .success(.connected(let found)):
                 pairingURI = nil
                 guard !found.isEmpty else {
-                    onNote(String(localized: "Your wallet approved but shared no address — paste it instead."), true)
+                    onNote(String(localized: "No address from your wallet. Paste it instead."), true)
                     return
                 }
                 onFound(found)
@@ -148,13 +148,13 @@ struct ConnectWalletRow: View {
                 // was on screen, the person was pasting, and telling them
                 // "approve it in your wallet" describes a tap they never had.
                 onNote(pairingURI == nil
-                    ? String(localized: "Nothing came back from your wallet — approve the request there, or paste the address instead.")
+                    ? String(localized: "Nothing came back. Approve in your wallet, or paste the address.")
                     : String(localized: "The connection link expired — tap Connect for a fresh one."), true)
                 pairingURI = nil
             case .failure(WalletConnectBridge.ConnectError.tearDownFailed):
-                onNote(String(localized: "Connected, but the session wouldn't close — open your wallet and disconnect Casberi. Nothing was followed."), true)
+                onNote(String(localized: "Session stayed open. Disconnect Casberi in your wallet. Nothing followed."), true)
             case .failure(WalletConnectBridge.ConnectError.keychainUnavailable(let status)):
-                onNote(String(localized: "This device's keychain refused the handshake (code \(status)) — paste the address instead."), true)
+                onNote(String(localized: "Keychain refused (code \(status)). Paste the address."), true)
             case .failure:
                 onNote(String(localized: "Couldn't reach your wallet — paste the address instead."), true)
             }

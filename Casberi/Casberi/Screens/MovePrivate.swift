@@ -1151,7 +1151,7 @@ struct MovePrivateSentence<Head: View>: View {
                 return HiddenWords(text: String(localized: "Hidden among \(count.formatted()) deposits"), soon: false)
             }
             return HiddenWords(text: String(localized: "Wait a day"), soon: true,
-                               why: String(localized: "Your newest deposit is under a day old, so a send is easy to tie to it."))
+                               why: String(localized: "Your newest deposit is under a day old: easy to link."))
         }
         #endif
         guard move.onEthereum, let amount = Double(move.amount), amount > 0 else { return nil }
@@ -1199,7 +1199,7 @@ struct MovePrivateSentence<Head: View>: View {
                                    fix: String(localized: "Send all of it"), sets: nil)
             case .fresh?:
                 return HiddenWords(text: String(localized: "Wait a day"), soon: true,
-                                   why: String(localized: "Your newest deposit is under a day old, so a send is easy to tie to it."))
+                                   why: String(localized: "Your newest deposit is under a day old: easy to link."))
             case .thin(let n)?:
                 return HiddenWords(text: String(localized: "Hidden among only \(n.formatted()) deposits"), soon: true)
             default:

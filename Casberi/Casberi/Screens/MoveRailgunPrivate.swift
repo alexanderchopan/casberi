@@ -683,7 +683,7 @@ final class RailgunMove {
             guard picked != nil else { return nil }
             if viaFresh {
                 guard let gas = gasUSD(FreshTx.railgunSendGas, plus: RailgunPocket.lastRelayerFeeWei ?? 0) else { return nil }
-                return PrivateCost(usd: gas, parts: [.init(words: String(localized: "A new address of yours sends it, its gas from your private ETH"),
+                return PrivateCost(usd: gas, parts: [.init(words: String(localized: "A new address sends it, paying gas from private ETH"),
                                                            figure: String(localized: "about \(Self.usd(gas))"))])
             }
             guard let feeWords, let feeUSD = broadcasterFeeUSD else { return nil }
@@ -711,7 +711,7 @@ final class RailgunMove {
         case .takeBack where toSomeoneElse && viaFresh:
             guard let gas = gasUSD(RailgunPocket.unshieldGas, plus: RailgunPocket.lastRelayerFeeWei ?? 0) else { return nil }
             usd += gas
-            parts.append(.init(words: String(localized: "A new address of yours sends it, its gas from your private ETH"),
+            parts.append(.init(words: String(localized: "A new address sends it, paying gas from private ETH"),
                                figure: String(localized: "about \(Self.usd(gas))")))
         case .takeBack where toSomeoneElse:
             guard let feeWords, let feeUSD = broadcasterFeeUSD else { return nil }
@@ -729,7 +729,7 @@ final class RailgunMove {
             if viaFresh {
                 guard let gas = gasUSD(FreshTx.railgunSwapGas, plus: RailgunPocket.lastRelayerFeeWei ?? 0) else { return nil }
                 usd += gas
-                parts.append(.init(words: String(localized: "A new address of yours sends it, its gas from your private ETH"),
+                parts.append(.init(words: String(localized: "A new address sends it, paying gas from private ETH"),
                                    figure: String(localized: "about \(Self.usd(gas))")))
             } else {
                 guard let feeWords, let feeUSD = broadcasterFeeUSD else { return nil }
@@ -1093,10 +1093,10 @@ final class RailgunMove {
         NSLog("railgunMove| failed | %@", String(describing: error))
         // The broadcaster may already have it: never "nothing was sent".
         if (error as? RailgunEngineWire.Failure)?.name == "BroadcastUnconfirmed" {
-            return String(localized: "The broadcaster did not confirm. Check Activity before sending again.")
+            return String(localized: "Broadcaster didn't confirm. Check Activity before resending.")
         }
         if case .notMined? = error as? RailgunPocket.Failure {
-            return String(localized: "Not in a block after four minutes. Check Activity before you try again.")
+            return String(localized: "Not in a block after 4 minutes. Check Activity first.")
         }
         if case .failedOnChain? = error as? RailgunPocket.Failure {
             return String(localized: "It failed on Ethereum. Your tokens did not move.")
@@ -1111,7 +1111,7 @@ final class RailgunMove {
         }
         // It answered, and refused: nothing went out (prd §1887).
         if (error as? RailgunEngineWire.Failure)?.name == "BroadcastRefused" {
-            return String(localized: "The broadcaster turned it down. Nothing was sent. The next try goes another way.")
+            return String(localized: "Broadcaster refused. Nothing sent. The next try reroutes.")
         }
         if let failure = error as? YourAccountChain.Failure { return failure.message }
         if error is PrivateRootKey.Failure {
@@ -1127,15 +1127,15 @@ final class RailgunMove {
         case .noAccount?: String(localized: "No account on this iPhone")
         case .noRoot?, .curve?: String(localized: "Face ID did not open the private account")
         case .noBroadcaster?: String(localized: "No Railgun broadcaster answered. Nothing was sent.")
-        case .feeNotCovered?: String(localized: "That leaves nothing for the broadcaster's fee. Send a little less.")
-        case .feeTooHigh?: String(localized: "The broadcaster asked a fee far above normal, so nothing was sent. Try again later.")
-        case .noFeeToken?: String(localized: "A broadcaster takes its fee in WETH or USDC, and Railgun holds neither.")
+        case .feeNotCovered?: String(localized: "Nothing left for the broadcaster's fee. Send less.")
+        case .feeTooHigh?: String(localized: "Broadcaster fee far above normal. Nothing sent. Try later.")
+        case .noFeeToken?: String(localized: "Broadcaster fees need WETH or USDC; Railgun has neither.")
         case .feeTokenPending?: String(localized: "Your ETH for fees is private in about an hour. Send then.")
-        case .noPrivateGas?: String(localized: "No broadcaster can send it, and your private ETH can't pay its gas. Nothing was sent.")
-        case .gasOnItsWay?: String(localized: "Its gas is on its way from your private ETH. Try again in a minute.")
+        case .noPrivateGas?: String(localized: "No broadcaster, and too little private ETH for gas. Nothing sent.")
+        case .gasOnItsWay?: String(localized: "Gas is coming from your private ETH. Retry in a minute.")
         case .ownAddress?: String(localized: "That's your own Railgun address")
-        case .toPrivacyPools?: String(localized: "Privacy Pools doesn't take money from Railgun. Nothing was sent.")
-        case .notYourShield?: String(localized: "It came in from an account that isn't on this iPhone. Nothing was sent.")
+        case .toPrivacyPools?: String(localized: "Privacy Pools takes nothing from Railgun. Nothing sent.")
+        case .notYourShield?: String(localized: "From an account not on this iPhone. Nothing sent.")
         case .notReturnable?: String(localized: "Railgun has approved it since. It's private now.")
         default: String(localized: "Railgun did not answer. Nothing was sent.")
         }
@@ -1377,7 +1377,7 @@ struct MoveRailgunSentence<Head: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .needsFees:
-            Text("A broadcaster takes its fee in WETH or USDC, and Railgun holds neither. Add about $10 of ETH for fees first.")
+            Text("Broadcaster fees need WETH or USDC. Add about $10 of ETH.")
                 .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .done(let words):

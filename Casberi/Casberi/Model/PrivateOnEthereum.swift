@@ -259,12 +259,12 @@ enum PrivateOnEthereum {
     }
 
     static var revertedWords: String {
-        String(localized: "The send didn't go through on Ethereum. Nothing was spent: try again.")
+        String(localized: "Ethereum send failed. Nothing spent. Retry.")
     }
 
     /// A relayed send Ethereum reverted: undo what saying Sent did.
     private static func unsend(tx: String, reverted: (@MainActor (_ tx: String, _ words: String) -> Void)?, announce: Bool, swap: Bool = false) async {
-        let words = swap ? String(localized: "The swap didn't go through on Ethereum. Nothing was spent: try again.") : revertedWords
+        let words = swap ? String(localized: "Ethereum swap failed. Nothing spent. Retry.") : revertedWords
         let back = try? await PrivacyEngine.shared.release(tx: tx)
         privateLog("privateEthereum| reverted | %@ | %d notes back", tx, back?.released ?? -1)
         if let context = SharedStore.live?.mainContext {
@@ -373,12 +373,12 @@ enum PrivateOnEthereum {
                 // A quote with no fee is refused, not waved through (Fable
                 // review 2026-12-19): the relayer would set its own.
                 guard let fee = spend.fee?.feeAmount.map(Self.units) else {
-                    throw YourAccountChain.Failure(message: String(localized: "The relayer asked a fee far above its quote, so nothing was sent. Try again later."))
+                    throw YourAccountChain.Failure(message: String(localized: "Relayer fee far above quote. Nothing sent. Try later."))
                 }
                 let first = firstFee ?? fee
                 firstFee = first
                 guard fee <= Self.units(hex) / 2, fee <= first * 1.5 else {
-                    throw YourAccountChain.Failure(message: String(localized: "The relayer asked a fee far above its quote, so nothing was sent. Try again later."))
+                    throw YourAccountChain.Failure(message: String(localized: "Relayer fee far above quote. Nothing sent. Try later."))
                 }
                 do {
                     await step?(.sending)

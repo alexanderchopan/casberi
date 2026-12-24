@@ -37,9 +37,9 @@ enum ConnectFailure: Equatable {
     func sentence(_ service: String) -> String {
         switch self {
         case .refused:
-            String(localized: "\(service) turned that key down. Check you copied all of it, or make a new one.")
+            String(localized: "\(service) refused that key. Copy all of it, or make a new one.")
         case .missingAccess:
-            String(localized: "\(service) took the key but it can't read enough. Make one with read access.")
+            String(localized: "\(service) took the key, but it needs read access.")
         case .rateLimited:
             String(localized: "\(service) is busy right now. Paste the key again in a minute.")
         case .unreachable:

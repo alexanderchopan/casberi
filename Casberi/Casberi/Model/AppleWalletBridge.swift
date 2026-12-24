@@ -235,12 +235,12 @@ enum AppleWalletBridge {
             switch self {
             case .connected(let n):
                 return n == 0
-                    ? String(localized: "Connected. Nothing to bring in yet — new activity will land here.")
+                    ? String(localized: "Connected. New activity will land here.")
                     : String(localized: "Connected. \(n) in.")
             case .denied:
-                return String(localized: "Access wasn't granted. You can turn it on in Settings › Privacy & Security › Financial Data.")
+                return String(localized: "Turn it on in Settings › Privacy & Security › Financial Data.")
             case .unavailable:
-                return String(localized: "This iPhone can't share financial data. It needs iOS 17.4 or later in the US, or iOS 18.4 or later in the UK.")
+                return String(localized: "Needs iOS 17.4 in the US, or 18.4 in the UK.")
             case .failed(let why):
                 return String(localized: "Couldn't read your Wallet: \(why)")
             }

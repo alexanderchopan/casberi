@@ -210,7 +210,7 @@ enum PriceCommentary {
         //    flat line. True, and materially misleading, which is the exact
         //    class of fluent-wrong-answer this whole type is guarded against.
         if (high - low) / low < quietBand {
-            return String(localized: "Quiet — it hasn't moved more than a percent across this \(window) window.")
+            return String(localized: "Quiet: under 1% across this \(window) window.")
         }
 
         // 3. An extreme, and only when the LAST close really is the extreme —

@@ -1689,8 +1689,8 @@ enum SafeBridge {
                 ?? String(localized: "Executed — \(description) went through")
         } else {
             title = elapsed.map {
-                String(localized: "Replaced after \($0) — \(description) never executed; a rival transaction went through at the same nonce instead")
-            } ?? String(localized: "Replaced — \(description) never executed; a rival transaction went through at the same nonce instead")
+                String(localized: "Replaced after \($0): \(description) never ran; another transaction took its nonce")
+            } ?? String(localized: "Replaced: \(description) never ran; another transaction took its nonce")
         }
         // The closing row opens the same transaction page the pending row did
         // (prd §912): Safe's page states executed or replaced by itself.

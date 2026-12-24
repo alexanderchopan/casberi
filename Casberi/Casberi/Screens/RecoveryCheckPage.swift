@@ -135,7 +135,7 @@ struct RecoveryCheckFigure: View {
             } else {
                 Text(state.running ? "Checking your recovery key" : "Check your recovery key")
                     .dsText(.heading24).foregroundStyle(DS.textPrimary)
-                Text("Face ID unlocks it, it signs a test message on this device, and each network says whether it still accepts it. No fee, nothing sent.")
+                Text("Face ID signs a test message; each network confirms it. No fee.")
                     .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

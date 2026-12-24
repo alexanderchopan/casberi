@@ -88,7 +88,7 @@ struct SafeKeyTray: View {
             if key == .signer {
                 Text("There is no copy and no recovery phrase — this key exists only here. Have another owner swap this address out of the Safe first, or the Safe is one signature short. No undo.")
             } else {
-                Text("The key lives only in this phone's Secure Enclave. Have another owner swap its signer address out of the Safe first, or the Safe is one signature short. No undo.")
+                Text("This key lives only on this phone. Swap it out of the Safe first, or the Safe is one short. No undo.")
             }
         }
     }
@@ -130,16 +130,16 @@ struct SafeKeyTray: View {
 
     /// How it gets into a Safe.
     private var how: String {
-        if key == .enclave { return String(localized: "From your other wallet, add this phone as an owner of the Safe.") }
+        if key == .enclave { return String(localized: "From your other wallet, add this phone as owner.") }
         return needsASafe
-            ? String(localized: "You'll need a Safe to add it to. Make one with your other wallet as the first owner, then add this address as the second.")
-            : String(localized: "Add this address as an owner from your other wallet and set the threshold to 2. Casberi will notice when you have.")
+            ? String(localized: "Make a Safe with your other wallet, then add this address.")
+            : String(localized: "Add this address as owner and set threshold 2.")
     }
 
     /// What having it costs: the page's one explaining sentence.
     private var cost: String {
         key == .signer
             ? String(localized: "No recovery phrase. Add a third owner.")
-            : String(localized: "Kept in the Secure Enclave, so it can't be exported. Your other wallet deploys its signer contract once.")
+            : String(localized: "Secure Enclave, can't be exported. Your other wallet deploys its signer once.")
     }
 }

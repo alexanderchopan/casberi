@@ -320,7 +320,7 @@ struct ImportUpkeepSection: View {
             }
             Button("Keep them", role: .cancel) { }
         } message: {
-            Text("They came from an export, so importing again brings them back.")
+            Text("Importing again brings them back.")
         }
     }
 

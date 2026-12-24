@@ -835,9 +835,9 @@ check("no incident landed never claims a quiet window",
 // NOT THE VERB (2026-08-29): the button one line below is the instruction, and the note
 // carried it too, in a different word ("Name" against the button's "Follow").
 check("the followed note says what the upgrade adds",
-      WalletbeatRoom.note(openOne).contains("where its keys are made"))
+      WalletbeatRoom.note(openOne).contains("see its keys and who sees addresses"))
 check("the followed note before anything lands still names the upgrade",
-      WalletbeatRoom.note(nothingRead).contains("Following the wallet you use"))
+      WalletbeatRoom.note(nothingRead).contains("Follow your wallet"))
 check("the followed note leaves the verb to the button",
       !WalletbeatRoom.note(openOne).contains("Name the wallet apps"))
 
@@ -1312,7 +1312,7 @@ mutate "open must outrank recent" room \
 mutate "the recent window must be reported" room \
   'if news.recent > 0 {' 'if news.recent > 99 {'
 mutate "the followed note must carry the upgrade" room \
-  "Following yours adds where its keys are made, and who sees your addresses" \
+  "Follow yours to see its keys and who sees addresses" \
   "Walletbeat publishes these on their own schedule"
 mutate "a followed room must still attribute" room \
   "Walletbeat's reading, not ours · every wallet they cover" \

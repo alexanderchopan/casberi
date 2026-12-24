@@ -116,13 +116,13 @@ enum BitcoinHD {
         let lower = s.lowercased()
         for prefix in ["xprv", "yprv", "zprv", "tprv", "uprv", "vprv"] where s.contains(prefix) {
             if let payload = firstExtendedKey(in: s, prefix: prefix), payload.count == 78 {
-                return String(localized: "That's a private key, and it can spend. Paste the public one, starting xpub, ypub or zpub.")
+                return String(localized: "That's a private key. Paste the public one: xpub, ypub or zpub.")
             }
         }
         if lower.contains("multi(") || s.hasPrefix("Ypub") || s.hasPrefix("Zpub")
             || lower.hasPrefix("wsh(") {
             if parse(s) == nil {
-                return String(localized: "Multisig accounts aren't read yet. Paste one of its addresses instead.")
+                return String(localized: "Multisig isn't read yet. Paste one of its addresses.")
             }
         }
         for prefix in ["tpub", "upub", "vpub"] where s.contains(prefix) {

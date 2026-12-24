@@ -644,7 +644,7 @@ final class TacitOut {
             case .tooLong: return String(localized: "Tacit took too long. Your TAC stays private. Try again")
             case .notOpen: return String(localized: "Your Tacit account didn't open. Try again")
             case .moreThanCanGo: return String(localized: "More than can go now. Your TAC stays private")
-            case .slowElse: return String(localized: "Still waiting on Tacit's chain. Tacit pays them itself once it lands")
+            case .slowElse: return String(localized: "Waiting on Tacit's chain. Tacit pays on landing")
             }
         }
     }

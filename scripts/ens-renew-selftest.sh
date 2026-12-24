@@ -261,7 +261,7 @@ check("no approval for nothing",
 
 print("the sentence permissionless renewal owes")
 check("a name that isn't yours gets the warning",
-      ENSRenew.ownershipNote(isYours: false)?.lowercased().contains("does not transfer") == true)
+      ENSRenew.ownershipNote(isYours: false)?.lowercased().contains("doesn't transfer") == true)
 check("your own name doesn't", ENSRenew.ownershipNote(isYours: true) == nil)
 
 print("")

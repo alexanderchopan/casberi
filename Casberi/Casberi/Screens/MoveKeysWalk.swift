@@ -155,7 +155,7 @@ struct MoveKeysWalk: View {
             // "Device", not "iPhone": the key opens it on an iPad or a Mac on
             // the same Apple Account too. No "sign in": there is no Casberi
             // login to sign into (§1501).
-            small(String(localized: "If you lose this device, you can open your account on another device."))
+            small(String(localized: "Lose this device, open your account on another."))
         case .signer:
             MoveFlow {
                 MoveWord(String(localized: "A co-signer"))
@@ -179,7 +179,7 @@ struct MoveKeysWalk: View {
                 MoveWord(String(localized: "Require your co-signer"))
                 MoveClause(glue: String(localized: "for every")) { MoveWord(String(localized: "transaction."), ink: DS.moveInk) }
             }
-            small(String(localized: "Activates on your first move. You can turn it off later in Settings. Getting your account back needs it too."))
+            small(String(localized: "Starts on your first move; off in Settings. Recovery needs it."))
         case .roundUps:
             // **THE PAYOFF, NOT THE MECHANISM (prd §1741, user: "save change,
             // earn interest, privately works. i mean it moves to private
@@ -312,7 +312,7 @@ struct MoveKeysWalk: View {
     private static var signerWords: AttributedString {
         var lead = AttributedString(String(localized: "Recommended."))
         lead.foregroundColor = DS.textPrimary
-        return lead + AttributedString(" " + String(localized: "Use another wallet to approve every transaction. Aztec needs it above $100 a day."))
+        return lead + AttributedString(" " + String(localized: "Another wallet approves every transaction. Aztec needs it over $100 a day."))
     }
 
     private func side(_ title: String, _ line: String, _ places: String, yours: Bool) -> some View {
@@ -437,7 +437,7 @@ struct MoveKeysWalk: View {
                 do {
                     try YourAccountRecovery.make(for: account)
                 } catch {
-                    note = String(localized: "iCloud Keychain did not take the key. Add it later in Wallet › Your account.")
+                    note = String(localized: "iCloud Keychain refused the key. Add it in Wallet › Your account.")
                     return
                 }
             }

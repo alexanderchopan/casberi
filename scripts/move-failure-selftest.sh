@@ -33,7 +33,7 @@ func check(_ ok: Bool, _ what: String) { if !ok { print("  ✗ \(what)"); failur
 let before = MoveFailure.words("Tacit is busy", reachedNetwork: false, nothingMoved: false, swap: false)
 check(before == "Tacit is busy. Nothing was sent.", "before the hand-off nothing was sent — got \(before)")
 let after = MoveFailure.words("Couldn't finish", reachedNetwork: true, nothingMoved: false, swap: false)
-check(after.contains("may have gone through") && !after.contains("Nothing was sent"), "after the hand-off it cannot say nothing was sent — got \(after)")
+check(after.contains("may have gone") && !after.lowercased().contains("nothing was sent") && !after.contains("Nothing sent"), "after the hand-off it cannot say nothing was sent — got \(after)")
 let sure = MoveFailure.words("No bundler answered on Base", reachedNetwork: true, nothingMoved: true, swap: false)
 check(sure == "No bundler answered on Base. Nothing was sent.", "a caller that knows says nothing was sent — got \(sure)")
 let said = "Gas rose while it was paid. Nothing was sent. Try again."

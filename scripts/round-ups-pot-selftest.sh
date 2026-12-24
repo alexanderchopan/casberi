@@ -158,7 +158,7 @@ let goes = "Round-ups moves to your private balance at $10."
 check(line(0) == goes, "an empty Round-ups does not say where it goes")
 check(line(6.2) == goes + " You have $6.20, $3.80 to go.", "the line does not say what you have and what is left")
 check(line(10.02) == goes + " You have $10.02, almost there.", "the pool's cents read as nothing or less to go")
-let ready = "You have $14.17, enough to move to your private balance. It goes with your next send on Base."
+let ready = "$14.17 can turn private with your next Base send."
 check(line(14.17) == ready && line(14.17, stayed: P.waitsForBase) == ready, "a move that waits for Base is said twice")
 check(line(14.17, stayed: "Ethereum did not answer") == ready + " Last try: Ethereum did not answer.", "a move that did not happen does not say why")
 check(!line(6.2, masked: true).contains("6.20") && !line(14.17, masked: true).contains("14.17"), "hidden balances are said in the line")

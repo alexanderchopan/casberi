@@ -231,7 +231,7 @@ mutate "shows() lets a single scope draw a control" \
 # mutation that changes nothing proves nothing. The two mutations above hold
 # the row to one.
 mutate "an empty page left with nothing to say — the dead control this ruling depends on avoiding" \
-  's/An address made to look like yours, a fake token or a fake transfer\./ /'
+  's/Lookalike addresses, fake tokens, fake transfers\./ /'
 mutate "a door dropped from Home's row, its page unreachable (prd §1480)" \
   's/\.permissions, \.threats\]/.permissions]/'
 mutate "what you follow is named Accounts again, beside Holdings' Accounts (prd §1480)" \

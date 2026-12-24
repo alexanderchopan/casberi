@@ -112,7 +112,7 @@ enum YourAccountMessage {
             throw error
         }
         guard SafeWebAuthn.isMagic(answer) else {
-            throw Failure(message: String(localized: "Your account on \(net.name) did not accept its own signature, so nothing was signed"))
+            throw Failure(message: String(localized: "Your account on \(net.name) rejected its own signature. Nothing signed"))
         }
         return signature
     }

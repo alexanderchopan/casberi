@@ -34,7 +34,7 @@ struct StarfishLinkSheet: View {
                 if let gift, let coSigner { Task { await starfish.takeGiftBack(gift, coSigner: coSigner) } }
             }
         } message: {
-            Text("It goes back to your Starfish balance, less Starfish's fee, and the link stops working.")
+            Text("Returns to Starfish less its fee. The link stops.")
         }
     }
 

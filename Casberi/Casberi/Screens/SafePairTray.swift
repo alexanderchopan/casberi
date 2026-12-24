@@ -28,7 +28,7 @@ struct SafePairTray: View {
                         }
                     }
                 }
-                DSFootnote("In the Safe app, connect by WalletConnect and paste the link here. It can ask for Safe transactions, statements and recoveries only.")
+                DSFootnote("In Safe, pick WalletConnect and paste the link. Safe requests only.")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }

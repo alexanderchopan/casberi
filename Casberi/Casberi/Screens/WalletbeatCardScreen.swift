@@ -180,8 +180,8 @@ struct WalletbeatReportCard: View {
 				? String(localized: "Walletbeat hasn't rated this wallet yet")
 				: String(localized: "Walletbeat has barely started on this wallet")),
 			words: Text(counts.judged == 0
-				? String(localized: "It's listed, and none of its \(counts.applicable) checks has been judged. That's an absence of information, not a clean bill of health.")
-				: String(localized: "Only \(counts.judged) of \(counts.applicable) checks are judged, which is too few to compare against another wallet.")),
+				? String(localized: "Listed, none of \(counts.applicable) checks judged. Not a clean bill.")
+				: String(localized: "Only \(counts.judged) of \(counts.applicable) checks judged, too few to compare.")),
 			scale: .list(rows: 3))
 		.padding(DS.Space.s4)
 	}

@@ -134,21 +134,21 @@ struct AccountDetailSheet: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Your things, voice recordings, and photo — \(DS.device) and iCloud. Your app connections and keys stay. No undo.")
+            Text("Things, recordings and photo, on \(DS.device) and iCloud. Connections and keys stay. No undo.")
         }
         .confirmationDialog("Delete this phone's signing key?",
                             isPresented: $confirmDeleteSigner, titleVisibility: .visible) {
             Button("Delete the key", role: .destructive) { deleteResult = Self.deleteSigner() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("There is no copy and no recovery phrase — this key exists only here. Have another owner swap this address out of the Safe first, or the Safe is one signature short. No undo.")
+            Text("No copy, no recovery phrase. Swap this address out of the Safe first, or it's a signature short. No undo.")
         }
         .confirmationDialog("Delete Casberi's access?",
                             isPresented: $confirmDeleteAccess, titleVisibility: .visible) {
             Button("Delete all access", role: .destructive) { deleteResult = Self.deleteAccess(store) }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Every token, key, and mail password held here — connected apps stop syncing and paired clients disconnect. Your things stay.\n\nPhotos and Calendar access is the system's; revoke those in \(DS.settingsAppName). No undo.")
+            Text("All tokens, keys and mail passwords here. Apps stop syncing; things stay.\n\nRevoke Photos and Calendar in \(DS.settingsAppName). No undo.")
         }
     }
 
@@ -910,9 +910,9 @@ struct AccountDetailSheet: View {
             db.delete(withRecordZoneID: zone) { _, error in
                 Task { @MainActor in
                     if let error, (error as? CKError)?.code != .zoneNotFound {
-                        say(String(localized: "Deleted here. The iCloud copy couldn't be cleared — check your connection and try again."))
+                        say(String(localized: "Deleted here; iCloud copy remains. Check connection and retry."))
                     } else {
-                        say(String(localized: "Things deleted — \(DS.device) and iCloud. Your connections and keys stayed."))
+                        say(String(localized: "Deleted on \(DS.device) and iCloud. Connections and keys stayed."))
                         // A remembered sync error/success now describes a
                         // corpus that no longer exists — clear it with the
                         // zone rather than let it read as current.

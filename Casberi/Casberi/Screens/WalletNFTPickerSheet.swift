@@ -98,7 +98,7 @@ struct WalletNFTPickerSheet: View {
         // API 400s there, so it is not a chain we looked at and found
         // nothing on, and listing it would claim a read we never made.
         DSEmptyState(headline: DSProse.text("Nothing to show yet"),
-                     words: Text(String(localized: "No collections were found on Ethereum, Base, Arbitrum, Optimism, Polygon, Monad or Robinhood.")))
+                     words: Text(String(localized: "No collections on any supported network.")))
             .padding(.top, DS.Space.s4)
     }
 

@@ -142,9 +142,9 @@ enum L2beatWatch {
 			proof: proof,
 			can: [
 				count > 0
-					? String(localized: "Reads ETHBEAT's public risk assessment for the chains you name.")
-					: String(localized: "Reads the incidents ETHBEAT has recorded across every chain it covers."),
-				String(localized: "Read-only — no account, no key, and nothing about you is sent."),
+					? String(localized: "ETHBEAT's risk assessment for chains you name.")
+					: String(localized: "ETHBEAT's recorded incidents, every chain."),
+				String(localized: "Read-only. No account or key; nothing about you is sent."),
 			]
 		)
 	}

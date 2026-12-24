@@ -72,7 +72,7 @@ struct PrivateSendStepsTests {
         s.fail("Couldn't finish")
         let run = try #require(s.run)
         #expect(run.reachedNetwork)
-        #expect(run.reason == "Couldn't finish. It may have gone through: check Transactions before trying again.")
+        #expect(run.reason == "Couldn't finish. It may have gone: check Transactions first.")
     }
 
     @Test func aSignedMoveInTakesSigningNotProving() throws {

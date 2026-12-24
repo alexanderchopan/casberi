@@ -293,7 +293,7 @@ private struct AcornsLoginWKWebView: UIViewRepresentable {
 
         private func report(_ error: Error) {
             guard !captured, !isCancellation(error) else { return }
-            fail(String(localized: "Couldn't reach Acorns' sign-in — check your connection and tap Try again."))
+            fail(String(localized: "Can't reach Acorns sign-in. Check connection and Try again."))
         }
 
         private func isCancellation(_ error: Error) -> Bool {
@@ -341,7 +341,7 @@ private struct AcornsLoginWKWebView: UIViewRepresentable {
                     } else if Date().timeIntervalSince(self.startedAt) > Self.absoluteBound {
                         // The watchdog: signed in or not, this view has waited
                         // long enough to say something rather than spin.
-                        self.fail(String(localized: "Casberi couldn't read a session from Acorns. If you're signed in, nothing is wrong with your account — tap Try again."))
+                        self.fail(String(localized: "No Acorns session read. Signed in? Your account is fine. Try again."))
                     }
                     return
                 }

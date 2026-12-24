@@ -51,10 +51,10 @@ enum MoneyPlate {
         let privateEarns: String
         if let rate = AaveLend.rateOnly(privateRate) {
             privateEarns = privateFee.map {
-                String(localized: "At \(target) it moves to your private balance, where it earns \(rate) after Privacy Pools keeps \($0)% of the interest.")
+                String(localized: "At \(target) it turns private, earning \(rate) after a \($0)% Privacy Pools cut.")
             } ?? String(localized: "At \(target) it moves to your private balance, where it earns \(rate).")
         } else {
-            privateEarns = String(localized: "At \(target) it moves to your private balance, where it keeps earning.")
+            privateEarns = String(localized: "At \(target) it turns private and keeps earning.")
         }
         return publicEarns + " " + privateEarns
     }

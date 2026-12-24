@@ -162,14 +162,14 @@ struct WalletbeatRoom: Equatable {
 		}
 		let examined = room.examined
 		if examined == 0 {
-			return String(localized: "Walletbeat lists these wallets but has judged almost nothing about them so far.")
+			return String(localized: "Walletbeat has barely judged these wallets.")
 		}
 		if examined == room.total {
 			return room.total == 1
 				? String(localized: "Rated in depth, attribute by attribute.")
 				: String(localized: "All \(room.total) rated in depth, attribute by attribute.")
 		}
-		return String(localized: "\(examined) of \(room.total) rated in depth; the rest Walletbeat has barely examined.")
+		return String(localized: "\(examined) of \(room.total) rated in depth.")
 	}
 
 	/// The row's own sub-line. Walletbeat's sentence verbatim where there is one, and our
@@ -235,9 +235,9 @@ struct WalletbeatRoom: Equatable {
 	/// the note spends its whole line on what following does not cover.
 	static func newsNote(_ room: WalletbeatRoom) -> String {
 		guard let news = room.news, news.total > 0 else {
-			return String(localized: "Security incidents arrive here. Following the wallet you use adds a review of it too.")
+			return String(localized: "Incidents arrive here. Follow your wallet for its review.")
 		}
-		return String(localized: "\(news.total) landed so far. Following yours adds where its keys are made, and who sees your addresses.")
+		return String(localized: "\(news.total) so far. Follow yours to see its keys and who sees addresses.")
 	}
 
 	/// What the room's one button says.

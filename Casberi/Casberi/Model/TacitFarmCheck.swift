@@ -46,7 +46,7 @@ enum TacitFarmCheck {
         guard let asked = amount(value), let shown = amount(quoted), shown > 0 else {
             return String(localized: "Tacit's transaction could not be read, so nothing was sent")
         }
-        guard asked <= shown + shown / slack else { return String(localized: "The pool moved: it now asks more ETH than you were shown. Nothing was sent") }
+        guard asked <= shown + shown / slack else { return String(localized: "The pool moved and wants more ETH. Nothing sent") }
         return nil
     }
 }

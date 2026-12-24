@@ -258,9 +258,9 @@ enum SimpleFINConnect {
     static func sentence(_ outcome: Outcome) -> String? {
         switch outcome {
         case .connected:   nil
-        case .notAToken:   String(localized: "That isn't a SimpleFIN Setup Token. Copy the whole token from SimpleFIN Bridge.")
-        case .used:        String(localized: "That token was already claimed. If you didn't claim it, turn it off at SimpleFIN Bridge, then make a new one.")
-        case .refused:     String(localized: "SimpleFIN refused that connection. Make a new Setup Token and paste it here.")
+        case .notAToken:   String(localized: "Not a Setup Token. Copy the whole one from SimpleFIN.")
+        case .used:        String(localized: "Token already claimed. Not you? Disable it at SimpleFIN, then make a new one.")
+        case .refused:     String(localized: "SimpleFIN refused. Paste a new Setup Token.")
         case .unreachable: String(localized: "Couldn't reach SimpleFIN — check your connection.")
         }
     }
@@ -437,8 +437,8 @@ enum SimpleFINIngest {
     static func failure(_ status: Int) -> String {
         switch status {
         case 0:   String(localized: "Couldn't reach SimpleFIN — check your connection.")
-        case 402: String(localized: "Your SimpleFIN subscription has lapsed. Renew it at SimpleFIN Bridge and this reads again.")
-        case 403: String(localized: "SimpleFIN no longer accepts this connection. It may have been turned off at SimpleFIN Bridge; make a new Setup Token to connect again.")
+        case 402: String(localized: "SimpleFIN subscription lapsed. Renew it to keep reading.")
+        case 403: String(localized: "SimpleFIN dropped this connection. Paste a new Setup Token.")
         default:  String(localized: "SimpleFIN didn't answer as expected (\(status)).")
         }
     }

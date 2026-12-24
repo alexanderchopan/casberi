@@ -88,7 +88,7 @@ enum WalletSeatStanding {
     static func line(id: String, watched: Int, seen: Int) -> String? {
         guard let seat = seat(id: id) else { return nil }
         if watched <= 0 {
-            return String(localized: "Found automatically. Follow an address that holds \(article(seat.thing)) and it lands here.")
+            return String(localized: "Follow an address holding \(article(seat.thing)) and it lands here.")
         }
         // Belt to `WalletSeatEvidence.count(in:)`'s braces: a mark can outlive
         // its watch, and "seen at 9 of 7 addresses" is the kind of sentence

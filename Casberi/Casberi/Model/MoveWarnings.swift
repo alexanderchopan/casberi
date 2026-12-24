@@ -86,9 +86,9 @@ enum MoveWarnings {
         case .lookalike(let real, let name, let paid):
             if let name { return String(localized: "Looks like \(name)'s — check it") }
             if let paid {
-                return String(localized: "Looks like \(short(real)), which you paid on \(day(paid)). They differ in the middle. Check it.")
+                return String(localized: "Looks like \(short(real)), paid \(day(paid)). The middle differs. Check it.")
             }
-            return String(localized: "Looks like \(short(real)), one of yours. They differ in the middle. Check it.")
+            return String(localized: "Looks like yours, \(short(real)). The middle differs. Check it.")
         case .contract(let token, let unverified, let ageDays, let neverUsed):
             return contractLine(token: token, unverified: unverified, ageDays: ageDays, neverUsed: neverUsed) ?? ""
         case .firstSend:

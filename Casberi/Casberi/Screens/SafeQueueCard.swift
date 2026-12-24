@@ -345,7 +345,7 @@ struct SafeSignBlock: View {
             if ready.standing.hasNoSpareOwner {
                 Text(verbatim: ready.addsASpareOwner
                      ? String(localized: "This is the fix — the Safe gets an owner to spare.")
-                     : String(localized: "This Safe needs every owner it has. If this phone goes, it can't be signed for again — or repaired."))
+                     : String(localized: "This Safe needs every owner. Lose this phone and it's locked for good."))
                     .dsText(.subhead15)
                     .foregroundStyle(ready.addsASpareOwner ? DS.confirmInk : DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -400,7 +400,7 @@ struct SafeSignBlock: View {
         // uninformative refusal this pass exists to end.
         if case .batch(let calls) = ready.reading {
             guard !calls.isEmpty else {
-                return String(localized: "A batch of several calls. Casberi couldn't read the batch itself — open it in your Safe app before signing.")
+                return String(localized: "Unread batch. Open it in Safe before signing.")
             }
             let unreadable = calls.filter { !$0.reading.isFullyReadable }.count
             let head = calls.count == 1
@@ -408,8 +408,8 @@ struct SafeSignBlock: View {
                 : String(localized: "A batch of \(calls.count) calls.")
             guard unreadable > 0 else { return head }
             return unreadable == 1
-                ? head + " " + String(localized: "Casberi couldn't read 1 of them — check it in your Safe app before signing.")
-                : head + " " + String(localized: "Casberi couldn't read \(unreadable) of them — check them in your Safe app before signing.")
+                ? head + " " + String(localized: "1 call unread. Check it in Safe before signing.")
+                : head + " " + String(localized: "\(unreadable) calls unread. Check them in Safe before signing.")
         }
         return sentence(for: ready.reading, to: ready.tx.to,
                         value: ready.tx.value, hash: ready.safeTxHash)
@@ -464,8 +464,8 @@ struct SafeSignBlock: View {
                 if calls.count > Self.batchDrawCap {
                     let hidden = calls.count - Self.batchDrawCap
                     Text(verbatim: hidden == 1
-                         ? String(localized: "1 more call isn't shown here. Open it in your Safe app before signing.")
-                         : String(localized: "\(hidden) more calls aren't shown here. Open them in your Safe app before signing."))
+                         ? String(localized: "1 more call hidden. Open it in Safe before signing.")
+                         : String(localized: "\(hidden) more calls hidden. Open them in Safe before signing."))
                         .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -516,7 +516,7 @@ struct SafeSignBlock: View {
         case .send:
             return String(localized: "Sends \(value) wei to \(WalletStore.shortAddress(to)).")
         case .rejection:
-            return String(localized: "Cancels whatever else is proposed at this position. Moves nothing.")
+            return String(localized: "Cancels anything else at this position. Moves nothing.")
         case .erc20Transfer(let recipient, let amount):
             return String(localized: "Transfers \(amount) base units of \(WalletStore.shortAddress(to)) to \(WalletStore.shortAddress(recipient)).")
         case .erc20Approve(let spender, let amount):
@@ -548,13 +548,13 @@ struct SafeSignBlock: View {
         case .setGuard(let guardAddress):
             return String(localized: "Puts \(WalletStore.shortAddress(guardAddress)) in front of every transaction.")
         case .setFallbackHandler(let handler):
-            return String(localized: "Makes \(WalletStore.shortAddress(handler)) answer every call this Safe doesn't — signature checks included.")
+            return String(localized: "Makes \(WalletStore.shortAddress(handler)) answer all other calls, signature checks included.")
         case .changeMasterCopy(let code):
-            return String(localized: "Replaces this Safe's own code with \(WalletStore.shortAddress(code))'s — after this, the Safe does what that code says.")
+            return String(localized: "Replaces this Safe's code with \(WalletStore.shortAddress(code))'s.")
         case .delegateCall(let target):
             // The top-level twin of the batch row's warning (prd §1249),
             // with the target named, because it is the whole reading.
-            return String(localized: "Runs another contract's code as the Safe (\(WalletStore.shortAddress(target))) — it can change the owners.")
+            return String(localized: "Runs other code as the Safe (\(WalletStore.shortAddress(target))); it can change owners.")
         case .batch(let calls):
             // Reached only for a batch NESTED inside a batch — the outer one
             // is answered by `reading(_:)` above, which draws the list. A
@@ -562,7 +562,7 @@ struct SafeSignBlock: View {
             // flattened into the parent's numbering: the positions a person
             // is matching against their Safe app are the outer ones.
             guard !calls.isEmpty else {
-                return String(localized: "A batch inside this batch, which Casberi couldn't read. Open it in your Safe app.")
+                return String(localized: "Unread batch inside a batch. Open it in Safe.")
             }
             return calls.count == 1
                 ? String(localized: "A batch of 1 call inside this one.")
@@ -672,30 +672,30 @@ struct SafeSignBlock: View {
         case .noKey, .nothingToDo:
             return nil
         case .chainUnsupported:
-            return String(localized: "Casberi can't sign on this chain — it can't re-check the hash against the Safe there, and it won't sign one it worked out alone.")
+            return String(localized: "Can't re-check the Safe on this chain, and won't sign unchecked.")
         case .thresholdTooLow(let threshold):
-            return String(localized: "This Safe executes on \(threshold) signature, so signing here would let one key spend on its own. Raise the threshold to 2 first.")
+            return String(localized: "This Safe needs \(threshold) signature, so this key could spend alone. Set 2 first.")
         case .notAnOwner:
-            return String(localized: "This phone isn't an owner of this Safe yet. Add its address from your other wallet.")
+            return String(localized: "Not an owner yet. Add this address from your other wallet.")
         case .chainUnreadable:
-            return String(localized: "Couldn't reach the chain to re-check this transaction, so Casberi won't sign it. Try again in a moment.")
+            return String(localized: "Couldn't re-check on-chain. Retry.")
         case .proposalUnreadable:
             return String(localized: "Couldn't read this proposal well enough to sign it.")
         case .serviceThrottled(let until):
             // No "Try again": the gate answers every retry the same way until
             // the reset, so the door would be a control that cannot work.
             guard let until else {
-                return String(localized: "Safe paused reads right now, so Casberi couldn't check this transaction before signing.")
+                return String(localized: "Safe paused reads; not checked.")
             }
-            return String(localized: "Safe paused reads until \(until.formatted(date: .abbreviated, time: .shortened)), so Casberi couldn't check this transaction before signing.")
+            return String(localized: "Safe paused reads until \(until.formatted(date: .abbreviated, time: .shortened)); not checked.")
         case .hashMismatch, .serviceHashMismatch, .requesterHashMismatch:
-            return String(localized: "The Safe's own hash for this transaction doesn't match what Casberi worked out. Don't sign this anywhere until you know why.")
+            return String(localized: "The Safe's hash doesn't match Casberi's. Sign it nowhere until you know why.")
         case .signerNotDeployed:
             return String(localized: "This phone's key isn't set up on the Safe yet. Finish it from your other wallet first.")
         case .signatureNotAccepted:
             return String(localized: "The Safe didn't accept this phone's signature.")
         case .paysRefund:
-            return String(localized: "This transaction would pay a gas refund out of the Safe, so Casberi won't sign it. Propose it again from your Safe app.")
+            return String(localized: "This pays a gas refund from the Safe. Propose it again from Safe.")
         }
     }
 
@@ -764,7 +764,7 @@ struct SafeSignBlock: View {
         case .missing:
             return String(localized: "This phone has no signing key.")
         case .selfCheck:
-            return String(localized: "The signature didn't come back as this phone's address, so Casberi threw it away.")
+            return String(localized: "Signature wasn't this phone's. Discarded.")
         default:
             return String(localized: "Couldn't sign on this device.")
         }

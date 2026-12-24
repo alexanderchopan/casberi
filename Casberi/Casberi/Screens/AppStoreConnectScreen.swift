@@ -225,7 +225,7 @@ struct AppStoreConnectScreen: View {
               data.count <= 64_000,
               let text = String(data: data, encoding: .utf8),
               ASCJWT.normalizedPEM(text) != nil else {
-            fail(String(localized: "That file isn't a private key. Choose the AuthKey_….p8 Apple gave you when you created the key."))
+            fail(String(localized: "Not a private key. Choose Apple's AuthKey_….p8."))
             return
         }
         keyField = text
@@ -350,12 +350,12 @@ struct AppStoreConnectScreen: View {
         guard let pem = ASCJWT.normalizedPEM(keyField) else {
             fail(keyField.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                  ? String(localized: "Choose the .p8 file Apple gave you, or paste its contents.")
-                 : String(localized: "That doesn't look like a .p8 private key. Choose the file itself, or paste all of it including the BEGIN and END lines."))
+                 : String(localized: "Not a .p8 key. Choose the file, or paste it with BEGIN and END lines."))
             return
         }
         let keyID = keyIDField.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !keyID.isEmpty else {
-            fail(String(localized: "Apple needs the Key ID too — it's the ten characters printed beside the key you downloaded."))
+            fail(String(localized: "Add the Key ID: ten characters beside your key."))
             return
         }
         connecting = true
@@ -386,13 +386,13 @@ struct AppStoreConnectScreen: View {
             // is completely invisible from a 401, which is why it gets named
             // rather than folded into "check the key".
             case .unreadableKey:
-                undo(String(localized: "Apple couldn't read that key. Check it's the .p8 this Key ID names, and that it arrived whole."))
+                undo(String(localized: "Apple couldn't read it. Check the Key ID matches and the file is whole."))
             case .refused:
                 undo(issuerField.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                     ? String(localized: "Apple refused that key. If it belongs to a team rather than to you personally, it needs the Issuer ID from the same page.")
-                     : String(localized: "Apple refused that key. Check the Key ID and Issuer ID — and if this is an individual key rather than a team's, leave the Issuer ID empty."))
+                     ? String(localized: "Refused. A team key also needs the Issuer ID.")
+                     : String(localized: "Refused. Check both IDs. Individual keys have no Issuer ID."))
             case .noApps:
-                undo(String(localized: "That key works, but it can't see any apps. Give it a role with access to yours — Developer is enough."))
+                undo(String(localized: "The key sees no apps. Give it Developer access."))
             case .unreachable:
                 undo(String(localized: "Couldn't reach App Store Connect — check your connection."))
             }

@@ -198,13 +198,13 @@ final class StarfishReceive {
         let worth = paid.filter { $0.held > tipMost + feeMost }
         guard !worth.isEmpty else {
             guard let again = paid.first(where: { choice == nil || $0.rewards == choice }) else { return false }
-            short = String(localized: "Too little \(symbol) arrived to pay the fees. Send more to the same address")
+            short = String(localized: "Too little \(symbol) for fees. Send more to this address")
             phase = .ready(address: again.address, rewards: again.rewards)
             return true
         }
         let into = worth.reduce(0) { $0 + $1.held }
         if let room = TacitEngineWire.tac(roomHex).map({ NSDecimalNumber(decimal: $0).doubleValue }), into > room {
-            phase = .failed(String(localized: "Starfish has room for \(TacitStarfish.amountText(room, symbol)) right now. Your money waits at its address"))
+            phase = .failed(String(localized: "Starfish has room for \(TacitStarfish.amountText(room, symbol)). Your money waits at its address"))
             return true
         }
         due = worth.map { Due(n: $0.n, maxTip: maxTip, maxFee: maxFee, arrives: $0.held - tipMost - feeMost) }
@@ -313,9 +313,9 @@ final class StarfishReceive {
         if let f = error as? TacitEngineWire.Failure {
             switch f.name {
             case "RelayMore": return String(localized: "The relay's fee went up. Review it again")
-            case "RelayNo": return String(localized: "Tacit's relay didn't take it. Your money is still at its address")
+            case "RelayNo": return String(localized: "Tacit's relay refused. Your money is still at its address")
             case "BoxEmpty": return String(localized: "Nothing is waiting there now")
-            case "Rewards": return String(localized: "Tacit's rewards didn't answer. Try again, or turn rewards off")
+            case "Rewards": return String(localized: "Tacit rewards didn't answer. Retry, or turn them off")
             default: break
             }
             if f.message.contains("more than this page pays") { return String(localized: "Starfish's fee went up. Review it again") }

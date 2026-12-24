@@ -422,7 +422,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
             // then run it again (prd §1700l item 10).
             if let toppedUp = await topUp(signer: signer, value: value, host: host) { return toppedUp }
             guard await runsFrom(tx) else {
-                let why = String(localized: "This would fail on Ethereum from your co-signer (\(AddressTail.short(signer))), so nothing was sent.")
+                let why = String(localized: "This would fail from your co-signer (\(AddressTail.short(signer))). Nothing sent.")
                 failed = why
                 return .error(code: -32603, message: why)
             }
@@ -482,7 +482,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
                 reason: String(localized: "Move ETH to your co-signer"),
                 signer: { SignerRequestSheet.coSigner(owner: $0, chainId: YourAccountOp.ethereum.chainId) }) { _ in }
             guard case .landed = sent.outcome else {
-                let why = String(localized: "The ETH for your co-signer is on its way. Try again once it lands.")
+                let why = String(localized: "ETH for your co-signer is coming. Retry once it lands.")
                 failed = why
                 return .error(code: -32603, message: why)
             }
@@ -683,7 +683,7 @@ struct AztecBrowserView: View {
                     Text("\(Text(verbatim: model.host)) refuses connections through Tor, so it was not opened")
                         .dsText(.heading24).foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    DSFootnote("Opening it in your own browser goes without Tor: the site sees your IP address, and your account's address once you connect it there. That is yours to choose.")
+                    DSFootnote("Your own browser skips Tor: the site sees your IP, and your address once connected.")
                     DSCopyRow(value: model.link, label: "Copy link", sensitive: false)
                 }
                 .padding(DS.Space.s6)
@@ -699,7 +699,7 @@ struct AztecBrowserView: View {
             }
             if let above { above }
             if showsTacitWay {
-                Text("On Tacit's site, tap Sign in, then Connect a wallet, then Casberi")
+                Text("On Tacit's site: Sign in, Connect a wallet, Casberi")
                     .dsText(.subhead15).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)

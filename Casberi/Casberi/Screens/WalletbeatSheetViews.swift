@@ -197,7 +197,7 @@ struct WalletbeatIncidentHead: View {
 	/// Provenance said, never implied.
 	@ViewBuilder
 	private func stamp(_ facts: WalletbeatIncidentFacts?) -> some View {
-		Text(String(localized: "Published \(Self.day.string(from: facts?.publishedAt ?? thing.capturedAt)) · From Walletbeat, an open registry of wallet practices"))
+		Text(String(localized: "\(Self.day.string(from: facts?.publishedAt ?? thing.capturedAt)) · Walletbeat, an open registry"))
 			.dsText(.label15)
 			.foregroundStyle(DS.textTertiary)
 			.fixedSize(horizontal: false, vertical: true)

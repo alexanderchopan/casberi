@@ -90,11 +90,11 @@ struct SignerRequestSheet: View {
     }
 
     @ViewBuilder private func pairing(_ url: URL) -> some View {
-                Text(ask.reads ? String(localized: "Pick the wallet to follow. Casberi sees its address and can't move anything.") : onPhone
+                Text(ask.reads ? String(localized: "Casberi sees the address and can't move anything.") : onPhone
                      ? (signer.map { String(localized: "Approve in the wallet holding \(AddressTail.short($0, wholeUpTo: 4)).") }
                         ?? String(localized: "Approve twice in the wallet you want: connect, then sign."))
                      : (signer.map { String(localized: "Scan with \(AddressTail.short($0, wholeUpTo: 4)) in its wallet, then approve.") }
-                        ?? String(localized: "Scan with the wallet you want, then approve twice: connect, then sign.")))
+                        ?? String(localized: "Scan, then approve twice: connect, then sign.")))
                     .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -169,7 +169,7 @@ struct SignerRequestSheet: View {
             }
         }
         if copiedInstead {
-            Text("No wallet here opens it: the link is copied, paste it in yours.")
+            Text("No wallet opens it. Link copied: paste it in yours.")
                 .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -358,7 +358,7 @@ struct SignerRequestSheet: View {
     /// The words for a proof that failed, or nil for any other failure.
     static func proofWords(_ error: Error) -> String? {
         switch error as? YourAccountSignerLink.Failure {
-        case .notProven?: String(localized: "That wallet could not sign for this address, so it was not added")
+        case .notProven?: String(localized: "That wallet couldn't sign, so not added")
         case .notTheSigner?: String(localized: "That wallet connected as another address")
         case .refused?: String(localized: "Your wallet declined to sign, so nothing was added")
         default: nil
