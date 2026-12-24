@@ -202,12 +202,10 @@ struct AvatarDoor: View {
     }
 }
 
-/// **YOU: YOUR PHOTO, OR THE APP ICON (user, 2026-09-26: "should we make the
-/// fab default to be the octopus logo until someone changes the avatar so
-/// it's not the empty contacts glyph?").** The face opens the rooms tray
-/// (§930), not a profile, so the empty contact glyph said the wrong thing and
-/// read as unfinished. Until a photo is set it is the app's own mark; the
-/// tray's You row wears the same face, so the button and the row agree.
+/// **YOU: YOUR PHOTO, OR A PLAIN PERSON (owner, 2026-12-23: "not be the
+/// casberi mark at all ever … just a plain contact / person glyph").** The
+/// app's mark stood here until you picked a photo (2026-09-26, when the face
+/// opened the rooms tray): it is the app's face, never yours.
 struct YouFace: View {
     let size: CGFloat
 
@@ -218,10 +216,12 @@ struct YouFace: View {
                 .frame(width: size, height: size)
                 .clipShape(Circle())
         } else {
-            // The app icon itself, as the home screen shows it (prd §1708
-            // item 6, user: "the 'library' default icon should be the new app
-            // icon too").
-            CasberiAppIcon(size: size)
+            Circle().fill(DS.fillStrong)
+                .frame(width: size, height: size)
+                .overlay {
+                    Image(systemName: "person.fill").dsMarkGlyph(size)
+                        .foregroundStyle(DS.textPrimary)
+                }
         }
     }
 }

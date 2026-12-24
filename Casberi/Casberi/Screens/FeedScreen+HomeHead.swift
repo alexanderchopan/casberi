@@ -394,10 +394,9 @@ extension FeedScreen {
                 let lens: HoldingsLens = side == nil ? .all : HoldingsFold.shared.lens
                 HomeArrivalBalance(balanceUSD: balance, side: side, lens: lens, mask: mask, sendAt: sending?.at,
                                    line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance),
-                                   stamp: homeStatus.map { homeStamp($0.asOf, readingNow: $0.reading) },
-                                   // **THE BALANCE ALONE (owner, 2026-12-23).** No day's
-                                   // change under it: Watchlist says what prices did.
-                                   face: AnyView(homeFace))
+                                   stamp: homeStatus.map { homeStamp($0.asOf, readingNow: $0.reading) })
+                // **THE BALANCE ALONE (owner, 2026-12-23).** No day's change
+                // under it: Watchlist says what prices did.
                 .frame(maxWidth: .infinity, alignment: .leading)
                 homeUncountedLine
                 // **PROVEN, ON HOME (spec item 11).** Move and Holdings said
@@ -449,7 +448,6 @@ extension FeedScreen {
                         Text(verbatim: words)
                             .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                             .lineLimit(2).multilineTextAlignment(.trailing)
-                        homeFace
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -471,34 +469,10 @@ extension FeedScreen {
 
     /// The balance at zero: private money counts (a new account can be paid
     /// privately first); no day beside it, since nothing has moved (§83).
-    /// **SETTINGS IS YOUR ACCOUNT'S FACE, IN THE CARD'S CORNER (owner,
-    /// 2026-12-21: "we want our design to evoke messages … in the card seems
-    /// natural").** Messages keeps the bottom for the composer and your face
-    /// up top; the card's corner is Home's top. It stood as a word in the +,
-    /// among things you add. None until the account is set up: its setup is
-    /// the start's own door.
-    @ViewBuilder var homeFace: some View {
-        if let yours = YourAccountDemo.shownAddress, !homeSetupPending {
-            Button {
-                DSHaptic.selection()
-                homeOpen(.yourAccount)
-            } label: {
-                WalletFace(address: yours, size: DS.Face.row, circular: true)
-                    .dsTapTarget(Circle())
-            }
-            .buttonStyle(PressSpring())
-            .accessibilityLabel(Text(verbatim: WalletSection.yourAccount.label))
-        }
-    }
-
+    /// **NOTHING STANDS BESIDE THE BALANCE (owner, 2026-12-23: "it competes
+    /// with the balances").** Your face was here and opened Settings, a
+    /// second door on a card that is one figure; Settings is the +'s.
     func homeZeroBalance(mask: String?) -> some View {
-        HStack(alignment: .top, spacing: DS.Space.s2) {
-            homeZeroFigure(mask: mask)
-            homeFace
-        }
-    }
-
-    private func homeZeroFigure(mask: String?) -> some View {
         let hidden = walletShowsPrivatePlaces ? homePrivatePlaces.reduce(0) { $0 + ($1.usd ?? 0) } : 0
         return Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
             .dsText(.price104)
@@ -716,7 +690,7 @@ extension FeedScreen {
 
     /// Your account was made for you and its walk has not been taken.
     var homeSetupPending: Bool {
-        YourAccountDemo.shownAddress.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
+        SettingsStanding.setupPending(chrome)
     }
 
     /// **THE FIRST RUN (prd §1847).** No account of yours is set up and the
@@ -1388,7 +1362,7 @@ extension FeedScreen {
     /// What the + adds, in its tray's order. **THE SAME LIST EVERY TIME
     /// (owner, 2026-12-20).** A bubble that left once all was set up read as
     /// a to-do you could not dismiss; Tacit alone goes once yours is added.
-    /// The account's two (goal, Round-ups) wait for an account.
+    /// Savings waits for an account.
     var homeAddable: [HomeAddItem] {
         let account = YourAccountDemo.shownAddress != nil
         return HomeAddItem.allCases.filter { item in
@@ -1397,7 +1371,7 @@ extension FeedScreen {
             // co-signer it led to "your account needs a co-signer first".
             case .tacit: !bridges.bridges.contains { $0.name == TacitAccount.name && $0.status != .paused }
                 && !YourAccountFacts.coSigners.isEmpty
-            case .goal, .roundUps: account
+            case .savings: account
             // While you have none; then Tacit takes its place.
             case .coSigner: account && YourAccountFacts.coSigners.isEmpty
             default: true
@@ -1465,8 +1439,7 @@ extension FeedScreen {
     private var homeDoors: some View {
         let yours = YourAccountDemo.shownAddress
         let pending = homeSetupPending
-        // Settings is your account's face in the card (`homeFace`): only
-        // the verbs stand here.
+        // Settings is the +'s: only the verbs stand here.
         if !homeBare, yours == nil || pending {
             Button {
                 DSHaptic.selection()
@@ -1625,8 +1598,6 @@ struct HomeArrivalBalance: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Your account's face, in the corner (`FeedScreen.homeFace`).
-    var face: AnyView? = nil
     @State private var arrival: MoneyArrival?
     /// The figure before the arrival, until it prints.
     @State private var held: Double?
@@ -1676,7 +1647,6 @@ struct HomeArrivalBalance: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint(mask == nil ? Text("Hides your balances") : Text("Shows your balances"))
                 Spacer(minLength: 0)
-                if let face { face }
             }
             if let plus {
                 Text(verbatim: plus)

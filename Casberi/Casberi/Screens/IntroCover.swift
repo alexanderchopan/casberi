@@ -311,7 +311,7 @@ struct IntroCover: View {
                 // they hold, and the card grows to take it.
                 HStack(spacing: -6) {
                     ForEach(Array(Self.lines.prefix(9).enumerated()), id: \.offset) { _, line in
-                        mark(line.mark, size: FeedScreen.settingsMark).clipShape(Circle())
+                        mark(line.mark, size: SettingsPlate.mark).clipShape(Circle())
                     }
                 }
                 if beat == .balance {
@@ -372,7 +372,7 @@ struct IntroCover: View {
 
     private func accountRow(_ which: Mark, _ name: String, _ word: String) -> some View {
         HStack(spacing: DS.Space.s3) {
-            mark(which, size: FeedScreen.settingsMark).clipShape(Circle())
+            mark(which, size: SettingsPlate.mark).clipShape(Circle())
             Text(verbatim: name).dsText(.body20).foregroundStyle(DS.textPrimary)
             Spacer(minLength: DS.Space.s2)
             Text(verbatim: word).dsText(.body20).foregroundStyle(DS.textSecondary)

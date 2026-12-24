@@ -473,7 +473,7 @@ extension FeedScreen {
         if let percent = walletSavingsGoalPercent {
             out.append(.init(name: String(localized: "Savings goal"), figure: percent) {
                 DSHaptic.selection()
-                feedSheet = .savingsGoal
+                chrome.homeAdding = homeAdding(at: .savings)
             })
         }
         // The tokens you hid keep a door: the list that brings each back.

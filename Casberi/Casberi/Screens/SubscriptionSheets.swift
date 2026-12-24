@@ -236,13 +236,6 @@ struct SubscriptionAddTray: View {
         copy.opensTracked = act
         return copy
     }
-    /// Typed on the + menu: the search starts with it.
-    private var seed = ""
-    func seeded(_ words: String) -> Self {
-        var copy = self
-        copy.seed = words
-        return copy
-    }
     func inThread(_ head: AnyView, pick: @escaping (Pick) -> Void,
                   added: @escaping (Subscriptions.Manual) -> Void) -> Self {
         var copy = self
@@ -269,7 +262,6 @@ struct SubscriptionAddTray: View {
                 }
             }
         }
-        .onAppear { if query.isEmpty, !seed.isEmpty { query = seed } }
         .task {
             if prefill != nil, picked != nil, editing == nil { focus = .price }
             await SubscriptionsReading.shared.refresh(modelContext)

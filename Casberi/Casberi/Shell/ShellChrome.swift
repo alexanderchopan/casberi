@@ -571,6 +571,42 @@ final class ShellChrome {
             homeAddTaps &+= 1
         }
     }
+    /// Data was opened from Settings in the thread: back from it is Settings.
+    @ObservationIgnored var backToSettings = false
+    /// The room under the thread is changing while the thread still covers it.
+    @ObservationIgnored private var underAdding = false
+
+    /// One of Settings' pages, from the thread: it goes up under the thread,
+    /// which then leaves in one cut, so Home never shows between them. Back
+    /// from it is Settings (`WalletSection.parent`).
+    func openSettingsPage(_ section: WalletSection) {
+        walletScope = nil
+        landWallet(on: section)
+        underAdding = true
+        sourceRequest = CategoryFold.walletRoom
+        underAdding = false
+        dropAdding()
+    }
+
+    /// The thread leaves once the page under it has drawn.
+    func dropAdding() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(180))
+            homeAdding = nil
+        }
+    }
+
+    /// Settings, reached by a door that names it (a link, search, a page's
+    /// way back): the thread rises over the room, and Home stands under it.
+    func raiseSettings(_ adding: HomeAdding) {
+        homeAdding = adding
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(180))
+            // A setting tapped already is where you are going.
+            if walletSection == .yourAccount { landWallet(on: .home) }
+        }
+    }
+
     /// What was typed in the +'s note and not sent. Never observed.
     @ObservationIgnored var homeNoteDraft = ""
     /// Where the + stands, for the ✕ that takes its place. Never observed.
@@ -1216,7 +1252,11 @@ final class ShellChrome {
     var sourceRequest: String? {
         // A room asked for (a notification, a quick action) is seen, never
         // opened behind the +.
-        didSet { if sourceRequest != nil { homeAdding = nil } }
+        didSet {
+            guard sourceRequest != nil else { return }
+            backToSettings = false
+            if !underAdding { homeAdding = nil }
+        }
     }
 
     /// The room a CONNECT just landed in (prd §1029, §1030) — set by
@@ -1424,12 +1464,10 @@ final class ShellChrome {
     var walletScrollRequest: String?
     /// A held token a door named (Apps' search): Home raises its sheet.
     var tokenPending: String?
-    /// **A DOOR TO SETTINGS OPENS SETTINGS AT ITS TOP (#692).** Settings is
-    /// the whole page since 2026-12-22, your face and name first, so the
-    /// doors that name it (`casberi://settings`, the search's hit,
-    /// `-openSettings`) open it as a tap does. Under prd §1809 it was the
-    /// Account page's last card and the doors scrolled to its foot, which
-    /// opened the thread past its own first rows.
+    /// **SETTINGS IS IN THE + THREAD (owner, 2026-12-23).** The doors that
+    /// name it (`casberi://settings`, the search's hit, `-openSettings`, a
+    /// settings page's way back) land on the Wallet's `.yourAccount`, which
+    /// draws nothing and raises the thread (`homePlusHooks`).
     func openSettings() {
         // The Mac carries no wallet (prd §1893): Settings are a page.
         guard WalletHere.isOn else { settingsRequest &+= 1; return }

@@ -188,23 +188,9 @@ enum PrivacyCover {
             .ignoresSafeArea()
         }
 
-        /// The person's own photo where the mark stood (user, 2026-09-15:
-        /// "instead of the octopus could we use their avatar?"), at the mark's
-        /// 96 so the page changes nothing but the face. No photo, the app
-        /// icon — the brand greets whoever has not yet put themselves here. The
-        /// same circle `AvatarDoor` draws in the bar, four times the size.
-        @ViewBuilder private var face: some View {
-            if let avatar = ProfileStore.shared.avatar {
-                Image(uiImage: avatar)
-                    .resizable().scaledToFill()
-                    .frame(width: 96, height: 96)
-                    .clipShape(Circle())
-            } else {
-                // The app icon as the home screen shows it (owner, 2026-12-18:
-                // the drawn arm here was the old logo).
-                CasberiAppIcon(size: 96)
-            }
-        }
+        /// Your own face where the mark stood (user, 2026-09-15: "instead of
+        /// the octopus could we use their avatar?"), at the mark's 96.
+        private var face: some View { YouFace(size: 96) }
 
         private var greeting: Text {
             if let name = ProfileStore.shared.name { Text("Hello, \(name)") }

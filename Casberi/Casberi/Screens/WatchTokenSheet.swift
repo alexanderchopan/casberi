@@ -58,13 +58,6 @@ struct WatchTokenSheet: View {
         return copy
     }
     init(held: [Held]) { self.held = held }
-    /// Typed on the + menu: the search starts with it.
-    private var seed = ""
-    func seeded(_ words: String) -> Self {
-        var copy = self
-        copy.seed = words
-        return copy
-    }
     func inThread(_ head: AnyView, added: @escaping (String, String?) -> Void) -> Self {
         var copy = self
         copy.embedded = true
@@ -88,7 +81,6 @@ struct WatchTokenSheet: View {
                 NSLog("watchlistSearch: %@", words)
             }
             #endif
-            if query.isEmpty, !seed.isEmpty { query = seed }
             // In the thread the question is read first; the field waits for a tap.
             fieldFocused = !embedded
         }

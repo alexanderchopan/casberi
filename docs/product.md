@@ -192,18 +192,22 @@ One scroll and the only root.
 ### Add (the +)
 It opens as a list on glass over Home, dimmed (owner, 2026-12-22), and once you
 pick it is a chat to the last (owner, 2026-12-21: "we want to feel like user can
-do it all there not navigate to some far corner of the app"). The field beside
-the ✕, which stands where the + stood, asks "What do you want to add?"; your pick
-is a bubble on your side, the page goes black, and the next question comes under
-it. What you type goes in that field. A tap on an answer goes back to its
+do it all there not navigate to some far corner of the app"). There is no field
+on the list (owner, 2026-12-23: it read as a search that "doesn't do anything").
+Your pick is a bubble on your side, the page goes black, and the next question
+comes under it. What you type goes in a field beside the ✕, which stands where
+the + stood. A tap on an answer goes back to its
 question; a swipe right goes back to the choices. A toast is glass
 (owner, 2026-12-21: "Make it glass"), and the + opens into it: one word, its
 detail small under it, then it closes back into the + (owner, 2026-12-23).
-- **What it lists, in this order:** Contact, Wallet, Account, Subscription,
-  Token, Goal, Round-ups, Co-signer, Tacit, Note, each with what it is in grey.
-  One that cannot be answered yet is not offered: Goal and Round-ups wait until
+- **What it lists, in this order:** Contacts, Wallets, Linked, Subscriptions,
+  Tokens, Savings, Co-signer, Tacit, Notes, Settings, each with what it is in
+  grey. One that cannot be answered yet is not offered: Savings waits until
   you have an account, Co-signer stands while you have none, and Tacit takes its
   place until yours is added.
+- **Savings** is the goal and Round-ups together (owner, 2026-12-23). It opens on
+  what stands ("You've saved $320 of $500", "Round-ups is on, to the next $1"),
+  then asks which to change.
 - **Each is the app's own page, in the chat** (owner, 2026-12-21: "we have
   contacts today … that should be embedded here"), never questions made up for
   the +: Contacts whole, with New contact its own tray; Follow; the Linked list;
@@ -237,16 +241,16 @@ detail small under it, then it closes back into the + (owner, 2026-12-23).
   nothing.
 - **Add a note** shows your last three and opens them there; All notes leads to
   Notes. Backup stays in Settings.
-- **Settings is not in the +.** It is your account's face in the corner of
-  Home's card (owner, 2026-12-21: "in the card seems natural"), as Messages
-  keeps your face up top and the bottom for the composer. The bottom stays the
-  + and Move.
+- **Settings is its last row,** with your face, and opens in the chat as the
+  others do (owner, 2026-12-23: "in reality so are settings and the plus menu"
+  one thing; reverses 12-21, when your face stood in the corner of Home's card:
+  it competed with the balance and was one more door).
 - **Money is not in the +:** it comes in through Move.
 - It breathes on the first two Home openings of a new account.
 
 ### Move
 The one button on the bar, always the pink dollar sign, never your avatar
-(owner, 2026-12-22): your face is Settings' door. A tap raises one screen of cards: under
+(owner, 2026-12-22): your face is Settings' row in the +. A tap raises one screen of cards: under
 **Receive**, every place you can be paid, each with Copy; in front, the
 **Move** card with four verbs and no others: **Buy, Earn, Send, Swap**
 (2026-12-15). Receive was a hold on the button until then, which nobody could
@@ -761,27 +765,28 @@ Pages behind Home, each with a way back by swiping right.
   Tokens and ends in Watch a token; a price is never cut.
 
 ### Settings
-Where you set things up and look them up; Home is what is happening. It opens on
-you, then three lists, each on one plate as Home's card is (owner, 2026-12-21,
-of a bubble per setting: "its terrible"): a row is its name on the left, the
-marks of what it holds, its state on the right and a chevron. Only what needs
-you (not backed up) is a bubble, with its reply, above the lists.
-- **Wallet:** Your accounts, Contacts, Savings (the goal and Round-ups, once you
-  have an account).
-- **Safety:** Security, Privacy, Data.
-- **App:** Notifications, Notes, App.
+Where you set things up and look them up; Home is what is happening. It is the
+last row of the +, and opens in that chat (owner, 2026-12-23: "embedded like how
+the other things in the plus menu are"): "What do you want to change?", then five
+lines on one plate, no headers: Your accounts, Security, Privacy, Data, App. A
+line is its name on the left, the marks of what it holds, its state on the right
+and a chevron; it opens a page, and back from the page is the chat. Contacts,
+Savings and Notes are rows of the + and are not repeated here.
+Not backed up, that is said first, "Your account isn't backed up" with "Back up"
+as your reply, and the five lines follow.
 
 What each says and holds:
 - **Security** says "Backed up" in green or "Not backed up" in amber, only as its
-  page last found, and "Check backup" before that. Not backed up, it moves to the
-  top with "Back up" inside it.
-- **Your accounts:** Private, Public, the Safes you sign for, Following, then Linked
+  page last found, and "Check backup" before that.
+- **Your accounts** opens on your photo and name, the one place both are set
+  (a plain person and "Add your name" until then; the name greets you when the
+  app opens). Then Private, Public, the Safes you sign for, Following, then Linked
   accounts, which opens Linked. Watched tokens are not accounts and are not here.
 - **Data** says where your things live, "This iPhone" or "Syncs with iCloud", never
   a count.
 - **Privacy** holds Tor, Nodes, Hide balances, the app switcher's preview and Who
   sees what.
-- **App** holds the theme, language, support and licenses.
+- **App** holds the theme, language, notifications, support and licenses.
 - What a row opens stands its lists on the same plates.
 
 ### Your account

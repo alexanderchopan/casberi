@@ -420,7 +420,7 @@ struct SettingsRows: View {
 
     private var allRows: [RowSpec] {
         (primaryRows + secondaryRows)
-            .filter { !appOnly || !["Data", "Notifications", "Nodes"].contains($0.title) }
+            .filter { !appOnly || !["Data", "Nodes"].contains($0.title) }
             .sorted { $0.title < $1.title }
     }
 

@@ -356,7 +356,7 @@ extension FeedScreen {
                 case .yourAccount, .following, .needsYou, .permissions, .threats,
                      .positions, .apps, .nfts, .places, .fees, .roundUps, .recoveryKey, .nodes,
                      .watchlist, .watchedToken, .followedWallet, .settingsAccounts,
-                     .settingsSecurity, .settingsSaving, .settingsPrivacy, .settingsApp:
+                     .settingsSecurity, .settingsPrivacy, .settingsApp:
                     walletPageSections(section, all: all, upcoming: upcoming,
                                        nextEventID: nextEventID)
                 case .subscriptions:

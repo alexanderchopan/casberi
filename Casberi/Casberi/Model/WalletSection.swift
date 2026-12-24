@@ -65,9 +65,10 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     case nodes
 
     // ── Settings' pages (money only, 2026-12-19) ────────────────────────────
-    /// Your accounts, Security, Saving, Privacy and App, each a bubble on
-    /// Settings that opens its own page.
-    case settingsAccounts, settingsSecurity, settingsSaving, settingsPrivacy, settingsApp
+    /// Your accounts, Security, Privacy and App, each a line of Settings in
+    /// the + thread that opens its own page. Saving left for the + (owner,
+    /// 2026-12-23).
+    case settingsAccounts, settingsSecurity, settingsPrivacy, settingsApp
 
     // ── Holdings' doors ──────────────────────────────────────────────────────
     /// Lending, perps, liquidity, stakes and orders (prd §1107).
@@ -104,8 +105,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     static let spendingDoors: [WalletSection] = [.subscriptions, .places, .fees, .roundUps]
     /// Your account's doors (prd §1515): the recovery key's check.
     static let yourAccountDoors: [WalletSection] = [.recoveryKey, .nodes, .settingsAccounts,
-                                                   .settingsSecurity, .settingsSaving,
-                                                   .settingsPrivacy, .settingsApp]
+                                                   .settingsSecurity, .settingsPrivacy,
+                                                   .settingsApp]
 
     /// The page a page was opened from, where its title goes back: nil for a
     /// tile.
@@ -184,7 +185,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .nodes:           return String(localized: "Nodes")
         case .settingsAccounts: return String(localized: "Your accounts")
         case .settingsSecurity: return String(localized: "Security")
-        case .settingsSaving:  return String(localized: "Savings")
         case .settingsPrivacy: return String(localized: "Privacy")
         case .settingsApp:     return String(localized: "App")
         }
@@ -222,7 +222,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .nodes:           return String(localized: "Where your account reads each network")
         case .settingsAccounts: return String(localized: "Your accounts and their addresses")
         case .settingsSecurity: return String(localized: "Your keys and backup")
-        case .settingsSaving:  return String(localized: "Round-ups and your goal")
         case .settingsPrivacy: return String(localized: "How you are seen")
         case .settingsApp:     return String(localized: "Theme, language and support")
         }
@@ -261,7 +260,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .nodes:           return OwnNode.publicWord
         case .settingsAccounts: return String(localized: "No accounts yet")
         case .settingsSecurity: return String(localized: "No keys yet")
-        case .settingsSaving:  return String(localized: "Nothing to save from yet")
         case .settingsPrivacy: return String(localized: "Nothing set yet")
         case .settingsApp:     return String(localized: "Nothing to change")
         }
@@ -317,8 +315,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Make an account in Move and its addresses stand here.")
         case .settingsSecurity:
             return String(localized: "Make an account in Move and its keys and backup stand here.")
-        case .settingsSaving:
-            return String(localized: "Make an account in Move to round up what you spend.")
         case .settingsPrivacy:
             return String(localized: "Tor, your nodes and hidden balances are set here.")
         case .settingsApp:

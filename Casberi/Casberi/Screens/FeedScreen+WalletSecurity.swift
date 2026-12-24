@@ -78,7 +78,7 @@ extension FeedScreen {
             // read-only"). Risks is its own page (§1937).
             Section {
                 let followed = walletFollowingSlots
-                MoveSecurity(part: part, account: account, openGoal: { feedSheet = .savingsGoal },
+                MoveSecurity(part: part, account: account,
                              publicLines: AnyView(WalletUnsignedSection(part: .lines, onOpenSafe: walletOpenSafe,
                                                                         onSignForAnother: { route.pushBridge(.safe) },
                                                                         queueKey: Self.safeQueueKey(visible))),

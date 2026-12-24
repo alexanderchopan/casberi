@@ -286,7 +286,7 @@ struct HomePlusButton: View {
         .buttonStyle(PressSpring())
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chrome.homePlusFrame = $0 }
         .accessibilityLabel(Text("Add"))
-        .accessibilityHint(Text("Contacts, wallets, accounts, notes and more"))
+        .accessibilityHint(Text("Contacts, wallets, accounts, notes and settings"))
     }
 }
 
@@ -303,6 +303,19 @@ extension View {
             .onChange(of: screen.chrome.homeAddTaps) {
                 guard screen.isActive, screen.homeHeadShown else { return }
                 screen.chrome.homeAdding = screen.homeAdding
+            }
+            // Settings has no page of its own: a door that names it, or the
+            // way back from one of its pages, raises the thread at it.
+            .onChange(of: screen.isActive && screen.source == CategoryFold.walletRoom
+                      && screen.chrome.walletSection == .yourAccount, initial: true) { _, asked in
+                guard asked else { return }
+                screen.chrome.raiseSettings(screen.homeAdding(at: .settings, standing: true))
+            }
+            // Data is pushed over Home: back from it is Settings too.
+            .onChange(of: screen.route.path.isEmpty) { _, home in
+                guard home, screen.isActive, screen.source == "All", screen.chrome.backToSettings else { return }
+                screen.chrome.backToSettings = false
+                screen.chrome.homeAdding = screen.homeAdding(at: .settings, standing: true)
             }
             #if DEBUG
             // `-homeAddOpen YES`: the + opens on its own, for a screenshot.

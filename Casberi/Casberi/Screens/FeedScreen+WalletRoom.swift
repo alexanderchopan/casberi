@@ -30,11 +30,9 @@ extension FeedScreen {
             || section == .places || section == .fees || section == .subscriptions
             // Round-ups' heap is as tall as its coins (2026-12-07).
             || section == .roundUps
-            // Settings' face and name over its bubbles (design pass D35).
-            || section == .yourAccount
             // Settings' pages draw no box (money only, 2026-12-19).
             || section == .settingsAccounts || section == .settingsSecurity
-            || section == .settingsSaving || section == .settingsPrivacy || section == .settingsApp
+            || section == .settingsPrivacy || section == .settingsApp
             // A page's opening bubble sets its own height (2026-12-15).
             // Empty or still reading, the box keeps its size: the drawing of
             // what would fill it takes the height it is offered.
@@ -118,10 +116,10 @@ extension FeedScreen {
                 visible.live.filter { !ahead.contains($0.id) && !SubscriptionsSource.isBill($0) })))
         // Home's doors state their own count (prd §1480); Needs you's rows
         // say what waits, so it draws no box either (prd §1841).
-        case .permissions, .threats, .needsYou, .settingsAccounts, .settingsSecurity,
-             .settingsSaving, .settingsPrivacy, .settingsApp:
+        case .permissions, .threats, .needsYou, .yourAccount, .settingsSecurity,
+             .settingsPrivacy, .settingsApp:
             EmptyView()
-        case .yourAccount, .following, .recoveryKey, .nodes:
+        case .settingsAccounts, .following, .recoveryKey, .nodes:
             walletPageFigure(section, upcoming: upcoming)
         // The watchlist's count, and a token's price and chart (prd §1632).
         case .watchlist, .watchedToken:
@@ -694,7 +692,7 @@ extension FeedScreen {
         case .home, .subscriptions, .spending, .places, .fees, .roundUps,
              .activity, .yourAccount, .following, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
              .watchlist, .watchedToken, .followedWallet, .settingsAccounts, .settingsSecurity,
-             .settingsSaving, .settingsPrivacy, .settingsApp:
+             .settingsPrivacy, .settingsApp:
             return false
         case .positions, .apps, .nfts:
             return walletNothingHeld

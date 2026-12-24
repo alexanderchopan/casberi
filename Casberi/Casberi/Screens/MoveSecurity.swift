@@ -16,11 +16,9 @@ struct MoveSecurity: View {
     /// bubble opens one plate. The account's reads run whichever it is.
     /// `coSigner` is the co-signer's field alone, standing in the + thread
     /// (owner, 2026-12-22: "embed same thing that account has").
-    enum Part { case accounts, security, saving, coSigner }
+    enum Part { case accounts, security, coSigner }
     var part: Part = .security
     let account: String
-    /// Raises the savings goal's tray; nil where there is none to raise.
-    var openGoal: (() -> Void)? = nil
     /// Your accounts' Public lines past the Safe: the Safes you hold a key to
     /// (prd §1937). Drawn by the Wallet, which reads them.
     var publicLines: AnyView? = nil
@@ -71,8 +69,6 @@ struct MoveSecurity: View {
     /// Each network's step while the switch walks them.
     @State private var coSignerSteps: [Int: CoSignerStep] = [:]
     @State private var coSignerWalking = false
-    @State private var roundUps = YourAccountDemo.isOn ? YourAccountDemo.roundUps : RoundUps.setting
-    @State private var roundUpsTray = false
     /// How your accounts work (prd §1948).
     @State private var guideOpen = false
     /// Export keys, the list of what each account hands over.
@@ -97,8 +93,8 @@ struct MoveSecurity: View {
     /// send", the network list on every row) are gone; the networks are one
     /// row, said once.
     var body: some View {
-        // **THREE PLATES (prd §1947, amending §1937):** Your accounts, then
-        // Security, who signs and how it is reached, then Saving.
+        // **A PLATE A PART (prd §1947, amending §1937):** Your accounts, or
+        // Security: who signs and how it is reached.
         VStack(alignment: .leading, spacing: DS.Space.s4) {
             if part == .accounts { accountsPlate }
             if part == .coSigner { coSignerAlone }
@@ -141,15 +137,6 @@ struct MoveSecurity: View {
             // Tor is Privacy's (money only, 2026-12-19).
             }
             }
-            if part == .saving {
-            // **SAVING, ITS OWN PLATE (prd §1947):** round-ups and the goal
-            // they fill put money away ("Saving", not "Spending", §1803).
-            AccountBubble {
-                roundUpsRow
-                // Beside Round-ups, which feed it (prd §1700f item 10).
-                if let openGoal { savingsGoalRow(openGoal) }
-            }
-            }
             // Said once, under the keys, only on a device that cannot open
             // them (§1442n item 3; user: "the user will have created their
             // account on the device they are reading this on"): the fact is
@@ -167,7 +154,6 @@ struct MoveSecurity: View {
         .sheet(isPresented: Binding(get: { coSignerTray != nil }, set: { shown in
             if !shown { coSignerTray = nil; if !coSignerWalking { coSignerSteps = [:] } }
         })) { coSignerTraySheet.padSheet() }
-        .sheet(isPresented: $roundUpsTray) { RoundUpsTray(account: account, roundUps: $roundUps).padSheet() }
         .sheet(isPresented: $guideOpen) { AccountsGuideTray().padSheet() }
         .sheet(isPresented: $exportOpen) {
             ExportKeysTray(safe: exportSafeLine,
@@ -382,50 +368,6 @@ struct MoveSecurity: View {
     }
 
     // MARK: - Round-ups (prd §1452)
-
-    /// Under the spend limit (user: "same place we have spend limits"): one
-    /// row whose trailing word says the setting ("$1, buys ETH", or Off) and
-    /// opens the one glass menu — the switch, $1 or $5, and what it buys,
-    /// the tokens with their marks (prd §1452, §1496). The sentence under it
-    /// says the one thing the word cannot: when the change is spent.
-    /// The savings goal (prd §1667, moved here by §1700f item 10): what both
-    /// private balances hold against it, or Set. Its tray says the rest.
-    private func savingsGoalRow(_ open: @escaping () -> Void) -> some View {
-        let goal = SavingsGoalStore.shared.shown
-        let saved = SavingsGoal.savedNow()
-        // Past the goal, "$1K of $500" read backwards (2026-12-05): a goal
-        // met says so, at the goal's own figure.
-        let word = goal.map { BalancePrivacy.shared.withheld ? SavingsGoal.percent(saved: saved, goal: $0)
-            : saved >= $0.dollars ? String(localized: "\(WalletValue.money($0.dollars)) reached")
-            : String(localized: "\(WalletValue.money(saved)) of \(WalletValue.money($0.dollars))") } ?? String(localized: "Set")
-        // Unset, "Set" is the line's verb; set, the figure opens its tray.
-        return AccountLine(label: String(localized: "Goal"), value: goal == nil ? nil : word,
-                           end: goal == nil ? .acts(word) : .opens, action: open)
-            .accessibilityLabel(Text("Savings goal, \(word)"))
-    }
-
-    @ViewBuilder private var roundUpsRow: some View {
-        // The setting and its tray (the switch, $1 or $5, what it buys):
-        // one line, its word where values start (prd §1937).
-        AccountLine(label: String(localized: "Round-ups"), value: roundUpWord, end: .opens,
-                    action: { roundUpsTray = true })
-        .accessibilityLabel(Text("Round-ups, \(roundUpWord)"))
-        .task {
-            // Where round-ups move privately on Ethereum: the pool's smallest
-            // deposit, read live for the sentence below (prd §1567).
-            if PrivateMove.available {
-                await PrivateMoneyStore.shared.readYield(including: .ethereum)
-            }
-        }
-    }
-
-    /// The setting only: Off, or On and what it rounds to (user: "here it
-    /// should just be on or off and the amount you have it set to"). What
-    /// Round-ups holds is Holdings' and Spending's (prd §1690).
-    private var roundUpWord: String {
-        guard roundUps.on else { return String(localized: "Off") }
-        return String(localized: "On · $\(roundUps.step)")
-    }
 
     /// **HOW ROUND-UPS WORKS, IN ONE SENTENCE (prd §1690, user: "we need to
     /// make it clear in the UI tho that this is how it works").** Said where

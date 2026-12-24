@@ -14,13 +14,16 @@
      "wait": 4
     },
     {
-     "tap": "button:=Settings"
+     "tap": "button:=Add"
     },
     {
      "wait": 1
     },
     {
-     "tap": "button:^Contacts, "
+     "wait": 1
+    },
+    {
+     "tap": "button:=Contacts"
     },
     {
      "tap": "button:=New contact"
@@ -42,13 +45,16 @@
      "wait": 4
     },
     {
-     "tap": "button:=Settings"
+     "tap": "button:=Add"
     },
     {
      "wait": 1
     },
     {
-     "tap": "button:^Contacts, "
+     "wait": 1
+    },
+    {
+     "tap": "button:=Contacts"
     },
     {
      "tap": "button:^Sam, "
@@ -672,33 +678,6 @@
    "anchor": "field:?Search, or type any name"
   },
   {
-   "id": "wallet-savings-goal",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#savingsGoal"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 4
-    },
-    {
-     "tap": "button:=Settings"
-    },
-    {
-     "wait": 1
-    },
-    {
-     "tap": "button:^Round-ups, "
-    },
-    {
-     "tap": "button:^Savings goal"
-    }
-   ],
-   "anchor": "switch:=By a date"
-  },
-  {
    "id": "wallet-nodes",
    "covers": [
     "Screens/FeedScreen+Sheets.swift:feedSheet#ownNodes"
@@ -709,6 +688,12 @@
    "steps": [
     {
      "wait": 4
+    },
+    {
+     "tap": "button:=Add"
+    },
+    {
+     "wait": 1
     },
     {
      "tap": "button:=Settings"
@@ -832,6 +817,12 @@
      "wait": 4
     },
     {
+     "tap": "button:=Add"
+    },
+    {
+     "wait": 1
+    },
+    {
      "tap": "button:=Settings"
     },
     {
@@ -947,33 +938,6 @@
    "afterSwipe": "button:=Format"
   },
   {
-   "id": "your-account-round-ups",
-   "covers": [
-    "Screens/MoveSecurity.swift:roundUpsTray"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 4
-    },
-    {
-     "tap": "button:=Settings"
-    },
-    {
-     "wait": 1
-    },
-    {
-     "tap": "button:^Round-ups, "
-    },
-    {
-     "tap": "button:^Round-ups, On"
-    }
-   ],
-   "anchor": "switch:=Round up every buy, send and swap"
-  },
-  {
    "id": "your-account-co-signer",
    "covers": [
     "Screens/MoveSecurity.swift:coSignerTray"
@@ -986,6 +950,12 @@
    "steps": [
     {
      "wait": 4
+    },
+    {
+     "tap": "button:=Add"
+    },
+    {
+     "wait": 1
     },
     {
      "tap": "button:=Settings"
@@ -1013,6 +983,12 @@
      "wait": 4
     },
     {
+     "tap": "button:=Add"
+    },
+    {
+     "wait": 1
+    },
+    {
      "tap": "button:=Settings"
     },
     {
@@ -1038,6 +1014,12 @@
    "steps": [
     {
      "wait": 4
+    },
+    {
+     "tap": "button:=Add"
+    },
+    {
+     "wait": 1
     },
     {
      "tap": "button:=Settings"

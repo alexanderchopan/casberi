@@ -213,9 +213,8 @@ struct PlaceTabBar: View {
 }
 
 /// **MOVE IS THE DOLLAR, ALWAYS (owner, 2026-12-22; retires prd §1741's face
-/// on Move).** A chosen avatar used to replace the sign. Your face stands in
-/// Home's card now and opens Settings (`homeFace`), so on Move it drew the
-/// same picture twice for two different doors.
+/// on Move).** A chosen avatar used to replace the sign. Your face is Settings'
+/// row in the +, so on Move it would draw one picture for two doors.
 struct MoveMark: View {
     let taps: Int
 

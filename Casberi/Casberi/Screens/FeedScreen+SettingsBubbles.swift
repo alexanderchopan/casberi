@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// What Settings' Security bubble knows about your backup: what the Security
-/// page last found, never a guess. Observed, so the bubble says it on return.
+/// What Settings' Security line knows about your backup: what the Security
+/// page last found, never a guess. Observed, so the line says it on return.
 @MainActor @Observable
 final class SettingsBackup {
     static let shared = SettingsBackup()
@@ -91,74 +91,119 @@ extension View {
     }
 }
 
-/// **SETTINGS IS THREE PLATES (owner, 2026-12-23, of the headed thread:
-/// "i'm not sure if those chat threads really work for it"; canvas
-/// `design/home-settings-scan/settings-lists.html`, "Build it").** Three
-/// centred headers: Wallet, Safety, App. Under each, one plate, a line a
-/// setting: its name on the left, the real marks of what it holds, its state
-/// in grey and the chevron on the right, as every page it opens already
-/// stands. A bubble is something said, and a setting says nothing: the thread
-/// (2026-12-22) drew nine bubbles of nine widths and ran App under the bar.
-/// A good state is a green word (Backed up, Tor On), not a tapback. When the
-/// account is not backed up, Security leaves its plate and leads as the one
-/// bubble, with "Back up" inside it: the one thing being said.
-extension FeedScreen {
-    /// A mark on a setting's line.
-    static let settingsMark: CGFloat = 30
+/// What Settings knows before it is drawn: read by the thread as it opens
+/// (`HomeAddChat`) and by its plate.
+@MainActor enum SettingsStanding {
+    /// Your account was started and not finished. `walkClosed` is read so the
+    /// answer is asked again when the walk closes.
+    static func setupPending(_ chrome: ShellChrome) -> Bool {
+        YourAccountDemo.shownAddress.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
+    }
 
-    @ViewBuilder
-    var walletSettingsBubbles: some View {
-        Section {
-            VStack(alignment: .leading, spacing: DS.Space.s6) {
-                if settingsNeedsBackup { settingsSecurityRow(alone: true) }
-                settingsThread(String(localized: "Wallet")) {
-                    settingsAccountsRow
-                    settingsContactsRow
-                    settingsRoundUpsRow
-                }
-                settingsThread(String(localized: "Safety")) {
-                    if !settingsNeedsBackup { settingsSecurityRow(alone: false) }
-                    settingsPrivacyRow
-                    settingsDataRow
-                }
-                settingsThread(String(localized: "App")) {
-                    settingsNotificationsRow
-                    settingsNotesRow
-                    settingsAppRow
-                    #if DEBUG || TESTS
-                    settingsTestsRow
-                    #endif
-                }
-            }
-            .settingsBubblesRow()
+    /// Whether this account is known not to be backed up: it leads then.
+    static var needsBackup: Bool {
+        #if DEBUG
+        // `-homeBackupAsk YES`: the ask, in a demo that is backed up.
+        if UserDefaults.standard.bool(forKey: "homeBackupAsk") { return true }
+        #endif
+        guard let account = YourAccountDemo.shownAddress, !YourAccountFirstOpen.setupPending(account) else { return false }
+        return backedUp(account) == false
+    }
+
+    static func backedUp(_ account: String) -> Bool? {
+        !DemoMode.isActive && !PrivateRootKey.iCloudSignedIn ? false : SettingsBackup.shared.last(account)
+    }
+}
+
+/// **SETTINGS IS ONE PLATE IN THE + THREAD (owner, 2026-12-23: "in reality so
+/// are settings and the plus menu", "we just have one block of settings
+/// stuff", "embedded like how the other things in the plus menu are").** Five
+/// lines and no headers under "What do you want to change?": Your accounts,
+/// Security, Privacy, Data, App. Contacts, Savings and Notes left: each is a
+/// row of the + itself. Notifications is App's. Only the question speaks: a
+/// bubble a setting (2026-12-22) was nine bubbles of nine widths, and the
+/// owner turned it down a day on, because a setting says nothing.
+struct SettingsPlate: View {
+    /// Where a line leads. The thread opens it, since it must leave first.
+    enum Door {
+        case page(WalletSection), data, createAccount
+        #if DEBUG || TESTS
+        case tests
+        #endif
+    }
+    let open: (Door) -> Void
+    @Environment(ShellChrome.self) private var chrome
+
+    /// A mark on a setting's line.
+    static let mark: CGFloat = 30
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            accounts
+            security
+            line(WalletSection.settingsPrivacy.label,
+                 Text("Tor \(Text(verbatim: TorFact.word(TorStatus.shared.state)).foregroundStyle(TorFact.ink(TorStatus.shared.state)))"),
+                 to: .page(.settingsPrivacy))
+            line(String(localized: "Data"),
+                 Text(verbatim: UserDefaults.standard.bool(forKey: "icloud.sync")
+                      ? String(localized: "Syncs with iCloud") : String(localized: "This iPhone")),
+                 to: .data)
+            line(WalletSection.settingsApp.label,
+                 Text(verbatim: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""),
+                 marks: { CasberiAppIcon(size: Self.mark).accessibilityHidden(true) },
+                 to: .page(.settingsApp))
+            #if DEBUG || TESTS
+            // Every way money moves, to try one by one. Never in a store build.
+            line("Tests", Text(verbatim: PhoneTests.shared.fact), to: .tests)
+            #endif
         }
+        .settingsPlate()
         .environment(\.rowPressGlows, true)
     }
 
-    /// One header and the plate under it.
-    private func settingsThread<Rows: View>(_ title: String, @ViewBuilder _ rows: () -> Rows) -> some View {
-        VStack(alignment: .leading, spacing: HomeThread.close) {
-            Text(verbatim: title).dsText(.label15).foregroundStyle(DS.textSecondary)
-                .frame(maxWidth: .infinity)
-                .padding(.bottom, DS.Space.s1)
-                .accessibilityAddTraits(.isHeader)
-            settingsGroup(rows)
+    private var accounts: some View {
+        let places = FeedScreen.privatePlaces
+        let account = YourAccountDemo.shownAddress
+        let says = places.isEmpty ? (account != nil ? String(localized: "A Safe") : String(localized: "None yet"))
+            : places.count == 1 ? String(localized: "1 private") : String(localized: "\(places.count) private")
+        return line(WalletSection.settingsAccounts.label, Text(verbatim: says), marks: {
+            HStack(spacing: -8) {
+                if account != nil { ReceiveMark(image: "brand-safe", side: Self.mark) }
+                // Two marks: a third shrank the line's name.
+                ForEach(places.prefix(account != nil ? 1 : 2)) { place in
+                    BridgeIcon(name: place.name, size: Self.mark).clipShape(Circle())
+                }
+            }
+            .accessibilityHidden(true)
+        }, to: .page(.settingsAccounts))
+    }
+
+    /// Security is the account's: with none it offers to make one.
+    @ViewBuilder private var security: some View {
+        let name = WalletSection.settingsSecurity.label
+        if let account = YourAccountDemo.shownAddress {
+            let pending = SettingsStanding.setupPending(chrome)
+            let backedUp = SettingsStanding.needsBackup ? false : SettingsStanding.backedUp(account)
+            let word = pending ? String(localized: "Finish setup")
+                : backedUp == nil ? String(localized: "Check backup")
+                : backedUp == true ? String(localized: "Backed up") : String(localized: "Not backed up")
+            line(name, Text(verbatim: word).foregroundStyle(pending || backedUp == false ? DS.attentionInk
+                                                            : backedUp == true ? DS.confirmInk : DS.textSecondary),
+                 to: .page(.settingsSecurity))
+        } else {
+            line(name, Text(verbatim: String(localized: "Create account")).foregroundStyle(DS.pickInk), to: .createAccount)
         }
     }
 
-    /// A fact inside a setting's state.
-    static func settingsFact(_ words: String) -> Text { Text(verbatim: words) }
-
-    /// A setting on its group's plate: its name, its marks, what stands.
+    /// Its name, the marks of what it holds, what stands.
     /// **THE NAME IS WHITE, THE STATE GREY (owner, 2026-12-22: "the user is
     /// going to be looking for categories not statuses").** Only a state that
     /// needs you, or is good, keeps an ink of its own.
-    private func settingsSays<Marks: View>(_ name: String, _ says: Text? = nil,
-                                           @ViewBuilder marks: () -> Marks = { EmptyView() },
-                                           action: @escaping () -> Void) -> some View {
+    private func line<Marks: View>(_ name: String, _ says: Text, @ViewBuilder marks: () -> Marks = { EmptyView() },
+                                   to door: Door) -> some View {
         Button {
             DSHaptic.selection()
-            action()
+            open(door)
         } label: {
             HStack(spacing: DS.Space.s3) {
                 Text(verbatim: name).dsText(.body20).foregroundStyle(DS.textPrimary)
@@ -166,10 +211,8 @@ extension FeedScreen {
                     .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
                 marks()
-                if let says {
-                    says.dsText(.body20).foregroundStyle(DS.textSecondary)
-                        .lineLimit(1).minimumScaleFactor(0.75)
-                }
+                says.dsText(.body20).foregroundStyle(DS.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.75)
                 Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -178,224 +221,41 @@ extension FeedScreen {
         .buttonStyle(SettingsRowPress(alone: false))
         .accessibilityElement(children: .combine)
     }
+}
 
-    /// **A GROUP IS ONE LIST, AS HOME'S CARD IS (owner, 2026-12-21, of a
-    /// bubble per setting: "its terrible").** A group's rows stand on one
-    /// plate at the card's own pitch, name left and state right; only what
-    /// needs you (not backed up) is a bubble, with its reply.
+extension FeedScreen {
+    /// A page's group of lines on one plate.
     private func settingsGroup<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: 0, content: rows)
             .settingsPlate()
     }
 
-    /// Whether this account is known not to be backed up: Security leads then.
-    private var settingsNeedsBackup: Bool {
-        guard let account = YourAccountDemo.shownAddress, !homeSetupPending else { return false }
-        return !DemoMode.isActive && !PrivateRootKey.iCloudSignedIn
-            ? true : SettingsBackup.shared.last(account) == false
-    }
-
-    // MARK: - The rows, top to bottom
-
-    /// One setting: its name, any real mark, its state. The whole bubble is
-    /// one door; `reply` is what it asks you to do, under the name.
-    private func settingsRow<Marks: View>(_ name: String, line: String? = nil, value: String,
-                                          ink: Color = DS.textSecondary, reply: String? = nil,
-                                          alone: Bool = false,
-                                          @ViewBuilder marks: () -> Marks = { EmptyView() },
-                                          action: @escaping () -> Void) -> some View {
-        return Button {
+    /// One line of a settings page: its name and its state, one door.
+    private func settingsRow(_ name: String, value: String, ink: Color = DS.textSecondary,
+                             alone: Bool = false, action: @escaping () -> Void) -> some View {
+        Button {
             DSHaptic.selection()
             action()
         } label: {
-            // ONE BUBBLE HOLDS THE STATEMENT AND ITS FACT (owner, 2026-12-20:
-            // "they don't have to be pairs of question and reply ... the
-            // statement and fact can be in one bubble, e.g. the list names").
-            VStack(alignment: .leading, spacing: DS.Space.s3) {
-                HStack(alignment: .center, spacing: DS.Space.s3) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: name).dsText(alone ? .heading20 : .body20).foregroundStyle(DS.textPrimary)
-                            .lineLimit(1).minimumScaleFactor(0.75)
-                        if let line {
-                            Text(verbatim: line).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
-                        }
-                    }
+            HStack(alignment: .center, spacing: DS.Space.s3) {
+                Text(verbatim: name).dsText(alone ? .heading20 : .body20).foregroundStyle(DS.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.75)
                     // Never wider than the screen at large text: the words
                     // give a little, the name last.
                     .layoutPriority(1)
-                    Spacer(minLength: DS.Space.s2)
-                    // The marks of what it holds stand inline, before its state
-                    // (owner, 2026-12-20, mock C: "name left, fact right, marks
-                    // inline"): none hang over the bubble above.
-                    marks()
-                        if !value.isEmpty {
-                        Text(verbatim: value).dsText(.body20).foregroundStyle(ink)
-                            .lineLimit(1).minimumScaleFactor(0.75)
-                    }
-                    Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
-                        .accessibilityHidden(true)
+                Spacer(minLength: DS.Space.s2)
+                if !value.isEmpty {
+                    Text(verbatim: value).dsText(.body20).foregroundStyle(ink)
+                        .lineLimit(1).minimumScaleFactor(0.75)
                 }
-                if let reply {
-                    Text(verbatim: reply).dsText(.heading20).foregroundStyle(DS.pickInk)
-                }
+                Image(systemName: "chevron.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
+                    .accessibilityHidden(true)
             }
             .modifier(SettingsRowShell(alone: alone))
         }
         .buttonStyle(SettingsRowPress(alone: alone))
         .accessibilityElement(children: .combine)
     }
-
-    private var settingsAccountsRow: some View {
-        let privately = homePrivatePlaces
-        let account = YourAccountDemo.shownAddress
-        let count = Self.settingsFact(privately.isEmpty ? String(localized: "None yet")
-            : privately.count == 1 ? String(localized: "1 private")
-            : String(localized: "\(privately.count) private"))
-        return settingsSays(String(localized: "Your accounts"),
-                            account != nil && privately.isEmpty ? Self.settingsFact(String(localized: "A Safe")) : count,
-                           marks: {
-            HStack(spacing: -8) {
-                if account != nil {
-                    ReceiveMark(image: "brand-safe", side: FeedScreen.settingsMark)
-                }
-                // Two marks, as Contacts': a third shrank the row's name.
-                ForEach(privately.prefix(account != nil ? 1 : 2)) { place in
-                    BridgeIcon(name: place.name, size: FeedScreen.settingsMark)
-                        .clipShape(Circle())
-                }
-            }
-            .accessibilityHidden(true)
-        }) {
-            chrome.walletSection = .settingsAccounts
-        }
-    }
-
-    private var settingsContactsRow: some View {
-        // Who you deal with, as the Contacts page lists them (prd §1392, #688):
-        // a wallet you follow as your own is Accounts', not a contact.
-        let people = AddressBook.shared.all.filter { !WalletStore.shared.watches($0.address) }
-        let count = people.count
-        return settingsSays(String(localized: "Contacts"),
-                            Self.settingsFact(count == 0 ? String(localized: "None yet") : "\(count)"),
-                           marks: {
-            HStack(spacing: -8) {
-                ForEach(people.prefix(2)) { entry in
-                    WalletFace(address: entry.address, size: DS.Face.ledger, circular: true)
-                        .clipShape(Circle())
-                }
-            }
-            .accessibilityHidden(true)
-        }) {
-            route.push(.contacts(""))
-        }
-    }
-
-    /// **NOTES ARE HERE, FOR NOW (owner, 2026-12-21: "what if someone wants to
-    /// see the notes they have. for now add it to settings. we will just have
-    /// to figure it out").** The + adds one; this is where you read them.
-    private var settingsNotesRow: some View {
-        settingsSays(String(localized: "Notes")) {
-            route.push(.notes)
-        }
-    }
-
-    /// Round-ups is the account's: with none there is no page.
-    @ViewBuilder
-    private var settingsRoundUpsRow: some View {
-        if YourAccountDemo.shownAddress != nil {
-            let goal = SavingsGoalStore.shared.shown
-            let saved = SavingsGoal.savedNow()
-            // One line: the goal when there is one, else what round-ups do.
-            let says: Text = goal.map { goal in
-                BalancePrivacy.shared.withheld
-                    ? Self.settingsFact(SavingsGoal.percent(saved: saved, goal: goal))
-                    : saved >= goal.dollars
-                    ? Text("\(Self.settingsFact(WalletValue.money(goal.dollars))) reached")
-                    : Text("\(Self.settingsFact(WalletValue.money(saved))) of \(WalletValue.money(goal.dollars))")
-            } ?? Text("Round-ups \(Self.settingsFact(RoundUps.setting.on ? "$\(RoundUps.setting.step)" : String(localized: "Off")))")
-            settingsSays(String(localized: "Savings"), says,
-                        marks: {
-                BridgeIcon(name: "Privacy Pools", size: FeedScreen.settingsMark)
-                    .clipShape(Circle()).accessibilityHidden(true)
-            }) {
-                chrome.walletSection = .settingsSaving
-            }
-        }
-    }
-
-    /// Security is the account's too: with none it offers to make one.
-    @ViewBuilder
-    private func settingsSecurityRow(alone: Bool) -> some View {
-        if let account = YourAccountDemo.shownAddress {
-            let backedUp = !DemoMode.isActive && !PrivateRootKey.iCloudSignedIn ? false
-                : SettingsBackup.shared.last(account)
-            let pending = homeSetupPending
-            if !alone {
-                let word = pending ? String(localized: "Finish setup")
-                    : backedUp == nil ? String(localized: "Check backup")
-                    : backedUp == true ? String(localized: "Backed up") : String(localized: "Not backed up")
-                let good = backedUp == true && !pending
-                let ink = pending || backedUp == false ? DS.attentionInk : good ? DS.confirmInk : DS.textSecondary
-                settingsSays(String(localized: "Security"), Text(verbatim: word).foregroundStyle(ink)) {
-                    chrome.walletSection = .settingsSecurity
-                }
-            } else {
-            settingsRow(String(localized: "Security"),
-                        line: backedUp == true && !pending ? String(localized: "iCloud Keychain") : nil,
-                        value: pending ? String(localized: "Finish setup")
-                            : backedUp == nil ? String(localized: "Check backup")
-                            : backedUp == true ? String(localized: "Backed up") : String(localized: "Not backed up"),
-                        ink: pending || backedUp == false ? DS.attentionInk
-                            : backedUp == true ? DS.confirmInk : DS.textSecondary,
-                        reply: backedUp == false && !pending ? String(localized: "Back up") : nil,
-                        alone: alone) {
-                chrome.walletSection = .settingsSecurity
-            }
-            }
-        } else {
-            settingsSays(String(localized: "Security"),
-                         Text(verbatim: String(localized: "Create account")).foregroundStyle(DS.pickInk)) {
-                chrome.moveTray = true
-            }
-        }
-    }
-
-    private var settingsDataRow: some View {
-        settingsSays(String(localized: "Data"),
-                     Self.settingsFact(UserDefaults.standard.bool(forKey: "icloud.sync") ? String(localized: "Syncs with iCloud") : String(localized: "This iPhone"))) {
-            route.push(.settingsPage(.data))
-        }
-    }
-
-    private var settingsPrivacyRow: some View {
-        let state = TorStatus.shared.state
-        return settingsSays(String(localized: "Privacy"),
-                            Text("Tor \(Self.settingsFact(TorFact.word(state)).foregroundStyle(TorFact.ink(state)))")) {
-            chrome.walletSection = .settingsPrivacy
-        }
-    }
-
-    private var settingsNotificationsRow: some View {
-        settingsSays(String(localized: "Notifications"),
-                     Self.settingsFact(Notifications.settings.anyOn ? String(localized: "On") : String(localized: "Off"))) {
-            route.push(.settingsPage(.notifications))
-        }
-    }
-
-    private var settingsAppRow: some View {
-        settingsSays(String(localized: "App"),
-                     Self.settingsFact(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""),
-                    marks: { CasberiAppIcon(size: FeedScreen.settingsMark).accessibilityHidden(true) }) {
-            chrome.walletSection = .settingsApp
-        }
-    }
-
-    #if DEBUG || TESTS
-    /// Every way money moves, to try one by one. Never in a store build.
-    private var settingsTestsRow: some View {
-        settingsSays("Tests", Self.settingsFact(PhoneTests.shared.fact)) { PhoneTestsWindow.show(in: chrome) }
-    }
-    #endif
 
     // MARK: - Your accounts' linked apps
 
@@ -463,7 +323,7 @@ extension FeedScreen {
         settingsRow(name, value: "", action: action)
     }
 
-    /// The app itself: its theme, language, support and licenses.
+    /// The app itself: its theme, language, notifications, support and licenses.
     @ViewBuilder
     var walletSettingsApp: some View {
         Section {

@@ -61,4 +61,12 @@ extension SavingsGoal {
             ? aztec.privateHeld.compactMap { aztec.usd($0, units: $0.privateUnits) }.reduce(0, +) : 0
         return held + onAztec
     }
+    /// What a week has to put away to reach the goal by its day: "about $14
+    /// a week". Nil with nothing left to save, or a day under a week off.
+    static func weekly(goal: Double, saved: Double, by: Date, now: Date) -> String? {
+        let left = goal - saved
+        let weeks = by.timeIntervalSince(now) / (7 * 24 * 3600)
+        guard left > 0, weeks >= 1 else { return nil }
+        return String(localized: "about \(WalletValue.money((left / weeks).rounded(.up))) a week")
+    }
 }

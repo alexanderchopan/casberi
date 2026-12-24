@@ -2494,6 +2494,7 @@ struct RootShell: View {
         let answered: Set<String> = ["home", "feed", "account", "apps", "settings", "room", "note",
                                      "everything", "person", "thing", "pair"]
         guard let host = url.host(), answered.contains(host) else { return }
+        chrome.backToSettings = false
         // The + covers the screen: where a link leads would open behind it.
         chrome.homeAdding = nil
         sceneState.route.path = []

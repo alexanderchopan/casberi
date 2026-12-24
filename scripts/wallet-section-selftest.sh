@@ -100,8 +100,8 @@ check(WalletSection.placesLabel(alone: false) == "Places"
       && WalletSection.placesLabel(alone: true) == "Places",
       "Statement's places are Places, beside Subscriptions or alone")
 check(WalletSection.yourAccountDoors == [.recoveryKey, .nodes, .settingsAccounts, .settingsSecurity,
-                                         .settingsSaving, .settingsPrivacy, .settingsApp],
-      "Settings' doors are the recovery key, Nodes and one page a bubble (prd §1515, money only)")
+                                         .settingsPrivacy, .settingsApp],
+      "Settings' doors are the recovery key, Nodes and one page a line (prd §1515, money only)")
 // A page goes back to the page it opened from (prd §1480 item 9).
 for s in WalletSection.order { check(s.parent == nil && s.isTile, "\(s.rawValue) is a tile with no parent") }
 for s in WalletSection.homeDoors { check(s.parent == .home, "\(s.rawValue) goes back to Home") }

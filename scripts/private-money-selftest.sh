@@ -220,7 +220,7 @@ use "$MSCREEN" 'chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveR
 # one door opens Move. A claim link's sheet is the link's own
 # (docs/specs/claim-links-spec.md): Copy, Share and Take it back, which can
 # pay only your own account (`FreshTx.Tx(linkBack:)`, claim-links-selftest).
-[[ -z "$(grep 'feedSheet' "$HOLD" | grep -v 'feedSheet = \.savingsGoal' | grep -v 'feedSheet = \.onItsWay(item)' | grep -v 'feedSheet = \.claimLink(link.id)')" ]] || { echo "✗ Holdings raises a private flow of its own"; exit 1; }
+[[ -z "$(grep 'feedSheet' "$HOLD" | grep -v 'feedSheet = \.onItsWay(item)' | grep -v 'feedSheet = \.claimLink(link.id)')" ]] || { echo "✗ Holdings raises a private flow of its own"; exit 1; }
 ! grep -q 'PrivateMove\|PrivateSender\|sendPrivately\|FreshReceive.shared.move' Casberi/Casberi/Screens/OnItsWaySheet.swift \
     || { echo "✗ On its way's steps sheet moves money: that is Move's alone (prd §1779)"; exit 1; }
 [[ ! -e Casberi/Casberi/Screens/MovePrivateSheet.swift ]] || { echo "✗ the standalone Move to private sheet is back"; exit 1; }
@@ -306,12 +306,13 @@ echo "  ok   Needs you: the deposits counted and drawn, Take it back a word behi
 SEC="Casberi/Casberi/Screens/MoveSecurity.swift"
 # One switch (prd §1572): nothing to pick. Saved with your sends only, in
 # USDC: no Save now, no ppETH, ETH swapped for a dollar that is short (prd §1578).
-RUPS="Casberi/Casberi/Screens/RoundUpsTray.swift"
+# Asked in the + thread since 2026-12-23: the tray is gone.
+RUPS="Casberi/Casberi/Screens/HomeAddChat.swift"
 grep -qF 'saveRoundUpsNow' "$SEC" "$RUPS" && { echo "✗ Save now is back (prd §1578)"; exit 1; }
 grep -qF 'roundUpsRideInETH' Casberi/Casberi/Model/PrivateOnEthereum.swift && { echo "✗ round-ups deposit into ppETH again (prd §1578)"; exit 1; }
 grep -qF 'fundedByETH' "$SENT" && { echo "✗ round-ups swap ETH ahead of the ride again: the change is set aside in USDC as you go (prd §1690)"; exit 1; }
 use Casberi/Casberi/Model/PrivateOnEthereum.swift 'checked.approvals.isEmpty else {' "the ETH swap before a round-up is not Swap's checked call (prd §1578)"
-use "$RUPS" 'Text(verbatim: MoneyPlate.roundUps(' "the round-ups tray no longer says where the change goes and when it turns private (prd §1690)"
+use "$RUPS" 'told(MoneyPlate.roundUps(' "the round-ups question no longer says where the change goes and when it turns private (prd §1690)"
 use "Casberi/Casberi/Model/MoneyPlate.swift" 'At \(target) it moves to your private balance, where it' "the Round-ups words no longer say when the change turns private (prd §1690)"
 use "$SENT" 'guard RoundUps.setting.on, !network.isTest else { return nil }' "a send on a test network rounds up into Round-ups (prd §1690)"
 mv=$(grep -n 'await Self.moveRoundUps(engine: engine, context: context)' "$MOVE" | cut -d: -f1)
