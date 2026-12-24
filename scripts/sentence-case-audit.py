@@ -223,6 +223,10 @@ KNOWN_PHRASES: tuple[str, ...] = (
 )
 
 KNOWN_PROPER: set[str] = {
+    # "Yours", the name the app gives your own account wherever a wallet is
+    # named (`WalletWhose`), quoted where another wallet is refused it:
+    # "Only your Casberi account is Yours" (prd §1526 item 4).
+    "Yours",
     # The first run's cover (`IntroCover`): the days a sample row names, the
     # people and the account its samples are sent to, and the service a card
     # paid. Names, each of them (2026-12-21).
