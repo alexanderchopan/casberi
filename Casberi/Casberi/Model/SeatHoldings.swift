@@ -1,7 +1,7 @@
 import Foundation
 
-/// **WHAT AN APP PICKED HOLDS, WHERE NO WALLET READ CARRIES IT (prd §1703,
-/// user: "Show something" in Holdings, then "Also add new reads").** §1702
+/// **WHAT AN APP PICKED HOLDS, WHERE NO WALLET READ CARRIES IT (
+/// user: "Show something" in Holdings, then "Also add new reads").** An earlier pass
 /// put Plasma One's card under Holdings on its pick; this is the rest that
 /// can be said honestly:
 ///
@@ -23,7 +23,7 @@ import Foundation
 ///
 /// Every reading is the app's own, kept as its read left it
 /// (`UserDefaults`, JSON); the demo holds its own (it reads nothing).
-/// `wallet-total-audit.py` rule §1703 fails any of them reaching the
+/// `wallet-total-audit.py` rule fails any of them reaching the
 /// Wallet's number. `seat-holdings-selftest.sh` holds the compositions.
 enum SeatHoldings {
 
@@ -168,8 +168,7 @@ enum SeatHoldings {
     /// The accounts Rocket Money tracks, open ones only, named "Bank ·
     /// account" (the bank once), largest held first, then what is owed A–Z.
     /// These banks may already reach the Wallet through SimpleFIN or Apple
-    /// Wallet, so nothing here is EVER counted (`wallet-total-audit.py`,
-    /// prd §1704).
+    /// Wallet, so nothing here is EVER counted (`wallet-total-audit.py`).
     static func rocketMoney(_ accounts: [RocketAccount]) -> [Item] {
         accounts.filter { !$0.closed }.map { account in
             let name: String

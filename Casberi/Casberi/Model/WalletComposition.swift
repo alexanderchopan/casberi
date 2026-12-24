@@ -128,7 +128,7 @@ struct WalletComposition: Equatable, Sendable {
         return order.map { ($0, totals[$0] ?? 0) }
     }
 
-    /// The melt the strip's Locked line may draw INLINE, or nil (prd §297,
+    /// The melt the strip's Locked line may draw INLINE, or nil (
     /// 2026-08-03).
     ///
     /// The melt is the wallet room's best drawing and it was invisible behind a

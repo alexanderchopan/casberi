@@ -5,7 +5,7 @@ import SwiftUI
 /// always be the category not a state b/c then we'd be making up new icons or
 /// glyphs for a user to learn").
 ///
-/// THE FLIP SHOWS THE OTHER ONE (amends §901; user: "what if
+/// THE FLIP SHOWS THE OTHER ONE (amends the row-lead flip; user: "what if
 /// instead of category icon it flipped to show the source one?" → "yes,
 /// build it", 2026-11-03). A feed row's lead mostly rests on WHO or WHAT —
 /// a face, a wallet, a sender's initial, a publisher, a picture, what a
@@ -40,7 +40,7 @@ import SwiftUI
 /// - **A fact moved** — `fact` (the title) changed while the row was mounted.
 ///   Mounted is the bound: a `List` only holds the visible window, so a heal
 ///   that rewrites 200 rows cycles the few on screen. The wallet ledger's rows
-///   opt out (`cyclesOnChange: false`): a counterparty rename there is §171's
+///   opt out (`cyclesOnChange: false`): a counterparty rename there is the rename's own
 ///   ripple, already a motion, and this would be the second on one moment.
 ///
 /// A source with no category has no second glyph and does not cycle. Reduce
@@ -228,7 +228,7 @@ extension View {
     /// fresh window — `arrival` is the saved date, `category` the contact's
     /// own dock category — and when its NAME moves in place: naming an
     /// address from the nudge retitles a row that is already mounted (the
-    /// Contact's id is its lead key, so nothing remounts), which is §901's
+    /// Contact's id is its lead key, so nothing remounts), which is the flip's
     /// "a fact moved" and the one moment this exists for (review, 2026-09-25).
     /// No ledger id: `LeadCycle.noThing` is never stamped.
     func faceCycle(category: String?, arrival: TimeInterval?, fact: String,

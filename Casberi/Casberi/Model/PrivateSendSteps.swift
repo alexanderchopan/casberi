@@ -146,8 +146,7 @@ final class PrivateSendSteps {
         didSet { Self.announceEnd(from: oldValue, to: run) }
     }
 
-    /// A send that just ended tells you, if you are away from Casberi (prd
-    /// §1881, `Notifications.outcome`): sent or swapped, or that it did not
+    /// A send that just ended tells you, if you are away from Casberi (`Notifications.outcome`): sent or swapped, or that it did not
     /// go through and whether anything left. Said once, by when it started.
     static func announceEnd(from old: Run?, to new: Run?) {
         guard let old, old.isRunning, let new, !new.isRunning, new.started == old.started,

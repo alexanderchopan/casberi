@@ -93,7 +93,7 @@ enum WalletUserOps {
     private static let zeroAddress = "0x0000000000000000000000000000000000000000"
 
     /// What kind of smart account an address is, when it is one (2026-08-03,
-    /// prd §294). Lives HERE rather than beside its reader in
+    /// added). Lives HERE rather than beside its reader in
     /// `WalletActingParties` for one reason: `vendor` parses a string the
     /// remote contract chose, and that parser belongs somewhere the harness
     /// can compile as shipped.

@@ -60,7 +60,7 @@ import CryptoKit
 /// Store Connect purpose — the one a person actually reads, in Settings — say
 /// so in those words, and **`scripts/appstoreconnect-selftest.sh` fails the
 /// build if a write verb ever appears in this file, and reads the promise off
-/// the reach registry** (§799 deleted `canLine`, which nothing drew) — because
+/// the reach registry** (`canLine`, which nothing drew, is deleted) — because
 /// prose is what CLAUDE.md calls memory, and memory lost.
 ///
 /// ## UNMEASURED (2026-08-06)
@@ -109,7 +109,7 @@ enum ASCAuth {
     /// Connected means a key AND the id that names it. `TokenBridge.connected`
     /// only sees the first, so every seat/pass check goes through this: a key
     /// with no id mints a JWT Apple refuses, and a bridge that reads
-    /// "connected" while every request 401s is the fake status §83 bans.
+    /// "connected" while every request 401s is the banned fake status.
     static var configured: Bool {
         storedKey != nil && !storedKeyID.isEmpty
     }
@@ -333,7 +333,7 @@ enum ASCJWT {
     /// STRICT, and deliberately so: exactly ten ASCII alphanumerics after the
     /// prefix, or nil. A GUESSED Key ID is worse than an empty one — it mints a
     /// token Apple refuses with a 401 indistinguishable from a wrong key, which
-    /// is the one failure on this screen nobody can diagnose (§83's fake status,
+    /// is the one failure on this screen nobody can diagnose (a fake status,
     /// and the same reasoning as the issuer note). Nil just means the field
     /// stays empty and the person types the ten characters, which is where they
     /// started.
@@ -395,7 +395,7 @@ enum ASCVersionState: String, CaseIterable {
     ///
     ///   • **It was your own act.** You pressed Submit, so WAITING_FOR_REVIEW
     ///     told you nothing; you pressed Reject, so DEVELOPER_REJECTED told
-    ///     you nothing. This is §313's rule (a charge your bank already pushed
+    ///     you nothing. This is the rule (a charge your bank already pushed
     ///     you never notifies) applied to release management.
     ///   • **It is transient.** PROCESSING_* resolves itself in minutes and
     ///     would land a row that is stale before you read it.
@@ -517,14 +517,14 @@ enum ASCBuildState: String {
 /// Every title this bridge writes, and nothing else — pure, so the harness can
 /// hold it to the one ruling that matters here: `IngestSupport.titleLine`
 /// clamps at 80 characters, so anything parked at the END of a title is what
-/// the clamp eats. A rejection reading as a success is the fake status §83
+/// the clamp eats. A rejection reading as a success is the fake status the honesty rule
 /// bans, so the verdict LEADS every row it appears on.
 enum ASCShape {
 
     static let source = "App Store Connect"
 
     /// `"Casberi 1.4 — Rejected"`: the version is the object, the verdict its
-    /// qualifier on the line (`TitleSeam`). §303's reason for
+    /// qualifier on the line (`TitleSeam`). The reason for
     /// leading with the verdict — the 80-character clamp ate a trailing one —
     /// is kept by `join`, which clamps the NAME so the verdict is whole.
     static func versionTitle(app: String, version: String, state: ASCVersionState) -> String {
@@ -603,8 +603,8 @@ enum ASCShape {
         "https://appstoreconnect.apple.com/apps/\(appID)/appstore"
     }
 
-    /// The newest build's icon, at a size the lock screen will read (prd
-    /// §714). `iconAssetToken.templateUrl` is Apple's image template —
+    /// The newest build's icon, at a size the lock screen will read.
+    /// `iconAssetToken.templateUrl` is Apple's image template —
     /// `…/{w}x{h}bb.{f}` — and every substitution here is one of the values
     /// Apple's own pages ask for, so a URL this returns is one the CDN serves.
     static func appIcon(_ builds: [[String: Any]]) -> String? {
@@ -657,7 +657,7 @@ struct ASCStanding: Codable, Equatable {
     var since: Date
     /// Whether `since` came from a transition we actually watched happen.
     ///
-    /// Load-bearing, and the §83 line for this card. On first connect a version
+    /// Load-bearing, and the honesty line for this card. On first connect a version
     /// that has been in review for three days is seen for the first time
     /// *today*, so a duration computed from `since` would read "In review · 0
     /// days" — a confident wrong answer about the only number anybody is
@@ -794,7 +794,7 @@ enum ASCFetch {
     /// icon on a version row, no "Ready to test", no "Failed processing", and
     /// no TestFlight expiry row — which is the deadline `NotifySweep` exists to
     /// raise. Three sibling reads answered 200, so the seat looked connected
-    /// and the room drew a healthy account (§83's exact failure).
+    /// and the room drew a healthy account (the exact fake-status failure).
     ///
     /// Deleting `sort=` would NOT have fixed it. The relationship route
     /// documents no ordering and does not supply one: a measured `limit=10`
@@ -1147,10 +1147,10 @@ enum ASCIngest {
         // display names people chose, not handles that resolve anywhere.
         let nickname = ASCFetch.string(attributes, "reviewerNickname")
         if !nickname.isEmpty { thing.authorHandle = nickname }
-        // Territory rides a TAG, not `enrichedText` (prd §645 amendment 3,
+        // Territory rides a TAG, not `enrichedText` (an amendment,
         // 2026-09-08). It was on `enrichedText` on the reasoning that it is
         // useful to search and noise in a title — both still true, and the
-        // field it was parked in stopped being invisible: since §645 pass 1
+        // field it was parked in stopped being invisible: since the sheet's first pass at drawing it
         // the sheet DRAWS a `.link` row's `enrichedText`, so a review's whole
         // body was one word set full-width at `reading20`. A tag is what this
         // always was — a filter dimension — and it is searched the same way.
@@ -1389,7 +1389,7 @@ enum ASCWatch {
     /// Connected while a key AND a key id exist. `TokenBridge.connected` sees
     /// only the key, which is why this asks `ASCAuth.configured` — see its
     /// note: a half-configured bridge that reads "connected" and 401s on every
-    /// request is precisely the fake status §83 bans.
+    /// request is precisely the banned fake status.
     @MainActor
     static func registerBridge(store: BridgeStore) {
         guard ASCAuth.configured else {

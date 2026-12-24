@@ -14,7 +14,7 @@
 #
 #   • the approval namespace drifting, so a GRANT — the row that says somebody
 #     else can move your money — goes back to wearing the two-way exchange
-#     arrow, with nothing broken and nothing logged (§311's failure: the room
+#     arrow, with nothing broken and nothing logged (the quiet failure: the room
 #     does not break, it goes quiet);
 #   • sent and received swapped, which is the mark saying the opposite of the
 #     word eight points to its right, on a ledger — and since the user's colour
@@ -50,7 +50,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 # A comment-stripped copy for every NEGATIVE guard below. `WalletActionMark`
-# DOCUMENTS the rules it must never break — its header explains §443's
+# DOCUMENTS the rules it must never break — its header explains the
 # no-verdict-colour ruling by describing green on an inbound transfer, and
 # explains the no-prose rule by naming the title it may not read — so a guard
 # grepping raw source fires on the prose explaining it. (The Obsidian/Cursor
@@ -81,7 +81,7 @@ guard_absent() {
 
 # THE ONE THAT GOES QUIET RATHER THAN BREAKING. `WalletApprovals` builds its ref
 # by interpolating the namespace, so the producer and this consumer are two
-# files written apart — exactly the §311 shape the ref-shape audit exists for,
+# files written apart — exactly the two-spellings shape the ref-shape audit exists for,
 # and here the consumer's literal is a prefix test that simply stops matching.
 guard "WalletApprovals still stamps the approval/permit2 namespaces" "$APPROVALS" \
   'wallet:\\\(e\.viaPermit2 \? "permit2" : "approval"\):'
@@ -110,7 +110,7 @@ guard "the heal only fills a NIL direction" "$INGEST" \
 # ignores is the whole feature drawing nothing, with every call site intact.
 guard "KindGlyph honours the symbol override" "$GLYPH" \
   'Image\(systemName: symbol \?\? kind\.symbol\)'
-# Since §744 the mark is drawn by `WalletMarkView(mark:size:)`, in the same file,
+# The mark is drawn by `WalletMarkView(mark:size:)`, in the same file,
 # so a feed row can size it; the overrides still pass straight through.
 guard "WalletRow.Mark.kind carries both overrides through" "$ROW" \
   'KindGlyph\(kind: kind, size: size, tint: tint, symbol: symbol\)'

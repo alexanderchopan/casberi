@@ -4,14 +4,14 @@ import Foundation
 /// transaction that pre-signs a CoW order, ask CoW's public API for the order
 /// by its id, keep it only if `CowOrder.verify` proves it hashes to that id,
 /// and read its tokens' decimals off the chain the signer already reads. A
-/// failure anywhere leaves the reading exactly as it was (§1282's owner and
+/// failure anywhere leaves the reading exactly as it was (the owner and
 /// expiry), never a guess.
 enum CowOrders {
     /// The native-coin placeholder CoW uses for a buy token paid out in ETH.
     static let native = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 
     /// At most this many orders are fetched for one transaction; a batch
-    /// pre-signing more keeps §1282's reading for the rest.
+    /// pre-signing more keeps the owner-and-expiry reading for the rest.
     private static let maxOrders = 4
 
     // MARK: - Verified orders, kept for the session

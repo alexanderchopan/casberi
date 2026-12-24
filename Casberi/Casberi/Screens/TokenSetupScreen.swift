@@ -3,7 +3,7 @@ import SwiftData
 
 /// One screen for every paste-a-token bridge — the steps to find the token,
 /// a field that sends it straight to the Keychain, and proof when things
-/// land. ON THE ACCOUNT PAGE since prd §639 (2026-09-06): the header, the
+/// land. ON THE ACCOUNT PAGE (2026-09-06): the header, the
 /// plain rows, the readers row, the roster and the exits are `AccountPage`'s;
 /// this file keeps the door, the steps and the web sign-in, and hands them
 /// to the chassis as the act field, the second acts and the key sheet.
@@ -33,7 +33,7 @@ struct TokenSetupScreen: View {
             name: bridge.rawValue, seatID: bridge.bridgeID, source: bridge.source,
             state: AccountPageState.of(name: bridge.rawValue, seatID: bridge.bridgeID,
                                        connected: bridge.connected, store: store),
-            // The §315 mode, back on the page it left with §639: "Not
+            // The mode, back on the page it left: "Not
             // connected" says nothing about what connecting will ask of you,
             // and this seat's answer changes with the bridge.
             mode: .pasteKey,
@@ -79,12 +79,12 @@ struct TokenSetupScreen: View {
         setupBlock()
     }
 
-    /// The connect form. **The steps are still whole** — §186's ruling ("it's
+    /// The connect form. **The steps are still whole** — the ruling ("it's
     /// important to know what the steps are") stands, and nothing is folded
-    /// behind a disclosure. What left in the §218 pass is the FURNITURE around
+    /// behind a disclosure. What left in a later pass is the FURNITURE around
     /// them: two gray section labels above each control, a gray paragraph
     /// under each, and a numbered card set in body type. Every control is now
-    /// a slab, the way §190 already made every other manage page — this screen
+    /// a slab, the way there already was for every other manage page — this screen
     /// was frozen when that pass ran, and stayed a Settings page while the
     /// rest of the app moved on.
     ///
@@ -160,8 +160,8 @@ struct TokenSetupScreen: View {
     private func connect() {
         let token = tokenField.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !token.isEmpty else { return }
-        // ANOTHER SERVICE'S KEY, said before anything is sent or stored (prd
-        // §1162): the person has several dashboards open and copied from the
+        // ANOTHER SERVICE'S KEY, said before anything is sent or stored:
+        // the person has several dashboards open and copied from the
         // wrong one. Only a prefix the issuer publishes counts — an unstamped
         // key always goes to the provider, which decides (`KeyShape`).
         if let issuer = KeyShape.belongsElsewhere(token, pastedInto: bridge.rawValue) {
@@ -180,8 +180,8 @@ struct TokenSetupScreen: View {
         // A new key starts a new health record, so a failure below reads THIS
         // key's answer, never the last key's (`ConnectFailure`).
         BridgeHealth.forget(bridge.rawValue)
-        // The key being replaced, held until the new one proves itself (prd
-        // §1162): a replace that fails puts it back rather than leaving the
+        // The key being replaced, held until the new one proves itself:
+        // a replace that fails puts it back rather than leaving the
         // account with no key. Since keys sync, a delete here would have
         // disconnected every device — on one mistaken tap of Paste.
         replacedToken = TokenVault.get(bridge.tokenKey)

@@ -238,7 +238,7 @@ awk -v s="$seam_i" -v p="$pour_i" 'BEGIN { exit !(s < p) }' \
   || { echo "✗ the seam ($seam_i) is not lighter than the pour ($pour_i) — a passive crossing may not outweigh an event"; exit 1; }
 
 # --- drift guard: the floor's mark ---------------------------------------------
-# `CasberiMarkShape` existed with ZERO callers for two months (prd §5's screen
+# `CasberiMarkShape` existed with ZERO callers for two months (its screen
 # was cut and took its one call site with it). A guard here, because that is
 # exactly how it went dead the first time.
 grep -q 'CasberiMarkShape()' "$FLOOR" \
@@ -246,7 +246,7 @@ grep -q 'CasberiMarkShape()' "$FLOOR" \
 grep -q 'struct CasberiMarkShape' "$MARK" \
   || { echo "✗ CasberiMarkShape is gone — the floor's draw-on cannot compile"; exit 1; }
 grep -q 'CorpusFloor(oldest:' "$FEED" \
-  || { echo "✗ the feed no longer draws the floor — prd §218's line went with it"; exit 1; }
+  || { echo "✗ the feed no longer draws the floor — the line went with it"; exit 1; }
 # Both halves, or it is an outline octopus rather than the app's mark.
 grep -q 'trim(from: 0, to: drawn ? 1 : 0)' "$FLOOR" \
   || { echo "✗ the outline no longer trims — it appears instead of drawing"; exit 1; }
@@ -274,7 +274,7 @@ grep -q 'fileprivate static var silhouette: Path { fullCut.body }' "$MARK" \
   || { echo "✗ the drawn-on outline is not the full cut's silhouette — it changes shape at the settle"; exit 1; }
 cut_at=$(grep -o 'static let smallCutBelow: CGFloat = [0-9.]*' "$MARK" | grep -o '[0-9.]*$')
 floor_rung=$(grep -o 'private static let size = DS.Mark.[a-z]*' "$FLOOR" | sed 's/.*DS.Mark.//')
-# A rung may name another rung (`tile` is `Face.seat` since prd §1017):
+# A rung may name another rung (`tile` is `Face.seat` now):
 # follow one reference to its number.
 floor_rhs=$(grep -o "static let $floor_rung: CGFloat = [A-Za-z0-9_.]*" Casberi/Casberi/Design/DesignTokens.swift \
   | head -1 | sed 's/.*= //')
@@ -289,7 +289,7 @@ esac
   || { echo "✗ could not read smallCutBelow ($cut_at) or the floor's rung $floor_rung ($floor_pt)"; exit 1; }
 awk -v f="$floor_pt" -v c="$cut_at" 'BEGIN { exit !(f >= c) }' \
   || { echo "✗ the floor draws at ${floor_pt}pt, under smallCutBelow (${cut_at}) — the solid mark takes the SMALL cut there, so the full-arm outline now loses two arms at the settle instead of gaining them"; exit 1; }
-# §218's gate is what makes this honest at all: a floor on a young corpus reads
+# The age gate is what makes this honest at all: a floor on a young corpus reads
 # as an empty-state apology, and now it would perform on the way.
 floor=$(awk '/func corpusFloorSection\(/,/^    }$/' "$FEED")
 echo "$floor" | grep -q 'live.count >= 8' \

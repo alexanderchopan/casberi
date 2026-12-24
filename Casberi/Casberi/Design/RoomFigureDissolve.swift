@@ -3,7 +3,7 @@ import SwiftUI
 /// THE SLOT DISSOLVE (2026-08-27) — a scope's lead drawing fades in
 /// where it used to appear already there.
 ///
-/// **Why this is not the ruling it looks like it reverses.** §495 made a scope
+/// **Why this is not the ruling it looks like it reverses.** An earlier ruling made a scope
 /// pick INSTANT and stated the reason: animating a swap between two slots of
 /// different natural height moves everything below the bar and settles it
 /// back. That reason is about LAYOUT, and this modifier touches none — it

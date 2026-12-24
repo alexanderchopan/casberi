@@ -95,8 +95,8 @@ struct MoveChoiceRowLabel: View {
                 }
             }
             Spacer(minLength: DS.Space.s2)
-            // **THE LIST OPENS UNDER THE ROW, SO THE CHEVRON POINTS DOWN (prd
-            // §1892):** a chevron to the right said a page would push.
+            // **THE LIST OPENS UNDER THE ROW, SO THE CHEVRON POINTS DOWN:**
+            // a chevron to the right said a page would push.
             Image(systemName: "chevron.down").dsGlyph(.caption, weight: .semibold)
                 .foregroundStyle(DS.textSecondary)
                 .rotationEffect(.degrees(isOpen ? 180 : 0))
@@ -149,7 +149,7 @@ struct MoveChoiceRowLabel: View {
     static let height: CGFloat = 64
 }
 
-/// **A FACT UNDER THE CHOICES (every sentence since §1896).** Its
+/// **A FACT UNDER THE CHOICES (every sentence now).** Its
 /// name grey, its figure trailing, at the facts' pitch, in the answers'
 /// column: the private sends and Earn wrote theirs as a line at the page's
 /// edge ("about a minute", "Earns 5.1% today"). A fact with no figure is
@@ -165,7 +165,7 @@ struct MoveFactRow: View {
     /// A row's height; under a deck's chips, the facts' own.
     var height: CGFloat = MoveSentence.factHeight
     /// A word that acts on the fact, in the figure's place ("Use all",
-    /// prd §1916).
+    /// for one).
     var act: (word: String, run: () -> Void)? = nil
     /// The row's pitch grows with the type (design pass D20): at the
     /// first accessibility size a fixed pitch let two facts touch.
@@ -245,7 +245,7 @@ struct MoveFigureFit<Content: View>: View {
 }
 
 /// **A ROW'S GLYPH ON A QUIET DISC (Receive's places since
-/// §1892):** the lead of a Move row with no token, network or app mark of
+/// the tightening):** the lead of a Move row with no token, network or app mark of
 /// its own, at the mark's size, so every answer starts at one edge.
 struct MoveRowGlyph: View {
     let symbol: String
@@ -297,8 +297,8 @@ struct MoveRowMark: View {
     }
 }
 
-/// A list's own name at its head, which closes it without a pick (prd
-/// §1781): the sentence's word used to, and takes no touch now.
+/// A list's own name at its head, which closes it without a pick:
+/// the sentence's word used to, and takes no touch now.
 struct MoveListBack: View {
     let name: String
     var ink: Color = DS.moveInk
@@ -352,7 +352,7 @@ struct MovePinnedHead<Head: View>: View {
 }
 
 extension View {
-    /// **A FOOT'S GROUND FADES IN (every sentence since §1892).**
+    /// **A FOOT'S GROUND FADES IN (every sentence now).**
     /// The page's own ground under a mounted sentence's foot, soft over
     /// `MoveSentence.footFade` above it: a row passing under goes soft
     /// instead of being cut in half.

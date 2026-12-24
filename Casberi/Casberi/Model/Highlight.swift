@@ -8,7 +8,7 @@ import SwiftData
 /// note of yours — `You`, `.note`, in the Notes room with everything a note
 /// has (folders, the long press, the lock, the card) — whose words ARE the
 /// passage, linked to the thing it came from the way a note links anything
-/// you keep (§982.4): the origin's title in `wikilinks`, so the origin's
+/// you keep: the origin's title in `wikilinks`, so the origin's
 /// "Points at this" shelf lists the passage with no new query.
 ///
 /// What marks it as a highlight is its `sourceRef` — `highlight:<origin id>`,

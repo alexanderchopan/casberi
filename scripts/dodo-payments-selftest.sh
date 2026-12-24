@@ -90,14 +90,14 @@ grep -q 'note("dodoHead"' "$PROBES" \
 grep -q 'dodoHead          "Dodo Payments"' scripts/verify.sh \
   || { echo "✗ Dodo Payments is not in verify.sh's ROOM_HEADS — demo coverage would never assert this head composes"; exit 1; }
 
-# THE §374 MASK. The room is in the Wallet catalog group, so hide-balances must
+# THE HIDE-BALANCES MASK. The room is in the Wallet catalog group, so hide-balances must
 # reach it — and the mask is PASSED IN rather than read, which is what keeps
 # the room Foundation-only and compilable whole. Both halves are guarded: the
 # room must accept a mask, and the card must actually supply one.
 grep -q 'mask: String? = nil' "$ROOM" \
-  || { echo "✗ DodoPaymentsRoom no longer takes a mask — §374 hide-balances cannot reach this card"; exit 1; }
+  || { echo "✗ DodoPaymentsRoom no longer takes a mask — hide-balances cannot reach this card"; exit 1; }
 grep -q 'BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil' "$CARD" \
-  || { echo "✗ the card no longer supplies the §374 mask — money would draw with balances hidden"; exit 1; }
+  || { echo "✗ the card no longer supplies the hide-balances mask — money would draw with balances hidden"; exit 1; }
 
 # THE DEMO. `verify.sh`'s room-head coverage hard-fails when a head cannot
 # compose over the demo corpus, and a demo dispute row whose ref loses its
@@ -176,10 +176,10 @@ grep -q 'currency: thing.priceCurrency' "$SOURCE" \
 # joining it looks correct. It must not: money arriving is not money spent, and
 # folding it in answers "what did I spend?" with the opposite sign.
 #
-# It asserts the RULING rather than a snapshot of the set (amended prd §868).
-# Pinning the exact literal made every legitimate addition read as a §558
+# It asserts the RULING rather than a snapshot of the set (amended).
+# Pinning the exact literal made every legitimate addition read as a revenue-leak
 # breach: adding MetaMask Card — an onchain card that had been missing from the
-# set since §857, so "what did I spend?" was answering with a whole card left
+# set since MetaMask Card joined, so "what did I spend?" was answering with a whole card left
 # out — failed this check, which is a correct fix reported as a revenue leak.
 # A guard that cannot tell the two apart sends you to the wrong file. So: the
 # two revenue seats must be ABSENT, and the members that carry the rule must
@@ -557,7 +557,7 @@ mutate "an unreadable payment is silently dropped instead of counted" \
   'if sighting.at >= start, !sighting.isRefund { unpriced += 1 }' \
   'if sighting.at >= start, !sighting.isRefund, false { unpriced += 1 }'
 
-# 7. Trouble stops leading — the §349 ranking inverted, so a card leads with
+# 7. Trouble stops leading — the trouble-first ranking inverted, so a card leads with
 #    revenue while a subscription is failing beneath it.
 mutate "a subscription needing you no longer outranks the money" \
   'if room.retryTotal > 0 {' \

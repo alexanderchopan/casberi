@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Settings, its own pushed screen again (2026-09-26; again since
-/// §1111, after §1050g folded it under Apps' list for four days).
+/// the Subscriptions change, after it was folded under Apps' list for four days).
 ///
-/// §796 made Settings a section of Accounts so the dock's face could toggle
+/// An earlier ruling made Settings a section of Accounts so the dock's face could toggle
 /// ONE screen in and out; the switcher was doing a menu's job. The rooms tray
 /// is that menu now, with a door per place, so the HIG's own rule for
 /// a segmented control applies again — closely related views of one thing,

@@ -11,7 +11,7 @@ still there, still landed, still correct; the head just matches none of them
 and draws nothing, which from outside is indistinguishable from "you have no
 deposits yet."
 
-It has happened. §311's retag fetched `privacypools:deposit:` while deposits
+It has happened. A retag fetched `privacypools:deposit:` while deposits
 land `privacypools:dep:`, so no state tag ever moved and every deposit read
 `Pending` for life — cleared ones included — for as long as the feature had
 existed. Nobody could see it: the alert row still landed, the rain still fell,
@@ -37,8 +37,8 @@ WHAT IT DELIBERATELY DOES NOT CHECK. The reverse direction — a row PRODUCED
 under a ref no consumer will ever match — was built, measured, and REFUSED:
 it reports 82 findings on a clean tree, because most demo rows legitimately
 carry `demo:`-prefixed refs and most rooms filter by `source` rather than by
-ref, so the orphans are overwhelmingly correct. Catching that class (§349's
-Peer/Privacy Pools demo refs, §340's Cloudflare ones) needs a source→room-head
+ref, so the orphans are overwhelmingly correct. Catching that class (the
+Peer/Privacy Pools demo refs, the Cloudflare ones) needs a source→room-head
 join this cannot do from text alone, and a check that fires 82 times on a
 healthy tree gets turned off within a week. It is better to say so here than
 to ship it behind an 82-entry exemption list, which is a snooze wearing a
@@ -64,9 +64,9 @@ CONSUMER = re.compile(r'hasPrefix\(\s*"([^"\n]+)"\s*\)')
 # entry is a conscious ruling, and the reason is the part that gets skipped
 # when nothing enforces it.
 #
-# EMPTY SINCE §650 (2026-09-08), and the way it emptied is the interesting part.
+# EMPTY SINCE 2026-09-08, and the way it emptied is the interesting part.
 # Its one entry excused `hasPrefix("dexscreener:")` in migration v3 — a one-shot
-# that rewrote rows landed under the old token-watch namespace. §650 deleted
+# that rewrote rows landed under the old token-watch namespace. A later change deleted
 # that migration, because a one-shot cannot be complete against a
 # CloudKit-mirrored store, and moved the rule into `Corpus.renamedSources` as
 # DATA (`refPrefix: .init(old: "dexscreener:", current: "tokens:")`), applied by
@@ -157,7 +157,7 @@ def audit(paths, known=KNOWN_UNPRODUCED):
 
 def self_test():
     cases = {
-        # THE §311 bug: the room matches `deposit:`, the bridge lands `dep:`.
+        # THE bug: the room matches `deposit:`, the bridge lands `dep:`.
         "Renamed.swift": ('let ref = "privacypools:dep:\\(label)"\n'
                           'if r.hasPrefix("privacypools:deposit:") { }\n',
                           True, "a consumer whose namespace the producer renamed"),

@@ -25,7 +25,7 @@ import Foundation
 ///      PERMISSIONLESS** (measured 2026-08-31 by reading the deployed
 ///      controller: `renew` has no owner check at all), so the restriction in
 ///      this window is on RE-REGISTRATION, not on renewal. Saying "only the
-///      owner can renew" — which this file did until §540 — is wrong, and
+///      owner can renew" — which this file did until it was corrected — is wrong, and
 ///      wrong in the direction that talks somebody out of an act they could
 ///      have taken;
 ///   3. at grace end it is RELEASED and anyone may register it, for
@@ -182,7 +182,7 @@ enum ENSName {
         // Nothing that would make the name something other than one label.
         // The name is percent-encoded before it reaches a URL, so this is not
         // the encoder's job it is doing — it is refusing input that is not a
-        // name at all (the §519 GitHub rule: a login is validated because it is
+        // name at all (the GitHub rule: a login is validated because it is
         // interpolated into a path, and `/` or `..` reaching one addresses an
         // endpoint nobody asked for).
         guard !s.contains(where: { $0.isWhitespace || $0 == "/" || $0 == "\\" || $0 == "@" || $0 == "#" }),
@@ -340,7 +340,7 @@ enum ENSName {
 
     /// The tag a followed row wears beside `Watchlist` — the stage as one
     /// word, so `Retriever`'s facet filter can narrow "expiring names" without
-    /// any reader parsing a title back out (prd §363's rule, one category over).
+    /// any reader parsing a title back out (the stamped-facts rule, one category over).
     static func tag(for stage: Stage) -> String? {
         switch stage {
         case .active:       return nil        // the ordinary state names nothing
@@ -358,11 +358,11 @@ enum ENSName {
     /// one of these fields was on the wire, and an unregistered name and a
     /// subname both answer **404 with `{"message":"No results found."}`**.
     ///
-    /// `Registration Date` is the one worth calling out. prd §404 states, as
+    /// `Registration Date` is the one worth calling out. The Altana ruling states, as
     /// the reason the Altana key card is special, that "ENS knows when a name
     /// expires and not when it was registered" — that is now measurably false,
     /// so a followed name can draw a real window with both ends and a marker
-    /// where now sits, which is what §534's second goal spends it on.
+    /// where now sits, which is what the second goal spends it on.
     struct Facts: Equatable {
         let name: String
         /// Epoch milliseconds on the wire (`ENSExpiry` measured this; reading
@@ -436,8 +436,8 @@ enum ENSName {
 
 extension ENSName {
 
-    /// **A name's address, read on chain (amends §1573 item 2).**
-    /// §1573 made web3.bio the only resolver because it answered ENS's test
+    /// **A name's address, read on chain.**
+    /// An earlier ruling made web3.bio the only resolver because it answered ENS's test
     /// name `ur.integration-tests.eth` with the current `0x2222…`. By
     /// 2026-10-29 it answered `0x1111…`, the outdated-resolver answer (the
     /// nightly's red row, three nights running), so every name moved to

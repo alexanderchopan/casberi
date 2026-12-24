@@ -26,7 +26,7 @@ extension Following.Room {
         }
     }
 
-    /// The verb's undo, in every room; §1117's Track keeps
+    /// The verb's undo, in every room; Track keeps
     /// Stop tracking.
     var stopWord: String {
         String(localized: "Stop following")
@@ -300,7 +300,7 @@ extension Following {
     /// followed: "Posts in Reading", "Uploads in Media", "Updates in Work".
     static func doorWords(_ room: Room) -> LocalizedStringKey {
         switch room {
-        case .reading: "New in Media"   // Reading folded into Media, §1204
+        case .reading: "New in Media"   // Reading folded into Media
         case .media:   "New in Media"
         case .work:    "Updates in Work"
         }

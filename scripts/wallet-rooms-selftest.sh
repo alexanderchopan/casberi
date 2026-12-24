@@ -7,7 +7,7 @@
 #   Casberi/Casberi/Model/PrivacyPoolsRoom.swift  Privacy Pools' vocabulary
 #   Casberi/Casberi/Model/SafeRoom.swift          the Safe queue's reading
 #
-# prd §1738 made Safe, Privacy Pools and Railgun no pick in the Wallet's menu,
+# A ruling made Safe, Privacy Pools and Railgun no pick in the Wallet's menu,
 # so no box draws their heads: the Railgun head (`RailgunRoom`, its source and
 # card), the Privacy Pools head (its composition, card, source and cover
 # store) and the Safe card are DELETED, and this file's sections, guards and
@@ -81,7 +81,7 @@ if [[ "${1:-}" == "--mutate" ]]; then
   print "CAUGHT|$MID|$MLABEL"; exit 0
 fi
 
-LEDE="Casberi/Casberi/Model/RoomLede.swift"   # prd §585 — the shared lede type these rooms now return
+LEDE="Casberi/Casberi/Model/RoomLede.swift"   # the shared lede type these rooms now return
 POOLS="Casberi/Casberi/Model/PrivacyPoolsRoom.swift"
 CARDSPEND="Casberi/Casberi/Model/CardSpendRoom.swift"
 SAFE="Casberi/Casberi/Model/SafeRoom.swift"
@@ -113,7 +113,7 @@ trap 'rm -rf "$TMP"' EXIT
 # `compose` is worthless if the head is never rendered or the bridge stops
 # stamping the field it reads.
 
-# THE BUG THIS PASS FIXED, made mechanical. §311 landed deposits under
+# THE BUG THIS PASS FIXED, made mechanical. Deposits landed under
 # `privacypools:dep:` and had `retag` look them up under
 # `privacypools:deposit:`, so the fetch matched nothing on any device, ever:
 # every deposit stayed tagged `Pending` for life, cleared ones included.
@@ -121,7 +121,7 @@ trap 'rm -rf "$TMP"' EXIT
 # was the tag nobody was reading yet. One constant now, and this guard is what
 # keeps it one.
 grep -q 'let ref = depositRefPrefix + label' "$BR_POOLS" \
-  || { echo "✗ PrivacyPoolsBridge.retag no longer builds its ref from depositRefPrefix — the §311 tag can silently stop moving again"; exit 1; }
+  || { echo "✗ PrivacyPoolsBridge.retag no longer builds its ref from depositRefPrefix — the tag can silently stop moving again"; exit 1; }
 grep -q 'let ref = depositRefPrefix + (label ?? deposit.commitment)' "$BR_POOLS" \
   || { echo "✗ PrivacyPoolsBridge no longer LANDS deposits under depositRefPrefix — the constant no longer joins the two halves"; exit 1; }
 grep -q 'static let depositRefPrefix = PrivacyPoolsRoom.depositPrefix' "$BR_POOLS" \
@@ -163,7 +163,7 @@ grep -q 'ref: ref, wallet: wallet, reviewed: false))' "$BR_POOLS" \
 grep -q 'let stale = pending().filter { $0\["v"\] == "2" }' "$BR_POOLS" \
   || { echo "✗ v2 entries kept before 2026-11-16 are no longer swept — their rows would read Pending for life"; exit 1; }
 
-# --- prd §397 (2026-08-17) --------------------------------------------------
+# --- (2026-08-17) -----------------------------------------------------------
 # The money a deposit's row states (the ledger column, the receipt). Without
 # BOTH halves the row keeps its figure inside its sentence.
 grep -q 'thing.priceValue = value' "$BR_POOLS" \
@@ -183,12 +183,12 @@ grep -q 'retag(label: exit.label, to: PrivacyPoolsRoom.State.reclaimed.rawValue'
 # `depositRefPrefix` lesson applied to the exit.
 grep -q 'let ref = PrivacyPoolsRoom.reclaimedPrefix + exit.label' "$BR_POOLS" \
   || { echo "✗ the ragequit ref is spelled by hand again — the reclaim join keys on PrivacyPoolsRoom.reclaimedPrefix and would silently match nothing"; exit 1; }
-# One rounding for the sheet's §228 sentence, the shipped one this file tests.
+# One rounding for the sheet's set-size sentence, the shipped one this file tests.
 grep -q 'PrivacyPoolsRoom.roundedSet(n)' "$BR_POOLS" \
   || { echo "✗ PrivacyPoolsBridge rounds the anonymity set itself again — the tested rounding is no longer the one the sheet's sentence uses"; exit 1; }
 # NEEDS YOU reads the same table (a deposit that needs your proof
 # is Needs you's, the head that led with it is deleted). Two spellings of the
-# deposit prefix or the tag is §311's bug, one file over.
+# deposit prefix or the tag is the two-spellings bug, one file over.
 NEEDS="Casberi/Casberi/Model/WalletNeedsYou.swift"
 grep -q 'ref.hasPrefix(PrivacyPoolsRoom.depositPrefix)' "$NEEDS" \
   || { echo "✗ Needs you no longer finds a Privacy Pools deposit by the bridge's own prefix"; exit 1; }
@@ -198,7 +198,7 @@ grep -q 'PrivacyPoolsRoom.state(tags: tags) == .needsProof' "$NEEDS" \
 # Demo parity (the standing ship step): the reclaim pair must be seeded under
 # the real prefixes, or the demo shows a deposit the bridge would have retagged.
 grep -q 'PrivacyPoolsRoom.reclaimedPrefix + "demo6"' "$DEMO" \
-  || { echo "✗ the demo no longer seeds a ragequit joined to a deposit — the §397 loop would ship unexercised"; exit 1; }
+  || { echo "✗ the demo no longer seeds a ragequit joined to a deposit — the reclaim loop would ship unexercised"; exit 1; }
 grep -q '"privacypools:ragequit:demo"' "$DEMO" \
   || { echo "✗ the demo's ragequit ref prefix is missing from refPrefixes — the exit row would outlive the demo and go on joining to a deposit that is real"; exit 1; }
 # The source name each room filters on, still the one the bridge lands under.
@@ -233,12 +233,12 @@ for f in "$SRC_METAMASK"; do
     || { echo "✗ $f no longer filters live at the boundary (corollary 4)"; exit 1; }
 done
 
-# Rendered at all. A head that composes and is never drawn is the §219 social
+# Rendered at all. A head that composes and is never drawn is the social
 # roster, which spent weeks that way.
 grep -q 'case .cardSpend(let room, let seat)' "$FEED" \
   || { echo "✗ the onchain-card head is no longer rendered from the sourceHead chain"; exit 1; }
 
-# --- prd §1738: the three retired heads stay retired --------------------------
+# --- the three retired heads stay retired --------------------------
 # Safe, Privacy Pools and Railgun are no pick in the Wallet's menu, so a head
 # for one of them is a card no box can draw (deleted from the surface,
 # deleted from the model). A file or a case coming back is that dead model
@@ -248,7 +248,7 @@ for gone in Model/RailgunRoom.swift Model/RailgunRoomSource.swift Screens/Railgu
             Model/PrivacyPoolsRoomSource.swift Model/PrivacyPoolsCover.swift \
             Screens/PrivacyPoolsRoomCard.swift Screens/SafeRoomCard.swift; do
   [[ ! -e "Casberi/Casberi/$gone" ]] \
-    || { echo "✗ $gone is back — its pick was retired by prd §1738, so nothing can draw it"; exit 1; }
+    || { echo "✗ $gone is back — its pick was retired, so nothing can draw it"; exit 1; }
 done
 # Peer's room (2026-12-05): Peer is no app, so no room, seat or page reads it.
 for gone in Model/PeerRoom.swift Model/PeerRoomSource.swift Screens/PeerRoomCard.swift \
@@ -287,7 +287,7 @@ grep -q 'room.currencies.prefix(CardSpendRoom.rowCap)' "$CARD_SPEND" \
 
 # the head is SHARED, so every card seat must reach it. A rename that
 # quietly dropped one would leave that room leading with its newest row and
-# nothing would fail — the §83 silence this whole harness exists to break.
+# nothing would fail — the silence this whole harness exists to break.
 grep -q 'case MetaMaskCardRoomSource.source:' "$FEED" \
   || { echo "✗ the sourceHead switch no longer claims the MetaMask Card room"; exit 1; }
 grep -q 'CardSpendRoomCard(room: room, seat: seat)' "$FEED" \
@@ -295,7 +295,7 @@ grep -q 'CardSpendRoomCard(room: room, seat: seat)' "$FEED" \
 grep -q 'static let source = MetaMaskCardBridge.source' "Casberi/Casberi/Model/MetaMaskCardRoomSource.swift" \
   || { echo "✗ MetaMaskCardRoomSource spells its own source instead of taking the bridge's"; exit 1; }
 
-# --- prd §868 (2026-09-21): the THIRD onchain card, and the room it shares ---
+# --- (2026-09-21): the THIRD onchain card, and the room it shares ---
 # ether.fi Cash sat on this shape with no head for seven weeks while its two
 # siblings led with what the card cost. The same silence as above: a room that
 # leads with its newest row looks finished.
@@ -338,7 +338,7 @@ grep -qF 'CardSpendSeat.isSpend(thing, seat: seat)' "$FEED" \
 
 # The demo pours this room, and its rows must wear the REAL namespace — else
 # the one surface anyone sees without an account shows a card seat with no card.
-# §368's miss, left standing for this seat alone until §868.
+# An old miss, left standing for this seat alone until it was given a head.
 grep -qF 'ref: "etherficash:spend:demo' "$DEMO" \
   || { echo "✗ the demo's ether.fi rows do not wear the shipped spend ref — the head would compose nothing and the money receipt would skip them"; exit 1; }
 # Matched as the `ref:` ARGUMENT, never as the bare string: the block's own
@@ -348,22 +348,22 @@ if grep -qF 'ref: "demo:etherfi:' "$DEMO"; then
   echo "✗ the demo's ether.fi rows are back on an invented ref shape"; exit 1
 fi
 
-# MetaMask Card was missing from the money set for a month (§857 landed the
-# seat, §858 its head, neither joined it here) — so "what did I spend?" answered
+# MetaMask Card was missing from the money set for a month (one change landed the
+# seat, the next its head, neither joined it here) — so "what did I spend?" answered
 # with a total that silently left a card out.
 grep -qF '"MetaMask Card", "ether.fi"' "Casberi/Shared/Thing.swift" \
   || { echo "✗ Corpus.cardSpendSources no longer holds every onchain card — a spend answer would omit one"; exit 1; }
 # The rooms whose every row is a transfer read as a LEDGER, not as prose: the
 # amount leaves the sentence for a right-aligned figure (`BandRow.moneyColumn`,
-# §158's reading). Both had no `Shape` case at all until this pass, so both drew
+# the wallet room's reading). Both had no `Shape` case at all until this pass, so both drew
 # the generic band. The onchain cards are deliberately absent — see the
 # switch's own comment for the two-spellings-of-one-figure reason.
 grep -q 'case "Railgun", "Privacy Pools": self = .ledger' "$FEED" \
   || { echo "✗ the wallet-riding money rooms no longer take the ledger shape — their rows would fall back to the generic band and keep the figure inside the sentence"; exit 1; }
 grep -q 'case .ledger: BandRow(thing: thing, moneyColumn: true' "$FEED" \
   || { echo "✗ the ledger shape no longer asks for the money column — the shape would exist and change nothing"; exit 1; }
-# The stamps that column reads. `transferAmount` has been landed since §369 and
-# §397; the SIDE is what this pass added, and without it the pair is half
+# The stamps that column reads. `transferAmount` has been landed since the money receipt and
+# since the reclaim work; the SIDE is what this pass added, and without it the pair is half
 # stamped and the column can never draw.
 grep -q 'thing.transferDirection = "sent"' "$BR_POOLS" \
   || { echo "✗ a Privacy Pools deposit no longer stamps its direction — its rows would keep the amount inside the sentence"; exit 1; }
@@ -390,7 +390,7 @@ grep -q 'CardSpendRoom.monthShare(total: month.total, of: top)' "$CARD_SPEND" \
   || { echo "✗ the onchain-card history strip no longer sizes its columns through the shipped monthShare()"; exit 1; }
 # `cardMonths` went with the boards; the card head is no longer
 # superseding anything, it is simply the room's head.
-# The §219 failure inverted — see `-roomInsightProbe`'s own comment. A head in
+# The drawn-nowhere failure inverted — see `-roomInsightProbe`'s own comment. A head in
 # `shapedSections` with no line here makes the probe confidently report that a
 # room "leads with NOTHING" when it leads with a card.
 grep -q 'note("metamaskCardHead"' "$PROBES" \
@@ -484,7 +484,7 @@ check("no state tag is nil, never pending", PrivacyPoolsRoom.state(tags: []) == 
 
 print("")
 print("Privacy Pools — one label joins a deposit, its alert and its ragequit")
-// §311's bug was two spellings of one prefix. The prefixes are asserted as
+// The bug was two spellings of one prefix. The prefixes are asserted as
 // LITERALS on purpose: every device's landed rows carry these exact strings.
 check("a deposit lands under dep:", PrivacyPoolsRoom.depositPrefix == "privacypools:dep:")
 check("a ragequit lands under ragequit:", PrivacyPoolsRoom.reclaimedPrefix == "privacypools:ragequit:")
@@ -498,7 +498,7 @@ check("a ref no prefix names has no label", PrivacyPoolsRoom.label(ref: "peer:42
 check("no ref has no label", PrivacyPoolsRoom.label(ref: nil) == nil)
 
 print("")
-print("Privacy Pools — the set size's rounding (prd §228's sentence)")
+print("Privacy Pools — the set size's rounding")
 // Locale-independent: the grouping separator differs by region, the digits do
 // not.
 check("two significant figures, rounded down",
@@ -761,7 +761,7 @@ check("the state note never restates a headline that already led with ready",
 
 print("")
 print("Safe — the head names PEOPLE, and the queue decides what 'ready' means (2026-09-07)")
-// §238 ruled this bridge is about who to go ask, and the head could only ever
+// The ruling: this bridge is about who to go ask, and the head could only ever
 // say "2 more signatures needed" because the tracking store kept counts and no
 // roster. It keeps the outstanding owners now, so the sentence names them.
 check("one outstanding owner is named",
@@ -956,7 +956,7 @@ check("a description the bridge never cached falls back to a noun, not to nothin
 
 print("")
 print("Safe — the stuck-signature line (the brief and the widget read it until 2026-10-01)")
-// A your-turn signature notifies ONCE at landing and §306's 36-hour news
+// A your-turn signature notifies ONCE at landing and the 36-hour news
 // window forbids a second buzz forever after, so this is the only surface that
 // can ever re-raise a request nobody answered.
 let safeStuck = SafeRoom.compose(
@@ -999,7 +999,7 @@ echo "wallet-rooms-selftest: compiling the four models WHOLE and unmodified…"
 # ONE compile line, written once and run by both the assertion build and every
 # mutation child. Two copies of an eight-file compile drift, and the drift is
 # invisible: the mutants would be measured against a different file set than the
-# assertions (§468's bug, which scored thirty-four type errors as
+# assertions (an earlier bug, which scored thirty-four type errors as
 # thirty-four catches).
 cat > "$TMP/build.zsh" <<'BUILDSH'
 MW="$1"
@@ -1099,7 +1099,7 @@ mutate "an untagged deposit defaults to pending" pools \
 mutate "a state's raw value stops mirroring the bridge's tag" pools \
   'case needsProof   = "Needs proof"' \
   'case needsProof   = "NeedsProof"'
-# §311's bug itself: the deposit prefix spelled the way it was looked up, not
+# The bug itself: the deposit prefix spelled the way it was looked up, not
 # the way it lands. Every landed row stops matching.
 mutate "the deposit prefix goes back to the spelling nothing lands under" pools \
   'static let depositPrefix   = "privacypools:dep:"' \
@@ -1191,7 +1191,7 @@ mutate "the oldest pending entry no longer leads within its group" safe \
 # THE FALSE ALARM. `yourTurn` is `!hasSigned(you)` with no check that the
 # threshold isn't already met WITHOUT you, so a 2-of-3 whose other two owners
 # both signed claimed your signature was needed, ranked it first, and — since
-# §349's (7) — fired a lock-screen alarm for a transaction that needs nothing
+# The old (7) — fired a lock-screen alarm for a transaction that needs nothing
 # from you. Dropping the `isReady` term restores exactly that bug.
 mutate "your signature is 'needed' on a transaction already fully signed without you" safe \
   'var awaitsYou: Bool { yourTurn && !isReady }' \

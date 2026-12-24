@@ -9,7 +9,7 @@ import SwiftData
 // Walletbeat is an open, MIT-licensed registry that answers those questions attribute by
 // attribute, and publishes its own computed ratings as JSON.
 //
-// TWO HALVES, SPLIT ALONG §216. Ratings are a STATE — a wallet's standing does not become
+// TWO HALVES, SPLIT BETWEEN STATE AND EVENT. Ratings are a STATE — a wallet's standing does not become
 // stale by the hour — so they ride a window and update in place. Incidents are EVENTS, so
 // they land as things stamped with the day they happened and are never windowed away.
 //
@@ -24,7 +24,7 @@ import SwiftData
 enum WalletbeatWatch {
 	// Forwarded, never re-spelled: `WalletbeatIdentity` is the one grammar, and the pure
 	// sheet half reads it too. Two spellings of a ref prefix in two files is precisely
-	// §311, where a bridge stamped `privacypools:dep:` and a room head matched
+	// the silent-quiet failure, where a bridge stamped `privacypools:dep:` and a room head matched
 	// `privacypools:deposit:` — the room went quiet rather than breaking.
 	static let source = WalletbeatIdentity.source
 	static let seatID = WalletbeatIdentity.seatID
@@ -87,7 +87,7 @@ enum WalletbeatWatch {
 	/// Wallet apps this device has connected with that Walletbeat rates and you do not yet
 	/// watch, most recently connected first.
 	///
-	/// §419's naming step is a list of 32 and a search field — homework, on a seat whose
+	/// The naming step is a list of 32 and a search field — homework, on a seat whose
 	/// whole point is that it speaks about YOUR software. A settled WalletConnect session
 	/// already names the app, so for anybody who has connected a wallet the answer was in
 	/// the app all along and nobody had asked it.
@@ -231,7 +231,7 @@ enum WalletbeatState {
 	}
 
 	/// Forget only the wallets named. Used by the demo teardown, which must not take a
-	/// dev install's real watches with it (prd §401's by-name rule).
+	/// dev install's real watches with it (the by-name rule).
 	static func forgetDemo(_ walletIDs: [String]) {
 		var map = cards()
 		for id in walletIDs { map.removeValue(forKey: id) }
@@ -517,7 +517,7 @@ enum WalletbeatIngest {
 
 	/// The severity LEADS a serious incident's title.
 	///
-	/// §303's clamp ruling: `titleLine` cuts at 80 characters, and Walletbeat's titles run
+	/// The clamp ruling: `titleLine` cuts at 80 characters, and Walletbeat's titles run
 	/// long — "Slope Wallet users' seed phrases leaked to user tracking platform Sentry" is
 	/// 73 on its own. A trailing severity is exactly what the clamp eats, so a critical
 	/// breach would read like any other row. Only high and critical lead: prefixing every

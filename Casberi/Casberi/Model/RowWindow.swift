@@ -23,7 +23,7 @@ import Foundation
 /// `List` content update. SwiftUI resolves each row's index by a LINEAR WALK of
 /// its shadow collection, so that update is O(rows × sections): fine at thirty
 /// rows, seconds of CPU at thousands. Backgrounded, the app gets ~16% of a core
-/// — the same six-fold throttle §614 measured — so a render costing a second
+/// — the same six-fold throttle measured earlier — so a render costing a second
 /// and a half of CPU exceeds ten seconds of wall clock and the watchdog kills
 /// it.
 ///

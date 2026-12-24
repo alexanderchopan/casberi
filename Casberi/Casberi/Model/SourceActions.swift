@@ -8,10 +8,10 @@ import SwiftUI
 ///
 /// There was a second flavour, EXPAND ("Watch another wallet", "Follow
 /// another feed", routing to the seat's setup screen). The source capsule
-/// that drew it went in prd §359 (managing a source happens in the app
+/// that drew it went earlier (managing a source happens in the app
 /// catalogue), and `FeedScreen` has drawn only `.openURL` since — so the
-/// seven phrases sat here with no caller for six weeks. Deleted in prd §911
-/// under §723: a feature deleted from the surface is deleted from the model.
+/// seven phrases sat here with no caller for six weeks. Deleted
+/// under the rule that a feature deleted from the surface is deleted from the model.
 struct SourceAction {
     let label: String
     let icon: String

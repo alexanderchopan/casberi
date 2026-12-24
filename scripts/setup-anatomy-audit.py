@@ -14,7 +14,7 @@ tree as it stood the morning this was written:
     which is one screen copy-pasted sixty-two times — and two of the copies
     had already lost a modifier each, silently;
   * fifteen wordings existed for four outcomes, and the failure tone was a
-    separate `Bool` that §252 had already caught five screens getting wrong;
+    separate `Bool` that the connect screens pass had already caught five screens getting wrong;
   * eight screens carried a hand-rolled Disconnect, and not one of them
     offered the purge that the shared row has offered since 2026-07-13.
 
@@ -29,10 +29,10 @@ CHECKS
   B. DELETED with the slots (2026-09-06). The order is the chassis's
      now — an adopter fills two closures and hands over data for the rest — so
      it cannot be got wrong by a screen at all, which is strictly better than a
-     text check that could. §608 made it an audit rather than a type because
+     text check that could. The one-vocabulary pass made it an audit rather than a type because
      `setup-copy-audit.py` discovered a screen by its header; that reason went
      with the header.
-  C. `BridgeFieldRow` stays deleted (§190's "two controls for one act").
+  C. `BridgeFieldRow` stays deleted ("two controls for one act").
   D. The proof row takes `proof:` — never `result:` + `resultIsError:`.
   E. Disconnect is `BridgeDisconnectSection`, never a hand-rolled destructive
      button, so the keep-or-purge choice cannot go missing again.
@@ -42,7 +42,7 @@ CHECKS
 DELIBERATELY NOT CHECKED, so this cannot become the lint nobody runs:
   * whether a screen SHOULD have a connected state. That is a judgement about
     whether its form is set-once configuration or a list you come back to
-    (§186 vs §465), and no grep can make it.
+    and no grep can make it.
   * the ORDER of a screen's own sections (see B).
   * copy. That is `setup-copy-audit.py`'s job and it is better at it.
 """
@@ -58,7 +58,7 @@ NOT_A_SCREEN = {"BridgeSetupComponents.swift", "AccountPage.swift"}
 
 # The old chassis's own vocabulary, kept as a DENYLIST rather than as an order
 # (see check A). Nothing may draw these again: they are the slab-and-section
-# anatomy §639 replaced, and a screen that brings one back brings the whole
+# anatomy the account page replaced, and a screen that brings one back brings the whole
 # shape with it.
 
 # A destructive button whose words are a CONNECTION verb. An item-level delete
@@ -226,7 +226,7 @@ def audit(files):
             for m in re.finditer(r'\b' + re.escape(old_chassis), code):
                 findings.append((name, line_of(code, m.start()), 'A',
                                  'draws ' + old_chassis + ' — the slab-and-section '
-                                 'anatomy §639 replaced'))
+                                 'anatomy the account page replaced'))
         for pat in (r'\.bridgeSetupWash\(', r'\.listStyle\(\.insetGrouped\)'):
             for m in re.finditer(pat, code):
                 findings.append((name, line_of(code, m.start()), 'A',
@@ -238,7 +238,7 @@ def audit(files):
         # DELETED WITH THE SLOTS. The order is the chassis's now —
         # an adopter fills two closures and hands over data for the rest — so
         # it cannot be got wrong by a screen at all, which is strictly better
-        # than a text check that could. §608's own doc said the order was an
+        # than a text check that could. The pass's own doc said the order was an
         # AUDIT rather than a type because `setup-copy-audit.py` discovered a
         # screen by its header; that reason went with the header.
 

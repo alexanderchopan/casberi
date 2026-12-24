@@ -3,7 +3,7 @@ import SwiftUI
 /// WHAT SOMEONE ELSE CAN STILL MOVE — the wallet room's approvals card
 /// (2026-08-03, ruled from `design/wallet-viz/approval-exposure-mocks.html`).
 ///
-/// The room has listed approvals since §196, as rows in the stream and as a
+/// The room has listed approvals already, as rows in the stream and as a
 /// tray line counting them. This is the first surface that ORDERS them, by the
 /// only measure that orders them honestly: what each spender can move right
 /// now (`WalletApprovalExposure`). A count says four things are true; this says
@@ -56,7 +56,7 @@ struct WalletApprovalExposureCard: View {
     var open = false
     var more: (() -> Void)? = nil
     /// Opens a grant's own prepare card (live allowance, revoke calldata, fee
-    /// quote, Revoke.cash door). Reads and previews only — prd §112.
+    /// quote, Revoke.cash door). Reads and previews only.
     /// **REVOKE IN THE APP.** The grants your own account can take
     /// back here, by thing; `revoke` takes one;
     /// every one at once is a reply under the list (`walletApprovalReplies`). While
@@ -80,8 +80,7 @@ struct WalletApprovalExposureCard: View {
     var body: some View {
         if !exposure.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                // Enumerated for the entrance stagger only (2026-08-03, prd
-                // §297). `exposure.all` is already ranked by what's at stake,
+                // Enumerated for the entrance stagger only (2026-08-03). `exposure.all` is already ranked by what's at stake,
                 // so the grant worth revoking first is also the row that lands
                 // first — the treemap's largest-first rule, and the exact
                 // instruction the subhead above gives ("Start at the top").
@@ -106,8 +105,8 @@ struct WalletApprovalExposureCard: View {
     /// (the half-open-then-close lesson, 2026-07-28).
     /// **ONE ROW, THE WALLET LIST'S ANATOMY.** Mark, name, one
     /// line — the grant's word, red only when it has no limit, then the token
-    /// — and the amount at stake trailing. The row is its own door (prd
-    /// no chevron); the delegations above have none. An unpriced grant
+    /// — and the amount at stake trailing. The row is its own door
+    /// (no chevron); the delegations above have none. An unpriced grant
     /// states no amount at all; the note under the list says why it is not
     /// in the total.
     private func row(_ grant: WalletApprovalExposure.Grant) -> some View {

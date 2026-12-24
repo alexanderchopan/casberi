@@ -339,7 +339,7 @@ print("wrote \(coinCount) coin marks")
 // demo's Twitch room leads with `LiveStreamHero` — a full-width card that
 // draws that image behind the stream's title. Pointed at the four bundled
 // sample photos, the hero showed a football stadium under the words
-// "Software and Game Development": the §83 failure in picture form, the same
+// "Software and Game Development": the fake-status failure in picture form, the same
 // one the product stills above were generated to fix, on the largest image in
 // the room.
 
@@ -360,7 +360,7 @@ var frameCount = 0
 // what that channel actually broadcasts (an editor for the dev stream, a
 // factory grid for Factorio), in the same two-colour ground, with the glyph
 // kept as a small watermark rather than the subject. Still obviously an
-// illustration, so it claims to be nobody's real capture (the §83 reason the
+// illustration, so it claims to be nobody's real capture (the honesty reason the
 // bundled photos were rejected here in the first place).
 func fill(_ r: NSRect, _ c: NSColor, radius: CGFloat = 3) {
     c.set(); NSBezierPath(roundedRect: r, xRadius: radius, yRadius: radius).fill()

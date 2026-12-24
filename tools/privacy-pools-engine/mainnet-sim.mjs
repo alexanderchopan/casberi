@@ -247,7 +247,7 @@ async function rpcAnswer({ method, params, id }) {
 // label (approved, and in the set) — see the header.
 const aspExtra = { labelHashes: [], root: null };
 
-// The page's door now takes its body as base64 (`body64`, prd §1569a: binary
+// The page's door now takes its body as base64 (`body64`, binary
 // proofs), so every answer here is handed back that way; a body read as
 // text would reach the engine empty and every read "HTTP request failed".
 async function engineNet(request) {

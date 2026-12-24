@@ -427,7 +427,7 @@ extension ShieldBridge {
                 continue
             }
             do {
-                // The claim mints a waiting gas deposit and pays from it (prd §1700aa).
+                // The claim mints a waiting gas deposit and pays from it.
                 let out = try await AztecEngine.shared.call("shieldClaim", [d.symbol, d.amountUnits, String(d.nonce), d.leafIndex, AztecGas.unminted]) as? [String: Any]
                 // Your own money coming in, not a payment to you.
                 AztecAccountStore.shared.expect(symbol: d.symbol, units: d.amountUnits)
@@ -446,7 +446,7 @@ extension ShieldBridge {
     }
 
     /// It arrived: one Activity row by the deposit's transaction, Etherscan
-    /// its door (prd §1700ac).
+    /// its door.
     @MainActor
     private static func land(_ d: AztecAccountStore.ShieldDeposit, at date: Date) {
         guard let context = SharedStore.live?.mainContext else { return }

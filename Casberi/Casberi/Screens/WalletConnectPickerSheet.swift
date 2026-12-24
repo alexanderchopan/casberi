@@ -7,18 +7,18 @@ import SwiftUI
 /// dropped without a word (see `WalletConnectPlan` for the full account of
 /// what was wrong). This is that moment given a screen.
 ///
-/// It is `FollowImportSheet`'s shape on purpose — §87 ruled that door a picker
+/// It is `FollowImportSheet`'s shape on purpose — that door was ruled a picker
 /// rather than a mirror, and the reasoning transfers exactly: these are
 /// addresses, each one costs a sync job on every foreground forever and a slot
 /// against a cap of five, so handing the list over and letting the person tap
-/// is the honest gesture. The one divergence is preselection. §87 preselects
+/// is the honest gesture. The one divergence is preselection. That door preselects
 /// nothing because a follow graph is 1,800 strangers we went and fetched;
 /// here the shared accounts arrive already chosen — the person picked them in
 /// their own wallet's approval screen seconds ago — so re-asking would be
 /// making them do the same work twice. What we went and FOUND (Safes) is never
 /// pre-ticked, which is what keeps the two sections meaningfully different.
 struct WalletConnectPickerSheet: View {
-    /// What the picker DOES with what it found — the §461 boundary,
+    /// What the picker DOES with what it found — the ownership boundary,
     /// on one sheet. `.watch` is the roster's: capped at five, starts syncing,
     /// changes what the app fetches. `.name` is the book's: uncapped, writes a
     /// NAME per address and nothing else — the same free tier the field's
@@ -204,7 +204,7 @@ struct WalletConnectPickerSheet: View {
 
     /// Where the row came from, stated plainly. A found Safe names the address
     /// that reaches it, because "we found this" with no reason attached is the
-    /// kind of claim §295 rules out.
+    /// kind of claim is ruled out.
     private func subtitle(for row: WalletConnectPlan.Row) -> String {
         switch row.origin {
         case .shared:

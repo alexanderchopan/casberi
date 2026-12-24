@@ -4,7 +4,7 @@ import Foundation
 /// account page the person writes themselves: "work token, rotate quarterly",
 /// "Sam's repo", "the old address".
 ///
-/// Keyed by the BridgeStore SEAT ID, not the catalog name, so a §629 rename
+/// Keyed by the BridgeStore SEAT ID, not the catalog name, so a seat rename
 /// keeps the note. Stored in the app-group `UserDefaults` and NOWHERE ELSE:
 /// a note is the kind of thing that names a key's purpose or a person, and it
 /// never rides CloudKit in this pass — the whole account page is a device

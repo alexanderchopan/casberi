@@ -82,7 +82,7 @@ struct WalletPortfolio: Equatable, Codable {
     /// the moment it was sampled. nil on a live read, which is the
     /// normal case. A surface drawing this number must say so: the crown
     /// stamps it "as of 2h ago", the same phrase a stale treemap group's
-    /// subline has carried since 2026-07-17. §83 — a dated number may be
+    /// subline has carried since 2026-07-17. Honesty — a dated number may be
     /// shown, a dated number presented as current may not.
     var asOf: Date? = nil
     /// Cash a seat holds in a currency Kraken cannot price ("SGD at Wise"),
@@ -104,7 +104,7 @@ struct WalletPortfolio: Equatable, Codable {
 
     /// Whether a holder is a PLACE rather than a watched wallet — a connected
     /// exchange venue, a cash account (`cash:`) or a Privy
-    /// app (`privy:`), prd §1048.
+    /// app (`privy:`).
     ///
     /// Matched against the known sentinels rather than by asking whether the
     /// id parses as an address: a misclassified wallet would be stated twice
@@ -116,7 +116,7 @@ struct WalletPortfolio: Equatable, Codable {
             || holderID == privateHolderID || holderID == lentHolderID
     }
 
-    /// What your account has lent on Aave, Round-ups included (prd §1695,
+    /// What your account has lent on Aave, Round-ups included (
     /// `LendMove.holderID`): a place, like Private, never an app.
     static let lentHolderID = "lent"
 
@@ -135,7 +135,7 @@ struct WalletPortfolio: Equatable, Codable {
     ///
     /// The balance card's face chips decompose the crown number by wallet, but
     /// the crown number has merged exchange and validator balances since
-    /// §163 — so on a setup where the main holding sits on Coinbase, the chips
+    /// the merge — so on a setup where the main holding sits on Coinbase, the chips
     /// silently accounted for a fraction of the number they sit beneath and
     /// the caption above still said "wallets". This is the missing half.
     var venueTotals: [Holder] {
@@ -159,7 +159,7 @@ struct WalletPortfolio: Equatable, Codable {
     /// within a single wallet, applied one level up. Routes can differ per
     /// wallet (the same symbol held on two chains) and the biggest stake is
     /// the one a tap should open.
-    /// `exchange` carries any connected venue's priced balances (prd §163,
+    /// `exchange` carries any connected venue's priced balances (
     /// user ruling 2026-07-21: they MERGE — a portfolio built only from watched
     /// addresses is quietly wrong for anyone whose main holding sits on an
     /// exchange). A venue joins as a `Holder` beside the wallets, so the
@@ -249,7 +249,7 @@ struct WalletPortfolio: Equatable, Codable {
     /// newest `ValueSample` the demo already seeded for each watched wallet and
     /// uses that sample's own `holdings` map. So the map's total is the crown's
     /// total BY CONSTRUCTION rather than by two constants agreeing — and a
-    /// figure disagreeing with the drawing beneath it is exactly the §83 failure
+    /// figure disagreeing with the drawing beneath it is exactly the failure
     /// the demo exists to avoid demonstrating. (The connected exchanges are
     /// added on top of that at combined scope, the same way the live read adds
     /// them — see the merge below for why that leaves the crown above the tip
@@ -352,7 +352,7 @@ struct WalletPortfolio: Equatable, Codable {
             }
         }
         // THE CONNECTED EXCHANGES MERGE, exactly as they do live (2026-08-26,
-        // prd §484). `portfolioRead`'s real path folds `pricedBalances()` in
+        // ruled). `portfolioRead`'s real path folds `pricedBalances()` in
         // at combined scope only, so this mirrors both halves of that rule:
         // the fixture joins when nothing is scoped, and a feed scoped to one
         // wallet still answers "what does THIS address hold" with no venue in
@@ -502,13 +502,12 @@ struct WalletPortfolio: Equatable, Codable {
     }
 }
 
-/// The balance line's window (2026-07-21): **7d and 30d, nothing else (prd
-/// §1717, user: "we should just have seven day and 30 day").** The whole-record
-/// window — "watched", drawn "Followed" since §683 — is deleted. What its rule
+/// The balance line's window (2026-07-21): **7d and 30d, nothing else (user: "we should just have seven day and 30 day").** The whole-record
+/// window — "watched", drawn "Followed" — is deleted. What its rule
 /// protected is kept another way: a chip never names a span the record does
 /// not hold. 7d is offered whenever two samples exist and clips to what there
 /// is; 30d only once the record reaches past the week, so the two never draw
-/// the same line (a choice with one answer is §83's dead control); and the
+/// the same line (a choice with one answer is a dead control); and the
 /// change line dates a record younger than its window from its first sample
 /// ("since Nov 6") instead of saying "7 days" over two.
 enum WalletRange: String, CaseIterable {
@@ -593,7 +592,7 @@ enum WalletRange: String, CaseIterable {
 
     /// The remembered window, narrowed to what the record can currently answer
     /// — a 30d watcher whose history was wiped falls back rather than showing
-    /// an empty line. A stored "watched" (§1717 deleted it) reads as nothing
+    /// an empty line. A stored "watched" (since deleted) reads as nothing
     /// remembered. With no memory, the longest window offered.
     static func remembered(offered: [WalletRange]) -> WalletRange {
         let saved = UserDefaults.standard.string(forKey: memoryKey)

@@ -491,7 +491,7 @@ extension DS {
     ///
     /// Increase Contrast raises the bar to 7.0:1, the figure `textTertiary`
     /// climbs to, so the tint can never be the one thing that ignores the ask.
-    /// Solved inks, by (source, theme, contrast) — prd §626 amendment.
+    /// Solved inks, by (source, theme, contrast).
     ///
     /// `solveInk` is an 8-step binary search whose predicate recomputes
     /// `rgbComponents` and `wcagLuminance` at every step, and this is reached

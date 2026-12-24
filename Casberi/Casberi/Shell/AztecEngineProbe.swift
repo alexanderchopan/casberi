@@ -6,7 +6,7 @@ import UIKit
 /// headless: serve and load the page, start Aztec's wallet on mainnet, make or
 /// find the root in iCloud Keychain, derive the account, and NSLog
 /// `aztecEngine| probe | <step> | <ms> | <detail>` for each, private gas
-/// (prd §1700aa) among them. Reads only.
+/// among them. Reads only.
 enum AztecEngineProbe {
     @MainActor
     static func run(_ raw: String) {
@@ -34,7 +34,7 @@ enum AztecEngineProbe {
                 say("account", AddressTail.short(address))
                 let chain = try await AztecEngine.shared.call("chain") as? [String: Any]
                 say("chain", "\(chain?["chainId"] ?? "?") / \(chain?["version"] ?? "?")")
-                // Private gas (prd §1700aa): whether the shared fee contract is
+                // Private gas: whether the shared fee contract is
                 // this rollup's, what the account keeps in it, and where a gas
                 // deposit would go. Reads and a derivation; nothing is sent.
                 let fees = try await AztecEngine.shared.call("privateFees") as? [String: Any]
@@ -95,8 +95,7 @@ import SwiftUI
 import UIKit
 
 /// `-aztecBrowserEthereum <url>` — open a page in Casberi's browser at mount
-/// with your account as its Ethereum provider (Human Passport's door, prd
-/// §1700e). `-autoApprove YES` is not honoured here: every ask waits for a
+/// with your account as its Ethereum provider (Human Passport's door). `-autoApprove YES` is not honoured here: every ask waits for a
 /// hand. `-aztecAppEthereum <url>` opens it sending on, the
 /// one door left to that mode since Aztec apps went (2026-12-06);
 /// `-coSignerSample <0x…>` stands in for your co-signer there,

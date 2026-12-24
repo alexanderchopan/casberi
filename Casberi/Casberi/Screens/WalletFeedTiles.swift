@@ -37,7 +37,7 @@ extension EnvironmentValues {
 /// and the groups inside one list row ended 15pt from the edge where every
 /// other row ended 27. Read across screens that is the text column jogging
 /// and the rhythm changing page to page, three fixes deep. A constant every
-/// row must name is the fix a prose ruling never was (§160's lesson).
+/// row must name is the fix a prose ruling never was (learned once already).
 ///
 /// `rowInsets` is a list row of its own; `stackInsets` is a list row holding a
 /// `VStack` of rows that each wear `walletRowPitch()`. `fill` and `pad` are
@@ -132,7 +132,7 @@ struct WalletRowPitch: ViewModifier {
 }
 
 // `WalletTile` (the caption-plus-chevron tile shell) retired here 2026-07-25
-// with prd §212 — its only two users were the Aave and Morpho cards, and the
+// — its only two users were the Aave and Morpho cards, and the
 // whole point of the pass is that those reads are ROWS, not tiles. The room's
 // shared anatomy now lives in `WalletRow.swift`.
 
@@ -206,7 +206,7 @@ struct WalletBalanceHeadline: View {
     /// and draws nothing.
     var asOf: Date? = nil
     /// A chain the person FOLLOWS that this pass could not read —
-    /// set from `WalletIngest.unreadableNetworks()`. §83: a total that silently
+    /// set from `WalletIngest.unreadableNetworks()`. Honesty: a total that silently
     /// omits a switched-on chain is a false number, and saying nothing is how
     /// "Robinhood shows nothing" survived three passes. nil is the normal case.
     var note: String? = nil
@@ -245,7 +245,7 @@ struct WalletBalanceHeadline: View {
     var changeFormat: ((Double) -> String)? = nil
     /// **THE CHANGE IS DATED.** The window the move is measured
     /// over, as words — "30 days", or "since Nov 6" for a record younger than
-    /// its window — in the quiet ink after the figure. §483 took the chip's own word
+    /// its window — in the quiet ink after the figure. A ruling took the chip's own word
     /// ("watched") off this line because it restated the control beneath;
     /// this is not that word, it is the window's span, and it is the ONE
     /// place the crown says how long a history the line draws. nil draws no
@@ -268,7 +268,7 @@ struct WalletBalanceHeadline: View {
     var drawsReading: Bool = true
     /// How tall the line draws.
     ///
-    /// Shorter in the wallet room than the 120 it shipped at (user ruling, prd
+    /// Shorter in the wallet room than the 120 it shipped at (user ruling,
     /// *"ideally the three transactions would show without user having to
     /// scroll. we should shorten the area we devote to sparkline"*). The line's
     /// job on Home is to say which way and roughly how far, and it does that at
@@ -355,7 +355,7 @@ struct WalletBalanceHeadline: View {
     @State private var pillShown = false
     @State private var entered = false
 
-    /// **THE LINE IS THE PAGE'S INK (amending §1259's green).**
+    /// **THE LINE IS THE PAGE'S INK (no longer green).**
     /// Every Wallet chart draws in one ink — this line, Activity's bars,
     /// Spending's line — so colour on these pages only ever means a state.
     /// The line draws the balance, not its direction; the signed figure
@@ -438,8 +438,7 @@ struct WalletBalanceHeadline: View {
                 // the line in the top tenth of the box, which is the "solid
                 // slab" 2026-07-21 measured, at every height. The line alone
                 // now takes the box's height for its own range.
-                // **THE LINE TAKES WHAT IS LEFT, AT MOST `chartHeight` (prd
-                // §1102, user: "also wallet sparkline").** `chartHeight` is a
+                // **THE LINE TAKES WHAT IS LEFT, AT MOST `chartHeight` (user: "also wallet sparkline").** `chartHeight` is a
                 // budget counted for the caption and the total alone, so a
                 // crown that also said "Couldn't price HyperEVM, Monad — not in
                 // this total" ran its line out through the slot's clip. Read
@@ -449,8 +448,7 @@ struct WalletBalanceHeadline: View {
                 TokenChartPlot(chart: chart, accent: accent, height: geo.size.height, pulses: false,
                                // NO MARKS ON THE LINE (user: "dots
                                // are unnecessary"): no transaction marks, no
-                               // ring on the newest. ONE dot says NOW (prd
-                               // §1471, amending §1331 and §1005): the line
+                               // ring on the newest. ONE dot says NOW: the line
                                // ends on the latest reading, and a fill
                                // floored at the series' low falls under it
                                // as Stocks draws, so the line reads as the
@@ -496,7 +494,7 @@ struct WalletBalanceHeadline: View {
                     .onChange(of: chart.closes) { draw(redraw: true) }
                     .padding(.top, DS.Space.s1)
                     // The end dot's radius, inside the slot's clip: the
-                    // slot's own inset held it before §1731 took that away.
+                    // slot's own inset held it before a later change took that away.
                     .padding(.trailing, fillsSlot ? 4 : 0)
                 if ranges.count > 1 || whose {
                     // Yours · Everything leads the foot, the
@@ -581,14 +579,14 @@ struct WalletBalanceHeadline: View {
                     // The app's money voice ($19.9K), not a token price — this is
                     // a portfolio total, and `WalletValue.money` is what the
                     // combined sheet and the wallet row sublines already speak
-                    // (`TokenStats.compact` behind the §374 privacy gate; a
+                    // (`TokenStats.compact` behind the hide-balances privacy gate; a
                     // view never calls that formatter directly).
                     // The digits ROLL between values (a scope switch re-keys the
                     // number, and $20K odometer-rolling to $4.2K says "same
                     // instrument, new reading"). Direction rides the value, so
                     // the roll runs the way the money moved.
                     //
-                    // **`heading24` since prd §551** (user: "on Wallet, Home,
+                    // **`heading24`** (user: "on Wallet, Home,
                     // the balance is in such a large font, but on all the
                     // other screens … the title is smaller. we should be
                     // consistent"). It was `price64` while every OTHER scope
@@ -603,9 +601,9 @@ struct WalletBalanceHeadline: View {
                     // biggest figure on its surface (nothing else on this
                     // card sets 24 bold), and still scales with Dynamic Type.
                     //
-                    // **`price40` since prd §1471** (amending §551): the
+                    // **`price40`** (amended): the
                     // figure IS the surface, so it outranks the screen's
-                    // name. §551's ask was one size across the room's scopes,
+                    // name. The ask was one size across the room's scopes,
                     // and Holdings' and every lead's number already stand at
                     // `price40` (`DSFigureReading`); the crown was the
                     // one figure left at the headline rung.
@@ -628,7 +626,7 @@ struct WalletBalanceHeadline: View {
                     // the percent. The dollar move is last-minus-first over the
                     // very series the line draws, so the words and the curve
                     // can never disagree; the window name it is measured over
-                    // stays, in the quiet ink. §83 holds through
+                    // stays, in the quiet ink. Honesty holds through
                     // `TokenChartStyle.isFlat`: a move that rounds to nothing
                     // gets no arrow, no colour and no claim.
                     if let chart {
@@ -651,7 +649,7 @@ struct WalletBalanceHeadline: View {
                     }
                     if let asOf {
                         // WHEN it was read, in the same quiet ink, and only
-                        // when that is not now. §83: the crown may
+                        // when that is not now. Honesty: the crown may
                         // stand on a wallet's last reading while the chains
                         // are unreachable — it may not present that reading
                         // as current. Same phrase the stale treemap group's
@@ -668,9 +666,9 @@ struct WalletBalanceHeadline: View {
             //
             // **IT RAINS WALLET TILES, not berries (2026-09-08 —
             // user: "the confetti is literally confetti and not app tiles …
-            // Wallet should be app tiles of just the wallet icon").** §501
+            // Wallet should be app tiles of just the wallet icon").** A ruling
             // poured this in the receiving wallet's own face stop so the
-            // moment could say WHICH account without a word, and §619 kept
+            // moment could say WHICH account without a word, and a later one kept
             // the berries alive for exactly that. The ruling above overrides
             // it: EVERY shower in the app is the app's own tiles, and a
             // shower that is confetti anywhere is confetti everywhere in the
@@ -699,12 +697,12 @@ struct WalletBalanceHeadline: View {
     /// The dollars come from the plotted series (last − first), never from a
     /// second source: the line is what the reader is looking at, so any other
     /// derivation could contradict it on screen. Gated through
-    /// `WalletValue.exactMoney`, so §374 hides the figure here exactly as it
+    /// `WalletValue.exactMoney`, so hide balances hides the figure here exactly as it
     /// hides the total above — a privacy control that covered the crown and
     /// left the delta legible would be no control at all.
     ///
     /// **WHILE SCRUBBING IT DESCRIBES THE SCRUBBED SAMPLE.** The
-    /// scrub has rolled the figure above to a past reading since §297, and
+    /// scrub has rolled the figure above to a past reading, and
     /// this line went on stating the whole window's move — so a finger halfway
     /// down the line put a number from Tuesday over a sentence about today,
     /// one line apart. Two readings of two different moments, both true, and
@@ -745,8 +743,8 @@ struct WalletBalanceHeadline: View {
         // not a threshold, because what must not happen is a sign and a colour
         // beside a figure that reads 0.
         let roundsToZero = exactFormat(abs(delta)) == exactFormat(0)
-        // §837's wipeout guard (a -99.9999% printed as "-100.0%") lived here
-        // until prd §920 took the percentage off this line; the delta it
+        // The wipeout guard (a -99.9999% printed as "-100.0%") lived here
+        // until a later ruling took the percentage off this line; the delta it
         // protected still draws, so the guard has nothing left to deny.
         let flat = roundsToZero || (!ratioless && TokenChartStyle.isFlat(change))
         let ink = flat ? DS.textSecondary
@@ -787,7 +785,7 @@ struct WalletBalanceHeadline: View {
     /// Only drawn with a real choice to make (see `WalletRange.offered`).
     /// **LIFTED OUT.** The Activity chart offers the same three
     /// windows over the same records, and a control drawn twice drifts — which
-    /// is §683's finding one surface up. `DSRangeChips` owns the track, the
+    /// is the same finding one surface up. `DSRangeChips` owns the track, the
     /// concentric corner and the never-draw-a-lone-chip rule; this keeps only
     /// the spacing that belongs to the crown's own stack.
     private var rangeChips: some View {
@@ -853,7 +851,7 @@ struct WalletBalanceHeadline: View {
     }
 }
 
-/// The per-wallet split, as CHIPS inside the balance card (prd §212,
+/// The per-wallet split, as CHIPS inside the balance card (
 /// 2026-07-25). It was a card of its own until this pass — a face, a name, a
 /// total, an 80pt sparkline and a delta pill per wallet — which is a lot of
 /// parcel for a question the combined number raises in passing ("fine, but
@@ -865,7 +863,7 @@ struct WalletBalanceHeadline: View {
 /// wallet, where the same line is drawn at full width as the room's headline.
 /// So the read isn't lost, it's one tap away and bigger.
 /// VENUES JOIN THE STRIP (2026-07-31). The crown number above has merged
-/// connected exchange balances and staked-validator ETH since §163, but this
+/// connected exchange balances and staked-validator ETH, but this
 /// strip only ever decomposed watched wallets — so a setup whose main holding
 /// sits on Coinbase read as a number with chips beneath it that quietly
 /// accounted for a fraction of it. A venue chip differs in two ways, both
@@ -951,7 +949,7 @@ struct WalletFaceChips: View {
     }
 }
 
-/// LENDING — Aave, Spark and Morpho, in ONE card as rows (prd §212,
+/// LENDING — Aave, Spark and Morpho, in ONE card as rows (
 /// 2026-07-25; Spark joined 2026-07-30).
 ///
 /// They used to be two full cards, each with its own caption ("DeFi · Aave on
@@ -983,8 +981,7 @@ struct WalletLendingCard: View {
     /// liquidation, by protocol name ("can fall 24%"): Risk's
     /// sentence, on the row it is about, now that Risk is not a tile.
     var falls: [String: String] = [:]
-    /// The health line a borrow notifies under (`DeFiRisk.alertLine`, prd
-    /// §1090), offered from a borrowing row's long press.
+    /// The health line a borrow notifies under (`DeFiRisk.alertLine`), offered from a borrowing row's long press.
     var lineMenu: (() -> AnyView)? = nil
 
     /// The shared liquidation margin, borrowed by every row: under this a

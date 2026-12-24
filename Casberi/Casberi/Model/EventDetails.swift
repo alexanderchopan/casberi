@@ -58,7 +58,7 @@ enum ConferenceLink {
     /// The case they earn their place on is a Teams invite, which carries the
     /// join link AND `…/meetingOptions/…` on the same host: without ranking,
     /// whichever the organizer's template printed first would win, and a "Join"
-    /// disc that opens the settings page is the §83 fake status.
+    /// disc that opens the settings page is a fake status.
     private static let joinMarkers = ["/j/", "/meetup-join", "/join", "/my/",
                                       "/wbxmjs/", "/meet/"]
 

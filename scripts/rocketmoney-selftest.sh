@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Rocket Money self-test (2026-09-15) — the READ-ONLY guarantee, and
-# the host disclosure this seat owes now that it SHIPS (§780b promoted it out
+# the host disclosure this seat owes now that it SHIPS (promoted out
 # of `#if DEBUG`):
 #
 #   Casberi/Casberi/Model/RocketMoneyLive.swift
@@ -77,7 +77,7 @@ grep -q 'RocketMoneyOperations.record(name: name, query: query)' "$VIEW_STRIPPED
   || note "the view no longer records through record() — it may be writing the store directly, past the filter"
 
 # --- guard 3: the seat SHIPS now, so its hosts must be disclosed ------------
-# §780b promoted it out of `#if DEBUG`, which inverts what this guard checks.
+# A later ruling promoted it out of `#if DEBUG`, which inverts what this guard checks.
 # The DEBUG-only promise is gone; the obligation it was standing in for — the
 # hosts being declared rather than sitting on a denylist — is what remains, and
 # it is now a real ship gate rather than a staging one.

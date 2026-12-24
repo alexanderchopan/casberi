@@ -189,8 +189,8 @@ enum TacitEngineProbe {
                         let q = try await TacitEngine.shared.payQuote(units: 100_000_000)
                         log("pay", ms(t), "own tc1 accepted · malformed refused \(refused) · isTacitAddress \(TacitOut.isTacitAddress(mine.chainAddress)) · fee \(q.fee) · holders \(q.holders) · most \(q.most ?? "unread")")
                     case "keyless":
-                        // The fee a send asks BEFORE its account opens (prd
-                        // §2013): no key, the keyless quoter, `most` unread.
+                        // The fee a send asks BEFORE its account opens:
+                        // no key, the keyless quoter, `most` unread.
                         // Run before `open` (2026-12-10: the "Tacit didn't
                         // answer" a user saw may be this quote failing).
                         let t = Date()

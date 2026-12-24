@@ -135,7 +135,7 @@ wiring() {
     || { echo "  ✗ request never ends on Use another wallet"; return 1; }
   strip "$link" | awk '/static func answer\(to ids/,/^    }/' | grep 'for await _ in switching { return .switched }' >/dev/null \
     || { echo "  ✗ the wait does not listen for Use another wallet"; return 1; }
-  # §1516/§1601's address check stays exactly as it was.
+  # The address check stays exactly as it was.
   strip "$link" | awk '/static func connect\(signer/,/^    }/' | grep 'throw Failure.notTheSigner(accounts.first?.address ?? "")' >/dev/null \
     || { echo "  ✗ a wallet connected as another address is no longer refused"; return 1; }
 

@@ -9,7 +9,7 @@
 #
 #   • an Aztec account keeps its address whatever packages are installed;
 #   • the steps a send shows, and a send behind its sheet;
-#   • private gas, and how a transaction pays (prd §1700aa).
+#   • private gas, and how a transaction pays.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -193,7 +193,7 @@ awk '/guard ok == true, let run = steps.away else/{g=NR} /steps.clearAway\(\)/{i
 RAILGUN_MOVE=Casberi/Casberi/Screens/MoveRailgunPrivate.swift
 [[ $(grep -c 'started(.send(.ethereum), away: true)' $RAILGUN_MOVE) -ge 2 ]] \
   || { echo "✗ a Railgun send to someone stays in its sheet"; exit 1; }
-# Taking back goes behind its sheet too (2026-11-27, amends §1806 item 3): its
+# Taking back goes behind its sheet too (2026-11-27): its
 # signing is your account's Face ID, which iOS draws over anything, and the
 # capsule's marks follow it there.
 grep -q 'started(Self.takeBackPlan, away: true)' $RAILGUN_MOVE \
@@ -210,7 +210,7 @@ grep -q 'PrivateSendSteps.shared.mark(key, from: .railgun)' Casberi/Casberi/Mode
   || { echo "✗ Railgun's engine no longer names itself, so its send behind the sheet never moves"; exit 1; }
 echo "✓ a send behind its sheet: its own slot, the engine's words, one at a time, the shell's capsule"
 
-# ── Private gas (prd §1700aa) ───────────────────────────────────────────
+# ── Private gas ───────────────────────────────────────────
 # The shared private fee contract: used only on its rollup and at the address
 # its own bytecode derives, never asked for more than is there, and a send
 # that reached Aztec never sent twice. Each a failure that loses gas or sends

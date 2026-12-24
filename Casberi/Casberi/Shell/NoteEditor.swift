@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// THE NOTE'S EDITOR: a `UITextView`, because a SwiftUI
-/// `TextField` never says where its cursor is — so §1099's checklist key,
+/// `TextField` never says where its cursor is — so the checklist key,
 /// bullets and links could only act on the LAST line, a tap on a word put the
 /// cursor at the end, and the read page had to be a second drawing of the
 /// same words that swapped out for the field when you typed.

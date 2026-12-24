@@ -5,8 +5,8 @@ import ActivityKit
 /// A bulk import, on the lock screen (2026-08-14).
 ///
 /// The app's longest single operation had no presence outside the screen that
-/// started it. §307/§309 raised the import caps by more than an order of
-/// magnitude — 10,000 posts, 5,000 likes — and §310 made those land in chunks
+/// started it. The import-room passes raised the import caps by more than an order of
+/// magnitude — 10,000 posts, 5,000 likes — and the upkeep pass made those land in chunks
 /// so the app keeps breathing, which together mean a real archive takes long
 /// enough that a person will leave and come back. Until this, leaving meant
 /// having no idea whether it finished.

@@ -100,7 +100,7 @@ enum CloudSyncStatus {
     /// Whether the mirror is failing RIGHT NOW, rather than having failed at
     /// some point. An error only counts while nothing has succeeded since —
     /// any succeeded event clears it, which is the one job `lastSuccessDate`
-    /// still has and the reason it survives §607's split.
+    /// still has and the reason it survives the split.
     static var hasLiveError: Bool {
         guard let errorDate = lastErrorDate else { return false }
         guard let successDate = lastSuccessDate else { return true }

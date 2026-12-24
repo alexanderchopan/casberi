@@ -9,7 +9,7 @@ import SwiftUI
 /// design-ramp audit deliberately leaves a non-literal size alone.
 ///
 /// Its ONE motion: a single bounce when the tile becomes the active one — the
-/// beat the word chips lost when §359 removed their flip, because a spinning
+/// beat the word chips lost when their flip was removed, because a spinning
 /// word is not an identity moment; a glyph bouncing once is exactly what the
 /// flip was for a mark. Nothing ambient (no breathe, no wiggle): the dock's
 /// chrome never explains itself. Leaving a chip bounces nothing —

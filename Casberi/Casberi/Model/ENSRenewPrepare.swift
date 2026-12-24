@@ -37,7 +37,7 @@ enum ENSRenewPrepare {
         let feeLine: String?
         /// The wallet-ready payload (`ENSRenew.handoffJSON`). nil when there is
         /// no address to send FROM — a "Copy" yielding a broken object is the
-        /// dead control §83 bans. The ENS door still works in that case.
+        /// dead control the honesty rule bans. The ENS door still works in that case.
         let transactionJSON: String?
         /// ENS's own app, at this name. The primary door: they ship a real
         /// renewal UI, so this lands somebody exactly where the act happens.

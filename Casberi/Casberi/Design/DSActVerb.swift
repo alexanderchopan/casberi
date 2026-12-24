@@ -12,13 +12,13 @@ import SwiftUI
 /// first tap. The state above the tile is information; the tile is the point.
 ///
 /// **Anatomy mirrors `DevnetSendPanel`'s tile and deliberately shares no code
-/// with it.** The panel's layout is MEASURED against the room's chrome (§553's
+/// with it.** The panel's layout is MEASURED against the room's chrome (the
 /// tileFloor arithmetic, asserted by `devnet-console-audit.py`) while this
 /// hugs its content — folding the two would put a sheet's commit under a room
 /// measurement. The shared grammar is the disc, the bottom-left verb at
 /// `price40`, `PressSpring` and the widget radius; the floors are not shared.
 ///
-/// **NOT for connect/setup screens.** §190 rules those slabs (`DSSlabDoor`),
+/// **NOT for connect/setup screens.** those are ruled slabs (`DSSlabDoor`),
 /// `connect-shape-audit.py` enforces it, and this tile on a connect page would
 /// be that audit's finding wearing a bigger font. Nor for any surface with
 /// three or more verbs — a hero verb among peers is just shouting.

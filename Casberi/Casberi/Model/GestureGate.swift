@@ -2,8 +2,8 @@ import Foundation
 import QuartzCore
 import os
 
-/// **ONE FACT ABOUT THE HAND, FOR EVERYONE WHO SCHEDULES WORK (prd §666,
-/// 2026-09-09, user: "i should be able to quickly scroll left and right up
+/// **ONE FACT ABOUT THE HAND, FOR EVERYONE WHO SCHEDULES WORK
+/// (2026-09-09, user: "i should be able to quickly scroll left and right up
 /// and down flick the dock around and so on without worrying it's going to
 /// snag").** Three gestures own the main thread while they run — a feed
 /// scroll, a dock flick, a room swipe — and every deferrable pass (the
@@ -49,7 +49,7 @@ enum GestureGate {
 
     /// **THE CAP IS FOR A STUCK FLAG, NOT A HAND (2026-09-13, user:
     /// "the dock sometimes freezes when scrolling back and forth").** Every
-    /// gesture ends, and every flag here is cleared at its end (§658's
+    /// gesture ends, and every flag here is cleared at its end (an
     /// amendment closed the one door a flag could stick through), so the only
     /// thing a cap protects against is a flag nobody clears. Three seconds
     /// was short enough that a person flicking the dock back and forth

@@ -59,7 +59,7 @@ struct MoneyHistoryRows: View {
                                 // THE NAME OVER ITS DAY: two short
                                 // lines, nothing cut.
                                 VStack(alignment: .leading, spacing: 1) {
-                                    // The thing alone (§915's seam): under "More from
+                                    // The thing alone (the one title seam): under "More from
                                     // Boards of Canada" a row never says the artist again.
                                     Text(verbatim: TitleSeam.split(thing.title).name)
                                         .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(2).fixedSize(horizontal: false, vertical: true)
@@ -117,7 +117,7 @@ struct MoneyHistoryRows: View {
         }
     }
 
-    /// A trade as a trade (one line since §2056): "MUSEGOD for
+    /// A trade as a trade (one line now): "MUSEGOD for
     /// MAG7", its day, what came in with its unit.
     @ViewBuilder
     private func swapRow(_ trade: SwapStage, at day: Date) -> some View {

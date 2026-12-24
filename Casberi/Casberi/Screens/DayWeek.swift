@@ -11,7 +11,7 @@ import SwiftUI
 ///
 /// One button, never seven: a day is too small a target to pick in a
 /// scrolling feed, and a picked day standing in for the section's rows is
-/// what §1413 deleted.
+/// what was since deleted.
 struct DayWeek: View {
     struct Mark: Identifiable, Equatable {
         let id: String

@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Following, and a wallet you follow
 
 extension FeedScreen {
-    /// **FOLLOWING (over §1504's list and §1536's switch).** One row
+    /// **FOLLOWING (over the earlier list and switch).** One row
     /// per wallet you follow: its face and name, what it did since you last
     /// looked, and what that did to its money; the ones that moved first.
     /// A tap opens the wallet's own page. Follow a wallet leads them.

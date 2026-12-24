@@ -243,7 +243,7 @@ extension FeedScreen {
             /// can SEE it. Build 176 trapped right here, in a row body that
             /// bound its `Thing` straight out of this payload: correct by the
             /// rules as written, invisible to the lint that enforces them.
-            /// The only kind since prd §1103 deleted the All feed's folds.
+            /// The only kind since the All feed's folds were deleted.
             case single(KeyedThing)
         }
         static func single(_ t: Thing) -> FeedRow {
@@ -297,17 +297,17 @@ extension FeedScreen {
         return ids
     }
 
-    /// The ONE row per day whose own picture reads at size (prd §254,
+    /// The ONE row per day whose own picture reads at size (ruled,
     /// 2026-07-31) — the newest post or article that actually carries art.
     ///
-    /// §218 gave a wordless screenshot the room its missing words would have
+    /// A wordless screenshot was given the room its missing words would have
     /// had; this is the same argument for a row that HAS words: the picture is
     /// the part you can't get from the title, and at 26pt a day of them is a
     /// column of specks. One per day, so the feed gains an anchor without
     /// becoming a gallery — the same minority discipline `imageOnlyIDs` uses,
     /// stated as a count instead of a ratio.
     ///
-    /// Chosen among the rows the feed DRAWS: each app's newest (prd §1103,
+    /// Chosen among the rows the feed DRAWS: each app's newest (see
     /// `AppGroups.rowCap`). An older row under the same header never draws, and
     /// promoting it would promote a row nobody can see.
     ///
@@ -375,7 +375,7 @@ extension FeedScreen {
 
     /// Whether the All feed's newest thing is still news.
     ///
-    /// NEWS TO YOU, not only news to the clock. §389's objection stands: open
+    /// NEWS TO YOU, not only news to the clock. The earlier objection stands: open
     /// the app after a quiet week and a week-old top row under a cover lies by
     /// implication. But when that row landed AFTER you last left, it is
     /// exactly what the cover is for — the first thing you have not seen —
@@ -401,13 +401,13 @@ extension FeedScreen {
     /// own row, or into its source's fold.
     ///
     /// **Chosen over THINGS, before bundling — not over rows, after it.** The
-    /// §389b version read the bundled rows and stepped over folds to find the
+    /// earlier version read the bundled rows and stepped over folds to find the
     /// newest thing that had arrived on its own, and its own doc admitted the
     /// consequence: "the cover may not be the newest thing on screen, since a
     /// fold above it can be newer." Reported as exactly that within the day — an
     /// eight-hour-old voice note leading over a newer email, because mail had
     /// folded and voice can never fold (`FeedFold.bundleable` excludes voice,
-    /// screenshots and anything from You, so the §389b candidate pool was
+    /// screenshots and anything from You, so the earlier candidate pool was
     /// biased toward precisely the rows that never fold, and a stale one could
     /// hold the top of the feed for a full `ledeMaxAge`). The feed's standing
     /// law is that volume compresses and NEVER reorders; the cover was
@@ -440,7 +440,7 @@ extension FeedScreen {
     ///   A room with one thing in it covers that thing and shows nothing below,
     ///   which is what a room holding one thing looks like.
     /// - The newest thing `standsAlone` AND IS NOT A POST (`coverDeclines`,
-    ///   prd §756) — a consent card and a token pulse are full anatomies sized
+    ///   the post rule) — a consent card and a token pulse are full anatomies sized
     ///   for their own reasons, and wrapping one in a cover is two
     ///   rhythm-breakers stacked (for `ApprovalCard` it would bury the verbs).
     ///   A POST yields its card to the cover, which is the one thing that
@@ -481,12 +481,12 @@ extension FeedScreen {
             // app that started with a row. It is skipped, and the next row of
             // the same day is the cover; the eyebrow says when it landed. The
             // All feed still DECLINES rather than reaching past it (the NOTE
-            // above): §763 ruled for rooms, and the river's cover is a claim
+            // above): lead-first was ruled for rooms, and the river's cover is a claim
             // about recency that an older card under a newer row would break.
             //
             // **THE NOTES ROOM NEVER DECLINES.** Its rows are anything you
             // pinned, so a room left holding only a pinned token pulse had no
-            // cover, and the tiles rose to the top of the screen (§752's ban;
+            // cover, and the tiles rose to the top of the screen (which is banned;
             // user: "the buttons stay put, and pinned item in the card").
             if source != Pinboard.room, coverDeclines(thing) {
                 guard isRoom else { return nil }

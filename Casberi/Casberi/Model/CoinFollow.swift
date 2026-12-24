@@ -66,7 +66,7 @@ enum CoinFollow {
 
     static func native(_ id: String) -> Coin? { natives.first { $0.id == id } }
 
-    /// The wrapped tokens the household names were pinned to until §1250
+    /// The wrapped tokens the household names were pinned to until coins were priced as themselves
     /// (`TokenWatch.householdNames`), by Dexscreener chain and address, case-
     /// folded the way a token's ref stores it (`tokens:<chain>:<lowercased>`).
     static let wrapped: [String: String] = [
@@ -172,7 +172,7 @@ enum CoinFollow {
 
     /// `GET /v1/tickers/{id}`: `quotes.USD.price`, `percent_change_24h` (a
     /// percent), `market_cap`, `volume_24h`. The ticker shape is the one
-    /// `CompanyQuotes` has read since §1082.
+    /// `CompanyQuotes` has read since the company index.
     static func ticker(from json: Any?) -> Ticker? {
         guard let root = json as? [String: Any],
               let usd = (root["quotes"] as? [String: Any])?["USD"] as? [String: Any],

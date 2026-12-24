@@ -1,7 +1,7 @@
 import Foundation
 import AVFoundation
 
-/// A recording's ENVELOPE (prd §987.3, lifted here for the card in §1024):
+/// A recording's ENVELOPE (lifted here for the card):
 /// 32 peaks off the kept bytes, 6…22pt, the player's bar anatomy, and the
 /// length in seconds. One reader for the player's strip and the share
 /// card's waveform, so a card never draws a shape the player would not.

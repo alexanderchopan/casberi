@@ -75,7 +75,7 @@ enum ThingKind: String, Codable, CaseIterable, Sendable {
 /// book would bury the day's real captures. One rule, read by every surface
 /// that shows the corpus, so a room-only source is declared in exactly one place.
 ///
-/// It was search-only, with no room, until prd §818 (2026-09-18): a beta tester
+/// It was search-only, with no room, until 2026-09-18: a beta tester
 /// connected Contacts and looked for it, and the one list that browsed it (the
 /// address book) was deleted. The room is the list; All stays clean.
 enum Corpus {
@@ -95,7 +95,7 @@ enum Corpus {
     ///     silhouette, two meanings, on one rail. It read as "profile".
     ///   • **The room had no face and could not get one.** `FeedScreen`'s
     ///     `.you` shape is assigned and matched by nothing, so it fell through
-    ///     to a plain list. §247 gave every room a hero; this room's contents
+    ///     to a plain list. A later pass gave every room a hero; this room's contents
     ///     are a link, a note, a PDF and a dropped file — heterogeneous by
     ///     definition, which is the one thing a map can't be made of.
     ///   • **Nothing was reachable only there.** Unlike `roomOnlySources`
@@ -109,17 +109,17 @@ enum Corpus {
     /// bridge pours in. The stamp stays on the record too, where the sheet's
     /// spec table already reads "From — written by you" in plain words. This
     /// removes a ROOM, not a fact.
-    /// "Contacts" joined 2026-09-24 (prd §916 amendment; retires §818's room):
+    /// "Contacts" joined 2026-09-24 (amendment; retires the Contacts room):
     /// Apple's cards are not captures and have no room of their own — a
     /// connected book lands in Addresses under the face, and the connect
     /// toast says so. Still `roomOnlySources`, so they stay out of All.
     static let chiplessSources: Set<String> = ["You", "Contacts"]
 
-    /// Sources whose SEAT left the catalog and whose rows are kept (prd §638,
+    /// Sources whose SEAT left the catalog and whose rows are kept (
     /// 2026-09-06 — the Markets category is deleted: "i want to get away from
     /// crypto bullshit but wallets and the other stuff in them are
     /// important"). Six, not seven: Stocktwits was listed here for one
-    /// commit and came back under Wallet the same day (§638's amendment) —
+    /// commit and came back under Wallet the same day (that ruling's amendment) —
     /// a stock is not the crypto the ruling was about.
     ///
     /// The bridge files stay in the tree for one release so a connected seat
@@ -133,7 +133,7 @@ enum Corpus {
     static let retiredSources: Set<String> = [
         "Kalshi", "Polymarket", "GeckoTerminal", "Circle x402",
         "1Claw", "Open Food Facts",
-        // OpenSea joined them 2026-09-06 (§638's second amendment) — it
+        // OpenSea joined them 2026-09-06 (that ruling's second amendment) — it
         // survived the category's deletion by a day, then went for the same
         // reason the other six did.
         "OpenSea",
@@ -160,7 +160,7 @@ enum Corpus {
         "Farcaster",
         // Hegotá Frames the same way (user: "the reality is we
         // could drop frames today b/c nobody really uses it"), with its
-        // name before §685's rename.
+        // name before the chain-name rename.
         "Hegotá Frames", "Frames Devnet",
         // Gnosis Pay the same way (user: "they are deprecating
         // it"); the card head it shared stays for the other onchain cards.
@@ -209,7 +209,7 @@ enum Corpus {
     /// room! icon missing too"*.
     ///
     /// **A ONE-SHOT MIGRATION CANNOT BE THE ANSWER, AND THAT IS THE WHOLE
-    /// REASON THIS TABLE EXISTS.** §629's rename shipped as migration v9 in
+    /// REASON THIS TABLE EXISTS.** The ethrex seats' rename shipped as migration v9 in
     /// `RootShell` — a single pass over the corpus, gated on a `UserDefaults`
     /// version stamp, i.e. once per install. The store MIRRORS TO CLOUDKIT: a
     /// row landed on another device, or sitting in the iCloud zone unmerged,
@@ -252,7 +252,7 @@ enum Corpus {
     /// So an entry may carry the prefix pair, and `SourceRename.sweep` rewrites
     /// both in the one pass.
     static let renamedSources: [String: Rename] = [
-        // (prd §685's "Frames Devnet" → "Hegotá Frames" left with the seat,
+        // (The "Frames Devnet" → "Hegotá Frames" left with the seat,
         // both names are in `retiredSources`, and the retired
         // seats' sweep deletes their rows.)
         // Dexscreener → Tokens → Markets (2026-09-29) are gone with
@@ -348,7 +348,7 @@ enum Corpus {
     /// **X joined on 2026-09-12, and its entry corrects a fact
     /// this doc stated as permanent.** The line above used to end "Instagram,
     /// Snapchat, TikTok and X have no live half to let through" — true when
-    /// written and false since §701 gave X a live notifications door. The
+    /// written and false since a later change gave X a live notifications door. The
     /// shape is Telegram's exactly: a notice arrives one at a time, a few a
     /// day, while an archive import lands fifteen years at once, and the two
     /// halves are already told apart by the ref namespace `XLiveNotifications`
@@ -358,9 +358,9 @@ enum Corpus {
     /// the thing sheet called it an archive row and wrote "From your X
     /// archive." under a notice that arrived four minutes ago.
     ///
-    /// **Instagram joined on 2026-09-14**, one day after §726 gave
+    /// **Instagram joined on 2026-09-14**, one day after a change gave
     /// it a live door whose notices land under `ig-live:notif:` — and it was
-    /// §704's miss a second time: the door shipped, the prefix never reached
+    /// the X notice's miss a second time: the door shipped, the prefix never reached
     /// this set, and every notice was kept out of All and introduced as
     /// "From your Instagram archive."
     ///
@@ -441,8 +441,8 @@ enum Corpus {
     /// takings into "what did I spend?" would answer that question with the
     /// opposite sign. A revenue seat's own figure belongs on its own room head
     /// (`DodoPaymentsRoom`), never in this set.
-    /// **MetaMask Card was MISSING until 2026-09-21** — §857 landed
-    /// the seat, §858 gave it the shared room head, and neither joined it here.
+    /// **MetaMask Card was MISSING until 2026-09-21** — one change landed
+    /// the seat, the next gave it the shared room head, and neither joined it here.
     /// It passes the data test above outright (`.transaction` rows carrying a
     /// real `priceValue` and `priceCurrency`), so its absence was an omission
     /// rather than one of the reasoned exclusions below, and it failed the way
@@ -583,7 +583,7 @@ struct SocialCard: Codable, Hashable, Identifiable {
 /// that can only be read is `.none`; a phone number is `.call`; an address is
 /// `.map`. The VIEW decides how to draw a kind, so the bridge never has to know
 /// about `tel:` — and a fact whose action can't be honoured simply renders as a
-/// fact, never as a control that does nothing (the §83 rule).
+/// fact, never as a control that does nothing (the honesty rule).
 ///
 /// Encoded as one string per fact so it can ride a `[String]` — the same
 /// additive array shape `tags`/`ocrTopics`/`wikilinks` already use, which
@@ -967,7 +967,7 @@ final class Thing {
     /// Wallet row names which address it came from (2026-07-10). Optional +
     /// default nil keeps CloudKit mirroring happy; nil for everything else.
     var authorHandle: String? = nil
-    /// The sender's mailbox, `mailbox@host`, for a mail row (prd §916
+    /// The sender's mailbox, `mailbox@host`, for a mail row (an
     /// amendment, 2026-09-24). `authorHandle` above is the DISPLAY name when
     /// the sender set one, so a row whose sender is "Jesse Pollak" held no
     /// address anywhere and its Email door was dead — and the Addresses
@@ -1096,7 +1096,7 @@ final class Thing {
     var grantedAt: Date? = nil
 
     /// When a screenshot's text was last read off its pixels (Vision OCR,
-    /// prd §67 goal ⑤) — set even when no text was found, so text-less
+    /// goal ⑤) — set even when no text was found, so text-less
     /// screenshots aren't re-read on every heal pass. nil = not yet tried.
     /// Optional + default nil keeps CloudKit mirroring happy.
     var ocrAt: Date? = nil
@@ -1307,7 +1307,7 @@ final class Thing {
     var detectedTel: String? = nil
     var detectedPlace: String? = nil
     /// The mailto: compose URL, detected from the same text (added 2026-08-01,
-    /// prd §262). It was left computing per row by §260 because it is a regex
+    /// the row-cost pass). It had been left computing per row because it is a regex
     /// rather than an `NSDataDetector` and looked cheap next to the other two;
     /// a Time Profiler trace of the real device measured it at **7% of all
     /// main-thread samples** — the same mistake as its two siblings, in the one
@@ -1350,7 +1350,7 @@ final class Thing {
     /// (see docs/cloudkit-deploy.md). Unpinning writes nil; nothing about a
     /// pin is permanent to the person, only the column is permanent to iCloud.
     ///
-    /// **Unread since prd §1175 deleted Pin.** Nothing reads or writes it;
+    /// **Unread since the change that deleted Pin.** Nothing reads or writes it;
     /// it stays because CloudKit cannot drop a deployed field, and removing
     /// a stored property is a breaking schema change (`ThingSchemaVersioning`).
     var pinnedAt: Date? = nil

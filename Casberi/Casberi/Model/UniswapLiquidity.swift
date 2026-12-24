@@ -170,7 +170,7 @@ enum UniswapLiquidity {
         /// 3 or 4 — the protocol version this position lives in. Both render
         /// as one merged list (user ruling 2026-07-30): a person doesn't
         /// think of their LP by protocol version, and splitting them would
-        /// repeat exactly what prd §212 undid for Aave/Morpho.
+        /// repeat exactly what was undone for Aave/Morpho.
         let version: Int
         let tokenId: Int
         let token0: String

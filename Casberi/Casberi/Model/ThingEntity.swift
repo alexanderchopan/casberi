@@ -51,7 +51,7 @@ extension ThingKind: AppEnum {
 /// additive, built on the same attribute set (`SpotlightIndex.attributeSet`),
 /// not a replacement for the manual index.
 ///
-/// **Four members are `@Property` since prd §855**, which is what makes them
+/// **Four members are `@Property`**, which is what makes them
 /// FILTERABLE in the Shortcuts "Find Things" action (`ThingEntityQuery`'s
 /// `EntityPropertyQuery` half). The rest stay plain: `subtitle` and `content`
 /// are what a result SHOWS, `tags` has no comparator worth the picker, and
@@ -125,7 +125,7 @@ struct ThingEntity: AppEntity, IndexedEntity {
 ///
 /// **Three queries, one corpus.** `EntityStringQuery` is the free-text half
 /// (what Siri and a plain "Search Casberi" reach). `EntityPropertyQuery` is
-/// the STRUCTURED half added in prd §855: it is what puts a "Find Things"
+/// the STRUCTURED half added later: it is what puts a "Find Things"
 /// action in Shortcuts, where a filter can say *kind is Screenshot, app is
 /// Gmail, date is after Monday, newest first* — the composition a phone-level
 /// agent needs and free text cannot express. It is the only App Intents work

@@ -25,7 +25,7 @@ DELIBERATELY NOT COVERED, so this can't become a lint that cries wolf: the
 source strip's and Sources Tray's chip metrics (`iconSize`), which are sized
 by their own grid rather than by adjacent text and are already named
 constants; a mark inside a circle pack (`DSCirclePack`'s `mark:` closure,
-prd §917), whose diameter IS the figure — the circle's area is its share, so a
+a packed circle), whose diameter IS the figure — the circle's area is its share, so a
 tier would draw a wrong number — escaped only when the size is that closure's
 own diameter parameter; and any SQUARE `BridgeIcon`, which is a brand mark in a tile, not
 a face — that one is not unchecked, it belongs to the OTHER ramp:

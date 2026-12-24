@@ -181,11 +181,11 @@ struct TokenDeltaPill: View {
             // A solid pill must hold on ANY backing — the hero sits on the
             // sheet's cover wash, where the quiet 15% fill vanished (review
             // 2026-07-17). Loud = full state ink; solid-but-flat = a neutral
-            // strong fill: still no direction color (honesty §83), just
+            // strong fill: still no direction color (honesty), just
             // enough body to survive the wash.
             // A flat move on a white capsule takes a neutral dark ink rather
             // than `DS.textPrimary`, which is WHITE in the dark theme and
-            // would render the figure invisible on its own ground (§83's
+            // would render the figure invisible on its own ground (the
             // no-direction rule must not cost the number itself).
             .foregroundStyle(onColor ? (flat ? Color.fixed("#3c3c43") : ink)
                              : loud ? .white : solid ? DS.textPrimary : ink)
@@ -199,7 +199,7 @@ struct TokenDeltaPill: View {
     }
 
     /// "+27 pts" — a probability delta in its own unit. A move that rounds
-    /// away has no direction, exactly as with a price (prd §83 ③).
+    /// away has no direction, exactly as with a price (the honesty rule).
     private static func pointsText(_ change: Double, flat: Bool) -> String {
         let pts = change * 100
         if flat { return String(localized: "0 pts") }
@@ -248,9 +248,9 @@ struct TokenChartPlot: View {
     /// 2026-07-11 ruling); a static dot only claims "this is the latest
     /// reading", which every one of these lines can honestly say.
     var endpointDot = false
-    /// The area falls from the line to the series' LOW, never to zero (prd
-    /// §1471). An area to zero widened the domain and pinned a $31K line to
-    /// the top tenth of its box (§1005's slab); floored at the low, the line
+    /// The area falls from the line to the series' LOW, never to zero.
+    /// An area to zero widened the domain and pinned a $31K line to
+    /// the top tenth of its box (a slab); floored at the low, the line
     /// keeps the whole box and the fill falls through the height under it.
     var fillsToLow = false
     /// Moments to mark on the curve (transactions) — empty
@@ -745,7 +745,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     /// The classic header with its ranges under the plot, where the price
     /// and its move have the line to themselves (the token page).
     var rangesBelow: Bool = false
-    /// Draw as the price OBJECT (prd §369 amendment, 2026-08-16) — one card
+    /// Draw as the price OBJECT (an amendment, 2026-08-16) — one card
     /// carrying the asset, the figure, a freshness stamp and a sentence, with
     /// the curve underneath as its evidence.
     ///

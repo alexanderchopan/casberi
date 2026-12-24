@@ -195,7 +195,7 @@ final class RailgunHoldings {
         return NSDecimalNumber(decimal: whole).doubleValue.formatted(.number.precision(.significantDigits(1...4)))
     }
 
-    /// **THE WALLET SYNCS BEFORE MOVE ASKS (after §1700v).**
+    /// **THE WALLET SYNCS BEFORE MOVE ASKS.**
     /// A first sync took 61 s on a phone, and a send to someone
     /// else waited it out under "Finding a broadcaster…". The Wallet opening
     /// or the app coming back (`MoveWarm`, at most once a minute) syncs it
@@ -329,7 +329,7 @@ final class RailgunHoldings {
         }
     }
 
-    /// The Wallet's number counts it once, as private money (§1713 item 1:
+    /// The Wallet's number counts it once, as private money (item 1:
     /// one Private balance): the whole amount, pending included, priced.
     func walletHolding() async -> [(symbol: String, usd: Double, holderID: String, label: String)] {
         await refresh()

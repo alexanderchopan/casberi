@@ -3,7 +3,7 @@
 
 Build 537 died `0x8BADF00D` process-exit — "failed to terminate gracefully
 after 5.0s", 5.588s of application CPU at 16%, 99 seconds into a cold launch —
-and, unlike §614's pair, it symbolicates. Against 537's own dSYM the main thread
+and, unlike an earlier pair, it symbolicates. Against 537's own dSYM the main thread
 resolves to `FeedScreen.roomBody.getter` at the `Corpus.hasSurfaced(things)`
 term, with `_SwiftData_SwiftUI` → `SwiftData` → `Encodable.encode(to:)` →
 `memmove` underneath it: the `@Query` getter re-fetching AND `Codable`-
@@ -410,7 +410,7 @@ def self_test() -> bool:
         decl + 'private var loose: Int { things.count }\n'), [])
 
     # --- CHECK 3 ---
-    # `roomBody` before §646: the emptiness test and the rows, one member apart.
+    # `roomBody` before the fix: the emptiness test and the rows, one member apart.
     twice = (decl +
              'private var roomBody: some View {\n'
              '  let a = things.count\n'

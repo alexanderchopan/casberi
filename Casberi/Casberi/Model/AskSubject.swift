@@ -6,7 +6,7 @@ import Foundation
 /// under it there is room for one reading. This decides what that reading is,
 /// and it exists as its own Foundation-only type for one reason: **every
 /// candidate for that slot is a claim about somebody else's system, and the
-/// wrong claim there is the §83 fake status on the screen where believing it
+/// wrong claim there is a fake status on the screen where believing it
 /// costs money.**
 ///
 /// The watched wallets' combined value is **not available to any agent**,

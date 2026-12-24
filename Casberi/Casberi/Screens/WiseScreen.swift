@@ -106,7 +106,7 @@ struct WiseScreen: View {
                                  proof: result)
             // The ceiling, on the screen rather than only in the code. A bank
             // seat that silently omits card spending is the obvious
-            // expectation of it left unmet, which §83 treats as a status
+            // expectation of it left unmet, which the honesty rule treats as a status
             // claim — see `WiseBridge`'s type doc for why the signed-approval
             // step is deliberately not built rather than half-built.
             DSSlabNote(text: "Card spending isn't read here.",

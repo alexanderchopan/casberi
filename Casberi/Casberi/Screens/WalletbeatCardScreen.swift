@@ -8,7 +8,7 @@ import SwiftUI
 /// be choosing which findings matter, and that is exactly the act this feature refuses.
 /// The one ordering choice — failures first inside each dimension — is stated below.
 ///
-/// SPLIT FROM ITS SCREEN so a watched wallet's THING SHEET draws the same card (§419
+/// SPLIT FROM ITS SCREEN so a watched wallet's THING SHEET draws the same card (by an earlier
 /// amendment). Before that split the feed's own rows opened a generic link sheet while the
 /// feature's primary surface was reachable only from the setup screen and the directory —
 /// the room could not reach its own report card.
@@ -154,7 +154,7 @@ struct WalletbeatReportCard: View {
 				.buttonStyle(RowPress())
 				// A bar is tappable only once the attributes it summarises exist to scroll
 				// to. Before the live read lands there is no anchor, and a control that
-				// does nothing is the dead control §83 bans.
+				// does nothing is the dead control the honesty rule bans.
 				.disabled(card == nil)
 			}
 
@@ -376,7 +376,7 @@ struct WalletbeatAttributeRow: View {
 			if let why = attribute.whyItMatters, !why.isEmpty {
 				if expanded {
 					// Their prose carries markdown links, so it is SET as markdown rather
-					// than printed with its own punctuation showing — §399's ruling, one
+					// than printed with its own punctuation showing — the ruling one
 					// room over. An unparseable string falls back to itself.
 					Text(WalletbeatProse.attributed(why))
 						.dsText(.subhead15)

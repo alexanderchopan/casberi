@@ -5,7 +5,7 @@ import SwiftUI
 /// the slot and in the list", then "i would expect to see empty skeleton
 /// charts").**
 ///
-/// §611 made an empty scope say what it would hold in a paragraph, and on a
+/// An earlier ruling made an empty scope say what it would hold in a paragraph, and on a
 /// device that was a heading and three lines at the top of a 300pt box with
 /// the rest black, over a list that drew nothing. The box now draws the
 /// scope's own figure as a still grey skeleton with its short state centred

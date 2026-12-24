@@ -427,7 +427,7 @@ grep -v '^[[:space:]]*//' Casberi/Casberi/Model/YourAccountProtection.swift | gr
 # The nudge moved with Home's lists to the pages file; the guard followed it 2026-10-24.
 grep -q 'RecoveryKeyNudge().listRow' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift || { echo "✗ the Wallet's Home no longer draws the recovery-key row"; exit 1; }
 
-# The spend limit is deleted (after §1570 retired it): nothing
+# The spend limit is deleted (after being retired): nothing
 # makes, signs with or reads a session; a session left on chain is only ever
 # removed, by a co-signer change. The co-signer row is drawn in every build (no
 # hidden feature); the adapter's publish stays a throwaway's alone.
@@ -477,7 +477,7 @@ for f in requireBoth; do
 done
 awk '/private static func throwaway/,/^    }$/' Casberi/Casberi/Model/YourAccountChain.swift | grep -A1 '#else' | grep -q 'return false' || { echo "✗ a build outside DEBUG may install the adapter for real"; exit 1; }
 grep -q '0x540fb4f9\|initializeAccount((address,bytes)\[\],(address,bytes)\[\],(address,bytes)\[\],(address,bytes)\[\]' Casberi/Casberi/Model/YourAccount7579.swift || { echo "✗ initializeAccount is not the deployed v1 signature"; exit 1; }
-# The co-signer switch (retiring §1455's allowance): offered only
+# The co-signer switch (retiring the spend limit's allowance): offered only
 # where a co-signer stands on every network read; one switch walks every
 # network; off asks the co-signer on each, since at 2-of-2 it cannot be one key's.
 grep -q 'unsettled == nil && outsideOwner != nil && outsideTargets.isEmpty && !coSignerNetworks.isEmpty' "$SEC" || { echo "✗ the co-signer switch can be turned on with no co-signer on a network"; exit 1; }
@@ -508,10 +508,10 @@ grep -q 'YourAccountFacts.noteSigners(Set(live.flatMap' Casberi/Casberi/Screens/
 # The tray that turns it on still says so, once, "per network": that sentence is not the row's.
 ! grep 'Every send and swap needs approval in' Casberi/Casberi/Screens/MoveSecurity.swift | grep -qv 'per network' || { echo "✗ the co-signer row grew its line back"; exit 1; }
 # The wash says the state: a threat red, an ask orange, on green, nothing for a zero.
-# A count on Home's doors is white (amending §1463 and §1496 for the doors): no pink, amber or red figure, grey when nothing waits.
+# A count on Home's doors is white (an amendment for the doors): no pink, amber or red figure, grey when nothing waits.
 grep -q 'figureTone: needs > 0 ? DS.textPrimary : DS.textSecondary' "$FIG" || { echo "✗ Needs you's count is no longer white, grey at none"; exit 1; }
 ! grep -qE 'figureTone: (DS\.destructiveInk|DS\.pickInk|DS\.attentionInk|counts\.unlimited)' "$FIG" || { echo "✗ a count on Home's doors wears a state's colour again"; exit 1; }
-# Red until seen (prd §1587 amends §1463): a seen threat leaves Home's count,
+# Red until seen (an amendment): a seen threat leaves Home's count,
 # greys under its stamp and leaves the page.
 grep -q 'needsYouRow(glyph: kind.glyph, critical: stamp == nil,' Casberi/Casberi/Screens/FeedScreen+WalletSecurity.swift || { echo "✗ a fake transfer's row is no longer red with the other threats until seen"; exit 1; }
 grep -q '!ThreatsSeen.shared.contains($0.id) || walletThreatsLeaving\[$0.id\] != nil' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift || { echo "✗ a seen finding stays in its Risks section"; exit 1; }
@@ -525,9 +525,9 @@ grep -q 'if YourAccountDemo.isDemo(account) { say(YourAccountDemo.actsLater); re
 [[ $(grep -c 'if YourAccountDemo.isDemo(account) { say(YourAccountDemo.actsLater); return }' Casberi/Casberi/Screens/MoveSentence.swift) -ge 2 ]] || { echo "✗ Move's sign() and copy() no longer both refuse in the demo"; exit 1; }
 [[ $(grep -c 'if demoSays() { return }' Casberi/Casberi/Screens/MoveSecurity.swift) -ge 5 ]] || { echo "✗ a Security act changes a key in the demo"; exit 1; }
 grep -q 'walking = true' Casberi/Casberi/Screens/MoveScreen.swift || { echo "✗ Create no longer walks through your keys"; exit 1; }
-# ONE SIZE, ALWAYS (retiring §1479's pick-by-fit): every Move
+# ONE SIZE, ALWAYS (retiring pick-by-fit): every Move
 # sentence and every screen of the create flow is one size, heading34 since
-# §1679 (was heading52); a clause wider
+# (was heading52); a clause wider
 # than a whole line wraps inside itself and a word wider than a line shrinks,
 # so nothing ever steps the sentence down. These guards hold the mechanism,
 # not the look: a fit returning (a ladder, a measurement feeding a pick) is
@@ -560,7 +560,7 @@ grep -q 'case .created: String(localized: "Add money")' "$WALK" && grep -q 'done
 grep -q 'if ending == .close, inTray { chrome.moveTray = false }' Casberi/Casberi/Screens/MoveScreen.swift \
   || { echo "✗ Done no longer closes Move"; exit 1; }
 grep -q 'case created' "$SENTENCE" && { echo "✗ Move's Created arrival is back beside the walk's Created page"; exit 1; }
-# The When list's Now row and its figure went with §1989's custom price.
+# The When list's Now row and its figure went with the custom price.
 # While the next quote is asked the last one stays drawn, held, through the
 # quote's own formatter (`shownBack`, 2026-12-08: the figure blanked on
 # every key); a held figure never reaches the signed amounts (`buyTotal`).
@@ -580,9 +580,9 @@ grep -q 'text: YourAccountSwap.words(w))' "$SENTENCE" || { echo "✗ the foot no
 grep -q 'return (exact ? "" : "≈ ") + Self.figure(back, decimals: token.decimals)' "$SENTENCE" \
   && grep -q 'let exact = quote?.across.map { $0.swap == nil } == true || quote?.wrap != nil' "$SENTENCE" \
   || { echo "✗ the print line no longer carries the ≈ and the exact quote, or drops the ≈ for a pool's quote"; exit 1; }
-# The fee after it is the network's alone since §1539: the pool's is in the price (`swapFeePrint`).
-# Rows of the ledger since §1754: "You get" carries the exact quote, "Fee" the network's.
-# Since §1896 a single swap's quote is its To token's line ("You get ≈ 38.38"); the ledger keeps it for kept lines.
+# The fee after it is the network's alone: the pool's is in the price (`swapFeePrint`).
+# Rows of the ledger: "You get" carries the exact quote, "Fee" the network's.
+# A single swap's quote is its To token's line ("You get ≈ 38.38"); the ledger keeps it for kept lines.
 grep -q 'rows.append(LedgerRow(id: "get", name: String(localized: "You get"), value: back, valueInk: DS.textPrimary))' "$SENTENCE" \
   && grep -q 'name: String(localized: "You get \\(back)")' "$SENTENCE" \
   && grep -q 'rows.append(LedgerRow(id: "fee", name: rideMoves ? String(localized: "Fee, before Round-ups") : String(localized: "Fee"), value: fee))' "$SENTENCE" \

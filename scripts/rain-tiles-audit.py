@@ -2,13 +2,13 @@
 """EVERY SHOWER IS THE APP'S OWN TILES, AND IT NAMES WHAT IT STANDS FOR.
 
 `TileRain` used to have two branches: a roster of source names fell as app
-tiles, and an EMPTY roster fell as sixteen coloured circles. §655 deleted
+tiles, and an EMPTY roster fell as sixteen coloured circles. A later pass deleted
 the circles — one surface raining confetti reads as confetti everywhere, and the
 one case the circles survived for (a wallet-scoped pull or arrival, raining that
 wallet's face colour to say WHICH account) is already said at full
 strength by the crown's retint.
 
-**The finding §655 came from is not the confetti, though — it is the ROSTER.**
+**The finding this came from is not the confetti, though — it is the ROSTER.**
 `ShellChrome.refreshRoster` is stored state and a pulse bump is not a reset, so
 eight writers that set the hue and the pulse by hand and never mentioned the
 roster were raining WHATEVER THE LAST PULL LEFT. Pull on All, walk into the
@@ -34,10 +34,10 @@ callers document the rule by naming the property it governs, which is the
 Obsidian/Cursor lesson this repo has paid for four times.
 
 **(4) `refreshHue` is gone.** A stored value every writer set and no view read
-is the fake status §83 bans, and its return would mean the colour path came
+is the fake status the honesty rule bans, and its return would mean the colour path came
 back with it.
 
-**(5) `roomRevision` is `private(set)` and nobody bumps it either.** The §655
+**(5) `roomRevision` is `private(set)` and nobody bumps it either.** The confetti pass's
 amendment split the two jobs `refreshPulse` was doing: it dealt the rain AND it
 keyed `FeedScreen`'s memoised room head. Six sites bumped it for the second
 reason only, so a watch, an unwatch and a key revoke each dealt a shower nobody
@@ -89,7 +89,7 @@ def audit_text(name, text):
     if name == LAYER:
         # (1) the berry branch's three requirements
         if re.search(r"static\s+let\s+berry\s*:\s*\[Color\]", body):
-            out.append(f"{name}: a drop colour palette is back — §655 deleted the confetti branch")
+            out.append(f"{name}: a drop colour palette is back — the confetti branch was deleted")
         if re.search(r"\bdot\.backgroundColor\s*=", body):
             out.append(f"{name}: a drop paints a background colour; every drop is a source's tile")
         if re.search(r"\blet\s+tile\s*:\s*String\?", body):
@@ -232,7 +232,7 @@ private func pour() { chrome.rain(sources: []) }
 # touch, and a raw grep fires on the prose explaining the rule.
 COMMENTED_CALLER = """
 /// It rained in the wallet's own colour through `chrome.refreshHue` and bumped
-/// `chrome.refreshPulse += 1` by hand until §655; both are gone.
+/// `chrome.refreshPulse += 1` by hand for a time; both are gone.
 private func pour() {
     chrome.rain(sources: ["Wallet"])
 }

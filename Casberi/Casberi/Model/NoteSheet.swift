@@ -30,7 +30,7 @@ import Foundation
 ///
 /// ## The ruling: the gate is a DATA test, never a source list
 ///
-/// Same ruling §363 made one category over, for the same reason: a source list
+/// Same ruling as the one made one category over, for the same reason: a source list
 /// has to be remembered every time a seat lands a note, and a data test covers
 /// the vault that ships next month for free. `shape(_:)` asks only about the
 /// record — is its title a NAME the person chose or a first line we derived
@@ -146,7 +146,7 @@ enum NoteSheet {
         /// capture (2026-08-17).
         ///
         /// It exists because the anatomy could not honestly be widened to
-        /// `You` without it. §366 left that source out and said why: the sheet
+        /// `You` without it. That source was left out at first, and why: the sheet
         /// would first need "an answer to what `You` means (wrote it, or merely
         /// brought it)", and a note shared out of Apple Notes lands there
         /// indistinguishably from one typed here. The answer is that we cannot
@@ -280,7 +280,7 @@ enum NoteSheet {
     /// this whole pass exists to replace. Markers, fences and thematic breaks
     /// stay gated; paragraph breaks are universal.
     ///
-    /// **`headings` admits SECTION TITLES and nothing else (prd §645 amendment
+    /// **`headings` admits SECTION TITLES and nothing else (amendment
     /// 5, 2026-09-08).** A scraped article is not markdown — a `*` in it is an
     /// asterisk — but its `<h2>`/`<h3>` are real structure, and the parse
     /// stores them as `# …` / `## …` lines. The flag lets a non-markdown body
@@ -560,7 +560,7 @@ enum NoteSheet {
 ///
 /// ## What this is allowed to be, and what it must never become
 ///
-/// §223's module doctrine bans a COUNT from being a *thing*. It does not ban a
+/// The module doctrine bans a COUNT from being a *thing*. It does not ban a
 /// state surface from stating one. This is a **reading of one note**, never
 /// news: it updates in place, it is never a row, and it never says "+3 words
 /// since yesterday". A reading the record cannot support has no cell at all —
@@ -640,8 +640,7 @@ struct NoteReception: Equatable {
     /// Fixed order, absent excluded, and each shape measures what it can.
     private static func readings(_ i: Input) -> [Reading] {
         var out: [Reading] = []
-        // A count under the read-time floor is a glance, not a reading (prd
-        // §632, user on an "8 words" cell: "what the heck is this") — the cell
+        // A count under the read-time floor is a glance, not a reading (user on an "8 words" cell: "what the heck is this") — the cell
         // exists to say how LONG a thing is, and nothing under a hundred words
         // is. `readTimeFloor` already draws that line for the minutes cell.
         if let words = i.words, words >= NoteSheet.readTimeFloor {
@@ -684,7 +683,7 @@ struct NoteReception: Equatable {
             }
             return String(localized: "Read from your vault at \(path).")
         case .device:
-            // NO SENTENCE. §399 had this say the one thing true of
+            // NO SENTENCE. This used to say the one thing true of
             // every note kept here — which is exactly why it said nothing: a
             // provenance line earns its place by naming a vault path, an
             // export file or a date, and a note made on this phone has none of

@@ -179,7 +179,7 @@ struct TacitOutSheet: View {
             MoveDeckStep(id: "from", word: String(localized: "From"), answered: true, value: "Tacit", glyph: "lock.fill") { leave() },
         ]
         if let payTo {
-            // A saved name keeps its tail, to check by (as Railgun's §1965a).
+            // A saved name keeps its tail, to check by (as Railgun's do).
             let name = (AddressBook.shared.name(for: payTo) ?? payName).map { "\($0) · \(AddressTail.short(payTo))" } ?? AddressTail.short(payTo)
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: name, face: payTo) { leave() })
         } else if let paying {
@@ -264,7 +264,7 @@ struct TacitOutSheet: View {
         return out
     }
 
-    /// **HOW HIDDEN, WHERE YOU SEND (as Privacy Pools' §1738):**
+    /// **HOW HIDDEN, WHERE YOU SEND (as Privacy Pools' is):**
     /// the notes on the Tacit chain at the last reading, the crowd this
     /// send's note is one of. A row of the receipt, never a loose grey line
     /// under it (user, 2026-12-17: "the hidden amount also looks like an error").
@@ -365,7 +365,7 @@ struct TacitOutSheet: View {
                 PrivateFinishLines(headline: PrivateFinish.headline("\(TacitAccountRows.amount(paid)) TAC",
                                                                     to: .theirPrivate(PrivateFinish.who(payTo))))
                     .onAppear { chrome.rain(sources: ["Wallet"]) }
-                // **SAVE WHO YOU PAID (as Railgun's §1965):** one
+                // **SAVE WHO YOU PAID (as Railgun's):** one
                 // field, the address under it; the book files it as Tacit's.
                 if AddressBook.shared.name(for: payTo) == nil {
                     Button {

@@ -101,7 +101,7 @@ extension FeedScreen {
     }
 
     /// **THREE FINDINGS A KIND, THEN ONE DOOR (user: "perhaps they
-    /// only show 3 per category"; §1408's five stays on Permissions).**
+    /// only show 3 per category"; Permissions keeps its five).**
     static let walletRisksCap = 3
     static let walletSeenThreatsKey = "security.seen"
 
@@ -201,7 +201,7 @@ extension FeedScreen {
         }
     }
 
-    /// **EVERY SECURITY SECTION SHOWS FIVE ROWS, THEN ONE DOOR (prd §1408,
+    /// **EVERY SECURITY SECTION SHOWS FIVE ROWS, THEN ONE DOOR (
     /// user: "approvals signatures and delegations also should be capped").**
     /// The fold is Home's set (`walletOpenSections`), keyed by the section.
     func walletSecurityOpen(_ anchor: SecurityAnchor) -> Bool {

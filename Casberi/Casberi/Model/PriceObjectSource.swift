@@ -1,6 +1,6 @@
 import Foundation
 
-/// The price object's reading half (prd §369 amendment, 2026-08-16) — a landed
+/// The price object's reading half (amendment, 2026-08-16) — a landed
 /// `Thing` plus the curve that was just fetched, turned into a `PriceObject`.
 ///
 /// The split is `MoneyReceiptSource`'s and it earns itself the same way:

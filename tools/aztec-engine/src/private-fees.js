@@ -1,4 +1,4 @@
-// PRIVATE GAS (prd §1700aa). A send paid from the account's own Fee Juice
+// PRIVATE GAS. A send paid from the account's own Fee Juice
 // names the account in public as its fee payer, and a gas deposit to the
 // account names it on Ethereum. So gas goes through the ecosystem's shared
 // PrivateFPC instead (the `private-fee-juice` package, the one Aztec's own
@@ -70,7 +70,7 @@ export async function choose({ balance, ceiling, pending, estimate, log = () => 
   return { how: 'own' };
 }
 
-// ONE SEND AT A TIME (prd §1700aa, the first real run, 2026-11-10). Opening
+// ONE SEND AT A TIME (the first real run, 2026-11-10). Opening
 // Move starts a waiting deposit's claim; a send tapped while that claim was
 // still proving was offered the same gas deposit, lost it to the claim, and
 // went out paid by the account, in the open. Each of Casberi's sends now

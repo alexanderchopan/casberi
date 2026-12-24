@@ -157,7 +157,7 @@ enum OnDeviceModel {
     /// thing, with the thing's own text (when it has any) quoted on an
     /// indented line under it. Lives on the ungated enum so the BYO-key path
     /// (AgentAnswer) hands the provider the SAME evidence shape the on-device
-    /// model saw — prd §67: the key buys a stronger model, not a different
+    /// model saw — the rule is that the key buys a stronger model, not a different
     /// contract.
     static func numberedCandidates(_ candidates: [Candidate]) -> String {
         candidates.enumerated().map { i, c in

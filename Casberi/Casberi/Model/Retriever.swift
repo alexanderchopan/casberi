@@ -46,8 +46,8 @@ enum Retriever {
     /// filters that remove things outright, all resolved from the person's own
     /// sentence and none of them visible: a named source, a facet, a kind, a
     /// date range, and the writing scope. Every documented failure of this file
-    /// is one of them firing when it shouldn't — §318's "onchain wallet
-    /// analytics" scoped to the Wallet room and returned nothing, §340's "what
+    /// is one of them firing when it shouldn't — the "onchain wallet
+    /// analytics" scoped to the Wallet room and returned nothing, the "what
     /// did I post about a wallet" returned that room's transactions — and both
     /// were patched by GUESSING at intent from English grammar (skip the scope
     /// after "about", "a", "an"). Those heuristics stay, but they are no longer
@@ -92,7 +92,7 @@ enum Retriever {
                             honourSource: true, dropping: dropping)
         guard scoped.hits.isEmpty else { return scoped }
         // A SOURCE FILTER THAT EMPTIES THE ANSWER IS NOT A FILTER, IT IS A WALL
-        // (2026-08-06, prd §318 amendment 2). §307 made a source name scope the
+        // (2026-08-06, amendment 2). An earlier ruling made a source name scope the
         // search and that ruling stands — "my X stuff" over a 3,500-post archive
         // must mean the X room. But a source name is often an ordinary word that
         // merely happens to be an app's: measured, "onchain wallet analytics"
@@ -104,7 +104,7 @@ enum Retriever {
         // So the scope is TRIED FIRST and kept whenever it answers; only a
         // scoped read that comes back empty falls through to the whole corpus,
         // where the source name scores as the ordinary word it was. Every query
-        // §307 fixed is unaffected — those return rows, and a non-empty result
+        // that ruling fixed is unaffected — those return rows, and a non-empty result
         // never reaches this line.
         guard !dropping.contains(.source), let named = Self.sourceFilter(in: query),
               corpus.contains(where: { $0.source == named.source }) else { return scoped }
@@ -357,7 +357,7 @@ enum Retriever {
         // once, not per thing.
         let totalMass = terms.reduce(0.0) { $0 + (idf[$1] ?? 1) }
 
-        // A SYNONYM carries its own rarity too (prd §318 amendment, measured on
+        // A SYNONYM carries its own rarity too (amendment, measured on
         // the simulator). `SemanticExpand` hands back up to eight neighbours
         // per term and they scored a flat 1.5/1/0.5 — unweighted, and exempt
         // from the mass floor because they are not exact matches. Measured
@@ -443,7 +443,7 @@ enum Retriever {
                 score = 1
             }
             guard score > 0 else { return nil }
-            // THE RELEVANCE FLOOR (prd §318 amendment, 2026-08-06 — measured on
+            // THE RELEVANCE FLOOR (amendment, 2026-08-06 — measured on
             // the simulator, see below). Ranking is not filtering: coverage
             // demotes a one-common-word match, but with nothing better in the
             // corpus that match still leads, and sixteen of them still fill the
@@ -460,7 +460,7 @@ enum Retriever {
             // is most of it and passes even though a rarer word is missing.
             //
             // ONE exemption: a strong sentence-embedding match still qualifies
-            // on its own, the unchanged §282 rail.
+            // on its own, the unchanged sentence-embedding rail.
             //
             // Synonyms used to be exempt too, and that hole is what kept the
             // reported query broken: a thing matching NO query word could
@@ -541,7 +541,7 @@ enum Retriever {
                                      "can", "could", "would", "please", "stuff"]
 
     /// The share of a query's information a thing must actually carry to be a
-    /// match at all (prd §318 amendment).
+    /// match at all (amendment).
     ///
     /// MEASURED, and the margin is genuinely tight — do not round this number
     /// off. Over a real 130-thing corpus: a "climate change" candidate matching
@@ -568,7 +568,7 @@ enum Retriever {
     static let massFloor = 0.40
 
     /// How similar a thing must be, by SENTENCE EMBEDDING alone, to answer a
-    /// question it shares no words with (prd §282's rail, exposed here 2026-08-06
+    /// question it shares no words with (the sentence-embedding rail, exposed here 2026-08-06
     /// so it can be measured rather than argued about).
     ///
     /// This is the one number the keyword rules cannot reach: a thing with no
@@ -585,7 +585,7 @@ enum Retriever {
         return 0.62
     }
 
-    /// How distinctive a SYNONYM must be to count as evidence at all (prd §318
+    /// How distinctive a SYNONYM must be to count as evidence at all (
     /// amendment). `SemanticExpand` returns a word's eight nearest neighbours
     /// with no regard for whether the corpus is full of them, and a neighbour
     /// most things say is not evidence — measured, it was "another" putting a
@@ -677,7 +677,7 @@ enum Retriever {
     ///
     /// A wordless picture post carries `Post` (or `Reel`, or `Story`) BESIDE
     /// `Photo`, because a photograph you posted is still a post (the X and
-    /// Instagram importers stamped both, before §1579 deleted them). That is right for a
+    /// Instagram importers stamped both, before they were deleted). That is right for a
     /// facet and wrong for this scope: "everything I wrote" must not answer
     /// with a photograph, and before 2026-08-18 it could not, because a
     /// captionless post did not land at all. Spelled as a function so the two
@@ -689,7 +689,7 @@ enum Retriever {
 
     /// The tags that mean "this post's own content is a picture, not words".
     ///
-    /// `Video` joined `Photo` here on the merge of §395 and §396 (2026-08-18):
+    /// `Video` joined `Photo` here on the merge of the Instagram and archive work (2026-08-18):
     /// that guard was written against the only wordless tag that existed when
     /// it landed, and the X pass added a second one the same afternoon. A
     /// wordless VIDEO post carries `Post` beside `Video` for exactly the reason
@@ -775,15 +775,15 @@ enum Retriever {
             (["gone", "deleted", "no longer there", "disappeared"], "Gone"),
             (["threads", "thread"], "Thread"),
             // The media halves of an import room. `Photo` was stamped by
-            // the X archive importer from 2026-08-13 and prd §375 said in as many
+            // the X archive importer from 2026-08-13 and its ruling said in as many
             // words that it made "photos I posted" a filter rather than a
             // hope — and it never reached this table, so for five days the tag
             // existed and no sentence could name it. `Video` lands with it
             // (2026-08-18) rather than after it.
             //
             // ONE `Photo` row, serving BOTH import rooms, and it is here rather
-            // than beside `Reel`/`Story` below because it predates them: §395
-            // and §396 were written the same afternoon by two sessions that
+            // than beside `Reel`/`Story` below because it predates them: the Instagram work
+            // and the archive work were written the same afternoon by two sessions that
             // could not see each other, and each added its own `Photo` entry.
             // Git merged both, which is a textual success and a semantic
             // duplicate — the second would have been dead code (the first
@@ -804,8 +804,8 @@ enum Retriever {
             (["connected apps", "connected accounts", "app access"], "Access"),
             // `Community` went with the X archive importer, its only
             // producer.
-            // The remaining halves of the four import rooms (2026-08-05,
-            // prd §309): Instagram's and TikTok's comments, and Snapchat's two.
+            // The remaining halves of the four import rooms (2026-08-05):
+            // Instagram's and TikTok's comments, and Snapchat's two.
             (["my comments", "comments", "comment"], "Comment"),
             (["conversations", "conversation", "chats", "chat"], "Conversation"),
             (["memories", "memory"], "Memory"),
@@ -923,8 +923,8 @@ enum Retriever {
         for source in sources {
             let needle = padded(source)
             guard needle.count > 2, haystack.contains(needle) else { continue }
-            // A SOURCE NAME INTRODUCED AS A SUBJECT IS NOT A SCOPE (2026-08-07,
-            // prd §340). §318's escape hatch only fires when the scoped read
+            // A SOURCE NAME INTRODUCED AS A SUBJECT IS NOT A SCOPE (2026-08-07).
+            // The earlier escape hatch only fires when the scoped read
             // comes back EMPTY — and the case reported here never does: "what
             // did I post about a wallet" scoped to the Wallet room, stripped
             // "wallet" from the terms, and returned that room's newest
@@ -935,7 +935,7 @@ enum Retriever {
             // SUBJECT of the question, and an indefinite article ("a wallet",
             // "an email") makes it a common noun. Neither can be a room. "my X
             // stuff" and "search my X" carry no such marker and are untouched,
-            // so every query §307 fixed still scopes.
+            // so every query that was fixed still scopes.
             if ["about", "a", "an"].contains(where: { haystack.contains(" \($0)" + needle) }) {
                 continue
             }

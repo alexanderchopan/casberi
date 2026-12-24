@@ -7,7 +7,7 @@ import Foundation
 /// Mail" digest first, so the encoder is trusted before it is trusted with
 /// anything.
 ///
-/// **Why a general encoder exists beside `SafeTxEncoder`.** §425's signer
+/// **Why a general encoder exists beside `SafeTxEncoder`.** The co-signer
 /// took a SafeTx apart field by field and hashed it with a hand-written
 /// preimage, and that is still what signs a transaction. But a request that
 /// arrives over WalletConnect is typed data — types, a domain, a message —

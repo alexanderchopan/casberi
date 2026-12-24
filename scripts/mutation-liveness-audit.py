@@ -5,7 +5,7 @@
 that did not run, reported as a result.**
 
 This class cost a real false green. `room-perf-selftest.sh` mutated its source
-with `perl -0777 -i -pe`, whose substitution is SILENT about a miss. prd §623
+with `perl -0777 -i -pe`, whose substitution is SILENT about a miss. A later change
 put a `#if DEBUG` log line between the two lines one mutation's regex anchored
 on; the regex then matched nothing, the "mutant" was byte-identical to the
 shipped file, every check passed against it, and the harness printed

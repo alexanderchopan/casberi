@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 /// What a feed row IS to another app (2026-09-06) — the one answer
 /// three Mac verbs ask, in one place rather than three.
 ///
-/// The Mac had a keyboard walk since §256 (↑/↓/Return/Escape) and nothing to
+/// The Mac had a keyboard walk (↑/↓/Return/Escape) and nothing to
 /// DO with the row it landed on. Every other list app on the platform answers
 /// the same three keys at that point: ⌘C takes it, Space looks at it, and a
 /// drag hands it to whatever is next to the window. This is those three.
@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
 /// and the recorded failure in this repo is a fix that lives twice and drifts
 /// (`fix-recorded-once-lives-twice`). The URL comes from `ShareTargetMemo`,
 /// which the row's Share entry already uses, so a row cannot copy one link
-/// and share another; it is also the memo prd §628 introduced to stop the
+/// and share another; it is also the memo an earlier pass introduced to stop the
 /// All room faulting `content` per row, and reusing it means these verbs
 /// inherit that fix rather than re-opening it.
 ///

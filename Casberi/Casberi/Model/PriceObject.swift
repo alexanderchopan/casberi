@@ -1,6 +1,6 @@
 import Foundation
 
-/// The price, as one object (prd §369 amendment, 2026-08-16) — the receipt
+/// The price, as one object (amendment, 2026-08-16) — the receipt
 /// treatment applied to the surface that never had it.
 ///
 /// **What it replaces.** A watched token or stock had no hero at all: it fell
@@ -123,7 +123,7 @@ struct PriceObject: Equatable {
     }
 }
 
-/// What a price is allowed to say (prd §369 amendment, 2026-08-16).
+/// What a price is allowed to say (amendment, 2026-08-16).
 ///
 /// **Why this type exists at all.** The price surface said nothing. Every other
 /// room in this app makes a claim and puts its evidence underneath — that is

@@ -50,7 +50,7 @@ ROOT="$PWD"
 # ── the summariser ──────────────────────────────────────────────────────────
 # Split out so `--self-test` can run it against a fixture. A profiler whose
 # PARSER silently matches nothing prints "no hot spots" and reads as a healthy
-# app — the §257 lesson in a new costume (perf.sh spent three weeks recording a
+# app — the launch re-walk lesson in a new costume (perf.sh spent three weeks recording a
 # launch climbing 293→763ms while its log predicate dropped the very markers
 # the app was emitting). So the parser is tested against known input, and the
 # test plants a hot frame it must find and idle frames it must not rank.

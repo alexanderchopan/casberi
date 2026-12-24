@@ -5,7 +5,7 @@ import Foundation
 /// dollar to Across's SpokePool for the input, then its deposit to Base with
 /// a message. On Base, Across's MulticallHandler approves Aave's Pool for
 /// exactly what arrived, supplies it on behalf of your account, and drains
-/// what is left to the account. Like §1574's bridged save, the message names
+/// what is left to the account. Like the bridged save, the message names
 /// no fallback recipient: a call that fails reverts the fill, and Across
 /// refunds the account on the network it left.
 ///

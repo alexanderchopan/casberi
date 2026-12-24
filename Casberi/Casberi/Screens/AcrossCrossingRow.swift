@@ -28,7 +28,7 @@ struct AcrossCrossingRow: View {
             DSGlyphLead(glyph: Self.glyph(state), tint: waiting ? DS.attention : DS.textSecondary)
         } trailing: {
             // A refund's title carries its amount; a figure beside it would
-            // cut the title (prd §1550's rule: a row never runs off).
+            // cut the title (the rule: a row never runs off).
             if let crossing, state != .refunded {
                 Text(verbatim: YourAccountAcross.figure(crossing))
                     .dsText(.price20)

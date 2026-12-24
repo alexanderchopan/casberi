@@ -4,20 +4,20 @@ import SwiftData
 /// The FIRST wallet (2026-08-24) — and nothing repeated.
 ///
 /// **This screen is the connect act, matching Vibenet's own split a few
-/// commits earlier.** §461 drew the ownership boundary right — this screen
+/// commits earlier.** An earlier change drew the ownership boundary right — this screen
 /// is your own wallets, the book is everyone else — but left the setup
 /// screen still doing the everyday work: rename, remove, watch a second
-/// address, read the sync status. §466 finishes the move: **setup is what
+/// address, read the sync status. This finishes the move: **setup is what
 /// you do ONCE; the book is what you do REPEATEDLY.** The roster, the
 /// rename alert, the removes and the ongoing sync status moved WHOLE into
 /// `WalletRosterSection`, which now lives inside `AddressBookScreen` — the
 /// book is where names are filed, so it is also where the roster feeding
 /// those names belongs.
 ///
-/// **ON `AccountPage` SINCE §639 (2026-09-06)**, with every other seat. Two
+/// **ON `AccountPage` (2026-09-06)**, with every other seat. Two
 /// things follow, and both are deliberate:
 ///
-/// * **The roster stays EMPTY here.** §466's split is not reversed by the
+/// * **The roster stays EMPTY here.** The split is not reversed by the
 ///   chassis having a "Watching · N": those rows are the book's, and drawing
 ///   them here too would put one list on two pages with one Remove between
 ///   them. The act slot is the first address while there is none, and the
@@ -28,14 +28,14 @@ import SwiftData
 ///   stop watching was to remove five addresses one at a time in the book.
 ///   The chassis's exit clears the watch list, which is this seat's whole
 ///   store; the address BOOK is untouched, because a name you filed is not a
-///   wallet you watch (§461's boundary, in the one place it is destructive).
+///   wallet you watch (the ownership boundary, in the one place it is destructive).
 ///
 /// **Watching the first address lands you in the room.** There is nothing
 /// left to configure here once it exists — leaving somebody on a setup page
 /// after they connected is what made this screen grow a roster in the
 /// first place.
 ///
-/// **Still your five, still no star** (prd §461's own ruling, unchanged):
+/// **Still your five, still no star** (the same ruling, unchanged):
 /// membership of a five-slot roster, never an attribute a reading surface
 /// can toggle.
 struct WalletScreen: View {
@@ -64,7 +64,7 @@ struct WalletScreen: View {
             // address or ENS name below" unconditionally, while
             // `WalletWatchField` draws only while nothing is watched — so for
             // everybody past their first address the sentence named a control
-            // that is not on the screen. §83's dead control in words rather
+            // that is not on the screen. A dead control in words rather
             // than in pixels, and worse than a dead button: a button that does
             // nothing is at least visible, and this sent people hunting for a
             // field that had moved (the roster, and watching a second
@@ -116,7 +116,7 @@ struct WalletScreen: View {
         }
         #if DEBUG
         // `-openAddressCard <0x…>` — raise the card for one book entry the
-        // moment this page appears (prd §916's screenshots): the card is the
+        // moment this page appears (for screenshots): the card is the
         // only surface that draws an address's linked names, and a simulator
         // tap has to find the row under two permission sheets first.
         .onAppear {
@@ -144,7 +144,7 @@ struct WalletScreen: View {
             })
     }
 
-    /// Watched wallets first, then the addresses you have only named — §169's
+    /// Watched wallets first, then the addresses you have only named — the
     /// two tiers over one ledger, drawn as one list with the tier in the
     /// subline (user, 2026-09-11: "keep them as rows").
     private var rows: [AccountPageShape.Row] {

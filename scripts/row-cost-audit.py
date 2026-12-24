@@ -71,7 +71,7 @@ CHECKS = [
         r"Capture\.detectURL\(in: shareText\)",
         "ThingShareLink running NSDataDetector in its body",
         "inside every row's non-escaping context menu: a content fault plus a "
-        "detector pass per row per body evaluation — the scan a §260 amendment says was removed",
+        "detector pass per row per body evaluation — the scan an amendment says was removed",
     ),
     (
         FEED_ROOM,
@@ -90,13 +90,13 @@ CHECKS = [
         # `feeds` carries `didSet { persist() }`, so a setter per feed is a
         # full JSONEncoder pass over the array plus a defaults write per feed,
         # on the main actor, inside a sync the page runs on EVERY appearance.
-        # §710 fixed this shape on the import path and left it on this one.
+        # An earlier fix mended this shape on the import path and left it on this one.
         r"store\.set(URL\(resolvedURL|Title\(parsed\.title)",
         "RSSIngest.refresh persisting the follow list once per feed",
         "N encodes of an N-element array and N defaults writes before a row is "
         "drawn — the import's cost, paid again on every visit",
     ),
-    # (The RSS page's roster and its week read went with prd §1118: what you
+    # (The RSS page's roster and its week read went: what you
     # follow is listed in Reading, read by `FollowingReading`, pinned below.)
     (
         "Casberi/Casberi/Model/FollowingReading.swift",

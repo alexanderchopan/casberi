@@ -6,10 +6,10 @@ import SwiftData
 /// Deliberately shorter than `PostHogScreen`, which needed three steps (key →
 /// project → watch list). Stripe has ONE account behind a key and nothing to
 /// choose: the five shapes it lands are the five shapes, and offering a set of
-/// toggles over them would be the connect screen §96 deleted — a source wearing
+/// toggles over them would be the connect screen that was deleted — a source wearing
 /// switches instead of a verb with a visible outcome.
 ///
-/// Two states, one at a time (the §83 corollary about disabled controls that
+/// Two states, one at a time (the honesty-rule corollary about disabled controls that
 /// still paint a live background): no key → the key field; a key → the balance,
 /// what's landed, and Disconnect.
 struct StripeScreen: View {

@@ -35,7 +35,7 @@ enum MoneyFormat {
 
     /// Is a percent change too small to have a direction?
     ///
-    /// Mirrors `TokenChartStyle.isFlat` — the §83 corollary that "a change that
+    /// Mirrors `TokenChartStyle.isFlat` — the honesty corollary that "a change that
     /// rounds to zero has no direction: no sign, no green/red". That one takes a
     /// FRACTION (`abs(c * 100) < 0.05`); this takes a percent, because that is
     /// what the widget payload carries, and converting at each of three call

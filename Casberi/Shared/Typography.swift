@@ -37,7 +37,7 @@ import SwiftUI
 /// **The crown had to move 48 → 64.** Left at 48 it sits 1.2× from a 40pt head
 /// — the same crowding this pass exists to delete, relocated to the top of the
 /// ramp. At 64 the biggest number in the app is unmistakably the biggest thing
-/// in the app, and §506's "one crown per surface" gets easier to hold.
+/// in the app, and the "one crown per surface" gets easier to hold.
 ///
 /// ## The family
 ///
@@ -60,7 +60,7 @@ import SwiftUI
 ///
 /// **`rounded` is gone.** SF Rounded was the display face and SF Pro Text the
 /// functional one (the 2026-07-09 rule); with one family there is no second
-/// face to switch to, which is what prd §190 ("we have different fonts", fixed
+/// face to switch to, which is what the slab pass ("we have different fonts", fixed
 /// with ONE font) was reaching for. `monospaced` survives and still resolves to
 /// SF Mono — Figtree has no monospaced cut, and a mono rung is a second FAMILY
 /// on purpose, for log lines and device codes.
@@ -78,7 +78,7 @@ import SwiftUI
 /// **Accessibility Bold Text is not free with a custom family.** SF answers
 /// `legibilityWeight` by itself; Figtree does not, so the modifier maps the
 /// weight up a step when the setting is on. Without that mapping the setting
-/// silently does nothing, which is the dead-control class §83 bans.
+/// silently does nothing, which is the dead-control class the honesty rules ban.
 struct DSTextStyle {
     let size: CGFloat
     let weight: Font.Weight
@@ -109,8 +109,8 @@ struct DSTextStyle {
     /// proportion in the ramp survives intact rather than rungs being
     /// re-judged one at a time.
     ///
-    /// **0.88, not 0.76.** Matching macOS's 13pt body exactly would undo prd
-    /// §211, which raised this app's reading band deliberately and for
+    /// **0.88, not 0.76.** Matching macOS's 13pt body exactly would undo
+    /// the reading-size pass, which raised this app's reading band deliberately and for
     /// reasons that do not change with the platform. 0.88 takes 17→15,
     /// 24→21, 40→35, 64→56 and 12→11 — denser than a phone, still larger
     /// than the system, which is where a reading app belongs.
@@ -121,10 +121,10 @@ struct DSTextStyle {
     /// The direction of this change is the forgiving one.
     ///
     /// `dsGlyph` takes the same factor (see below) — a glyph that held its
-    /// size while its label shrank would break the icon↔label pairing §359's
+    /// size while its label shrank would break the icon↔label pairing the word chips'
     /// ramp exists to hold.
     ///
-    /// **0.76 since prd §1406 (2026-10-18), measured against Mail and Notes
+    /// **0.76 (2026-10-18), measured against Mail and Notes
     /// at the default window:** the Feed's title drew at 30pt and a row at
     /// 15pt; Mail's and Notes' column titles sit at 24–26 and their rows at
     /// the system's 13. 0.76 takes 34→26 and 17→13 — the lowest the lever
@@ -257,7 +257,7 @@ extension DSTextStyle {
     /// what makes two lines read as one object rather than as a paragraph.
     /// The day brief's opening sentence takes it too: a lede IS the head of
     /// the document it opens (it was `heading28`, an identical rung under a
-    /// second name, until prd §762).
+    /// second name, until the rung cleanup).
     static let heading40 = DSTextStyle(size: 40, weight: .heavy, tracking: 0, lineHeight: 40, relative: .largeTitle)
     /// Money at head size — a figure that leads a card without being its crown.
     static let price40 = DSTextStyle(size: 40, weight: .heavy, tracking: 0, lineHeight: 40, relative: .largeTitle)
@@ -284,7 +284,7 @@ extension DSTextStyle {
     /// large tier of `FeedLedeCard`'s fit ladder. It was `heading40`, so the
     /// card set its words above the screen's own name (`heading34`) and the
     /// page's hierarchy inverted on every room. Under the screen's name, over
-    /// a section's (`heading24`). `heading28` was retired by §762 as a second
+    /// a section's (`heading24`). `heading28` was retired as a second
     /// name for 40; this is a different size, so the name is free again.
     static let heading28 = DSTextStyle(size: 28, weight: .bold, tracking: 0, lineHeight: 34, relative: .title1)
     /// Money at the lead's size: a Holdings row worth a tenth of its view.
@@ -294,7 +294,7 @@ extension DSTextStyle {
 
     // ============================================================= 24 · TITLE
     /// A section's name, a card's name, and a card's figure beside it: a
-    /// number and a name are peers (`stat24` was this rung under a second name, folded in by §2083).
+    /// number and a name are peers (`stat24` was this rung under a second name, folded in by the six-size collapse).
     static let heading24 = DSTextStyle(size: 24, weight: .bold, tracking: 0, lineHeight: 28, relative: .title2)
 
     // ============================================================== 20 · ROW
@@ -358,7 +358,7 @@ extension DSTextStyle {
     // `flourish148` WAS HERE and is deleted (2026-09-03). Its own
     // doc named its single purpose — "the onboarding step card's giant
     // background numeral" — and that card went with the onboarding fork in
-    // §563, leaving the app's loudest rung with ZERO callers.
+    // the empty room's one-act change, leaving the app's loudest rung with ZERO callers.
     //
     // It was proposed for re-use, on the reasoning that a system whose
     // personality is extreme proportions should spend its biggest type once
@@ -366,9 +366,9 @@ extension DSTextStyle {
     // gets its size because the CONTENT wants it, not because a token exists
     // needing a home.** The two candidates were measured against that and both
     // failed — the empty feed has no figure to draw (a count of nothing), and
-    // the All lede sits under the day divider that already spends §506's one
+    // the All lede sits under the day divider that already spends the one
     // crown per surface. An unused rung is a fork waiting to drift back (the
-    // pour's `Color?` precedent, and §583's deleted paper), so it goes.
+    // pour's `Color?` precedent, and the deleted sheet paper), so it goes.
 
     // ============================================== WIDGETS — THEIR OWN SCALE
     // A widget is not a phone screen. A small tile is ~155pt across and its
@@ -396,7 +396,7 @@ extension DSTextStyle {
     static let widgetSubline12 = DSTextStyle(size: 12, weight: .regular, tracking: 0, lineHeight: 16, relative: .caption1, macScales: false)
     /// A medium widget's semibold 12 — the treemap cell terms (semibold so a
     /// one-word theme reads against its own cell's fill at a glance) and the
-    /// recent-item row title under them. Two names for one rung until prd §762.
+    /// recent-item row title under them. Two names for one rung until the rung cleanup.
     static let widgetLabel12 = DSTextStyle(size: 12, weight: .semibold, tracking: 0, lineHeight: 16, relative: .caption1, macScales: false)
     /// The LARGE family's headline — the brief's sentence gets the room the
     /// medium tile never had.
@@ -466,7 +466,7 @@ extension View {
     /// on a device: SF's optical metrics no longer match the text beside them.
     ///
     /// **It takes a rung, never a number.** Text went to five sizes
-    /// in §532 and glyphs were left spelling their own: twenty literal sizes
+    /// and glyphs were left spelling their own: twenty literal sizes
     /// from 9 to 38 across 85 files, the drift `DS.Face` and `DS.Mark` were
     /// each cut to stop. A `CGFloat` parameter is what let it happen, so the
     /// parameter is the ramp and the compiler holds it.

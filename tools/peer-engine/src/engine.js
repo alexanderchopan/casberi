@@ -5,7 +5,7 @@
 // Peer to register the payee and hands back the two UNSIGNED transactions
 // (approve, then the escrow deposit) that Your account signs on Base; the
 // rest are reads of Peer's indexer and the Base chain. `peer.buy()` is never
-// called (prd §1608 stands).
+// called (the Deposit stays parked).
 import './net.js';
 import { createPeer, apiValidatePayeeDetails, SDK_BUILD_METADATA } from '@zkp2p/sdk';
 

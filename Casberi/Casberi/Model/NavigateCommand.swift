@@ -19,7 +19,7 @@ enum NavigateIntent {
     /// one undifferentiated column, and "just my replies" is the first thing
     /// anyone wants from it.
     ///
-    /// The FILTER, not a chip: prd §269 ruled the tag filter is the agent's and
+    /// The FILTER, not a chip: the ruling is that the tag filter is the agent's and
     /// has no control of its own, so this reaches it the sanctioned way — the
     /// day-section header names what's on, and any source-chip tap clears it.
     case sourceFacet(source: String, tag: String)

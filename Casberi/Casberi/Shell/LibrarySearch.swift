@@ -32,7 +32,7 @@ struct LibrarySearch: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
 
-    /// A result's mark: the Feed row's own lead (retiring §1094's
+    /// A result's mark: the Feed row's own lead (retiring the old
     /// 44pt disc). A hit is a row like any other, in the rows' column; the
     /// row is still hit across its whole 52pt pitch.
     static let icon: CGFloat = DS.Face.row
@@ -71,8 +71,8 @@ struct LibrarySearch: View {
         }
         // ⌘F, the Feed's "an app" way in: the field takes the keyboard.
         .onChange(of: chrome.librarySearch) { _, _ in searching = true }
-        // The search runs once the typing pauses, never in a body (prd
-        // §1185), and again when the kinds it reads have landed.
+        // The search runs once the typing pauses, never in a body,
+        // and again when the kinds it reads have landed.
         .task(id: query) { await runSearch() }
         .onChange(of: kindsRead) { _, _ in Task { await runSearch(pause: false) } }
         #if DEBUG
@@ -129,7 +129,7 @@ struct LibrarySearch: View {
     /// The categories on the dock, in the dock's own order (`CategoryOrder`,
     /// through the mirror `MainSurface` publishes for the Mac's ⌘1–9).
     ///
-    /// A category is a row only while it holds a connected seat (prd §977,
+    /// A category is a row only while it holds a connected seat (
     /// user: "it shouldn't be a category unless someone connects their notes
     /// apps"). Build 688 drew Notes with no marks: the Notes room's sentinel
     /// was the category's own name, so the fold made a category chip out of
@@ -172,16 +172,16 @@ struct LibrarySearch: View {
         seats(in: category).first { RoomAccounts.mergedRooms.contains($0) }
     }
 
-    /// You: five doors, drawn as APP TILES in the brand pink (prd §976,
+    /// You: five doors, drawn as APP TILES in the brand pink (
     /// user, 2026-09-28: "make the You buttons in the tray the same size as
     /// the app tiles and lets color them … maybe they all should be pink
     /// backgrounds"). They were glyphs on a faint disc, which read a size
     /// smaller than the solid brand circles beside them on the next rows
-    /// even at the same 28pt — a tinted fill has no edge. Since §976a
+    /// even at the same 28pt — a tinted fill has no edge. Since a later ruling
     /// (user, after a side-by-side of four treatments: "do C") each door is
     /// a black circle with a brand-pink glyph, and the standing one (Home on
     /// the All feed, Notes in its room) fills pink with a white glyph — the
-    /// fill says "you are here", so it needs no ring. The hue is §740's
+    /// fill says "you are here", so it needs no ring. The hue is the earlier
     /// reading held: the app's own voice, on the one row that is entirely
     /// the app's. Manage's door is deleted (user: "both of
     /// these buttons lead to sort of the same place"): Connect opens
@@ -191,10 +191,10 @@ struct LibrarySearch: View {
     /// Notes is the second door, right after Home: the room you
     /// build — the notes you write — behind a door
     /// that is ALWAYS drawn, because a door that appears only once something
-    /// is in the room (§961's Pinned) is a door nobody can find the first
+    /// is in the room (Pinned) is a door nobody can find the first
     /// time. An empty room draws its empty state, not nothing.
     ///
-    /// **Since §1012 the doors are a labelled row across the top, the share
+    /// **Now the doors are a labelled row across the top, the share
     /// sheet's row of people** (user, choosing "1" of three: "how would apple
     /// design this"). They are the app's own places, not accounts, so they
     /// stand apart from the categories, larger, each with its word under it
@@ -280,14 +280,14 @@ struct LibrarySearch: View {
     /// 1").** It filters the tray as you type, as the App Library's does:
     /// every app, account, place and category whose name holds the words,
     /// each saying where it lives, and last a row that searches your THINGS
-    /// for the same words in Find. It opened Find directly until §1133e,
+    /// for the same words in Find. It opened Find directly until a later change,
     /// which found everything but the apps the tray had just grown to hold.
     ///
     /// **Where it stands (user: "should the fab search be on the
     /// bottom of the tray instead of the top so it is closer to someones
     /// fingers?").** On the phone it is its own glass capsule beside the face,
     /// at the face's height — iOS 26's search, a capsule at the bottom edge —
-    /// because the card's top, where it led until §1176, is the farthest
+    /// because the card's top, where it led until a later change, is the farthest
     /// point from the corner the tray grows out of. Typing, the face is under
     /// the keyboard, so the capsule takes the card's whole width just
     /// above it and the results read down from the card's top, as
@@ -480,8 +480,8 @@ struct LibrarySearch: View {
                 return hits.isEmpty ? nil : Found(id: group.id, title: group.title, glyph: group.glyph, hits: hits)
             }
         }
-        // **AN APP'S EXACT NAME LEADS, AND RETURN OPENS IT (prd §1589,
-        // amends §1209/§1211 item 7):** the tray's first job is to get you
+        // **AN APP'S EXACT NAME LEADS, AND RETURN OPENS IT:**
+        // the tray's first job is to get you
         // somewhere, so "spotify" puts Spotify above Everything.
         if tokens.isEmpty, let exact = exactHit(in: found, words: words) {
             found = found.compactMap { g in
@@ -540,7 +540,7 @@ struct LibrarySearch: View {
         var hits: [Hit] = []
         for room in Following.Room.allCases {
             let group = switch room {
-            case .reading, .media: "Media"   // one category since prd §1204
+            case .reading, .media: "Media"   // one category
             case .work:    RoomAccounts.workRoom
             }
             for item in FollowingReading.shared.items(for: room) {

@@ -13,12 +13,12 @@ import SwiftUI
 /// to the whole feed is on screen in every room, at every scroll offset. See
 /// `horizontalStrip`'s head for the argument; the cost is stated there too.
 ///
-/// TWO SHAPES, ONE GRAMMAR (2026-08-11, the design pass prd §351 called for
+/// TWO SHAPES, ONE GRAMMAR (2026-08-11, the design pass the category strip called for
 /// and its own ship deferred): **a mark gets a circle, a word gets a capsule.**
 /// The fixed doors, "All" and the pinned room keep the 56pt Stories circle they
 /// have worn since 2026-07-10 — they are marks, and they are the anchors the
 /// strip's rhythm is measured from. A CATEGORY chip is a word, and a word does
-/// not fit a circle: §351 shipped these as text inside "All"'s glass circle,
+/// not fit a circle: the category strip first shipped these as text inside "All"'s glass circle,
 /// where each label independently shrank to fit (`minimumScaleFactor(0.55)`),
 /// so one row rendered "Life" near full size beside a ~7pt "Shopping" — four
 /// type sizes in a strip whose whole job is to be scanned, and worse again at
@@ -71,12 +71,12 @@ struct SourceChips: View {
     let labels: [String]
     let active: String
     /// `.horizontal` is the iPhone strip; `.vertical` is the iPad rail.
-    /// The chip for the room you are STANDING IN, which since §591c is not
+    /// The chip for the room you are STANDING IN, which is not
     /// always the lit one: `active` is the OPEN FOLDER (what you last selected)
     /// and this is where the feed actually is. They coincide unless you open
     /// one folder while standing in another.
     ///
-    /// It exists so that divergence costs nothing: §357's rule is that a filter
+    /// It exists so that divergence costs nothing: the standing-filter rule is that a filter
     /// you are standing in must show you that you are standing in it, and a
     /// strip whose only mark went to the folder you were merely peeking into
     /// would break it. The standing chip keeps a tint ring.
@@ -109,7 +109,7 @@ struct SourceChips: View {
     /// sits beside (2026-08-16).** It is a chip — the peer of every category
     /// word beside it — and holding it at 56 while they stepped to 48 would
     /// single it out for a reason that is an implementation detail of where it
-    /// is drawn (§358's own finding, that treating one word chip differently
+    /// is drawn (an earlier finding, that treating one word chip differently
     /// from the others makes the odd one out read as inert). Its POSITION is
     /// still fixed, which is the half of the doors' rule that matters: it folds
     /// in place, and only the scroll inset past it moves.
@@ -171,10 +171,10 @@ struct SourceChips: View {
         let count = categoryCount
         guard count > 0 else { return Self.tileFloorCell }
         guard count >= Self.restingTiles else { return Self.tileFloorCell }
-        // "All" is a tile since prd §767, so it takes a cell rather than a mark.
+        // "All" is a tile now, so it takes a cell rather than a mark.
         let allTile: CGFloat = labels.contains("All") ? 1 : 0
-        // NOTHING IS RESERVED PAST THE LAST CATEGORY since prd §798. The
-        // catalogue tile stood in that tail from §700 and took a cell of its
+        // NOTHING IS RESERVED PAST THE LAST CATEGORY now. The
+        // catalogue tile stood in that tail for a while and took a cell of its
         // own at exactly three categories; with it deleted the three tiles
         // spread across the cell it was holding, and the slab ends where the
         // places do.
@@ -189,7 +189,7 @@ struct SourceChips: View {
     }
     /// Three tiles at rest — five items with the octopus and "All".
     private static let restingTiles = 3
-    /// The narrowest cell: the tile plus its ring room, the §662d pitch.
+    /// The narrowest cell: the tile plus its ring room, the zero-gap pitch.
     private static let tileFloorCell: CGFloat = 52 + 5
     /// The tile's corner — `DS.Radius.sheet`, a rounded rectangle rather than
     /// the capsule the word wore: a stadium 56 wide and 46 tall cuts the ends
@@ -234,7 +234,7 @@ struct SourceChips: View {
     private static let railChipWidth: CGFloat = PadLayout.railWidth - 2 * DS.Space.s2
     /// The avatar's door — Accounts, as a TOGGLE (it opened
     /// Settings from 2026-07-20, when the face joined this strip
-    /// Stories-style, until 2026-09-17). Since prd §798 it is the strip's
+    /// Stories-style, until 2026-09-17). It is now the strip's
     /// ONLY door to that screen: the tail tile that opened it too is gone,
     /// and this seat routes through `HomeRoute.toggle` because it
     /// stands on top of the screen it opens.
@@ -244,7 +244,7 @@ struct SourceChips: View {
     var refreshSpin: Int = 0
     let onTap: (String) -> Void
 
-    // No `BridgeStore` here since prd §670 — the two leaves that need it
+    // No `BridgeStore` here now — the two leaves that need it
     // (`ChipAttentionRing`, `ChipSpokenLabel`) read it in their own bodies.
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -343,7 +343,7 @@ struct SourceChips: View {
     /// double-rendered; the chips are flat now (see `horizontalStrip`).
     /// `hoverX` is the POINTER, in the content `HStack`'s space, the frame
     /// the chips are recorded in. Off under Reduce Motion. **Pointer only
-    /// since prd §662h (2026-09-09, user: "w/o a mouse like on a mac who is
+    /// (2026-09-09, user: "w/o a mouse like on a mac who is
     /// going to really scrub?" → "kill it")** — the finger's scrub, a hidden
     /// hold-then-slide nobody would find, is DELETED; the wave under a
     /// pointer on iPad and Mac IS the Mac dock's case and stays.
@@ -365,7 +365,7 @@ struct SourceChips: View {
     }
 
 
-    /// The union the face's glass keys on. It held a PAIR until prd §798 —
+    /// The union the face's glass keys on. It held a PAIR once —
     /// the catalogue door beside it — and stays a union of one so the seat's
     /// material is defined in the one place either door ever read.
     private var doorsUnion: DSGlassUnion {
@@ -418,7 +418,7 @@ struct SourceChips: View {
         // goes behind the octopus. the octopus should be on the same row").
         // The RAIL still pins "All" and still measures past it.
         // `agentSeat` is measured from the WINDOW's edge and this is the
-        // SCROLL VIEWPORT's space, which since §591d starts one `slabInset` in
+        // SCROLL VIEWPORT's space, which now starts one `slabInset` in
         // — the chips scroll inside the glass bar rather than across the whole
         // screen. Without the subtraction every chip rests 15pt further right
         // than it should and the melt begins 15pt late.
@@ -430,7 +430,7 @@ struct SourceChips: View {
     /// **On the phone this is measured so the RAMP happens UNDER the bar.**
     /// It was `headTrailingEdge - 8`, which put the fully-gone point
     /// 8pt inside the head and therefore the fully-OPAQUE point a whole
-    /// `fadeRamp` beyond it — and since §591 made `headTrailingEdge` the agent
+    /// `fadeRamp` beyond it — and since the dock change made `headTrailingEdge` the agent
     /// bar's seat, that ramp became 24pt of empty air between the bar and the
     /// first chip. Measured on the simulator: a 34pt hole where chip-to-chip is
     /// 10, so the bar read as stranded off the end of its own row (user: "the
@@ -669,7 +669,7 @@ struct SourceChips: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
             .onAppear {
-                // Unconditional since §591: "All" is in this run now, so a
+                // Unconditional: "All" is in this run now, so a
                 // strip restored on All must scroll to it like any other room.
                 proxy.scrollTo(active, anchor: .center)
             }
@@ -706,7 +706,7 @@ struct SourceChips: View {
             }
             // A strip that leaves mid-flick never reports `.idle` — the
             // same door `minimizesChrome` closes for the feed's flag
-            // (§658's amendment). Left set, `dockBusy` would hold every waiter for the
+            // (the later amendment). Left set, `dockBusy` would hold every waiter for the
             // whole stuck-flag cap.
             .onDisappear {
                 if viewport.moving { viewport.moving = false; publishDockBusy() }
@@ -743,7 +743,7 @@ struct SourceChips: View {
         }
     }
 
-    /// The avatar door — Accounts, and since §798 the rail's whole
+    /// The avatar door — Accounts, and now the rail's whole
     /// head: the catalogue door that stood under it opened the same screen.
     /// Stories-style, your own face leads the strip (2026-07-20). `AvatarChip`
     /// (`TopDoors.swift`) owns the actual door/bounce/spin/alarm — this just
@@ -765,9 +765,9 @@ struct SourceChips: View {
     // THE CATALOGUE DOOR IS DELETED (user 2026-09-17: "you forgot
     // to get rid of the account icon"). `catalogueChip` (the rail's glass
     // circle, 2026-07-17), `catalogueMark` (the strip's tail tile, a
-    // named tile since §793) and the `openApps` coalesce they shared all went
+    // named tile for a while) and the `openApps` coalesce they shared all went
     // with it, and so did `AppsDoor` in `TopDoors.swift`. The face beside
-    // them opens the Accounts screen since §796 — the same screen, one press,
+    // them opens the Accounts screen now — the same screen, one press,
     // from a seat that survives into a pushed room — so the tile was the same
     // door twice, standing in the one place the strip had left to grow into.
     // The breakage alarm the grid glyph carried is NOT lost with it: it rides
@@ -833,7 +833,7 @@ struct SourceChips: View {
     /// **A FILLED chip, not a tinted word on glass (user ruling 2026-08-11:
     /// "these being white really fade into the background", "they just don't
     /// even seem like buttons they seem like they are text inside to read",
-    /// "they don't look separate").** The first cut of §355's tint ruling put
+    /// "they don't look separate").** The first cut of the tint ruling put
     /// blue words on `dsGlass`, and on the light theme's page that glass is
     /// within a few percent of the background it sits on — so the container did
     /// no work and what was left was floating words. Tinting the WORD says
@@ -867,12 +867,12 @@ struct SourceChips: View {
     /// the word while they are up — "this folder", with the lit venue ringed
     /// in the row: "this venue".
     ///
-    /// **A TILE, not a capsule, since prd §662 (2026-09-09)** — see the type
+    /// **A TILE, not a capsule, as of 2026-09-09** — see the type
     /// doc. The glyph is `CategoryGlyph` (frozen size, fixed box, one bounce
     /// on arrival); the word is `dockCaption10`, the rung sized by this tile.
     /// `minimumScaleFactor` is a floor for the accessibility sizes only —
     /// at the default size no word in the table shrinks, so the strip draws
-    /// ONE caption size, which is what §351 fought for.
+    /// ONE caption size, which is what the category strip fought for.
     @ViewBuilder
     private func categoryTile(_ label: String) -> some View {
         let isOn = label == active
@@ -917,7 +917,7 @@ struct SourceChips: View {
         /// never disagree about which chips are words.
         let isWord = isCategory || label == "All"
         let venues = categoryVenues[label] ?? []
-        // A folded CATEGORY chip answers for every seat behind it (prd §351,
+        // A folded CATEGORY chip answers for every seat behind it (
         // generalizing the Markets-only reasoning this line used to carry):
         // with the members' own circles gone, a broken seat would otherwise
         // have no ring anywhere in the strip and the connection could sit dead
@@ -955,7 +955,7 @@ struct SourceChips: View {
                     // strip's one word in a 46pt circle, so the selection
                     // changed shape as it travelled — a blue disc on All, a
                     // blue tile everywhere else — and All was the one chip
-                    // with no glyph. §662 kept the circle as the strip's
+                    // with no glyph. The tile change kept the circle as the strip's
                     // anchor; position already anchors it (first after the
                     // face), and the pick is the one shape everywhere now.
                     categoryTile(label)
@@ -963,7 +963,7 @@ struct SourceChips: View {
                     // The Notes room — see `NotesChipMark`.
                     NotesChipMark(size: iconSize)
                 default:
-                    // A category chip is a WORD, not a mark (prd §351,
+                    // A category chip is a WORD, not a mark (
                     // 2026-08-11, overturning the icon-only ruling of
                     // 2026-07-09/07-10 for exactly this case): every
                     // source-bearing chip is now a category, and a category
@@ -1004,17 +1004,17 @@ struct SourceChips: View {
             // the one you're landing on flips in. A first-ever thing from
             // this source flips it too (the bloom's beat, same vocabulary).
             //
-            // **WORD chips do not flip (user ruling 2026-08-11, §359: "on the
+            // **WORD chips do not flip (user ruling 2026-08-11: "on the
             // category chips — remove the flipping").** The flip is an IDENTITY
             // moment and identity is what a brand mark has: rotating a logo
             // reads as the mark turning to face you, while rotating the word
             // "Markets" is just text spinning, which is a different and much
             // cheaper effect wearing the same motion. It also collided with the
-            // cue §358 had just made the primary one — the strong tint fill
+            // cue the word-chip fill had just made the primary one — the strong tint fill
             // TRAVELS between word chips, so the arriving chip was flipping
             // while the selection was sliding onto it, two animations claiming
             // the same beat. Applied to "All" as well as the categories,
-            // because those two are the strip's only words and §358's own
+            // because those two are the strip's only words and that change's own
             // finding was that treating one and not the other makes the odd one
             // out read as inert.
             //
@@ -1054,7 +1054,7 @@ struct SourceChips: View {
                 // **A WORD chip has no active ring (user ruling 2026-08-11,
                 // "we don't even need that active ring b/c the color
                 // changes when you are in an active pill. that ring is getting
-                // in the way sort of").** §358 gave the active word chip a solid
+                // in the way sort of").** The word-chip change gave the active word chip a solid
                 // tint fill and white text, and once selection is stated that
                 // loudly a ring is a second claim about the same fact. It was
                 // also actively in the way, which the recorded transition shows
@@ -1072,7 +1072,7 @@ struct SourceChips: View {
                 // **THE ROOM YOU ARE STANDING IN, when it is not the lit chip**.
                 // `isActive` is the OPEN FOLDER now, so opening Social
                 // while reading GitHub lights Social and would leave nothing at
-                // all saying where the feed actually is — §357's rule, one
+                // all saying where the feed actually is — the standing-filter rule, one
                 // surface over. A tint ring on the standing chip says it
                 // without competing with the fill: the filled chip is what you
                 // selected, the ringed one is where you are.
@@ -1085,7 +1085,7 @@ struct SourceChips: View {
                 // stationary mark, so joining the group would make them fight
                 // over the same geometry.
                 // **NEVER ON "All"** (user, 2026-09-04: "why does All have a blue
-                // circle around it?"). §357's rule is about a FILTER you are
+                // circle around it?"). The standing-filter rule is about a FILTER you are
                 // standing in — it must show you that you are in it, and show
                 // its exit. "All" is the ABSENCE of a filter and is itself the
                 // exit, so a ring there states nothing and does it in the most
@@ -1162,7 +1162,7 @@ struct SourceChips: View {
             // capsule's frame would leave the ends of every category chip
             // looking pressable and not being it — the exact 2026-07-26
             // "press it several times" bug, in a new shape.
-            // `chipShape` since §662 — the same one call as every ring, so
+            // `chipShape` now — the same one call as every ring, so
             // the tile's hit region is the tile and the circle's is the
             // circle, with nothing to keep in step.
             .contentShape(chipShape(tile: isWord, outer: true))
@@ -1196,7 +1196,7 @@ struct SourceChips: View {
                                                    broken: Bool, isActive: Bool) -> String {
         // A folded chip's own face is its category's word — visible — but for
         // more than one member VoiceOver is the one place that still says
-        // WHICH seats are behind it, spoken rather than drawn (prd §351,
+        // WHICH seats are behind it, spoken rather than drawn (
         // generalizing what was Markets-only reasoning here).
         guard CategoryFold.isCategory(label), venues.count > 1 else {
             return broken ? String(localized: "\(label), needs reconnecting") : label
@@ -1209,7 +1209,7 @@ struct SourceChips: View {
         // where the room itself is the answer and "opens on" would be a lie
         // about a tap you have already made.
         //
-        // Nor said when the landing IS the category's own name (prd §354's
+        // Nor said when the landing IS the category's own name (the
         // Wallet anchor, whose category name and anchor member are the same
         // word): "Wallet, opens on Wallet" is a sentence that reads as a bug
         // to the one person who cannot see the strip to check.
@@ -1329,7 +1329,7 @@ private struct ChipCatchBob: ViewModifier {
 /// The strip's WORD chips — "All" and every folded category capsule — wear one
 /// fill, spelled once (2026-08-11).
 ///
-/// **Why a fill at all.** §355 made these words tint on `dsGlass`, and on the
+/// **Why a fill at all.** An earlier change made these words tint on `dsGlass`, and on the
 /// light theme that glass sits within a few percent of the page behind it, so
 /// the container did no work: what shipped read as blue words lying on the
 /// background rather than controls (user, seeing it rendered — "these being
@@ -1362,7 +1362,7 @@ private struct ChipCatchBob: ViewModifier {
 ///
 /// Reduce Motion keeps its exact former shape: no offset AND no matched
 /// geometry, since the travelling selection is off there entirely.
-/// **THE ONE OBJECT THAT TRAVELS BETWEEN CHIPS, AND HOW (prd §667,
+/// **THE ONE OBJECT THAT TRAVELS BETWEEN CHIPS, AND HOW (
 /// 2026-09-10, user: "the active indicator when i swipe moves forward and
 /// then swings back. if i switch tabs it does too, like it goes past the
 /// icon and comes back. it should either stay still until it moves to the
@@ -1386,7 +1386,7 @@ private struct SelectionTravel<S: View>: View {
     var body: some View {
         // **THE SELECTION DOES NOT TRAVEL, AND THE EFFECT THAT MADE IT TRAVEL
         // IS GONE (user: "the active indicator still slides" → "the
-        // lozenge").** §675 set this transaction's animation to nil and the
+        // lozenge").** An earlier fix set this transaction's animation to nil and the
         // fill STILL deformed between chips — measured, 8 frames, a blue blob
         // spanning two tiles. `matchedGeometryEffect` is not an animation you
         // can switch off; it IS a travel mechanism. Its whole contract is that
@@ -1429,10 +1429,10 @@ private struct WordChipFill: ViewModifier {
     }
 }
 
-/// The dashed "needs reconnecting" ring, read where it is drawn (prd §670,
+/// The dashed "needs reconnecting" ring, read where it is drawn (
 /// 2026-09-10). `bridges.bridges` is written twice by every sync that lands
 /// (status, then status line), and reading it in `SourceChips`'s body made
-/// each write rebuild the whole strip — §660 moved the bloom and the catch
+/// each write rebuild the whole strip — an earlier pass moved the bloom and the catch
 /// bob to leaves for the same reason and left this scan in place. One leaf
 /// per chip now; a bridge write re-runs eleven of these and nothing else.
 private struct ChipAttentionRing: View {
@@ -1459,7 +1459,7 @@ private struct ChipAttentionRing: View {
 /// face — the 2026-07-19 ruling ("disappear into it, not into a hard line").
 /// `.scrollView` is the viewport's space. Evaluated by the render server,
 /// never a body pass. A modifier rather than a closure inline in the
-/// `ForEach` since prd §700, which drew a tail mark outside that loop. The
+/// `ForEach` since the strip drew a tail mark outside that loop. The
 /// tail is gone and this stays a modifier: the melt is a rule about
 /// the strip, not a line the loop happens to carry.
 private struct ChipMelt: ViewModifier {
@@ -1505,7 +1505,7 @@ private struct ChipSpokenLabel: ViewModifier {
 
 extension View {
     /// One fill for both word chips, so the circle and the capsule can never
-    /// drift apart the way their COLOUR did before §358.
+    /// drift apart the way their COLOUR did before the word chips got a fill.
     func wordChipFill(active: Bool, ns: Namespace.ID,
                       shape: RoundedRectangle) -> some View {
         modifier(WordChipFill(active: active, ns: ns, shape: shape))

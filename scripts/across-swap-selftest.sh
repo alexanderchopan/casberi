@@ -528,7 +528,7 @@ for p in pairsFixture["pairs"] as! [[String: Any]] {
                  value: 1, at: fillAt, in: [c]) == nil, "\(what): the fill's hash is taken on another network")
     check(X.take(ref: "q", hash: "0xfeed", received: true, wallet: who, chainId: d, contract: usdt, from: nil,
                  value: 5, at: fillAt, in: [c]) == nil, "\(what): an unrelated receive is taken")
-    // One row: the user's words (§1555's filled row, "Swapped" the glyph's).
+    // One row: the user's words (the filled row, "Swapped" the glyph's).
     let amount = YourAccountOp.spoken(p["inputAmount"] as! String, decimals: 18)
     check(X.title(c) == "Swapped \(amount) ETH for ETH" && X.line(c, now: 0) == "\(names[o]!) to \(names[d]!)",
           "\(what): the one row's words: \(X.title(c)) / \(X.line(c, now: 0))")

@@ -19,7 +19,7 @@ enum NoteSheetSource {
 
     static func isNotes(_ source: String) -> Bool { sources.contains(source) }
 
-    /// A note you kept here (2026-08-17) — the case §366 left out and
+    /// A note you kept here (2026-08-17) — the case first left out and
     /// said why.
     ///
     /// A note shared out of Apple Notes lands under source `You` with no record
@@ -28,7 +28,7 @@ enum NoteSheetSource {
     /// line again beneath it at footnote size, which is the exact defect this
     /// whole category was fixed for.
     ///
-    /// §366 declined to widen because it "first needs an answer to what `You`
+    /// Widening it was declined at first because it "first needs an answer to what `You`
     /// means (wrote it, or merely brought it)". The answer is that we cannot
     /// know, and it turns out not to matter: the anatomy claims nothing about
     /// authorship once the verb is `Act.kept`. What DOES matter is that `You`
@@ -72,7 +72,7 @@ enum NoteSheetSource {
 
     /// The prose to draw, and whether it is all of it.
     ///
-    /// `enrichedText` first for a vault note — §313's exception, where it is
+    /// `enrichedText` first for a vault note — the X room's exception, where it is
     /// not a machine's paraphrase but the note's own words clamped further out
     /// (8,000 characters against the row excerpt's 300). A note the current
     /// reader hasn't reached yet has none and falls back to the excerpt, which
@@ -120,8 +120,8 @@ enum NoteSheetSource {
                 thing.source == "Obsidian" || isKeptNote(thing))
     }
 
-    /// Does this note's body carry checklist items a person can tick (prd
-    /// §982)? A written note kept here — the note sheet's checklist key is
+    /// Does this note's body carry checklist items a person can tick
+    /// ? A written note kept here — the note sheet's checklist key is
     /// the only thing that writes one, and the note is the person's own. A
     /// vault's `- [ ]` draws as an item but is the vault's to tick, and a
     /// locked note is read-only while it is open.
@@ -184,7 +184,7 @@ enum NoteSheetSource {
             // "kept", never "written": a `You` note may have been
             // typed here or shared in from another app, the record cannot tell
             // them apart, and a dateline claiming you wrote somebody else's
-            // paragraph is §83 in the loudest slot on the sheet.
+            // paragraph is fake status in the loudest slot on the sheet.
             if thing.source == keptSource { return .kept }
             return .wrote
         }
@@ -313,7 +313,7 @@ enum NoteSheetSource {
     }
 
     /// The same two bounded reads, following the LIST the sheet was opened
-    /// from rather than the row's own source (prd §645 pass 3, 2026-09-08).
+    /// from rather than the row's own source (pass 3, 2026-09-08).
     ///
     /// **The scope is why this generalises safely.** Neighbours computed on a
     /// global `capturedAt` within a source hand back a row the list behind you
@@ -324,7 +324,7 @@ enum NoteSheetSource {
     /// kind test that rides `tags`, where a pushed-down `.contains` on an
     /// array attribute is a documented SIGSEGV.
     ///
-    /// The overload above keeps §399's original contract — a journal entry's
+    /// The overload above keeps the original contract — a journal entry's
     /// own source — for every caller that has no list to speak of.
     @MainActor
     static func neighbours(of thing: Thing, scope: WalkScope, context: ModelContext)

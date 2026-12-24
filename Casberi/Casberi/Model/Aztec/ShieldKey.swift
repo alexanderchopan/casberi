@@ -54,8 +54,7 @@ enum ShieldKey {
     }
 
     /// Signs one allowed move at `gas` and sends it on Ethereum; its hash.
-    /// The fee ceiling fits what the key holds (as a fresh address's, prd
-    /// §1894): under the price now, it is not sent.
+    /// The fee ceiling fits what the key holds (as a fresh address's): under the price now, it is not sent.
     static func send(to: String, data: String, value: String = "0x0", gas: Int, account: String) async throws -> String {
         let net = PrivacyNetwork.ethereum
         guard let from = address else { throw Failure.noRoot }
@@ -124,7 +123,7 @@ enum ShieldKey {
 
     /// The gas its two sends are held to: an approval (measured at ~55K for a
     /// fresh address's, `FreshTx.approveGas`) and Shield's deposit (170K to
-    /// 175K, §1700 measurements), each with room.
+    /// 175K, as measured), each with room.
     static let approveGas = FreshTx.approveGas
     static let depositGas = 260_000
 }

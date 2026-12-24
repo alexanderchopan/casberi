@@ -124,7 +124,7 @@ grep -qE 'subscription_cycle' "$CODE" \
   && { echo "✗ PolarBridge.swift now names subscription_cycle in CODE — a renewal is a tally, never a sale"; exit 1; }
 
 # A sale must never reach the lock screen: Polar emails you on every one, so
-# a notification fails §306's "did you already know?" test outright. Polar has
+# a notification fails the "did you already know?" test outright. Polar has
 # never appeared in NotifySweep and this keeps it that way, since landing rows
 # is exactly what makes it newly possible.
 grep -q 'Polar' "$(dirname "$0")/../Casberi/Casberi/Model/NotifySweep.swift" \

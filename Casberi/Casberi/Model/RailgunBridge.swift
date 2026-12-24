@@ -1,8 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Railgun — onchain privacy read at its two public doors (2026-08-01, prd
-/// §268). Railgun is a shielded pool: you SHIELD tokens into its contract,
+/// Railgun — onchain privacy read at its two public doors (2026-08-01). Railgun is a shielded pool: you SHIELD tokens into its contract,
 /// move them privately inside as encrypted notes, and UNSHIELD back out to a
 /// public address. Railgun's own docs are explicit that shields and unshields
 /// are the only interactions carrying public information — everything between

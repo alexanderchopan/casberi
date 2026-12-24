@@ -10,14 +10,14 @@ import SwiftUI
 /// chassis above: a fixed `visualSlot`, a rail, a switcher. The other
 /// twenty-two drew their heads by hand the day their source landed, and read
 /// side by side they were one anatomy spelled twenty-two ways: a `heading24`
-/// sentence (or a §585 lede), a secondary line under it, a drawing, a few rows,
+/// sentence (or a lede), a secondary line under it, a drawing, a few rows,
 /// and tertiary footnotes, inside the same widget surface. The gaps between
 /// those five pieces were `s1`, `s2`, `s3` or `s4` depending on the file, the
 /// footnotes were `label15` in one room and `label15` in the next, the whole
 /// card was a tap target in eleven rooms and a dead face in the rest, and the
 /// row a ranked room draws existed as ten copies.
 ///
-/// §495 already named the failure: shared COMPONENTS are not a shared
+/// An earlier ruling already named the failure: shared COMPONENTS are not a shared
 /// TEMPLATE. `ShareBar`, `RoomLedeView` and `DSRunwayRail` were all shared, and
 /// the composition around them had twenty-two owners. So this owns the
 /// composition, in reading order, and a room supplies facts:
@@ -28,9 +28,9 @@ import SwiftUI
 ///      owns the `headBlockGap` above it;
 ///   4. **footnotes** — quiet `Line`s, one `headBlockGap` below the last block.
 ///
-/// **The fixed slot did not apply here, and since §760 it does.** §745 left
+/// **The fixed slot did not apply here, and now it does.** The shared chassis left
 /// the height to the content, because clipping a Safe queue to 300pt would be
-/// §665's silent lost row in the room where a lost row is a transaction. §760
+/// a silent lost row in the room where a lost row is a transaction. The one-height rule
 /// fixes the card at `leadHeight` and keeps that reason: a head that runs long
 /// draws fewer rows through `LeadFit` and `Rows`, and says how many it left
 /// off, so no row is lost silently.
@@ -69,8 +69,8 @@ extension DSRoomChassis {
     /// and devnet rooms draw into `visualSlot` and are not governed by this.
     static let figureHeight: CGFloat = 56
 
-    /// The most rows a model hands a head (raised by §760). §751
-    /// capped every head at three; §760 fills the lead's fixed box instead
+    /// The most rows a model hands a head (since raised). The chart-head rule
+    /// capped every head at three; the one-height rule fills the lead's fixed box instead
     /// (user: "put as many rows in the header as fit"), so the model hands over
     /// up to eight — more than a 286pt box can hold — and `LeadFit` draws as
     /// many as fit. The models spell the literal (they compile without
@@ -87,7 +87,7 @@ extension DSRoomChassis {
         /// sentence it stands in for.
         case lede(RoomLede, spoken: String?)
 
-        /// The §585 rule every room applied by hand: the lede when the model
+        /// The lede rule every room applied by hand: the lede when the model
         /// has a figure to lead with, the sentence when it declines.
         static func figure(_ lede: RoomLede?, otherwise sentence: String) -> Lead {
             if let lede { return .lede(lede, spoken: sentence) }
@@ -100,7 +100,7 @@ extension DSRoomChassis {
     /// which stays on the lead so VoiceOver reaches the same destination.
     ///
     /// Nil is a legitimate door: a head that names nothing single (CardPointers,
-    /// Apple Wallet) opens nothing, and a gesture with no destination is §83's
+    /// Apple Wallet) opens nothing, and a gesture with no destination is a
     /// dead control (the Safe module-only card, 2026-08-17).
     struct Door {
         let hint: Text
@@ -476,7 +476,7 @@ extension DSRoomChassis {
     }
 
     /// THE DEADLINE ROW — something with a clock on it, in the room's one hue
-    /// (Stripe, Polar, Dodo Payments). Three byte-identical copies before §745,
+    /// (Stripe, Polar, Dodo Payments). Three byte-identical copies before the shared chassis,
     /// each carrying its own spelling of the stamp.
     struct DeadlineRow: View {
         let name: String
@@ -486,7 +486,7 @@ extension DSRoomChassis {
         let kind: String
         let value: String
         /// Past its deadline: the value takes primary ink. Never red — the
-        /// §250 ruling that challenged money states itself in words.
+        /// Stripe ruling that challenged money states itself in words.
         let overdue: Bool
         let fill: Color
         let index: Int
@@ -536,7 +536,7 @@ extension DSRoomChassis {
     }
 
     /// THE MARKED ROW — an entity with its own face and an assessment beside
-    /// it (Walletbeat's wallets, L2BEAT's chains). Twins before §745.
+    /// it (Walletbeat's wallets, L2BEAT's chains). Twins before the shared chassis.
     struct MarkedRow<Mark: View, Trailing: View>: View {
         let name: String
         /// A word that outranks the assessment (an unresolved incident), said
@@ -622,7 +622,7 @@ extension DSRoomChassis {
 
     /// THE SPAN — a column per period, oldest at the left, ends labelled (X's
     /// years, a journal's years, an agent room's months, a card's months). Four
-    /// copies before §745, at two heights and two column gaps.
+    /// copies before the shared chassis, at two heights and two column gaps.
     ///
     /// A SILENT period is drawn faint rather than absent: it is part of the
     /// span, its emptiness is the reading, and dropping it would put two bars
@@ -784,14 +784,14 @@ extension View {
     /// **IT DRAWS NO PLATE (user: "again here, we don't want cards
     /// that are like this").** It was `dsRoomHeadCard()` and it applied
     /// `dsWidgetSurface` — the elevated card. That surface has now been taken
-    /// off every other kind of block in the app, one report at a time: §743's
+    /// off every other kind of block in the app, one report at a time: the feed's
     /// row plates, the reading cover's own deck, every account
     /// page, the wallet family's Actions and Readings. The head
     /// was the last, and it is the biggest — a Safe room's head is a number, a
     /// warning and three rows, so the plate was a card the height of half a
     /// screen.
     ///
-    /// **The words stand in the rows' column.** §758 kept both halves
+    /// **The words stand in the rows' column.** The change kept both halves
     /// of the `s4` padding so removing the plate moved nothing sideways; that
     /// left a head's words 3pt further in than every feed row under it. The
     /// horizontal half is `s3` now — `dsRoomHeadPlacement`'s `s4` plus this is
@@ -802,13 +802,13 @@ extension View {
     /// everywhere").** The box keeps every point of its size and place — the
     /// padding below is the slot's, so the words still stand at `leadInset`
     /// and the tiles at one y — and draws no fill: the thing in it stands on
-    /// the page like the rows under it. What §766 said of the well, kept for
+    /// the page like the rows under it. What was said of the well, kept for
     /// the geometry it set:
     ///
     /// **AND IT SITS IN A WELL (user: "proposed with the well").**
-    /// Not a plate: §759's no-lift rule stands, and `dsWell` is the RECESSED
+    /// Not a plate: the no-lift rule stands, and `dsWell` is the RECESSED
     /// rung it names as outside that rule — a faint fill, no shadow, no edge.
-    /// §760 gave every lead one height and nothing drew it, so a short head
+    /// The one-height rule gave every lead one height and nothing drew it, so a short head
     /// read as a line and a gap. The well is that box made visible, in every
     /// room at once because every lead's layout is this one definition: its
     /// edge is `DSRoomChassis.inset` from the screen, the words stand `s3`

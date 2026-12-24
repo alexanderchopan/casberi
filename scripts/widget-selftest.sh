@@ -35,7 +35,7 @@
 #     budgeted by the system; spending it rewriting identical bytes is how a
 #     tile stops updating when something REAL changes. Invisible on a desk,
 #     expensive on a phone.
-#   • **A change that rounds to zero, painted green.** §83's own corollary, in
+#   • **A change that rounds to zero, painted green.** The honesty rule's own corollary, in
 #     the one place the app prints a figure it cannot annotate.
 #   • **An encoder/decoder that disagree.** One `JSONEncoder` date strategy
 #     changed on the writing side and every tile empties at once, with nothing
@@ -164,8 +164,8 @@ for k in widget.asks widget.deadlines widget.safe widget.requests widget.people;
     || { print -u2 "✗ the retired payload $k is no longer cleared"; exit 1; }
 done
 
-# §374, and the reason it is a WITHHOLD rather than a mask: a Home Screen is the
-# most stood-next-to surface the OS has, and the threat §374 exists for is
+# Hide balances, and the reason it is a WITHHOLD rather than a mask: a Home Screen is the
+# most stood-next-to surface the OS has, and the threat hiding balances exists for is
 # exactly somebody standing next to you.
 grep -q 'if BalancePrivacy.shared.hidden { return .withheld(asOf: asOf) }' "$TMP/homehead.nc" \
   || { print -u2 "✗ Home's figures no longer withhold the balance under Hide account balances"; exit 1; }
@@ -192,7 +192,7 @@ for w in NotesWidget WalletWidget FeedWidget WatchlistWidget ComposeControl Note
 done
 # Three widgets, each a small tile. The Category widget went with it.
 grep -q "        CategoryWidget()" "$TMP/bundle.nc" \
-  && { print -u2 "✗ CategoryWidget is back in the bundle — §1210 replaced it with Notes and Feed"; exit 1; }
+  && { print -u2 "✗ CategoryWidget is back in the bundle — it was replaced with Notes and Feed"; exit 1; }
 for wf in WalletWidget NotesWidget FeedWidget WatchlistWidget; do
   f="Casberi/CasberiWidgets/$wf.swift"
   [[ -f "$f" ]] || { print -u2 "missing $f"; exit 1; }
@@ -396,7 +396,7 @@ eq(MoneyFormat.compactUSD(2_500_000_000), "$2.5B", "billions")
 // so nothing here is served by changing money formatting app-wide.
 eq(MoneyFormat.compactUSD(-1_240), "$-1.2K", "a negative keeps its rung (sign inside the mark)")
 
-// §83's corollary: a change that rounds to zero has no direction.
+// The honesty rule's corollary: a change that rounds to zero has no direction.
 check(MoneyFormat.isFlatPercent(0), "exactly zero is flat")
 check(MoneyFormat.isFlatPercent(0.04), "0.04% is flat")
 check(!MoneyFormat.isFlatPercent(0.06), "0.06% is not flat")

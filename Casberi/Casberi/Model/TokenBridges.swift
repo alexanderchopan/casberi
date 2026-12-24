@@ -129,7 +129,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     }
 
-    /// What's left after the door — and since prd §729, ONLY what the door's
+    /// What's left after the door — and now ONLY what the door's
     /// title and the fields beneath it don't already say. "Copy it and paste
     /// it below" sat over a field holding out a Paste on eighteen of these;
     /// "Create a key" sat under a door reading "Get your API key". Most seats
@@ -164,7 +164,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
             "About $1.50 a month, paid to them",
             "Connect your bank there, then make a Setup Token"]
         // The six scopes are NOT named here — the checklist directly beneath
-        // this step is the list, and naming them twice on one screen is §220's
+        // this step is the list, and naming them twice on one screen is
         // "a step that was already on screen twice" (user, seeing the built
         // screen: "THAT IS A LOT OF TEXT ON THE STRIPE PAGE", 2026-07-31).
         // Same for the test-mode refusal, which the placeholder shows and the
@@ -173,7 +173,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
             "A restricted key with only these reads:"]
         // The three scopes are NOT named here — Stripe's/PostHog's exact
         // reasoning: this bridge owns its own screen and renders a
-        // `DSCheckList` under this step, so naming them twice is §220's "a
+        // `DSCheckList` under this step, so naming them twice is "a
         // step that was already on screen twice".
         case .polar: [
             "Developers → New Token, only these scopes:"]
@@ -189,11 +189,11 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         // re-downloaded, which is worth its own step). The role is named
         // because it is the only lever a person has over reach, and because
         // App Store Connect owns its own screen the checklist beneath step 2
-        // carries the reads rather than this step naming them twice (§220,
+        // carries the reads rather than this step naming them twice (
         // the PostHog/Stripe precedent).
-        // TWO steps (prd §729 cut the third: the Key ID and Issuer ID fields
+        // TWO steps (the third was cut: the Key ID and Issuer ID fields
         // already name what is on that page). Before that, the fourth was "Paste all three below", which
-        // is §220's own example of a step re-typing what is already on screen
+        // is its own example of a step re-typing what is already on screen
         // (three labelled fields sit directly beneath it). The role is named
         // because it is the only lever anyone has over reach; the checklist
         // under it says what that role lets Casberi see, so this step doesn't.
@@ -278,7 +278,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     /// the names match today. The assumption is the dangerous half: a seat
     /// whose bridge stamps something else gets a door onto a room that does
     /// not exist, which renders as a tap that quietly lands you in an empty
-    /// feed — the §83 fault the door was built to fix, one step later. Guarded
+    /// feed — the fault the door was built to fix, one step later. Guarded
     /// mechanically by `setup-copy-audit.py` check 6, so this cannot drift
     /// silently the day a case is added.
     ///
@@ -328,8 +328,8 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         // one without this sentence.
         case .dodoPayments:
             String(localized: "Dodo Payments answered — no payments in the last 30 days.")
-        // Since §537 sales land too, so an empty read no longer means "all
-        // quiet" — on a token minted before §537 it means the sales half is
+        // Since sales land too, so an empty read no longer means "all
+        // quiet" — on a token minted before sales landed it means the sales half is
         // switched off, which is the likeliest cause by far and the one thing
         // the person can act on. Names the fix rather than reassuring.
         case .polar:

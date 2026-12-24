@@ -102,7 +102,7 @@ final class RailgunMove {
     /// address, is taking it back.
     var recipient: String?
 
-    /// **THE SEND BEHIND ITS SHEET (as Aztec's §1777).** A send to
+    /// **THE SEND BEHIND ITS SHEET (as Aztec's).** A send to
     /// someone asks for Face ID, then needs nobody while it is proved and
     /// handed to a broadcaster. So the sheet closes at that point and the
     /// move is kept here: the shell's capsule draws its steps, a toast says
@@ -203,7 +203,7 @@ final class RailgunMove {
     /// inside Railgun, a broadcaster (or a fresh sender) carrying it.
     var toPrivate: Bool { mode == .takeBack && (recipient.map(RailgunSwap.isPrivateAddress) == true || !pays.isEmpty) }
 
-    /// **PAY SEVERAL PEOPLE IN ONE SEND (2026-12-11, as Aztec's prd §1952).**
+    /// **PAY SEVERAL PEOPLE IN ONE SEND (2026-12-11, as Aztec's).**
     /// The payments Add another kept, in the order kept; the line being
     /// written is `recipient` and `amount`. One token for all, each its own
     /// amount, one proof: Railgun's circuit carries five outputs, so three
@@ -577,7 +577,7 @@ final class RailgunMove {
         }
     }
 
-    // MARK: - In dollars (prd §1728 items 1 and 6)
+    // MARK: - In dollars
 
     static func ethPrice() async -> Double? {
         let prices = await MainnetPrices.prices(for: ["eth"])
@@ -929,7 +929,7 @@ final class RailgunMove {
                 let back = try await RailgunPocket.send(token: picked.contract, amount: picked.units, to: account,
                                                  // **BEHIND THE SHEET TOO (2026-11-27, user: "can't we
                                                  // still fix it so the sheet doesn't have to be open?",
-                                                 // amends §1806 item 3):** your account signs with
+                                                 // amends the send-behind-its-sheet rule):** your account signs with
                                                  // Face ID, which iOS draws over anything; no co-signer.
                                                  unlocked: { [weak self] in self?.started(Self.takeBackPlan, away: true) }) { [weak self] s in
                     await self?.say(s)
@@ -1075,7 +1075,7 @@ final class RailgunMove {
             steps.mark(.sent, from: away)
             stage = .working(String(localized: "Sending…"))
             // **MOVING IN GOES BEHIND ITS SHEET TOO (2026-11-27, user: "we
-            // want the toast banners here too", amends §1806 item 3):** Face
+            // want the toast banners here too", amends the send-behind-its-sheet rule):** Face
             // ID was the last ask; the capsule says the rest.
             if mode == .deposit, Self.kept !== self, let onAway,
                steps.sendAway(from: .railgun, landed: String(localized: "Moved into Railgun")) {
@@ -1178,7 +1178,7 @@ struct MoveRailgunSentence<Head: View>: View {
     var body: some View {
         // **A RECEIPT, AS EVERY VERB'S.**
         deck
-        // **SAVE WHO YOU PAY (as Aztec's §1964):** one field, the
+        // **SAVE WHO YOU PAY (as Aztec's):** one field, the
         // address under it; the book files it as Railgun's.
         .alert("Save this Railgun address", isPresented: Binding(get: { saving != nil }, set: { if !$0 { saving = nil } })) {
             TextField("Name", text: $savingName)
@@ -1461,7 +1461,7 @@ struct MoveRailgunSentence<Head: View>: View {
     }
 
     /// The finish's first line: what went and where it is. An
-    /// unshield to a public address went to it, never "privately" (prd §1988
+    /// unshield to a public address went to it, never "privately" (the audit,
     /// item 3).
     private var finishHeadline: String {
         let what = [move.amount, move.holding?.symbol ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
@@ -1724,7 +1724,7 @@ struct MoveRailgunSentence<Head: View>: View {
     @Environment(\.makesPrivate) private var makesPrivate
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    /// **RAILGUN'S DECK (as Earn's §1901).**
+    /// **RAILGUN'S DECK (as Earn's).**
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : move.mode == .swap ? String(localized: "Swap") : String(localized: "Send"),
                         inTray: inTray, backDisabled: move.acting, paper: open == nil && picking && !isDone, back: {
@@ -1814,7 +1814,7 @@ struct MoveRailgunSentence<Head: View>: View {
         case .takeBack:
             out.append(MoveDeckStep(id: "from", word: String(localized: "From"), answered: true, value: "Railgun", glyph: "lock.fill") { leave(.switchOff) })
             // A Railgun address you saved is said by its name.
-            // The name keeps the address's tail, to check by (as §1964b).
+            // The name keeps the address's tail, to check by (as the chip does).
             // So is a public address you saved (2026-12-15): picking ana.eth read "...ba72".
             let to = move.toPrivate || move.toSomeoneElse ? Self.said(move.recipient ?? "") : String(localized: "Your public account")
             if move.pays.isEmpty {

@@ -2,7 +2,7 @@ import Foundation
 
 /// **RECEIVE, EVERY PLACE ON ONE PAGE IN ONE SHAPE (user: "i'm
 /// not sure why we need those little eyes for more information … all the
-/// information should be on the main page", retiring §1929's ⓘ).** Every
+/// information should be on the main page", retiring the ⓘ).** Every
 /// place answers the same questions, in the same order, as labelled lines
 /// under its name, so the places compare down the page:
 ///

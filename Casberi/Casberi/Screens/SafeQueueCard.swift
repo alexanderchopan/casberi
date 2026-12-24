@@ -9,7 +9,7 @@ import SwiftUI
 /// bridge is solo. So the queue is drawn as the PEOPLE it's waiting on — each
 /// owner's own `WalletFace`, lit when they've signed and dim when they
 /// haven't, yours marked — instead of the bare fraction "2 of 3", which says
-/// nothing about who to go ask. Since prd §1409 that is a `SheetCard` named
+/// nothing about who to go ask. Now that is a `SheetCard` named
 /// Signatures, the fraction trailing its name, one row per owner in the From
 /// rows' anatomy; the head sentence and the disc left the sheet. Names come from `WalletIngest.knownLabel`'s
 /// existing chain (address-book name → linked contact → short hex), so a
@@ -64,7 +64,7 @@ struct SafeQueueCard: View {
     }
 
     /// The figure beside the name: the fraction while it collects, else the
-    /// state word. The disc that carried the fraction left the sheet in §1409
+    /// state word. The disc that carried the fraction left the sheet with the Signatures block
     /// and was deleted with the Safe head.
     private var trailing: String? {
         switch check.status {
@@ -168,7 +168,7 @@ struct SafeQueueCard: View {
 /// The ask (`docs/specs/signer-spec.md` §9), drawn under the queue card it belongs
 /// to rather than as a screen of its own — the pending transaction is already
 /// on screen as a money receipt with a flat bottom edge (`MoneyReceipt` has
-/// meant "still in the machine" by that edge since §363), and the one thing
+/// meant "still in the machine" by that edge), and the one thing
 /// missing was a way to say yes.
 ///
 /// **It draws nothing at all until the chain has answered**, and that is the
@@ -327,7 +327,7 @@ struct SafeSignBlock: View {
             if case .described(let described) = ready.reading {
                 describedLines(described)
             }
-            // THE BATCH, ITEMISED (2026-09-07). §238 measured 96 of a real
+            // THE BATCH, ITEMISED (2026-09-07). A measurement found 96 of a real
             // Safe's last 100 transactions as `multiSend`, so this is not a
             // branch for an exotic case — it is the one most people meet.
             batchList(ready)
@@ -336,7 +336,7 @@ struct SafeSignBlock: View {
             // Domain and Message Hashes, Raw transaction.
             SafeSignDetails(chainId: ready.chainId, safe: ready.safeAddress, tx: ready.tx,
                             calls: signCalls(ready), words: signWords(ready))
-            // An N-of-N Safe is stated, never REFUSED over (prd §426
+            // An N-of-N Safe is stated, never REFUSED over (the signer build's
             // amendment). Declining to sign here would be the lock itself: in
             // a 2-of-2 that names this phone, our refusal is what stops the
             // Safe reaching its threshold. So the honest move is to say what
@@ -636,7 +636,7 @@ struct SafeSignBlock: View {
     }
 
     /// "−12,000 USDC · …abcd" / "+3.1 ETH" — the app's one amount formatter,
-    /// through the §374 gate (`WalletValue.token`, so Hide balances masks the
+    /// through the hide-balances gate (`WalletValue.token`, so Hide balances masks the
     /// figure and keeps the asset). A token line names its contract, because
     /// a symbol is whatever a token calls itself and "+12,000 USDC" from a
     /// look-alike is the one line on this screen a scam would write. A change

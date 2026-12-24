@@ -8,7 +8,7 @@
 // Why it is vendored rather than fetched: Xcode 27's standard library
 // makes `for word in words` in `UInt256.trailingZeroBitCount` ambiguous, so the
 // release no longer compiles, and every newer release (0.22.0+) builds its module
-// through a plug-in §425 refused. The one patched line is marked `§738` in
+// through a plug-in an earlier ruling refused. The one patched line is marked `CASBERI PATCH` in
 // Sources/P256K/UInt256.swift. MIT licence, see LICENSE.
 
 import PackageDescription

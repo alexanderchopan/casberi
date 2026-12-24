@@ -45,7 +45,7 @@ import Foundation
 /// Foundation-only BY DESIGN, so `scripts/address-spine-selftest.sh` compiles
 /// it WHOLE and unmodified. Two things are therefore PARAMETERS rather than
 /// reads: the clock (`now`), and the money formatter — which must stay at the
-/// call site so `hide-balances-audit.py` can see the §374 gate, exactly the
+/// call site so `hide-balances-audit.py` can see the hide-balances gate, exactly the
 /// reason `AddressHistoryRow` takes `hidden`/`mask` rather than reading
 /// `BalancePrivacy.shared`.
 enum AddressSpine {
@@ -91,7 +91,7 @@ enum AddressSpine {
     struct Standing: Equatable {
         /// The exact dollar figure, ALREADY gated. nil when nothing in the
         /// exposure could be priced — a `$0` over unpriceable grants is the
-        /// "never 0 standing in for unknown" rule §292 already keeps.
+        /// "never 0 standing in for unknown" rule the app already keeps.
         var figure: String?
         /// Every grant in one sentence, priced and unpriced alike.
         var caption: String
@@ -99,7 +99,7 @@ enum AddressSpine {
 
     /// How the oldest event reads. Three cases and the distinction is load
     /// bearing: an address reached through a door (the connections card's
-    /// nodes became doors, §295 follow-up) is not in your book at all, and its
+    /// nodes became doors) is not in your book at all, and its
     /// `addedAt` would print "named today" about an address nobody ever named.
     enum Root: Equatable {
         /// In your book, under a name somebody chose.
@@ -200,13 +200,13 @@ enum AddressSpine {
     ///
     /// Priced and unpriced alike, because an unpriceable grant is still a
     /// permission and omitting it would leave the figure looking complete —
-    /// §292's own `unpricedNote` rule, said inline instead of as a footnote.
+    /// The `unpricedNote` rule, said inline instead of as a footnote.
     ///
     /// `stateLine` is the grant's own (never re-derived here), so this card and
     /// the approvals card can never state the same grant two ways.
     ///
     /// The chain is NOT named. `WalletApprovalExposure.Grant` does not carry
-    /// one, and "on Base" invented from nothing is the fake status §83 bans on
+    /// one, and "on Base" invented from nothing is the banned fake status on
     /// the screen where believing it is most expensive.
     static func standingCaption(_ grants: [(stateLine: String, granted: Date?, priced: Bool)],
                                 now: Date = .now,
@@ -327,14 +327,14 @@ enum AddressSpine {
     /// An event's own eyebrow — the day, in the case it was written in.
     ///
     /// **It used to upper-case, and the carve-out that allowed it was wrong**.
-    /// The old doc argued §8's ban is on setting a WORD in caps and that this
+    /// The old doc argued the all-caps ban is on setting a WORD in caps and that this
     /// was merely "a date stamp, three characters of month and a number" —
     /// but `dayText` answers "Today" and "Yesterday" for the two commonest
     /// cases on any live spine, so the exemption failed for exactly the
     /// inputs it saw most, and it printed TODAY. Worse, it set the house
     /// style for its neighbours: `FIRST` and `STANDING · NOW` were both
     /// written in caps to match a stamp that should never have been in caps
-    /// either. §8 has no ALL-CAPS eyebrow, and there is no third form of one.
+    /// either. The design has no ALL-CAPS eyebrow, and there is no third form of one.
     static func eyebrow(_ date: Date, now: Date = .now,
                         calendar: Calendar = .current) -> String {
         dayText(date, now: now, calendar: calendar)

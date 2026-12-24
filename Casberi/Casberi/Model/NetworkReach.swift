@@ -66,7 +66,7 @@ enum NetworkReach {
         /// That exception was once spelled by keying those entries with the
         /// seat id, which no reader matched; a flag says it out loud.
         var credentialed = true
-        /// These calls name a wallet, so they go through Tor (prd §1495,
+        /// These calls name a wallet, so they go through Tor (
         /// `TorRoute`) — on iOS; the Mac has no Tor yet and says so.
         var throughTor = false
         /// This entry's hosts measured refusing every Tor exit (403 on all of
@@ -233,7 +233,7 @@ enum NetworkReach {
                  purpose: "Resolves .eth, .sol, .wei and .gwei names, Base and Linea names, World App usernames, and their avatars — for the accounts you follow, for an address when you open it in your address book, for the other side of a World Chain transfer, and for a World App username you type to follow — and reads the Lens and Base names an address has linked to itself. Carries only the name or address being looked up. The .wei and .gwei registries are read directly on Ethereum, through the public nodes listed under “Wallet activity”.",
                  // web3.bio joined 2026-09-24: one keyless lookup
                  // that answers every name service at once (ensideas, the
-                 // fallback, deleted by §1573 at ENSv2). Avatars it returns
+                 // fallback, deleted at ENSv2). Avatars it returns
                  // live on third-party image hosts, loaded the way ENS avatars
                  // always were.
                  hosts: ["api.web3.bio", "metadata.ens.domains", "app.ens.domains",
@@ -303,7 +303,7 @@ enum NetworkReach {
                          // Safe is TWO hosts since 2026-09-17: the
                          // Client Gateway answers every READ — what your Safes
                          // are, who signs for them, what is waiting — and,
-                         // since prd §1249, is offered the signature POST
+                         // is offered the signature POST
                          // first; the transaction service takes it only when
                          // the gateway does not. Both are Safe's own.
                          "safe-client.safe.global", "api.safe.global",
@@ -369,7 +369,7 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "CardPointers"),
                  purpose: "Reads the offers on your cards and their expiry dates, using a token you granted by signing in on CardPointers' own page. Carries that token and nothing else; no password ever reaches this app.",
                  hosts: ["mcp.cardpointers.com"]),
-        // Reach WALLET since prd §1975: Privacy Pools is no app but a place in
+        // Reach WALLET because Privacy Pools is no app but a place in
         // Your account, read with the Wallet's own reads.
         Endpoint(service: "Privacy Pools",
                  reach: .whenConnected(bridge: "Wallet"),
@@ -466,7 +466,7 @@ enum NetworkReach {
                  hosts: ["tacit-points.onrender.com"],
                  credentialed: false,
                  throughTor: true),
-        // The Railgun engine (in every build since §1721):
+        // The Railgun engine (in every build since Railgun came to Holdings and Move):
         // Railgun's open wallet SDK in a hidden web view, the Privacy Pools
         // engine's pattern. The page can reach no
         // host itself; every request is handed to `RailgunEngine`, which sends
@@ -561,8 +561,8 @@ enum NetworkReach {
                          // searched by a typed word only; answered through Tor
                          // 3 of 3 (2026-11-02).
                          "tokens.coingecko.com",
-                         // Across's fee for a swap to another network (prd
-                         // §1555): asked only what its relayers charge now,
+                         // Across's fee for a swap to another network:
+                         // asked only what its relayers charge now,
                          // naming the account as depositor and recipient;
                          // answered through Tor (2026-10-26).
                          "app.across.to",
@@ -582,7 +582,7 @@ enum NetworkReach {
                  throughTor: true),
         // Your own node: an address the person types, per network,
         // reached directly (a home node is on their own network). Every
-        // request names this service to `NetworkLedger` (the §289 rule).
+        // request names this service to `NetworkLedger` (the receipts screen rule).
         Endpoint(service: "Your own node",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "When you turn on your own node, your account reads that network from the address you give it, and from nothing else, directly rather than through Tor. Your node sees your account's address and what it reads. Sending still goes through the public bundlers. A beacon node you give it is asked for Ethereum's beacon chain instead of the public one, directly.",
@@ -765,7 +765,7 @@ enum NetworkReach {
 
         // MARK: Money apps
 
-        // The two finance seats of §780b. Both sign in through their OWN
+        // The two finance seats. Both sign in through their OWN
         // provider's page inside a web view on this device; the session stays
         // in this iPhone's Keychain and the reads go straight to the provider.
         // Every path is a read — neither seat has an endpoint that could move

@@ -4,7 +4,7 @@ import PhotosUI
 
 /// THE NOTE CAPTURE SHEET (2026-09-28) — the one place in the app you WRITE.
 ///
-/// §26 ruled that Casberi does not author: typed composer text never saves,
+/// It was ruled that Casberi does not author: typed composer text never saves,
 /// content is never editable, "if a real quick-jot itch emerges, it becomes a
 /// deliberate capture path later — never an editor". This is that capture
 /// path. It is the composer's own shape with the ask's parts gone — no model
@@ -24,8 +24,8 @@ import PhotosUI
 /// The typed-text-never-saves rule is UNTOUCHED for the ask surface: that
 /// field asks, this one keeps, and the two are different sheets.
 ///
-/// **Dictation is Apple's, and the band's mic is a VOICE NOTE (prd §971,
-/// superseding §970's dictation).** The field is focused on appear, so the
+/// **Dictation is Apple's, and the band's mic is a VOICE NOTE (
+/// superseding the sheet's own dictation).** The field is focused on appear, so the
 /// keyboard's own mic key dictates into it on the phone, and the Mac's
 /// system dictation types into the same field; nothing here draws a second
 /// dictation door. The wide key follows the composer's foot rule — one
@@ -54,7 +54,7 @@ import PhotosUI
 /// with one attached the wide key says Done, and while recording the disc
 /// is greyed, because a voice note is its audio.
 ///
-/// **A note of yours EDITS (superseding §969's "never opened for
+/// **A note of yours EDITS (superseding "never opened for
 /// editing again").** The sheet's Edit disc (`Verb.Action.edit`) raises this
 /// sheet over the note it came from: its words in the field, its picture in
 /// the well. Closing it writes the change onto the SAME thing — its day, its
@@ -73,11 +73,11 @@ import PhotosUI
 /// kept with the note), and Link something you keep, which writes
 /// `[[its title]]` into the words.
 ///
-/// **A note is ONE PAGE (superseding §983 item 4's page with three
+/// **A note is ONE PAGE (superseding the page with three
 /// keys).** A tap on a note of yours opens it here, not on a reading sheet
 /// whose Edit then opened here: the note stands as its page — the title, the
 /// words, a list's circles you tick — and a tap on the words brings the
-/// keyboard. Since §1100 the words are ONE editor (`NoteEditor`, a
+/// keyboard. Now the words are ONE editor (`NoteEditor`, a
 /// `UITextView`) that reads and writes: a circle is a key, the cursor lands
 /// where you tap, and the list keys act at it; the long press's Edit lands
 /// typing. The page SAVES AS YOU TYPE (`scheduleAutosave`), and a note
@@ -244,7 +244,7 @@ struct NoteCaptureSheet: View {
             // the dock's leading seat (`seatBand`), as on every pushed
             // page, with All notes beside it in the band.
 
-            // THE PAGE (superseding §969's heading-34 well): the
+            // THE PAGE (superseding the heading-34 well): the
             // picture, the title on one line, the words under it — no box,
             // because the note is the page and not a card on it.
             page
@@ -415,8 +415,8 @@ struct NoteCaptureSheet: View {
                 // for the screen sweep: the simulator's photo library needs a
                 // hand to pick from, so the hook draws one and attaches it the
                 // way the picker would.
-                // `-noteDraft "<text>"` — land with words already written (prd
-                // §982), `○ ` items included, because a simulator booted by
+                // `-noteDraft "<text>"` — land with words already written,
+                // `○ ` items included, because a simulator booted by
                 // `simctl` draws no keyboard to type them with.
                 if let words = UserDefaults.standard.string(forKey: "noteDraft"), !words.isEmpty {
                     NSLog("[Casberi] noteDraft: %d characters", words.count)
@@ -738,7 +738,7 @@ struct NoteCaptureSheet: View {
 
     /// Whether the bar's tools take a hand: not while recording, and not
     /// while Stop keeps — a voice note is its audio, and a key that did
-    /// nothing would be §83's dead control.
+    /// nothing would be a dead control.
     private var toolsLive: Bool { !isRecording && !stopping }
 
     /// One of the bar's tools: a glyph on the bar's capsule, the
@@ -755,7 +755,7 @@ struct NoteCaptureSheet: View {
             .dsHover()
     }
 
-    /// ATTACH (was §982's attach disc): Choose a photo, and Scan a
+    /// ATTACH (was the attach disc): Choose a photo, and Scan a
     /// document where the device has a document camera. Link has its own
     /// key now. With a picture attached, Photo raises Change / Remove rather
     /// than a second picker over the first.
@@ -823,7 +823,7 @@ struct NoteCaptureSheet: View {
         .accessibilityLabel(Text("Format"))
     }
 
-    /// LINK SOMETHING, its own key since §983.
+    /// LINK SOMETHING, its own key.
     private var linkKey: some View {
         Button {
             DSHaptic.tap()
@@ -886,11 +886,11 @@ struct NoteCaptureSheet: View {
     /// The one verb available, the composer's foot rule applied to
     /// the note: Stop while recording, Done once there are words, else
     /// Record — the voice kind's own waveform, so the key says what it makes.
-    /// A quiet Done over an empty field was §83's dead control — it closed and
+    /// A quiet Done over an empty field was a dead control — it closed and
     /// kept nothing, which the chevron already does.
     ///
     /// **ONE key, never four.** The verb changes and the key stays,
-    /// so waveform MORPHS to stop (§867's rule for a glyph that changes), and
+    /// so waveform MORPHS to stop (the rule for a glyph that changes), and
     /// while Stop keeps — up to a second, the recognizer settling — stop
     /// morphs to a check: the mark a copy leaves on its own disc, here the
     /// mark of a note kept. The toast then says where it went.
@@ -1156,8 +1156,8 @@ struct NoteCaptureSheet: View {
         chrome.notesScope == .folders ? chrome.notesFolder : nil
     }
 
-    /// The note the words make, or the note a picture alone makes (prd
-    /// §974): a picture with nothing written keeps a note titled "Photo",
+    /// The note the words make, or the note a picture alone makes:
+    /// a picture with nothing written keeps a note titled "Photo",
     /// which is the lede a row needs and nothing the picture does not say.
     /// Nothing written and nothing attached keeps nothing.
     private func keptThing() -> Thing? {

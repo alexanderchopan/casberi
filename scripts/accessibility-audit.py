@@ -33,7 +33,7 @@ perfectly for whoever is testing it:
   · TWO icon-only buttons with no label, where VoiceOver falls back to reading
     the SF Symbol's own name.
 
-A FOURTH SHAPE, found 2026-08-23, is the one §299 already had a ruling for and
+A FOURTH SHAPE, found 2026-08-23, is the one the design system already had a ruling for and
 no script: "a drawing either speaks or is hidden, never silent-and-present."
 Adopted as prose and applied by hand to the four figures in front of it that
 day, it had drifted exactly as every other remembered rule in this repo has —
@@ -101,7 +101,7 @@ FOUR CHECKS, all static, none needing a build.
 
      WORDLESSNESS IS THE TRIGGER, and that narrowing is the whole reason the
      check is usable. A bar beside its own printed number is a bare `Shape` —
-     already silent, exactly as §299 wants — so demanding an explicit
+     already silent, exactly as the speak-or-hide rule wants — so demanding an explicit
      `accessibilityHidden(true)` there is bureaucracy rather than access.
      Measured before it shipped: the unnarrowed form reports 16 findings on a
      clean tree of which 11 are correct code. Narrowed, it reports 5, and every
@@ -176,7 +176,7 @@ KNOWN_EXEMPT = {
     # that names it in the card's summary slot — a sighted-user shortcut — and
     # is `.accessibilityHidden(true)` on purpose: the diagram that contains it
     # is a single `.accessibilityElement(children: .combine)` carrying
-    # `spokenDiagram`, which prd §299 ruled is the correct treatment for this
+    # `spokenDiagram`, which is ruled to be the correct treatment for this
     # figure ("one figure, one sentence … rather than a dozen stray slab
     # labels"). Giving each slab a trait would create the dozen stray labels
     # that ruling exists to prevent, and the press surfaces nothing the spoken
@@ -198,7 +198,7 @@ KNOWN_EXEMPT = {
     # the second only surfaced because the first stopped absorbing it when the
     # comment-stripped offsets changed. The ruling is unchanged for both — each
     # press names a lane the combined `spokenDiagram` sentence already speaks
-    # in full, so a trait here manufactures the stray labels §299 forbids.
+    # in full, so a trait here manufactures the stray labels the speak-or-hide rule forbids.
     # 480/597 → 482/599 the same day, when `bandHeight` came back up to fill
     # the slot on the device. Same drift, same reason, and worth noting that
     # this key is fragile BY DESIGN: it drifts safe (a stale key stops
@@ -223,12 +223,12 @@ NAMED_SIZES = re.compile(
     # ordinary `AddressBookRow`s already covered by the row tiers above.
     r"|doorSide|\.infinity|maxWidth:|DS\.Radius\.widget"
     # `categoryTile` is the dock's 52pt category tile (`SourceChips.tileWidth`,
-    # prd §662); since §767 made "All" a tile too, the chip button's label is
+    # the tile chip); since a later pass made "All" a tile too, the chip button's label is
     # this call and nothing else, which check 3 otherwise reads as a bare glyph.
     r"|categoryTile\("
 )
 
-# A ROUND IDENTITY MARK standing as a button's whole label (prd §541,
+# A ROUND IDENTITY MARK standing as a button's whole label (a ruling,
 # 2026-09-01) — the other way an icon-only button gets built here, and the one
 # check 3 could not see.
 #
@@ -287,7 +287,7 @@ ESCAPE_ACTION = re.compile(r"accessibilityAction\(\s*\.escape\s*\)")
 # floored target — not a face-only disc (2026-10-23, the Holdings accounts row).
 # `walletLedgerWords(` is the Wallet's one-line ledger row: a
 # name and a fact as `Text`, on the same row head as `DSFeedRow`, so the same
-# reasoning holds (2026-11-23, Private's three rows of §1960).
+# reasoning holds (2026-11-23, Private's three earning rows).
 WORDS = re.compile(r"\bText\(|\bLabel\(|dsText|LocalizedStringKey|String\(localized:|\bDSFeedRow\(|\bwalletLedgerWords\(")
 
 # --- Check 4 -----------------------------------------------------------------
@@ -303,7 +303,7 @@ DRAWS_FROM_DATA = re.compile(
 )
 
 # What satisfies check 4: the view has taken a POSITION on what it says. Either
-# stance is acceptable — §299's rule is a split, not a demand that every drawing
+# stance is acceptable — the rule is a split, not a demand that every drawing
 # speak. `dsReadout` is the treemap-cell form of "speaks".
 FIGURE_STANCE = re.compile(
     r"accessibilityLabel|accessibilityValue|accessibilityHidden"
@@ -565,7 +565,7 @@ def audit_text(path: str, raw: str, floor: int, label_names=None):
             continue
 
         # CHECK 1 IS GLYPH-ONLY, DELIBERATELY, AND THE ASYMMETRY IS THE POINT.
-        # §541 widened check 3 to face buttons because a target is a
+        # A 2026-09-01 ruling widened check 3 to face buttons because a target is a
         # target whatever is painted in it — pure geometry, no judgment. The
         # LABEL half is a judgment, and this file's own header already made it
         # the other way: "It never demands a label on a decorative mark.
@@ -578,7 +578,7 @@ def audit_text(path: str, raw: str, floor: int, label_names=None):
         # day: widening check 1 reported 2 — two devnet sheets' `WalletFace`
         # discs that WERE the whole button and did open something, so both
         # looked like real gaps rather than decorative marks. That is a ruling for whoever owns those sheets, recorded here and
-        # in §541 rather than enforced by a check that was widened for a different
+        # in that ruling rather than enforced by a check that was widened for a different
         # reason. `KNOWN_EXEMPT` is keyed `basename:line` and both are already
         # above the floor, so neither is silenced by anything below.
         if glyph and "accessibilityLabel" not in whole:
@@ -692,7 +692,7 @@ def audit_text(path: str, raw: str, floor: int, label_names=None):
 
     # --- CHECK 4: a wordless drawing declares a stance ----------------------
     #
-    # §299's rule — "a drawing either speaks or is hidden, never
+    # The rule — "a drawing either speaks or is hidden, never
     # silent-and-present" — was adopted as prose and applied by hand, and the
     # 2026-08-23 sweep found the predictable result: a `Canvas` of 371 daily
     # counts, both runways and every agent-panel figure with no accessibility
@@ -701,7 +701,7 @@ def audit_text(path: str, raw: str, floor: int, label_names=None):
     # THE TRIGGER IS WORDLESSNESS, and that narrowing is the whole reason this
     # check is usable. A bare SwiftUI `Shape` is NOT an accessibility element,
     # so a bar sitting beside its own printed number is already silent in
-    # exactly the way §299 wants it — demanding an explicit
+    # exactly the way the rule wants it — demanding an explicit
     # `accessibilityHidden(true)` there is bureaucracy, not access, and it
     # fires on `LeaderboardHero`, `GenBars`, `WalletBalanceHeadline` and eight
     # more views that are all behaving correctly. Measured before it shipped:
@@ -777,7 +777,7 @@ struct B: View {
 }
 """
 
-# The shape §541 was written for: `CategoryVenueSwitcher`'s own chip as it
+# The shape the face-button check was written for: `CategoryVenueSwitcher`'s own chip as it
 # shipped — a round brand mark, no words, a 36pt slot. It carries a LABEL on
 # purpose, so this fixture can only go red on the size check; a fixture that
 # fails two rules at once cannot tell you which one it is testing.
@@ -823,7 +823,7 @@ struct M: View {
 """
 
 # ...and an UNLABELLED round face button above the floor must also stay clean,
-# which pins the deliberate asymmetry at `audit_text`: §541 widened check 3 and
+# which pins the deliberate asymmetry at `audit_text`: the face-button ruling widened check 3 and
 # left check 1 alone. Delete the `glyph and` guard there and this fixture goes
 # red, which is exactly what it is for — the ruling is enforced, not remembered.
 CLEAN_UNLABELLED_FACE = """
@@ -1033,7 +1033,7 @@ struct Blockie: View {
 # THE DISCRIMINATING ONE. This is the narrowing that makes check 4 usable at
 # all: a bar drawn beside its own printed number is a bare `Shape`, which is
 # not an accessibility element, so it is ALREADY silent in exactly the way
-# §299 wants. Measured before this shipped — without this exclusion the check
+# the rule wants. Measured before this shipped — without this exclusion the check
 # reports 16 findings on a clean tree of which 11 are correct code, and a lint
 # that fires on correct code gets turned off within a week.
 CLEAN_DRAWING_HAS_WORDS = """

@@ -6,7 +6,7 @@ import WebKit
 /// one. Opened with `ethereum`, the page gets your account as an Ethereum
 /// provider (`BrowserEthereum`): connect, then each message signed, asked
 /// here one sheet at a time (Human Passport; zk.money's claim,
-/// §1822). With `sends` a page may also send a transaction on
+/// a payment link). With `sends` a page may also send a transaction on
 /// Ethereum: the sheet says what it does, then Face ID and, when the account
 /// needs both keys, the Signer. Aztec apps are no longer connected to your
 /// Aztec account here (2026-12-06): the relay and its asks are deleted.
@@ -40,8 +40,8 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     let sends: Bool
     /// The Ethereum provider's connection, for this page's host only.
     private var ethConnectedHost: String?
-    /// The page is connected as your co-signer, not your account (prd
-    /// §1700l): the co-signer's address, for an app that takes only a plain
+    /// The page is connected as your co-signer, not your account:
+    /// the co-signer's address, for an app that takes only a plain
     /// key's signature. Nil while connected as your account.
     @Published private(set) var ethCoSigner: String?
     /// Your account's co-signer on Ethereum, read when the page opens: the
@@ -52,8 +52,8 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     /// You signed into this site with your co-signer before, so its Connect
     /// leads with it and says so.
     @Published private(set) var rememberedCoSigner = false
-    /// Lands a co-signer's send for an app in the Wallet's Activity (prd
-    /// §1700l item 13); the view hands it its model context.
+    /// Lands a co-signer's send for an app in the Wallet's Activity;
+    /// the view hands it its model context.
     var landActivity: ((_ hash: String, _ title: String) -> Void)?
     /// Your co-signer signed for this page since it connected as your
     /// co-signer; until then, a connect again leads with the co-signer.
@@ -71,7 +71,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     /// An ask sheet is on screen or still leaving it. The Signer sheet is
     /// raised over whatever is on top, so it waits for this one to go: raised
     /// while it slides away, it went with it and nothing showed (build 951,
-    /// prd §1700l item 7).
+    /// co-signer item 7).
     private var askSheetUp = false
     private var askSheetGoneWaiters: [CheckedContinuation<Void, Never>] = []
     @Published var host: String
@@ -496,8 +496,8 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     }
 
     /// Opens the co-signer's own wallet onto a fresh pairing, on the phone,
-    /// when a session it settled before names which wallet holds it (prd
-    /// §1700l item 12). The Signer sheet's doors stay for any other.
+    /// when a session it settled before names which wallet holds it.
+    /// The Signer sheet's doors stay for any other.
     private static func openWallet(holding signer: String, onto pairing: URL) {
         guard UIDevice.current.userInterfaceIdiom == .phone,
               let wallet = YourAccountSignerLink.walletHolding(signer),

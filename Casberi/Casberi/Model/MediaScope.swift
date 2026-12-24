@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Media room's tiles (Reading folded in by §1204): All,
+/// The Media room's tiles (Reading folded in): All,
 /// Play — what you watch, play and listen to, the one square grid —
 /// Read — what you read and save, as rows — and Subscriptions, every site,
 /// channel, show and board you follow. A–Z after All.

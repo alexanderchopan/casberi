@@ -38,7 +38,7 @@ done
 if grep -nE 'https?://' "$APP" | grep -v '^\s*[0-9]*:\s*///' | grep -v 'content: "https://etherscan.io/nft/' | grep -q .; then
   echo "✗ ZFiOrders.swift names a host; it reads through WalletApprovals' mainnet pool only"; exit 1
 fi
-# The rule lives in WalletNeedsYou since §1329 (Home and Day both ask it);
+# The rule lives in WalletNeedsYou (Home and Day both ask it);
 # the Wallet hands it the live book.
 grep -q 'if ref.hasPrefix(ZFiOrders.reclaimPrefix) { return ZFiOrders.stillWaiting(ref: ref, in: zfi) }' \
   Casberi/Casberi/Model/WalletNeedsYou.swift || { echo "✗ a waiting zFi escrow no longer leads Needs you"; exit 1; }

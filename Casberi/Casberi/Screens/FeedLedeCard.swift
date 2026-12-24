@@ -8,21 +8,21 @@ import SwiftUI
 ///
 /// **It is positional, never editorial.** The pick is "the newest row", full
 /// stop — no ranking, no score, no claim that this is the day's most important
-/// thing (the §83 fake-status ban: a hero implies a judgement, so the only
-/// honest hero is one whose rule you can state in four words). §254's own
+/// thing (the fake-status ban: a hero implies a judgement, so the only
+/// honest hero is one whose rule you can state in four words). The day's own
 /// promotion — the day's one picture at reading size — is the same instinct
 /// held to a different question.
 ///
 /// It is a CARD, and that is a deliberate second rhythm-breaker. Ruling
-/// 2026-07-06 made the band the one row anatomy and §254 refused a full-width
-/// banner under a title on exactly that grounds — but §254 was promoting a row
+/// 2026-07-06 made the band the one row anatomy and the lede ruling refused a full-width
+/// banner under a title on exactly that grounds — but that ruling was promoting a row
 /// IN the run, where a second anatomy would break the run's silhouette. This
 /// sits ABOVE the run as the feed's first object, the way `ApprovalCard`
 /// already stands out of it, so the rhythm it breaks is one it precedes.
 ///
-/// **It never declines for want of a picture** (§389 amendment, user: "we
+/// **It never declines for want of a picture** (an amendment, user: "we
 /// should still show it but in a nice card somehow"). `FeedLedeFace` picks one
-/// of four faces; since §749 none of them takes a ground.
+/// of four faces; none of them takes a ground now.
 ///
 /// **The colour ground is withdrawn.** The pictureless faces stood
 /// on `DS.deckFill`, the brand's hue solved for white ink, under the reasoning
@@ -34,7 +34,7 @@ import SwiftUI
 /// have; decoration in the picture's slot is a claim that there was something
 /// to see (`AssetMark`'s no-invented-hue rule, one medium over).
 ///
-/// **A POST IS COVERED AS A POST.** §732 let a post card decline the
+/// **A POST IS COVERED AS A POST.** An earlier rule let a post card decline the
 /// cover, so the rooms whose newest thing is nearly always a post — every social
 /// room — were the ones that never got one. The post yields its card instead:
 /// the row is lifted out of its run as usual, and this card draws it with the
@@ -55,8 +55,8 @@ struct FeedLedeCard: View {
     /// opaque surface — a wash underneath it would be invisible. Only ever
     /// true on Mac; `ShellChrome.canWalk` is Mac-only.
     var selected: Bool = false
-    /// The room's head sentence when the head had nothing else to draw (prd
-    /// §760) — "Nothing needs you" — under the cover, in the note's register.
+    /// The room's head sentence when the head had nothing else to draw
+    /// — "Nothing needs you" — under the cover, in the note's register.
     var note: String? = nil
     /// The Feed's box says what it is: "Newest" leads its line,
     /// so the one thing standing over the tiles is named. Nil in a room,
@@ -67,8 +67,8 @@ struct FeedLedeCard: View {
     /// screen empty over them.
     var hugs = false
     /// **EVERY COVER HOLDS THE BOX.** There is no flag here for a
-    /// cover to shrink by. §772 let a thin `.words` cover give way to its
-    /// words, §775 made every All cover do so and §815 held the kind-tile
+    /// cover to shrink by. The body ladder let a thin `.words` cover give way to its
+    /// words, the next made every All cover do so and a third held the kind-tile
     /// rooms' back open — three heights for one lead, decided by three rules
     /// a reader had to know to see why Reading's well was taller than All's.
     /// The user ruled the template over the fill ("it's better when all
@@ -112,7 +112,7 @@ struct FeedLedeCard: View {
         // box for every note of yours. Locked, it has no words to read.
         let ownNote = Pinboard.isNote(thing) && thing.kind == .note && !NoteLock.isLocked(thing)
         // A journal reads as prose, as a note of yours does. It was the Notes
-        // category's; Notes is no category since §1056, so it is the shape's.
+        // category's; Notes is no category now, so it is the shape's.
         let journal: Bool = {
             if ownNote { return true }
             if case .notes = FeedScreen.Shape(source: thing.source) { return true }
@@ -158,11 +158,11 @@ struct FeedLedeCard: View {
                                        prose: String) -> some View {
         let box = DSRoomChassis.leadBox
         // THE LONGEST COMPOSITION THAT FITS THE LEAD'S BOX (widened
-        // by §772). It used to vary one number — the excerpt's line count, six
+        // by the body ladder). It used to vary one number — the excerpt's line count, six
         // then four then two — because the excerpt was the only thing the body
         // could hold. Now the STATEMENT gives way too: it was pinned at three
         // lines while 176pt of black sat under it, so a note longer than three
-        // lines was cut in a box with room for eight (§766 set the RUNG, and
+        // lines was cut in a box with room for eight (the one-well ruling set the RUNG, and
         // said nothing about how many lines of it a lead may draw).
         // Spelled out, never a `ForEach`: `ViewThatFits` measures its subviews,
         // and a `ForEach` is ONE subview however many rows it makes — so a loop
@@ -192,14 +192,14 @@ struct FeedLedeCard: View {
             cover(face, receipt: receipt, rungs: rungs, fit: Self.fits[12], extra: extra)
         }
         }
-        // Every room's lead is one height, and since §766 the cover
+        // Every room's lead is one height, and since the one-well ruling the cover
         // draws it the way a head does: `dsRoomHeadBlock` — the inset, the air
         // and the well — around a box `2 × s4` shorter than the lead. It was
         // the one lead with no inner padding, so its words started 15pt higher
         // than a head's in the room next door.
         //
-        // **AND THE BOX NEVER GIVES WAY (reversing §772's give-way
-        // and §775).** `minHeight == maxHeight`, in every room and the All feed
+        // **AND THE BOX NEVER GIVES WAY (reversing the earlier give-way
+        // and the All cover's).** `minHeight == maxHeight`, in every room and the All feed
         // alike, so the same thing stands in the same well wherever it leads.
         // What the ladder cannot fill stays air, on purpose: the user weighed
         // the air against covers of three heights and chose one height.
@@ -276,13 +276,13 @@ struct FeedLedeCard: View {
                 // the foot. `bodyBlock` draws nothing on an empty ladder, so a
                 // thing with no rung pays nothing for this — not even the gap.
                 //
-                // **THE PICTURE FACE PASSES NONE, and that is §734 standing
-                // rather than an exception to §772.** There the object is the
+                // **THE PICTURE FACE PASSES NONE, and that is the caption rule standing
+                // rather than an exception to the box's give-way.** There the object is the
                 // picture: `leadArtHeight` plus the eyebrow, two lines and the
                 // foot already come to ~254 of the box's 286, so this face has
                 // no void to fill and no room to fill one — a 56pt face shelf
                 // under it would clip, which is a worse answer than the 32pt of
-                // air it replaces. §734 took the excerpt off this face for the
+                // air it replaces. The caption rule took the excerpt off this face for the
                 // same reason and on the user's own report ("the header card
                 // seems too large … it basically takes up half the screen").
                 bodyBlock(face.takesLadder ? rungs : [], fit: fit)
@@ -304,7 +304,7 @@ struct FeedLedeCard: View {
 
     /// **THE TITLE TAKES THE HEAD RUNG, BY LENGTH.**
     ///
-    /// This card is §389's "first object" — the newest thing, promoted out of
+    /// This card is the "first object" — the newest thing, promoted out of
     /// the run — and it wore `heading24`, the same rung as the day divider
     /// directly above it. It takes `heading40` when it is a STATEMENT, which
     /// is `ThingSheetView`'s own rule (`> 100 ? .heading24 : .heading40`) at
@@ -312,7 +312,7 @@ struct FeedLedeCard: View {
     /// fourteen characters, so the threshold is what fits four lines rather
     /// than the sheet's number.
     ///
-    /// A paragraph never takes it. §559: at the head rung a long title is a
+    /// A paragraph never takes it. At the head rung a long title is a
     /// sentence set as a headline, and the rung stops meaning anything the
     /// first time it wraps to six lines.
     ///
@@ -332,7 +332,7 @@ struct FeedLedeCard: View {
     /// takes up half the screen").** The head rung is for the one object a
     /// surface is about, and on the picture face that object is the picture —
     /// 176pt of it, already. Four lines of 40pt heavy under it made the card
-    /// ~385pt on an 874pt phone, and §732 has just put this card at the top of
+    /// ~385pt on an 874pt phone, and a recent change has just put this card at the top of
     /// every ROOM as well as the All feed, so that height is now the first
     /// thing on a dozen screens rather than one.
     ///
@@ -350,16 +350,16 @@ struct FeedLedeCard: View {
     /// here because it was the body's only rung; now that the body is a ladder
     /// it is one rung of it, drawn by `body(_:fit:)` beside the cast, the post
     /// and the parts. Two places drawing the summary is how the summary ends up
-    /// under a cover twice, which is §709's defect one surface over.
+    /// under a cover twice, which is the said-twice defect one surface over.
     ///
     /// **And the line limit is the fit's, not a constant.** Three lines was the
     /// cap in a box with room for eight, so a note longer than three lines was
     /// cut with 176pt of black beneath the cut. Under a picture it stays at two:
     /// there the object is the picture and the words are its caption.
     ///
-    /// **AND THE RUNG IS THE FIT'S TOO.** §766 fixed the words at
+    /// **AND THE RUNG IS THE FIT'S TOO.** The one-well ruling fixed the words at
     /// `heading24` so two rooms' statements never sat two sizes apart by the
-    /// length of a string. §905 keeps that reason and moves the decision: the
+    /// length of a string. The grown ladder keeps that reason and moves the decision: the
     /// rung is chosen by what FITS the box, not by a character count, so the
     /// same thing takes the same rung in every room. Under a picture the words
     /// are a caption and stay at `heading24` whatever the fit says.
@@ -387,7 +387,7 @@ struct FeedLedeCard: View {
                     // string is already locale-formatted or the bridge's own
                     // stamp, and must not be re-interpolated.
                     // The receipt's own hero rung. `price40`, not
-                    // `price64`: §506's crown is one per surface and this
+                    // `price64`: the crown is one per surface and this
                     // card sits under the day divider that holds it.
                     Text(verbatim: amount.number)
                         .dsText(.price40)
@@ -409,7 +409,7 @@ struct FeedLedeCard: View {
                 // for a brand-hue ground that no longer exists; it
                 // stays dropped because the figure is the cover's head, not a
                 // verdict. Direction is not lost — the sign is a glyph
-                // inside `number` (U+2212 / "+"), which is §363's own rule and
+                // inside `number` (U+2212 / "+"), which is a rule of its own and
                 // the reason its spoken form spells the sign out.
                 .foregroundStyle(DS.textPrimary)
             }
@@ -432,7 +432,7 @@ struct FeedLedeCard: View {
     }
 
     /// "Received from vitalik.eth" — the receipt's lead and party as the one
-    /// clause §363 made them. The lead stands alone when the counterparty was
+    /// clause they became. The lead stands alone when the counterparty was
     /// never captured, which that type documents as correct rather than
     /// missing.
     private func partyLine(_ receipt: MoneyReceipt) -> String {
@@ -441,12 +441,12 @@ struct FeedLedeCard: View {
     }
 
     /// The countdown leads, because for a thing with a deadline the deadline is
-    /// the payload — §35's "a perishable shows its countdown everywhere", on
+    /// the payload — "a perishable shows its countdown everywhere", on
     /// the one surface with room to say it at size.
     @ViewBuilder private var clockBlock: some View {
         VStack(alignment: .leading, spacing: 2) {
             if let due = thing.dueAt {
-                // §35's perishable countdown, at the rung the money face
+                // The perishable countdown, at the rung the money face
                 // takes for the same reason.
                 Text(FeedLedeFace.dueLine(due))
                     .dsText(.price40)
@@ -521,7 +521,7 @@ struct FeedLedeCard: View {
     /// band.
     /// Where it came from and when, under the thing itself.
     ///
-    /// **The icon is gone from this row and the NAME is not.** §565's rule is
+    /// **The icon is gone from this row and the NAME is not.** The rule is
     /// that a mark restating its own caption is not a mark — true where the
     /// two sit adjacent in one small cell, and the disc above is separated
     /// from this line by the title, so it heads the card rather than badging
@@ -596,8 +596,8 @@ struct FeedLedeCard: View {
 
     /// READING A's picture height: the box less what stands under the art —
     /// a two-line title at the large rung (~68), its gap (14), the source
-    /// line (17) and the block's air. **Derived from the box since prd
-    /// §1102:** it was a fixed 170 counted for the 284pt box, and when the box
+    /// line (17) and the block's air. **Derived from the box since a later
+    /// revision:** it was a fixed 170 counted for the 284pt box, and when the box
     /// became 204 the title under it was cut in half (user: "there is
     /// clipping"). 100 at today's box.
     static let tallArtHeight: CGFloat = DSRoomChassis.leadHeight - 136
@@ -751,7 +751,7 @@ struct FeedLedeCard: View {
     /// and above the foot. The body is `NoteSheetSource.body(for:)` — the
     /// sheet's own words, never a model's — read once in `liveBody`.
     ///
-    /// **A SHORT NOTE CLIMBS THE LADDER (amending §908's "no
+    /// **A SHORT NOTE CLIMBS THE LADDER (amending the face pass's "no
     /// ladder").** At seven lines of `body20` under a `heading20` title, a
     /// two-line note left most of the box black. The large and mid tiers draw
     /// the title at the ladder's statement rung (28, 24) and the whole note
@@ -869,7 +869,7 @@ struct FeedLedeCard: View {
     /// fills the TOP of the well edge to edge and the words stand under it on
     /// the well's own ground — for a song, a video, a game: the title, then
     /// the artist and the album (or the summary the bridge landed), then the
-    /// source and the age. §907 drew the words on a scrim over the picture's
+    /// source and the age. An earlier pass drew the words on a scrim over the picture's
     /// foot, and on a Twitch frame full of code the title fought the picture
     /// for the same pixels; a stacked cover reads twice as fast and the art
     /// is uncut where it matters.
@@ -974,7 +974,7 @@ struct FeedLedeCard: View {
         // **THE THING'S OWN WORDS, when it has no summary.** A note
         // you wrote led with its title over a well of air and the word "Note",
         // while its body sat one tap away. The words the sheet itself draws
-        // (`NoteSheetSource.body`, §645: never a model's) fill the box instead.
+        // (`NoteSheetSource.body`, never a model's) fill the box instead.
         // Clipped before it reaches `Text`: the fit ladder measures up to twelve
         // spellings, and a vault note can be 8,000 characters.
         guard thing.kind == .note else { return nil }
@@ -1001,7 +1001,7 @@ struct FeedLedeCard: View {
     /// `ViewThatFits` walks the ladder richest-first and takes the first that
     /// fits the box.
     ///
-    /// **THE TIER.** §904 fixed the box in every room, and the two
+    /// **THE TIER.** The one-lead-height ruling fixed the box in every room, and the two
     /// covers the user then pointed at — an article with a one-line lede, a
     /// notice with a cast — drew every rung they had and still stood over
     /// half a well of air. The ladder only ever stepped DOWN: it started at
@@ -1010,7 +1010,7 @@ struct FeedLedeCard: View {
     /// the same regular spelling it did before, and a thing with little to
     /// say fills the box with what it has.
     ///
-    /// **THREE tiers, not two.** §905 shipped with one large tier
+    /// **THREE tiers, not two.** The ladder shipped with one large tier
     /// that set the words at `heading40` AND the cast on two rows, so a
     /// notice whose sentence could not take 40pt fell all the way to the
     /// regular tier and drew four faces and a "+5" over a half-empty well —
@@ -1025,12 +1025,12 @@ struct FeedLedeCard: View {
         /// air. 34, the screen name's own rung and no larger.
         case poster
         /// `heading28` words, `body20` lede, two face rows. It was
-        /// `heading40` until prd §1006: 40 heavy under a 34pt screen name
+        /// `heading40` before: 40 heavy under a 34pt screen name
         /// made the card, not the screen, the largest words on the page.
         case large
         /// `heading24` words, `body20` lede, two face rows.
         case mid
-        /// What §772 drew: `heading24`, `subhead15`, one row.
+        /// What the body ladder drew: `heading24`, `subhead15`, one row.
         case regular
     }
 
@@ -1039,7 +1039,7 @@ struct FeedLedeCard: View {
         let statementLines: Int
         let bodyLines: Int
 
-        /// The words' rung — one of two, never a third (§762's ramp).
+        /// The words' rung — one of two, never a third (the named type ramp).
         var statementRung: DSTextStyle {
             switch tier {
             case .poster: .heading34
@@ -1069,7 +1069,7 @@ struct FeedLedeCard: View {
     /// four-line one beside it — and the body gives way last, because the
     /// last two rungs exist precisely to keep the box from being empty.
     ///
-    /// THIRTEEN spellings (twelve until prd §1734's poster tier). Each is measured in turn until one fits, so this
+    /// THIRTEEN spellings (twelve before the poster tier). Each is measured in turn until one fits, so this
     /// list is the cover's layout cost; a new tier is a reason to measure
     /// `HitchMeter` on the room's open, not a free line here.
     static let fits: [Fit] = [
@@ -1114,7 +1114,7 @@ struct FeedLedeCard: View {
     /// Read once per body pass and handed down, never re-derived per fit — the
     /// `ViewThatFits` above builds up to twelve spellings of the cover and every
     /// one of them would otherwise decode `facts` and hit the cast store again
-    /// (§626's per-render class, and §628's rule about reads in a body).
+    /// (the per-render cost class, and the rule about reads in a body).
     private var bodyRungs: [BodyRung] {
         var out: [BodyRung] = []
         if let roll = ThingCast.shared.cast(for: thing.sourceRef), roll.members.count > 1 {

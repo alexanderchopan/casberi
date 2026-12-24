@@ -23,8 +23,8 @@ import SwiftData
 /// registration and a deposit as the account, then the ragequit as the
 /// account, the ETH back in it.
 ///
-/// **Always earning.** Every deposit goes to the token's yield pool (prd
-/// §1541 item 2): ETH into ppETH (the router takes native ETH and refunds
+/// **Always earning.** Every deposit goes to the token's yield pool:
+/// ETH into ppETH (the router takes native ETH and refunds
 /// what it did not use), USDC into ppUSDC (an approval, then the router).
 /// Plain USDC is disabled on 0xBow's Entrypoint; plain ETH is not used.
 @MainActor

@@ -7,7 +7,7 @@ import SwiftUI
 /// where the chain stands, Walletbeat's verdicts as a ring with the count
 /// inside — then the tiles, then what falls short before what passes.
 ///
-/// **The grouping amends §428 and §419, and nothing else.** The rows keep
+/// **The grouping amends two earlier rulings, and nothing else.** The rows keep
 /// their reviewer's own order inside each group, and every reading is the
 /// reviewer's own words; the box counts what passes and names nothing the
 /// reviewer did not say.
@@ -430,8 +430,8 @@ struct CheckVerdictGlyph: View {
     }
 }
 
-/// A list on the Feed's card, as every list under a sheet's tiles (prd
-/// §1258): the reading's glyph, the name, its rows.
+/// A list on the Feed's card, as every list under a sheet's tiles:
+/// the reading's glyph, the name, its rows.
 struct CheckSection<Rows: View>: View {
     let title: String
     @ViewBuilder let rows: () -> Rows

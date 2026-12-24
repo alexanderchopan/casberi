@@ -12,7 +12,7 @@ translate" is a product decision.
 That blind spot became the bug. On 2026-08-13 the catalog was **767 keys behind
 source** — last touched 2026-08-04, with **248 commits landed since**. Every
 user-facing string from every feature shipped in those nine days (MoneyReceipt
-§363, the wallet rooms §349, ASCRoom §324, Apple Wallet §313/§317, X402, Cursor,
+the wallet rooms, ASCRoom, Apple Wallet, X402, Cursor,
 Railgun, Safe) was English-only in es/ja/ko/zh-Hans. Nothing caught it:
 `xcodebuild` is happy, the screen sweep is happy, `localization-audit.py` printed
 OK, and on an English device the app is *perfect*. The same invisible-failure

@@ -21,7 +21,7 @@ struct BridgeDetailScreen: View {
         store.bridges.first { $0.id == bridgeID }
     }
 
-    /// ON THE ACCOUNT PAGE since prd §639 (2026-09-06). This was the one
+    /// ON THE ACCOUNT PAGE since 2026-09-06. This was the one
     /// manage screen off the chassis, and the one that said "Remove" where
     /// every other screen says "Disconnect". The "Last delivered" receipt is
     /// the Activity row now; the keep-or-purge dialog is
@@ -51,9 +51,9 @@ struct BridgeDetailScreen: View {
     @ViewBuilder private func actBlock(_ bridge: BridgeApp) -> some View {
         if bridge.status == .attention {
             // The component, not a glass pill. This
-            // is a manage page's one verb, which is what §190
+            // is a manage page's one verb, which is what the slab ruling
             // made the slab FOR — and glass is the floating
-            // layer's material by §8, never content's.
+            // layer's material by rule, never content's.
             DSSlabButton(tile: .reconnect, title: String(localized: "Reconnect"),
                          systemImage: "arrow.triangle.2.circlepath") {
                 store.reconnect(bridge.id)

@@ -7,7 +7,7 @@
 # party's live document. The build cannot see any of it — a wallet whose coverage gate is
 # inverted, an incident whose severity silently defaults, a bar that rescales away its own
 # unrated segment all render perfectly. So the four Foundation-only files are compiled
-# WHOLE and unmodified, and every rule §419 states is asserted against them.
+# WHOLE and unmodified, and every rule the Walletbeat ruling states is asserted against them.
 #
 # The sharpest thing it guards is the COVERAGE GATE. Measured 2026-08-20, sixteen of the 32
 # rated wallets have under a quarter of their attributes judged and two have none at all —
@@ -119,7 +119,7 @@ guard 'WalletbeatShape(counts:' "$DIRSCREEN" \
 guard '(.unrated, counts.unrated' "$TMP/views.nc" \
   "the bar no longer draws its UNRATED segment — five of twenty-nine would paint as full"
 
-# The §311 shape: one constant read by the landing that writes it and the head that matches.
+# The one-constant shape: one constant read by the landing that writes it and the head that matches.
 guard 'WalletbeatNewsParse.openTag' "$TMP/bridge.nc" \
   "the incident landing no longer stamps the shared open tag"
 guard 'WalletbeatNewsParse.openTag' "$TMP/src.nc" \
@@ -138,7 +138,7 @@ guard 'WalletbeatNewsParse.openTag' "$TMP/src.nc" \
 guard 'return ai == bi ? a.id < b.id : ai < bi' "$RATING" \
   "the card's attribute sort lost its id tiebreak — a report card would reshuffle between opens"
 
-# The sheet arm (prd §419 amendment). BOTH halves: an arm that draws without being
+# The sheet arm (amendment). BOTH halves: an arm that draws without being
 # subtracted from `contentShown` renders the head AND lets ThingContentView redraw the
 # body underneath it.
 guard 'walletbeatHead(walletbeatShape)' "$SHEETVIEW" \
@@ -148,7 +148,7 @@ guard '&& walletbeatShape == nil' "$SHEETVIEW" \
 guard 'WalletbeatReportCard(walletID:' "$SHEETVIEW" \
   "a followed wallet's sheet no longer draws its report card"
 
-# §308 facets, and the rule that they only narrow behind a named source.
+# Search facets, and the rule that they only narrow behind a named source.
 guard '"Incident")' "$RETRIEVER" \
   "the Walletbeat incident facet is gone — 'security incidents in Walletbeat' stops narrowing"
 guard '"Rating")' "$RETRIEVER" \
@@ -156,7 +156,7 @@ guard '"Rating")' "$RETRIEVER" \
 
 # Negative guards: no score, no ranking of wallets by quality, ever.
 if grep -qiE '(qualityScore|overallScore|walletScore|bestWallet)' "$TMP/room.nc" "$TMP/views.nc" "$TMP/src.nc"; then
-  echo "✗ a composite score appeared — §419 forbids one; Walletbeat publishes none"
+  echo "✗ a composite score appeared — the ruling forbids one; Walletbeat publishes none"
   exit 1
 fi
 # The directory must never offer a "best" sort.
@@ -175,7 +175,7 @@ fi
 #
 # Every one of these guards a failure that is SILENT: the seat simply goes quiet, which
 # from outside is indistinguishable from Walletbeat having published nothing. That is
-# §311 exactly, and it is the shape this bridge already shipped once — the incident read
+# The quiet failure exactly, and it is the shape this bridge already shipped once — the incident read
 # was gated on the watch list while the incidents themselves were never filtered by it.
 # --------------------------------------------------------------------------------------
 guard 'guard WalletbeatWatch.following || !watched.isEmpty' "$TMP/bridge.nc" \
@@ -192,7 +192,7 @@ guard '!watches.isEmpty || !incidents.isEmpty' "$TMP/src.nc" \
   "the room head demands a followed wallet again — a follower's incidents would head nothing"
 guard 'newsSummary(incidents' "$TMP/src.nc" \
   "the room no longer summarises the incidents — the followed head has nothing to say"
-# §234's ruling: a browse is mounted by the ROOM, "never by a setup screen". Routing
+# The ruling: a browse is mounted by the ROOM, "never by a setup screen". Routing
 # through the connect screen is what made reading the list a trip into the catalog.
 guard 'route.push(.walletbeatDirectory)' "$FEED" \
   "the room's browse no longer opens the directory directly"
@@ -277,7 +277,7 @@ if [[ "$wc_records" != "1" ]]; then
   exit 1
 fi
 # POSITIONALLY, because both orders compile and which comes first is the entire feature
-# (§424's lesson): the session is destroyed the moment it is read, so a record placed after
+# (the onboarding fork's lesson): the session is destroyed the moment it is read, so a record placed after
 # the teardown is reading a session that no longer exists.
 if ! python3 - "$TMP/wc.nc" <<'PYW'
 import sys
@@ -292,12 +292,12 @@ then
 fi
 # THE RAW NAME, never a resolved id. Resolving at write time freezes today's directory into
 # the record, so a wallet Walletbeat adds later is never offered to somebody who connected
-# with it last year — and it is what makes every held item in §430 §5 cheap.
+# with it last year — and it is what makes every held Walletbeat item cheap.
 if grep -qE 'WalletbeatMatch|WalletbeatDirectory|WalletbeatEntry' "$TMP/apps.nc"; then
   echo "✗ the sightings book resolves a wallet id at write time — it must store the app's raw name"
   exit 1
 fi
-# Not Walletbeat's data (§401's by-name rule): the seat's teardown takes what the SEAT
+# Not Walletbeat's data (the by-name rule): the seat's teardown takes what the SEAT
 # planted, and this was planted by the WalletConnect flow.
 if grep -qF 'WalletConnectApps.forgetAll()' "$TMP/bridge.nc"; then
   echo "✗ Walletbeat's disconnect clears the WalletConnect sightings — they are not its data"
@@ -926,7 +926,7 @@ check("every entry has at least one dimension",
       WalletbeatDirectory.wallets.allSatisfy { !$0.dimensions.isEmpty })
 // The measured reality this feature is shaped around — if this ever stops holding, the
 // coverage-first design should be revisited rather than silently kept.
-check("most wallets are still mostly unrated (the finding §419 rests on)",
+check("most wallets are still mostly unrated (the finding the feature rests on)",
       WalletbeatDirectory.wallets.filter { $0.coverage == .deep }.count
         < WalletbeatDirectory.wallets.count / 2)
 check("a page URL is built for every entry",
@@ -1081,7 +1081,7 @@ check("with nothing followed it names the wallet you connected with",
       WalletbeatRoom.browseLabel(noWatches).contains("Rabby"))
 let noWatchesNoApp = WalletbeatRoom(items: [], total: 0, snapshotDay: "2026-08-20",
                                     news: WalletbeatRoom.News(total: 3, open: 0, recent: 1))
-check("with no handshake it keeps §421's verb",
+check("with no handshake it keeps the browse verb",
       WalletbeatRoom.browseLabel(noWatchesNoApp).contains("Rabby") == false
         && WalletbeatRoom.browseLabel(noWatchesNoApp).isEmpty == false)
 // Once anything is watched the button's job is the rest of the registry again — a label
@@ -1099,15 +1099,15 @@ check("a followed room stops naming a wallet on its button",
 print("")
 print("A revision remembers where it came from")
 
-// The §430 field, and the migration that matters more than it: a ref landed before the
+// The before-verdict field, and the migration that matters more than it: a ref landed before the
 // field existed has FOUR components and must keep parsing as one.
 let legacy = "walletbeat:rev:rabby:addressCorrelation:FAIL:2026-07-22"
 let modern = legacy + ":PARTIAL"
-check("a ref written before §430 still parses",
+check("a ref written before the field existed still parses",
       WalletbeatSheet.revision(fromRef: legacy)?.after == .fail)
 check("...and reports no before rather than guessing one",
       WalletbeatSheet.revision(fromRef: legacy)?.before == nil)
-check("a ref written after §430 carries the verdict it moved from",
+check("a ref written after the field existed carries the verdict it moved from",
       WalletbeatSheet.revision(fromRef: modern)?.before == .partial)
 check("the after is unmoved by the new field",
       WalletbeatSheet.revision(fromRef: modern)?.after == .fail)
@@ -1356,7 +1356,7 @@ mutate "a followed room must stop naming a wallet" room \
   '		guard room.items.isEmpty else {' \
   '		guard true else {'
 
-# THE MIGRATION. A ref landed before §430 has four components and must keep its anatomy.
+# THE MIGRATION. A ref landed before the field existed has four components and must keep its anatomy.
 mutate "a ref written before the before existed must still parse" sheet \
   'guard parts.count >= 3 else { return nil }' \
   'guard parts.count >= 5 else { return nil }'

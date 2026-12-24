@@ -25,9 +25,9 @@ enum LibraryRecents {
         return out
     }
 
-    /// Where a first run starts (the six of §1741): apps across
+    /// Where a first run starts (the six): apps across
     /// the categories that are quick to add, A–Z so none is the first step
-    /// (§1314's rule). Two take one permission tap (Calendar, Photos), Files
+    /// (on purpose). Two take one permission tap (Calendar, Photos), Files
     /// is the folder picker, and GitHub left because it is harder to add
     /// (user, 2026-11-09). The empty Feed's box and Library's row both read
     /// this list.

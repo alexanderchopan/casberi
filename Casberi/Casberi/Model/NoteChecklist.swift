@@ -12,7 +12,7 @@ import Foundation
 /// every markdown reader already call a task; a note shared out, or read by
 /// the agent, says what it is in the one syntax everybody reads.
 ///
-/// **Ticking an item is the one write a kept note takes.** §26 rules that a
+/// **Ticking an item is the one write a kept note takes.** The ruling is that a
 /// note is captured whole and never edited. A tick is not an edit of the
 /// words — it is the state of the list, the way a pin is the state of a row —
 /// and a checklist you cannot tick is a list with its only verb missing.

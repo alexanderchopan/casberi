@@ -46,7 +46,7 @@ struct RoomAccountsTests {
         // rows as "Privacy Pools"; its seat is "Privacy Pools").
         #expect(RoomAccounts.host(ofSource: PrivacyPoolsBridge.sourceName)?.seat.name == "Privacy Pools")
         #expect(RoomAccounts.host(ofSource: "Privacy Pools") != nil)
-        // Bitrefill folded in with §1051a; L2BEAT and Walletbeat went to
+        // Bitrefill folded in with the One Wallet; L2BEAT and Walletbeat went to
         // Reading, which folded into Media.
         #expect(RoomAccounts.host(ofSource: "Bitrefill")?.room == CategoryFold.walletRoom)
         #expect(RoomAccounts.host(ofSource: "ETHBEAT")?.room == RoomAccounts.mediaRoom)
@@ -58,7 +58,7 @@ struct RoomAccountsTests {
         #expect(RoomAccounts.host(ofSource: "Contacts")?.room == RoomAccounts.socialRoom)
     }
 
-    // MARK: - Media's Read half (folded into Media by §1204)
+    // MARK: - Media's Read half (folded into Media)
 
     /// Media holds the two readers of money news (money only, 2026-12-19),
     /// both in its Read half, A to Z, and no Wallet app.

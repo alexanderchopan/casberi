@@ -363,7 +363,7 @@ enum ScreenshotTopics {
     /// for.
     private struct TopicSource {
         /// A SET since 2026-08-06, mirroring `FeedInsight.topicMap`'s own
-        /// (prd §309 gave the map a kind set and left this switch behind, so
+        /// (an earlier change gave the map a kind set and left this switch behind, so
         /// TikTok's map — whose writing spans `.link` captions and `.note`
         /// comments — had no way to get terms at all: `topicSource` answered
         /// nil for it, `healTopics` returned 0, and the card could never
@@ -408,7 +408,7 @@ enum ScreenshotTopics {
         // one of three separate places X was missing from a registry the other
         // import rooms are in.
         case "X":         return TopicSource(kinds: [.note], needsOCR: false, includeDomains: false)
-        // TikTok, 2026-08-06 — the room prd §309 gave a map and this switch
+        // TikTok, 2026-08-06 — the room that was given a map and this switch
         // never learned about. Its writing spans TWO kinds (a video's caption
         // rides the `.link` row, a comment is a `.note`), which is why the
         // kind above became a set; `FeedInsight.topicMap` narrows to the

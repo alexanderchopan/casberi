@@ -277,9 +277,9 @@ extension View {
     /// the wallet family's Actions and Readings and every room head.
     /// What separates two blocks now is air.
     ///
-    /// **It has NO callers at all.** §759 reserved one exception for
+    /// **It has NO callers at all.** An earlier ruling reserved one exception for
     /// `DSScopeTiles` — a tile you press needs an edge — and that turned out to
-    /// be empty: §752b, landed the same day, had already made the tiles a flat
+    /// be empty: the flat-tiles change, landed the same day, had already made the tiles a flat
     /// `surfaceRaised` fill with the tint on the pick, because at this
     /// modifier's pour and 18pt shadow a row of them "smeared into dark
     /// columns". A tile does need an edge; it does not need THIS one.
@@ -336,12 +336,12 @@ extension View {
     /// is what makes the ink card possible: `DS.surfaceSheet` is `#000` in
     /// dark now, the same value as the default page, and `cardShadow` is black
     /// — so fill and shadow together would draw nothing at all. `DS.pourInk`
-    /// across the top is the card's edge, the same one the §495 sheet-head
+    /// across the top is the card's edge, the same one the sheet-head
     /// paper used, so a card and a paper were finally one treatment rather
     /// than two that merely sat near each other.
     ///
     /// The sheet heads have since given their paper up entirely —
-    /// this recipe is unaffected, because a CARD is still a card: §583 is
+    /// this recipe is unaffected, because a CARD is still a card: that change is
     /// about a head that already had an arrangement to carry it, not about
     /// every surface in the app.
     ///
@@ -371,7 +371,7 @@ extension View {
     ///
     /// It used to lift each section as one card — `DS.surfaceListRow` under an
     /// 18pt shadow — and that was the last plate on every settings-side screen
-    /// after §749, §708 and §759 took cards off rows, account pages and blocks.
+    /// after earlier passes took cards off rows, account pages and blocks.
     /// What separates two sections is the List's own section spacing, which is
     /// air. The row keeps `.hoverEffect` so a Mac cursor still gets an answer
     /// from every row (2026-07-28), and `AutomaticHoverEffect()` is still the
@@ -509,7 +509,7 @@ extension View {
     /// `children: .combine` rather than `.ignore`, so a cell that draws its own
     /// words keeps them when no readout was supplied, and the readout simply
     /// overrides when one was — one stop per cell either way, which is the
-    /// §299 grammar ("one figure, one sentence") one level down.
+    /// figure grammar ("one figure, one sentence") one level down.
     ///
     /// On Catalyst this sets the tooltip AND the label from the same string, so
     /// the two can never disagree. That is a deliberate trade: VoiceOver on Mac

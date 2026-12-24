@@ -8,7 +8,7 @@ extension FeedScreen {
     // MARK: - The room's head, memoised
 
     /// The registry answers a room's head is chosen from (PERF 2026-08-21,
-    /// prd §434 ruling 1).
+    /// ruling 1).
     ///
     /// None of these holds a `Thing` — `FeedInsight`'s are plain value
     /// types over counts and labels, and `SourceHead`'s cases carry room models
@@ -41,7 +41,7 @@ extension FeedScreen {
 
     /// The last head computed for each room, kept ACROSS the mount.
     ///
-    /// This is the half that makes a swipe cheap, and it exists because §265's
+    /// This is the half that makes a swipe cheap, and it exists because the
     /// discrete transition is a remount: `MainSurface` carries
     /// `.id(filter.source)`, so every swipe destroys this screen and builds a
     /// new one, and anything held in `@State` is gone. The head chain was
@@ -61,7 +61,7 @@ extension FeedScreen {
     /// room, come back unscoped, and the card describes rows that are not on
     /// screen. It self-corrects a frame later, which makes it worse rather than
     /// better: a card that is briefly wrong and then right is a card nobody can
-    /// trust, and §83 is not a rule about how long a claim is false for. A miss
+    /// trust, and the honesty rule is not a rule about how long a claim is false for. A miss
     /// draws no head, which is the honest answer while one is being computed.
     @MainActor static var headMemo: [String: RoomHeads] = [:]
 
@@ -73,7 +73,7 @@ extension FeedScreen {
     /// here because the head describes `visible`, and `visible` is narrowed by
     /// the wallet rail, the person rail and the tag filter — a head that
     /// survived a scope change would be a card describing rows that are no
-    /// longer on screen, which is the §83 disagreement this file already
+    /// longer on screen, which is the disagreement this file already
     /// forbids one level up in `shapedSections`.
     var headIdentity: String {
         let revision = source == "All"
@@ -144,7 +144,7 @@ extension FeedScreen {
     /// `headKey` documents above, same shape of fix: the budget is in the id, so
     /// the check follows a few hundred ms later on its own.
     ///
-    /// **EMPTINESS IS IN THE KEY, and it is the other half of prd §592.** The
+    /// **EMPTINESS IS IN THE KEY, and it is the other half of the head cache.** The
     /// two terms above move on a scene change and on a swipe, and a room that
     /// is populated when it mounts and goes empty LATER moves neither — so the
     /// net that exists to catch exactly that never looked again for the life of
@@ -168,7 +168,7 @@ extension FeedScreen {
     /// 2026-09-04).** This key is evaluated on EVERY body pass — that
     /// is what a `.task(id:)` key is — and `things.isEmpty` is the `@Query`
     /// getter, so asking it materialised the room every time, twice per pass
-    /// (both nets share this key). It was added on 2026-09-03 with §592's
+    /// (both nets share this key). It was added on 2026-09-03 with the
     /// emptiness fix and is the newest per-body-pass materialisation on this
     /// screen.
     ///
@@ -204,7 +204,7 @@ extension FeedScreen {
         // `scenePhase`, the body re-evaluates, and until now that pass
         // materialised the room twice for two tasks that were both about to
         // return — main-thread work inside the exact scene update the
-        // scene-update watchdog is timing (§614's family).
+        // scene-update watchdog is timing (the watchdog-timing family).
         let served = scenePhase == .active && rowBudget == nil
             && (source == "All" ? filter.tag == "All" : !Pinboard.isPinnedRoom(source))
         guard served else { return base + "|idle" }
@@ -219,7 +219,7 @@ extension FeedScreen {
     /// correct without it.** The 2026-08-14 ruling refused a permanent bound on
     /// a source room's query because `sourceHead` composed from `visible`, so a
     /// bound would make `XRoom`'s "your loudest year" describe the newest N
-    /// posts — §83 fake status, in the room whose whole promise is that it
+    /// posts — fake status, in the room whose whole promise is that it
     /// holds your history. That objection is answered by separating the two
     /// readers rather than by refusing the bound: the LIST is bounded (nothing
     /// draws more than `windowRowBudget` rows anyway) and the HEAD reads
@@ -241,10 +241,10 @@ extension FeedScreen {
     /// must describe the rows the room is showing, only more of them.
     ///
     /// **NEVER FEWER ROWS THAN THE LIST ALREADY HAS.** If this predicate is the
-    /// one that is broken on a given device (§592's report: `$0.source ==
+    /// one that is broken on a given device (one report: `$0.source ==
     /// source` disagreeing with a plain fetch on the same store), the fetch can
     /// come back short or empty. Then the caller keeps what it already had, so
-    /// the worst case here is exactly the pre-§600 behaviour — a head over the
+    /// the worst case here is exactly the old behaviour — a head over the
     /// bounded list — rather than a head over nothing, which would silently
     /// delete every reading in the room.
     ///
@@ -332,7 +332,7 @@ extension FeedScreen {
             // already showing, which is the one-gesture way out that the
             // chip used to be (see `MainSurface.go(to:)`).
             // The source header CAPSULE is gone (user ruling 2026-08-11,
-            // §359) — managing a source happens in the app catalogue.
+            // retired) — managing a source happens in the app catalogue.
             // What survives is COMPOSE, and only because it is a different
             // verb: "New event" / "New task" leaves for another app, which
             // the catalogue is not a door to. See `sourceComposeRow`.
@@ -348,7 +348,7 @@ extension FeedScreen {
             // at the top, otherwise whole room needs to be rows"*, then *"it is
             // just a row no sections… just a feed and those are tags"*).
             //
-            // Two things went, and for one reason between them. §401's "what
+            // Two things went, and for one reason between them. The "what
             // is waiting on you" card drew RANKED ENTRIES — a face, a title, a
             // sub-line — which is a SECOND ROW ANATOMY stacked on top of the
             // room's own rows, against the 2026-07-06 band ruling that every
@@ -388,8 +388,7 @@ extension FeedScreen {
     }
 
     enum SourceHead {
-        // Stripe's head came back with its kind tiles in its scopes slot (prd
-        // §816, reversing §815's deletion).
+        // Stripe's head came back with its kind tiles in its scopes slot (reversing its deletion).
         case stripe(StripeRoom)
         case polar(PolarRoom)
         // Dodo Payments (2026-09-01) — the third Merchant of Record,
@@ -414,12 +413,11 @@ extension FeedScreen {
         // four sections of its own — figure, rail, switcher, list — which is
         // what Wallet does, and what keeps its rails on the ROOM's insets
         // rather than a card's.
-        // The WALLET-RIDING seats that own a source room (2026-08-10, prd
-        // §349). Aave/Morpho/Hyperliquid/Aerodrome/Uniswap still land under
+        // The WALLET-RIDING seats that own a source room (2026-08-10). Aave/Morpho/Hyperliquid/Aerodrome/Uniswap still land under
         // `source: "Wallet"` and have no room of their own to head; their
         // readings are the Wallet room's balance card, DeFi tiles and
         // composition strip, which is where they belong.
-        // Privacy Pools, Railgun and Safe have NO case since prd §1738: they
+        // Privacy Pools, Railgun and Safe have NO case now: they
         // are no pick in the Wallet's menu, so no box could draw their head.
         // ONE case for every onchain card. The
         // seat rides along because `CardSpendRoomCard` needs it for the mark
@@ -436,7 +434,7 @@ extension FeedScreen {
         // a shallow archive keeps the treemap; see that type's own note for
         // why the year rows carry each year's subject.
         // The journal and agent rooms had heads here — a strip of
-        // years, a strip of months — DELETED in prd §832 (user: "those charts
+        // years, a strip of months — DELETED (user: "those charts
         // we have at their head is kind of useless"): they lead with their
         // newest entry or conversation, the one template.
 
@@ -472,7 +470,7 @@ extension FeedScreen {
 
     /// Which rooms may lead with an anniversary: none since the two journals
     /// left with their apps (money only, 2026-12-19). Snapchat's memories room
-    /// was the other and left in prd §832.
+    /// was the other and left earlier.
     func journalAnniversary(visible: [Thing]) -> OnThisDay.Echo? {
         nil
     }

@@ -78,7 +78,7 @@ enum RoundUps {
         /// an older build reads this way too. It saves with your sends only,
         /// in USDC, ETH swapped to USDC where the dollar is short.
         ///
-        /// **THE STEP IS A CHOICE AGAIN, OF TWO (amending §1572;
+        /// **THE STEP IS A CHOICE AGAIN, OF TWO (amending the one-switch rule;
         /// user: "should we give option of 1 or 5$? … is 1$ enough?").** At
         /// the next dollar a send saves about 50¢, so reaching the $10 that
         /// makes it private took some twenty sends; at $5 it takes about

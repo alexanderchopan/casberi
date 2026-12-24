@@ -148,15 +148,15 @@ guard_absent "no wide key is drawn outside the foot's one" "$WORK/composer.nc" \
 print "  ok   the foot draws one key and footVerb names it"
 
 # ---- THE VERB IS WHATEVER IS AVAILABLE ----------------------------------
-# A dim Send with nothing to send is the dead control §83 bans. At rest the
+# A dim Send with nothing to send is the dead control the honesty rule bans. At rest the
 # slot carries Record — the voice-note capture path, a thing that really enters
 # the corpus — which is also how the mic keeps its door without taking a key.
 # The resting verb is the mic, and it is a CAPSULE like every other verb — a
 # round mic beside the round destination keys read as a fourth destination.
 guard "the resting verb is the mic, not a dead send" "$WORK/composer.flat" \
       'FootVerb\(glyph: "mic", tone: .ink'
-# THERE IS A WAY BACK, AND IT IS VISIBLE (prd §581c amendment, reported in
-# capitals: "THERE IS NO WAY TO GO BACK TO THE APP"). §581 deleted the ✕ and
+# THERE IS A WAY BACK, AND IT IS VISIBLE (an amendment, reported in
+# capitals: "THERE IS NO WAY TO GO BACK TO THE APP"). An earlier ruling deleted the ✕ and
 # the chevron as duplicated exits and replaced them with a swipe that was
 # described in a mockup caption and never built — so the risen agent had NO
 # exit and the app was a trap. An invisible way out is indistinguishable from
@@ -166,7 +166,7 @@ guard "the surface has a visible way back" "$WORK/composer.flat" \
 guard "and a swipe that reaches the same verb" "$WORK/composer.flat" \
       'DragGesture\(minimumDistance: 24\)'
 # STOPPING A DICTATION KEEPS NOTHING. The word `keep` promised the capture
-# §581c retired, and it survived that retirement because the label lived in the
+# a later amendment retired, and it survived that retirement because the label lived in the
 # foot while the behaviour lived in `commit`.
 guard_absent "the stop-and-keep verb stays deleted" "$WORK/composer.nc" \
       'Stop and keep'
@@ -176,7 +176,7 @@ guard_absent "the verb slot is never a circle" "$WORK/composer.nc" \
       '(AgentWideKey|FootVerb)\(.*compact: true'
 guard "a live ask offers Stop" "$WORK/composer.nc" \
       'FootVerb\(title: String\(localized: "Stop"\)'
-# ONE VERB, ALWAYS (prd §581 amendment). The device used to add a second round
+# ONE VERB, ALWAYS (an amendment). The device used to add a second round
 # key for Find, which put four controls in the row that is meant to be read
 # without looking. The foot holds exactly one wide verb per state — and that
 # really does delete Find rather than move it, since Mac's "Find…" only ever
@@ -289,9 +289,9 @@ guard_absent "the ask capsule stays deleted" "$WORK/composer.nc" \
 print "  ok   both retired picker files stay deleted"
 
 # ---- THE BLUE GROUND IS GONE ---------------------------------
-# §577 turned the whole surface `DS.tint` while a keyed ask was out; §577b
+# An earlier ruling turned the whole surface `DS.tint` while a keyed ask was out; a later one
 # pulled it back to the wait after "we really went overkill with all this
-# blue". The one saturated block left is the armed verb, which is §563's budget
+# blue". The one saturated block left is the armed verb, which is the tint budget
 # spent on something you can act on.
 guard_absent "nothing paints the surface blue" "$WORK/composer.nc" \
       'chrome.askOnTint = (now|true)'

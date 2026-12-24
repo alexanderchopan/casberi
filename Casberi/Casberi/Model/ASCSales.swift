@@ -6,7 +6,7 @@ import Foundation
 ///
 /// **A STATE, NOT A FEED.** Proceeds move every day, so they land as one
 /// figure that updates in place (`ASCSalesState.latest`), never as a row a day
-/// (module doctrine §216, which kept them out of the first cut). The connect
+/// (module doctrine, which kept them out of the first cut). The connect
 /// page draws it; nothing here writes a `Thing`.
 ///
 /// **ONLY YOUR OWN VENDOR NUMBER.** The Sales Reports API is keyed by the

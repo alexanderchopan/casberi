@@ -101,8 +101,8 @@ enum SafePeer {
         Sign.instance.sessionProposalPublisher
             .receive(on: DispatchQueue.main)
             .sink { proposal, verify in
-                // Reown Verify's word on where the request came from (prd
-                // §1514): no configuration of ours; a nil context is unknown.
+                // Reown Verify's word on where the request came from:
+                // no configuration of ours; a nil context is unknown.
                 let validation = verify.map { "\($0.validation)" }
                 let origin = verify?.origin
                 Task { @MainActor in await handle(proposal: proposal, validation: validation, origin: origin) }

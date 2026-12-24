@@ -81,7 +81,7 @@ enum PrivateYield {
     /// rises, so unwrapping that much never asks for more than arrived.
     ///
     /// **THE WETH IS UNWRAPPED THROUGH THE ROUTER, NEVER BY WETH's OWN
-    /// `withdraw` (the review of 2026-10-26, finding 1; §1559's measure).**
+    /// `withdraw` (the review of 2026-10-26, finding 1).**
     /// WETH9 pays out with a 2,300-gas `transfer`, and your account is a Safe
     /// proxy whose code is cold in the app's check before Face ID, so that
     /// check refused every Take it back on ppETH. As Swap's unwrap does, the

@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# ENS renew self-test — the SHIPPED encoding behind the renew card (prd §540,
+# ENS renew self-test — the SHIPPED encoding behind the renew card (the hand-off,
 # paid in a stablecoin since ENSv2):
 #
 #   Casberi/Casberi/Model/ENSRenew.swift
@@ -82,7 +82,7 @@ for verb in eth_sendTransaction eth_sendRawTransaction personal_sign eth_sign si
   fi
 done
 if grep -qE 'SignerKey|SafeSigner|WalletConnect' "$TMP/renew.stripped" "$TMP/prepare.stripped" "$TMP/card.stripped"; then
-  echo "✗ the ENS renew path reaches a signer — §540 ships the hand-off ONLY."
+  echo "✗ the ENS renew path reaches a signer — the ruling ships the hand-off ONLY."
   echo "  In-app signing is its own decision with its own review, not a rider."
   exit 1
 fi
@@ -308,7 +308,7 @@ mutate "the two contracts swapped" \
   'case .renewer:   return "0x56c447F308F463A01121C41E72b0E7e7557fCb68"' \
   'case .renewer:   return "0xD6D8369e55c94Ae8AFA714E6cF7AB5bE54D5CC81"'
 
-# 2. §540's renew — the v1 controller's three-argument call, absent from both.
+# 2. The ENS renew — the v1 controller's three-argument call, absent from both.
 mutate "the v1 renew signature" \
   '"renew((string,uint64,bytes32),address)"' \
   '"renew(string,uint256,bytes32)"'

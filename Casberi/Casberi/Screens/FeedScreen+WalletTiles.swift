@@ -5,12 +5,12 @@ import SwiftData
 // FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
-    /// The wallet this room is scoped to (widened by §356) — nil is
+    /// The wallet this room is scoped to (widened to the category) — nil is
     /// "All". Scopes the balance lede, holdings treemap, NFT strip and the
     /// rows to one watched wallet.
     ///
     /// **A window onto `ShellChrome.walletScope`, not `@State`, and that is
-    /// the whole of §356.** It used to be `@State` here, which made it a
+    /// the whole point of the category-wide scope.** It used to be `@State` here, which made it a
     /// property of ONE room: `MainSurface` gives its single `FeedScreen` an
     /// `.id(filter.source)`, so moving to Peer destroys this screen and every
     /// bit of its state — which is why the scope silently evaporated on a room
@@ -201,8 +201,8 @@ extension FeedScreen {
     /// questions a wallet screen answers at a glance ("what's it worth", "is it
     /// okay").
     ///
-    /// The card is prd §160 (2026-07-21, user: "i like both boxed"), amending
-    /// §146/§151's page-set headline: the room's crown is already a parade of
+    /// The card is a ruling (2026-07-21, user: "i like both boxed"), amending
+    /// the page-set headline: the room's crown is already a parade of
     /// rounded shapes (source chips, wallet switcher pills, sync capsule), so
     /// the argument that a free-set number reads as "the room's voice" lost to
     /// the argument that a boxed one is easier to SCAN — parcels beat strata
@@ -285,15 +285,15 @@ extension FeedScreen {
                 // single glance at a single number.
                 //
                 // **The MONEY half now wears the bright card** (2026-08-15) and
-                // the rest of that card stays ink, which splits §212's single
+                // the rest of that card stays ink, which splits the single
                 // parcel in two. The reason is the one this pass keeps
                 // arriving at: colour is information, so it may only cover the
                 // rows it is true of. "What's it worth" is the reading this
                 // room exists for and is the app's most natural home for the
                 // Messages register — one hero number over one list is what
-                // §212 built. "Is it okay" is a WARNING, and a saturated card
+                // the Cash App pass built. "Is it okay" is a WARNING, and a saturated card
                 // under "this grant reaches $4,120" dresses it as a
-                // celebration; §83's honesty rule forbids exactly that kind of
+                // celebration; the honesty rule forbids exactly that kind of
                 // true-sounding surface. So the split is not two subjects
                 // after all — it is one subject and one caution about it, and
                 // they were never the same glance.
@@ -301,7 +301,7 @@ extension FeedScreen {
                 // The two still read as one system: same corner radius, same
                 // insets, stacked with the section's own spacing, so this is
                 // one card that changed weight partway down rather than the
-                // six parcels §212 collapsed.
+                // six parcels the Cash App pass collapsed.
                 // ONE list row still, and that outer stack is what keeps it
                 // one: two siblings under a `Section` are two rows, each
                 // taking the List's own background and insets, which would
@@ -310,13 +310,13 @@ extension FeedScreen {
                 // Guarded as a whole for the same reason the caution block
                 // below is: the section renders whenever ANY of its four
                 // inputs exist, so a wallet whose money is entirely in
-                // protocols (§240's own case — no priced holdings, no line)
+                // protocols (the protocols' own case — no priced holdings, no line)
                 // would otherwise paint a bright card with nothing in it.
                 if chart != nil || total != nil {
                 VStack(alignment: .leading, spacing: DS.Space.s3) {
                     do {
-                        // The headline is a READ, not a door (prd §208,
-                        // 2026-07-25): the multi-wallet "All" view used to open
+                        // The headline is a READ, not a door
+                        // (2026-07-25): the multi-wallet "All" view used to open
                         // a separate "Across your wallets" sheet, but that sheet
                         // re-showed this very number and line before getting to
                         // its only unique content — the per-wallet split — which
@@ -366,7 +366,7 @@ extension FeedScreen {
                             total: total,
                             chart: chart == nil ? nil : opens ? TokenChart.from(samples: windowed) : w.chart,
                             // ALWAYS "accounts", never "wallets" (user ruling,
-                            // prd §483, 2026-08-26). This forked on whether any
+                            // 2026-08-26). This forked on whether any
                             // holder was an EXCHANGE — "accounts" when one was,
                             // "wallets" when they were all self-custodied — a
                             // distinction the person reading it never asked for
@@ -375,7 +375,7 @@ extension FeedScreen {
                             // true of both, and it is the noun the rail
                             // directly below now uses for the same faces.
                             // **THE CAPTION NAMES THE SCOPE, OR SAYS NOTHING**
-                            // (user, prd §483: *"should we get rid of this
+                            // (user: *"should we get rid of this
                             // since user is on 'All'? is it redundant?"* — yes).
                             // Scoped, this is the wallet's own name and is the
                             // only place it appears. Unscoped it read
@@ -418,8 +418,8 @@ extension FeedScreen {
                             dates: opens ? windowed.map(\.at) : [],
                             drawsChart: drawsChart,
                             drawsReading: drawsChart,
-                            // **DERIVED, not 96.** §483 set this
-                            // to 96 to buy a third transaction row; §588 buys
+                            // **DERIVED, not 96.** An earlier pass set this
+                            // to 96 to buy a third transaction row; a later pass buys
                             // that row back from the row itself instead, and
                             // gives the line the box. A literal here is a
                             // second copy of `visualSlot`'s arithmetic that
@@ -430,7 +430,7 @@ extension FeedScreen {
                             // **AND THE CHIPS ARE PAID FOR (2026-09-14, user:
                             // "7d and watched is clipping").** This read the
                             // bare `crownChart` constant, which budgets the
-                            // chrome §688 measured BEFORE the range chips
+                            // chrome as measured BEFORE the range chips
                             // existed — so the line took the whole box and the
                             // track below it ran out through `DSRoomSlot`'s
                             // clip. The predicate is `WalletBalanceHeadline`'s
@@ -469,7 +469,7 @@ extension FeedScreen {
                     // the figure each pill used to state is the crown directly
                     // above it once a face is picked. What is genuinely lost is
                     // every wallet's total AT A GLANCE, without picking — say so
-                    // rather than pretend the move was free. §212's "whose the
+                    // rather than pretend the move was free. The Cash App pass's "whose the
                     // number is" question is now answered by the rail's lit
                     // face rather than by a row of figures.
                 }
@@ -547,22 +547,22 @@ extension FeedScreen {
                 // separate surface into the room.
                 .modifier(rowEntrance(0))
         } else {
-            // **A ROOM WITH NOTHING TO READ SAYS WHAT IT WOULD HOLD (prd §761,
+            // **A ROOM WITH NOTHING TO READ SAYS WHAT IT WOULD HOLD (
             // user: "re empty wallet head pls fix").** The gate above is an
             // honesty floor — no balance, no line, no warning, no composition,
             // no recent row, so nothing is drawn rather than a card with
             // nothing in it — and for as long as the crown sat inside
             // `DSRoomSlot`'s reserved 300pt box, "nothing" rendered as 300pt of
-            // black at the top of the room — and it still is, because §760
+            // black at the top of the room — and it still is, because a later ruling
             // put that box back so every room's lead is one height. What was
             // missing was never the box; it was the words inside it.
             //
-            // §611's mechanism is the answer and it already had a hole where
+            // The empty-scope mechanism is the answer and it already had a hole where
             // `.home` should be: every OTHER scope states what it would hold
             // through `WalletSection.emptyHeadline`/`emptyBody`, and Home
             // returned nil for both on the premise that the room always has a
             // crown. The words live there now, so the room explains itself in
-            // the one register §611 wrote and a harness can mutation-test them.
+            // the one register that mechanism wrote and a harness can mutation-test them.
             //
             // `padded: false` because this crown sets no horizontal padding of
             // its own, so the scope slot's pad would put these words 16pt right
@@ -598,15 +598,15 @@ extension FeedScreen {
     /// can't attribute honestly yet — most of all on a young history, where no
     /// snapshot pair exists to difference. (This line is now the only "what
     /// moved" surface; the combined sheet that carried a fuller table retired
-    /// with prd §208.)
+    /// when it dissolved into the feed.)
     private func moverLine() -> String? {
         guard !walletOnFollowing, let top = wallet.holdingsDeltas(forAddress: selectedWallet).first else { return nil }
         let sign = top.delta >= 0 ? "+" : "−"
         return String(localized: "Mostly \(top.symbol) · \(sign)\(TokenStats.compact(abs(top.delta)))")
     }
 
-    /// What's in protocols, for the balance card's composition strip (prd
-    /// §240). Pure arithmetic over books `loadWalletLive` already fetched —
+    /// What's in protocols, for the balance card's composition strip.
+    /// Pure arithmetic over books `loadWalletLive` already fetched —
     /// no network of its own, and it follows the feed's wallet scope for free
     /// because `WalletWatch.liveState` reads every book at that same scope.
     var walletComposition: WalletComposition {
@@ -625,7 +625,7 @@ extension FeedScreen {
     /// types keyed by address, so the ForEach behind them never reads a live
     /// `@Model` (the crash class the CLAUDE.md ForEach rule guards).
     ///
-    /// It rode a card of its own from §208 until this pass: face, name, total,
+    /// It rode a card of its own until this pass: face, name, total,
     /// an 80pt sparkline and a delta pill per wallet. Same source, same guard
     /// (≥2 aligned samples, >1 wallet watched) — the sparkline and the name
     /// drop out, because at 80pt the line was decoration and tapping a chip
@@ -634,7 +634,7 @@ extension FeedScreen {
     ///
     /// VENUES JOIN THEM (2026-07-31). The number these sit under is
     /// `portfolio.totalUSD`, which has merged connected exchange balances and
-    /// staked-validator ETH since §163 — so a strip built only from watched
+    /// staked-validator ETH — so a strip built only from watched
     /// wallets decomposed a fraction of it without saying so, and worst
     /// exactly where it mattered most: someone whose main holding is on an
     /// exchange is the case that ruling exists for. A venue contributes a chip

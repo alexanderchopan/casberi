@@ -10,7 +10,7 @@ import Foundation
 /// (`FeedLedeCard`), the media well and the sheet split a stored title at its
 /// LAST seam and draw the two halves in the anatomy's two slots. A bridge
 /// composes with `join`, which clamps the OBJECT so the qualifier survives the
-/// 80-character title line — the §303 ruling ("the verdict leads, or the clamp
+/// 80-character title line — the ruling ("the verdict leads, or the clamp
 /// eats it") kept the other way round, because the verdict is now the half
 /// the clamp never reaches.
 ///

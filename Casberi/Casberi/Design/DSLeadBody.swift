@@ -2,7 +2,7 @@ import SwiftUI
 
 /// THE LEAD'S BODY — what stands between a lead's statement and its foot.
 ///
-/// **The defect this closes.** §760 gave every room's lead one height and §766
+/// **The defect this closes.** An earlier ruling gave every room's lead one height and a later one
 /// gave it three zones — a statement, a body, and a foot pinned to the bottom —
 /// on the rule that "nothing in it is air it could honestly fill". The body
 /// zone then had exactly ONE filler: `thing.summary`, the field this app treats
@@ -26,8 +26,8 @@ import SwiftUI
 /// **Nothing here invents anything.** Every rung draws a fact the thing already
 /// carries, and a rung with no fact draws nothing at all — never a placeholder,
 /// never a shape standing in for a picture we do not have (`AssetMark`'s
-/// no-invented-hue rule, and §83's on fake status). A lead that reaches the
-/// bottom of the ladder with nothing has genuinely nothing to say, and §772's
+/// no-invented-hue rule, and the ban on fake status). A lead that reaches the
+/// bottom of the ladder with nothing has genuinely nothing to say, and the ladder's
 /// answer there is that it stops claiming the height.
 enum DSLeadBody {
 
@@ -59,9 +59,9 @@ enum DSLeadBody {
 /// measured, never a constant: an SE and a Pro Max hold different numbers, and
 /// a hard-coded five either wastes a Pro Max's width or overflows an SE's. What
 /// cannot be shown is counted in a final circle ("+3") — and only when there IS
-/// a remainder, because `+0` is §83's dead control drawn in a circle.
+/// a remainder, because `+0` is a dead control drawn in a circle.
 ///
-/// **A face with no picture is its first letter**, which is §753's own ruling
+/// **A face with no picture is its first letter**, which is the folder capsule's own ruling
 /// for exactly this case ("a face with no picture shows … a name's first letter
 /// inside the circle"). Not the bridge glyph: a shelf of eight identical X
 /// marks says nothing about eight different people, and reads from a screenshot
@@ -76,7 +76,7 @@ struct DSLeadCast: View {
     /// nothing. `shelf` is the rung for a horizontal row of faces.
     var size: CGFloat = DS.Face.shelf
     /// **How many rows the shelf may take.** One is the shelf as
-    /// §772 drew it. The cover's large tier passes two, so a ten-person notice
+    /// the ladder first drew it. The cover's large tier passes two, so a ten-person notice
     /// shows ten faces rather than four and a "+6" — the faces are the lead's
     /// payload, and a second row of them is content the box was holding air
     /// for. The size never changes with the rows: a face stays on `shelf`, so
@@ -100,7 +100,7 @@ struct DSLeadCast: View {
     /// 311 (the row inset and the well's own padding off each side), and four
     /// `shelf` cells with their spacing are 254. The ROWS the shelf reserves
     /// are counted at this figure, before any width is read, so the frame is
-    /// decided the way §772 decides everything about the lead — from the
+    /// decided the way the ladder decides everything about the lead — from the
     /// model, never from a measurement that could resolve two ways on two
     /// passes and leave the fit flickering. The real width, read below, only
     /// decides how many cells share each row.
@@ -235,15 +235,15 @@ struct DSLeadCast: View {
 /// THE POST A LEAD'S THING IS ABOUT, drawn flat.
 ///
 /// `SocialQuoteCard` has drawn `thing.quote` in the ROW since 2026-07-16 and in
-/// the SHEET since §704, and the cover — the biggest drawing of the same record
+/// the SHEET already, and the cover — the biggest drawing of the same record
 /// in the app — never drew it at all. So a notice whose entire reason for
 /// existing is a post showed the notice's sentence and not one word of the post,
 /// on the one surface with room for both.
 ///
 /// **Flat, and that is the whole difference from `SocialQuoteCard`.** That card
 /// is `dsWell` — correct inside a row, which stands on nothing, and wrong
-/// inside a lead, which since §766 IS a well. A well inside a well is the plate-
-/// on-a-plate §759 spent a pass deleting, and it would be the only one left in
+/// inside a lead, which now IS a well. A well inside a well is the plate-
+/// on-a-plate a whole pass was spent deleting, and it would be the only one left in
 /// the app. Same anatomy, same fields, no ground: a badge face, the handle, the
 /// words in the quiet tier.
 struct DSLeadQuote: View {
@@ -302,7 +302,7 @@ struct DSLeadQuote: View {
 
 /// THE STRUCTURED PARTS A THING LANDED WITH, as lines.
 ///
-/// `ThingFact` exists because §365 found every Life bridge joining its facts
+/// `ThingFact` exists because the Life sheet work found every Life bridge joining its facts
 /// into a display string at ingest and throwing the parts away. The sheet draws
 /// them; the lead did not, so a contact, a calendar event, a HomeKit accessory
 /// and a workout — every kind whose whole content IS its parts — covered a room
@@ -312,7 +312,7 @@ struct DSLeadQuote: View {
 /// a lead is a glance, and a two-column table inside a 316pt box that also holds
 /// a statement and a foot is a screen inside a screen. Not tappable either —
 /// the cover is one button (`ledeListRow`), and a control inside a button is the
-/// §83 dead control in its most literal form.
+/// dead control in its most literal form.
 ///
 /// `.metric` and `.state` facts lead, because a number and a live word are what
 /// a glance is for; the rest follow in the bridge's own order.

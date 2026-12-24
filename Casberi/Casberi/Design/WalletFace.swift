@@ -24,7 +24,7 @@ struct WalletFace: View {
     /// in both places.
     var circular = false
     /// **WHERE NO NAME STANDS BESIDE IT, THE FACE SAYS WHO.**
-    /// §483's one mark depends on a caption; the rooms tray draws its
+    /// The one mark depends on a caption; the rooms tray draws its
     /// wallets as bare discs, where four silhouettes read as four
     /// failed loads. There the glyph gives way to the wallet's monogram on
     /// the same tinted ground: a named wallet's initials, an unnamed one's
@@ -95,7 +95,7 @@ struct WalletFace: View {
                        ? AnyShape(Circle())
                        : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(size),
                                                    style: .continuous)))
-            // Hidden, not labelled (prd §299's split). A face carries no
+            // Hidden, not labelled. A face carries no
             // quantity — the datum is the ADDRESS, and every one of this
             // view's ~15 call sites already names it in the text beside the
             // face or in the label on the slot that holds it. Speaking here
@@ -203,7 +203,7 @@ struct WalletFace: View {
     ///
     /// **CONSEQUENCE, and it is not optional:** with one uniform mark the rail
     /// MUST caption its faces, or five accounts are five identical glyphs. See
-    /// `FaceScopeRail.namesInRoom` — §450 dropped those captions on the strength
+    /// `FaceScopeRail.namesInRoom` — an earlier ruling dropped those captions on the strength
     /// of the crown card naming the pick, and that caption is gone too.
     private var identicon: some View {
         // The SAME first draw `signatureHue` takes, so a wallet's face and its
@@ -263,7 +263,7 @@ struct WalletFace: View {
 /// The hatch (2026-07-22): a resolved ENS avatar doesn't pop over
 /// the identicon, it settles onto it — a crossfade with a touch of scale, the
 /// wallet introducing itself. The moment is real (a name resolved just now),
-/// which is the only kind of moment §79 lets us animate.
+/// which is the only kind of moment allowed to animate.
 struct AvatarImage: View {
     let url: URL
     var side: CGFloat = 36

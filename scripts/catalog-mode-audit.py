@@ -4,7 +4,7 @@
 
 `BridgeCatalog.Offer.mode` decides the word a dark catalogue row wears — Allow /
 Sign in / Add key / Import / Connect — and every setup screen passes its own
-`mode:` literal to `AccountPage` for the §315 chip. Two declarations of how a
+`mode:` literal to `AccountPage` for the one-sentence chip. Two declarations of how a
 seat connects, in two files, is the shape that drifts: the first life of this
 table (`Offer.qualifier`) missed Instagram, Snapchat and TikTok when they
 landed, and nothing said so because nothing read it. This holds the two in step.
@@ -26,7 +26,7 @@ Checks, all static:
      `Offer.mode`'s `.pasteKey` FALLBACK with nothing agreeing: add a keyless
      registry entry or a new devnet and its row says "Add key", silently. That
      is the first table's Instagram/Snapchat/TikTok failure one indirection
-     over, so it gets a check rather than a sentence (prd §653 review).
+     over, so it gets a check rather than a sentence (a review finding).
 
 `EXPRESSION_SEATS` is a second declaration and could itself drift, which is why
 it is checked from BOTH ends: check D refuses a name that is not an offer, and

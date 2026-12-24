@@ -27,7 +27,7 @@ Two checks, both static, neither needing a build:
      header drew at 54 — one screen, two states, two sizes. Both render
      perfectly; neither is visible in a screenshot of one state.
 
-  3. **Text is set off the type ramp, not off a literal.**  Added by prd §506
+  3. **Text is set off the type ramp, not off a literal.**  Added by the type-ramp ruling
      (2026-08-28),
      and until then this file said in as many words that text was NOT checked.
      That carve-out was written for `GenRenderer`, which composes model-authored

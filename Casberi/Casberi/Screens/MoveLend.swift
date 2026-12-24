@@ -541,8 +541,8 @@ struct MoveLendSentence<Head: View>: View {
         if hasAny, let fact = rateFact {
             out.append(.init(name: fact.name, value: fact.value, lead: move.mode == .lend ? .none : .symbol("clock.fill")))
         }
-        // **WHAT A YEAR WOULD BRING, AND HOW IT COMES BACK (prd
-        // §2000):** the amount at today's rate, a figure and never
+        // **WHAT A YEAR WOULD BRING, AND HOW IT COMES BACK:**
+        // the amount at today's rate, a figure and never
         // a promise; Olla's rate is the last 30 days'.
         if hasAny, move.mode == .lend {
             if let units = move.units, let year = move.yearly(units, in: m), year >= 0.01 {
@@ -620,7 +620,7 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    /// **FROM (amending §1972's place on the row).** Depositing,
+    /// **FROM (amending the place on the row).** Depositing,
     /// the tokens the place in To takes, from your public account, by worth.
     /// Withdrawing, every place under Public or Private, its name a grey
     /// head, as Holdings groups money: Aave, Olla and the farms you
@@ -968,7 +968,7 @@ struct MoveLendSentence<Head: View>: View {
             let earned = move.earned(m).flatMap { move.dollars($0.units, in: m) }
             let usd = move.dollars(units, in: m)
             // **THE NETWORK IS A WORD ON THE LINE, NEVER A SQUARE ON THE
-            // MARK (design-system ruling 9, user, 2026-12-09, over §1972's
+            // MARK (design-system ruling 9, user, 2026-12-09, over the earlier
             // badge; design pass D23).** The figure still never cuts:
             // it keeps its width and the line gives way.
             let line = [net, m.placeName, AaveLend.rateOnly(move.rates[key])].compactMap { $0 }.joined(separator: " · ")
@@ -1077,7 +1077,7 @@ struct MoveLendSentence<Head: View>: View {
     /// have gift cards and tokens besides themselves in buy").** The page you
     /// are on in white, the others grey, a tap switches; always drawn, so
     /// the two verbs are named before either is picked. Earn leads, the
-    /// verbs after it in the order you do them, not A–Z (amends §1934).
+    /// verbs after it in the order you do them, not A–Z (amends the Type title).
     private var kindTitle: some View {
         // **AS BUY'S GIFT CARDS · TOKENS (owner, 2026-12-10: "like gift cards
         // and tokens eg under the verb"):** Earn is the title, the two verbs
@@ -1131,7 +1131,7 @@ struct MoveLendSentence<Head: View>: View {
         }
         // **DEPOSIT ASKS WHERE (user, 2026-12-08: "tacit is selected for me.
         // it shouldn't be like that b/c we have more places a user can
-        // deposit"; retires §2005's jump to Tacit's sheet):** the places'
+        // deposit"; retires the jump to Tacit's sheet):** the places'
         // list opens, Tacit in it beside the markets. To's list, not
         // From's (2026-12-08 walk: From's list opened with Aave already
         // standing as To, a place picked for you).
@@ -1196,7 +1196,7 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    // No credit under the act (retiring §1685's): the sentence
+    // No credit under the act (retiring the protocol credit): the sentence
     // already says "on Aave".
 
     /// What stops the move, said where its act would be: Olla's floor, or

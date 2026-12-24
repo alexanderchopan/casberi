@@ -16,7 +16,7 @@ import SwiftUI
 /// which carries no delegation. So Revoke opens the wallet app that set it,
 /// where it is undone, and is drawn only while that app is on this phone.
 /// An unknown contract has no app to name, so its sheet says what to
-/// do instead, in the one sentence it carries (§748's money line).
+/// do instead, in the one sentence it carries (the money line).
 struct WalletDelegationSheet: View {
     let delegation: WalletDelegation
 

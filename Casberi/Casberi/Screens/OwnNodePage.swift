@@ -2,7 +2,7 @@ import SwiftUI
 
 /// **NODES, UNDER YOUR ACCOUNT (canvas figure 14).**
 /// Each network takes an address or reads its public nodes (no switch since
-/// §1833), and an address is checked against the network's chain id before
+/// the nodes rework), and an address is checked against the network's chain id before
 /// it is used; a paste checks itself. One sentence says what Tor no longer
 /// covers.
 @MainActor @Observable
@@ -110,7 +110,7 @@ final class OwnNodeModel {
 /// saying how many networks read from your node.
 ///
 /// **A HEAD CARD AGAIN (owner, 2026-12-24, the canvas "Aligning the pages off
-/// Home": "Build them"; amends prd §1969 item 8).** The box that ruling
+/// Home": "Build them"; amends the Following-page ruling, item 8).** The box that ruling
 /// dropped was a fixed height, mostly black; this one hugs its words.
 struct OwnNodeFigure: View {
     let model = OwnNodeModel.shared

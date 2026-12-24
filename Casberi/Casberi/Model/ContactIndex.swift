@@ -73,7 +73,7 @@ struct Identity: Hashable, Codable {
 
     /// The one canonical key for a raw identity. Case is folded because an
     /// EIP-55 address, a GitHub login and a handle each spell one identity
-    /// two ways (§857's mixed-case lookup trap); a leading `@` is dropped.
+    /// two ways (the mixed-case lookup trap); a leading `@` is dropped.
     static func key(_ kind: Kind, _ raw: String) -> String {
         var body = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if body.hasPrefix(kind.prefix), !kind.prefix.isEmpty { body.removeFirst(kind.prefix.count) }
@@ -374,7 +374,7 @@ enum ContactIndex {
     /// Fixed precedence, never ranked (section 2.2): the name YOU typed, then
     /// a verified name-service identity (ENS first, then Base, Linea, Lens),
     /// then a seat's display name, then the lead's own label. A typed name
-    /// always wins — §169's "naming is free" is the person's authority over
+    /// always wins — "naming is free" is the person's authority over
     /// their book.
     static func name(lead: Identity, identities: [Identity], seeds: [Seed]) -> String {
         if let typed = seeds.first(where: { $0.typed && !($0.name ?? "").isEmpty })?.name { return typed }

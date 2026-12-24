@@ -9,8 +9,7 @@ import SwiftUI
 /// under each brand's guidelines — drop the official asset in and it appears.
 /// Apple's OWN apps (Photos/Calendar/Reminders/Music) keep the SF fallback:
 /// their icons are restricted, so we never bundle those, and the symbol shows.
-/// **THE NAME AND THE IMAGE ARE RESOLVED ONCE PER BRAND, NOT PER BODY (prd
-/// §668, 2026-09-10).** `assetName` folds diacritics and runs three
+/// **THE NAME AND THE IMAGE ARE RESOLVED ONCE PER BRAND, NOT PER BODY (2026-09-10).** `assetName` folds diacritics and runs three
 /// `replacingOccurrences` passes, and `UIImage(named:)` is a catalog lookup;
 /// both ran in `body`, so both ran again for every mark on every body build —
 /// 64 call sites, the feed's rows among them, and up to twenty venues in one
@@ -101,8 +100,8 @@ enum BridgeIconArt {
 
     private static var menuImages: [String: UIImage?] = [:]
 
-    /// The app's art at a menu row's size, rounded, in its own colours (prd
-    /// §1303): a menu draws its images as they are, so the size and the
+    /// The app's art at a menu row's size, rounded, in its own colours:
+    /// a menu draws its images as they are, so the size and the
     /// corner are set here. Nil for an app with no bundled art.
     static func menuImage(for name: String) -> UIImage? {
         if let hit = menuImages[name] { return hit }
@@ -150,7 +149,7 @@ struct BridgeIcon: View {
         // and the failure renders as the generic glyph rather than as an
         // error. Folding is a no-op for every existing brand, all of which are
         // ASCII, and it makes the asset name typeable.
-        // A RENAMED SEAT'S OLD NAME RESOLVES TO ITS MARK (prd §647,
+        // A RENAMED SEAT'S OLD NAME RESOLVES TO ITS MARK (
         // 2026-09-08). This view is handed `thing.source` at 64 call sites, and
         // a row landed before a rename keeps the old string forever — so
         // without this it falls to `BridgeGlyph.symbol`'s `app` glyph, a blank
@@ -167,11 +166,11 @@ struct BridgeIcon: View {
     }
 
     private var shape: AnyShape {
-        // An app is a rounded square and a person a circle (prd §1122,
+        // An app is a rounded square and a person a circle (
         // reversing 2026-09-26's round leads): the feed row and the tray
         // draw an app's mark in its own shape.
         // **EVERY LIST'S MARK IS ROUND (owner, 2026-12-22, "do all the
-        // things you suggest"; over §1122 and §2020 at this size).** Linked
+        // things you suggest"; over the earlier shape rulings at this size).** Linked
         // and Transactions drew circles while Needs you and the rows under
         // way drew squares. At a row's size and under, an app is a circle as
         // a token and a person are; a sheet's head and a seat keep the
@@ -227,8 +226,7 @@ struct BridgeIcon: View {
             }
         } else if let symbol {
             // A NOTE OF YOURS wears the tray's You door (user, 2026-09-29:
-            // "this should be black and pink like it is in the tray"; prd
-            // §976a): a black circle, the glyph in the brand pink, at the same
+            // "this should be black and pink like it is in the tray"): a black circle, the glyph in the brand pink, at the same
             // fallback scale — the note's mark and the door to its room are
             // one drawing.
             shape

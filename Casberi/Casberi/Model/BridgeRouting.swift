@@ -15,7 +15,7 @@ enum BridgeRouter {
     enum Destination: Identifiable, Hashable {
         case wallet
         /// Signing for a Safe: this phone as a co-signer, a paired Safe app,
-        /// an Enclave owner. No offer since prd §1975 (Safe
+        /// an Enclave owner. No offer any more (Safe
         /// is Your account, not an app), so no seat opens it: a pairing link
         /// (`casberi://pair`) pushes it.
         case safe
@@ -92,7 +92,7 @@ enum BridgeRouter {
         /// door on each collection row under the NFTs crown.
         case nftCollection(wallet: String, collection: String, name: String)
         /// The wallet's connection plumbing — chains, WalletConnect key, and
-        /// Disconnect (2026-07-22, amending §139). §139 killed doors
+        /// Disconnect (2026-07-22, amending an earlier ruling). That ruling killed doors
         /// to READS ("every safety fact had a better home that isn't a page");
         /// this is configuration, set once and rarely revisited, and it was
         /// charging every visit to the manager rent it shouldn't pay. One door
@@ -103,13 +103,13 @@ enum BridgeRouter {
         case detail(id: String)
 
         /// **Connect raises; Open pushes** (2026-07-25, correcting
-        /// §218's split). Connecting is one act, wherever it lands — paste a
+        /// an earlier split). Connecting is one act, wherever it lands — paste a
         /// key, type a handle, pick a file — so it rises as a sheet over the
         /// page that sold it to you, and you never walk a door to do it.
         /// Coming BACK to a connection later is navigation, and that still
         /// pushes, through `destination(forID:)`.
         ///
-        /// §218 split this by screen KIND instead — forms rose, watch-list
+        /// An earlier ruling split this by screen KIND instead — forms rose, watch-list
         /// managers pushed — on the theory that a manager is a place you
         /// return to. True, but it answered the wrong question: returning is
         /// Open's job, not Connect's. And since the catalog leads with Wallet,
@@ -223,12 +223,12 @@ enum BridgeRouter {
     /// `TokenBridge.allCases`, so their eight setup screens need no rows here.
     private static let rows: [Row] = [
         Row(offer: "Wallet",    id: "wallet", destination: .wallet),
-        // (Privacy Pools, Railgun and Safe had rows here until prd §1975:
+        // (Privacy Pools, Railgun and Safe had rows here once:
         // built into Your account, no offers, no seats.)
         // MetaMask Card has no screen of its own (2026-09-20, the shape Gnosis
-        // Pay set in prd §222 until §1318 removed it). CONNECT routes to the
+        // Pay set until it was removed). CONNECT routes to the
         // wallet manager, because watching the wallet is the only real action
-        // — the §209 reasoning. What it must never route to is the generic
+        // — the straight-to-the-Wallet reasoning. What it must never route to is the generic
         // BridgeDetailScreen: that carries a Remove button, and this seat is a
         // MIRROR of "has a watched wallet spent on a card", so removing it
         // would silently re-register on the next foreground — exactly the dead
@@ -239,7 +239,7 @@ enum BridgeRouter {
         // Plasma One, the same for the same reasons.
         Row(offer: "Plasma One", id: "plasmaone", destination: .wallet),
         // (Aave, Morpho, Uniswap, Hyperliquid and Aerodrome had rows here
-        // until prd §515. They are not seats any more: all five land under
+        // until they became one room. They are not seats any more: all five land under
         // `source: "Wallet"`, so this table pointed Connect at the wallet
         // manager — a screen that cannot say why you are on it — and Open at
         // the Wallet room, which the Wallet seat's own Open already opens.
@@ -303,8 +303,7 @@ enum BridgeRouter {
     /// INVISIBLY (the pop happens, the filter is written, and the empty state
     /// looks like an honest empty state).
     ///
-    /// Every entry is a WALLET-RIDING seat with no screen of its own (prd
-    /// §494, 2026-08-26). Their Open used to push the wallet MANAGER, which is a
+    /// Every entry is a WALLET-RIDING seat with no screen of its own (2026-08-26). Their Open used to push the wallet MANAGER, which is a
     /// roster of addresses — one step short of the thing the tile advertises:
     /// "Aerodrome · never miss the weekly vote" opened onto a list of wallets,
     /// with the lock's countdown another tap away through that screen's own
@@ -312,11 +311,11 @@ enum BridgeRouter {
     /// one exists only once a real position has been SEEN — which leaves
     /// "show me it" as the only honest thing Open can mean here.
     ///
-    /// It had seven entries until prd §515 and has two. The five DeFi
+    /// It had seven entries until the DeFi seats merged and has two. The five DeFi
     /// protocols (Aave, Morpho, Uniswap, Hyperliquid, Aerodrome) all land
     /// `source: "Wallet"` — so what this table did for them was
     /// point Open at the room the WALLET seat's own Open opens, which is
-    /// §494's fix working exactly as designed and revealing that the seat, not
+    /// the earlier fix working exactly as designed and revealing that the seat, not
     /// the door, was the mistake. They are not offers any more. The onchain
     /// cards and ether.fi land under sources of their own and stay: their rows' comment
     /// already said the spends "live in the feed, where every other landed
@@ -524,7 +523,7 @@ private struct ConnectPushWatcher: ViewModifier {
 }
 
 extension View {
-    /// See `ConnectPushWatcher`: the Mac's pushed form, and since prd §1132
+    /// See `ConnectPushWatcher`: the Mac's pushed form, and since the phone stopped pushing
     /// a form stacked inside the phone's one sheet. A form at the sheet's
     /// root is `ConnectFormSheet`, which owns the same rule itself.
     func connectPushWatcher(_ destination: BridgeRouter.Destination) -> some View {

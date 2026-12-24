@@ -4,14 +4,14 @@ import Foundation
 /// and what needs you by when.
 ///
 /// The room landed five real shapes (disputes, payouts, churn, dunning,
-/// silence) and led with a plain list of them, which is the §247 gap in its
+/// silence) and led with a plain list of them, which is the gap in its
 /// purest form: a room holding money facts, drawing nothing. This is the head
 /// it was missing.
 ///
 /// ## It spends nothing
 ///
 /// Every fact here is already on the device: rows the bridge landed, their own
-/// `dueAt`, and the balance snapshot `StripeState` keeps behind §216's
+/// `dueAt`, and the balance snapshot `StripeState` keeps behind its
 /// ten-minute window. No request, no new `Thing` field, no CloudKit deploy —
 /// the `CloudflareRunwaySource` contract, and for the same reason: a head that
 /// costs a call is a head that can fail, and a room's lede must not be able to
@@ -25,7 +25,7 @@ import Foundation
 /// and **the array is then discarded** — nothing persists it, and neither
 /// `typicalGap` nor `since` survives. So there is no payment-rate sparkline
 /// available at zero cost, and inventing one from the landed rows would be
-/// worse than none: an individual charge is never a row here by §250's ruling,
+/// worse than none: an individual charge is never a row here by ruling,
 /// so the rows are a biased sample of exactly the events that went WRONG.
 /// A curve drawn off disputes and failures would read as "your revenue" while
 /// plotting your problems.

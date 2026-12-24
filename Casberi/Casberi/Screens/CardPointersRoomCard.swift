@@ -9,7 +9,7 @@ import SwiftUI
 /// the values do not share a unit ("$10 back on $50+" beside "20% off").
 /// Nothing here is added up.
 ///
-/// **And it states nothing the rows below already state.** §487 deleted the
+/// **And it states nothing the rows below already state.** An earlier pass deleted the
 /// first-deadline block (row one, restated a card higher), the card-by-card
 /// tally (a count, which the module doctrine refuses as a thing) and the
 /// undated footnote (now a group header sitting on the rows it describes).
@@ -19,7 +19,7 @@ import SwiftUI
 ///
 /// Holds no `Thing` and no door (liveness corollary 5) — it is handed a
 /// headline and a list of dates, and every row below is its own door. Drawn
-/// through `DSRoomChassis.Head` since prd §745, so §510a's missing card chrome
+/// through `DSRoomChassis.Head`, so the once-missing card chrome
 /// is the template's now and cannot go missing again.
 struct CardPointersRoomCard: View {
     let room: CardPointers.Room

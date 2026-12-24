@@ -38,8 +38,8 @@ extension FeedScreen {
         // (a room's cover, Gmail's "waiting") yield so a feed never stacks two
         // overview cards — the lede's records still ride the rows below.
         //
-        // Live outranks every aggregate (§164's one exception, cashed in by
-        // prd §219): a stream that is ON RIGHT NOW takes the head at frame
+        // Live outranks every aggregate (the one exception, cashed in by
+        // the live-head rule): a stream that is ON RIGHT NOW takes the head at frame
         // size. `thing.isLive` here is the SwiftData liveness guard (COROLLARY
         // 2 — the hero holds this reference across renders and a heal pass can
         // delete under it); `isLive(_:)` is the Twitch broadcast set. Both,
@@ -76,7 +76,7 @@ extension FeedScreen {
         //
         // SCOPED, and the scope is the whole safety of the promotion: this is
         // non-nil only for the two journals, which have no ALARM head. (The
-        // memories room had one too and lost it in prd §832, for §817's reason:
+        // memories room had one too and lost it, for this reason:
         // an anniversary is a claim about the archive, and it was covering the
         // thing that just landed.) Widen it to a room whose head is a dispute
         // deadline or a Safe awaiting your signature and a nostalgia card would
@@ -102,11 +102,11 @@ extension FeedScreen {
             : heads?.sourceHead
         let sourceHead = liveStream == nil && anniversary == nil ? roomHead : nil
         // (The All feed's cross-source "thread" head lived here for one day and
-        // was DELETED, prd §333. It ranked a shared WORD as a subject, so its
+        // was DELETED. It ranked a shared WORD as a subject, so its
         // headline read "Wallet" over a Files row, an x402 blurb containing
         // "wallet flow", and two of the person's own commit messages about
         // building the Apple Wallet bridge. That is the deterministic
-        // co-occurrence card §36c already removed once for manufacturing
+        // co-occurrence card already removed once for manufacturing
         // connections — see `HomeInsightStore`, whose doc says a real version
         // "would be a fresh build, not a revival of this." The All feed leads
         // with the themes treemap again, which claims only what it measures.)
@@ -120,7 +120,7 @@ extension FeedScreen {
             && topicMap == nil
             ? heads?.distribution : nil
         // The art wall (`FeedInsight.mosaic`) and the year heatmap
-        // (`FeedHeatmap`) stood here and were DELETED in prd §832: every room
+        // (`FeedHeatmap`) stood here and were DELETED: every room
         // they led now leads with its newest thing, the one template (user:
         // "we really want that to be our template we use on all screens").
         // The heatmap had a second defect: its label set `heroShown` before
@@ -170,9 +170,9 @@ extension FeedScreen {
         case .photos:
             AnyView(Group {
                 // AN APP'S OWN PAGE KEEPS ITS GRID (user, 2026-10-29: "another
-                // example of a poor page is the photos room"). §1059 deleted
+                // example of a poor page is the photos room"). An earlier change deleted
                 // these arms when Photos and Files folded into Media and Life,
-                // and §1418 then made each app's page reachable again from
+                // and another then made each app's page reachable again from
                 // Library, where it fell to the plain rows. The page draws what
                 // Media draws for them: the newest leads, a day's pictures tile
                 // under its header, a file with no picture stays a row.
@@ -215,12 +215,12 @@ extension FeedScreen {
                 // raw: a scope remembered from a wallet that has since closed its
                 // last position falls back to the feed instead of rendering an
                 // empty page that claims to be a section.
-                // An app pick dims the scopes with nothing for that app (prd
-                // §1078), and a remembered one of them resolves to Home.
+                // An app pick dims the scopes with nothing for that app,
+                // and a remembered one of them resolves to Home.
                 // One address picked keeps Spending lit (amending
-                // §1468): it reads that wallet's own sends and cards.
+                // the earlier scope rule): it reads that wallet's own sends and cards.
                 // Markets is no account's, so a pick leaves it as it is and it
-                // stays lit (amending §1498 item 4).
+                // stays lit.
                 let inert: Set<WalletSection> = seatPicked
                     ? walletInertSections(visible: visible, upcoming: upcoming)
                     : []
@@ -233,7 +233,7 @@ extension FeedScreen {
                 // cards, so on a busy wallet the one thing a wallet app gets opened
                 // for was two screens down." In `.activity` they are no longer two
                 // screens down — they are the next thing on the page — so leading
-                // with three of them and then repeating them below is §208's own
+                // with three of them and then repeating them below is a breach of
                 // "never say one thing twice", committed by the fix for it.
                 //
                 // Every other scope KEEPS them, and that is the half worth stating:
@@ -243,7 +243,7 @@ extension FeedScreen {
                 // HOME'S LIST IS THE LAST FEW MOVES. Every scope is one
                 // drawing and one list; Home's list is these three rows, so they
                 // draw here and nowhere else. In `.activity` the full stream is
-                // directly below and repeating three of it at the top is §208's own
+                // directly below and repeating three of it at the top is a breach of
                 // "never say one thing twice"; in every other scope the room is
                 // answering a different question entirely.
 
@@ -261,12 +261,12 @@ extension FeedScreen {
                 // at once, and it makes the structure honest rather than merely
                 // shorter: **the crown and its chart belong to no scope.** They are
                 // the room's identity, so they sit ABOVE the control that scopes
-                // everything else, and §482's "crown and holdings are one reading"
+                // everything else, and "crown and holdings are one reading"
                 // now holds by construction instead of by ordering things carefully.
                 //
                 // KNOWN, and the next thing to fix rather than something to pretend
                 // is solved: a control inside the scroll scrolls away, which is
-                // §357's own complaint one level down — a scope control you cannot
+                // the very complaint one level down — a scope control you cannot
                 // reach while deep in the rows it scopes. The answer is a pinned
                 // `Section` header (those stick in a plain `List` for free), not a
                 // return to `safeAreaInset`.
@@ -275,7 +275,7 @@ extension FeedScreen {
                 // steps into the same slot, so the room always opens on a figure
                 // and the toggle always sits between that figure and its list.
                 // **THE BAR MUST LAND IN THE SAME PLACE ON EVERY SCOPE** (user
-                // ruling, prd §483: *"this bar of avatars and toggles below it
+                // ruling: *"this bar of avatars and toggles below it
                 // should be in a fixed position on each page, it should not
                 // move"*). The only way that is true is if everything ABOVE it is
                 // one height — so the visual slot is fixed rather than fitted, and
@@ -319,14 +319,14 @@ extension FeedScreen {
                 // The headers themselves are gone rather than kept inside their
                 // scopes, because the chrome says the same words in the same place
                 // — the scope's own row on Home, its own title inside it —
-                // and two of them would be §208's rule broken by the very pass
+                // and two of them would be the say-it-once rule broken by the very pass
                 // that cites it. They come back the day a scope holds two unlike
                 // kinds of thing.
                 switch section {
                 case .home:
-                    // **HOME'S LIST IS THE ACTIVITY, AND ONLY WHAT HAPPENED (prd
-                    // §1039).** Home drew nothing under the chrome since
-                    // §747 — its list was the Overview rows, the tiles said twice
+                    // **HOME'S LIST IS THE ACTIVITY, AND ONLY WHAT HAPPENED.**
+                    // Home drew nothing under the chrome since
+                    // the tiles change — its list was the Overview rows, the tiles said twice
                     // — and the moves lived one tile over, under Activity. The
                     // Activity tile is deleted and its list is Home's: the moves
                     // under the feed's day headers, then the door to all of
@@ -348,8 +348,8 @@ extension FeedScreen {
                     if walletOnFollowing { walletFollowingPage }
                     walletSeatItemRows(all)
                     // Home is the balance and its doors. The
-                    // three places' rows and On its way (prd
-                    // §1787) are gone from it: Holdings lists both.
+                    // three places' rows and On its way
+                    // are gone from it: Holdings lists both.
                     walletHomeDoors(upcoming: upcoming)
                 case .activity:
                     walletActivitySections(all, nextEventID: nextEventID)
@@ -421,7 +421,7 @@ extension FeedScreen {
                     // inline. Scoped to `.social` — every other shape's `visible`
                     // passes through untouched.
                     // (The merged Social and Media rooms draw their own
-                    // sections since prd §1086 and §1204.)
+                    // sections.)
                     let rows = visible
                     let (roomThings, threadReplies): ([Thing], [String: [Thing]]) = (rows, [:])
                     // Live-first in a source's own room (2026-07-21): a stream
@@ -444,11 +444,11 @@ extension FeedScreen {
     /// **THE LEAD SLOT, HELD WHEN THERE IS NOTHING TO COVER.**
     ///
     /// A room whose tiles stand over an EMPTY list had nothing above them, so
-    /// the tiles landed at the top of the screen — the one thing §752 bans
-    /// outright, and the half of §841 that pass did not finish: it gave the
+    /// the tiles landed at the top of the screen — the one thing banned
+    /// outright, and the half of the work that pass did not finish: it gave the
     /// Chat tile a thread to sit under and left All with nothing to sit under
     /// when the room holds no rows. Reported on Bankr's room the day after
-    /// §845 finally made that room reachable with zero conversations in it.
+    /// a change finally made that room reachable with zero conversations in it.
     ///
     /// So the room's own empty state holds the lead instead — the rows that
     /// would fill it, drawn empty — in `FeedLedeCard`'s exact
@@ -459,7 +459,7 @@ extension FeedScreen {
     ///
     /// **Only over an empty list.** A room with rows but nothing coverable —
     /// every row of its newest day declines the cover — keeps its lead
-    /// unheld, because an empty state over a full list is the §83 lie. The
+    /// unheld, because an empty state over a full list is a lie. The
     /// honest fix for that case is a cover, not a skeleton.
     func emptyLeadRow(headline: Text, words: Text, note: Text? = nil,
                               figure: DSSkeleton.Figure? = nil, bare: Bool = false) -> some View {
@@ -479,7 +479,7 @@ extension FeedScreen {
     /// X's and Instagram's rooms draw a picture grid above their days, and a
     /// grid used to decline the cover — so the room led with a wall of
     /// photographs, never with what just arrived. Here the cover is chosen over
-    /// the WHOLE room (`ledeThingID`, §389's positional rule: the newest
+    /// the WHOLE room (`ledeThingID`, the positional rule: the newest
     /// coverable thing) and lifted out before the grid and the days are split,
     /// so it draws once, first. `SocialRoom.leadsWithNewest` names these rooms.
     private func newestLead(_ visible: [Thing], heroShown: Bool) -> (cover: Thing?, rest: [Thing]) {
@@ -499,8 +499,8 @@ extension FeedScreen {
         }
     }
 
-    /// The groups with the covered thing lifted out, so it draws once (prd
-    /// §763) — for a room that draws its cover by hand because something
+    /// The groups with the covered thing lifted out, so it draws once
+    /// — for a room that draws its cover by hand because something
     /// (tiles, a waiting section) must stand between the cover and the days.
     /// A day named in `keeping` stays though the cover was its only thing:
     /// it still has rows of another kind (Day's renewals).
@@ -519,7 +519,7 @@ extension FeedScreen {
     /// rooms folded into their categories.
     ///
     /// THE LEAD SLOT is held wherever the tiles stand: without it the
-    /// tiles sat at the top of the screen — §752's one outright ban — on any
+    /// tiles sat at the top of the screen — the one outright ban — on any
     /// room emptied by its own pick.
     @ViewBuilder
     func standaloneLead<Scope: DSTileScope>(
@@ -559,7 +559,7 @@ extension FeedScreen {
 
     /// A SOURCE room's day grouping, memoized (PERF 2026-08-01).
     ///
-    /// The All room's grouping has been memoized since §258; every OTHER room
+    /// The All room's grouping has long been memoized; every OTHER room
     /// recomputed `chronoGroups` from scratch on each body evaluation, and every
     /// mounted page re-evaluates whenever `filter.source` changes — i.e. on
     /// every swipe. Measured with `sample` (the only instrument here that sees
@@ -641,9 +641,9 @@ extension FeedScreen {
         return all.first(where: { $0.capturedAt <= newSince })?.id
     }
 
-    /// A source's own head card (prd §298 onward), for its room — and, since
+    /// A source's own head card, for its room — and, since
     /// the Wallet folded its apps in, for the Wallet's box when the menu picks
-    /// one of them (the precedent §1049 set for Work's Stripe).
+    /// one of them (the precedent set for Work's Stripe).
     /// Each card holds no `Thing` — it hands back its own value and the lookup
     /// happens HERE, against the live corpus, in the view that owns the sheet.
     @ViewBuilder
@@ -669,7 +669,7 @@ extension FeedScreen {
                 openBySourceRef(retry.id, in: visible)
             }
         case .cardPointers(let room):
-            // No callback since §487: the head stopped naming a single
+            // No callback: the head stopped naming a single
             // offer, so it has nothing to open — every offer is its own
             // row a scroll below, and each of those is its own door.
             CardPointersRoomCard(room: room)
@@ -682,7 +682,7 @@ extension FeedScreen {
             } onBrowse: {
                 // A step, not a connect act, so it rises as the one
                 // sheet on the phone and pushes on the Mac. Straight to
-                // the directory, never via the connect screen: §234's ruling is
+                // the directory, never via the connect screen: the ruling is
                 // that a browse is mounted by the room, and routing through the
                 // setup screen made reading the list a trip into the catalog
                 // plus a second tap.
@@ -701,8 +701,8 @@ extension FeedScreen {
             CardSpendRoomCard(room: room, seat: seat) { currency in
                 // A currency owns many spends, so the honest landing is
                 // its most recent one — and it must be a SPEND, asked
-                // through the same rule the head composed with (prd
-                // §868). Matching on `priceCurrency` alone was right
+                // through the same rule the head composed with.
+                // Matching on `priceCurrency` alone was right
                 // only by coincidence: ether.fi's room also holds
                 // unstake and risk rows, and none of them happens to
                 // carry a currency today.

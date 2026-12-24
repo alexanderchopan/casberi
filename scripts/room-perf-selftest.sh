@@ -9,7 +9,7 @@
 #   A. THE ROOM HEAD IS MEMOISED (`FeedScreen.headMemo` / `heads` / the
 #      `.task(id: headKey)`). The head chain used to be derived inline in
 #      `shapedSections`, i.e. once per body evaluation over the room's whole
-#      contents — and since §265 made a room change a REMOUNT, every swipe paid
+#      contents — and since the swipe ruling made a room change a REMOUNT, every swipe paid
 #      it from zero inside the slide's own frames.
 #
 #      The condition: nothing in `RoomHeads` may hold a `Thing`. A cached model
@@ -25,11 +25,11 @@
 #
 #      The condition: the head must never be computed while the bound is set.
 #      Break it and the room draws "your loudest year" over the newest 150
-#      posts — the §83 fake status the 2026-08-14 ruling refuses, reintroduced
+#      posts — a fake status the 2026-08-14 ruling refuses, reintroduced
 #      by the very change that was careful not to.
 #
-#   C. THE AGENT'S RISE MORPHS A SHAPE, NEVER THE CONTENT (2026-08-22,
-#      prd §445). `matchedGeometryEffect` matches SIZE. Paired with the
+#   C. THE AGENT'S RISE MORPHS A SHAPE, NEVER THE CONTENT (2026-08-22).
+#      `matchedGeometryEffect` matches SIZE. Paired with the
 #      composer's content container it proposed the agent bar's capsule to the
 #      whole risen surface, so every frame of the rise laid the brief's entire
 #      document out at an interpolating size on the main actor — a full layout
@@ -218,13 +218,13 @@ check "recomputeHeads takes its base whole" \
 # A7. The key covers every scope the head describes. A head that survived a
 #     scope change would be a card about rows no longer on screen.
 head_key="$(perl -0777 -ne 'print $1 if /var headIdentity: String \{(.*?)\n    \}/s' "$FEED_STRIPPED")"
-# `x402Lane` was one of these until 2026-09-06 and `readingScope` until prd
-# §723; both were per-room view filters, and both were deleted with the control
+# `x402Lane` was one of these until 2026-09-06 and `readingScope` until
+# the boards were ruled out; both were per-room view filters, and both were deleted with the control
 # that set them. No per-room filter survives, so this list is the shell-held
 # scopes plus the revision.
 #
 # `chrome.refreshPulse` was this list's bridge-state term until 2026-09-08
-# (prd §655 amendment). The pulse was doing two unrelated jobs — it deals the
+# (a later amendment). The pulse was doing two unrelated jobs — it deals the
 # rain AND it was the term this memo recomputed on — so six sites that only
 # changed a LIST had to bump it, and each dealt a shower as a side effect. The
 # jobs are two counters now: `roomRevision` moves the head and draws nothing,
@@ -244,7 +244,7 @@ done
 # head, which is the recompute-on-a-gesture cost this memo exists to avoid,
 # and it would do it silently — the screen stays correct, only slower.
 if print -r -- "$head_key" | grep -qF -- 'refreshPulse'; then
-  fail "headIdentity keys on refreshPulse again (prd §655 amendment: the rain counter is not the head's)"
+  fail "headIdentity keys on refreshPulse again (the rain counter is not the head's)"
 else
   ok "headIdentity does not key on the rain counter"
 fi
@@ -400,7 +400,7 @@ fi
 #     dock's own hold on the lift.
 # THE FEED'S CAP DOES NOT APPLY TO THE DOCK (2026-09-13 — user: "the
 # dock sometimes freezes when scrolling back and forth"). `stillnessCapMs` is
-# §83's trade for a person reading the ROOM, who can see its head go stale;
+# the honesty trade for a person reading the ROOM, who can see its head go stale;
 # a person flicking the dock can see nothing of the kind, and at three
 # seconds of back-and-forth the 1,200-row build landed under the strip. The
 # dock holds the lift until its flick is over; only a stuck flag bounds it.
@@ -453,7 +453,7 @@ if [[ -f "$CHIPS" ]]; then
   # other half is DELETED too, so the flick is the whole fact.
   check "the dock flag is the flick, and only the flick (the scrub is gone)" \
         "$CHIPS" 'let busy = viewport\.moving$' yes
-  # §725 review: a strip that leaves mid-flick clears its flag, as the feed's
+  # Review: a strip that leaves mid-flick clears its flag, as the feed's
   # observer does — a stuck dock flag would hold every waiter for the cap.
   checkm "the dock flag is cleared when the strip leaves" \
          "$CHIPS" '\.onDisappear \{\s*if viewport\.moving \{ viewport\.moving = false; publishDockBusy\(\) \}' yes
@@ -491,7 +491,7 @@ checkm "the row's verbs are derived when the menu rises, not when the row builds
 checkm "nothing in the menu builder derives verbs inline" \
        "$FEED" '\.contextMenu \{[^}]*VerbDerivation\.verbs' no
 # "the resting look is not captured while the feed is moving" is
-# retired with the capture itself — see the §898 negative above.
+# retired with the capture itself — see the swipe ground's negative above.
 
 # ------------------------------------------------------------ the instrument
 
@@ -531,7 +531,7 @@ fi
 #
 # The 2026-08-14 ruling refused a `fetchLimit` on a source room because
 # `sourceHead` composed from `visible` — so a bound made "your loudest year"
-# describe the newest N posts, the §83 fake status. §600 takes the bound and
+# describe the newest N posts, the fake status. A later change takes the bound and
 # keeps the ruling by SEPARATING THE TWO READERS: the list is bounded, and the
 # head reads the whole room through `fullRoomRows`.
 #
@@ -543,7 +543,7 @@ fi
 check "the source room's query carries the permanent ceiling" \
       "$FEED" 'd\.fetchLimit = min\(Self\.sourceRoomFetchLimit, rowBudget \?\? \.max\)' yes
 
-# D2. The head does NOT read that bounded list. This is the §83 condition, and
+# D2. The head does NOT read that bounded list. This is the honesty condition, and
 #     it is the whole reason the bound is allowed to exist.
 heads_body="$(perl -0777 -ne 'print $1 if /func recomputeHeads\(\) \{(.*?)\n    \}/s' "$FEED_STRIPPED")"
 if print -r -- "$heads_body" | grep -Eq 'fullRoomRows\(fallback:'; then
@@ -554,8 +554,8 @@ fi
 # …and nothing in it may take `visible` as the head's base any more. Negative,
 # so read from the stripped copy — this file documents the change by naming the
 # expression it no longer uses.
-# The pattern names the BASE. A bare `= visible\b` also matches §600's own
-# `let onScreen = visible.live`, which is only fullRoomRows' fallback (§723
+# The pattern names the BASE. A bare `= visible\b` also matches the bounded list's own
+# `let onScreen = visible.live`, which is only fullRoomRows' fallback (a later pass
 # widened it, unrun — no zsh on that machine).
 if print -r -- "$heads_body" | grep -Eq '(base|rows) = visible\b'; then
   fail "recomputeHeads still takes 'visible' as the head's base (the bound would truncate the head)"
@@ -563,7 +563,7 @@ else
   ok "recomputeHeads takes its base from fullRoomRows alone"
 fi
 
-# D3. The full read is genuinely full. A `fetchLimit` here re-introduces §83
+# D3. The full read is genuinely full. A `fetchLimit` here re-introduces the fake status
 #     through the back door; `propertiesToFetch` re-introduces the iOS 18.6
 #     empty-room defect on a PREDICATED fetch, which is the worst bug this app
 #     has shipped recently.
@@ -581,7 +581,7 @@ else
   else
     ok "fullRoomRows carries no propertiesToFetch"
   fi
-  # D4. It can never make the head WORSE than before §600. If this device is one
+  # D4. It can never make the head WORSE than before the split. If this device is one
   #     where `$0.source == source` disagrees with a plain fetch, the read comes
   #     back short — and without this the room's every reading is deleted.
   if print -r -- "$full_body" | grep -Eq 'full\.count >= fallback\.count \? full : fallback'; then
@@ -597,14 +597,14 @@ check "reachedFetchCeiling covers source rooms" \
 
 # D6. The per-source staleness net compares against the SAME ceiling the query
 #     carries. Uncapped, every bulk-import room is a permanent mismatch and runs
-#     the recovery fetch on every foreground — the exact cost §600 removed,
+#     the recovery fetch on every foreground — the exact cost the split removed,
 #     arriving through the safety net instead of through the list, invisibly.
 check "the per-source staleness net caps its comparison at the room's ceiling" \
       "$FEED" 'min\(rawCount, Self\.sourceRoomFetchLimit\) != things\.count' yes
 
 # D7. The swipe suppression must not swallow Reduce Motion. `instant` and
 #     `reduceMotion` both mean "arrive at rest", and replacing one with the
-#     other would restore the §299 accessibility gap this modifier already had
+#     other would restore the accessibility gap this modifier already had
 #     once.
 entrance_body="$(perl -0777 -ne 'print $1 if /private func reveal\(\) \{(.*?)\n    \}/s' "$FEED_STRIPPED")"
 if print -r -- "$entrance_body" | grep -Eq 'guard !reduceMotion, !instant else'; then
@@ -660,7 +660,7 @@ mutate() {  # mutate <description> <which: feed|main> <perl-expression>
   perl -0777 -i -pe "$expr" "$tgt"
   # A MUTATION THAT CHANGED NOTHING IS NOT A PASSING MUTATION (2026-09-06).
   #
-  # This is the one gap that let a real regression through here. §623 put a
+  # This is the one gap that let a real regression through here. A later change put a
   # `#if DEBUG` log line between the two lines the per-source net's mutation
   # anchored on, so its regex matched nothing, the mutant was byte-identical
   # to the shipped file, the checks passed against it — and the run reported
@@ -723,7 +723,7 @@ checkm "the matched view is a shape fill, not the risen surface" \
 #     phone hides them behind the display's own mask; the other two surfaces
 #     this app ships on do not.
 #
-#     AMENDED 2026-09-02, not loosened. §577b made this ground the
+#     AMENDED 2026-09-02, not loosened. A later change made this ground the
 #     ask surface's TINT while a keyed job runs — `(chrome.askOnTint ? DS.tint
 #     : DS.page)` — because a `.background` inside the composer is laid out
 #     within the agent layer's safe-area insets and could never reach the
@@ -740,8 +740,8 @@ checkm "a flat ground still sits under the matched shape" \
 
 # C5. THERE IS NO BOTTOM FADE, and this check is INVERTED.
 #
-#     It used to demand one: §445 gave the brief's document a gradient into the
-#     chrome so the edge was a dissolve rather than a hard clip. §581b deleted
+#     It used to demand one: the rise fix gave the brief's document a gradient into the
+#     chrome so the edge was a dissolve rather than a hard clip. A later ruling deleted
 #     it FROM A DEVICE REPORT — the fade painted `DS.page` over the last 40pt
 #     of the paper, and the last 40pt is where the newest sentence sits, so the
 #     line you most want to read was the one being dimmed. A fade earns its
@@ -750,8 +750,8 @@ checkm "a flat ground still sits under the matched shape" \
 #
 #     The guard was not updated with the ruling, so it has been RED on the tree
 #     since 2026-09-03 — asserting a treatment a later ruling deliberately
-#     removed. Inverted rather than deleted, exactly as §583's tear assertions
-#     were: §445 is still in the ledger arguing for the gradient, and a fade is
+#     removed. Inverted rather than deleted, exactly as the receipt paper's tear assertions
+#     were: an old ruling is still on record arguing for the gradient, and a fade is
 #     easy to re-add by someone reading that entry and not this one.
 checkm "the bottom fade stays gone" \
        "$COMPOSER" 'LinearGradient\(colors: \[DS\.page\.opacity\(0\), DS\.page\]' no
@@ -781,7 +781,7 @@ mutate "the head task stops declining on a bound room"  feed \
 # each is one line that reads as redundant.
 mutate "the All-room staleness net stops declining on a bound room"  feed \
   's/guard rowBudget == nil else \{ return \}\n            let cappedRaw/let cappedRaw/' || mfails=$((mfails + 1))
-# The gap between the guard and `if things.isEmpty` is no longer empty (§623
+# The gap between the guard and `if things.isEmpty` is no longer empty (a later change
 # put a `#if DEBUG` roomNet| log in it), so this mutation has to delete the
 # guard line ACROSS that gap rather than assume adjacency. It stopped being a
 # mutation at all when the gap appeared — it matched nothing, changed nothing,
@@ -814,7 +814,7 @@ mutate "the source room stops honouring rowBudget"  feed \
   || mfails=$((mfails + 1))
 mutate "the budget is never released"  main 's/        swipeRowBudget = nil\n//' || mfails=$((mfails + 1))
 
-# B7 (prd §658 amendment, 2026-09-09). Each of these is build-green and renders
+# B7 (an amendment, 2026-09-09). Each of these is build-green and renders
 # a room that arrives correctly — three seconds late, with its biggest build
 # landing under the next gesture, which is how it was reported.
 mutate "the lift stops waiting on the dock in hand"  main \
@@ -824,7 +824,7 @@ mutate "the lift stops waiting on the dock in hand"  main \
 mutate "the dock's hold on the lift is capped at the feed's three seconds"  main \
   's/while chrome\.dockBusy \|\| \(chrome\.scrolling && waited < Self\.stillnessCapMs\),/while chrome.scrolling || chrome.dockBusy, waited < Self.stillnessCapMs,/' || mfails=$((mfails + 1))
 # the capture is deleted with its reader. These two put a window
-# snapshot back — the one thing left for the §898 negative to refuse — one as
+# snapshot back — the one thing left for the swipe ground's negative to refuse — one as
 # the old capture call, one as a bare `drawHierarchy` under another name.
 mutate "a resting snapshot capture comes back"  main \
   's/    private func dragMove\(_ t: CGFloat\) \{\n/    private func dragMove(_ t: CGFloat) {\n        RoomSnapshots.capture(source: filter.source, frame: chrome.pagerFrame)\n/' || mfails=$((mfails + 1))
@@ -837,7 +837,7 @@ mutate "the gate's cap shrinks back to a hand's length"  gate \
 mutate "a room change no longer clears the scroll flag (it sticks for every later room)"  main \
   's/\n        chrome\.scrolling = false\n//' || mfails=$((mfails + 1))
 # Deletes the SCROLL CLAUSE, not the whole `.onDisappear`. It used to take the
-# modifier entire, which stopped changing anything the moment prd §866 added a
+# modifier entire, which stopped changing anything the moment a later change added a
 # second clause (`FeedSeam.set(dragging: false)`) inside it — so from that
 # commit on this mutation reported nothing and tested the shipped code. Caught
 # by its own STALE MUTATION report the next time the file was verified, which
@@ -867,7 +867,7 @@ mutate "the menu derives its verbs per row build again"  feed \
 # cost the bound was added to remove.
 mutate "the head reads the bounded list again"  feed \
   's/let base = fullRoomRows\(fallback: onScreen\)/let base = onScreen/' || mfails=$((mfails + 1))
-mutate "the whole-room read is itself bounded (§83 through the back door)"  feed \
+mutate "the whole-room read is itself bounded (a fake status through the back door)"  feed \
   's/        let d = FetchDescriptor<Thing>\(\n            predicate/        var d = FetchDescriptor<Thing>(\n            predicate/; s/(\n        guard let raw = try\? modelContext\.fetch\(d\) else \{ return fallback \})/\n        d.fetchLimit = Self.sourceRoomFetchLimit$1/' \
   || mfails=$((mfails + 1))
 mutate "the whole-room read loses its never-fewer-rows guard"  feed \

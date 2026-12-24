@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import AVFoundation
 
-/// A TRACK, A VIDEO OR AN EPISODE LEADS WITH ITSELF (amends §1398's
+/// A TRACK, A VIDEO OR AN EPISODE LEADS WITH ITSELF (amends the
 /// centred head for media): the medium's own shape is the head. A video's
 /// frame stands edge to edge at the top and plays there; an episode's show
 /// art sits beside the show,

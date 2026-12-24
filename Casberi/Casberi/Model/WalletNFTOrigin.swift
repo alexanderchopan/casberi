@@ -34,7 +34,7 @@ import Foundation
 ///
 /// ## Why NOT a dollar floor, which is the obvious idea
 ///
-/// §387 already ruled it out for the shelf — *"a floor is a bid on the thinnest
+/// The app already ruled it out for the shelf — *"a floor is a bid on the thinnest
 /// book in this app, it moves without you, and it would be a number people
 /// believe beside art somebody keeps for reasons that aren't the
 /// number."* Two more reasons are specific to the event list:
@@ -141,7 +141,7 @@ enum WalletNFTOrigin {
         // All three can only ever ADD a row, never remove one, so the direction
         // is the safe one.
 
-        // 3. A PICK OVERRIDES THE VENDOR'S GUESS — §387's own words, applied to
+        // 3. A PICK OVERRIDES THE VENDOR'S GUESS — the pick ruling's own words, applied to
         //    the feed rather than the shelf. Honouring `isSpam` over a
         //    collection somebody explicitly chose would silently drop the
         //    arrivals of the one collection they told us they care about.

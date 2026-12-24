@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The price object, drawn (prd §369 amendment, 2026-08-16) — the hero a
+/// The price object, drawn (2026-08-16) — the hero a
 /// watched token or stock never had.
 ///
 /// **One object, and the chart is its evidence.** The order here is the whole
@@ -95,10 +95,10 @@ struct PriceObjectCard<Evidence: View>: View {
                 .frame(height: 150)
                 .frame(maxWidth: .infinity, alignment: .top)
         }
-        // INK, for the same reason the pour above it is (prd §542,
+        // INK, for the same reason the pour above it is (
         // 2026-08-31, user: "i think in the token rooms sheets we have that
         // gray" — this card, named). `DS.surfaceRaised` stood here, which is
-        // the gray every paper in the app wore until §542 and this is a
+        // the gray every paper in the app wore until paper became ink, and this is a
         // paper: pour, clipped silhouette, `raisedShadow`. It reads on the
         // ink ground by its pour and its shadow, not by a tonal step.
         .background(DSGroundFill())

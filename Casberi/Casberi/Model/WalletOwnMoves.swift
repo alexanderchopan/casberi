@@ -35,7 +35,7 @@ enum WalletOwnMoves {
         let link: String?
         let at: Date
         /// A bank account's name (`Thing.authorHandle` on a SimpleFIN row,
-        /// prd §2039): a bank leg has no address, so it pairs on this.
+        /// ruled): a bank leg has no address, so it pairs on this.
         var account: String? = nil
         /// A shop's charge or refund (`SimpleFINShape.isShopCharge`): never
         /// one half of your own transfer.

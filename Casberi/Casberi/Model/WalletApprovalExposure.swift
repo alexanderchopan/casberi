@@ -2,7 +2,7 @@ import Foundation
 
 /// WHAT SOMEONE ELSE CAN STILL MOVE (2026-08-03).
 ///
-/// The room has listed approvals since §196 — as rows, and as a tray notice
+/// The room has listed approvals — as rows, and as a tray notice
 /// counting them. Neither answers the only question an approval actually
 /// raises: **which one do I revoke first?** A count can't, because approvals
 /// aren't equal; an unlimited USDC grant to a contract nobody can name is not

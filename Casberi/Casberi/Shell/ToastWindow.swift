@@ -6,7 +6,7 @@ import UIKit
 /// A SwiftUI `.sheet` is presented above that whole tree, so a flash raised
 /// from inside any sheet or tray — a failure, "Address copied", an Undo —
 /// drew UNDER it and nobody saw it (measured 2026-10-20 in the Move tray,
-/// §1442c, where every message vanished).
+/// where every message vanished).
 ///
 /// So the toast lives in its own clear window per scene, one level above the
 /// app's window and below `PrivacyCover`'s (`.alert + 1`): above the root

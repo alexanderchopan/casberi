@@ -482,10 +482,10 @@ enum KeptAskComposers {
     /// the day they expired.
     ///
     /// Scoped to DEADLINES, never to calendar events. An event's start rides
-    /// `capturedAt`, and folding those in here would rebuild the lane §101 cut
+    /// `capturedAt`, and folding those in here would rebuild the lane already cut
     /// back for making the feed "something it isn't" — a person who sees their
     /// whole day in Casberi stops opening their calendar. A chip you ask beats a
-    /// card that announces, which is also why this is the surface the §131
+    /// card that announces, which is also why this is the surface the earlier
     /// settlement points at.
     ///
     /// Unlike `overdue` this is NOT restricted to Reminders/Todoist: any bridge
@@ -875,7 +875,7 @@ enum KeptAskComposers {
     }
 
     /// What an imported room HOLDS, for the sources whose whole corpus arrived
-    /// at once (2026-08-05, prd §280 amendment).
+    /// at once (2026-08-05, an amendment).
     ///
     /// The shape follows from what the question can honestly mean here. "How's
     /// my X?" over an archive is not a question about this week — there is no
@@ -983,7 +983,7 @@ enum KeptAskComposers {
     /// draw the identical bar strip.
     ///
     /// THE ARITHMETIC IS NOT NEW and is deliberately not re-derived here.
-    /// `AgentPanelFigures.dial` has placed marks on this clock since §339 and is
+    /// `AgentPanelFigures.dial` already places marks on this clock and is
     /// covered by `agent-panel-selftest`; this hands it the rows and serialises
     /// what comes back. The figure lost its only home when the agent panel was
     /// deleted — this is where it lives now.
@@ -1101,7 +1101,7 @@ enum KeptAskComposers {
     /// live, sized by how many live there. nil under 6 hits or 2 sources (one
     /// cell is a title, and a map over a handful is noise). Mode "source" so
     /// each cell wears its bridge's own mark; a cell tap stays in the agent
-    /// (`GenTagMap`'s §225 route — it asks the source's own recap). The
+    /// (`GenTagMap`'s route — it asks the source's own recap). The
     /// subline is the span of YEARS the matches cover, the one fact neither
     /// the rows nor the count can show at a glance — `String(min)`, never a
     /// grouped interpolation (a year printed as "2,019" is a quantity).
@@ -1169,8 +1169,8 @@ enum KeptAskComposers {
 
     // MARK: - Where the money went
 
-    /// The money's LIFECYCLE across the four wallet-riding seats (2026-08-05,
-    /// prd §311) — in through Peer, out through the cards, shielded in 0xBow,
+    /// The money's LIFECYCLE across the four wallet-riding seats (2026-08-05)
+    /// — in through Peer, out through the cards, shielded in 0xBow,
     /// coming back through ether.fi's unstake queue.
     ///
     /// THE READ ONLY A CORPUS CAN MAKE, and the reason is structural rather
@@ -1185,7 +1185,7 @@ enum KeptAskComposers {
     /// model, no new field. Every leg reads `priceValue` where it has one and
     /// COUNTS where it doesn't, because these rows settle in different tokens
     /// and summing across them to make one number would be exactly the quiet
-    /// arithmetic §83 bans.
+    /// arithmetic the honesty rule bans.
     private static func moneyFlow(_ things: [Thing]) -> Result? {
         struct Leg { let title: String; let rows: [Thing] }
         func rows(_ source: String) -> [Thing] {

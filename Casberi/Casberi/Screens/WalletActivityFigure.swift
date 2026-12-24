@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// **ACTIVITY'S BOX: WHAT WENT OUT AND WHAT CAME IN (retiring
-/// §1480 item 3's count).** "27 transactions this month" said how busy the
+/// the transaction count).** "27 transactions this month" said how busy the
 /// money was, never how much moved, over a month of empty bars on the 2nd.
 /// The box leads with the window's money out and in, the line says it
 /// against the last window to the same point and keeps the count.

@@ -383,8 +383,8 @@ enum PrivyHomeFeed {
         "\(value.formatted(.number.precision(.significantDigits(1...4)))) \(symbol)"
     }
 
-    /// "Received 0.1 ETH from Uniswap" when the other side has a name (prd
-    /// §912); the bare verb when it does not — a title never wears raw hex.
+    /// "Received 0.1 ETH from Uniswap" when the other side has a name;
+    /// the bare verb when it does not — a title never wears raw hex.
     /// `who` is resolved by the caller (`WalletIngest.knownLabel`), because
     /// this file is compiled alone by its harness and names no wallet code.
     static func txTitle(received: Bool, value: Double, symbol: String, who: String? = nil) -> String {
@@ -411,7 +411,7 @@ enum PrivyHomeFeed {
     /// the same"). Apps carried the deleted Home tile's meaning — the whole
     /// room — so with transfers newest it drew the same list Activity did.
     /// Activity is offered only once something has moved: a tile over nothing
-    /// is §83's dead control.
+    /// is a dead control.
     enum Section: String, CaseIterable, Identifiable, Sendable {
         case apps, activity
         var id: String { rawValue }
@@ -490,7 +490,7 @@ enum PrivyHomeFeed {
     /// A funded or recent app's balance is re-read at most this often.
     static let activeReadEvery: TimeInterval = 6 * 3_600
     /// Everything else: once a week. 117 empty wallets must not cost 117
-    /// Zerion calls a window (§216's shared allowance).
+    /// Zerion calls a window (the shared allowance).
     static let quietReadEvery: TimeInterval = 7 * 86_400
     /// The most balance reads one sweep spends, so a first sync spreads.
     static let readsPerPass = 30

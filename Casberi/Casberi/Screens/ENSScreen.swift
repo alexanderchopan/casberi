@@ -25,7 +25,7 @@ struct ENSScreen: View {
     /// Names the wallet already found and this seat doesn't follow yet.
     @State private var suggestions: [String] = []
     /// The readings behind each row's standing line. Read from `ENSState`
-    /// rather than parsed back out of a row's title (prd §363's rule).
+    /// rather than parsed back out of a row's title.
     @State private var readings: [String: ENSState.Reading] = [:]
     @FocusState private var fieldFocused: Bool
 
@@ -33,7 +33,7 @@ struct ENSScreen: View {
     /// this seat can stand behind, which is what arms the verb. The field
     /// accepts a bare label and an `app.ens.domains` link, so the normalized
     /// form is also what the preview line shows: the app showing its working
-    /// before you commit (§511's own reason for the address preview).
+    /// before you commit (the same reason as the address preview).
     private var candidate: String? { ENSName.normalized(field) }
 
     /// The page's one presentation (`AccountPage.sheet`).

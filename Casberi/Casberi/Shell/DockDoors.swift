@@ -1,20 +1,20 @@
 import SwiftUI
 
 /// The dock's leading seat: your face (2026-09-11) — which opens
-/// your ACCOUNTS since prd §796 (2026-09-17); Settings is a door in that
+/// your ACCOUNTS (2026-09-17); Settings is a door in that
 /// screen's head row.
 ///
-/// **This seat held two doors for a few hours.** §697 deleted the octopus
+/// **This seat held two doors for a few hours.** One change deleted the octopus
 /// and stood the face and the catalogue grid here as one glass cluster; the
 /// same day the user asked for the grid to go (*"have the app icon not be
 /// fixed on the tab bar. only make the avatar be fixed"*). The reasoning
 /// holds on its own: the face is the one mark in the dock that is about YOU,
 /// and it is the seat that has to survive into a pushed room, a bridge form
-/// and Settings itself (§357's rule, from the other direction — none of
+/// and Settings itself (the pinned-chrome rule, from the other direction — none of
 /// which the strip's `safeAreaInset` survives).
 ///
-/// **And it holds ONE door again (2026-09-17).** §700 sent the
-/// grid to the strip's tail rather than deleting it, and §793 gave it a word
+/// **And it holds ONE door again (2026-09-17).** One change sent the
+/// grid to the strip's tail rather than deleting it, and a later one gave it a word
 /// ("Accounts") — by which point the face opened that same screen and
 /// the dock carried two doors to it, one of them a tile among the places
 /// that is not a place. The tail tile is deleted; this seat is the door.
@@ -45,7 +45,7 @@ struct DockDoors: View {
                    onBack: onBack,
                    lit: false,
                    name: String(localized: "Feed"))
-            // The capture flight lands on THIS seat since prd §930 — the
+            // The capture flight lands on THIS seat now — the
             // door to Home, now that the "All" chip that used to publish the
             // target is a row of the tray. Same write the chip made.
             .background {

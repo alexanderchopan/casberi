@@ -129,7 +129,7 @@ check("kept, circles become boxes and empty items go",
       NoteChecklist.stored("Shop\n\(o)milk\n\(o)\n\(o)eggs") == "Shop\n- [ ] milk\n- [ ] eggs")
 check("a list's first item names the note without its box", NoteChecklist.plain("- [ ] milk") == "milk")
 
-print("Editing a kept list (prd §981's edit path)")
+print("Editing a kept list (the note edit path)")
 let d = NoteChecklist.doneEditorMark
 let kept = "Shop\n- [ ] milk\n- [x] eggs"
 check("a kept list opens as circles, ticks kept",

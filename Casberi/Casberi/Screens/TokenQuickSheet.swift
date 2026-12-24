@@ -15,7 +15,7 @@ struct TokenQuickRoute: Identifiable, Equatable {
     /// part of `id` — identity is chain+address alone.
     var symbol: String? = nil
     /// Which watched wallets hold this token, biggest stake first (2026-07-21,
-    /// prd §155) — carried in from the COMBINED treemap, whose merged cells
+    /// as ruled) — carried in from the COMBINED treemap, whose merged cells
     /// would otherwise lose the "whose is it" the per-wallet maps got for free.
     /// Empty everywhere else; never part of `id` — identity is chain+address.
     var holders: [WalletPortfolio.Holder] = []

@@ -74,11 +74,11 @@ final class ShellChrome {
     /// dock still gets its head.
     @ObservationIgnored var dockBusy = false
 
-    /// **Whether a real SOFTWARE keyboard is over the bottom edge** (prd §865
-    /// amendment, 2026-09-21 — measured on the simulator, which §865 was
+    /// **Whether a real SOFTWARE keyboard is over the bottom edge** (an
+    /// amendment, 2026-09-21 — measured on the simulator, which the dock change was
     /// written without).
     ///
-    /// §865 ruled that one `ignoresSafeArea(.keyboard, edges: .bottom)` on
+    /// It was ruled that one `ignoresSafeArea(.keyboard, edges: .bottom)` on
     /// each of the dock's two layers replaced the flag this is. **On the
     /// SEAT it does** — that half is a layer of `RootShell`'s ZStack, and
     /// pinning it to the true bottom (`dsStaysUnderKeyboard`) needs nothing
@@ -89,12 +89,12 @@ final class ShellChrome {
     ///     inset both RESERVES its height on the content and POSITIONS it, so
     ///     an opt-out applied inside the content cannot move it — the mount
     ///     has already been compressed by the keyboard. That is why the
-    ///     shipped §865 changed nothing at all: the band rose onto the entry
+    ///     shipped fix changed nothing at all: the band rose onto the entry
     ///     field exactly as reported, on all four fields.
     ///   * Applied at the MOUNT instead, it strips the keyboard inset from the
     ///     whole surface — the scroll view included. Measured: the agent
     ///     room's chat entry then came to rest at the true bottom edge with
-    ///     its baseline UNDER the keyboard. That is §865's own "THE EDGE
+    ///     its baseline UNDER the keyboard. That is the dock change's own "THE EDGE
     ///     WIDENS" failure, reached from the other side.
     ///
     /// So the band's height is what has to yield: while a keyboard is up the
@@ -205,13 +205,12 @@ final class ShellChrome {
     var pageDragCommitted = false
     /// The pager's frame in window space — where a room's last look is
     /// measured for the cover's travel (`RoomSnapshots`, its other reader,
-    /// is deleted since prd §898). Layout, not state: written on
+    /// is deleted now). Layout, not state: written on
     /// geometry change, never a reason to re-render.
     @ObservationIgnored var pagerFrame: CGRect = .zero
 
     // `scrub: DockScrub?` — the chip under a scrubbing finger, published for
-    // the caption above the slab — is DELETED with `DockScrubCaption` (prd
-    // §662b, 2026-09-09). The scrub is the strip's own state again
+    // the caption above the slab — is DELETED with `DockScrubCaption` (2026-09-09). The scrub is the strip's own state again
     // (`SourceChips.scrubbing`), which is also one fewer shell-wide write per
     // chip the finger crosses.
 
@@ -232,7 +231,7 @@ final class ShellChrome {
     /// The rooms tray is up: the phone's one navigation surface,
     /// opened and closed by the face in the dock's seat. A layer of
     /// `RootShell`'s stack (`RoomsTray`), so the seat stays above it and the
-    /// same tap that opened it closes it (§705's toggle, one size up).
+    /// same tap that opened it closes it (the avatar toggle, one size up).
     /// Search is Library's field: bumped, Library focuses it —
     /// the Mac's ⌘F, the Feed's "an app" way in.
     var librarySearch = 0
@@ -246,7 +245,7 @@ final class ShellChrome {
         }
     }
     /// When Move was last raised, for "tap → page drawn" (`PerfReadings`,
-    /// prd §2007); taken by the page that draws.
+    /// Move's own timings); taken by the page that draws.
     @ObservationIgnored var moveRaisedAt: Date?
     /// Move's verbs stand over the page, above its button: the
     /// phone's menu, in place of the tray's first page.
@@ -267,8 +266,7 @@ final class ShellChrome {
     var moveWalk = false
     /// Settings › App › Intro: the first screen's story, played again.
     var introReplay = false
-    /// Move raised onto your account as iCloud Keychain brought it (prd
-    /// §2042, `YourAccountArrived`). Cleared when the tray leaves.
+    /// Move raised onto your account as iCloud Keychain brought it (`YourAccountArrived`). Cleared when the tray leaves.
     var moveArrived = false
     /// Bumped when the setup walk closes, so Home's Account door re-reads
     /// `YourAccountFirstOpen.setupPending` (a defaults key no view observes).
@@ -295,8 +293,8 @@ final class ShellChrome {
     /// LP-share asset id: a farm row in Holdings, or its capsule. Cleared
     /// when the tray leaves.
     var moveTacitFarm: String?
-    /// Move raised onto Tacit's Make private: a failed one's capsule (prd
-    /// §2005). Cleared when the tray leaves.
+    /// Move raised onto Tacit's Make private: a failed one's capsule.
+    /// Cleared when the tray leaves.
     var moveTacitIn = false
     /// Add to Starfish, Tacit's second chain (2026-12-16), by the token
     /// added: ETH, or TAC, DAI or wstETH bought with ETH (2026-12-17).
@@ -318,7 +316,7 @@ final class ShellChrome {
     /// swipe down is not a cancel, so the next open picks it up. Memory
     /// only, and only for a few minutes.
     var moveDraft: MoveSentence.Draft?
-    /// Which face of the Settings screen a You tile asked for (prd §1207
+    /// Which face of the Settings screen a You tile asked for (the one walk,
     /// item 9): Sources or Casberi's own options. Read and cleared there.
     var settingsPick: SettingsFace?
     /// Which face the Sources page opens on: the master list, or Casberi's
@@ -334,7 +332,7 @@ final class ShellChrome {
     var pivot: PivotQuery?
     /// The face pressed on the Feed: the Feed returns to its top.
     var feedTop = 0
-    /// **THE PAGE'S TITLE RIDES THE BAR ONCE IT SCROLLS AWAY (prd §2070,
+    /// **THE PAGE'S TITLE RIDES THE BAR ONCE IT SCROLLS AWAY (
     /// user: "i like B a lot").** Set by the page in front whose title row
     /// has left the top edge; drawn to Move's left (`BandTitleView`).
     var bandTitle: BandTitle?
@@ -399,7 +397,7 @@ final class ShellChrome {
     /// Bumped when the active chip is tapped again — the surface pops
     /// everything (pushed screens, sheets) back to its root (the tab era's
     /// "re-tap to pop" habit, now the "re-tap the active chip" habit).
-    /// **WHICH FOLDER IS OPEN (prd §591 amendment, 2026-09-03, user: "maybe
+    /// **WHICH FOLDER IS OPEN (2026-09-03, user: "maybe
     /// you should be able to tap the active category chip to make the second
     /// row go away, so that it really behaves like a dock" — "with folders").**
     ///
@@ -417,7 +415,7 @@ final class ShellChrome {
     /// open.
     ///
     /// I argued for the opposite first — that a category chip is a room you
-    /// have been in and the app already knows which venue (§351's landing
+    /// have been in and the app already knows which venue (the landing
     /// rule), so making you re-pick costs a tap and throws that knowledge away.
     /// The user's answer is the one recorded above, twice, and it is the
     /// stronger reading of the metaphor the whole dock is built on: a folder
@@ -434,7 +432,7 @@ final class ShellChrome {
     /// `.room` on every source change; only a deliberate re-tap on the chip you
     /// are standing on closes it, and only until you leave.
     ///
-    /// **§357 is NOT overturned** — it is enforced one level up, in
+    /// **The standing-filter rule is NOT overturned** — it is enforced one level up, in
     /// the room's face rail (shown whenever there is more than one to pick); a live person scope keeps the room's
     /// row open whatever this says, because a filter you are standing in must
     /// show you that you are in it and must show its own exit.
@@ -444,7 +442,7 @@ final class ShellChrome {
         /// what makes a folder a folder: you can look inside Social from
         /// GitHub without leaving GitHub.
         case category(String)
-        // `.doors` — the octopus's folder — is DELETED (prd §697,
+        // `.doors` — the octopus's folder — is DELETED (
         // 2026-09-11). With the ask deprecated it held Settings and
         // Accounts, which stand in the dock's leading seat now
         // (`DockDoors`), so there is no second kind of folder any more: a
@@ -545,7 +543,7 @@ final class ShellChrome {
     ///
     /// A wallet-family room (`DSRoomScopeChrome`) publishes its accounts here
     /// and `MainSurface.roomControls` draws them as a `FaceScopeRail` above the
-    /// dock, exactly where the social rail sits — §357's rule: a control that
+    /// dock, exactly where the social rail sits — the rule: a control that
     /// persists across a room change mounts on the shell, never inside the
     /// `.id()` subtree it commands. Keyed by SOURCE so a room being torn down
     /// cannot clear the room being built: a swipe fires the old room's
@@ -553,8 +551,8 @@ final class ShellChrome {
     /// there would blank the rail one swipe in two.
     var accountRail: AccountRail?
 
-    /// Follow a wallet, asked for by the rooms tray's Wallet folder (prd
-    /// §1133) from whatever room was showing; the Wallet raises its tray
+    /// Follow a wallet, asked for by the rooms tray's Wallet folder
+    /// from whatever room was showing; the Wallet raises its tray
     /// once it stands, and clears this.
     var walletFollowPending = false
     /// Home is in front with an account on it: the + stands across from Move
@@ -685,7 +683,7 @@ final class ShellChrome {
     /// **A WALLET PAGE GOES BACK TO WHERE YOU OPENED IT (user:
     /// "if i am on needs you and i swipe right it takes me to home not to
     /// activity. for all pages").** `WalletSection.parent` is a fixed map
-    /// drawn for §1480's tiles, and since §1807 the pages open from other
+    /// drawn for the Wallet's four tiles, and now the pages open from other
     /// places: Needs you and Money from Activity, Following from Account.
     /// So the room keeps the pages you walked through: `walletTrail` holds
     /// the pages under the one on screen, oldest first, and `walletTrailRoot`
@@ -897,7 +895,7 @@ final class ShellChrome {
     /// state, because a sheet raises the page over itself (`NoteHost`).
     var noteOpen = false
     /// Hold the Notes room's New tile → the note sheet rises with the mic
-    /// already live — §384's hold-to-speak, on the one tile that
+    /// already live — hold-to-speak, on the one tile that
     /// makes a note. The same verb the sheet's own mic key starts, reached in
     /// one gesture. Consumed on read by the sheet, like `voiceOnOpen`, so a
     /// later tap of New never inherits a live microphone.
@@ -911,7 +909,7 @@ final class ShellChrome {
     /// arrives empty.
     var noteToEdit: UUID? = nil
     /// Whether that note opens TYPING (the long press's Edit) or READ (a
-    /// row's tap, prd §1099: the note is its page, and the keyboard waits
+    /// row's tap: the note is its page, and the keyboard waits
     /// for a tap on the words). Consumed on read, back to typing.
     var noteFocusOnOpen = true
     func editNote(_ id: UUID, typing: Bool = true) {
@@ -939,7 +937,7 @@ final class ShellChrome {
     /// next page's landing, so a stale hue can't outlive its room.
     var pourHue: Color?
 
-    /// How much of the crown pour this room actually gets (prd §297,
+    /// How much of the crown pour this room actually gets (
     /// 2026-08-03, user: "would the app also be better without the crown pour
     /// on the source feeds? i want it to look sleek").
     ///
@@ -1112,7 +1110,7 @@ final class ShellChrome {
     /// nothing renders would be a stored value pretending to be a setting.
     private(set) var refreshRoster: [String] = []
 
-    /// **ONE DOOR FOR A SHOWER, AND IT NAMES WHAT FALLS (prd §655,
+    /// **ONE DOOR FOR A SHOWER, AND IT NAMES WHAT FALLS (
     /// 2026-09-08).** Every writer used to set the hue and the pulse by hand
     /// and simply not mention the roster — which does not mean "no tiles",
     /// it means "whatever the last pull left". So a Hegotá top up, tapped
@@ -1121,7 +1119,7 @@ final class ShellChrome {
     /// only way to bump (`refreshRoster` is `private(set)`), so the shower
     /// can never stand for a set nobody asked about.
     ///
-    /// **`rain`, not `pour`** — `pourHue`/`pourDose` next door are §524's
+    /// **`rain`, not `pour`** — `pourHue`/`pourDose` next door are the
     /// PAGE pour, a wash at the top of a surface, and the two have nothing
     /// to do with each other.
     ///
@@ -1135,7 +1133,7 @@ final class ShellChrome {
         refreshPulse &+= 1
     }
 
-    /// **A LIST CHANGED, AND THAT IS NOT A SHOWER (prd §655 amendment,
+    /// **A LIST CHANGED, AND THAT IS NOT A SHOWER (amendment,
     /// 2026-09-08).** `refreshPulse` was doing two jobs: it deals the rain AND
     /// it is the term `FeedScreen`'s memoised room head recomputes on. Six
     /// sites bumped it for the second reason only — a devnet room's unwatch,
@@ -1151,7 +1149,7 @@ final class ShellChrome {
     ///
     /// **The rule for choosing**: rain when sources were really ASKED (the
     /// pull) or when something ARRIVED — money, a key, a faucet claim, a send
-    /// landing (§553's "the pour IS the confirmation"). Call this instead when
+    /// landing ("the pour IS the confirmation"). Call this instead when
     /// a LIST changed. Watching an address is not an arrival, and unwatching
     /// one is the opposite of a celebration.
     @MainActor
@@ -1202,7 +1200,7 @@ final class ShellChrome {
     /// not appear until the app was next backgrounded — which reads exactly
     /// like a control that did nothing.
     var chipOrderPulse = 0
-    // `sourceOrder` (the UNFOLDED chip order) was DELETED in §591. It existed
+    // `sourceOrder` (the UNFOLDED chip order) was DELETED with the dock. It existed
     // for exactly one reader — the sources tray, the screen that claimed to
     // show every source and therefore could not be handed the folded list. The
     // tray is gone (`DoorsPanel`), the strip at the bottom edge is the only

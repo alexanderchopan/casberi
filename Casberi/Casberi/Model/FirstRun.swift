@@ -40,8 +40,8 @@ final class FirstRun {
             && [Following.Room.reading, .media].allSatisfy { FollowingReading.shared.items(for: $0).isEmpty }
             && people == 0
             && SubscriptionsReading.shared.items.isEmpty
-            // Your own account is made on the Wallet's first open (prd
-            // §1741), so it is not something you added: the Feed's box stays.
+            // Your own account is made on the Wallet's first open,
+            // so it is not something you added: the Feed's box stays.
             && WalletStore.shared.addresses.allSatisfy { YourAccountDemo.isYours($0.address) }
     }
 }

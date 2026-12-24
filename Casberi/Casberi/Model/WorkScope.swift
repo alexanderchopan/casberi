@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Work room's tiles (built §1057): All, Coming up — every
+/// The Work room's tiles: All, Coming up — every
 /// deadline from every seat, soonest first — and Watching: every repo,
 /// package, model and author you watch, with Watch something as its first
 /// row (it was the verb Watch).

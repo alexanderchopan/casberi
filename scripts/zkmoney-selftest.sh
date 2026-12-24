@@ -665,7 +665,7 @@ grep -q 'if verb == .send, !sweeping, sent.outcome != .dryRun, !YourAccountDemo.
 
 # Tags as people, read. A typed tag that kept Base's USDC would
 # be refused as it was; one that cleared a request's own setup would undo
-# §1749; a Save row for a tag already saved, an Again to a spent address, or
+# the pasted-request rule; a Save row for a tag already saved, an Again to a spent address, or
 # an Activity row that says "zk.money" for someone Send knew by name is the
 # feature not there.
 ING="Casberi/Casberi/Model/WalletIngest.swift"
@@ -678,7 +678,7 @@ grep -q 'guard verb == .send, payingRequest == nil else { return }' "$TMP/setup.
   || { echo "✗ a typed tag no longer sets up its payment, or it overwrites a request's or a token a deposit takes"; exit 1; }
 awk '/case .address\(let address\):/{a=NR} /setUpTagPayment\(\)/{s=NR} /case .notOnV6:/{n=NR} END{exit !(a && s && n && a<s && s<n)}' "$SEND" \
   || { echo "✗ a tag that resolves no longer sets up its payment"; exit 1; }
-# Since prd §2034a an @name stays typed (it may be a Venmo, Revolut or Wise
+# An @name stays typed (it may be a Venmo, Revolut or Wise
 # handle): To offers the zk.money tag as a row, and its tap reads it as the tag.
 grep -q 'let atTag = peerApp == nil ? ZkMoneyWire.atTag(typed) : nil' "$SEND" \
   && grep -q 'toRow(atTag, sub: "zk.money", mark: atTag)' "$SEND" \
@@ -788,7 +788,7 @@ grep -q 'if tag != nil, !onEthereum {' "$PM" \
   || { echo "✗ a tag can be paid from Sepolia's private balance"; exit 1; }
 
 # Your Aztec account cannot pay a tag: with a tag in To, Send's
-# token list (its From since prd §2076) offers no Aztec token, so nobody
+# token list (its From since the Send pad) offers no Aztec token, so nobody
 # picks a way that leads nowhere.
 grep -q 'let aztec = aztecCanPay ? privateRows.filter { $0.key.hasPrefix("aztec|") } : \[\]' "$SEND" \
   && grep -q 'return !toIsTag && !RailgunSwap.isPrivateAddress(typed) && !TacitOut.isTacitAddress(typed) && items.isEmpty' "$SEND" \
@@ -797,7 +797,7 @@ grep -q 'let aztec = aztecCanPay ? privateRows.filter { $0.key.hasPrefix("aztec|
 
 # Send's token list: your private account on Aztec is its own heading,
 # under Private, and offered only where Aztec can pay the To.
-# Drawn through Move's one token list since prd §1910.
+# Drawn through Move's one token list.
 grep -q 'let aztec = aztecCanPay ? privateRows.filter { $0.key.hasPrefix("aztec|") } : \[\]' "$SEND" \
   && grep -q 'MoveTokenPlace(id: "aztec", title: "Aztec", group: String(localized: "Private"),' "$SEND" \
   && grep -q 'let railgunHeld = privateRows.filter { !$0.key.hasPrefix("pools|") && !$0.key.hasPrefix("aztec|") }' "$SEND" \

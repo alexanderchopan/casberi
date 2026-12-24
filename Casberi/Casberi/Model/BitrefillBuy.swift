@@ -636,7 +636,7 @@ enum BitrefillBuy {
     }
 
     /// The order's id out of its row's ref (`bitrefill:order:<invoice id>`,
-    /// the §103 shape, so the sheet and the row are the ones every
+    /// the shared shape, so the sheet and the row are the ones every
     /// Bitrefill order wears).
     static func orderID(ref: String?) -> String? {
         guard let ref, ref.hasPrefix("bitrefill:order:") else { return nil }

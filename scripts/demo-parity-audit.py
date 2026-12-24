@@ -13,7 +13,7 @@ Three checks, one extraction pass, each re-catching a class that shipped:
       Stripe shipped as `.transaction` where `StripeBridge` lands `.link`, and
       the consequences ran in BOTH directions: `MoneyReceiptSource.receipt`
       gates on exactly that kind, so every demo Stripe row drew a money
-      receipt — §369's anatomy for the nine wallet sources, never Stripe — and
+      receipt — the money receipt's anatomy for the nine wallet sources, never Stripe — and
       `ThingSheetView.workReading` stands down whenever a receipt exists, so
       the Work reading it should have drawn was suppressed. The demo showed
       the wrong anatomy AND hid the right one, both rendering perfectly.
@@ -22,7 +22,7 @@ Three checks, one extraction pass, each re-catching a class that shipped:
 
   L · REF SHAPE. The most-repeated failure in this codebase — SIX incidents
       (Peer, Privacy Pools, Cloudflare, the Obsidian vault, App Store Connect,
-      and §311's retag). A gate keyed on a ref shape (`hasPrefix("peer:")`,
+      and the wallet-seat retag). A gate keyed on a ref shape (`hasPrefix("peer:")`,
       `ObsidianLink.relativePath`, `WorkStage.ascOutcome`, which parses the
       outcome straight out of the ref) cannot be satisfied by a row wearing a
       `demo:` ref. It always fails silently: the row lands, the room renders,
@@ -238,7 +238,7 @@ KNOWN_DEMO_REF_OK = {
     # `FilesBridge.isStoredPicture` gates on `dropbox:` to decide PICTURE-GRID
     # membership, and the demo's one image ("Floor plan.png") wore
     # `demo:dropbox:2`, so it could never join the grid it belongs in. That is
-    # the §349 class exactly, and it is the reason this list is written one
+    # the lying-head class exactly, and it is the reason this list is written one
     # name at a time instead of pasted.
     #
     # The three social rooms gate on their prefixes ONLY to fetch a thread
@@ -304,7 +304,7 @@ def check_l_ref_gates(demo, gate_prefixes, bridges):
         #     Instagram demo:ig:…       vs  instagram:comment:
         #     X        demo:x:handle:…  vs  x:handle:
         #
-        # That is the §349 class exactly — the shape that made Peer's and
+        # That is the lying-head class exactly — the shape that made Peer's and
         # Privacy Pools' room heads drop every seeded row before counting it,
         # while the rooms rendered perfectly. So the list is not noise.
         #

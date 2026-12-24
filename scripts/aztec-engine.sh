@@ -54,7 +54,7 @@ lock_stamp() { shasum -a 256 $SRC/package-lock.json | cut -c1-16; }
 
 # The packages the lockfile names, installed again whenever it changes: a
 # checkout that already had `node_modules` would otherwise build against the
-# old set and fail on a package added since (prd §1700aa added one).
+# old set and fail on a package added since (private gas added one).
 ensure_packages() {
   local want; want=$(lock_stamp)
   [[ -d $SRC/node_modules && "$(cat $SRC/node_modules/.lock-stamp 2>/dev/null)" == $want ]] && return

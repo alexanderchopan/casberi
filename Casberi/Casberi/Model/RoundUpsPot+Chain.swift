@@ -91,7 +91,7 @@ extension RoundUpsPot {
 
     // MARK: - The move into your private balance
 
-    /// The move: Round-ups withdrawn from Aave on Base, then §1574's Across
+    /// The move: Round-ups withdrawn from Aave on Base, then the Across
     /// deposit into the private pool on Ethereum, the note proved now.
     struct Move {
         let calls: Calls
@@ -178,7 +178,7 @@ extension RoundUpsPot {
     }
 
     /// The move as its own operation on Base, after a send on another
-    /// network, under that send's Face ID (the caller sets §1687's
+    /// network, under that send's Face ID (the caller sets
     /// `YourAccountKey.ahead` to the tap's `FaceIDAhead.again()`).
     /// Simulated first; refused, it throws and Round-ups stays.
     static func moveAlone(account: String, crossing: String, reason: String) async throws -> (sent: Chain.Sent, move: Move, followed: Chain.Followed) {
@@ -187,7 +187,7 @@ extension RoundUpsPot {
         // this phone's alone, so where every send needs the co-signer it is
         // not tried: the move rides the next send on Base, which asks both.
         // Read off the threshold: the spend limit this asked
-        // before is deleted, and since §1570 it missed a co-signer required
+        // before is deleted, and since the co-signer became a switch it missed a co-signer required
         // with no allowance.
         if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {
             throw Chain.Failure(message: waitsForBase)

@@ -222,7 +222,7 @@ private struct WalletHistoryRow: View {
                 // in the Wallet room draws it as a signed figure in this slot.
                 // One room, one pushed screen, two grammars for one fact.
                 if let money = moneyAmount {
-                    // `BandRow`'s rung since §1818: one size at a row's right.
+                    // `BandRow`'s rung: one size at a row's right.
                     Text(money.text)
                         // Transactions' figure rung (2026-12-24: it was 15).
                         .dsText(.price20)
@@ -255,7 +255,7 @@ private struct WalletHistoryRow: View {
     /// read the full sentence. Printing the figure twice was the first thing
     /// that looked wrong on screen when the money column was added there.
     ///
-    /// It reads `WalletValue.title` first, so §374's mask still governs: a
+    /// It reads `WalletValue.title` first, so the hidden-balance mask still governs: a
     /// hidden balance is masked before this ever looks for a number to remove.
     private var titleText: String {
         let base = WalletValue.title(thing)

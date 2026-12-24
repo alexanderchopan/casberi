@@ -3,13 +3,13 @@ import Security
 import SwiftData
 import WebKit
 
-/// The corpus's convergence onto a renamed seat's current name (prd §647,
+/// The corpus's convergence onto a renamed seat's current name (
 /// 2026-09-08) — `Corpus.renamedSources` applied to the rows and to the bridge
 /// record, at EVERY launch.
 ///
 /// ## Why this is not a migration
 ///
-/// It was one. §629's rename shipped as `RootShell`'s migration v9: one pass
+/// It was one. The Hegotá rename shipped as `RootShell`'s migration v9: one pass
 /// over the corpus, gated on the `migrations.version` stamp in `UserDefaults`,
 /// i.e. once per install, ever. That is the right shape for a fact about data
 /// that is already on the device and the WRONG shape for this store, which
@@ -123,7 +123,7 @@ enum SourceRename {
     ///
     /// ## An id CAN change, and one did — the bound on what this fixes
     ///
-    /// §647 justified the id key by saying an id never changes. That is false:
+    /// The ruling justified the id key by saying an id never changes. That is false:
     /// a2618a2 re-keyed the token-watch seat `"dexscreener"` → `"tokens"` along
     /// with its name. So a record written before 2026-07-13 is not merely
     /// mis-named, it is UNREACHABLE from here — no entry below can find it, and
@@ -136,12 +136,12 @@ enum SourceRename {
     /// disconnected while its own phantom is still inside `connectedCount`.
     /// Three things make it a different problem from the corpus one, not a
     /// smaller instance of it: `BridgeStore` is a LOCAL JSON file and does not
-    /// mirror, so §647's whole argument — that a one-shot cannot be complete
+    /// mirror, so the whole argument — that a one-shot cannot be complete
     /// because rows keep arriving — does not apply to it and a one-shot WOULD
     /// be complete here; the repair is a RE-KEY, which `BridgeStore` has no
     /// operation for (renaming the record alone would leave a seat that looks
     /// connected and whose Disconnect removes nothing, i.e. trade a wrong
-    /// label for a §83 dead control); and it can only exist on a device that
+    /// label for a dead control); and it can only exist on a device that
     /// connected the seat in the six days between the first TestFlight upload
     /// (2026-07-07) and the rename. Worth doing; not worth doing as a silent
     /// rider on a ruling about the corpus.
@@ -168,7 +168,7 @@ enum SourceRename {
     }
 
     /// Seat id → catalog name for every bridge `NetworkReach` spelled by id
-    /// before prd §1163. Closed: the registry's audit now refuses an id, so
+    /// before seats had one name. Closed: the registry's audit now refuses an id, so
     /// nothing new is ever filed under one.
     private static let healthSeatNames: [String: String] = [
         "appstoreconnect": "App Store Connect", "aws": "AWS",
@@ -194,7 +194,7 @@ enum SourceRename {
     /// EVERY launch, for `sweepVoice`'s reason. The watches move — a row keyed
     /// `stocktwits:sym:` — and keep that ref, the stock namespace `StockWatch`
     /// still writes. The traders' takes are DELETED (user: drop them): a take
-    /// is a mirror of a ticker you watch, and §286 already ruled that such a
+    /// is a mirror of a ticker you watch, and an earlier ruling already ruled that such a
     /// mirror goes when its follow stops explaining it. Left under the retired
     /// source they would also make this count non-zero forever, so every
     /// launch would pay a fetch.
@@ -284,7 +284,7 @@ enum SourceRename {
     /// farcaster"): the seat, its casts, channels, likes and signer grants.
     /// Hegotá Frames joined them 2026-10-08 (user: "the reality is
     /// we could drop frames today b/c nobody really uses it"), with the name
-    /// it wore before §685's rename. It landed no rows of its own, so this is
+    /// it wore before the chain-name rename. It landed no rows of its own, so this is
     /// for its seat record, its address-book tag, its defaults and its keys.
     /// Gnosis Pay joined them 2026-10-15 (user: "they are
     /// deprecating it"): the seat record and its card spends
@@ -302,7 +302,7 @@ enum SourceRename {
         "Altana", "Base Vibenet", "Hegotá UTXO", "Hegotá Privacy", "Reddit",
         "Ethrex Hegot\u{00e1}", "Ethrex Privacy", "Hegota Devnet", "Privacy Devnet",
         "Deals", "Shopify", "Cursor", "Nostr", "Farcaster",
-        // 1Claw's grants (retired §638): their sheet went with prd §1187.
+        // 1Claw's grants (retired): their sheet went too.
         "1Claw",
         "Hegotá Frames", "Frames Devnet",
         "Gnosis Pay",
@@ -336,7 +336,7 @@ enum SourceRename {
     ]
 
     /// The address-book network tags those seats wrote (`AddressBook.Network`
-    /// held all four until the same day, and `frames` until prd §1206).
+    /// held all four until the same day, and `frames` until Frames was removed).
     private static let droppedNetworks = ["vibenet", "hegota", "altana", "privacydevnet", "frames"]
 
     /// Every `UserDefaults` key those seats wrote begins with one of these —
@@ -485,7 +485,7 @@ enum SourceRename {
         "telegram.databaseKey", "fileverse.portals",
     ]
 
-    /// The seat ids those apps' health records were filed under before §1163.
+    /// The seat ids those apps' health records were filed under before seats had one name.
     private static let moneyOnlySeatIDs = [
         "pho", "cal", "rem", "gmail", "icloudmail", "gpt", "claude",
         "claudecode", "gemini", "venice", "appleintelligence", "openrouter",
@@ -501,7 +501,7 @@ enum SourceRename {
 
     /// The sites the cut apps' sign-ins left cookies for in the default web
     /// store (the agents' pages, the web-session sheet, the seats from before
-    /// §1819 gave each its own store).
+    /// a later change gave each its own store).
     private static let moneyOnlyWebDomains = [
         "muse.ai", "chatgpt.com", "openai.com", "claude.ai", "grok.com",
         "x.ai", "notion.so", "notion.com", "steampowered.com",
@@ -520,7 +520,7 @@ enum SourceRename {
         "ethvalidators", "ETH Validators",
     ]
 
-    /// `.v2` since prd §1049 added three seats, `.v3` since Nostr joined,
+    /// `.v2` since three seats were added, `.v3` since Nostr joined,
     /// `.v4` since Farcaster joined, `.v5` since Hegotá Frames
     /// joined, `.v6` since Gnosis Pay joined, `.v7` since Markets joined, `.v8` since Aztec's testnet room joined, `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25), `.v11` since Subscriptions for mail joined, `.v12` since the builders' scope cut thirteen apps (2026-12-05), `.v13` since their bloom flags joined (the same day), `.v14` since money only (2026-12-19): a device that ran the earlier pass would otherwise
     /// never clear the new seats' defaults. The work it repeats is idempotent
@@ -570,7 +570,7 @@ enum SourceRename {
     /// nothing to drop. The device-local half — defaults and Keychain items,
     /// which nothing syncs and nothing will write again — runs once.
     ///
-    /// Deleted, not kept the way §638's retired seats' rows are: those seats
+    /// Deleted, not kept the way the retired seats' rows are: those seats
     /// left the catalogue with their code still in the tree for a release,
     /// and these left with it gone, so a kept row would be a row no room, no
     /// sheet and no bridge can read.
@@ -632,12 +632,12 @@ enum SourceRename {
             for key in ["mailSubscriptions.added.v1", "mailSubscriptions.added.tombstones.v1"] {
                 NSUbiquitousKeyValueStore.default.removeObject(forKey: key)
             }
-            // Lightning's health record, under its seat id (pre-§1163) and
+            // Lightning's health record, under its old seat id and
             // its catalog name: the seat record may already be gone, so the
             // by-name forget above cannot be relied on.
             ["lightning", "Lightning"].forEach(BridgeHealth.forget)
             // The builders' scope (2026-12-05): the cut seats' health records,
-            // under their ids (pre-§1163) and their catalog names.
+            // under their old ids and their catalog names.
             droppedHealthRecords.forEach(BridgeHealth.forget)
             droppedSources.forEach(BridgeHealth.forget)
             moneyOnlySeatIDs.forEach(BridgeHealth.forget)
@@ -717,7 +717,7 @@ enum SourceRename {
     /// Keychain. A credential for a listener that no longer exists.
     static let retiredAskKeychainService = "com.casberi.mcp.pairing"
     /// The `sourceRef` an MCP client's save request carried (`MCPTools`,
-    /// prd §34): an approval row whose Approve committed the thing it held.
+    /// ruled): an approval row whose Approve committed the thing it held.
     static let retiredMCPSaveMarker = "mcp.save"
 
     private static let retiredAskLocalKey = "sourceRename.retiredAsk.local.v1"

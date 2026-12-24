@@ -137,7 +137,7 @@ NOT_EGRESS = {
 # a string, so an ASSIGNMENT to an outbound sink is invisible to it.
 #
 # `SpotlightIndex` is exactly that shape and is the single most load-bearing
-# entry in this file — prd §277 routes BOTH CoreSpotlight and `ThingEntity`'s
+# entry in this file — the privacy passes route BOTH CoreSpotlight and `ThingEntity`'s
 # semantic index through `attributeSet`, so one edit there is the whole
 # donation surface. Deleting its `redacted` survived checks 1–3 cleanly when
 # this audit was first mutation-tested against the real tree; that is why this

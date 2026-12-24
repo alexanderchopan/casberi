@@ -286,8 +286,8 @@ final class TorClient: @unchecked Sendable {
     /// the SOCKS port. A `connectWait` with no progress is a failure the
     /// Wallet states; polling goes on, so a late connection still lands.
     /// Then, for as long as the run lasts, asks every `TorHealth.pollEvery`
-    /// whether tor has a working circuit and publishes what it says (prd
-    /// §1546).
+    /// whether tor has a working circuit and publishes what it says.
+    /// 
     ///
     /// **THE WATCH NEVER CLOSES THE SOCKET (2026-12-11).** This is tor's
     /// owning controller: closing our end stops tor, and tor stopping inside

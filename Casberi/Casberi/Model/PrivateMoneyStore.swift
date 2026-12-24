@@ -73,8 +73,8 @@ final class PrivateMoneyStore {
     }
 
     /// **RESTORING YOUR PRIVATE BALANCE.** True while a new
-    /// phone finds a root's notes or walks its fresh addresses back (prd
-    /// §1562): Holdings' Private header says so in one line, never a page.
+    /// phone finds a root's notes or walks its fresh addresses back:
+    /// Holdings' Private header says so in one line, never a page.
     private(set) var restoring = false
     @ObservationIgnored private var restores = 0
 
@@ -317,7 +317,7 @@ final class PrivateMoneyStore {
         }()
         let (rateWord, config, feeWord, rayWord) = await (rateAnswer, configAnswer, feeAnswer, rayAnswer)
         let rate = rateWord.flatMap { PrivateYield.word($0, 0) }.flatMap { $0 == "0" ? nil : $0 }
-        // The pool's smallest deposit in the token, at this rate (prd §1567:
+        // The pool's smallest deposit in the token, at this rate (
         // round-ups move once they reach it).
         var floor: String?
         let vetting = config.flatMap(FreshAddress.assetConfig).flatMap { $0.enabled ? $0.vettingBPS : nil }
@@ -609,7 +609,7 @@ final class PrivateMoneyStore {
     }
 
     #if DEBUG
-    /// `-privateForgetLocal YES` (prd §1562's proof): what this phone keeps
+    /// `-privateForgetLocal YES` (the lost-phone proof): what this phone keeps
     /// about the root accounts' notes goes; the device-only account's stay.
     /// Nothing in the Keychain is touched: the root rebuilds them.
     func forgetRootNotes() {

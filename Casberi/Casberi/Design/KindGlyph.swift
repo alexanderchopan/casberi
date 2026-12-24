@@ -18,7 +18,7 @@ struct KindGlyph: View {
     /// only `WalletActionMark` supplies one, for a wallet's own history — a
     /// send, a receipt, a mint and a grant, which are four different events
     /// wearing one arrow. The HUE stays the kind's, so the column still reads
-    /// as one family; only the shape varies (§443's no-verdict-colour rule).
+    /// as one family; only the shape varies (the no-verdict-colour rule).
     var symbol: String? = nil
 
     @Environment(\.colorScheme) private var scheme
@@ -226,7 +226,7 @@ enum BridgeGlyph {
         case "simplefin": return "building.columns"
         // Tacit: money kept out of sight, its page's own glyph (`ScopeTileGlyph.tacit`).
         case "tacit":     return "eye.slash.circle"
-        // The three finance seats of §780b/§780c. Acorns invests spare change,
+        // The three finance seats. Acorns invests spare change,
         // Rocket Money watches what repeats, NerdWallet is reading — so the
         // glyphs say growth, recurrence and an article, not three wallets.
         case "acorns":    return "chart.line.uptrend.xyaxis"
@@ -331,7 +331,7 @@ enum BridgeGlyph {
         // with each other: they sit in the same Work group, and a group where
         // three tiles wear one mark reads as one thing listed three times
         // (the npm/PyPI rule above). Each takes what its OWN room leads with
-        // — Polar's is recurring revenue (§537's sales and the MRR head),
+        // — Polar's is recurring revenue (its sales and the MRR head),
         // Dodo's is every payment as it succeeds, so a card rather than a
         // cycle.
         case "polar":        return "arrow.trianglehead.2.clockwise.rotate.90"

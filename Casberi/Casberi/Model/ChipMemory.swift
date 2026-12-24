@@ -1,6 +1,6 @@
 import Foundation
 
-/// Tap-learned ordering for the source strip (amends §131's chip order,
+/// Tap-learned ordering for the source strip (amends the earlier chip order,
 /// 2026-07-21): pure most-recent-first meant a chip you use constantly still
 /// drifted back the moment something else landed anywhere in the corpus.
 /// Each chip switch bumps a per-source counter; `MainSurface.chipLabels`

@@ -39,7 +39,7 @@ enum AskModel {
     /// `.systemNotReady` — and says NOTHING about whether this build may call
     /// Private Cloud Compute. So an unentitled build on an Apple Intelligence
     /// phone reads `.available`, the seat draws, the person turns it on, and
-    /// the first question KILLS THE APP. §833 recorded the opposite ("shipped
+    /// the first question KILLS THE APP. The seat's ruling recorded the opposite ("shipped
     /// dark, not dead") on the strength of the doc comment below, which
     /// described an entitlement check that was never written: `cloudAvailable`
     /// asked `isAvailable` and nothing else, so nothing was ever dark.
@@ -50,7 +50,7 @@ enum AskModel {
     /// path first uses the cloud session, not where it builds one. The ask
     /// path's cloud fallback is a `catch` (`OnDeviceModel.compose`), which
     /// answers a THROWN refusal on the phone; it cannot answer the process
-    /// going away, so the fallback §833 describes has never once run.
+    /// going away, so the fallback that ruling describes has never once run.
     ///
     /// There is no key to read. The entitlement is MANAGED — granted per
     /// account at developer.apple.com/contact/request/private-cloud-compute —

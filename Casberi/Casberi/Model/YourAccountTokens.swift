@@ -160,7 +160,7 @@ enum YourAccountTokens {
                                   name: e.name, onList: false))
             }
         }
-        // A token an app in Casberi reads and Swap pins a pool for (prd §1971
+        // A token an app in Casberi reads and Swap pins a pool for (the Tacit ruling's
         // items 17 and 21: TAC, Tacit's), found by its symbol, name or
         // contract though neither list names it (user, 2026-11-25: "i went to
         // swap in casberi and it can't find tac to swap into"). Said to be
@@ -281,8 +281,8 @@ enum YourAccountTokens {
         "EURC", "GHO", "FRAX", "LUSD", "CRVUSD", "RLUSD", "USD1", "USDBC", "TUSD",
     ]
 
-    /// **ETH AND USDC ON EACH NETWORK, NOTHING ELSE UNASKED (prd §1617,
-    /// retiring §1532's stablecoins-and-marks; user: "if we have three
+    /// **ETH AND USDC ON EACH NETWORK, NOTHING ELSE UNASKED (
+    /// retiring the stablecoins-and-marks; user: "if we have three
     /// networks we should show the usdc on all, the eth on all … user can go
     /// find whatever else they want").** With nothing typed, a list offers
     /// the network's ETH and its USDC from Uniswap's list. Typed words and a

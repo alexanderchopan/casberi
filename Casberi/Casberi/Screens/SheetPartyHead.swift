@@ -14,7 +14,7 @@ struct SheetPartyHead<Face: View>: View {
     let line: String?
     /// The clock beside the day; off where the day is the fact.
     var clock: Bool = true
-    /// **MONEY IS CENTRED, READING IS LEFT (amends §1397).** A
+    /// **MONEY IS CENTRED, READING IS LEFT (amends the centred head).** A
     /// purchase, a chart and a review keep the centred head the money sheets
     /// wear; everything read in the Feed leads from the rows' left edge, as a
     /// post, a song and a video already do.

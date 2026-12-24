@@ -48,7 +48,7 @@ enum WalletBackgroundRefresh {
         // Notifications want a tighter cadence than the 4h holdings throttle —
         // a deadline three days out is no use announced two days late. This is
         // a FLOOR, not a promise: iOS runs the task when it decides to, which
-        // is the ceiling §306 states rather than hides.
+        // is the ceiling the app states rather than hides.
         request.earliestBeginDate = Date(timeIntervalSinceNow: 60 * 60)
         try? BGTaskScheduler.shared.submit(request)
     }
@@ -110,7 +110,7 @@ enum WalletBackgroundRefresh {
         let broken = ReconnectNotify.plans(seats: BridgeStore().bridges.map(\.name))
         await Notifications.submit(plans + broken, photos: photos)
         // The daily whisper used to be re-scheduled here on every sweep; cut
-        // in prd §706 (`DayBrief.whisper` still composes the feed's day line).
+        // (`DayBrief.whisper` still composes the feed's day line).
         // This is the one place every install passes through on foreground AND
         // in the background task, so it is where a pending one from an older
         // build is pulled.

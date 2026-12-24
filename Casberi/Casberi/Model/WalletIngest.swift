@@ -271,7 +271,7 @@ enum WalletIngest {
 
     /// The chains where a pass HELD a native balance and could price nothing.
     /// The second way a followed chain contributes zero, and the
-    /// one §827's line could not see: Alchemy answers Robinhood with every
+    /// one the chain line could not see: Alchemy answers Robinhood with every
     /// balance and no price, so the chain was never refused and never named —
     /// the exact failure three passes were spent on, silent after all of them.
     ///
@@ -338,7 +338,7 @@ enum WalletIngest {
     /// The chains the person FOLLOWS that this pass could not read, by display
     /// name — a chain Zerion does not map and Alchemy rejects.
     ///
-    /// **§83: a total that silently omits a chain you switched on is a false
+    /// **A total that silently omits a chain you switched on is a false
     /// number.** Three passes at "Robinhood shows nothing" all ended with the
     /// room drawing the money it could read and saying nothing about the money
     /// it could not, so nobody could tell "you hold nothing there" from "we
@@ -403,8 +403,8 @@ enum WalletIngest {
     @MainActor
     static func refresh(context: ModelContext) async -> Int? {
         // A wallet unwatched where no context was at hand (an iCloud merge),
-        // or before the prune compared the resolved hex, leaves here (prd
-        // §1135). Ahead of the empty guard: the last unwatch empties the list.
+        // or before the prune compared the resolved hex, leaves here.
+        // Ahead of the empty guard: the last unwatch empties the list.
         FollowPrune.pruneUnwatchedWallets(context: context)
         let watched = WalletStore.shared.addresses.map(\.address)
         guard !watched.isEmpty, !running else { return watched.isEmpty ? nil : 0 }
@@ -664,7 +664,7 @@ enum WalletIngest {
         let ownedNFTs = await ownedNFTsRead
         // …and the same cached bytes' other two answers, for the NFT-origin
         // rule (2026-08-26). Both are KEEP-ONLY signals: a collection
-        // somebody picked for their shelf (§387's "a pick overrides the
+        // somebody picked for their shelf (the "a pick overrides the
         // vendor's guess", applied to the feed) and one OpenSea has safelisted.
         // Neither can remove a row, so a failed read costs nothing but a
         // narrower keep. `picks` is per-wallet because a pick is; `verified` is
@@ -697,7 +697,7 @@ enum WalletIngest {
         let knownGoodByOwner = WalletSafety.knownGoodCounterparties(context: context, owners: evmAddresses)
 
         // WHO SENT THE TRANSACTION each received NFT arrived in (2026-08-26,
-        // prd §481). The rule and the reasoning live in `WalletNFTOrigin`; what
+        // ruled). The rule and the reasoning live in `WalletNFTOrigin`; what
         // matters here is that this is the LAST question asked, after every
         // free rung has declined, so a pass buys one keyless receipt read per
         // NFT row that would otherwise reach the feed and none at all for a
@@ -949,7 +949,7 @@ enum WalletIngest {
         // wallet against Peer's orchestrators on Base, landing "Bought 25
         // USDC with Venmo on Peer" things. Inside the running guard like
         // everything above. (Said "no-ops unless connected" until 2026-07-30;
-        // that stopped being true in §207, which deleted the connect switch.
+        // that stopped being true when a change deleted the connect switch.
         // Nothing in this list is seat-gated — see `BridgeStore
         // .reconcileWalletSeats`, where the seats are written FROM what these
         // sweeps find, never the other way round.)
@@ -984,7 +984,7 @@ enum WalletIngest {
         }()
         async let seatsCards = { @MainActor () async -> (Int?, Int?) in
             // MetaMask Card spends ride the same pass (2026-09-20) — the shape the
-            // Gnosis Pay seat set (removed §1318): one filtered
+            // Gnosis Pay seat set (since removed): one filtered
             // settlement-transfer read per wallet on Linea, both card programmes
             // in the same call, landing "Spent $12.40 with MetaMask Card" things. No-ops for a wallet that
             // holds no card, which is almost all of them.
@@ -1220,8 +1220,8 @@ enum WalletIngest {
                                   names: [String: String]) -> Thing? {
         guard !sent.hash.isEmpty else { return nil }
         let router = ((sent.t["to"] as? String) ?? (received.t["from"] as? String))?.lowercased()
-        // The table's label first; else Zerion's own name for the app (prd
-        // §912) — a swap through a router the table never met still says
+        // The table's label first; else Zerion's own name for the app
+        // — a swap through a router the table never met still says
         // "on Uniswap" instead of falling back to the bare "Swapped".
         let venue = router.flatMap { names[$0] }
             ?? (sent.t["zerionApplication"] as? String)
@@ -1423,7 +1423,7 @@ enum WalletIngest {
             // a grant to one is that exchange's.
             ?? YourAccountSwap.exchange(ofRouter: a)
             // Relay's router and approval proxy, which swaps went through
-            // before §1539 (pinned from Relay's `/chains`): a
+            // earlier (pinned from Relay's `/chains`): a
             // grant in the history to one is still Relay's.
             ?? (relaySwapContracts.contains(a) ? "Relay" : nil)
             ?? acrossLabel(a)
@@ -1530,8 +1530,8 @@ enum WalletIngest {
             (a, await ENS.reverseName(for: a))
         }
         for (a, n) in resolved where n != nil { names[a] = n }
-        // A World App wallet names itself by its World App username (prd
-        // §795) — asked only for counterparties met on World Chain, where
+        // A World App wallet names itself by its World App username
+        // — asked only for counterparties met on World Chain, where
         // World App wallets live, and only where ENS had nothing. Forward-
         // verified inside `username(for:)`; sequential, the pass's own bound.
         let worldChainCounterparties = Set(transfers.compactMap { f -> String? in
@@ -1889,9 +1889,9 @@ enum WalletIngest {
         return (received, sent)
     }
 
-    /// The rows §790 fixed only going forward: every Alchemy transfer already
-    /// stored on HyperEVM or World Chain was dated with the sync's clock (prd
-    /// §792). Re-reads each one's transaction and block, and rewrites
+    /// The rows fixed only going forward: every Alchemy transfer already
+    /// stored on HyperEVM or World Chain was dated with the sync's clock.
+    /// Re-reads each one's transaction and block, and rewrites
     /// `capturedAt` when the stored date is not the block's.
     ///
     /// Bounded (`perPass` rows, stop after three failures in a row) and
@@ -2168,8 +2168,8 @@ enum WalletIngest {
             // zk.money (2026-10-11): a move into or out of a private wallet,
             // in the venue grammar `CounterpartyRetitle` already reads
             // ("Deposited … into", "Withdrew … from").
-            // A deposit Send made to a tag names the person it paid (prd
-            // §1767): the chain shows a one-time address and nothing else.
+            // A deposit Send made to a tag names the person it paid:
+            // the chain shows a one-time address and nothing else.
             if !received, let tag = ZkMoney.paidTag(at: cp) {
                 title = "Sent \(amount) \(asset) to \(tag)"
                 counterpartyName = tag
@@ -2302,7 +2302,7 @@ enum WalletIngest {
                SpendingSource.stampOperation(thing, leg.t["zerionOperation"] as? String) {
                 touched = true
             }
-            // The fee, for sends landed before prd §1476 kept it.
+            // The fee, for sends landed before the fee was kept.
             if !leg.received,
                SpendingSource.stampFee(thing, leg.t["zerionFeeUSD"] as? Double, network: leg.chain.displayName) {
                 touched = true
@@ -2313,7 +2313,7 @@ enum WalletIngest {
                SpendingSource.stampRoundUp(thing, to: thing.counterpartyAddress, deposits: roundUpDeposits) {
                 touched = true
             }
-            // THE VOID SHAPE, for rows landed before prd §516 (2026-08-28).
+            // THE VOID SHAPE, for rows landed before 2026-08-28.
             // A mint and a burn are the two events with no direction stamped
             // at all, so a row already in the store carries nothing that tells
             // them apart — and the one thing that would, the title, is the one
@@ -2378,8 +2378,8 @@ enum WalletIngest {
         /// its own cells (merged across wallets) without a second network read.
         var routeBySymbol: [String: String] = [:]
         /// symbol → contract key (`HiddenTokens.contractKey`) → USD: the
-        /// contracts behind each symbol, so one can be hidden apart (prd
-        /// §1591). Empty on a last-known group (a sample keeps symbols only).
+        /// contracts behind each symbol, so one can be hidden apart.
+        /// Empty on a last-known group (a sample keeps symbols only).
         var partsBySymbol: [String: [String: Double]] = [:]
         /// symbol → contract key → how many TOKENS, keyed as
         /// `partsBySymbol`; a contract read without a count is absent. Empty
@@ -2545,7 +2545,7 @@ enum WalletIngest {
         var groups = read.groups
         // **A WALLET WE COULDN'T REACH STANDS ON ITS LAST READING, NOT ON
         // NOTHING.** A pass where the chains answered nothing left
-        // this room with no number of its own at all, and §826 has since taken
+        // this room with no number of its own at all, and a later change took
         // the one contributor that kept showing regardless — Privy's stored app
         // wallet figures — out of it, so there is nothing left to paper over a
         // failed read. The recorded value samples already carry each wallet's
@@ -2595,7 +2595,7 @@ enum WalletIngest {
         // should include cash and exchange balances").
         let (cash, unpricedCash) = await cashRead
         // **PRIVY IS IN THIS NUMBER AGAIN, AND NEVER ALONE (user:
-        // "you need to include privy with wallet"; reverses §826).** §826 took
+        // "you need to include privy with wallet"; reverses an earlier cut).** That cut took
         // it out because it was the one STORED reading beside live ones, and a
         // pass that reached no chain drew a crown made of nothing but app
         // wallets ("it's showing my zora balance but not my wallets"). So it
@@ -2661,10 +2661,10 @@ enum WalletIngest {
             //
             // The title was "What you hold", chosen on 2026-07-21 over
             // "Across your wallets" because the balance headline above already
-            // owned that phrase. The §417 group headers then landed a 22pt
+            // owned that phrase. The group headers then landed a 22pt
             // "What you hold" directly above this card, so the fix became the
             // bug: the room's biggest drawing introduced itself with the same
-            // three words that sat one line above it, VERBATIM. §208 again,
+            // three words that sat one line above it, VERBATIM. The same repeat again,
             // one rung up.
             //
             // The subline was "$19.9K across 13 tokens in 3 wallets", and
@@ -2963,12 +2963,12 @@ enum WalletIngest {
     /// (a Privy app's wallet). The same funnel, cache, floor and
     /// spam rules as a watched wallet — and deliberately none of a watched
     /// wallet's side effects: no value sample, no book entry, and it never
-    /// counts against §170's cap. nil = the chain could not be reached, which
+    /// counts against the watch cap. nil = the chain could not be reached, which
     /// a caller must not store as "empty".
     static func unwatchedHoldings(address: String) async
         -> (totalUSD: Double, bySymbol: [String: Double])? {
         // nil, never "reached, empty": a caller STORES what this returns, and
-        // the demo's zeros were saved as real reads and held for a week (§803j,
+        // the demo's zeros were saved as real reads and held for a week (
         // found on the simulator the demo had been entered on).
         guard !DemoMode.isActive else { return nil }
         guard !networks(for: address).isEmpty else { return (0, [:]) }
@@ -2980,7 +2980,7 @@ enum WalletIngest {
         // that line stood in for is already upstream: Zerion's
         // `filter[trash]=only_non_trash`, and `holdingCeiling` below.
         //
-        // §826 carried that same reasoning to the WATCHED read, where the floor
+        // A later change carried that same reasoning to the WATCHED read, where the floor
         // is now the answering arm's (a cent on Zerion, $1.99 on Alchemy, which
         // has no trash filter). This path stays a flat cent because an app
         // wallet's whole point is small change and its addresses come from
@@ -3047,7 +3047,7 @@ enum WalletIngest {
         var parts: [String: [String: Double]] = [:]
         // How many tokens each contract holds, beside its
         // dollars. A contract any read of which came without a count has
-        // none: a partial count presented as the whole is §83's failure.
+        // none: a partial count presented as the whole is a false number.
         var amounts: [String: [String: Double]] = [:]
         var uncounted: Set<String> = []
         for token in tokens {
@@ -3130,7 +3130,7 @@ enum WalletIngest {
                 // lookup, so a fake USDC can't wear the real one's mark. No
                 // space in the marker — the cell parser slices on one.
                 let label = SymbolConfusables.isSuspicious(sym) ? "⚠︎" + sym : sym
-                // **NO VALUE IN THE CELL (user ruling, prd §491: *"if there is
+                // **NO VALUE IN THE CELL (user ruling, *"if there is
                 // a list of holdings below that will show amounts, then do we
                 // need the amounts in the treemap? treemap is just to show
                 // proportions… remove it on both, make the treemap just the
@@ -3554,7 +3554,7 @@ enum WalletIngest {
             if WalletPerf.logs { NSLog("[Casberi] walletPerf| wallet %@ candidates=%.0f unreached", tail, t1.timeIntervalSince(t0) * 1000) }
             return nil
         }
-        // **THE FLOOR IS THE ARM'S, AND $1.99 WAS EATING REAL MONEY (prd §826,
+        // **THE FLOOR IS THE ARM'S, AND $1.99 WAS EATING REAL MONEY (
         // user: "my balance is showing 6$ but i have more than that").**
         //
         // `holdingFloor` was set to $1.99 on 2026-07-15, up from $1, to keep
@@ -3566,7 +3566,7 @@ enum WalletIngest {
         // reads as holding nothing at all, and every one of those dollars is
         // missing from the crown.
         //
-        // §803j already made exactly this argument and MEASURED it — "the $1.99
+        // An earlier pass already made exactly this argument and MEASURED it — "the $1.99
         // line zeroed every one, so the room said $0.00 over money the person
         // could see" — and then applied the cent floor to `unwatchedHoldings`
         // alone. The watched wallets, which are the room's whole subject, kept
@@ -3628,8 +3628,8 @@ enum WalletIngest {
                   t1.timeIntervalSince(t0) * 1000, t2.timeIntervalSince(t1) * 1000,
                   Date().timeIntervalSince(t2) * 1000, indexed.count)
         }
-        // A live read, so a fresh one to check against Ethereum itself (prd
-        // §1825); a window's hit never comes here, so once a window at most.
+        // A live read, so a fresh one to check against Ethereum itself;
+        // a window's hit never comes here, so once a window at most.
         for (owner, tokens) in Dictionary(grouping: held, by: \.owner) {
             let picked = HoldingsCheck.pick(network: tokens.map(\.network), contract: tokens.map(\.contract),
                                             amount: tokens.map(\.amount), usd: tokens.map(\.usd))
@@ -3923,7 +3923,7 @@ enum WalletIngest {
                 }
             } else if rows.refused, let only = asked.first, asked.count == 1 {
                 // A ONE-CHAIN BODY THAT IS REJECTED NAMES ITS CHAIN.
-                // §825 only recorded a refusal when a SIBLING answered, which is
+                // The app only recorded a refusal when a SIBLING answered, which is
                 // right for a mixed body and leaves the most informative case on
                 // the floor: the union pass (`collectCandidates`) asks Alchemy
                 // for the unmapped chains alone, so Robinhood arrives here by
@@ -4101,8 +4101,7 @@ enum WalletIngest {
 
     /// Fills any candidate STILL unpriced after Alchemy — an EVM token its
     /// Portfolio didn't join a price for, or an SPL mint its Prices endpoint
-    /// missed — from the keyless DeFiLlama backstop (`DefiLlamaPrices`, prd
-    /// §115). It only ever fills `price == nil` (never overrides Alchemy) and
+    /// missed — from the keyless DeFiLlama backstop (`DefiLlamaPrices`). It only ever fills `price == nil` (never overrides Alchemy) and
     /// only trusts a price at or above the confidence floor, so a token
     /// surfaces here exactly when it would otherwise be dropped by
     /// `fetchHeldTokens`' `price > 0` guard and vanish from the treemap. The

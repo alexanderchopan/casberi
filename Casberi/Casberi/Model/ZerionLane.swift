@@ -13,13 +13,13 @@ import Foundation
 /// stood empty, so one wallet read "$1.1M across 507 tokens" and, a launch
 /// later, "$26K across 14 tokens".
 ///
-/// §934 answered with ONE request at a time, paced for the demo tier's one
+/// The app answered with ONE request at a time, paced for the demo tier's one
 /// a second. The key moved to the Developer tier on 2026-10-20 (three a
 /// second, 2,000 a day), and the lane kept the old pace — which, with every
 /// Zerion read riding Tor at 6–45s, meant three wallets' holdings
 /// waited behind three wallets' transactions, one Tor round trip after
 /// another (user, 2026-11-07: "even after refreshing take about ten seconds
-/// to be accurate"). So, §1722:
+/// to be accurate"). So:
 ///
 /// - **The lane.** Up to `concurrent` requests in flight, their STARTS at
 ///   least `spacing` apart, so no second ever sees more than the tier

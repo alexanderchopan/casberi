@@ -13,7 +13,7 @@
 #     — tier (made / concerns / arrived), which `FeedRow` stores and the feed
 #       recedes by
 #
-# Replaces feed-fold-selftest.sh, whose strip/bundle decisions §1103 deleted.
+# Replaces feed-fold-selftest.sh, whose strip/bundle decisions are deleted.
 #
 # WHY A HARNESS. A grouping that goes wrong renders perfectly: an app's two
 # days merged under one header, an older thing standing for an app, a lone
@@ -229,7 +229,7 @@ guard "the app's name and time ride the row's top line" \
       "$FEED" 'if let app \{ appLine\(app\.source, at: app\.date(, place: place)?\) \}'
 guard "Home draws the whole day, no window and no Show older" \
       "$FEED" 'let window = \(shown: byApp\.groups, more: false, hidden: 0\)'
-guard "the app's icon leads its row on Home (it carries the cycle since §1691)" \
+guard "the app's icon leads its row on Home (it carries the cycle now)" \
       "$FEED" '^ *appLead\(app\.source\)$'
 guard "the icon draws at the one row lead, a door to the app's room" \
       "$FEED" 'BridgeIcon\(name: source, size: DS\.Mark\.row\)'
@@ -252,7 +252,7 @@ guard "and its words sit at the top of the head, hugging the label" \
 guard "AppGroups imports no SwiftUI or SwiftData — the reason it compiles here" \
       "$GROUPS_SRC" '^import Foundation$'
 if strip_comments "$FEED" | grep -E 'case \.(bundle|strip)\(' >/dev/null; then
-  print -u2 "  DRIFT: a fold row came back into the All feed (prd §1103 deleted them)"; exit 1
+  print -u2 "  DRIFT: a fold row came back into the All feed (the folds were deleted)"; exit 1
 fi
 print "  ok   no fold rows in the All feed"
 

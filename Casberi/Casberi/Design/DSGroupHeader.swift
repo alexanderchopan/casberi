@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// **A LIST'S GROUP HEADER, NAMED BY SOMETHING OTHER THAN TIME.** The feed's day header in primary ink (a day wears the brand hue,
-/// §740; a group does not), standing on the tiles' edge — text is a box, so it
+/// pink; a group does not), standing on the tiles' edge — text is a box, so it
 /// takes the line the tiles and the account menu share. Its own `List` row.
 /// The rung is the day header's own, `heading20` semibold (user:
 /// "those 'needs you' section titles are really large … they should be the

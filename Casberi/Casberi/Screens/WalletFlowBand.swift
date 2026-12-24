@@ -51,7 +51,7 @@ import SwiftUI
 /// draw itself in some way"), amending 2026-08-01's "we don't need the motion".
 /// What that first ruling killed was a drift-dot loop — money crawling along
 /// the tapers forever, which claims live streaming the way the endpoint pulse
-/// does and is decoration by the §129 test. What it takes instead is ONE
+/// does and is decoration by the decoration test. What it takes instead is ONE
 /// left-to-right wipe (`ChartEntrance`), which is not decoration: this diagram's
 /// whole claim is that money entered on the left, passed through you, and left
 /// on the right, so a reveal along that axis is the claim being made in time.
@@ -79,7 +79,7 @@ struct WalletFlowBand: View {
     @State private var entered = false
     /// The pressed lane (2026-08-14) — named IN PLACE, in the
     /// summary's own slot, so the answer appears where the eye already is and
-    /// the card never changes height. The §384 press-reveals-a-fact grammar
+    /// the card never changes height. The press-reveals-a-fact grammar
     /// reaching the one figure it had skipped: a slab already carries its
     /// name and value when it is TALL, and carries neither when it is thin,
     /// which is exactly when a reader most wants to know what it is.
@@ -119,7 +119,7 @@ struct WalletFlowBand: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // **ONE LINE ABOVE THE BAND** (user ruling, prd §483: *"i want to
+            // **ONE LINE ABOVE THE BAND** (user ruling: *"i want to
             // get rid of as much words as possible that are above the sankey"*,
             // and *"really lean into this clean restrained apple like
             // version"*). This carried FOUR: a heading, the window and totals,
@@ -133,7 +133,7 @@ struct WalletFlowBand: View {
             // started watching" is the same window for every reading in this
             // room and never changes.
             //
-            // **And the real cost was legibility, not tidiness.** Inside §483's
+            // **And the real cost was legibility, not tidiness.** Inside the
             // fixed 200pt slot those four lines left the band 96pt, where four
             // ribbons are ~12pt tall and cross into a smear. At one line the
             // band gets 150 and you can follow Coinbase to Bitrefill with your
@@ -175,12 +175,12 @@ struct WalletFlowBand: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text(spokenDiagram))
 
-            // **THE COVERAGE NOTE IS GONE** (user ruling, prd §483: *"get rid
+            // **THE COVERAGE NOTE IS GONE** (user ruling: *"get rid
             // of '1 move couldn't be priced' — this is a summary, we don't need
             // all"*). It said the band was drawn from six of nine moves rather
             // than all nine.
             //
-            // That is a real §83 fact and it is worth saying WHY dropping it is
+            // That is a real honesty fact and it is worth saying WHY dropping it is
             // not the overclaim it looks like: this scope's own list sits
             // directly below the toggle and holds every move, priced or not. The
             // drawing was never the complete record and does not have to be —
@@ -193,7 +193,7 @@ struct WalletFlowBand: View {
         }
         // A plain set: each element owns its own delayed animation above.
         .onAppear { entered = true }
-        // **NO CARD, NO CLIP** (user ruling, prd §483: *"it is still on a card
+        // **NO CARD, NO CLIP** (user ruling: *"it is still on a card
         // and shouldn't be"*). The 2026-08-22 recipe above — clip first, surface
         // second — existed because the band BLED to the card's edges and the
         // clip had to reach them. There is no card now, and nothing to bleed
@@ -453,7 +453,7 @@ struct WalletFlowBand: View {
     /// thing. Three marks for one lane; the two that carry meaning stay.
     ///
     /// **NAME AND AMOUNT SHARE ONE BASELINE, the amount pushed hard against the
-    /// screen edge** (2026-08-26, prd §483 — reported as *"perhaps this is a
+    /// screen edge** (2026-08-26 — reported as *"perhaps this is a
     /// little too tall it feels jammed in… seems like we could use the space
     /// better"*, and it was, measurably).
     ///
@@ -600,8 +600,8 @@ struct WalletFlowBand: View {
                     .frame(width: width, height: seg.height,
                            alignment: incoming ? .leading : .trailing)
             )
-            // A pressed slab names itself in the summary slot above (prd
-            // §386d). The whole slab is the target — a thin lane is exactly
+            // A pressed slab names itself in the summary slot above.
+            // The whole slab is the target — a thin lane is exactly
             // the one worth pressing, and its own height is far under the
             // 44pt floor, so forgiveness has to come from the shape rather
             // than from the size. No visual affordance is drawn: nothing
@@ -611,7 +611,7 @@ struct WalletFlowBand: View {
             .onTapGesture { pick(seg.lane) }
             // NOT its own VoiceOver element, deliberately — the diagram above
             // is `.accessibilityElement(children: .combine)` carrying
-            // `spokenDiagram`, which §299 ruled is the right treatment for
+            // `spokenDiagram`, which was ruled the right treatment for
             // this figure ("one figure, one sentence … rather than a dozen
             // stray slab labels"). A slab that announced itself would undo
             // that ruling, and the press reveals nothing the spoken sentence

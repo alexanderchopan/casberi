@@ -25,7 +25,7 @@ enum YourAccountPreview {
 
     /// The most the operation can cost, in wei: every gas limit the
     /// operation carries times the most it pays a unit of gas. A ceiling,
-    /// never the charge — what is used is less — so it is said "up to" (§83:
+    /// never the charge — what is used is less — so it is said "up to" (honesty:
     /// a fee that can move says so). nil when a number overflows.
     static func networkFee(verification: UInt64, call: UInt64, preVerification: UInt64, maxFeePerGas: UInt64) -> String? {
         let (a, o1) = verification.addingReportingOverflow(call)
@@ -209,8 +209,8 @@ enum YourAccountPreview {
              detail: String(localized: "Buys \(target) on \(network)"))
     }
 
-    /// A round-up bought on the send's own network, on the exchanges (prd
-    /// §1545): the swap's own words, said as the round-up it is.
+    /// A round-up bought on the send's own network, on the exchanges:
+    /// the swap's own words, said as the round-up it is.
     /// A send the spend limit's session key signs never buys on the
     /// exchanges: the change is kept, counted, for the next send
     /// Face ID approves.

@@ -301,7 +301,7 @@ enum BitrefillX402 {
         return latest?.delivered == true ? latest : nil
     }
 
-    /// Lands the purchase as the §103 row: "Delta Air Lines · $50", the
+    /// Lands the purchase as the Bitrefill row: "Delta Air Lines · $50", the
     /// merchant as the counterparty, the card's face value as the price,
     /// dated now, under `bitrefill:order:<invoice id>`. The code is NOT on it.
     ///

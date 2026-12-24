@@ -10,7 +10,7 @@
 #   • "Apple" or "Notion Labs" filed under an app by `contains`, so a plan
 #     opens somebody else's feed
 #   • "Netflix.com" / "CLAUDE.AI" no longer matched, because the web suffix
-#     stopped coming off (prd §1106a's rule, moved here from BillersSource)
+#     stopped coming off (the biller category rule, moved here from BillersSource)
 #   • a provider a seat merely reads THROUGH naming the seat
 #   • a mailbox provider naming a service
 #   • a domain two apps share handed to whichever was listed last
@@ -64,7 +64,7 @@ let hosts: [String: [String]] = [
 ]
 let cat = S.Catalogue(offers: offers, hosts: hosts)
 
-// ── Names: prd §1106a's rule, whole and exact ────────────────────────────
+// ── Names: the biller category rule, whole and exact ────────────────────────────
 check(S.names("  CLAUDE.AI ") == ["claude.ai", "claude"], "a name is trimmed, lowercased, and tried again without a web suffix")
 check(S.names("Netflix.com") == ["netflix.com", "netflix"], "Netflix.com is also netflix")
 check(S.names("iCloud+") == ["icloud+"], "a name with no suffix has one form")

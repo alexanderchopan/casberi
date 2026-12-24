@@ -9,7 +9,7 @@ import Observation
 ///   never as an empty "$0 Aztec" row. The engine's first use marks it.
 /// - **The last reading.** The engine's `holdings` (Fee Juice and every token an
 ///   app taught the wallet), stamped with when it was read; a read that fails
-///   keeps the last one (§825's rule for the Wallet).
+///   keeps the last one (the Wallet's rule).
 ///
 /// The address is the account's public face (its tail on rows); nothing here
 /// is a key. On the Mac the store shows what the iPhone last read through
@@ -51,7 +51,7 @@ final class AztecAccountStore {
             !(ids ?? []).isEmpty || [privateUnits, publicUnits].contains { ($0.flatMap { Decimal(string: $0) } ?? 0) > 0 }
         }
 
-        /// **GAS, BOTH PLACES (prd §1700aa).** Fee Juice the account can spend:
+        /// **GAS, BOTH PLACES.** Fee Juice the account can spend:
         /// its own (public on Aztec) and what it keeps inside the private fee
         /// contract (`privateUnits`, read by the engine), base units together.
         var gasUnits: Decimal {
@@ -72,9 +72,9 @@ final class AztecAccountStore {
         let leafIndex: String
         var claimed: Bool
         let at: Date
-        /// Where it went (prd §1700aa): `"private"`, to the shared private fee
+        /// Where it went :`"private"`, to the shared private fee
         /// contract, minted by the next send; nil or `"own"` (every deposit
-        /// before §1700aa), to the account itself, claimed on its own.
+        /// before private gas), to the account itself, claimed on its own.
         var kind: String?
         /// A private deposit Aztec has carried: its gas is there,
         /// waiting for the next send to mint it, no longer on its way.
@@ -150,13 +150,13 @@ final class AztecAccountStore {
             .flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) } ?? Snapshot()
     }
 
-    /// What the screens show: the demo's sample account in the demo (prd
-    /// demo data on every tab, never the phone's own), else this
+    /// What the screens show: the demo's sample account in the demo
+    /// (demo data on every tab, never the phone's own), else this
     /// phone's reading.
     var shown: Snapshot { DemoMode.isActive ? Self.demo : snapshot }
 
     /// Whether the account shows: once you HAVE it (amending
-    /// §1700a item 2's "once it is used"). On an iPhone that is the moment
+    /// the earlier "once it is used"). On an iPhone that is the moment
     /// there is Your account; on the Mac, once the iPhone has used it.
     var isShown: Bool {
         shown.used || (YourAccountKey.address != nil && AztecProver.isAvailable)
@@ -218,7 +218,7 @@ final class AztecAccountStore {
     }
 
     /// What is private on Aztec, and what stands under Tokens. Gas is one row
-    /// there wherever it is kept (prd §1700aa): the account's own Fee Juice,
+    /// there wherever it is kept: the account's own Fee Juice,
     /// public on Aztec by design, and what it keeps in the private fee
     /// contract, which no one else can read.
     var privateHeld: [Holding] {
@@ -248,7 +248,7 @@ final class AztecAccountStore {
     /// folded into 0xBow's Private.
     func walletHolding() async -> [(symbol: String, usd: Double, holderID: String, label: String)] {
         guard isShown else { return [] }
-        // What is on its way in is priced too, for its row (prd §1700ac);
+        // What is on its way in is priced too, for its row;
         // the total below counts only what the account holds.
         let coins = shown.holdings.filter(\.isHeld).compactMap { Self.priced[$0.address.lowercased()] }
             + arriving.map { $0.symbol.lowercased() }.filter { Self.priced.values.contains($0) }
@@ -391,7 +391,7 @@ final class AztecAccountStore {
     }
 
     /// Shield deposits Aztec has not handed over yet: Holdings' grey rows
-    /// (prd §1700ac). Only what this phone sent, since only it holds the
+    /// (in transit). Only what this phone sent, since only it holds the
     /// record a claim needs; none in the demo.
     var arriving: [ShieldDeposit] {
         #if DEBUG
@@ -490,7 +490,7 @@ final class AztecAccountStore {
     /// Move's Aztec line and an Aztec app in the browser waited on it. The app
     /// coming back, or the Wallet opening (`MoveWarm`, at most once a minute),
     /// starts it and reads the account once the launch has drawn and no finger
-    /// is down. Only on an iPhone with Your account (the prover; §1700t's
+    /// is down. Only on an iPhone with Your account (the prover; the
     /// "have it"), never in the demo; a read under way is joined, not doubled.
     func warm() {
         guard YourAccountKey.address != nil, AztecProver.isAvailable, !DemoMode.isActive, !reading else { return }
@@ -500,7 +500,7 @@ final class AztecAccountStore {
             guard !DemoMode.isActive else { return }
             await refresh()
             // A deposit Aztec has carried is claimed here, without Move
-            // being opened for it (prd §1700ac).
+            // being opened for it.
             await AztecArrivals.settle()
             // A send out that can now be finished is said.
             await AztecArrivals.tellReadyExits()
@@ -510,7 +510,7 @@ final class AztecAccountStore {
     /// **A PULL ON THE WALLET ASKS THE ACCOUNT** (user, 2026-11-07: the rain
     /// "should also show the Aztec icon, not just safe"). Reads the holdings
     /// again and their prices, whatever the last reading's age, and says
-    /// whether the account was asked, which is when its tile falls (prd §619:
+    /// whether the account was asked, which is when its tile falls (since
     /// the rain is the apps the pull asks). The demo's account is sample data
     /// and reads nothing, as every demo seat rains and reads nothing; a build
     /// with no prover (the Mac) cannot ask, so it rains no Aztec.

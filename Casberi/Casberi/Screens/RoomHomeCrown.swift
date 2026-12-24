@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE HOME SLOT, ONE TEMPLATE FOR EVERY WALLET-FAMILY ROOM (prd §683,
+/// **THE HOME SLOT, ONE TEMPLATE FOR EVERY WALLET-FAMILY ROOM (
 /// user: "Can you make sure we are using the same templates for Wallet, and
 /// each devnet please. the home's on all should be same … for the slot").**
 ///
@@ -22,7 +22,7 @@ import SwiftUI
 ///   * `format` / `exactFormat` — the number's unit. The Wallet counts
 ///     dollars; a devnet counts its own chain's ETH.
 ///   * what sits BELOW the rail — verb tiles on every devnet, and on the
-///     Wallet a Follow-address tile (§683's own amendment), never a list.
+///     Wallet a Follow-address tile (a later amendment), never a list.
 ///
 /// **The room does not pass a slot headline.** The crown owns the number, and
 /// a room that also set `DSRoomSlot(headline:)` drew it twice — seen on the
@@ -57,7 +57,7 @@ struct RoomHomeCrown: View {
     var box: CGFloat = DSRoomChassis.visualSlot
     /// **THE CHIPS ARE PART OF THE CHROME WHEN THEY DRAW.** They
     /// are not always offered — a record with one honest window draws none
-    /// (§83's dead control) — so the budget asks rather than reserving space
+    /// (a dead control) — so the budget asks rather than reserving space
     /// that is usually empty.
     ///
     /// The arithmetic moved to `DSRoomChassis.crownChart(box:chips:)` on
@@ -82,7 +82,7 @@ struct RoomHomeCrown: View {
     /// door the reading is already standing on.
     var onOpen: (() -> Void)? = nil
 
-    // The window was `@State` here until prd §1716 moved that shape into
+    // The window was `@State` here until that shape moved into
     // `WalletWindowed`, so the Wallet's crown — which never came through this
     // template and kept its window on `FeedScreen`, where the box never saw
     // it change — and the devnets' now pick it by one rule.

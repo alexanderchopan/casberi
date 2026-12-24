@@ -2,7 +2,7 @@ import SwiftUI
 
 /// **HOME'S DOORS ARE BUBBLES (owner, 2026-12-16: "i just worry that they
 /// seem like things to read. or they need to be in bubbles"; retires the bare
-/// words of prd §1850).** Accounts, Risks and Apps are places, each in the
+/// word doors).** Accounts, Risks and Apps are places, each in the
 /// widgets' own card, its dark grey and its told corner: on Home a dark card
 /// opens something, and the lighter chips only filter what is under them.
 ///
@@ -58,7 +58,7 @@ struct DSHomeDoor: View {
 /// 2026-12-14).
 enum DSHomeCircleMetrics {
     /// The circle, and the column its word may fill. A seat's face since
-    /// prd §1857 (was `hero`, 60pt): five apps fit across a phone.
+    /// the head redesign (was `hero`, 60pt): five apps fit across a phone.
     static let face: CGFloat = DS.Face.seat
     static let column: CGFloat = 60
 }

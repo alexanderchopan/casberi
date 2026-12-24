@@ -24,7 +24,7 @@
 #   · a score, a grade or points drawn anywhere (user: "NOT have their score")
 #   · a scan started by anything but the Scan control or its probe
 #   · the scan token written to disk or a log
-#   · Nymis's web report or a legacy/internal endpoint fetched (§1701c,
+#   · Nymis's web report or a legacy/internal endpoint fetched (
 #     Nymis: "Do not scrape web reports or call legacy/internal endpoints")
 #   · a client IP header set (Nymis's proxy supplies it)
 #   · Nymis's facts lost or invented: an empty list or a null count
@@ -51,7 +51,7 @@ done
 callers=$(grep -rlF 'NymisScans.shared.scan(' Casberi/Casberi | sort | tr '\n' ' ')
 [[ "$callers" == "Casberi/Casberi/Screens/FeedScreen+WalletPrivacy.swift Casberi/Casberi/Screens/NymisReadingSheet.swift Casberi/Casberi/Shell/ProbeHooks.swift " ]] \
   || { echo "✗ a scan starts from somewhere other than the Scan control: $callers"; exit 1; }
-# Never on its own (2026-12-08, retiring §1744): an address goes to Nymis on
+# Never on its own (2026-12-08, retiring the scan-on-its-own rule): an address goes to Nymis on
 # a tap and at no other time.
 if grep -rnE 'scanOnFollow|scanOnActivity|scanOnItsOwn' Casberi/Casberi; then
   echo "✗ a scan starts on its own: Nymis is asked on a tap only"; exit 1
@@ -323,7 +323,7 @@ check(NymisScan.pollInterval(age: 0) == 30 && NymisScan.pollInterval(age: 299) =
 check(NymisScan.pollInterval(age: 300) == 60 && NymisScan.pollInterval(age: 1200) == 60, "then 60 s")
 check(NymisScan.requestBudget == 30 && NymisScan.maxAge == 25 * 60, "30 requests, 25 minutes")
 
-// A reading stored before §1701c still decodes, facts and all.
+// A reading stored before the Partner API read still decodes, facts and all.
 let stored = #"""
 {"address":"\#(aliceKey)","groups":[],"partial":true,"scannedAt":0,"summary":"Old words.",
  "gives":["related addresses"],"facts":[{"label":"Active","value":"Oct 2026"}],"scanID":"bf59181c-42ea-4886-b8e4-bb6c09913c03"}

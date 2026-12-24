@@ -21,7 +21,7 @@
 #   · a headline claiming "3 days" for a deadline that passed yesterday
 #   · a balance snapshot hours old presented with no staleness clause
 #   · a metric that STOPPED firing ranked below a busy one — the one ordering
-#     §223 says is the whole value of watching a metric at all
+#     the PostHog ruling says is the whole value of watching a metric at all
 #   · a week-over-week change divided by a zero prior week
 #
 # Pure, local, deterministic — no network, no simulator. Exit non-zero on
@@ -74,7 +74,7 @@ for f in StripeRoomSource PolarRoomSource WalletbeatRoomSource L2beatRoomSource 
   grep -qE 'static let rowCap = 8\b' "Casberi/Casberi/Model/$f.swift" \
     || { echo "✗ $f.rowCap is not DSRoomChassis.headRowCap (8) — a head is handed a different number of rows than the fit can choose from"; exit 1; }
 done
-# The onchain card head is shared (every card seat since §868; Gnosis
+# The onchain card head is shared (every card seat now; Gnosis
 # Pay's left with its seat): the literal lives on CardSpendRoom, and each
 # seat's source must take it from there rather than spell its own.
 for f in MetaMaskCardRoomSource EtherFiCashRoomSource PlasmaOneRoomSource; do
@@ -82,7 +82,7 @@ for f in MetaMaskCardRoomSource EtherFiCashRoomSource PlasmaOneRoomSource; do
     || { echo "✗ $f.rowCap is not CardSpendRoom.rowCap — a card seat's head is capped apart from the shared one"; exit 1; }
 done
 
-# The §219 failure inverted — see the probe's own comment.
+# The media-feed failure inverted — see the probe's own comment.
 grep -q 'note("stripeHead"' "$PROBES" \
   || { echo "✗ -roomInsightProbe no longer mirrors the Stripe head; it would report 'leads with NOTHING'"; exit 1; }
 # RoomQuiet.Seat MIRRORS BridgeApp.Status (which lives in a SwiftUI file and so
@@ -270,7 +270,7 @@ check("a connected room offers NO connect door", connected?.offersDoor == false)
 check("a connected room explains the emptiness",
       connected?.detail.contains("fills as things arrive") == true)
 
-// §291's ruling generalised: a bridge that knows WHY empty is legitimate says
+// The Trello ruling generalised: a bridge that knows WHY empty is legitimate says
 // so, and beats anything generic.
 check("a bridge's own empty-read note wins",
       RoomQuiet.words(source: "Trello", seat: .connected, statusLine: "Up to date",

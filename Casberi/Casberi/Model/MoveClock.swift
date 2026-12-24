@@ -2,7 +2,7 @@ import Foundation
 
 /// **WHERE A SEND'S TIME WENT (user: "it takes way too long to
 /// swap … it took me ten minutes to send").** Move's stages, timed from the
-/// tap: preparing, Face ID, the Signer, sending, landing. §1601 made the reads
+/// tap: preparing, Face ID, the Signer, sending, landing. A later ruling made the reads
 /// parallel on the code's own measures; this is the phone's number, so the
 /// next pass aims at the stage that is actually slow.
 ///

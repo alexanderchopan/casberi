@@ -273,7 +273,7 @@ def self_test():
                            False, "a runtime tag, which has no literal to rule"),
         "Ternary.swift": ('let t = Thing(tags: [m == "quarantined" ? "Watchlist" : "Post"])\n',
                           False, "a ternary's TEST operand, which is never stamped"),
-        # The §779 hole, from both sides.
+        # The "US-only" hole, from both sides.
         "Helper.swift": ('static func tags(_ x: Int) -> [String] {\n'
                          '    var out = ["Impounded"]\n'
                          '    if x > 0 { out.append("Levied") }\n'

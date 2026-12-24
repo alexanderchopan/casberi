@@ -119,7 +119,7 @@ enum WalletAcross {
     /// window, has its receipt read for the receiving pool's `FilledRelay` of
     /// that deposit (its network and id): that transaction is the fill, and
     /// every leg of it the crossing's (`arrived`, `fillTx`). The rest —
-    /// waiting, filled, refunded — is the note's, as §1555 and §1556 have it.
+    /// waiting, filled, refunded — is the note's.
     static func foldFromChain(_ legs: [Seen]) async {
         var list = YourAccountAcross.crossings
         var reads = 0

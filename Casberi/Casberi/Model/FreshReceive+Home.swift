@@ -118,7 +118,7 @@ extension FreshReceive {
     /// **A DOLLAR GOES HOME INTO THE POOL.** All of it leaves in
     /// one Across deposit whose message runs the ppUSDC deposit this phone
     /// proves for what arrives: what arrives is what was paid less half
-    /// again Across's fee (the headroom §1574 measured fills need). Its
+    /// again Across's fee (the headroom measured that fills need). Its
     /// approval first, if the SpokePool may not take it yet. Gas from the
     /// address's own ETH there; with too little, it waits, and Receive says so.
     private func sendDollarHome(_ entry: FreshAddress.Entry, root: String, held: String, eth: String, origin: FreshTx.HomeOrigin,

@@ -32,7 +32,7 @@ off within a week, so each one is a mechanical fact with no judgement in it.
        (`PlaceTab.shown`; Activity and Apps alone on the Mac) through the one door every tab press
        takes (`PlaceTab.open`), never by writing `FeedFilter.source` by hand:
        Library is a place in You, not a source, so a raw write lands a word
-       where no predicate matches it. Until §1402 the run was ⌘1–⌘9 against
+       where no predicate matches it. Formerly the run was ⌘1–⌘9 against
        the chip strip's `chipOrder`; the strip is gone, and a key may not
        outlive its control, so a run past the three places is a dead
        key.
@@ -79,7 +79,7 @@ KNOWN_UNSWEPT = {
         "raises; a link shot would photograph that page a second time."
     ),
     "note": (
-        "raises the note sheet (prd §982's Quick Note door), the same layer "
+        "raises the note sheet (the Quick Note door), the same layer "
         "`-openNote YES` raises in the sweep; a link shot would photograph "
         "that screen a second time."
     ),

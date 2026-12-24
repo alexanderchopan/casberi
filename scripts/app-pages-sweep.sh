@@ -169,7 +169,7 @@ for name, group in re.findall(r'Offer\(name: "([^"]+)",\s*tagline: "[^"]*",\s*gr
     if name in no_pick:
         continue
     if group == "Wallet":
-        # NO WALLET APP HAS A PAGE OF ITS OWN ON THE PHONE (§1843;
+        # NO WALLET APP HAS A PAGE OF ITS OWN ON THE PHONE (
         # user, 2026-11-28: the app-page failures were the test, not the app).
         # Apps pushes a connected app's own page (`SettingsHome.openOffer`),
         # and an Activity door opens the whole Wallet's Activity
@@ -187,7 +187,7 @@ if [[ -n "${APP_PAGES:-}" ]]; then
 fi
 print -r -- "app-pages: ${#TARGETS} pages on $DEV"
 
-# Build once into the sweep's own DerivedData (never verify's, prd §1308's
+# Build once into the sweep's own DerivedData (never verify's, the sheet sweep's
 # reason), through the build lock like every build here.
 "$ROOT/scripts/xcb.sh" -project "$ROOT/Casberi/Casberi.xcodeproj" -scheme Casberi \
   -destination "id=$DEV" -derivedDataPath "$DD" build > "$OUT/xcodebuild.log" 2>&1

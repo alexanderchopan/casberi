@@ -55,9 +55,9 @@ FOLD = f"{APP}/Model/CategoryFold.swift"
 
 # A case that wears another name's constant, with the reason it is one meaning.
 ALIASES = {
-    # (The Wallet's verb was Follow wearing Watch's eye until prd §1105 named
+    # (The Wallet's verb was Follow wearing Watch's eye until a later ruling named
     # it Watch; it wears its own name now, so its alias is gone.)
-    # (Reading's Follow wore Watch's eye until prd §1118 made it the first
+    # (Reading's Follow wore Watch's eye until a later ruling made it the first
     # row of its Subscriptions tile, which wears its own name.)
     # Media's Following (the case keeps its `subscriptions` name
     # for its hooks): what you follow wears Follow's eye, as Work's does.
@@ -71,7 +71,7 @@ ALIASES = {
     # Your own node's page wears the node's own glyph.
     ("WalletSection", "nodes"): "node",
     # The Wallet's Needs you is Home's Needs you list as a page:
-    # what waits on you, the bell it wore since §1111.
+    # what waits on you, the bell it wore before.
     ("WalletSection", "needsYou"): "alerts",
 }
 
@@ -261,12 +261,12 @@ extension WalletSection: DSTileScope {
         case .home:      return ScopeTileGlyph.home
         case .positions: return ScopeTileGlyph.positions
         case .watch:     return ScopeTileGlyph.watch
-        // The two §1480 aliases, so the clean fixture holds the cases the
+        // The two Wallet restructure aliases, so the clean fixture holds the cases the
         // real `ALIASES` table names (check C flags an alias with no case).
         case .following: return ScopeTileGlyph.accounts
         case .followedWallet: return ScopeTileGlyph.accounts
         case .needsYou:  return ScopeTileGlyph.alerts
-        // §1517's alias: Nodes wears the node's glyph.
+        // The alias: Nodes wears the node's glyph.
         case .nodes:     return ScopeTileGlyph.node
         }
     }

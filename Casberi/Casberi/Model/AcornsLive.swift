@@ -1,10 +1,10 @@
 import Foundation
 import SwiftData
 
-/// Acorns, read with the person's OWN signed-in session — §726's Instagram
-/// door and §731's TikTok door, one seat over. A REAL SEAT since §780b (user:
+/// Acorns, read with the person's OWN signed-in session — the Instagram
+/// door and the TikTok door, one seat over. A REAL SEAT now (user:
 /// "yes promote them to real seats we can test on testflight"), reversing
-/// §780's DEBUG-only staging: the staging put the only door inside the
+/// the DEBUG-only staging: the staging put the only door inside the
 /// Diagnostics sheet, which is where probe output is read and not anywhere a
 /// person would look for a bridge.
 ///
@@ -79,7 +79,7 @@ enum AcornsLive {
     static let refPrefix = "acorns:"
 
     /// The host the reads go to, as one literal so `network-reach-audit.sh`
-    /// can see it. Declared in `NetworkReach` since §780b.
+    /// can see it. Declared in `NetworkReach`.
     static let apiHost = "api.acorns.com"
 
     /// The endpoints confirmed to EXIST by the 401/404 split, keylessly.
@@ -97,7 +97,7 @@ enum AcornsLive {
     }
 
     /// What a read came back as. `refused` is the only outcome that should
-    /// ever clear a stored credential — §711's rule, learned on Spotify: a
+    /// ever clear a stored credential — the rule learned on Spotify: a
     /// throttle or a checkpoint is not a dead session, and treating it as one
     /// signs the person out for no reason.
     enum Outcome: Equatable {
@@ -198,7 +198,7 @@ enum AcornsLive {
 ///
 /// The third is the one that matters. A parser written against a guess fails
 /// identically whether the guess was wrong or the account is empty, and a seat
-/// that says "Synced just now" over either is §83's fake status.
+/// that says "Synced just now" over either is fake status.
 enum AcornsIngest {
     @MainActor private static var running = false
 
@@ -300,7 +300,7 @@ enum AcornsIngest {
                 let currency = value.map { _ in LooseJSON.currency(in: record) ?? "USD" }
 
                 if existing.contains(ref) {
-                    // A balance is a STATE, not an event (§216's split): the
+                    // A balance is a STATE, not an event: the
                     // row updates in place rather than landing again daily.
                     if let thing = stored(ref), thing.title != title {
                         thing.title = title

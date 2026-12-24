@@ -31,7 +31,7 @@ enum MoneyReceiptSource {
         guard thing.isLive,
               thing.kind == .transaction
                 || MoneyReceipt.isReading(source: thing.source, ref: thing.sourceRef)
-                // A Rocket Money bill lands as a note too (prd §1341 amended).
+                // A Rocket Money bill lands as a note too.
                 || MoneyReceipt.isBill(source: thing.source)
                 // A price rise lands as a note.
                 || (thing.source == "Apple Wallet" && thing.tags.contains("Price rise"))
@@ -117,11 +117,11 @@ enum MoneyReceiptSource {
             return merchantCommentary(thing, context)
         case "Privacy Pools":  return poolsCommentary(thing)
         case "Peer", "Railgun":
-            // Their payoff fact is a sentence the bridge already wrote (prd
-            // §237). Shown as itself rather than re-parsed into a chart.
+            // Their payoff fact is a sentence the bridge already wrote.
+            // Shown as itself rather than re-parsed into a chart.
             return storedNote(thing)
         // A Safe's commentary is DELETED: the Signatures block
-        // lists who signed, and the hand-off line went with §1334.
+        // lists who signed, and the hand-off line went too.
         case "Safe":           return nil
         default:               return nil
         }

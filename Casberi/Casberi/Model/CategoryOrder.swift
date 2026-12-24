@@ -28,7 +28,7 @@ import Foundation
 /// # Why the reorder is not a drag on the strip itself
 ///
 /// The strip is a horizontal `ScrollView` and a chip's long press is already
-/// the §384 room peek, so a drag there would have to win two arbitrations —
+/// the room peek, so a drag there would have to win two arbitrations —
 /// the one `BoardDragDriver` lost before it was retired, and one against a
 /// gesture the strip already answers. It is a settings screen instead, where
 /// a native `List` reorder costs no gesture code at all.

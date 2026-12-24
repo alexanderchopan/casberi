@@ -1,7 +1,7 @@
 import Foundation
 
 /// Which list a thing sheet was opened FROM, so the doors out of it can walk
-/// that list and no other (prd §645 pass 3, 2026-09-08).
+/// that list and no other (pass 3, 2026-09-08).
 ///
 /// **A VALUE, and never a `[Thing]`.** CLAUDE.md corollary 4 is exactly this
 /// shape — a held array handed onward is build 177 — so the array is never
@@ -90,7 +90,7 @@ enum SheetWalk {
     /// May this row be walked to?
     static func eligible(_ row: Row, scope: WalkScope, from selfID: String) -> Bool {
         guard scope.walks, row.id != selfID else { return false }
-        // Never the app's own "you imported N things" row. §399 paid for this
+        // Never the app's own "you imported N things" row. The note sheet paid for this
         // one by hand: a door onto our own note about a sync, from inside
         // somebody's diary.
         guard !row.isReceipt else { return false }

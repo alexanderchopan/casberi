@@ -153,7 +153,7 @@ extension FeedScreen {
 
     /// The wallet apps the person said they use, for the Walletbeat room's
     /// incident rows. Derived from the room's own rows rather than
-    /// fetched — §419's decision to make the watch a `Thing` is what makes that
+    /// fetched — the decision to make the watch a `Thing` is what makes that
     /// possible, and it means the marker can never disagree with the watch rows
     /// sitting directly above it in the same feed.
     ///
@@ -259,7 +259,7 @@ extension FeedScreen {
     /// the Wallet category, which is what the face rail is offered on.
     ///
     /// **The gate is the room, never the scope's own nil-ness**, and that
-    /// distinction became load-bearing the moment §356 moved the scope onto
+    /// distinction became load-bearing the moment the scope moved onto
     /// the shell: a scope set in the balance room now outlives the room, so an
     /// ungated filter would reach Social and Work — where every row's
     /// `walletAddress` is nil, so `scopeMatches` answers false for all of them
@@ -272,7 +272,7 @@ extension FeedScreen {
     }
 
     /// The per-wallet scope (widened to the whole Wallet category by
-    /// §356) — everything passes in "All"; when scoped, only rows belonging to
+    /// the shared scope) — everything passes in "All"; when scoped, only rows belonging to
     /// that watched wallet. Matched through `WalletStore.scopeMatches`
     /// (2026-07-20): things are stamped with the RESOLVED hex while the scope
     /// is the WATCHED spelling, so a raw compare empties an ENS/SNS-watched

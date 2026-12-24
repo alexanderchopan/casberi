@@ -4,11 +4,11 @@ import SwiftUI
 ///
 /// The scope's list half, and the reason the quad may cap at four: the pick is
 /// unlimited and `WalletNFTShelf.pieceCap` fetches up to 24, so a drawing that
-/// stopped at four would drop twenty pieces with nothing saying so — §307's
+/// stopped at four would drop twenty pieces with nothing saying so — the
 /// silent-truncation class. This lists every piece that came back.
 ///
-/// **There is no price column and there will not be one.** §387 refused a floor
-/// price and §481 refused it again, on the same ground — a floor is a bid on
+/// **There is no price column and there will not be one.** One ruling refused a floor
+/// price and a later one refused it again, on the same ground — a floor is a bid on
 /// the thinnest book in this app, it moves without you, and a number people
 /// believe does not belong beside art somebody keeps for reasons that are
 /// not the number. `WalletNFTShelf` stores no value anywhere, so there is
@@ -35,8 +35,8 @@ struct WalletNFTCollectionRows: View {
 
     private var demo: Bool { DemoMode.isActive }
 
-    /// **ONE ROW PER COLLECTION, THE UNIT YOU PICKED (amending
-    /// §493).** The list under the crown named every piece — the crown's own
+    /// **ONE ROW PER COLLECTION, THE UNIT YOU PICKED.**
+    /// The list under the crown named every piece — the crown's own
     /// art again, three lines each. It names what you chose instead: the
     /// collection, its first piece as the mark, and nothing under the name
     /// (user: "collection name is fine"). The pieces are one tap in.
@@ -69,7 +69,7 @@ struct WalletNFTCollectionRows: View {
             }
             // The way back into the picker. Under the list rather than in a
             // header, because the quad above already carries the scope's
-            // heading and a second one here would be §447's two stacked
+            // heading and a second one here would be two stacked
             // display lines.
             if !demo {
                 Button(action: onEdit) {

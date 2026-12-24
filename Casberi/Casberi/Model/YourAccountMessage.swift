@@ -89,7 +89,7 @@ enum YourAccountMessage {
             signature = one
         }
         // **THROUGH THE 7579 ADAPTER, A VALIDATOR FIRST.** Once the
-        // adapter is the account's fallback handler (the spend limit, §1447
+        // adapter is the account's fallback handler (the spend limit, 
         // item 11) its `isValidSignature` reads the first 20 bytes as a
         // validator module; zero is none, and the rest goes to Safe's own
         // `checkSignatures` over the same SafeMessage (Safe7579.sol, read

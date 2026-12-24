@@ -3,8 +3,8 @@
 # Casberi Safe Client Gateway self-test — the translation between Safe's two
 # dialects:
 #
-#   Casberi/Casberi/Model/SafeGatewayShape.swift   (compiled whole; since prd
-#                                                  §1249 also the executed
+#   Casberi/Casberi/Model/SafeGatewayShape.swift   (compiled whole; since a
+#                                                  ruling also the executed
 #                                                  history and the gateway
 #                                                  confirmation body)
 #   Casberi/Casberi/Model/SafeBridge.swift
@@ -81,7 +81,7 @@ grep -qF "$GATEWAY_HOST" "$S" \
 grep -qF "$TXSERVICE_HOST" "$S" \
   || { echo "✗ SafeSigner no longer names $TXSERVICE_HOST — the one confirmation POST has to land on the transaction service"; exit 1; }
 
-# …and since prd §1249 the confirmation is offered to the gateway FIRST, in the
+# …and now the confirmation is offered to the gateway FIRST, in the
 # body this harness pins below; the transaction service is the second door.
 grep -qF 'SafeGatewayShape.confirmationBody(signature: signature)' "$S" \
   || { echo "✗ SafeSigner no longer sends the gateway confirmation body this harness pins"; exit 1; }
@@ -239,7 +239,7 @@ check(SafeGatewayShape.address("") == nil, "an empty string is no address")
 check(SafeGatewayShape.address(NSNull()) == nil, "a null is no address")
 check(SafeGatewayShape.int("7") == 7 && SafeGatewayShape.int(7) == 7, "an Int from either dialect")
 
-// ─── prd §1249: the fallback handler and the Safe's own code ───
+// ─── the fallback handler and the Safe's own code ───
 // AUTHORED from the gateway's `SafeState` (`fallbackHandler`, `implementation`,
 // both {value,…}), not captured — the measured body above predates the read.
 let extras = SafeGatewayShape.detail(json("""
@@ -258,7 +258,7 @@ check(SafeGatewayShape.detail(json("""
 check(d?.fallbackHandler == nil && d?.implementation == nil,
       "a body without the fields reads them as absent, never as something")
 
-// ─── prd §1249: GET …/safes/{addr}/transactions/history ───
+// ─── GET …/safes/{addr}/transactions/history ───
 // AUTHORED from safe-client-gateway's list shapes (TransactionItem, DateLabel,
 // MultisigExecutionInfo, Transfer/Custom/SettingsChange infos) — UNMEASURED.
 let H = "0x1111111111111111111111111111111111111111111111111111111111111111"
@@ -302,7 +302,7 @@ let history = SafeGatewayShape.history(historyBody) ?? []
 check(history.map { $0["safeTxHash"] as? String ?? "" } == [H, H2, H5, H6],
       "only EXECUTED MULTISIG rows land: the date label, the undated row, the failed one and the incoming transfer do not")
 check(!history.contains { ($0["safeTxHash"] as? String) == H3 },
-      "§790: a row the parse cannot date is DROPPED, never dated now")
+      "a row the parse cannot date is DROPPED, never dated now")
 check(history.first?["executionDate"] as? String == "2026-05-08T00:26:39Z",
       "the execution time becomes the ISO 8601 date the closing row is filed under")
 check(history.first?["isExecuted"] as? Bool == true && history.first?["nonce"] as? Int == 7,
@@ -332,7 +332,7 @@ check(SafeGatewayShape.history(json(#"{"count":0}"#)) == nil, "a body with no re
 check(SafeGatewayShape.isHash(H) && !SafeGatewayShape.isHash("0x1234") && !SafeGatewayShape.isHash("multisig"),
       "a safeTxHash is 0x and 64 hex digits, nothing shorter")
 
-// ─── prd §1249: POST …/transactions/{safeTxHash}/confirmations ───
+// ─── POST …/transactions/{safeTxHash}/confirmations ───
 // The gateway's `addConfirmation` body, which `SafeSigner.post` sends first.
 let body = SafeGatewayShape.confirmationBody(signature: "0xabcd")
 check(body.count == 1 && body["signedSafeTxHash"] as? String == "0xabcd",
@@ -401,7 +401,7 @@ if [[ "${1:-}" == "--self-test" ]]; then
   mutate_shape 's/guard !owners\.isEmpty else \{ return nil \}//' \
                "a body with no owners returned as a Safe with nobody on it"
 
-  # prd §1249 — an undated history row dated by this pass instead of dropped.
+  # An undated history row dated by this pass instead of dropped.
   mutate_shape 's/let executed = iso8601\(millis: tx\["timestamp"\]\)/let executed = iso8601(millis: tx["timestamp"]) ?? Optional("2026-01-01T00:00:00Z")/' \
                "an undated history row dated now instead of dropped"
   # …a failed execution landed as if it went through.

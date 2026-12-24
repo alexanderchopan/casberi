@@ -543,7 +543,7 @@ final class FreshReceive {
             : String(localized: "The move in could not be prepared")
     }
 
-    /// **ANY OTHER TOKEN AT A FRESH ADDRESS MOVES INTO RAILGUN (prd §1713
+    /// **ANY OTHER TOKEN AT A FRESH ADDRESS MOVES INTO RAILGUN (Railgun ruling,
     /// item 7).** The listed tokens (`FreshTx.railgunTokens`) are each
     /// asked by `balanceOf`; the first paid $10 worth or more moves. Your
     /// private ETH pays its gas, relayed, as USDC's does (no link to your
@@ -839,7 +839,7 @@ final class FreshReceive {
         FreshAddressKey.forget()
     }
 
-    /// `-privateForgetLocal YES` (prd §1562's proof): what this phone keeps
+    /// `-privateForgetLocal YES` (the iCloud-root proof): what this phone keeps
     /// about the roots' addresses goes; the device-only root's stay, and
     /// nothing in the Keychain is touched.
     func forgetRootBook() {

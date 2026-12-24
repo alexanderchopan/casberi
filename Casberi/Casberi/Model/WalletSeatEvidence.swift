@@ -7,7 +7,7 @@ import SwiftData
 /// Privacy Pools, Safe, Morpho, Hyperliquid, Aerodrome, Uniswap, the cards.
 /// Watching a wallet is the whole consent, and every one of their
 /// sweeps runs unconditionally inside `WalletIngest.refresh` — the catalog
-/// seat gates nothing, and never has since §207 took the connect switches
+/// seat gates nothing, and never has since a change took the connect switches
 /// away. So a seat costs no requests at all; it is pure display.
 ///
 /// Which leaves the only real question a seat has to answer honestly: **is
@@ -48,7 +48,7 @@ import SwiftData
 /// sweep works in. This is deliberately the shape the Gnosis Pay seat invented
 /// for itself on 2026-07-26 (an array of lowercased addresses in
 /// `UserDefaults`); that seat read through here against its original key
-/// until prd §1318 removed it, so nothing needed migrating.
+/// until it was removed, so nothing needed migrating.
 struct WalletSeatEvidence: Sendable {
 
     /// The `UserDefaults` key this mark persists under. Owned by the sweep,

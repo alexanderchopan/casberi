@@ -166,9 +166,9 @@ struct WalletFollowSheet: View {
         ForEach(near.filter { !mineKeys.contains(WalletFollowSuggest.key($0.address)) }, id: \.address) {
             row(address: $0.address, name: $0.name)
         }
-        // **Connect a wallet, every time.** §690 kept this to
+        // **Connect a wallet, every time.** This was kept to
         // a first run because a card overlapped the page's Connection row,
-        // and §1090 moved Follow here without it — so anyone already
+        // and a later change moved Follow here without it — so anyone already
         // following a wallet had no way to connect another. The demo reaches
         // nothing, so the row is not drawn there. Under the names: it is
         // your own wallet in another app, and the names are who you came for.

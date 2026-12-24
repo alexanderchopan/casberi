@@ -451,7 +451,7 @@ final class LendMove {
                 symbol = first.symbol
             }
         }
-        // No amount is picked for you: the deck opens on the keys (prd §1897
+        // No amount is picked for you: the deck opens on the keys (a ruling,
         // item 4, the ladder that pre-picked one is deleted).
         stage = .ready
     }

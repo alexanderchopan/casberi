@@ -53,7 +53,7 @@ use "$FUNNEL" 'if answer == nil, TorRoute.fallsBack(host: request.url?.host(), p
 use "$FUNNEL" 'TorFallback.shared.relayRefused()' "a relay Tor refused is no longer noted, so the move cannot say so"
 use "Casberi/Casberi/Model/PrivateMove.swift" 'Tor refused the relay: try again in a minute' "a relay Tor refused no longer fails in words that say so"
 use "$FUNNEL" 'NetworkLedger.shared.record(request, as: service, throughTor: false)' "a direct read after Tor's refusal is not counted as one"
-# Since §1896 the private send's line is facts: "Not through Tor" is one.
+# The private send's line is facts: "Not through Tor" is one.
 use "Casberi/Casberi/Screens/MovePrivate.swift" 'if move.relayerDirect { facts.append(.init(name: String(localized: "Not through Tor")' "a private send reached directly no longer says it is not through Tor"
 echo "  ok   the funnel routes through the rule, never fails over, has no bypass, and counts what went through Tor"
 

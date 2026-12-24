@@ -11,7 +11,7 @@ import Foundation
 /// Round-ups out of Aave and Across pays it, as plain USDC, to the account's
 /// own address on Ethereum. Once it is there, one Face ID registers the
 /// account and makes the deposit in one transaction
-/// (`PrivateOnEthereum.deposit`). Every later move is §1574's.
+/// (`PrivateOnEthereum.deposit`). Every later move is the Across path's.
 ///
 /// **It waits for enough to pay its own way.** The pool's smallest deposit
 /// must be left after Across's fee and Ethereum's, which comes out of the

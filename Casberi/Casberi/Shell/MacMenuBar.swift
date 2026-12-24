@@ -9,7 +9,7 @@ import UIKit
 /// (Find… / Find & Replace / Find Next / Find Previous) and keeps the whole
 /// thing permanently DISABLED in an app with no `NSTextFinder`-compatible text
 /// view — but the key equivalent is still claimed, so ⌘F did nothing at all.
-/// Removing that menu hands the shortcut back, and the app's own Find (§215's
+/// Removing that menu hands the shortcut back, and the app's own Find (the
 /// deterministic door, promoted out of the risen composer on 2026-07-30 for
 /// being undiscoverable) finally answers the one keystroke every Mac user
 /// tries first.

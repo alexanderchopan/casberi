@@ -1,26 +1,26 @@
 import SwiftUI
 import SwiftData
 
-/// The wallet's connection plumbing — which chains are read (prd §182,
+/// The wallet's connection plumbing — which chains are read (
 /// 2026-07-22). Pushed from the account page's one "Connection" row rather
-/// than living inline, which is the amendment to §139's "manage is one page,
+/// than living inline, which is the amendment to "manage is one page,
 /// no doors": that ruling killed doors to READS — the per-wallet detail
 /// screen's safety facts already lived better as Worth-a-look tray rows. This
 /// door isn't a read. It's set-once configuration nobody wants staring at them
 /// every time they open the wallet page to watch a new address, and moving it
 /// here is what let that page stop looking like a settings page.
 ///
-/// **ON THE ACCOUNT PAGE'S GRAMMAR SINCE §639c (2026-09-06)** — plain rows on
+/// **ON THE ACCOUNT PAGE'S GRAMMAR (2026-09-06)** — plain rows on
 /// the page's own ground, a `subhead15` tertiary caption, the same ink top.
 /// It is one tap below a catalogue page and was the last thing in that journey
 /// still drawn as `insetGrouped` cards with `label15` headers, which is the
 /// settings-page look the ruling above says this door exists to avoid.
 ///
-/// **AND ITS DISCONNECT IS GONE, which is a fix rather than a trim.** §639b
+/// **AND ITS DISCONNECT IS GONE, which is a fix rather than a trim.** A change
 /// gave `AccountPage` an exits section, so the Wallet page one level up grew a
 /// Disconnect it never had — with the same verb, the same dialog and the same
 /// keep-or-purge choice `BridgeDisconnectSection` has always drawn. Two
-/// controls for one consequence is §190's split, where neither reads as the
+/// controls for one consequence is a split, where neither reads as the
 /// real one, and the copy that has to go is the one on the page you reach by
 /// tapping "Connection" to pick chains. What stays is this page's own fact:
 /// the read is public and happens on the device.
@@ -71,7 +71,7 @@ struct WalletConnectionScreen: View {
             // no `WalletChainStore` id to switch, and it reads only when a
             // Bitcoin address is actually watched — a switch would govern
             // nothing for everyone who watches none, which is the dead
-            // control §83 bans. Not a `Button`, so there is no tap to
+            // control the honesty rule bans. Not a `Button`, so there is no tap to
             // disappoint; the trailing words carry the condition.
             HStack(spacing: DS.Space.s3) {
                 Text("Bitcoin")

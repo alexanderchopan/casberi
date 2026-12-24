@@ -75,7 +75,7 @@ enum EmbeddingIndex {
     /// which the sentence AND word embeddings share — so per-object (or
     /// per-language) locking would leave the cross-object case wide open,
     /// `SemanticExpand.neighbors` against a sentence `vector`, which is
-    /// exactly §282's multilingual shape. It would look safe and not be.
+    /// exactly the multilingual shape. It would look safe and not be.
     ///
     /// **A SERIAL QUEUE, NOT AN `NSLock` — a mutex trades the crash for a
     /// FREEZE, and this is measured, not reasoned.** A mutex is not fair: the

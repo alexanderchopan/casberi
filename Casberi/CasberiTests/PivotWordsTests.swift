@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **Generative search's words, resolved with no model** (prd §1209,
+/// **Generative search's words, resolved with no model** (
 /// `Model/PivotWords.swift`). A time phrase must come out of the words
 /// whole and on word boundaries, and what is left is what the page is about.
 struct PivotWordsTests {

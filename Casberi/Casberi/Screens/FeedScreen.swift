@@ -109,10 +109,10 @@ struct FeedScreen: View {
     /// Latches true the first time this page is active/near, so a page already
     /// assembled once stays assembled — the built set only ever grows, spread
     /// A TRANSIENT bound on the room's own query, for the length of a swipe
-    /// (PERF 2026-08-21, prd §434 ruling 2) — nil at rest, which is every state
+    /// (PERF 2026-08-21) — nil at rest, which is every state
     /// but that one.
     ///
-    /// THE COST IT REMOVES. §265 made a room change a remount, so the incoming
+    /// THE COST IT REMOVES. The swipe-is-a-step ruling made a room change a remount, so the incoming
     /// room's `@Query` materialises from zero on every swipe — and a source
     /// room's query is deliberately UNBOUNDED (see the `else` branch of `init`
     /// and its 2026-08-14 note: the room heads must see the full span, so a
@@ -171,7 +171,7 @@ struct FeedScreen: View {
     @Environment(\.colorSchemeContrast) var contrast
     /// For the Today header's day line — `DayBrief.Whisper
     /// .detailText` paints the wallet move in its direction's accent, and
-    /// the accent is scheme-keyed (§83's flat-move rule lives in there too).
+    /// the accent is scheme-keyed (the flat-move honesty rule lives in there too).
     @Environment(\.colorScheme) var colorScheme
     // This window's stack and detail pane (per-window since `SceneState`).
     @Environment(HomeRoute.self) var route
@@ -261,8 +261,8 @@ struct FeedScreen: View {
             // The Notes room is the one room that is not a source: the notes
             // you wrote (`source == "You"`, narrowed to the note kind in
             // `feedThings` — a kind cannot be predicated, and your other
-            // captures are a handful). What you pinned left it with Pin (prd
-            // §1175).
+            // captures are a handful). What you pinned left it with Pin.
+            // 
             //
             // Unbounded deliberately, unlike the All room above: this list is
             // as long as you made it by hand, so there is no corpus-scale
@@ -297,8 +297,8 @@ struct FeedScreen: View {
             // the 2026-08-06 measurement above: the All room was fixed and the
             // rooms most able to hurt were left alone. A source room is the one
             // place a single query can be enormous — a bulk import lands
-            // thousands of rows under ONE source in one afternoon (§307 raised
-            // the X caps to 10,000 posts + 5,000 likes, and §309 did the same
+            // thousands of rows under ONE source in one afternoon (one change raised
+            // the X caps to 10,000 posts + 5,000 likes, and a later one did the same
             // for Instagram, TikTok and Snapchat) — so opening that room
             // materialised every row as a real model object on the main actor,
             // WITH its heavy inline text (`content`/`enrichedText`/`postText`),
@@ -315,10 +315,10 @@ struct FeedScreen: View {
             // source room's derivations are not the All room's. `sourceHead`
             // composes from `visible`, so `XRoomSource.compose(things: visible)`
             // would chart the newest 1,200 posts and present them as the whole
-            // archive — and §375 built that card specifically to draw the FULL
+            // archive — and that card was built specifically to draw the FULL
             // span with silent years at zero, on the grounds that the gap is
             // the reading. "Your loudest year" computed over a truncated slice
-            // is the §83 fake status, in the room whose entire promise is that
+            // is a fake status, in the room whose entire promise is that
             // it holds your history. Same exposure for the topic treemap's
             // "N of M" subtitle.
             //
@@ -380,7 +380,7 @@ struct FeedScreen: View {
             //
             // That refusal is entirely about the HEAD: `sourceHead` composed
             // from `visible`, so a bound made "your loudest year" describe the
-            // newest N posts — §83 fake status in the room whose promise is
+            // newest N posts — a fake status in the room whose promise is
             // that it holds your history. It was never an argument that the
             // LIST must be unbounded; nothing on screen shows more than
             // `windowRowBudget` rows anyway.
@@ -396,7 +396,7 @@ struct FeedScreen: View {
             // above). The head's full read happens ONCE per `headKey`, inside
             // a task, memoised in `headMemo` — not on every body evaluation.
             //
-            // §83 is kept by `reachedFetchCeiling`, which now covers this room
+            // The honesty rule is kept by `reachedFetchCeiling`, which now covers this room
             // too: at the edge the footer says "Showing your most recent N",
             // never "That's everything from <source>".
             var d = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { $0.source == source },
@@ -423,11 +423,11 @@ struct FeedScreen: View {
     ///
     /// iOS 26 and later only. The combination of `propertiesToFetch` and a
     /// `#Predicate` on a live query hands back rows the predicate never
-    /// selected on iOS 18.6 (§592's field report, 2026-08-31), and is correct
+    /// selected on iOS 18.6 (field report, 2026-08-31), and is correct
     /// on iOS 26 — same binary. Both halves were finally seen on the SAME
     /// day, 2026-09-05, when an iOS 18.6 simulator runtime was installed
     /// here for the first time (docs/specs/perf-spec.md P1's unblock step 1): see
-    /// prd §623 for what each runtime showed. A deployment target of 18.0
+    /// that spec for what each runtime showed. A deployment target of 18.0
     /// means both branches ship.
     ///
     /// DEBUG override `-sourceRoomLightColumns YES|NO` forces the projection
@@ -481,9 +481,9 @@ struct FeedScreen: View {
         // cheaper coat.
         \.detectedTel, \.detectedPlace, \.detectedMailto,
         // Prefetched for the Snapchat room, a bulk import where omitting one
-        // `Int?` would trade a cheap column for thousands of faults — the §260
+        // `Int?` would trade a cheap column for thousands of faults — the scan-every-row
         // mistake above in a different coat. Added 2026-08-14 with the
-        // source-room columns for "Who you snap with", whose board §723
+        // source-room columns for "Who you snap with", whose board a later pass
         // deleted; the column stays prefetched because it is one `Int?` and
         // the row itself reads it.
         \.messageCount,
@@ -498,7 +498,7 @@ struct FeedScreen: View {
     // a screenshot's OCR. This note used to record a cost against it: three
     // leaderboards (Steam hours, a feed's group, the host a link came
     // from) read `content` per row, so those rooms faulted once per row where
-    // the old unpredicated fetch had it loaded. §723 deleted all three boards,
+    // the old unpredicated fetch had it loaded. All three boards are deleted now,
     // so the omission now costs nothing at all.
     //
     // UNMEASURED, and stated as such: the 26.6%-of-main-thread figure behind
@@ -633,7 +633,7 @@ struct FeedScreen: View {
     /// the stage's word the card draws on them; nil at rest.
     @State var walletRevoking: (ids: Set<UUID>, word: String)?
     /// A section the Security checkup asked to be walked to (the
-    /// risk strip's dots, until §1107 retired the strip), consumed and
+    /// risk strip's dots, until the strip was retired), consumed and
     /// cleared by `listCore`.
     ///
     /// Routed through state rather than by threading the `ScrollViewProxy` down
@@ -663,13 +663,13 @@ struct FeedScreen: View {
     @State var walletHidden: HiddenTokens.Choice = HiddenTokens.current
     /// Chains the person follows that the last holdings read could not reach
     /// — the crown states them, because a total that quietly leaves
-    /// a chain out is §83's false number. Filled by `streamBlock`.
+    /// a chain out is a false number. Filled by `streamBlock`.
     @State var unreadableChains: [String] = []
     /// Followed chains the last pass held money on and priced nothing.
     @State var unpricedChains: [String] = []
 
     // The balance line's window lived here as `balanceRange` until
-    // the box never saw it change (§1403's unrebuilt row), so the
+    // the box never saw it change (the unrebuilt row), so the
     // window is the crown's own now — `WalletWindowed`, around the headline.
     /// The wallet switcher's selection fill — ONE capsule that slides from
     /// the old chip to the new (the source chips' own ruling, 2026-07-14:
@@ -986,7 +986,7 @@ struct FeedScreen: View {
         #endif
         // Names WHICH room's body built, which `HEAVYBUILD` also does — this
         // one is on the swipe's own clock, so a build belonging to the room
-        // being left is visible as such. Outside `#if DEBUG` since prd §600 —
+        // being left is visible as such. Outside `#if DEBUG` —
         // see `SwipeClock.isOn`; `LaunchPerf.buildTick` above stays DEBUG
         // because it accumulates unconditionally and has no gate of its own.
         let _ = SwipeClock.mark("body", detail: "src=\(source)")
@@ -1003,7 +1003,7 @@ struct FeedScreen: View {
                 route.path = []
                 confirming = nil
             }
-            // §483 — the wallet room publishes which readings it HAS, and the
+            // The wallet room publishes which readings it HAS, and the
             // shell-mounted toggle consumes them. `initial: true` because a
             // room that never changes after mount (a wallet whose live state
             // was already loaded) would otherwise publish nothing and draw no
@@ -1031,7 +1031,7 @@ struct FeedScreen: View {
     }
 
     /// A source room's COMPOSE action — "New event", "New email", "New task" —
-    /// and the only survivor of the header capsule this replaced (prd §359,
+    /// and the only survivor of the header capsule this replaced (
     /// 2026-08-11, user: "remove that header capsule", answering their own
     /// "should we get rid of all these and user just go to the app catalogue to
     /// manage?").
@@ -1085,8 +1085,7 @@ struct FeedScreen: View {
     /// follows the same rule.
     @ViewBuilder
     private func roomBody(_ rows: [Thing]) -> some View {
-        // **THE EMPTINESS TEST READS WHAT THE ROOM DRAWS (2026-09-03, prd
-        // §592, user: "i clicked on activity and this is what happened" over a
+        // **THE EMPTINESS TEST READS WHAT THE ROOM DRAWS (2026-09-03, user: "i clicked on activity and this is what happened" over a
         // demo Wallet room full of transactions).**
         //
         // `feedThings` prefers `sourceRoomFallbackSnapshot` — the per-source
@@ -1106,7 +1105,7 @@ struct FeedScreen: View {
         // fallback proves content and short-circuits, and an empty or absent
         // one still asks `hasSurfaced`.
         //
-        // §592's OWN RULING IS WHAT MOVED THE ROWS TERM TO THE FRONT
+        // THAT SAME RULING IS WHAT MOVED THE ROWS TERM TO THE FRONT
         // (2026-09-08): the heading above says the test must read what the room
         // DRAWS, and `rows` is literally that array — `visible`, which
         // `feedThings` already resolves through `sourceRoomFallbackSnapshot`
@@ -1128,7 +1127,7 @@ struct FeedScreen: View {
         // with its heavy inline text.
         //
         // `things` was read here even though the branch below reads the room's
-        // array anyway, and each read re-materialises (the §600 measurement:
+        // array anyway, and each read re-materialises (the measurement:
         // "asking it materialised the room every time, twice per pass"). So the
         // fix is not a cheaper test, it is ONE array: `rows` is what
         // `populatedRoom` is about to draw, and a room that has anything to
@@ -1258,8 +1257,8 @@ struct FeedScreen: View {
             // box holds the day, You's tiles stand under it, and the day says
             // it holds nothing yet.
             || source == "All"
-            // (Markets, never replaced by §1167, is the Wallet's tile since
-            // §1337, and the Wallet keeps its chrome above.)
+            // (Markets, never replaced when it became automatic, is the Wallet's tile since
+            // it began opening in place, and the Wallet keeps its chrome above.)
             // NOR IS DAY'S ROOM ON iPAD AND THE MAC: an empty
             // one drew "One inbox for all your apps" and Browse apps (user,
             // 2026-10-10, on device). It draws the Feed's Day section, its
@@ -1283,7 +1282,7 @@ struct FeedScreen: View {
     /// An address with no activity yet lands no rows, so both empty arms of
     /// `roomBody` replaced the room — box, tiles and the account menu with
     /// them, the rail unpublished — and the scope outlived leaving the room,
-    /// so coming back met the same page. §538's dead end, for an address
+    /// so coming back met the same page. A dead end, for an address
     /// rather than a seat. The box and its figures already say "nothing yet"
     /// in their own slots (`walletScopeIsEmpty`), so the room keeps its
     /// chrome over an empty list.
@@ -1334,7 +1333,7 @@ struct FeedScreen: View {
                 // lie. Its own "See all transactions · 131" row is the honest
                 // close. (Reminders' state groups and Calendar's collapsed
                 // past opted out for the same reason, and left with their
-                // rooms, prd §1059.)
+                // rooms.)
                 // "That's everything" is a CLAIM, so it waits until the
                 // room really is whole. While a window is open
                 // the `olderRow` is what sits at the bottom instead.
@@ -1352,7 +1351,7 @@ struct FeedScreen: View {
 
     private var feedList: some View {
         // ONE extra container on the launch path's deepest tree (see the 8MB
-        // main-stack history before "improving" this) — accepted for §385:
+        // main-stack history before "improving" this) — accepted for the All feed's head:
         // the fold-settle scroll needs a `ScrollViewProxy` enclosing the
         // List, and this is the shallowest place one can live. Mac already
         // nests a second reader OUTSIDE for the keyboard walk; nested
@@ -1419,12 +1418,12 @@ struct FeedScreen: View {
             // tapped without scrolling back up. Pinning it into
             // `MainSurface.roomControls` — where `categorySwitcher` and
             // `socialScopeRail` already sit pinned — is the structural answer,
-            // and it SUPERSEDES §357's placement for these two rooms rather
+            // and it SUPERSEDES the shell-controls placement for these two rooms rather
             // than extending it, so it wants its own ruling rather than a
             // quiet diff.
             .onChange(of: chrome.walletSection) { was, now in
                 // A WALLET TILE IS THE WALLET'S PAGE, on every size class
-                // (retiring §1220's phone sheet, user: "ya wallet
+                // (retiring the phone's sheet, user: "ya wallet
                 // needs to do the same"): the tile swaps the page in place,
                 // the band stays under it.
                 // **BACK LANDS WHERE YOU WERE:** back from a
@@ -1462,15 +1461,14 @@ struct FeedScreen: View {
                 #endif
             }
             .onChange(of: chrome.feedJump) { _, _ in settleFeedJump(proxy) }
-            // Day's rows and Notes' rows, read by the Feed itself (prd
-            // §1343). The Wallet's asks are the shell's, for its tab's
+            // Day's rows and Notes' rows, read by the Feed itself.
+            // The Wallet's asks are the shell's, for its tab's
             // dot.
             .task(id: feedSectionsKey) {
                 if source == "All" { loadDayFeedRows(); loadNotesFeedRows(); loadWalletFeedRows() }
             }
             // The renewals under Day's days read the Wallet's own reading,
-            // from here, since the Feed may open before the Wallet has (prd
-            // §1343; the strip that carried this task is gone).
+            // from here, since the Feed may open before the Wallet has (the strip that carried this task is gone).
             .task(id: walletSubscriptionsKey) {
                 if source == "All" || source == RoomAccounts.dayRoom {
                     await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
@@ -1559,7 +1557,7 @@ struct FeedScreen: View {
 
     /// The rows, the list's look and the pull.
     private func listFrame(_ proxy: ScrollViewProxy) -> AnyView {
-        // **ONE READ OF THE ROOM'S ARRAY FOR THE WHOLE SCREEN (prd §646,
+        // **ONE READ OF THE ROOM'S ARRAY FOR THE WHOLE SCREEN (
         // 2026-09-08, build 537's watchdog).** Reading a `@Query` property is a
         // fetch AND a per-model `Codable` snapshot, and it is not cached between
         // reads — so each spelling of `visible` or `things` below the List was
@@ -1577,7 +1575,7 @@ struct FeedScreen: View {
             // and what is picked in it after a dot (picked in
             // the rooms tray, never here), in the list, so it
             // scrolls with the rows and reserves nothing. NO ROOM DRAWS A
-            // SLIDERS DISC (amending §1033): an app's settings
+            // SLIDERS DISC (amending the room's account door): an app's settings
             // open from its row in Apps.
             roomTitle
                 #if DEBUG
@@ -1588,11 +1586,10 @@ struct FeedScreen: View {
                 // title, so every tile tap slid the title off and the tiles up
                 // by its height; it returns here, so the tiles stand still.
                 .id(Self.roomTitleAnchor)
-                // The demo's pill RESERVES its band above the title (prd
-                // §1005, closing §946's "found, not fixed"): the well absorbed
-                // it under §919, but §930 put the title first, so the pill sat
+                // The demo's pill RESERVES its band above the title (closing the earlier "found, not fixed"): the well absorbed
+                // it once the pill floated, but a later change put the title first, so the pill sat
                 // on the room's name and over the well's top edge. The band is
-                // the List's top margin since prd §1297, not this row's inset,
+                // the List's top margin now, not this row's inset,
                 // so a jump to a section lands under the pill (see below).
                 .dsRoomTitleListRow(inSheet: true)
             roomHead
@@ -1662,7 +1659,7 @@ struct FeedScreen: View {
         // Markets' reorder: the list's own drag handles, never a
         // drag gesture in scroll content. nil leaves every other room as it was.
         .environment(\.editMode, marketsEditMode)
-        // The wave every row lead measures a landing against (prd §901,
+        // The wave every row lead measures a landing against (
         // `LeadCycle`): a thing captured after this, appearing now, landed
         // while you were looking; the corpus the page opened to did not.
         .environment(\.feedWaveAt, shapeWaveAt)
@@ -1953,7 +1950,7 @@ struct FeedScreen: View {
         //
         // It used to be derived inline in `shapedSections`, which means once per
         // body evaluation, over the room's whole contents. A swipe is a remount
-        // (§265's `.id(filter.source)`), so every room change paid that from
+        // (`.id(filter.source)`), so every room change paid that from
         // zero, several times, on the main actor, in the frames the slide
         // animation needed — the reported "lag swiping between screens".
         //
@@ -1971,7 +1968,7 @@ struct FeedScreen: View {
             // NEVER over a truncated room. `rowBudget` is the swipe's transient
             // bound (see `MainSurface.swipeRowBudget`) — a head composed from
             // the newest 150 rows and presented as the room's own reading is
-            // the §83 fake status this file's 2026-08-14 note refuses a
+            // the fake status this file's 2026-08-14 note refuses a
             // permanent `fetchLimit` over. The budget clears within a few
             // hundred ms and `headKey` moves with it, so the real computation
             // follows on its own.
@@ -1986,7 +1983,7 @@ struct FeedScreen: View {
         // pour lives in MainSurface's background so it can run behind the chip
         // strip, and painting the opaque themed coat again HERE would slide
         // black between that field and the content — the exact hard seam the
-        // first, page-level cut of the pour produced (§158's version, retired
+        // first, page-level cut of the pour produced (an earlier version, retired
         // the same day). Only a chosen background PHOTO still renders
         // per-screen: it's the person's own atmosphere, covers the pour on
         // purpose, and DSPageBackground's scrim is part of its treatment.
@@ -2082,8 +2079,8 @@ struct FeedScreen: View {
             // balance and its line, and nothing else loads them for it.
             if isActive || roomBoxPlace == .paneBox { streamBlock(); loadWalletLive() }
         }
-        // A landed transfer threw out its wallet's holdings window (prd
-        // §1722): read the number again now, rather than standing on the
+        // A landed transfer threw out its wallet's holdings window:
+        // read the number again now, rather than standing on the
         // pre-transfer figure until the window ran out.
         .onChange(of: wallet.holdingsRevision) {
             if isActive || roomBoxPlace == .paneBox { streamBlock() }
@@ -2194,7 +2191,7 @@ struct FeedScreen: View {
     /// screen: it must not collapse when a thing lands, or scrolling back would
     /// undo itself every sync.
     @State var windowSteps = Self.initialWindowSteps
-    /// The scroll's rows per section beyond the first five (prd §1208 item
+    /// The scroll's rows per section beyond the first five (the one-scroll Feed, item
     /// 4): More adds ten in place; a fold returns it to five.
     @State var sectionCaps: [String: Int] = [:]
     /// The Feed section you are in, for the pill above the scroll.

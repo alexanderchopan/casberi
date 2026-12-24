@@ -6,7 +6,7 @@ import Security
 /// THE SAFE OWNER THAT LIVES IN THE SECURE ENCLAVE — a P-256 key
 /// born inside the chip, one per device, that can never leave it. The Safe
 /// accepts it through Safe's own passkey signer contract
-/// (`SafeWebAuthnSignature.swift`), so this is §425's co-signer with the one
+/// (`SafeWebAuthnSignature.swift`), so this is the co-signer with the one
 /// promise `SignerKey` cannot make: the private half never exists in this
 /// process, and there is nothing to export.
 ///
@@ -15,7 +15,7 @@ import Security
 /// The item is the shape `FramesPasskey` proved on the Frames devnet — the
 /// Enclave-wrapped `dataRepresentation` in a generic password, `.privateKeyUsage`
 /// (right here, where it governs a real Enclave key, and wrong in `SignerKey`,
-/// where §426 dropped it) with `.biometryCurrentSet`, so **re-enrolling Face
+/// where building the co-signer dropped it) with `.biometryCurrentSet`, so **re-enrolling Face
 /// ID destroys the key** (a changed enrolled set is a changed authority
 /// the chain cannot see), and `presence()` tells destroyed from absent
 /// without a prompt. Never that file's item: two seats, two keys.
@@ -73,7 +73,7 @@ enum SafeEnclaveKey {
     static func publicKeyY() -> [UInt8]? { publicKey().map { Array($0[32..<64]) } }
 
     /// Make the key and return its public half. An item left by a previous
-    /// install is ADOPTED, not duplicated (§531's lesson): the cached public
+    /// install is ADOPTED, not duplicated (an earlier lesson): the cached public
     /// half is gone after a reinstall while the Keychain item is not.
     @discardableResult
     static func create() throws -> [UInt8] {

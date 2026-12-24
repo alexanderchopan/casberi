@@ -1045,7 +1045,7 @@ struct OnThisDayHero: View {
     /// the one thing in this room worth stopping on.
     ///
     /// `bodyBelowTitle` for the excerpt, so the opening line isn't printed twice
-    /// — the same defect §398 fixed in `ExcerptRow`, and it would have been
+    /// — the same defect already fixed in `ExcerptRow`, and it would have been
     /// louder here, at heading size directly above its own repeat.
     private var words: some View {
         Button {
@@ -1199,7 +1199,7 @@ struct TopicMapHero: View {
                         }
                         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
                     }
-                // One stop per cell, and the RANK said out loud (prd §299,
+                // One stop per cell, and the RANK said out loud (
                 // 2026-08-23). The cell draws its label over its count as two
                 // `Text`s, so VoiceOver read every cell as two fragments and the
                 // ordering — which is the entire claim of a rank-ordered tiling —
@@ -1223,7 +1223,7 @@ struct TopicMapHero: View {
 
 /// A stream that is ON RIGHT NOW, at frame size (2026-07-25).
 ///
-/// §164 already carved out the exception this cashes in: "a single item may
+/// The feed-head doctrine already carved out the exception this cashes in: "a single item may
 /// claim the head only while it is a LIVE STATE rather than a landed thing",
 /// and until now Twitch spent that grant on nothing but sort order — its feed
 /// led with no head at all, because a mosaic of expired stream frames would
@@ -1906,7 +1906,7 @@ private struct GenVoiceTile: View {
 /// TagMap(eyebrow, subline, ["Label N", ...], iconMode) — treemap of flat
 /// sheet-surface cards (2026-07-10, user: the tiles are LITERALLY the
 /// Settings-tile surface; colored fills and colored label inks were both
-/// tried the same day and read as noise). Magnitude is size plus the §145
+/// tried the same day and read as noise). Magnitude is size plus the
 /// neutral tint wash (token maps first, extended to every map 2026-07-21 —
 /// one hue, opacity by share, never a per-cell palette); identity is the
 /// white label and the token/bridge icons.
@@ -1955,8 +1955,7 @@ private struct GenTagMap: View {
     /// padding. See `genFillsRoomSlot`'s own doc comment for why.
     @Environment(\.genFillsRoomSlot) private var fillsRoomSlot
     /// The treemap's cell stagger, its weekend magnitude sweep and the
-    /// preview's breathing loop all honour Reduce Motion (2026-08-04, prd
-    /// §299). The breathe is the one that mattered most: a `repeatForever`
+    /// preview's breathing loop all honour Reduce Motion (2026-08-04). The breathe is the one that mattered most: a `repeatForever`
     /// under a preference asking for less motion is the worst case in the app.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The entrance plays once per screen appearance; filter and theme
@@ -2026,9 +2025,9 @@ private struct GenTagMap: View {
     private var eyebrow: String {
         pinBorn ? String(el.str(0).dropFirst("@pin ".count)) : el.str(0)
     }
-    /// Every board module wears the same small tertiary pin (prd 58) —
-    /// not just pin-born wallet maps — and it's the size control (prd
-    /// 58a): tap it, the module blooms to large. The preview map isn't a
+    /// Every board module wears the same small tertiary pin —
+    /// not just pin-born wallet maps — and it's the size control:
+    /// tap it, the module blooms to large. The preview map isn't a
     /// real module yet (nothing to size), so it carries no pin.
     /// Inside an agent ANSWER the map tightens to 160 (2026-07-20): feed
     /// proportions at the answer column's width left the big cells mostly
@@ -2080,7 +2079,7 @@ private struct GenTagMap: View {
     /// wallet's holdings (bundled token marks, USD) and a source map (app
     /// icons, counts). The preview and error shapes keep the breathing
     /// cells — a pack of nothing is nothing to breathe.
-    /// **THE WALLET'S HOLDINGS TILE AGAIN (user, 2026-09-26, reversing §917
+    /// **THE WALLET'S HOLDINGS TILE AGAIN (user, 2026-09-26, reversing the circle pack
     /// for tokens: "i'm not even keen on this circle pack either it looks
     /// fucked up not professional … the icons look silly blown up that large
     /// like the eth one does").** A pack scales the MARK with the share, so a
@@ -2298,7 +2297,7 @@ private struct GenTagMap: View {
                         // a per-theme palette was pitched and declined
                         // ("I don't want all these random colors", 2026-07-21)
                         // for the themes map, and this ruling now retires
-                        // §158's later carve-out for TOKEN cells too ("i
+                        // the later carve-out for TOKEN cells too ("i
                         // don't want brand hue really", 2026-08-10) — hue no
                         // longer does identity work anywhere on this fill;
                         // that job stays with the label ink and the
@@ -2886,7 +2885,7 @@ private struct GenFaces: View {
 /// Deliberately NOT `GenPhotoTile`, which draws four flat grey rounded
 /// rectangles as an illustration of "photos exist". These are the bytes.
 ///
-/// The tail is COUNTED, never truncated silently (§300's folded-tail rule): a
+/// The tail is COUNTED, never truncated silently (the folded-tail rule): a
 /// sheet that shows nine of ninety and says so is honest, one that shows nine
 /// and stops looks like a quiet library.
 private struct GenContactSheet: View {
@@ -3064,7 +3063,7 @@ private struct GenRunway: View {
                                 // neutral ramp — the ONE thing on this axis
                                 // that colour is allowed to say, because
                                 // "already past" is a different state, not a
-                                // bigger quantity (§300's own rule for the
+                                // bigger quantity (the same rule for the
                                 // undeclared-host cell).
                                 Circle()
                                     .fill(dot.at < now ? DS.attention : DS.textSecondary)
@@ -3101,7 +3100,7 @@ private struct GenRunway: View {
                     // genuinely broken rather than merely unenforced.
                     //
                     // `children: .ignore` and one sentence, not one stop per
-                    // dot — `WalletRunwayRail`'s own §299 treatment, and the
+                    // dot — `WalletRunwayRail`'s own treatment, and the
                     // rows beneath already name each item in full.
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(FigureVoice.runway(
@@ -3370,7 +3369,7 @@ private struct GenChartCard: View {
 /// StatRow(v0, l0, v1, l1, v2, l2) — up to three glanceable numbers, each over
 /// its caption (a stat with an empty value drops out). No wells: the numbers
 /// stand side by side with air between them. Neutral ink by
-/// ruling: a bare count has no up/down direction to color (honesty §83) — any
+/// ruling: a bare count has no up/down direction to color (honesty) — any
 /// sign a value carries lives in its own text ("+4.0%").
 private struct GenStatTiles: View {
     let el: GenEl

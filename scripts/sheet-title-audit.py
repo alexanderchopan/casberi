@@ -7,7 +7,7 @@ same words the sheet opens on its own name, twice, in two sizes — and whatever
 the sheet actually has to say is pushed below it, sometimes below the fold.
 
 **That "at `heading24`" was true when this was written, FALSE for a day, and is
-true again by construction (check C, 2026-09-02).** §560 raised the head to
+true again by construction (check C, 2026-09-02).** A later pass raised the head to
 `heading40` — right for a head standing alone, and inside a tray it made the
 sentence above describe a pair that no longer existed: two heads at one rung,
 120pt of headline before the first fact, on five of the six sheets that draw
@@ -31,7 +31,7 @@ repo's standing bar for turning a rule into a check:
                             this phone": the same sentence, reordered.
 
 Two checks, both OBJECTIVE, because a lint that cries wolf gets turned off
-within a week (this file's own §299 lesson):
+within a week (this file's own lesson):
 
   A. EXPRESSION IDENTITY — the tray's title expression and the head's are the
      same text after normalisation, resolving a bare identifier one level
@@ -61,7 +61,7 @@ is the point, because it went the OPPOSITE way to the guess twice.** Run it with
     TRUE POSITIVE nobody had spotted — a devnet key sheet's `headTitle` still
     returned "Your account on this phone" on its nil-address branch, so the
     hand fix for that sheet had missed a live path. The instrument paid for
-    itself on its first run (§318's "build the cheap instrument before the
+    itself on its first run (the "build the cheap instrument before the
     plausible fix"), which is why it is kept runnable rather than deleted.
   · Second run, after that branch was given a state's words: it STILL fires on
     the same file, now on the head's OTHER phases — "This phone's key is gone"
@@ -304,7 +304,7 @@ def rung_findings(tray_src: str, head_src: str) -> list[str]:
     """CHECK C — THE HEAD MUST NOT REPEAT ITS TRAY'S RUNG EITHER (2026-09-02).
 
     Checks A and B are about the WORDS. This is the same relationship's other
-    half, and it went wrong the day after they were written: §560 raised
+    half, and it went wrong the day after they were written: a later pass raised
     `DSSheetHead.title` from `heading24` to `heading40` on the reasoning that
     "a `DSSheetHead` has no amount, so its title is the largest thing on the
     paper" — true of a head standing alone, false inside a `DSTray`, which
@@ -363,7 +363,7 @@ def audit() -> int:
         for line in findings:
             print("  ✗ " + line)
         print(
-            f"\nsheet-title-audit: {len(findings)} finding(s) — prd §538: the tray "
+            f"\nsheet-title-audit: {len(findings)} finding(s) — the tray "
             "names the thing, the head carries the ANSWER and never the name again."
         )
         return 1
@@ -375,7 +375,7 @@ def audit() -> int:
 
 
 # --------------------------------------------------------------------------
-# The refused tier, kept runnable so the refusal stays checkable (§318's
+# The refused tier, kept runnable so the refusal stays checkable (the
 # "build the cheap instrument" rule — a decision backed by a number rather
 # than by a story about one).
 # --------------------------------------------------------------------------
@@ -473,7 +473,7 @@ struct S: View {
 COMMENT_ONLY = '''
 struct S: View {
     // This used to pass String(localized: "Create an account") to the head as
-    // well, which was the §538 fault — do not put it back.
+    // well, which was the repeated-name fault — do not put it back.
     var body: some View {
         DSTray(title: String(localized: "Create an account"), height: h) {
             DSSheetHead(disc: { d }, title: headTitle, secondary: nil)

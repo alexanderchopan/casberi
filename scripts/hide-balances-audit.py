@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hide-wallet-balances audit (2026-08-13).
 
-The §374 privacy gate lives in ONE place per shape (`WalletValue`), and its
+The hide-balances privacy gate lives in ONE place per shape (`WalletValue`), and its
 whole value is that a wallet view cannot print a figure without passing through
 it. Nothing about that is enforced by the compiler: a new card that reaches for
 `TokenStats.compact` directly renders perfectly, ships, and quietly leaks the
@@ -51,8 +51,8 @@ WALLET_VIEWS = (
     "WalletFlowBand.swift", "WalletLiquidityCard.swift", "WalletPerpsCard.swift",
     "WalletApprovalExposureCard.swift",
     "AddressBookViews.swift",
-    # `GnosisPayRoomCard.swift` became `CardSpendRoomCard.swift` in prd §858
-    # (and the Gnosis Pay seat itself went in prd §1318);
+    # `GnosisPayRoomCard.swift` became `CardSpendRoomCard.swift`
+    # (and the Gnosis Pay seat itself went later);
     # `WalletRosterSection.swift` and `AddressConnectionsCard.swift`
     # are deleted, so their entries named nothing (2026-10-01). The Railgun,
     # Privacy Pools and Safe head cards went with their picks,
@@ -69,7 +69,7 @@ WALLET_VIEWS = (
 # Each entry carries the ruling that put it here.
 KNOWN_EXEMPT: list[tuple[str, str, str]] = [
     ("WalletFeedTiles.swift", r'Health \\\(WalletIngest\.format\(health\)\)',
-     "A health factor is a RATIO, not a dollar or token amount — §374 hides "
+     "A health factor is a RATIO, not a dollar or token amount — the privacy gate hides "
      "what you have, and 1.4 says how close a position is to liquidation. "
      "Hiding it would remove a warning to protect a number it doesn't carry."),
 ]
@@ -97,7 +97,7 @@ def check_views(files) -> list[str]:
                         continue
                     findings.append(
                         f"{path.name}:{i} calls a raw formatter directly — "
-                        f"route it through WalletValue so §374 can hide it")
+                        f"route it through WalletValue so hide balances can hide it")
     return findings
 
 
@@ -158,7 +158,7 @@ def main() -> int:
         for f in findings:
             print(f"  ✗ {f}")
         return 1
-    print("hide-balances-audit: OK — every wallet view prints figures through the §374 gate.")
+    print("hide-balances-audit: OK — every wallet view prints figures through the hide-balances gate.")
     return 0
 
 

@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi agent-panel self-test — what is left of the agent's instrument panel
-# after the chip peek went in §836 and took every per-room figure
+# after the chip peek went and took every per-room figure
 # and the ranking between them with it:
 #
 #   Casberi/Casberi/Model/AgentPanel.swift
@@ -54,7 +54,7 @@ check(!AgentPanel.Figure.dial(marks(floor)).isEmpty, "the floor itself draws")
 check(floor >= 12, "the dial floor has not drifted below a rhythm's worth of marks")
 
 print("money")
-// §341, reported live: a watched wallet holding $7.26M rendered "$7258k" on the
+// Reported live: a watched wallet holding $7.26M rendered "$7258k" on the
 // hero while the Wallet room three taps away said "$7.0M". Two surfaces, one
 // number, two answers — and the panel is a WINDOW onto that room.
 check(AgentPanel.compactUSD(7_258_000) == "$7.3M", "millions render as millions")
@@ -122,7 +122,7 @@ guard_has() {
   # A here-string, NOT a pipe into `grep -q`: under `pipefail` a matching
   # `grep -q` exits early, `sed` dies on SIGPIPE, and the PIPELINE reports
   # failure — so a guard reads as broken exactly when it succeeds. It is
-  # size-dependent, which is what made it vicious in §332's harness.
+  # size-dependent, which is what made it vicious in an earlier harness.
   local body; body="$(sed 's|//.*||' "$file")"
   if grep -qE "$pat" <<< "$body"; then print "  ✓ $what"
   else print "  ✗ $what"; return 1; fi
@@ -140,9 +140,9 @@ for gone in 'case treemap' 'case bars' 'case rail' 'case pulse' 'case curve' \
   fi
 done
 (( revived )) || print "  ✓ no per-room figure or ranking survives the peek"
-# §334's tripwire: the moment a figure can be words, the panel is a list again.
+# Tripwire: the moment a figure can be words, the panel is a list again.
 if sed 's|//.*||' "$SRC" | grep -qE 'case text\('; then
-  print "  ✗ a Figure case may never be text (§334's tripwire)"; rc=1
+  print "  ✗ a Figure case may never be text (tripwire)"; rc=1
 else
   print "  ✓ no text figure — a figure only ever draws"
 fi

@@ -12,7 +12,7 @@ on **Base Sepolia**, before any of it is built into Casberi:
 
 Every contract is Safe's, at the addresses in Safe's own deployment records
 (nothing of ours on chain). The SafeOp hash comes from the module
-itself (`getOperationHash`); the WebAuthn bytes are Casberi's §913 encoder,
+itself (`getOperationHash`); the WebAuthn bytes are Casberi's encoder,
 compiled in unmodified (`SafeWebAuthnSignature.swift` and its three neighbours).
 
 ## The no-funds check (Mac, software key)

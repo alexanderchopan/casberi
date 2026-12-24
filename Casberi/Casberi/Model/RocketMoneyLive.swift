@@ -2,8 +2,8 @@ import Foundation
 import SwiftData
 
 /// Rocket Money, read with the person's OWN signed-in session — the second
-/// seat promoted in §780b (user: "yes promote them to real seats we can test on
-/// testflight"), reversing §780's DEBUG-only staging for the reason Acorns was:
+/// seat promoted (user: "yes promote them to real seats we can test on
+/// testflight"), reversing the DEBUG-only staging for the reason Acorns was:
 /// the staging put the only door inside Diagnostics, which is not anywhere a
 /// person looks for a bridge. It ships ahead of its evidence and is built to
 /// say so — see `RocketMoneyIngest.Reading`.
@@ -33,7 +33,7 @@ import SwiftData
 /// is load-bearing alone; two of them is what makes "read-only" a property of
 /// the code rather than a sentence in a comment.
 ///
-/// **AND THE PROBE PRINTS SHAPE, NEVER VALUES** — §780's rule. Status, the
+/// **AND THE PROBE PRINTS SHAPE, NEVER VALUES** — the finance seats' rule. Status, the
 /// top-level JSON type, and KEY NAMES. Never a balance, a merchant, a date or
 /// an identifier.
 enum RocketMoneyAuth {
@@ -171,7 +171,7 @@ enum RocketMoneyLive {
     static let refPrefix = "rocketmoney:"
 
     /// One literal so `network-reach-audit.sh` can see it; declared in
-    /// `NetworkReach` since §780b.
+    /// `NetworkReach` since it became a real seat.
     static let apiHost = "api.rocketmoney.com"
     static var endpoint: String { "https://\(apiHost)/graphql" }
 

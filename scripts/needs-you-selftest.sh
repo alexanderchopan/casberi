@@ -14,10 +14,10 @@
 # Work ask gathered into Day stands twice in one Feed, because Work's section
 # draws its own. Only a case-by-case statement can say the Wallet's
 # rule is right, and the drift guards say every reader still asks that one
-# rule. Since prd §1344 it also holds Day's own page deleted: its tiles,
-# Coming up, the page's Needs you card, and since §1413 the week strip and the
-# gather, model included. Since §1489 it holds the Feed's Wallet section
-# deleted (its Needs you and its moves); since §1490 it holds the bar and
+# rule. It also now holds Day's own page deleted: its tiles,
+# Coming up, the page's Needs you card, and the week strip and the
+# gather, model included. It holds the Feed's Wallet section
+# deleted (its Needs you and its moves); it holds the bar and
 # the rail bare: no dot on the Wallet, no ring on Library.
 #
 # Pure, local, deterministic. Exit non-zero on failure. `--self-test` (and
@@ -141,12 +141,12 @@ feed_wallet_gone() { # $1 a root holding the files below; prints the breach and 
     || { echo "✗ $SCROLL reads the Wallet's moves $moves times — Money's rows are the one read"; return 1; }
   grep -v '^[[:space:]]*//' "$root/$FEED" | grep -Ewq 'walletMoves' \
     && { echo "✗ $FEED reads the Wallet's moves — the Feed has no Wallet section"; return 1; }
-  # Money follows every category's rule since prd §1809: each app's newest.
+  # Money follows every category's rule now: each app's newest.
   grep -q 'let landed = Self.walletMoves(money).filter' "$root/$SCROLL" \
     && grep -q 'let moves = Self.newestPerApp(landed)' "$root/$SCROLL" \
     || { echo "✗ Money on Activity is no longer each app's newest move"; return 1; }
-  # Home with no feed shows the Wallet's latest `homeFeedlessMoves` moves (prd
-  # §1864), by name; a bare three here is §1807's deleted rule coming back.
+  # Home with no feed shows the Wallet's latest `homeFeedlessMoves` moves,
+  # by name; a bare three here is the deleted rule coming back.
   grep -q 'landed.sorted { $0.capturedAt > $1.capturedAt }.prefix(Self.homeFeedlessMoves)' "$root/$SCROLL" \
     || { echo "✗ Home with no feed no longer shows the Wallet's latest moves"; return 1; }
   grep -q 'prefix(3)' "$root/$SCROLL" \

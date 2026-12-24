@@ -10,7 +10,7 @@ import SwiftData
 /// connection is just how they arrived.
 ///
 /// An IMPORT breaks that reasoning, and the caps are what broke it. At five
-/// hundred rows a room you regretted was a nuisance; §307 and §309 raised the
+/// hundred rows a room you regretted was a nuisance; later rulings raised the
 /// caps by more than an order of magnitude, so the same regret is now fifteen
 /// thousand rows of somebody's teenage Snapchat sitting in a corpus they use
 /// for work, with no way out that doesn't also delete everything else they own.

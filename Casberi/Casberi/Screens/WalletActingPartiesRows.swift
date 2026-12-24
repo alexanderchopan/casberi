@@ -12,14 +12,14 @@ import SwiftUI
 /// over an empty page — six things with the most unbounded power in the scope,
 /// four of them unreachable in the app at all.
 ///
-/// **Nothing here signs and nothing here revokes** — §293's shape, and §112's
+/// **Nothing here signs and nothing here revokes** — the same shape and the same
 /// rule. A delegate row OPENS: its sheet says what it is, where
 /// it is set, and offers the wallet app that set it, where it is undone. A
 /// module row stays still: a module is removed by the Safe's own owners, and
-/// a door with nowhere honest to land would be §83's dead control.
+/// a door with nowhere honest to land would be a dead control.
 ///
 /// **No header.** The drawing directly above already says "Who can act for
-/// you"; a second display line here is §447's two stacked headings, and it is
+/// you"; a second display line here is two stacked headings, and it is
 /// the same call `WalletNFTCollectionRows` made two scopes over. The
 /// "Approvals" eyebrow on the card below is what separates the two halves.
 ///
@@ -64,7 +64,7 @@ struct WalletActingPartiesRows: View {
     /// **ONE ROW, THE WALLET LIST'S ANATOMY.** Mark, name, and one
     /// line: the power's word — red only when it has no limit, the only red on
     /// the row — then whose wallet. A delegate opens its sheet,
-    /// with no chevron, as every list row since §1272.
+    /// with no chevron, as every list row.
     @ViewBuilder
     private func row(_ holder: WalletPermissions.Holder) -> some View {
         if holder.power == .actsAsWallet, let onOpen {
@@ -102,7 +102,7 @@ struct WalletActingPartiesRows: View {
     /// merged, it is one row that has to say what it is one row FOR, or the
     /// merge has simply hidden a fact rather than tidied one.
     ///
-    /// Every wallet is named, never "and 2 more": the list is capped by §170's
+    /// Every wallet is named, never "and 2 more": the list is capped by the
     /// five-wallet limit, so the longest this line can get is five names.
     private func detail(_ holder: WalletPermissions.Holder) -> String {
         let watched = WalletStore.shared.addresses

@@ -5,9 +5,9 @@ import P256K
 /// **A PRIVATE KEY TO TAKE AWAY (user: "i'd rather them have a
 /// private key to export and not a phrase").** The account is a Safe, so no
 /// key it already has can leave: this phone's lives in the Secure Enclave and
-/// the recovery key is a raw P-256 key only Casberi reads (§1421 item 2 was
+/// the recovery key is a raw P-256 key only Casberi reads (calling it the way out was
 /// wrong to call it the way out). Export CREATES a secp256k1 key in memory,
-/// adds its address as an owner at the network's own threshold (§1456 item 3:
+/// adds its address as an owner at the network's own threshold (
 /// never lower), and shows the 64 hex characters once. Any wallet imports it
 /// as a private key; Safe's app then opens the account with it.
 ///

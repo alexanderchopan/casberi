@@ -7,7 +7,7 @@ import Foundation
 /// ACCOUNT — sign in its name, move its funds without asking, or replace what
 /// its address even does.
 ///
-/// It is §239's Farcaster signers ("which apps can post as you") pointed at
+/// It is the Farcaster signers list ("which apps can post as you") pointed at
 /// money, and it deliberately wears that pass's shape: an inventory with a
 /// door, never a control. Nothing here revokes anything; every row links to
 /// where the person can.
@@ -43,7 +43,7 @@ import Foundation
 /// can't see.
 ///
 /// Reads only, and the two expensive halves already happened elsewhere in the
-/// pass. Prd §112 holds: nothing here signs.
+/// pass. Still, nothing here signs.
 enum WalletActingParties {
 
     /// ERC-7579's `accountId()` — keccak-derived like every other selector in
@@ -109,7 +109,7 @@ enum WalletActingParties {
         /// Its name when something can name it — `WalletIngest.knownLabel`'s
         /// chain, or `WalletSafety`'s delegate registry. nil is left as nil
         /// and rendered as short hex: a wrong name on a permissions notice
-        /// sends someone to revoke the wrong thing (§239's rule).
+        /// sends someone to revoke the wrong thing (never a wrong name).
         let name: String?
 
         var id: String {
@@ -159,7 +159,7 @@ enum WalletActingParties {
     @MainActor
     static func read(addresses: [String]) async -> [Account] {
         guard !addresses.isEmpty else { return [] }
-        // THE DEMO REACHES NOTHING (prd §484's rule, and §490's need for it).
+        // THE DEMO REACHES NOTHING.
         //
         // Without this the demo's Permissions scope is empty forever: the
         // seeded wallet address is nobody's, so every `eth_call` here answers

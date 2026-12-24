@@ -231,7 +231,7 @@ enum BridgeHealth {
         save(book)
     }
 
-    /// Records filed under a seat ID before prd §1163, when `NetworkReach`
+    /// Records filed under a seat ID before the one-name rule, when `NetworkReach`
     /// spelled 27 bridges that way, move to the catalog name every reader
     /// asks for. Run at every launch (`SourceRename.sweepSeats`): a no-op
     /// once nothing is filed under an old key, and one save when something
@@ -265,7 +265,7 @@ enum BridgeHealth {
     // header's `metaLine` calls `record(for:)` again — and a body evaluates on
     // every keystroke in the act field above it. Each call was a `UserDefaults`
     // read plus a full `JSONDecoder` pass over the whole book (one entry per
-    // seat the app has ever reached). That is prd §628's banned shape reached
+    // seat the app has ever reached). That is the banned fetch-in-a-body shape reached
     // from the chassis rather than from a screen, so it could not be fixed one
     // page at a time.
     //

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The slab — the app's one shape for a manage page's controls (prd §190,
-/// 2026-07-23; born on the Wallet manager as §189's `WalletSlab*`).
+/// The slab — the app's one shape for a manage page's controls (
+/// 2026-07-23; born on the Wallet manager as `WalletSlab*`).
 ///
 /// The complaint that started it, about the Wallet screen below its roster:
 /// *"we have different fonts, different shapes, and I think to myself, how
@@ -13,7 +13,7 @@ import SwiftUI
 ///
 /// **Below a screen's identity area, every control is a slab** — one height,
 /// one radius (`DS.Radius.widget`, the tile radius §8 already sanctions). The
-/// only round things on a manage page are people and assets (§185's mark
+/// only round things on a manage page are people and assets (the shelf's mark
 /// grammar). The eye then reads a rhythm instead of a collage.
 ///
 /// **One font, and it is SF Pro Text.** The mock that won this set the slabs
@@ -25,10 +25,10 @@ import SwiftUI
 /// at one weight; the rounded face stays where it lived, on display headings.
 ///
 /// **What is NOT a slab**, deliberately: a page's own content rows (a topic, a
-/// feed, a store — those wear §184/§185's marks and are the person's data, not
+/// feed, a store — those wear the roster and shelf marks and are the person's data, not
 /// a control); the shelves and rosters above, which the ruling explicitly kept
 /// ("I do not want to change any of the top shelf rows of avatars"); the
-/// numbered steps of a pre-connect form (kept whole by §186); and Disconnect,
+/// numbered steps of a pre-connect form (kept whole by the two-state setup); and Disconnect,
 /// which stays the quiet centered red row it already is on every screen —
 /// destructive sits outside the rhythm on purpose.
 ///
@@ -67,16 +67,16 @@ enum DSSlab {
         var glyphSize: DSGlyph { .subhead }
     }
 
-    /// **THE GLYPH DISC — the devnet verb's identity, at slab scale (prd §613,
+    /// **THE GLYPH DISC — the devnet verb's identity, at slab scale (
     /// 2026-09-05).**
     ///
     /// Reported as: the connect pages *"look like a form"*, next to the devnet
     /// rooms' Send/Top up, which do not. The fat 140pt tile was mocked up and
     /// REFUSED on arithmetic the user made himself — three of them plus the
     /// header pushes the commit past the fold, *"which is worse than having
-    /// more appealing buttons"*, which is §552's own failure shape arriving on
+    /// more appealing buttons"*, which is the send console's own failure shape arriving on
     /// a different screen. So nothing here grows: the height, the radius, the
-    /// fills and §190's slab law are all untouched, and what moves is what was
+    /// fills and the slab law are all untouched, and what moves is what was
     /// inside the box.
     ///
     /// Two changes carry it, and the FIRST is the one that does the work:
@@ -90,7 +90,7 @@ enum DSSlab {
     ///    filled circle, which is what makes a verb look like an object rather
     ///    than a row.
     ///
-    /// **THIS AMENDS §190 IN ONE SENTENCE, deliberately and narrowly.** That
+    /// **THIS AMENDS THE SLAB RULING IN ONE SENTENCE, deliberately and narrowly.** That
     /// ruling says *"the only round things on a manage page are people and
     /// assets"*, so that a circle MEANS an identity — and four connect screens
     /// (Peer, Privacy Pools, Railgun, Safe) really do carry a roster of round
@@ -168,7 +168,7 @@ struct DSSlabDisc: View {
 ///
 /// The verb is text, not a filled capsule: a filled control inside a filled
 /// well is the "button in a button" that made these areas busy. It dims until
-/// there's something to act on, so it still says when it's live (the §83 rule
+/// there's something to act on, so it still says when it's live (the rule
 /// that a control states its own disabled state, not just grays its label).
 struct DSSlabField: View {
     let placeholder: String
@@ -259,7 +259,7 @@ struct DSSlabField: View {
     /// spanning the column, its commit a check inside the well.
     ///
     /// The placeholder stays the label: half these fields are also the
-    /// roster's filter (§639 amendment), and a search bar re-drawn as
+    /// roster's filter (an account-page amendment), and a search bar re-drawn as
     /// "Search ⟩ value" is a settings row pretending to be a finder. It fills
     /// in with what you type, which is the same thing a titled row does.
     private var actRow: some View {
@@ -296,7 +296,7 @@ struct DSSlabField: View {
                         }
                     }
                     if clearable, hasText { clearButton }
-                    // THE COMMIT SITS IN THE WELL, BESIDE PASTE (prd §1032,
+                    // THE COMMIT SITS IN THE WELL, BESIDE PASTE (
                     // user: "it should be a check mark inside the field like
                     // paste is"). It takes Paste's place once there is
                     // something to commit, so the well holds one trailing
@@ -474,11 +474,11 @@ struct DSSlabField: View {
         // edge it just pushed out.
         .padding(.vertical, DS.Space.s2)
         .frame(minHeight: size.height)
-        // **THE TOP IS THE EDGE (prd §524/§542's rule, applied here
+        // **THE TOP IS THE EDGE (the ink-paper rule, applied here
         // 2026-09-03, reported: "address book search bar is still clipping and
         // weird" — the SECOND report on this control).**
         //
-        // §545 read the first report as a Dynamic Type overflow and swapped the
+        // An earlier pass read the first report as a Dynamic Type overflow and swapped the
         // pinned height above for a floor. Its own entry said what to do if
         // that was wrong: *"if the report was at DEFAULT type size then
         // something else is also wrong and this did not fix it."* It was at
@@ -489,13 +489,13 @@ struct DSSlabField: View {
         // sits directly on the page it draws no top edge, no side edge and no
         // corner. What is left is a placeholder floating in black with a verb
         // beside it, which reads exactly as a box cut off above its text. This
-        // is prd §449's finding one control over, in the same words the wallet
+        // is the Worth-a-look finding one control over, in the same words the wallet
         // tray's pile earned them: on an ink page there is nothing darker than
         // the page to dip toward, so a recess drawn by tone alone is an
         // invisible one.
         //
         // It was the LAST member of its own family without an edge, which is
-        // what makes this a §542 miss rather than a design question: the sweep
+        // what makes this an ink-paper miss rather than a design question: the sweep
         // that made the page ink converted nine sites by anatomy, and every
         // other slab already reads — `DSSlabDoor` and `DSSlabSwitch` are the
         // same shape at the same height on `DS.gray100`, and every card on the
@@ -517,10 +517,10 @@ struct DSSlabField: View {
         // **THE WELL FILL IS GONE; THE POUR STAYS** (2026-09-03,
         // user: *"the search apps bar looks like it has a card behind it too
         // pls remove"*, after the same ruling took the cards off the catalog's
-        // sections and, before that, off every sheet head in §583).
+        // sections and, before that, off every sheet head in the paperless-head change).
         //
         // Everything above still holds and is why this is a TRIM rather than a
-        // deletion. §545's device report — the field reading as "a box cut off
+        // deletion. The device report — the field reading as "a box cut off
         // above its text" — was a field with NO edge at all, and the answer to
         // it was the pour, not the fill: on ink the pour composites a top and
         // redraws the corner, which is what makes this legible as a control.
@@ -528,7 +528,7 @@ struct DSSlabField: View {
         // page rather than a recess in it, and it is the part the user is
         // naming.
         //
-        // Asked rather than assumed, because §545's report is real evidence
+        // Asked rather than assumed, because that report is real evidence
         // against removing this wholesale — the choice was between a quieter
         // field and no background at all, and the quieter field is the ruling.
         //
@@ -738,7 +738,7 @@ struct DSSlabButton: View {
 /// This one is a fact about what is BEHIND the door ("4 names", "3 chains"),
 /// which is the end of the sentence the title starts. Stacking it under the
 /// title would read as a subtitle explaining the door, which is the footer
-/// prose §190 spent a pass deleting.
+/// prose the slab ruling spent a pass deleting.
 struct DSSlabDoor: View {
     let title: String
     var detail: String = ""
@@ -895,8 +895,7 @@ struct DSSlabNote: View {
     }
 }
 
-/// A scannable checkmark list — capabilities or features, one per line (prd
-/// §192, 2026-07-23). Born on `BridgeConnectedState` ("capabilities are
+/// A scannable checkmark list — capabilities or features, one per line (2026-07-23). Born on `BridgeConnectedState` ("capabilities are
 /// sentences") for the CONNECTED state; promoted here so the product page can
 /// render the same visual grammar PRE-connect, when a bridge's differentiated
 /// features don't fit the one-sentence hook the summary rule caps at (Wallet's

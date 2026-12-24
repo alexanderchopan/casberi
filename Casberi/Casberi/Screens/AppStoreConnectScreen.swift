@@ -31,7 +31,7 @@ import UniformTypeIdentifiers
 /// `ASCJWT.payloadJSON`). It is a real choice, not an omission, so it sits on
 /// the control it governs rather than in a footer.
 ///
-/// **ON `AccountPage` SINCE §639 (2026-09-06).** Reported of this very screen:
+/// **ON `AccountPage` SINCE 2026-09-06.** Reported of this very screen:
 /// *"these others that are already connected still look like connect pages,
 /// they shouldn't."* It did — `BridgeConnectedState`'s identity card, a room
 /// door, a card of apps and a card of landed rows, which is a connect page
@@ -39,12 +39,12 @@ import UniformTypeIdentifiers
 /// the apps as the page's own roster.
 ///
 /// **The three fields did not shrink and did not move behind a disclosure**
-/// (§186's ruling stands). They are the act field while there is no key, and
+/// (the two-state setup ruling stands). They are the act field while there is no key, and
 /// the "Your key" sheet once there is — one block, two addresses, so a key is
 /// replaced by exactly the path it was pasted.
 ///
 /// **The act slot carries the live read rather than an add field, and that is
-/// the deliberate exception to §639's "adding is always first".** Every other
+/// the deliberate exception to "adding is always first".** Every other
 /// keyed seat with nothing to add draws "Paste a new token · Replace" there;
 /// this key is three values and a file, so a one-line replace field would be a
 /// control that cannot finish its own act. The replace lives on the "Your key"
@@ -191,7 +191,7 @@ struct AppStoreConnectScreen: View {
     /// There is deliberately NO star rating here. App Store Connect's API
     /// publishes individual customer reviews and no aggregate — so any number
     /// this screen showed would be the mean of the twenty reviews we happened
-    /// to read, presented as your app's rating. That is the §83 fake status in
+    /// to read, presented as your app's rating. That is the fake status in
     /// the one place a developer would believe it instantly.
     private var appRows: [AccountPageShape.Row] {
         standings.map { standing in
@@ -305,7 +305,7 @@ struct AppStoreConnectScreen: View {
             // SAVE is armed by the OTHER two fields, not by its own — this
             // is the field that may legitimately stay empty, so the
             // default "text isn't empty" rule would leave the verb dark on
-            // a form that is complete (§83's other half: a control that is
+            // a form that is complete (the honesty rule's other half: a control that is
             // inert while everything it needs is present).
             DSSlabField(placeholder: "Issuer ID",
                         text: $issuerField, actionLabel: "Save",
@@ -417,7 +417,7 @@ struct AppStoreConnectScreen: View {
 
     /// A refused paste leaves NOTHING behind. Without this the bridge would
     /// read `configured` on a credential Apple just rejected, register a seat,
-    /// and 401 on every foreground sweep forever — the fake status §83 bans,
+    /// and 401 on every foreground sweep forever — the fake status the honesty rule bans,
     /// arrived at by way of a helpful-looking error message.
     private func undo(_ message: String) {
         TokenVault.delete(ASCAuth.keyVaultKey)

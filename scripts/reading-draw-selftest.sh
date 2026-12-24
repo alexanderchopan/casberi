@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi reading-draw self-test — the ONE condition prd §645 pass 1 changed
+# Casberi reading-draw self-test — the ONE condition pass 1 changed
 # (2026-09-08): the sheet draws the words the app already holds.
 #
 #   Casberi/Casberi/Screens/ThingContent.swift  — kindSwitch's `.link` arm,
@@ -12,7 +12,7 @@
 # one eligibility rule, so neither downloads a podcast's audio file to read its
 # first 512KB as text. Its guards are all positive — `readableURL` must be
 # named here, and here, and here — and every one of them is still true of the
-# condition this pass replaced. The rule §645 adds is a NEGATIVE one about a
+# condition this pass replaced. The rule this adds is a NEGATIVE one about a
 # different question, and a negative guard buried in a file full of positive
 # ones about the opposite question is how a rule gets deleted as a tidy-up.
 #
@@ -45,7 +45,7 @@
 # SwiftUI view and cannot be compiled Foundation-only, so nothing here runs the
 # branch — these are drift guards over source text, not assertions over
 # behaviour. Whether the drawn lede reads as an article or as a nav scrap is a
-# question about `LinkTitle`'s extractor on real pages, which is §645 pass 5's
+# question about `LinkTitle`'s extractor on real pages, which is pass 5's
 # measurement and needs the network.
 #
 # Pure, local, deterministic — no network, no simulator. Exit non-zero on
@@ -146,7 +146,7 @@ check_tree() {
     echo "✗ ${label}: the article branch names FeedArticleText.sources again —"
     echo "  the DRAW is gated on a two-source list, so every other seat holding"
     echo "  a scraped lede goes back to showing a preview card and a door out"
-    echo "  to Safari (prd §645 pass 1, and the year-long bug it fixed)"
+    echo "  to Safari (pass 1, and the year-long bug it fixed)"
     return 1
   fi
   # …and not by another spelling of the same gate. `thing.source` in this
@@ -184,8 +184,8 @@ check_tree() {
   fi
 
   # ── 4. THE PICTURE, THE WORDS, THEN THE DOOR (2026-09-12) ──────
-  # §455 kept the preview card above the body — art, headline, host, one
-  # button. §709 split it: the art stays above the body as a picture only
+  # The reading rooms pass kept the preview card above the body — art, headline, host, one
+  # button. A later pass split it: the art stays above the body as a picture only
   # (`artOnly: true`), the headline the sheet has already set is not drawn
   # again, and the door out to the site is ONE ROW AFTER the body. The arm is
   # the `.article` case of the `.link` switch, sliced by its own opening.
@@ -376,7 +376,7 @@ mutate "the title duplicate test removed" ArticleBody.swift \
   '|| body == thing.titleX.trimmingCharacters(in: .whitespacesAndNewlines)'
 
 # 8. The FETCH widened to every seat, which is the reach half of the pass and
-#    the one with a NetworkReach cost (§645 pass 5, not shipped).
+#    the one with a NetworkReach cost (pass 5, not shipped).
 mutate "the fetch's source membership dropped" FeedArticleText.swift \
   'guard sources.contains(thing.source),' \
   'guard true,'

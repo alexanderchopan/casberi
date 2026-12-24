@@ -5,9 +5,8 @@ import SwiftData
 /// rows turned into the card's own value, with every judgement left to
 /// `CardSpendRoom`.
 ///
-/// The THIRD seat on the shared head. Gnosis Pay (removed, prd
-/// §1318) and MetaMask Card led with what the card cost since §349 and §858; this room led with its newest row, which for a spending
-/// card is the §247 gap at its widest — a list of purchases is a statement, and
+/// The THIRD seat on the shared head. Gnosis Pay (removed) and MetaMask Card led with what the card cost; this room led with its newest row, which for a spending
+/// card is the faceless-room gap at its widest — a list of purchases is a statement, and
 /// nobody opens a statement to read it line by line. Nothing about the head
 /// needed changing to take this seat: `EtherFiCash` already stamps
 /// `priceValue`/`priceCurrency` on every spend, in USD, which is the whole

@@ -41,7 +41,7 @@ enum YourAccountDemo {
 
     static let cbBTC = Op.Token(symbol: "cbBTC", decimals: 8, contract: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf")
     static let aero = Op.Token(symbol: "AERO", decimals: 18, contract: "0x940181a94A35A4569E4529A3CDfB74e38FD98631")
-    /// A token two days old that Uniswap's list does not carry (prd §1513's demo).
+    /// A token two days old that Uniswap's list does not carry (for the demo).
     static let pepe2 = Op.Token(symbol: "PEPE2", decimals: 18, contract: "0x9e7ac1d2b3f4e5a6b7c8d9e0f1a2b3c4d5e6f702")
 
     /// One price a whole token, in dollars, for every token the demo names.

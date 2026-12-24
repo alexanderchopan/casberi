@@ -23,12 +23,12 @@ enum CardPointersRoomSource {
         for thing in things.live where thing.source == source {
             guard let ref = thing.sourceRef, ref.hasPrefix("cardpointers:offer:") else { continue }
             let card = thing.authorHandle
-            // The strip moved into `CardPointers` on §487 and is NOT re-spelled
+            // The strip moved into `CardPointers` and is NOT re-spelled
             // here: the row now leads with the merchant too, so this became a
             // rule with two readers, and two copies is where a room's head and
             // its own rows start naming different things.
             let merchant = CardPointers.merchant(title: thing.title, card: card)
-            // **The status comes off `mark`, and before §487 it did not.**
+            // **The status comes off `mark`, and it once did not.**
             // Every landed row was handed to the head as `.active`, so a
             // redeemed coupon went on being counted in "N offers waiting"
             // forever — the head disagreeing with its own rows, which is half
@@ -59,7 +59,7 @@ enum CardPointersRoomSource {
         guard let room = compose(things: rows) else {
             return ["no head — \(rows.count) row(s) in the corpus"]
         }
-        // Counted here rather than on the head, because §487 took both facts
+        // Counted here rather than on the head, because the reshaping took both facts
         // OFF the head — the rows say them now, and the probe is where the
         // shapes a screenshot cannot separate still have to be readable: a
         // book of nothing but dateless offers and a book of nothing but

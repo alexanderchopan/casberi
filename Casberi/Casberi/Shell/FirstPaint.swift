@@ -17,7 +17,7 @@ import UIKit
 /// **What this does not do:** it does not make the sweeps cheaper, and it
 /// does not touch anything the first frame itself needs (the store, the
 /// feed's first query). It moves work that was in FRONT of the paint to
-/// behind it. Measured before and after in prd §621's third amendment.
+/// behind it. Measured before and after in the ruling's third amendment.
 @MainActor
 enum FirstPaint {
     private(set) static var isPainted = false

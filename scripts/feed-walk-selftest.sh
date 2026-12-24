@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi feed-walk self-test — next and previous, following the list you
-# actually opened from (prd §645 pass 3, 2026-09-08).
+# actually opened from (pass 3, 2026-09-08).
 #
 #   Casberi/Casberi/Model/SheetWalk.swift  — WalkScope + SheetWalk.eligible
 #
@@ -16,7 +16,7 @@
 #
 #   • the scope dropped on the way into the route, so the doors walk the WHOLE
 #     corpus from inside a room — the failure A.3 names first;
-#   • the import-receipt filter lost, which §399 paid for by hand: a door onto
+#   • the import-receipt filter lost, which was paid for by hand: a door onto
 #     our own note about a sync, from inside somebody's diary;
 #   • the All room's doors walking into a bulk import's dump — thousands of
 #     rows dated across years that the All list deliberately hides, so the walk
@@ -163,7 +163,7 @@ check("the thing itself is never its own neighbour",
 check("a scope that does not walk offers nothing",
       !SheetWalk.eligible(row("b", source: "Obsidian"), scope: .none, from: "a"))
 
-print("\n…the import receipt (§399 paid for this one by hand)")
+print("\n…the import receipt (this one was paid for by hand)")
 check("a receipt is never offered",
       !SheetWalk.eligible(row("b", source: "Obsidian", receipt: true), scope: room, from: "a"))
 check("…and the row beside it still is",
@@ -248,7 +248,7 @@ mutate "the source scope dropped" \
   'if let source = scope.source {
             guard row.source == source || true else { return false }'
 
-# 2. THE ONE §399 PAID FOR: the receipt filter lost — a door onto our own note
+# 2. THE ONE PAID FOR BY HAND: the receipt filter lost — a door onto our own note
 #    about a sync, from inside somebody'\''s diary.
 mutate "the import-receipt filter lost" \
   'guard !row.isReceipt else { return false }' \

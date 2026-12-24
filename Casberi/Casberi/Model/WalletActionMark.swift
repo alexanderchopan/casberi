@@ -18,7 +18,7 @@ import Foundation
 ///
 /// ## Every answer comes from a STAMPED FIELD or from the REF
 ///
-/// §363's rule, and the reason this takes `direction`/`sourceRef` rather than
+/// The rule, and the reason this takes `direction`/`sourceRef` rather than
 /// a title to read: a localized title reorders, and "Sent"/"Minted" are the
 /// two words most likely to be translated into a shape this could not match.
 /// A glyph derived from prose would be wrong in exactly the languages nobody
@@ -52,10 +52,10 @@ import Foundation
 /// burn — only the title, which is the one place this may not look. An honest
 /// generic mark beats a coin-flip.
 ///
-/// ## COLOUR, by user ruling (2026-08-29) — and this REVERSES §443 here
+/// ## COLOUR, by user ruling (2026-08-29) — and this REVERSES the no-colour rule here
 ///
 /// The first cut of this varied the SHAPE and kept the kind's hue on every
-/// action, on §443's reasoning: green on an inbound transfer congratulates you
+/// action, on the old reasoning: green on an inbound transfer congratulates you
 /// for being paid back and congratulates you identically for being dusted, and
 /// red on an outbound one calls paying rent a loss. That concern was raised
 /// and **the user overruled it** ("the colors should be different for a send
@@ -63,11 +63,11 @@ import Foundation
 /// we can do mint in the yellow or whatever gold color you are using"). The
 /// user rules on design; this is that ruling, recorded rather than argued.
 ///
-/// It is narrower than §443's ban in one way worth keeping: the hue is a
+/// It is narrower than the colour ban in one way worth keeping: the hue is a
 /// property of the ACTION, never of the outcome. Nothing here reads an amount,
 /// a sign or a dollar value, so no row is ever coloured for being big, small,
 /// a gain or a loss — a 4-cent dusting and a rent payment out wear the same
-/// red because they are the same verb. §443's own rule for the ADDRESS card's
+/// red because they are the same verb. The no-colour rule for the ADDRESS card's
 /// history rows is untouched and still guarded there.
 ///
 /// The hues are FIXED hexes drawn from `ThingKind.hue`'s own palette rather
@@ -82,7 +82,7 @@ enum WalletActionMark {
     /// drift-guarded against that file: if the namespace is ever renamed, a
     /// prefix test left behind matches nothing, the room does not break, it
     /// goes QUIET, and every grant silently goes back to wearing the exchange
-    /// arrow (§311's failure exactly).
+    /// arrow (the silent-quiet failure exactly).
     /// `wallet:sol-approval:` is an SPL delegate (`SolanaActivity.Grant`) —
     /// the same event on Solana, landed by the Solana arm.
     static let approvalRefPrefixes = ["wallet:approval:", "wallet:permit2:", "wallet:sol-approval:"]

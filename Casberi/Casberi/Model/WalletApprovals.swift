@@ -52,7 +52,7 @@ enum WalletApprovals {
     /// NOTE: membership here must keep up with `WalletChainStore.selectable`
     /// by hand — a new EVM chain added there is silently approval-blind until
     /// its host + range are measured and added here. World Chain was out under
-    /// §785 for exactly that reason and is IN since §797, measured: its logs
+    /// for exactly that reason and is IN now, measured: its logs
     /// come off Blockscout and Revoke.cash serves chain 480. `WorldID` does
     /// not read through this table — it owns its one keyless call.
     private struct Chain {
@@ -231,7 +231,7 @@ enum WalletApprovals {
     /// on main and the checks run `checkWidth` at a time; the receipt is kept
     /// after its first read (`WalletPrepare.logRead`) and the fee is not
     /// quoted for a count. A check that could not look stands on what this
-    /// session last read for that grant (`lastChecks`, §825's rule), so one
+    /// session last read for that grant (`lastChecks`), so one
     /// stalled circuit no longer empties Permissions.
     @MainActor
     /// Returns each still-active grant WITH the check that proved it active

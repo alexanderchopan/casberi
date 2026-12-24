@@ -61,10 +61,10 @@ struct L2beatMilestoneHead: View {
 
 	/// What L2BEAT classes this as — their word, never ours.
 	///
-	/// AND NO STATUS, deliberately. §419's incident head could show ongoing-versus-resolved
+	/// AND NO STATUS, deliberately. Walletbeat's incident head could show ongoing-versus-resolved
 	/// because Walletbeat publishes a `status` field; L2BEAT's milestone schema has none, so
 	/// there is nothing here to state and inventing one — "resolved" because it is old — is
-	/// exactly the §83 fake status this feature exists to avoid.
+	/// exactly the fake status this feature exists to avoid.
 	@ViewBuilder
 	private func kindLine(_ facts: L2beatMilestoneFacts?) -> some View {
 		let isIncident = thing.tags.contains(L2beatNewsParse.incidentTag)

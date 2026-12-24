@@ -17,7 +17,7 @@ import Foundation
 /// ## Pure and Foundation-only, like `AddressConnections` and for the same reason
 ///
 /// The failure mode here is a WRONG EDGE, which renders perfectly: a shelf
-/// saying "your March note links here" over a note that does not is the §83
+/// saying "your March note links here" over a note that does not is the
 /// fake status, on the surface where the person is deciding whether to trust
 /// what the app tells them about their own corpus. Nothing here touches
 /// SwiftData; `ThingLinksSource.swift` holds the `Thing`-reading half and is

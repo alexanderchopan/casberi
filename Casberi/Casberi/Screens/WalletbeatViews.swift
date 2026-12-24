@@ -10,7 +10,7 @@ import SwiftUI
 // attributes judged and two have none at all — so a bar drawn from raw counts would show
 // Trezor, about which nothing is known, as a clean strip with no red in it, sitting beside
 // Rabby, about which a great deal is known and some of it is bad. The wallet nobody has
-// examined would look like the safest one on the screen. That is the §83 fake status in
+// examined would look like the safest one on the screen. That is the fake status in
 // the room built to tell you what is known about your own software, so the gate is here,
 // in the view, where it cannot be forgotten by a caller.
 
@@ -229,7 +229,7 @@ enum WalletbeatCopy {
 
 	/// That a wallet app announced itself to this device over WalletConnect.
 	///
-	/// DELIBERATELY NOT §422's "You use this", which the incident row wears. That phrase
+	/// DELIBERATELY NOT "You use this", which the incident row wears. That phrase
 	/// means "an incident about a wallet you WATCH" — a fact about your watch list — and
 	/// this means "an app that really connected here" — a fact about your handshakes. One
 	/// phrase over two different pieces of evidence is how a reader stops being able to

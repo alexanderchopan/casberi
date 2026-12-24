@@ -927,8 +927,8 @@ const methods = {
     return { txHash, proofMs, ms: Math.round(now() - t) };
   },
 
-  // The same swap, proved for a public sender (a fresh address of yours,
-  // prd §1726): no broadcaster, no fee inside Railgun; the transaction to the
+  // The same swap, proved for a public sender (a fresh address of yours):
+  // no broadcaster, no fee inside Railgun; the transaction to the
   // relay adapter comes back for Swift to send.
   async prepareSwap(p) {
     requireOpen();

@@ -121,8 +121,7 @@ extension FeedScreen {
     /// PostHog reading, each held in bridge state. So they get a head each,
     /// and they share one slot in the chain because they can never compete —
     /// every case names exactly one source.
-    /// A feed that has stopped answering, said in the room (2026-08-23, prd
-    /// §455). Draws nothing at all when every feed is fine, which is the
+    /// A feed that has stopped answering, said in the room (2026-08-23). Draws nothing at all when every feed is fine, which is the
     /// common case — see `FeedRoomHealth`.
     ///
     /// A DOOR, not a label. The one useful response is to look at the followed

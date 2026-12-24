@@ -24,7 +24,7 @@ extension DSTileScope {
 }
 
 /// THE SCOPES AS TILES — under the head on Home and under the figure in every
-/// section, so the grid is one control in one place on every page (prd §752,
+/// section, so the grid is one control in one place on every page (
 /// 2026-09-15, user: "i don't want the app to have controls at the top of the
 /// screen anywhere", then, between a strip and buttons, "the buttons seem more
 /// utile").
@@ -34,7 +34,7 @@ extension DSTileScope {
 /// wrong, and a tile grid answers both:
 ///
 /// - **Where it sat.** Top of the screen. The chrome now draws this BELOW the
-///   scope's figure, where §547's bar sat: figure, tiles, list.
+///   scope's figure, where the old switcher bar sat: figure, tiles, list.
 /// - **What it hid.** Wallet has eight scopes, and a strip scrolled to
 ///   Permissions pushed Activity and Holdings off the leading edge with no sign
 ///   they were there. Four columns show all eight at once; no room in the family
@@ -58,7 +58,7 @@ extension DSTileScope {
 /// **A room with one scope draws no grid**: a single tile is a control
 /// that offers nothing.
 ///
-/// **It scrolls away with the page.** Pinning was tried in §495 and a plain
+/// **It scrolls away with the page.** Pinning was tried once and a plain
 /// `List` section header does not hold a row-less section on screen; a scope
 /// list is short in most rooms, so the cost is a flick back up.
 struct DSScopeTiles<Scope: DSTileScope>: View {
@@ -73,7 +73,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     /// looks with the icons"). The dock's own anatomy — 52pt tiles, glyph
     /// over word, the pick filled in ink — and an unpicked tile draws no
     /// fill, because the dock's don't: a row of ten grey squares is the plate
-    /// §782 deleted.
+    /// the no-plates rule deleted.
     var strip: Bool = false
     /// **THE GRID'S COLUMNS, SCROLLING (user: "should the icons
     /// in the Feed row … be same spacing the icons on the other rows are? i
@@ -82,8 +82,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     /// longer than four scrolls sideways, the next tile peeking at the edge
     /// as Apple's shelves show there is more. Never wraps to a second row.
     var scrollsColumns: Bool = false
-    /// The tiles that are VERBS, not scopes (the Notes room's New, prd
-    /// §969): drawn in tint, never lit, and every tap fires — a verb has no
+    /// The tiles that are VERBS, not scopes (the Notes room's New): drawn in tint, never lit, and every tap fires — a verb has no
     /// "already picked".
     var verbs: Set<Scope> = []
     /// A verb tile's SECOND verb, reached by holding it: the
@@ -339,7 +338,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
             .frame(maxWidth: .infinity, minHeight: Self.tileHeight)
             // A disabled tile swaps its fill, never only its ink.
             // No fill, picked or not: an inert tile is dimmed
-            // glyph and word and disabled, which is the §83 answer without
+            // glyph and word and disabled, which is the no-dead-control answer without
             // a plate.
             // **BECOMING THE PICK IS A CROSSFADE.** The fill and the
             // ink ride the template's own clock, so a room whose pick handler

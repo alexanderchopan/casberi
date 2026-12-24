@@ -141,9 +141,9 @@ xcrun swiftc -O -o "$TMP/t" "$WARN" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TM
   || { echo "✗ a contract's age is read from Base's Blockscout or the shared Alchemy key again"; exit 1; }
 
 # The wiring.
-# (prd §1686 adds the zk.money terms after `stands(r)`; still no lookalike term.)
+# (A later rule adds the zk.money terms after `stands(r)`; still no lookalike term.)
 grep -q 'guard let r = resolved, stands(r), !zkMoneyUsed.contains(r.address.lowercased()),' "$SENTENCE" \
-  || { echo "✗ a lookalike blocks the line again — §1509 amends §1438b to a second tap"; exit 1; }
+  || { echo "✗ a lookalike blocks the line again — a second tap is the ruling now"; exit 1; }
 grep -qF '.id(holdWords + (leadWarning.map(warningLine) ?? ""))' "$SENTENCE" \
   || { echo "✗ a warning that lands mid-hold is signed past unread"; exit 1; }
 ! grep -q 'armed != armKey' "$SENTENCE" \

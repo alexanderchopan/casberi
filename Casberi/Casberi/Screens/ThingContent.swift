@@ -241,7 +241,7 @@ struct ThingContentView: View {
     }
 
     /// The chain, in the order the arm has always asked it. THE TWO HALVES OF
-    /// THE ARTICLE TEST ANSWER DIFFERENT QUESTIONS (2026-09-08, prd §645
+    /// THE ARTICLE TEST ANSWER DIFFERENT QUESTIONS (2026-09-08,
     /// pass 1): "has a body?" is source-independent — if the app already
     /// holds the words, the sheet draws them; "could get one?" is the FETCH,
     /// and `readableURL` keeps `FeedArticleText.sources` internally, so the
@@ -322,11 +322,10 @@ struct ThingContentView: View {
                     TokenPulseChartContent(thing: thing, ref: ref)
                 }
             case .article(let door):
-                // THE ARTICLE (2026-08-21; widened 2026-09-08, §645
+                // THE ARTICLE (2026-08-21; widened 2026-09-08,
                 // pass 1): the sheet draws the words the app holds.
                 //
-                // THE PICTURE, THE WORDS, THEN THE DOOR (2026-09-12, prd
-                // §709). The preview card used to sit here whole — art, the
+                // THE PICTURE, THE WORDS, THEN THE DOOR (2026-09-12). The preview card used to sit here whole — art, the
                 // page's headline, the host, all one button — so an article
                 // opened to its own title twice, and the exit came before the
                 // reading. The art stays up top as a picture and nothing
@@ -408,8 +407,8 @@ struct ThingContentView: View {
             // which is where the 2026-07-16 ruling moved to: a post is one
             // person's words, its pictures and what it quotes, never bubbles
             // around its own permalink.
-            // The whole chat, oldest first, every message whole (prd
-            // §1580): the box draws none of it, so nothing is cut and
+            // The whole chat, oldest first, every message whole:
+            // the box draws none of it, so nothing is cut and
             // nothing is drawn twice.
             let rest = SheetRepeat.dropping(thing.content, heads: heads)
             if !rest.isEmpty {
@@ -550,7 +549,7 @@ struct ThingContentView: View {
                       // tiles carry the door (the sweep's P2).
                       !ThingSheetBox.isBareLink(words) {
                 // FOLDED AT A BLOCK, NOT CLAMPED AT TWELVE LINES (2026-08-21).
-                // §366 gave the note category a real disclosure and left every
+                // The note category got a real disclosure and that left every
                 // OTHER source on the silent cut — so a Raindrop save, a Slack
                 // message, a Linear description and a Notion block all still
                 // ended mid-sentence with no "more" and nothing to scroll, in
@@ -567,7 +566,7 @@ struct ThingContentView: View {
                 // Tier and ink are pinned to what this branch has always drawn.
                 // Borrowing the fold must not re-rank the category's type: here
                 // the body really is an annotation under a fact, which is the
-                // case §366 carved the note sources OUT of.
+                // case that carved the note sources OUT of.
                 NoteProse(text: words,
                           markdown: false,
                           tier: .body20,
@@ -742,7 +741,7 @@ private struct FilePictureContent: View {
 /// `ThingShareLink` lives inside every feed row's `.contextMenu`, whose
 /// builder is non-escaping — so its body ran per row per body evaluation,
 /// and its body faulted `thing.content` (not in the All room's light columns)
-/// and ran `NSDataDetector` over it. The §260 amendment two lines above the
+/// and ran `NSDataDetector` over it. The amendment two lines above the
 /// menu says all three detector scans moved out of the row path; this one
 /// had come back in, one call deeper.
 ///
@@ -851,7 +850,7 @@ private struct LinkPreviewCard: View {
     let url: URL
     var storedImageURL: String? = nil
     /// The picture alone — no headline, no host, not a button (2026-09-12,
-    /// prd §709). An article's sheet has already set the title, and its
+    /// as ruled). An article's sheet has already set the title, and its
     /// door out is `ArticleDoor`, after the body. Draws NOTHING without art,
     /// so a page with no image puts nothing between the title and the words.
     var artOnly: Bool = false
@@ -1930,7 +1929,7 @@ private struct MomentStub: View {
     let start: Date
     /// nil when no end is really known — an all-day event, or a kind that has
     /// no duration. A range is shown ONLY when this is present; a start plus a
-    /// guessed length would be the §83 fake status.
+    /// guessed length would be the fake status.
     var end: Date?
     /// A reminder past its due date. Colours the date and replaces the clock
     /// with the word, because "Overdue" IS the reading — the date beneath it is
@@ -2365,7 +2364,7 @@ private struct TokenChartContent: View {
     private var chart: some View {
             TokenChartView(chain: chain, address: address, since: since,
                            hero: true,
-                           // The price as one object (prd §369 amendment). The
+                           // The price as one object. The
                            // sheet's own title stands down for a charted row,
                            // so this card carries the identity.
                            object: PriceObjectSource.identity(
@@ -2591,7 +2590,7 @@ private struct StockChartContent: View {
                            await StockChart.fetch(ticker: ticker, range: range)
                        },
                        since: since,
-                       // One grammar with tokens (prd §369 amendment). The two
+                       // One grammar with tokens. The two
                        // wore different type ramps for the same fact purely by
                        // accident — `hero:` was simply never passed here — so a
                        // watched stock got a 22pt left-aligned price where a

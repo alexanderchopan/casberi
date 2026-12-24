@@ -1,14 +1,14 @@
 import Foundation
 
-/// Whose key a pasted string is, by the prefix its issuer stamps on it (prd
-/// §1162).
+/// Whose key a pasted string is, by the prefix its issuer stamps on it.
+/// 
 ///
 /// **Only to say "that's another service's key", never to say a key is
 /// good.** A prefix is a fact the issuer publishes and a key carries on its
 /// face, so a Stripe key pasted into Linear's field is a mistake the app can
 /// name before any request — the person has three dashboards open and copied
 /// from the wrong one. The reverse claim is not available: many services
-/// (Readwise, Todoist, Vercel, Polar, Dodo) stamp nothing, and §418–§452's
+/// (Readwise, Todoist, Vercel, Polar, Dodo) stamp nothing, and the earlier
 /// rule stands — a guessed prefix "reads as a validation rule". So an
 /// unrecognised string is NEVER refused here; the provider's own answer
 /// decides that.

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The bottom of the corpus — the mark drawing itself over the floor's line.
 ///
-/// The line is §218's and unchanged: the real date of the oldest thing kept,
+/// The line is unchanged: the real date of the oldest thing kept,
 /// a FACT rather than a compliment, which is why this is a place the app can
 /// afford a flourish at all. Reaching it is the one arrival in the feed that
 /// is entirely the person's doing — they scrolled the whole way — and it is
@@ -13,7 +13,7 @@ import SwiftUI
 /// then the real mark fades up through it. Both halves are needed: an outline
 /// octopus is not the app's mark, it is a drawing of it — the settle is what
 /// makes the thing that arrives the same mark that sits in the dock. This is
-/// the gesture prd §5 specified for the quiet element in 2026-07-06;
+/// the gesture specified for the quiet element in 2026-07-06;
 /// `CasberiMarkShape` was built for it and has had no caller since that screen
 /// was cut, so this is the shape finally getting the moment it was drawn for.
 ///
@@ -28,7 +28,7 @@ struct CorpusFloor: View {
     @State private var settled = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// prd §5's own number, kept: slow enough to read as drawing rather than
+    /// The specified number, kept: slow enough to read as drawing rather than
     /// appearing, and this is the one place in the app with nothing waiting
     /// behind it.
     private static let draw: Double = ChartEntrance.wipe
@@ -42,7 +42,7 @@ struct CorpusFloor: View {
             ZStack {
                 CasberiMarkShape()
                     .trim(from: 0, to: drawn ? 1 : 0)
-                    // The mark's own hue, not `brandInk`: §742 softens the
+                    // The mark's own hue, not `brandInk`: that one softens the
                     // hue for TYPE, and this is the mark itself, drawn at the
                     // size and colour it wears everywhere else.
                     .stroke(DS.brand,

@@ -36,8 +36,8 @@ import SwiftData
 /// a path that doesn't resolve simply yields no thumbnail — the row lands
 /// exactly as it did before, with its text and its date.
 ///
-/// The X and Instagram importers that read most of this are deleted (prd
-/// §1579); the journal imports thumbnail through it, and `FilesBridge` and
+/// The X and Instagram importers that read most of this are deleted;
+/// the journal imports thumbnail through it, and `FilesBridge` and
 /// the note sheet share its readers.
 enum ImportMedia {
 

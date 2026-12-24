@@ -2,7 +2,7 @@ import LocalAuthentication
 import SwiftUI
 
 /// **YOUR ACCOUNT'S KEYS (in the Wallet's Security tile since
-/// §1436)**: the canvas's rows —
+/// Move does, the Wallet keeps)**: the canvas's rows —
 /// a name, a line that says the state, and a verb only where there is
 /// something to do. Who signs, network by network (this iPhone, or another
 /// device the recovery key can move it from); the recovery key and where it
@@ -347,7 +347,7 @@ struct MoveSecurity: View {
                           : String(localized: "Spend $3.40, save 60¢.")
     }
 
-    /// The walk's and the tray's one line under the headline (prd §1741,
+    /// The walk's and the tray's one line under the headline (
     /// user: "we need to say 'once it reaches 10$ moves to your private
     /// balance'" and that it earns "at both steps"): the headline says
     /// interest, this says when it turns private and that it keeps earning.
@@ -355,7 +355,7 @@ struct MoveSecurity: View {
         String(localized: "At \(RoundUpsPot.targetWords) it moves to Privacy Pools and keeps earning.")
     }
 
-    /// **$1 OR $5 (its shape §1741a).** The one choice round-ups
+    /// **$1 OR $5 (its shape from the setup walk).** The one choice round-ups
     /// has, as one two-part control: the walk draws it under the headline
     /// and the tray under its sentence. Each half says what it does, so no
     /// label stands beside it (user, of a label, two small chips and an
@@ -533,7 +533,7 @@ struct MoveSecurity: View {
     /// can still put it (Finish stands beside); nothing beside Set up.
     private var recoveryValue: (text: String?, tone: Color) {
         if let unsettled { return (unsettled, DS.textSecondary) }
-        // The Aztec account's key rides iCloud Keychain too (prd §1700f
+        // The Aztec account's key rides iCloud Keychain too (the phone test,
         // item 5): used here and not on this device, it is not recoverable here.
         if AztecAccountStore.shared.snapshot.used, !DemoMode.isActive, !AztecRoot.exists {
             return (String(localized: "Aztec key not on this iPhone"), DS.attentionInk)
@@ -920,8 +920,7 @@ struct MoveSecurity: View {
     /// The co-signer: its short address (or how many), "Not yet on …" in
     /// amber where it still has to go (Finish stands beside), nothing beside
     /// Add. A key chosen at Create and on no network yet says when it lands,
-    /// never its address alone, which read as a key already standing (prd
-    /// §1499; user: "it connects, but it doesn't sign"), and never "Waiting",
+    /// never its address alone, which read as a key already standing (user: "it connects, but it doesn't sign"), and never "Waiting",
     /// which reads as waiting on the wallet to sign.
     private var outsideValue: (text: String?, tone: Color) {
         if let unsettled { return (unsettled, DS.textSecondary) }
@@ -931,7 +930,7 @@ struct MoveSecurity: View {
             who = keys.count == 1 ? YourAccount.short(one) : String(localized: "\(keys.count) keys")
         } else if let chosen = setup?.signer {
             if outsideTargets.isEmpty, !signerRides.isEmpty {
-                return (String(localized: "Activates on first move"), DS.textSecondary)  // prd §1501: the flow's one word
+                return (String(localized: "Activates on first move"), DS.textSecondary)  // the flow's one word
             }
             who = YourAccount.short(chosen)
         } else {
@@ -1034,13 +1033,13 @@ struct MoveSecurity: View {
     }
 
     /// The outside key on every network it is missing from — the account
-    /// created where it is not there yet (§1427's rule: nothing stuck).
+    /// created where it is not there yet (the recovery rule: nothing stuck).
     private func addOutside() {
         if demoSays() { return }
         guard working == nil, let owner = addingOutside ? outsideCandidate : outsideOwner else { return }
         let targets = outsideTargets.map(\.network)
-        // A typed address is a key only once its wallet signs for it (prd
-        // §1516); the one chosen at Create signed then.
+        // A typed address is a key only once its wallet signs for it;
+        // the one chosen at Create signed then.
         let typed = addingOutside
         working = (String(localized: "Co-signer"), typed ? String(localized: "Waiting for your wallet…") : String(localized: "Adding…"))
         Task {
@@ -1086,7 +1085,7 @@ struct MoveSecurity: View {
     // MARK: - The private key
 
     /// Where Export puts the key: every network the account can be on but
-    /// Robinhood, created where it is not there yet (§1427's rule).
+    /// Robinhood, created where it is not there yet (the nothing-stuck rule).
     private var exportTargets: [Standing] {
         standings.filter { YourAccountExport.eligible($0.network) && canFix($0) }
     }

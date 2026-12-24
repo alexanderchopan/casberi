@@ -3,7 +3,7 @@ import Foundation
 /// What an address calls ITSELF, across every name service this app reads
 /// (2026-09-04) — ENS, Wei and Gwei.
 ///
-/// **This is not the address book's name.** §169 says a name the person typed
+/// **This is not the address book's name.** The address book's rule is that a name the person typed
 /// is their data; this is a claim the ADDRESS makes, and the two are kept
 /// apart everywhere. Nothing here ever writes `AddressBook.setName` for a real
 /// name somebody chose — see `AddressBookScreen`'s fill, which only ever
@@ -13,7 +13,7 @@ import Foundation
 /// **Why a store rather than a lookup.** `ENS.reverseName` caches per LAUNCH,
 /// which is right for a transfer counterparty — transient, re-derived every
 /// sweep. A book entry is durable and the book is UNCAPPED (naming is free by
-/// §169, and entries land by themselves from counterparties, Safes, and the
+/// design, and entries land by themselves from counterparties, Safes, and the
 /// Frames signers), so a per-launch cache means the same
 /// hundreds of addresses are re-asked on every cold start, three services
 /// each. This persists, misses included.
@@ -47,7 +47,7 @@ final class AddressNames {
         /// linked name's), a plain http(s) URL. Asked only for an
         /// address that has a name; nil is no picture.
         var avatar: String? = nil
-        /// When the picture was asked; nil on a record kept before §1552,
+        /// When the picture was asked; nil on a record kept before the field existed,
         /// which a pass asks again if it has a name.
         var avatarAskedAt: Date? = nil
     }
@@ -183,7 +183,7 @@ final class AddressNames {
         UserDefaults.standard.set(data, forKey: Self.storeKey)
     }
 
-    /// Everything known — for `-weiNameProbe`, and since prd §916 for the
+    /// Everything known — for `-weiNameProbe`, and also for the
     /// Addresses index, which turns every verified name here into a link
     /// (so it compiles in Release too; the first archive found it DEBUG-only).
     var allRecords: [String: Record] { records }

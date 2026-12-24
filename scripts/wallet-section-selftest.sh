@@ -30,14 +30,14 @@ cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+
 CHROME="Casberi/Casberi/Shell/ShellChrome.swift"
 SWITCH="Casberi/Casberi/Design/DSSectionSwitcher.swift"
 # The one template the wallet family wears (the box · tiles · menu
-# of §1039), and the views it composes. Every guard below reads them
+# anatomy), and the views it composes. Every guard below reads them
 # comment-stripped, because these files DOCUMENT the ruling by naming what
-# they replaced. (`DSScopeRows` and `RoomActivityChart` are deleted, prd §1039.)
+# they replaced. (`DSScopeRows` and `RoomActivityChart` are deleted.)
 CHROMEVIEW="Casberi/Casberi/Design/DSRoomScopeChrome.swift"
 SCOPEHEAD="Casberi/Casberi/Design/DSScopeTiles.swift"
 EMPTYFIG="Casberi/Casberi/Screens/WalletScopeEmptyFigure.swift"
 CHASSIS="Casberi/Casberi/Design/DSRoomChassis.swift"
-CHIPS="Casberi/Casberi/Design/DSChip.swift"   # DSRangeChips lives beside Chip since prd §746
+CHIPS="Casberi/Casberi/Design/DSChip.swift"   # DSRangeChips lives beside Chip since a pill became a choice or a fact
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -297,7 +297,7 @@ deny MainSurface.swift "chrome.walletSection = .markets" \
 # and pushed the crown to about 45% down the screen.
 deny MainSurface.swift "walletSectionSwitcher" \
   "the switcher is back in roomControls — it belongs in the room's content, under the crown"
-# THE GUARD FOLLOWED ITS SUBJECT, TWICE (§547 → prd §747, 2026-09-15). It asked
+# THE GUARD FOLLOWED ITS SUBJECT, TWICE (2026-09-15). It asked
 # for `DSSectionSwitcher(` in FeedScreen until the switcher became the slab's
 # lower deck, then for `DSRoomRailSlab(` until the slab was deleted outright.
 # The RULE is unchanged and is the only thing this ever meant — the control that
@@ -333,28 +333,28 @@ deny DSRoomScopeChrome.swift "DSScopeHeader(" \
 # that stops publishing leaves the shell's rail silently empty.
 guard DSRoomScopeChrome.swift "chrome.accountRail = rail" \
   "the chrome no longer publishes its accounts — the rail above the dock is empty"
-# Since prd §936 the phone picks the account from the menu under the tiles,
+# The phone picks the account from the menu under the tiles,
 # so the rail mounts only where the iPad/Mac rail stands (`showsRail`).
-# §959 moved the social, GitHub and Pinterest rails under the same `if
+# A later change moved the social, GitHub and Pinterest rails under the same `if
 # showsRail {` block, so the mount is read inside `roomFaces`, not off one line.
 # **THE ACCOUNT STRIP LEFT THE BAND.** On the rail layout the
 # accounts are a menu on the room's title (`FeedScreen.accountTitleMenu`,
 # read off the rail the chrome publishes); the band keeps the social faces
-# only. A strip back in `roomFaces` is the floating band §1405 deleted.
+# only. A strip back in `roomFaces` is the floating band that was deleted.
 awk '/private var roomFaces: some View/{on=1} on&&/^    }$/{exit} on' Casberi/Casberi/Shell/MainSurface.swift \
        | grep -qE '^ +accountRail$' \
-  && fail "the account rail is back in the band's faces (prd §1405 moved it to the title's menu)"
+  && fail "the account rail is back in the band's faces (it moved to the title's menu)"
 grep -q "var accountTitleMenu: some View" Casberi/Casberi/Screens/FeedScreen+RoomTitle.swift \
   && grep -q "chrome.accountRail, rail.source == source, rail.slots.count > 1" Casberi/Casberi/Screens/FeedScreen+RoomTitle.swift \
   || fail "the title's account menu no longer reads the rail the chrome publishes"
 deny DSRoomScopeChrome.swift "DSAccountDeck(" \
   "the account deck is back — the faces over the figure read as a contacts header"
-# THE SWIPE IS THE ROOM'S, NOT THE SCOPES' (user ruling, prd §747: "inside can't
+# THE SWIPE IS THE ROOM'S, NOT THE SCOPES' (user ruling: "inside can't
 # be swipe bc swipe is for rooms but can be a scroll header"). A header that
 # grew a DragGesture would make one gesture mean two things by depth.
 deny DSScopeTiles.swift "DragGesture" \
   "the scope tiles take a swipe — the swipe is the room's and the pick is a tap"
-# Off Home the figure leads and the tiles follow it, and since §765 the
+# Off Home the figure leads and the tiles follow it, and now the
 # CHROME draws that figure, in the same lead box Home's crown takes — so the
 # tiles land at one height on every page. A figure drawn as a sibling Section
 # above the chrome takes its own insets and the List's section spacing, and the
@@ -402,10 +402,10 @@ chrome_fn=$(sed -n '/func walletScopeChromeSection(/,/^    }$/p' "$work/FeedScre
 [[ "$chrome_fn" == *"DSRoomScopeChrome("* && "$chrome_fn" == *"crown: { slot in"* \
    && "$chrome_fn" == *"walletTilesSection(visible"* ]] \
   || fail "drift: the wallet no longer passes its crown into DSRoomScopeChrome"
-# **Box, then tiles** (after §750's head · Actions · Readings).
+# **Box, then tiles** (after the earlier head · Actions · Readings).
 # Read in the chrome, where the order is the source order.
 CHROME="Casberi/Casberi/Design/DSRoomScopeChrome.swift"
-# Since §765 the crown is drawn by `lead`, the one box both arms share, so the
+# The crown is drawn by `lead`, the one box both arms share, so the
 # head's place in the order is the `lead` call and `lead` must draw the crown.
 grep -q "if let showing { crown(showing) }" "$CHROME" \
   || fail "drift: the chrome's lead box no longer draws the crown on Home"
@@ -417,23 +417,23 @@ grep -q "if let showing { crown(showing) }" "$CHROME" \
   || fail "drift: Watch a wallet is not handed to the Accounts pill, or no longer raises the Watch tray"
 [[ "$chrome_fn" != *"verbs:"* ]] \
   || fail "drift: the wallet hands the chrome verb tiles again — Watch is the Accounts list's first row"
-# Since prd §1133 the Wallet's Follow is raised from any room through
+# The Wallet's Follow is raised from any room through
 # `walletFollowPending`, which the Wallet room answers; a typed address in
 # Library's field (the tray's search until then) is the way in.
 grep -q "chrome.walletFollowPending = true" Casberi/Casberi/Shell/LibrarySearch.swift \
   && grep -q "chrome.walletFollowPending = false" Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift \
   || fail "drift: the search's Follow this account no longer reaches the Wallet room"
 
-# ── §757: the rows stand on nothing, and Home reserves no box ────────────────
+# ── the rows stand on nothing, and Home reserves no box ────────────────
 # **THE PLATES** (user, 2026-09-15: "they should not have cards"). Actions and
-# Readings drew on `dsWidgetSurface`, the elevated card — the one thing §749
+# Readings drew on `dsWidgetSurface`, the elevated card — the one thing a ruling
 # took off every row in the app ("i made a mistake by adding cards to rows") and
-# §708 off every account page ("nothing on an account page is boxed but the
+# a later ruling off every account page ("nothing on an account page is boxed but the
 # entry well"). This was the last surface in the app drawing rows on plates.
 #
-# §757 kept the HEAD's plate on the grounds that a head card is what every room
+# The rows ruling kept the HEAD's plate on the grounds that a head card is what every room
 # draws. A day later the user said the same thing about a room head ("again
-# here, we don't want cards that are like this"), so §758 took it off the head
+# here, we don't want cards that are like this"), so it was taken off the head
 # template and off this crown: NOTHING on Home stands on a plate, and the guard
 # is a plain `deny` on both files.
 deny DSRoomScopeChrome.swift "dsWidgetSurface" \
@@ -442,28 +442,28 @@ deny DSRoomScopeChrome.swift "dsWidgetSurface" \
 # **THE CROWN'S EMPTY BRANCH SAYS WHAT IT WOULD HOLD.**
 # `walletTilesSection`'s gate is an honesty floor — nothing drawn rather than a
 # card with nothing in it — and for as long as `DSRoomSlot` reserved 300pt, that
-# rendered as a card of black; §757 dropped the floor and it renders as a room
+# rendered as a card of black; a ruling dropped the floor and it renders as a room
 # that opens on `Actions` with no explanation. Home is a scope like the other
 # seven now: its words live in `WalletSection` and are drawn by the one figure.
 guard FeedScreen.swift "WalletScopeEmptyFigure(section: .home, padded: false" \
   "the wallet crown's empty branch draws nothing again, or hand-rolls its own copy instead of \`WalletSection\`'s"
 # `padded: false` is not decoration: Home's crown sets no horizontal padding of
 # its own, so the scope slot's pad would set these words 16pt right of the
-# balance they stand in for. The HEIGHT is not switched — §760 put the 300pt box
+# balance they stand in for. The HEIGHT is not switched — the 300pt box was put
 # back on Home, and this empty state fills it like every other scope's.
 guard WalletScopeEmptyFigure.swift "var padded: Bool = true" \
   "the empty figure lost its pad switch — Home's crown would take the scope slot's 16pt and sit off the balance's edge"
 
 # **THE 300pt BOX ON HOME, AND THE DECK THAT IS NOT THERE.** `DSRoomSlot` pins
 # every scope figure to `visualSlot` so the scopes align and the drawings sized
-# off that constant get their height. §747 gave HOME the same box for a second
-# reason — the account deck paged sideways — and §750/§753 deleted the deck. All
+# off that constant get their height. A ruling gave HOME the same box for a second
+# reason — the account deck paged sideways — and later rulings deleted the deck. All
 # it reserved afterwards was 200pt of black under a balance whose second reading
 # has not landed yet.
-# §760 REVERSED THE DROP: every room's lead is held to this height, and Home is
+# THE DROP WAS REVERSED: every room's lead is held to this height, and Home is
 # where it was taken from, so no slot may opt out of the box again.
 deny DSRoomChassis.swift "reservesBox" \
-  "a slot can opt out of the fixed box again — every room's lead is held to Home's height (reversing §757)"
+  "a slot can opt out of the fixed box again — every room's lead is held to Home's height (reversing the earlier drop)"
 deny FeedScreen.swift "reservesBox" \
   "a Home crown drops the fixed box again — the height every other room's lead copies"
 guard DSRoomChassis.swift "minHeight: DSRoomChassis.visualSlot" \
@@ -477,7 +477,7 @@ perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: sco
   || fail "drift: the wallet's OFF-Home figure lost the fixed slot — a drawing sized for the whole box is clipped along its bottom"
 
 # EVERY empty-state gate must be the section's OWN render gate, spelled the same
-# way (prd §611 moved these from presence flags to `walletScopeIsEmpty`; the
+# way (a later change moved these from presence flags to `walletScopeIsEmpty`; the
 # rule is unchanged). Reported from the device as "we can't do this" — the Risk
 # chip opening an empty page, because presence read `!= nil` while the section
 # needs non-empty. Now the failure would be a scope drawing its figure AND its
@@ -485,13 +485,13 @@ perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: sco
 guard FeedScreen.swift "WalletSection.present()" \
   "the strip is deriving its scopes from evidence again — five chips vanish on the wallet that most needs to learn what they are"
 deny  FeedScreen.swift "WalletSection.present(holdings:" \
-  "present() is being handed evidence again — the gate §611 removed"
+  "present() is being handed evidence again — the removed gate"
 guard FeedScreen.swift "case .positions, .apps, .nfts:" \
   "the holdings pages no longer share one empty gate — a page and its tile could disagree"
 guard FeedScreen.swift "var walletNothingHeld: Bool { blockStream.els.isEmpty }" \
   "holdings' empty gate no longer reads the treemap's own doc — figure and empty state drift, and the slot shows both or neither"
 # Permissions and Threats count off the checkup's own reads.
-# The counts are white since prd §1737, so the guard reads the figure itself.
+# The counts are white, so the guard reads the figure itself.
 guard FeedScreen.swift 'walletDoor[(][.]permissions, figure: permissions > 0' \
   "the Permissions door no longer reads the checkup's counts — its line and its page could disagree"
 guard FeedScreen.swift 'walletDoor[(][.]threats, figure: unseen > 0' \
@@ -510,10 +510,10 @@ guard FeedScreen.swift "chrome.walletSections = " \
 guard FeedScreen.swift "chrome.walletSections = \[\]" \
   "the room no longer CLEARS its scopes — the toggle would draw over the next room"
 guard FeedScreen.swift "walletLive.warnings" \
-  "the dot no longer rides warnings — presence-lighting is the §83 overclaim that retired 'Needs attention'"
+  "the dot no longer rides warnings — presence-lighting is the overclaim that retired 'Needs attention'"
 guard FeedScreen.swift "case .apps:" \
   "the wallet block no longer switches on the scope"
-# What is ahead is Needs you's since prd §1480: its page and Home's count read
+# What is ahead is Needs you's: its page and Home's count read
 # the same groups, so the door and the page cannot disagree.
 guard FeedScreen.swift "walletComingUpDays(upcoming)" \
   "Needs you no longer lists what's ahead"
@@ -553,7 +553,7 @@ guard FeedScreen.swift "RoomAccounts.roomSources(source)" \
 guard FeedScreen.swift "RoomAccounts.rides(room: source, source: thing.source)" \
   "the room filter drops the card seats' rows — Home loses the card spends"
 # Subscriptions reads its OWN fetch (the room's is bounded), runs it from a
-# task, and since prd §1111 its tile holds subscriptions and nothing else: the
+# task, and its tile holds subscriptions and nothing else: the
 # renewals on its calendar, every plan in its list. What waits on you and the
 # dated rows lead Home.
 guard FeedScreen.swift ".task(id: walletSubscriptionsKey) {" \
@@ -564,8 +564,8 @@ python3 - "$work/FeedScreen.swift.bare" <<'PY' || fail "drift: Activity no longe
 import re, sys
 src = open(sys.argv[1]).read()
 subs = re.search(r"case \.subscriptions:(.*?)case \.spending:", src, re.S)
-# Activity is the stream since prd §1480 (`walletActivitySections`), which
-# since prd §1341 reads the moves alone (`walletMoves`), never a balance.
+# Activity is the stream (`walletActivitySections`), which
+# reads the moves alone (`walletMoves`), never a balance.
 act = re.search(r"func walletActivitySections\(.*?\n    }\n", src, re.S)
 ok = subs and act \
     and "Self.walletMoves(all)" in act.group(0) and "walletStream(moves, cap: nil)" in act.group(0) \
@@ -649,7 +649,7 @@ grep -q "wallet-section-selftest.sh" "$VERIFY" \
 # `DSRoomSlot` is a hard box with `.clipped()`, so a crown whose line takes the
 # whole box pushes its own range track out through the bottom edge — reported
 # as "7d and watched is clipping", and the failure renders as an ordinary room
-# with a sliced control. §688 measured the chips and spent them in
+# with a sliced control. An earlier pass measured the chips and spent them in
 # `RoomHomeCrown` only; the Wallet's crown and `RoomActivityChart` build their
 # own headline and went on budgeting them at nothing. One expression now, asked
 # per drawing, because the chips are not always offered.
@@ -660,7 +660,7 @@ guard FeedScreen.swift "DSRoomChassis.crownChart(chips: ranges.count > 1 || Wall
 
 # ── the window lives with the control that picks it ──────────────
 # The 7d · 30d · Followed pick was `FeedScreen.balanceRange`, read back through
-# the box's list row — which §1403 measured as not rebuilding — so the pill
+# the box's list row — which was measured as not rebuilding — so the pill
 # dipped and the line kept its window ("these are inactive", twice). The pick
 # is `@State` inside `WalletWindowed`, around each crown's headline; a pick
 # re-runs that body whatever the row above does.
@@ -686,9 +686,9 @@ guard WalletPortfolio.swift 'case month = "30d"' \
   "WalletRange lost its 30d window"
 guard WalletPortfolio.swift "first.at < Date.now.addingTimeInterval(-WalletRange.week.span)" \
   "30d is offered over a record the week already shows whole — two chips, one line, a dead choice"
-# (The activity chart's own guard went with the chart, prd §1039.)
+# (The activity chart's own guard went with the chart.)
 # (The chart's `chartHeight(chips:)` budget, and the guard that its predicate
-# stayed the chips' own gate, went with prd §942: a flexing drawing reserves
+# stayed the chips' own gate, went too: a flexing drawing reserves
 # nothing, so there is no second answer for the chips to disagree with.)
 guard DSChip.swift "if ranges.count > 1" \
   "the chips' own draw gate moved — every budget above spells this predicate and would now be asking the wrong question"
@@ -700,11 +700,11 @@ guard DSChip.swift "if ranges.count > 1" \
 # Overview's first row counts the accounts, the Accounts list stands under
 # Overview, and its header's + is the Feed's with two rows — Follow a wallet
 # (the tray) and Connect an app (the catalogue on its Wallet card) — the same
-# two the Feed's Wallet section offered (§1347 grew; that section is deleted,
-# §1489, and the menu is the Accounts header's alone). Since prd §1480 the list
+# two the Feed's Wallet section offered (it grew; that section is deleted,
+# and the menu is the Accounts header's alone). The list
 # is Following, a door on Home: your own account apart (it is Your account's),
 # every other account a row with its Rename and Stop following.
-# Since prd §1536 Following is a word on the switch, not a door on Home: lit,
+# Following is a word on the switch, not a door on Home: lit,
 # Home leads with the wallets you follow; on All a Following row would be the
 # switch's choice a second time.
 guard FeedScreen.swift "if walletOnFollowing { walletFollowingPage }" \
@@ -749,7 +749,7 @@ guard FeedScreen.swift ".dsText(.heading24)" \
   "a door's name is no longer the section rung"
 deny FeedScreen.swift "lineTone:" \
   "a door carries a line again (a door has no line; its state is the figure's ink)"
-# Since prd §1969 each row says what the wallet did since you looked and opens
+# Each row says what the wallet did since you looked and opens
 # the wallet's own page (`followed-since-selftest.sh` holds the words).
 guard FeedScreen.swift "ForEach(ordered) { slot in walletFollowedRow(slot) }" \
   "the Following page no longer lists the accounts you follow"
@@ -766,7 +766,7 @@ guard FeedScreen+WalletHome.swift "route.present(.apps)" \
   "Connect an app no longer lands on the catalogue"
 guard FeedScreen+WalletHome.swift "WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)" \
   "an account row's hold lost Stop following"
-# Following is wallets only, and what rode a wallet leaves with it (prd §1504,
+# Following is wallets only, and what rode a wallet leaves with it (
 # user: "i'm nto following any wallets so why would it show Safe").
 guard FeedScreen+WalletPages.swift "!Self.isYourAccount(slot.id) && !RoomAccounts.isSeat(slot.id)" \
   "Following lists the apps the Wallet folded in again — a connected Safe reads as followed"

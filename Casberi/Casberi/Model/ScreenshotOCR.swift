@@ -2,7 +2,7 @@ import Photos
 import UIKit
 import Vision
 
-/// Reads the text out of a screenshot (prd §67 goal ⑤) — Vision's on-device
+/// Reads the text out of a screenshot (goal ⑤) — Vision's on-device
 /// recognizer, nothing leaves the iPhone. Screenshots are the densest capture
 /// path and the most opaque: the error message, the whiteboard, the wifi
 /// password all live in pixels until this runs. The text lands in the thing's
@@ -24,8 +24,7 @@ enum ScreenshotOCR {
     /// matter (accurate level, language correction, the 4000-char corpus cap);
     /// only where the pixels come from differs.
     ///
-    /// **iOS 26 reads the STRUCTURE, not just the glyphs (2026-08-02, prd
-    /// §282).** `RecognizeDocumentsRequest` returns a document with a
+    /// **iOS 26 reads the STRUCTURE, not just the glyphs (2026-08-02).** `RecognizeDocumentsRequest` returns a document with a
     /// reading-ordered transcript — paragraphs held together, table cells kept
     /// in their rows — where `VNRecognizeTextRequest` returns loose regions
     /// top-to-bottom and leaves us to join them with newlines. That difference

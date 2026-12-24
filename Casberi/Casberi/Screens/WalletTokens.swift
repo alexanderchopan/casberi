@@ -15,8 +15,8 @@ struct WalletTokenRowLabel: View {
         HoldingsCheckStore.shared.mismatched(position) || HoldingsCheckStore.shared.unchecked(position) || position.networksLine != nil
     }
 
-    /// How many you hold, then where it sits (user, 2026-11-25, amends
-    /// §1954); Ethereum disagreeing takes the line in amber, and a
+    /// How many you hold, then where it sits (user, 2026-11-25);
+    /// Ethereum disagreeing takes the line in amber, and a
     /// check that could not run says so in grey (2026-12-08).
     private var line: String? {
         let status: String?
@@ -83,8 +83,8 @@ struct WalletTokensSheet: View {
     var onMove: ((MoveSentence.Draft) -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
-    /// What the tray was closed for, done as it leaves (one sheet at a time,
-    /// §872): a token to open, or Move to raise.
+    /// What the tray was closed for, done as it leaves (one sheet at a time):
+    /// a token to open, or Move to raise.
     @State private var opening: WalletPortfolio.Position?
     @State private var moving: MoveSentence.Draft?
     @State private var query = ""

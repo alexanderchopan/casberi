@@ -184,7 +184,7 @@ enum NymisScan {
     }
 
     /// One label/value row of Nymis's facts (the scan page's,
-    /// §1701b, on a reading stored before §1701c).
+    /// on a reading stored before the Partner API).
     struct Fact: Codable, Equatable, Hashable, Sendable {
         let label: String
         let value: String
@@ -225,8 +225,8 @@ enum NymisScan {
         /// The scan page's summary, on a reading stored before
         /// Nothing writes it now.
         var summary: String? = nil
-        /// What gave the address away, in the row's words (§1701d's
-        /// `privacyContributors`; §1701b's page before it). Nil when Nymis
+        /// What gave the address away, in the row's words (the API's
+        /// `privacyContributors`; the scan page's before it). Nil when Nymis
         /// named none, as on an incomplete scan.
         var gives: [String]? = nil
         /// Nymis's facts as label/value rows, empty ones left out.
@@ -294,7 +294,7 @@ enum NymisScan {
         let gives: [String]?
     }
 
-    /// Nymis's `facts`, as the rows §1701 ruled: Related addresses, Exchanges
+    /// Nymis's `facts`, as the ruled rows: Related addresses, Exchanges
     /// and payments, Identity, Signs for, Contracts deployed, Active. An empty
     /// list or a null count draws no row: no evidence surfaced is not proof
     /// of none. Nil when the reply carries no facts object.
@@ -426,7 +426,7 @@ enum NymisScan {
     }
 
     /// The row's line: what gave the address away ("Related addresses,
-    /// exchanges, identity"; §1701d, or a stored page reading's),
+    /// exchanges, identity"; the API's, or a stored page reading's),
     /// else Nymis's groups with findings, most first ("Identity,
     /// financial"). Nil when Nymis found nothing.
     static func rowLine(_ reading: Reading) -> String? {

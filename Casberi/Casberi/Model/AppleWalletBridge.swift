@@ -4,7 +4,7 @@ import SwiftData
 import FinanceKit
 #endif
 
-/// APPLE WALLET (2026-08-06; regions corrected §779) — the cards
+/// APPLE WALLET (2026-08-06; regions corrected later) — the cards
 /// and accounts held in Wallet on this device, read through FinanceKit.
 ///
 /// The entitlement (`com.apple.developer.financekit`) was granted by Apple on
@@ -35,16 +35,16 @@ import FinanceKit
 /// tally wearing a currency symbol. The difference is whose money
 /// it is: Stripe reads a merchant's firehose of strangers paying them, this
 /// reads YOUR spending, and the precedent is the Gnosis Pay seat (removed,
-/// prd §1318) and `PrivacyBridge`, which landed individual purchases since
+/// its provider deprecating it) and `PrivacyBridge`, which landed individual purchases since
 /// they shipped.
 ///
-/// But charges never NOTIFY (prd §313 ruling, and the same call the wallet
+/// But charges never NOTIFY (a ruling, and the same call the wallet
 /// seats shipped): your bank already pushed you that notification, and a second
 /// one from us is noise wearing our icon. The room speaks only when something
 /// CHANGED — a recurring price rose, a subscription stopped, a payment is due —
 /// and those are `AppleWalletRoom`'s job, not this file's.
 ///
-/// §216 splits the two reads: transactions are EVENTS (read every pass,
+/// The freshness window splits the two reads: transactions are EVENTS (read every pass,
 /// unwindowed), balances are STATE (behind `balanceWindow`, because a
 /// ten-minute-old balance is dated, not wrong).
 ///
@@ -156,8 +156,8 @@ enum AppleWalletBridge {
         set { UserDefaults.standard.set(newValue, forKey: balanceKey) }
     }
 
-    /// What an ASSET account holds, as a number, for the Wallet total (prd
-    /// §1048): Apple Cash and Savings, keyed by account name. A liability (Apple
+    /// What an ASSET account holds, as a number, for the Wallet total:
+    /// Apple Cash and Savings, keyed by account name. A liability (Apple
     /// Card) is money owed, not money held, so it never lands here. `balances`
     /// stays the display string the room already draws.
     static var cash: [String: CashBalance] {
@@ -318,7 +318,7 @@ enum AppleWalletBridge {
         // `readBalances` already reads this distinction off the
         // same enum for the payment-due date; the landing path never asked,
         // so every row wore "Card" — true of an Apple Card charge and false
-        // of a UK current account's direct debit, which is §83's fake status
+        // of a UK current account's direct debit, which is a fake status
         // on the one screen about somebody's money.
         var cards: Set<UUID> = []
         for account in accounts {
@@ -610,7 +610,7 @@ enum AppleWalletBridge {
     ///
     /// `IngestSupport.titleLine` clamps at 80 characters, so anything trailing
     /// is exactly what the clamp eats — and a refund reading as a purchase is
-    /// the §83 fake-status ban with a minus sign. Same ruling as
+    /// the fake-status ban with a minus sign. Same ruling as
     /// `CursorBridge`'s "Failed ·" lead and `PagerDutyBridge`'s "Resolved
     /// after".
     static func rowTitle(merchant: String, amount: Double, currency: String,
@@ -622,7 +622,7 @@ enum AppleWalletBridge {
         return "\(merchant) · \(money)"
     }
 
-    /// Facet tags (§308's vocabulary) so this room can be narrowed the way
+    /// Facet tags (the facet vocabulary) so this room can be narrowed the way
     /// every import room can. `Pending` is a tag rather than a title-only fact
     /// because "what hasn't posted yet" is a real question.
     ///
@@ -631,7 +631,7 @@ enum AppleWalletBridge {
     /// while the seat only ever saw Apple Card, Apple Cash and Savings, and
     /// became false the moment FinanceKit started handing over UK bank
     /// accounts: a direct debit off a current account is not a card charge,
-    /// and a tag that says it is, is the §83 fake status on the one screen
+    /// and a tag that says it is, is a fake status on the one screen
     /// about somebody's money. `Card` now means the transaction came off a
     /// LIABILITY account — a credit line — and `Bank` that it came off an
     /// asset account you hold money in. Apple Cash is the one imperfect fit
@@ -695,9 +695,9 @@ enum AppleWalletBridge {
     /// opened the Apple Wallet room and looked at the subline, which is
     /// precisely the fact nobody goes looking for because nobody knows to.
     /// Landing them puts each in the feed, in the corpus a year later, and in
-    /// reach of `NotifySweep`. It is the PostHog precedent exactly (prd §223:
+    /// reach of `NotifySweep`. It is the PostHog precedent exactly (a count is not a thing:
     /// a milestone and a silence land as things while the metric curve does
-    /// not), and it does not touch §313's ruling that a CHARGE never notifies:
+    /// not), and it does not touch the ruling that a CHARGE never notifies:
     /// your bank told you about the charge and told you nothing about the
     /// delta.
     ///

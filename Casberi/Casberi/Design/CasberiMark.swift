@@ -145,8 +145,7 @@ struct CasberiMark: View {
 /// They fill in on the settle, which reads as interior detail arriving rather
 /// than the arm changing shape.
 ///
-/// **IT TAKES THE FULL CUT, BECAUSE IT HAS TO END AS THE MARK IT DRAWS (prd
-/// §866, 2026-09-21).** Its first real caller draws at `DS.Mark.tile` (44),
+/// **IT TAKES THE FULL CUT, BECAUSE IT HAS TO END AS THE MARK IT DRAWS (2026-09-21).** Its first real caller draws at `DS.Mark.tile` (44),
 /// where `CasberiMark` is well past `smallCutBelow` and paints the full cut;
 /// an outline of the clean cut would change the tip's shape at the crossfade.
 struct CasberiMarkShape: Shape {
@@ -160,7 +159,7 @@ extension CasberiMark {
     fileprivate static var silhouette: Path { fullCut.body }
 }
 
-/// The app icon itself, as the home screen shows it: §1708's cursive C on its
+/// The app icon itself, as the home screen shows it: the cursive C on its
 /// black tile, the corner iOS gives an icon. `tentacle.py` writes the image
 /// (`casberi-app-icon`) from the icon's drawing. Worn where Casberi stands as
 /// itself to someone else: your default face and every share card's

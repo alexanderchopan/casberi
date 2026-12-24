@@ -1,10 +1,10 @@
 import Foundation
 import SwiftUI
 
-/// The day's shared reading (extended §166) — the window the day's
+/// The day's shared reading (extended) — the window the day's
 /// news is measured from, the one nameable thing that leads it, and the
-/// wallet's day move. Read by the All feed's Today header (`FeedScreen`,
-/// since §385). It also fed the whisper capsule and the Today brief, until
+/// wallet's day move. Read by the All feed's Today header (`FeedScreen`).
+/// It also fed the whisper capsule and the Today brief, until
 /// both went (the brief with the ask, 2026-10-01).
 ///
 /// Deterministic by construction (docs/archive/agent-brief.md ruling 1's spine
@@ -73,7 +73,7 @@ enum DayBrief {
         /// It lives on the model rather than in a view because two surfaces
         /// render it now (the whisper capsule, and the detail pane's resting
         /// state, 2026-07-31). The first cut was a verbatim copy in the second
-        /// place, which put §83's accent rule, the localized `", Wallet "`
+        /// place, which put the accent rule, the localized `", Wallet "`
         /// fragment and the `%+.1f%%` format in two files — a translator or a
         /// change to the flat-move rule would have fixed one and missed the
         /// other.
@@ -132,7 +132,7 @@ enum DayBrief {
     }
 
     /// What this screen is CALLED — the capsule's promise and the landing's
-    /// masthead, one string so §165a's "name the artifact" can't drift.
+    /// masthead, one string so the "name the artifact" rule can't drift.
     ///
     /// "What's going on", not "Your Wednesday brief" (user ruling 2026-07-23:
     /// "it's now no longer a daily brief, it's a brief whenever you open it").
@@ -186,7 +186,7 @@ enum DayBrief {
             return Lead(full: money.count == 1 ? clamp(first.title) : count, short: count)
         }
         // Nothing claimed you. The last resort used to be the pile itself —
-        // "121 new" — which §213 outlawed one screen over and this line kept
+        // "121 new" — which was outlawed one screen over and this line kept
         // saying, in the capsule AND in the kept pill's trailing signal
         // ("Catch me up · 121 new"). Volume is not news anywhere, so the
         // fallback is now the same answer the brief's own map gives: what the
@@ -208,7 +208,7 @@ enum DayBrief {
     /// network read for a whisper). Skips honestly when it can't speak at
     /// day scale: no watched wallets, a history younger than ~a day (a
     /// minutes-old delta wearing a daily headline would lie), or a move
-    /// that rounds to flat — §83: a change that rounds to zero has no
+    /// that rounds to flat — the honesty rule: a change that rounds to zero has no
     /// direction, so it gets no sign and no mention.
     static func walletFragment(now: Date = .now) -> String? {
         guard let move = walletMove(now: now) else { return nil }

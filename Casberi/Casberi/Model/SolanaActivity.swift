@@ -1,7 +1,7 @@
 import Foundation
 
 /// Solana activity (2026-07-16) — the wallet bridge's non-EVM half,
-/// and the thing prd §85 deliberately left unbuilt. `alchemy_getAssetTransfers`
+/// and the thing the Solana ruling deliberately left unbuilt. `alchemy_getAssetTransfers`
 /// has no Solana equivalent, so this rebuilds the same story from the calls
 /// Solana does offer.
 ///

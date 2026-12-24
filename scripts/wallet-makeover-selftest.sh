@@ -160,7 +160,7 @@ check(!HoldingMoves.isFresh(at: now.addingTimeInterval(3600), now: now), "a move
 // ── What a borrow can bear ───────────────────────────────────────────
 typealias R = WalletRiskScale
 let morpho = R.lendingEntry(id: "morpho:x", label: "Morpho · wstETH / WETH", hf: 1.32, riskFloor: 1.5)!
-// Positions' rows carry it short since prd §1107: one line has room for the
+// Positions' rows carry it short: one line has room for the
 // distance, so the pair's names are left to the row's title.
 check(R.shortFall(morpho) == "can fall 24%",
       "a borrow says how far it can fall, rounded down: \(R.shortFall(morpho) ?? "nil")")

@@ -15,15 +15,15 @@
 #     backwards, in the column whose whole job is direction, and the row is
 #     otherwise immaculate
 #   · a spoofed token's trailing phishing domain promoted into the symbol slot,
-#     which is the ONE slot §374's mask leaves visible (the `MoneyReceipt.split`
+#     which is the ONE slot the hide-balances mask leaves visible (the `MoneyReceipt.split`
 #     lesson, in a second file)
 #   · a stamped "-0.25" printing its own minus beside a verb already saying
-#     "Sent" (prd §446 made the amount unsigned) — direction stated twice,
+#     "Sent" (the amount was made unsigned) — direction stated twice,
 #     eight points apart, in two different voices
-#   · §374 on, and the figure surviving anyway — the privacy control whose
+#   · hide balances on, and the figure surviving anyway — the privacy control whose
 #     failure mode is "shows it anyway, invisibly", which is worse than one
 #     that hides too much
-#   · §374 on, and the SYMBOL going with the figure, so a masked row no longer
+#   · hide balances on, and the SYMBOL going with the figure, so a masked row no longer
 #     says which asset moved
 #   · an approval — no stamped transfer — silently losing its sentence and
 #     rendering as a bare verb with no amount and no subject
@@ -70,8 +70,8 @@ strip_comments "$ROW"   > "$TMP/row-bare.swift"
 grep -q 'AddressHistoryRow.parts(direction: thing.transferDirection,' "$VIEWS" \
   || { echo "✗ the card no longer takes its row split from AddressHistoryRow — the split would be the view's own and nothing could test it"; exit 1; }
 grep -q 'fallbackTitle: WalletValue.title(thing)' "$VIEWS" \
-  || { echo "✗ the fallback title no longer comes from WalletValue.title — an unsplittable row would print its amount straight through §374's mask"; exit 1; }
-# THE §374 GATE STILL REACHES THE SPLIT. It is HOISTED now — read
+  || { echo "✗ the fallback title no longer comes from WalletValue.title — an unsplittable row would print its amount straight through the hide-balances mask"; exit 1; }
+# THE HIDE-BALANCES GATE STILL REACHES THE SPLIT. It is HOISTED now — read
 # once per pass rather than per row, since the spine reduces the whole history
 # and a two-hundred-row walk would otherwise take the same observable read two
 # hundred times — so this can no longer be a grep for `hidden:
@@ -88,12 +88,12 @@ if not m:
     sys.stderr.write("✗ spineEvents no longer exists — the spine's row reduction moved\n"); sys.exit(1)
 body = m.group(0)
 # `withheld`, not `hidden` (amended 2026-08-28) — see the wallet-rooms guard:
-# §501 renamed the gate, and `withheld` (`hidden && !peeking`) is the one a row
+# A later change renamed the gate, and `withheld` (`hidden && !peeking`) is the one a row
 # must read or it stays masked through a peek.
 if "BalancePrivacy.shared.withheld" not in body:
-    sys.stderr.write("✗ the spine no longer reads the §374 gate — every amount would render in the clear\n"); sys.exit(1)
+    sys.stderr.write("✗ the spine no longer reads the hide-balances gate — every amount would render in the clear\n"); sys.exit(1)
 if not re.search(r'hidden:\s*hidden', body):
-    sys.stderr.write("✗ the gate the spine read is not what it hands the split — §374 would be read and then ignored\n"); sys.exit(1)
+    sys.stderr.write("✗ the gate the spine read is not what it hands the split — hide balances would be read and then ignored\n"); sys.exit(1)
 PY2
 grep -q 'mask: BalancePrivacy.mask' "$VIEWS" \
   || { echo "✗ the row split no longer uses the shared mask constant — a second spelling would drift from every other masked figure in the app"; exit 1; }
@@ -116,7 +116,7 @@ for token in ("DS.confirm", "DS.destructive"):
         sys.stderr.write("✗ the transfer event paints %s — direction is a fact on this screen, not a verdict\n" % token); sys.exit(1)
 PY
 
-# The split must never reach for a title. §363's rule, and the reason `parts`
+# The split must never reach for a title. The post-sheet rule, and the reason `parts`
 # takes stamped fields: a localized title reorders, and a row landed before
 # those fields existed carries its number only inside prose.
 for bad in 'title.hasPrefix' 'title.contains' 'title.range(of:'; do
@@ -174,7 +174,7 @@ check("blank amount", p("sent", "   ").lead, "Approved Unlimited USDC")
 // An unknown direction word is NOT silently treated as inbound.
 check("unknown direction", p("swapped", "0.25 ETH").lead, "Approved Unlimited USDC")
 
-// ── §374: the figure goes, the symbol stays, the VERB carries direction ──
+// ── the figure goes, the symbol stays, the VERB carries direction ──
 check("hidden sent",  p("sent", "0.25 ETH", hidden: true).amount ?? "nil", "•••• ETH")
 check("hidden recv",  p("received", "120 USDC", hidden: true).amount ?? "nil", "•••• USDC")
 // Hidden AND unsymbolled — the mask alone. Direction is still on the row: the
@@ -187,7 +187,7 @@ check("hidden keeps the verb", p("sent", "0.25", hidden: true).lead, "Sent")
 check("hidden fallback untouched", p(nil, nil, "Approved Uniswap", hidden: true).lead,
       "Approved Uniswap")
 
-// ── The symbol slot: §363's rule, because it is what the mask leaves visible ──
+// ── The symbol slot: the post-sheet rule, because it is what the mask leaves visible ──
 check("plain symbol",   AddressHistoryRow.split("0.9962 ETH").symbol ?? "nil", "ETH")
 check("plain figure",   AddressHistoryRow.split("0.9962 ETH").figure, "0.9962")
 // Grouped figures keep their separators — `WalletIngest.format` groups by
@@ -270,18 +270,18 @@ mutate "direction inverts" \
 mutate "the amount grows a sign again" \
   'guard let symbol else { return Parts(lead: verb, amount: shown) }' \
   'guard let symbol else { return Parts(lead: verb, amount: "+" + shown) }'
-# §374 on, and the figure printed anyway — the privacy control that shows it
+# hide balances on, and the figure printed anyway — the privacy control that shows it
 # anyway, invisibly.
 mutate "the mask stops being applied" \
   'let shown = hidden ? mask : figure' \
   'let shown = figure'
-# §374 on, and a masked row that no longer says which asset moved — "••••"
+# hide balances on, and a masked row that no longer says which asset moved — "••••"
 # with no subject, which is the one thing the mask is not allowed to take.
 mutate "the symbol goes with the figure" \
   'return Parts(lead: verb, amount: "\(shown) \(symbol)")' \
   'return Parts(lead: verb, amount: shown)'
 # A spoofed token's phishing domain promoted into the one slot the mask leaves
-# visible — the §363 lesson, in a second file.
+# visible — the same lesson, in a second file.
 mutate "the symbol stops being letters-only" \
   'tail.count >= 2, tail.count <= 12, tail.allSatisfy(\.isLetter)' \
   'tail.count >= 2'

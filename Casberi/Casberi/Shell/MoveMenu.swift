@@ -23,7 +23,7 @@ enum MoveMenu {
         }
     }
 
-    /// The verbs offered, A–Z in the reader's language (§1547's order).
+    /// The verbs offered, A–Z in the reader's language.
     static var offered: [Verb] {
         // Receive is the cards behind this one, never a verb here.
         Verb.allCases.filter { $0 != .receive && ($0 != .earn || AaveLend.on) }

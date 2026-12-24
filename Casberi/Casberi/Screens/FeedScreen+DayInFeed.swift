@@ -17,13 +17,13 @@ import SwiftData
 // header (`sectionAdds`): an event, a reminder, an email, a plan.
 // **The week came back as the section's own shape (user: "i like
 // it having the week like you drew"):** `DayWeek` over the next thing, as
-// Media tiles its pictures; the grid §1413 deleted was a figure among rows.
+// Media tiles its pictures; the grid deleted then was a figure among rows.
 extension FeedScreen {
 
     /// `rows` is Day's room's own list on iPad and the Mac;
     /// in the Feed, nil: the section reads its own (`dayFeedRows`).
     ///
-    /// **THE WEEK LEADS (amends §1413 items 1 and 5).** The
+    /// **THE WEEK LEADS (amends the dated-rows ruling, items 1 and 5).** The
     /// section draws this week and the next thing on the Feed; Day's room on
     /// iPad and the Mac keeps its rows under the same week.
     @ViewBuilder

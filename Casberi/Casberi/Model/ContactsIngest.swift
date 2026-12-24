@@ -394,7 +394,7 @@ enum ContactsIngest {
     /// year — so the yearless form is the common path, not the edge case. It
     /// gets its own formatter (`MMMMd`), because feeding a fabricated year to
     /// a normal date style prints that fabrication: "14 March 2000" for a
-    /// person whose age nobody stored is the §83 fake fact, on a date somebody
+    /// person whose age nobody stored is a fake fact, on a date somebody
     /// might act on.
     @MainActor
     private static func birthdayText(_ c: CNContact) -> String? {

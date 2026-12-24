@@ -56,8 +56,8 @@ extension FeedScreen {
     /// Every token the treemap maps, as rows.
     ///
     /// **The half this scope never had.** The room has drawn a holdings BOARD
-    /// since §158 and never a list, because the board was the only holdings
-    /// object in a room of cards and had to answer everything. Under §483 each
+    /// from the start and never a list, because the board was the only holdings
+    /// object in a room of cards and had to answer everything. Under the six-scopes ruling each
     /// scope is one drawing and one list, and this is the list — the board
     /// keeps the shape of the thing, these say what is in it.
     ///
@@ -200,7 +200,7 @@ extension FeedScreen {
 
     /// What the crown gives back when it stops drawing the line.
     ///
-    /// **THE TOGGLE MUST NOT MOVE BETWEEN SCOPES** (user ruling, prd §483: *"when
+    /// **THE TOGGLE MUST NOT MOVE BETWEEN SCOPES** (user ruling: *"when
     /// toggling between home activity etc, the bar SHOULD NOT MOVE"*). A control
     /// that jumps as you use it is one you stop aiming at — and it jumped by
     /// construction, because Home's crown carries a 96pt chart plus its range
@@ -261,8 +261,7 @@ extension FeedScreen {
                 active: active,
                 home: .home,
                 inert: inert,
-                // THE PICK IN THE WORD, as Day's and Notes' rows say it (prd
-                // §1267, user: "needs to mirror what we do on other
+                // THE PICK IN THE WORD, as Day's and Notes' rows say it (user: "needs to mirror what we do on other
                 // pages"): Home white while you stand on it, the rest grey.
                 bare: false,
                 // **FIVE TILES SCROLL AS THE FEED'S DO:**
@@ -291,7 +290,7 @@ extension FeedScreen {
                     // Statement and its pages hug what they hold: the slip
                     // whole, teeth and all (the canvas, 2026-12-07).
                     || walletHeadHugs(active),
-                // Instant, for the reason §495 states at length: animating a
+                // Instant, for this reason: animating a
                 // swap between two slots of different natural height moves
                 // everything below and settles it back.
                 onPick: { picked in chrome.walletSection = picked },
@@ -305,7 +304,7 @@ extension FeedScreen {
                 accountAction: .init(title: String(localized: "Follow a wallet"),
                                      symbol: "plus") { feedSheet = .walletFollow },
                 crown: { slot in
-                    // **THE BOX IS BACK ON HOME (reversing §757's
+                    // **THE BOX IS BACK ON HOME (reversing the earlier
                     // drop).** Every room's lead is held to this height now, and
                     // Home is where it was taken from, so Home keeps it.
                     // The demo's own account is Yours but is never watched,
@@ -322,8 +321,7 @@ extension FeedScreen {
                             // the Wallet already shows them.
                             if let seat = selectedSeat, seatKeepsLine(seat),
                                !walletNothingHeld {
-                                // An app that keeps its own line (Privy, prd
-                                // §1194, user: "the landing needs to be balance
+                                // An app that keeps its own line (Privy, user: "the landing needs to be balance
                                 // sparkline. today it repeats the holdings")
                                 // leads as an address does: the number and
                                 // its line. Holdings stays Holdings' own.
@@ -338,7 +336,7 @@ extension FeedScreen {
                                 // Home's Needs you, where they already are.
                                 holdingsBlockSection
                             } else if selectedSeat != nil, !walletSeatHeld(visible).isEmpty {
-                                // **WHAT THE APP HOLDS FOR YOU (prd §1618 item
+                                // **WHAT THE APP HOLDS FOR YOU (ruled, item
                                 // 4):** Acorns' accounts, Splits' team, Privy's
                                 // apps, as Holdings maps them, never its newest
                                 // row, which is Activity's first.
@@ -439,7 +437,7 @@ extension FeedScreen {
         }
     }
 
-    /// `-walletFollow YES` — raise the Follow tray at mount (prd §1090;
+    /// `-walletFollow YES` — raise the Follow tray at mount (a probe;
     /// NSLogs `walletFollow:`). Once per launch; a no-op in Release.
     private func walletFollowProbe() {
         #if DEBUG
@@ -633,13 +631,13 @@ extension FeedScreen {
     // re-deriving it here is how the strip and the sections it scopes come to
     // disagree about which scopes exist.
     //
-    // **PINNING WAS TRIED AND DOES NOT WORK AS A HEADER** (prd §495,
+    // **PINNING WAS TRIED AND DOES NOT WORK AS A HEADER** (ruled,
     // 2026-08-27), and fusing does not change that. The strip scrolls away
     // with the crown — measured, entirely off screen — so the control that
     // scopes the room cannot be reached from inside the room it scopes.
     // `.plain` pins section headers, so `Section { EmptyView() } header: {
     // switcher }` looked like the fix that costs no height at rest and
-    // therefore does not re-open §483 (which ruled this control OUT of
+    // therefore does not re-open the six-scopes ruling (which ruled this control OUT of
     // `roomControls`, where pinning it makes a fourth row of chips and pushes
     // the crown to 45% down the screen). It does not pin: a header only stays
     // while its own section has ROWS on screen, and this section has none, so
@@ -648,11 +646,11 @@ extension FeedScreen {
     // Pinning properly means making the slab the header of the section that
     // carries the SCOPE'S CONTENT — which differs per scope across a dozen
     // section builders — so it is a real refactor and its own ruling. What
-    // ships is §495's return-to-head on a scope change, which removes the JUMP
+    // ships is the return-to-head on a scope change, which removes the JUMP
     // without pretending to fix the reachability. Fusing makes that refactor
     // CHEAPER, since there is now one view to hoist instead of two.
 
-    /// What this room publishes to the shell for §483's toggle — the scopes
+    /// What this room publishes to the shell for the scope toggle — the scopes
     /// that have something. Which of them wanted you (the amber word)
     /// is deleted with the word's colour (user: "they need to be
     /// white … we don't need it"): Needs you on Home says it in a row.
@@ -661,11 +659,11 @@ extension FeedScreen {
         // **EVERY SCOPE, ALWAYS.** The five flags this used to
         // pass are now `walletScopeIsEmpty`, which decides between a scope's
         // figure and its empty state — the same expressions, one question,
-        // so a chip can never lead somewhere blank (§483's Risk report).
+        // so a chip can never lead somewhere blank (the Risk report).
         return .init(sections: WalletSection.present())
     }
 
-    /// **THE SCOPE'S RENDER GATE, SPELLED ONCE.** Before §611 these five
+    /// **THE SCOPE'S RENDER GATE, SPELLED ONCE.** Once, these five
     /// expressions were the strip's presence flags, and `wallet-section-selftest`
     /// guarded that each matched its section's own `if` — reported from a
     /// device as a Risk chip selected over an empty page, because `risk` was
@@ -703,7 +701,7 @@ extension FeedScreen {
     /// scope there explains itself.
     func walletInertSections(visible: [Thing], upcoming: [Thing]) -> Set<WalletSection> {
         // Spending reads the picked app's own rows (amending
-        // §1468): a card's charges stand there, so it stays lit for an app
+        // the earlier scope rule): a card's charges stand there, so it stays lit for an app
         // that spends, and dims for one that does not. Fees and Round-ups
         // are a wallet's: a card pays no gas.
         // Permissions, Threats and Your account are an address's readings,
@@ -717,7 +715,7 @@ extension FeedScreen {
         if SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty {
             out.insert(.subscriptions)
         }
-        // **AN APP THAT READS ONLY BALANCES HAS NO ACTIVITY (prd §1618 item
+        // **AN APP THAT READS ONLY BALANCES HAS NO ACTIVITY (ruled, item
         // 5):** Acorns lands its accounts, states not moves, so its Activity
         // dims rather than open on "0 transactions this month".
         if !visible.live.contains(where: { !MoneyReceipt.isState(source: $0.source, ref: $0.sourceRef) }) {
@@ -766,11 +764,11 @@ extension FeedScreen {
         }
     }
 
-    // **THE FOLLOW DOOR UNDER AN EMPTY LIST IS DELETED.** §771
+    // **THE FOLLOW DOOR UNDER AN EMPTY LIST IS DELETED.** One ruling
     // put "Follow address" under an empty Activity or Holdings list, where it
     // was the remedy and the only door in reach. Follow is a tile on every page
     // now, directly above the list, and a second control for one consequence
-    // two inches below it is §190's "two doors, one place". NFTs keep theirs:
+    // two inches below it is "two doors, one place". NFTs keep theirs:
     // Choose collections is no tile.
 
     /// NFTs fill by choosing collections for the wallet in scope.
@@ -952,7 +950,7 @@ extension FeedScreen {
     /// a pick is made PER WALLET, so a merged shelf would have to say whose
     /// each piece is, and this room already declines to speak for merged
     /// wallets rather than invent an attribution (the flow band's portrait
-    /// used the same reasoning until §771 drew its empty state as a skeleton). The wallet switcher is pinned above
+    /// used the same reasoning until it drew its empty state as a skeleton). The wallet switcher is pinned above
     /// the room, so narrowing to one is a tap away.
     var nftShelfWallet: WalletStore.WatchedAddress? {
         let watched = wallet.addresses
@@ -975,7 +973,7 @@ extension FeedScreen {
         // qualifies here because its owner named collections FOR it, so the
         // shelf is answering a question that was actually asked. Watch order,
         // never "the one with the most" — a shelf that reshuffles when an
-        // airdrop lands reads as broken (§292's total-order rule).
+        // airdrop lands reads as broken (the total-order rule).
         if watched.count == 1 { return watched.first }
         // The demo has no pick book by ruling (a picker there teaches a
         // decision that evaporates), so the pick test below would always fail
@@ -994,7 +992,7 @@ extension FeedScreen {
     /// cached pick fetch, so the pair costs one network read, not two.
     ///
     /// **No price on these rows**, which is the whole reason they can say what
-    /// they say: §387 refused a floor and §481 refused it again, on the same
+    /// they say: a floor has been refused twice, on the same
     /// ground — a floor is a bid on the thinnest book in this app, it moves
     /// without you, and printing one puts a number people believe
     /// beside art somebody keeps for reasons that are not the number. The
@@ -1019,7 +1017,7 @@ extension FeedScreen {
     }
 
     /// Security's second group — everything that can act as one of your
-    /// wallets (Permissions' until §1107).
+    /// wallets (Permissions' until the Wallet went to four tiles).
     ///
     /// Separate from `walletApprovalsSection` because the two come from
     /// different reads: a grant opens its own prepare card (live allowance,
@@ -1419,7 +1417,7 @@ extension FeedScreen {
     /// These rows were effectively invisible, and it took two separate
     /// mechanisms to hide them. `dayGroups` DROPS future-dated things by
     /// design ("what's still ahead lives on Home's Coming up lane, not here",
-    /// 2026-07-19) — but that lane retired with the Home board in §131, so
+    /// 2026-07-19) — but that lane retired with the Home board, so
     /// what it pointed at no longer exists. And these particular rows dodge
     /// that drop only to land in a worse place: `AerodromeDeFi`,
     /// `HyperliquidDeFi` and `ENSExpiry` all stamp `capturedAt: .now` and
@@ -1495,7 +1493,7 @@ extension FeedScreen {
     }
 
     // `walletComingUpSection` — the deadlines' own card, drawn nowhere since
-    // §483 parked it — is deleted: Coming up is a scope now,
+    // the six-scope split parked it — is deleted: Coming up is a scope now,
     // its rows under the feed's day headers and its figure in the box.
 
     /// "Closes Thursday" / "In 3 weeks" — when the deadline lands, in the
@@ -1503,7 +1501,7 @@ extension FeedScreen {
     /// because it takes a raw `Thing` from a call site that may re-evaluate
     /// (corollary 4's rule for shared helpers).
     ///
-    /// Forwards to `FeedLedeFace.dueLine` (prd §389 amendment) so the cover's
+    /// Forwards to `FeedLedeFace.dueLine` so the cover's
     /// countdown and this one are the same formatting — they sit on the same
     /// screen, often about the same thing, and two copies is where a countdown
     /// quietly starts disagreeing with itself depending on where you read it.
@@ -1518,7 +1516,7 @@ extension FeedScreen {
     /// them above the fold").
     ///
     /// **Not a second row anatomy.** These are `BandRow`s with the money
-    /// column, byte-identical to what the stream below draws, because §212's
+    /// column, byte-identical to what the stream below draws, because the
     /// law for this room is one row shape and a compact variant here would be
     /// the second. So a row reads the same whether you meet it up top or two
     /// screens down, and the fold's rows and this card's can never disagree
@@ -1527,7 +1525,7 @@ extension FeedScreen {
     /// **The door is the section label's count-link, not a centred see-all
     /// row.** `WalletRowChevron`'s own note records that this room once
     /// carried six grammars for "there's more" and that exactly two survived
-    /// the §212 pass — a chevron on a row, and a count-link on a section
+    /// the one-row-shape pass — a chevron on a row, and a count-link on a section
     /// label. This is the second one, at its documented shape.
     ///
     /// **Every row it takes, the stream gives up** (see the `.wallet` case's
@@ -1542,7 +1540,7 @@ extension FeedScreen {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             WalletSectionLabel(
                 title: walletLatestLabel(rows),
-                // NO COUNTER (user ruling, prd §483: *"we can just say see all
+                // NO COUNTER (user ruling: *"we can just say see all
                 // activity or see activity. we dont need a counter"*). The
                 // number was a second fact competing with the verb, and it is
                 // the one that changes every sync.
@@ -1567,7 +1565,7 @@ extension FeedScreen {
                 }
             }
         }
-        // **NO SURFACE (user ruling, prd §483: *"we need to put the
+        // **NO SURFACE (user ruling: *"we need to put the
         // transactions that are showing outside of a card, remember we are
         // going to the restrained design?"*).** The rows sit bare on the page
         // and separate by air and heading weight, which is the direction's own
@@ -1586,7 +1584,7 @@ extension FeedScreen {
     ///
     /// A day word is only honest while every row it covers falls on that day.
     /// A wallet that last moved in March would wear "Today" over three
-    /// five-month-old transfers — §83's fake status, in the largest claim on
+    /// five-month-old transfers — a fake status, in the largest claim on
     /// the card. So the day label is used when the rows agree on a day (the
     /// ordinary case on an active wallet, where it reads exactly as asked),
     /// and the room's own neutral word otherwise. Each row carries its own
@@ -1610,8 +1608,7 @@ extension FeedScreen {
         walletStream(things).rows
     }
 
-    /// Home's rows with each move between your own accounts drawn once (prd
-    /// §1078, `WalletOwnMoves`): the received leg leaves the list, and the
+    /// Home's rows with each move between your own accounts drawn once (`WalletOwnMoves`): the received leg leaves the list, and the
     /// sent leg's row carries it in `ownMoves`, keyed by the sent leg's id.
     /// `cap` is Home's preview count by default; Activity's page passes nil,
     /// the whole stream.
@@ -1809,8 +1806,8 @@ extension FeedScreen {
         return WalletRowWords.read(thing.title)?.waits == true
     }
 
-    /// **"NEEDS YOU" LEADS HOME (Work's §1080 carried over; Home's
-    /// since §1111, when Coming up became Subscriptions).**
+    /// **"NEEDS YOU" LEADS HOME (carried over from Work; Home's
+    /// since Coming up became Subscriptions).**
     /// The undated rows — a Safe transaction in the queue, a deposit waiting
     /// on proof — are the ones the box counts as "need you now", so their
     /// group says so, named by what it is rather than a time word, in the
@@ -1982,7 +1979,7 @@ extension FeedScreen {
                             }
                         }
                     default:
-                        // The stream holds singles only since prd §942.
+                        // The stream holds singles only.
                         EmptyView()
                     }
                     }
@@ -2714,8 +2711,8 @@ extension FeedScreen {
             }
             let raw = thing.transferAmount ?? ""
             if raw.contains(where: { ("1"..."9").contains($0) }) { return (sign + raw, true, false) }
-            // A bare unit ("ETH") with no number read as a broken row (prd
-            // §953): draw nothing on the right; a real zero keeps its "0".
+            // A bare unit ("ETH") with no number read as a broken row:
+            // draw nothing on the right; a real zero keeps its "0".
             return raw.contains(where: \.isNumber) ? (raw, false, false) : ("", false, false)
         }()
         // The quantity rides the line only when the right side is dollars —
@@ -2923,8 +2920,7 @@ extension FeedScreen {
             BankMark(connID: SimpleFINShape.connID(fromRef: thing.sourceRef),
                      size: DS.Face.list)
         } else if symbol.isEmpty, thing.source != "Wallet" {
-            // A folded app's row with no token (a Wise transfer, prd
-            // §1067) wears its app's mark, not a "?" monogram.
+            // A folded app's row with no token (a Wise transfer) wears its app's mark, not a "?" monogram.
             BridgeIcon(name: BridgeCatalog.seatName(forSource: thing.source),
                        size: DS.Face.list)
         } else if symbol.isEmpty {
@@ -2967,7 +2963,7 @@ extension FeedScreen {
         var order: [String] = []
         var groups: [String: [FeedRow]] = [:]
         // What is pending with no date (a Safe transaction in the queue, a
-        // deposit under review, prd §1048 step 4) is waiting NOW, so it leads
+        // deposit under review) is waiting NOW, so it leads
         // under a time word rather than dropping off the list it heads.
         let now = Self.needsYouGroup
         // A card's offer is not an ask (Fable's pass, 2026-12-09): it stays
@@ -3035,7 +3031,7 @@ extension FeedScreen {
         if !blockStream.els.isEmpty {
                             VStack(alignment: .leading, spacing: DS.Space.s2) {
                     // THE DRAWING LEADS (2026-08-22) — nothing above
-                    // the map at all. §417 put the concentration sentence here
+                    // the map at all. An earlier pass put the concentration sentence here
                     // at `heading24` on Lending's and Approvals' anatomy, and
                     // the same pass put a 22pt "What you hold" header directly
                     // above this card: two display lines stacked, then the
@@ -3064,8 +3060,8 @@ extension FeedScreen {
                             // opens its sheet, as its row does.
                             let symbol = TokenQuickRoute.from(sentinel: name)?.symbol
                                 ?? (name.hasPrefix("@wallet:") ? String(name.dropFirst("@wallet:".count)) : nil)
-                            // **A SECTION'S TILE OPENS WHAT ITS HEAD OPENS (prd
-                            // §1698):** an app's, Apps; Lent's, Lend; Private's,
+                            // **A SECTION'S TILE OPENS WHAT ITS HEAD OPENS:**
+                            // an app's, Apps; Lent's, Lend; Private's,
                             // Move to private. Never a token sheet for a section.
                             if let symbol, WalletPortfolio.appCell(symbol) != nil {
                                 DSHaptic.selection()
@@ -3096,7 +3092,7 @@ extension FeedScreen {
                     // The map says WHAT you hold; this one row says the two
                     // things it is structurally unable to say, and opens the
                     // rest. Three separate text objects until 2026-08-22 — see
-                    // **THE TAIL LINE IS GONE** (user ruling, prd §483:
+                    // **THE TAIL LINE IS GONE** (user ruling:
                     // *"get rid of the words"*). It carried a concentration
                     // sentence ("ETH 62% · 28% stables") and an "All 3 ›" door.
                     //
@@ -3123,13 +3119,13 @@ extension FeedScreen {
                 // change to `visualSlot`.
                 .environment(\.genFillsRoomSlot, true)
                 // NO BOTTOM PADDING. The old `s3` closed the holdings CARD,
-                // and §483 deleted that card; inside a fixed box
+                // and that card is deleted; inside a fixed box
                 // it is no longer air below the map but 14pt taken OFF it,
                 // which is 14pt the cells are then clipped by. Every other
                 // scope's figure fills the slot — the NFT quad derives its
                 // cell size from the whole of `visualSlot` — and this one
                 // does now too.
-                // **NO CARD** (user ruling, prd §483: *"your treemap is in a
+                // **NO CARD** (user ruling: *"your treemap is in a
                 // card, we don't do cards"*). The room's drawings sit bare on
                 // the page — the sparkline does, the flow diagram does, and a
                 // surface under this one made it the only boxed figure left.
@@ -3180,7 +3176,7 @@ struct WalletSeatLatestLead: View {
                 .dsText(.heading28)
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(3)
-            // A link is no line to read (prd §1070's rule, kept here too).
+            // A link is no line to read (the post cover's rule, kept here too).
             if !thing.content.isEmpty, !FeedLedeCard.isBareLink(thing.content) {
                 Text(thing.content)
                     .dsText(.body20)

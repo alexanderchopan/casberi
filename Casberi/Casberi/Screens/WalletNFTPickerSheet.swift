@@ -22,7 +22,7 @@ import SwiftUI
 ///
 /// **No per-piece picking.** The collection is the unit — "show my
 /// Squiggles" is a sentence someone means, and picking individual token ids is
-/// the filing §178/§229 retired.
+/// the filing was retired.
 ///
 /// ## Liveness
 ///

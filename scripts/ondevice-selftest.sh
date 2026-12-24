@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi on-device-intelligence self-test — verifies the SHIPPED pure logic
-# behind the §282 pass (2026-08-02):
+# behind the on-device reads pass (2026-08-02):
 #
 #   Casberi/Casberi/Model/EmbeddingIndex.swift
 #     — Header           (the 12-byte language tag on every stored vector)
@@ -28,7 +28,7 @@
 #     related things" and would never be reported as a bug;
 #   · a `dates` that accepts a status-bar clock puts "9:41 today" on the
 #     calendar hand-off of nearly every screenshot in the library;
-#   · a `grounded` that accepts anything turns the §218 honesty rail off while
+#   · a `grounded` that accepts anything turns the honesty rail off while
 #     still logging that it ran.
 #
 # The files import SwiftData/NaturalLanguage and reference `Thing`, so they
@@ -66,7 +66,7 @@ grep -q 'guard Header.language(of: packed) == language else { return 0 }' "$EMBE
 grep -q 'EmbeddingIndex.queryVector(for: ask)' "$RETRIEVER" \
   || { echo "✗ the retriever no longer embeds the ask in its own language"; exit 1; }
 grep -q 'guard grounded(title, in: text) else { continue }' "$NAMING" \
-  || { echo "✗ the naming sweep no longer checks a proposed title against the OCR text (§218's rail)"; exit 1; }
+  || { echo "✗ the naming sweep no longer checks a proposed title against the OCR text (the honesty rail)"; exit 1; }
 grep -q 'matched.wholeMatch(of: bareClock) == nil' "$FACTS" \
   || { echo "✗ the date scan no longer rejects a bare clock on the MATCHED TEXT"; exit 1; }
 grep -q 'thing.embedding = nil' "Casberi/Casberi/Model/ThreadDigest.swift" \
@@ -86,7 +86,7 @@ grep -q 'thing.embedding = nil' "Casberi/Casberi/Model/ThreadDigest.swift" \
 # a "fix" that unwraps either call site restores it silently while every other
 # check stays green (xcodebuild is happy, the audits are static, and the
 # simulator shipped no on-device model until iOS 26; the iOS 27 sim DOES
-# report one — measured 2026-09-22, prd §889 — so a model path can be
+# report one — measured 2026-09-22, so a model path can be
 # exercised there now, while this harness still covers the pure logic).
 #
 # The negative sweep reads a COMMENT-STRIPPED copy: the source DOCUMENTS this
@@ -369,10 +369,10 @@ check(ScreenshotFacts.dates(in: two, reference: ref, limit: 2).count <= 2, "the 
 let sorted = ScreenshotFacts.dates(in: two, reference: ref, limit: 2)
 check(sorted == sorted.sorted(), "soonest first")
 
-// ── isWeak / grounded: the §218 rail ──────────────────────────────────────
+// ── isWeak / grounded: the honesty rail ──────────────────────────────────────
 check(ScreenshotNaming.isWeak("Screenshot"), "the placeholder is weak")
 check(ScreenshotNaming.isWeak(""), "an empty title is weak")
-check(ScreenshotNaming.isWeak("Fitness"), "a one-word widget label is weak — the §218 failure shape")
+check(ScreenshotNaming.isWeak("Fitness"), "a one-word widget label is weak — the All feed's failure shape")
 check(ScreenshotNaming.isWeak("Settings General"), "two words is still a label")
 check(!ScreenshotNaming.isWeak("Flight to Lisbon confirmed"), "a real sentence is not weak")
 

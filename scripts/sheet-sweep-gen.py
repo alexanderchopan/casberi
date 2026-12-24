@@ -116,14 +116,14 @@ ENTRIES = [
          BACK, "button:^Browse every chain", swipe_to="button:=Add to Media"),
   pushed("walletbeat-directory", [], [D, "-openRoom", "Media"], section("Media", "Walletbeat, A wallet")+[{"tap": "button:^Browse every wallet"}],
          BACK, "button:^Browse every wallet", swipe_to="button:=Add to Media"),
-  # Calendar is Day's since prd §1347: its subscribe door is Day's section +.
+  # Calendar is Day's: its subscribe door is Day's section +.
   # The phone draws no section +: Calendar's own page has the row.
   dict(id="day-calendar-link", covers=[FS+"calendarSubscribe"], launch=[D, "-openTray", "YES", "-traySearch", "Calendar"],
        steps=[{"tap": "button:=Calendar"}, {"tap": "button:^Subscribe by link"}], anchor=GRAB, afterSwipe="button:^Subscribe by link"),
   # The Feed's Reorder tile.
   dict(id="feed-reorder", covers=[FS+"feedOrder"], launch=[D], steps=[{"wait": 2}, {"swipeLeftOn": "button:^Day, "}, {"tap": "button:^Reorder,"}], anchor="text:=Feed order"),
   dict(id="person-by-link", covers=[RS+"deepLinkPerson"], launch=[D, "-deeplink", "casberi://person/Bluesky/uma"], steps=[{"wait": 3}], anchor=GRAB, afterSwipe=SEARCH),
-  # Find's pivot page: since prd §1326 a thing's From card no longer opens it; Library's field does.
+  # Find's pivot page: a thing's From card no longer opens it; Library's field does.
   dict(id="pivot", covers=[RS+"chrome.pivot"], launch=[D], steps=PIVOT, anchor=GRAB, afterSwipe=SEARCH),
   # ---- The thing sheet's own steps (they push inside it) ----
   pushed("thing-track", [TS+"faceTarget#track"], [D], OPEN("Spotify · $11.99")+[{"tap": "button:^Track"}], "button:=Track Spotify", "button:^Track",
@@ -184,10 +184,10 @@ ENTRIES = [
        afterSwipe="button:=Format"),
 ]
 PENDING = []
-PHONE_PAGE = "on the phone a page since prd §1321 (HomeRoute.present/stack push it on the pager's stack while no sheet is up); this root rises only on the iPad"
+PHONE_PAGE = "on the phone a page (HomeRoute.present/stack push it on the pager's stack while no sheet is up); this root rises only on the iPad"
 EXEMPT = [
   dict(covers=[TS+"faceTarget#followChannel"],
-       why="the Follow tile draws only for a video or podcast whose channel you do not follow, and every demo channel is followed (measured 2026-10-15 after prd §1326: Computerphile, Strange Loop and Signals and Threads each read Following in the From card, no Follow tile)"),
+       why="the Follow tile draws only for a video or podcast whose channel you do not follow, and every demo channel is followed (measured 2026-10-15: Computerphile, Strange Loop and Signals and Threads each read Following in the From card, no Follow tile)"),
   dict(covers=[MS+"node.casberi", MS+"node.settingsPage", MS+"node.reach", MS+"node.bridge",
                MS+"node.l2beatDirectory", MS+"node.walletbeatDirectory", MS+"node.notes",
                MS+"node.contacts", MS+"node.calendars", MS+"node.license"],
@@ -234,7 +234,7 @@ def d(id, launch, steps): return dict(id="d-"+id, covers=[], launch=launch, step
 DISCOVER = [
 ]
 UNSETTLED = {
-  "note-sketch": "a pull from the grabber left it open twice (the canvas takes the drag); prd §1023 says a pull keeps the drawing and closes, so a person should check it",
+  "note-sketch": "a pull from the grabber left it open twice (the canvas takes the drag); the ruling is that a pull keeps the drawing and closes, so a person should check it",
 }
 # Ids are unique; a later definition of one would replace the earlier.
 _last = {e["id"]: e for e in ENTRIES}

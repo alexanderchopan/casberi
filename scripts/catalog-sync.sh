@@ -58,7 +58,7 @@ trap 'rm -rf "$tmp"' EXIT
 # so a guard can neither fail nor pass because its code moved next door. The
 # joined copy lives in $tmp: a plain `mktemp -d` is the one form both mktemps
 # accept — GNU's `-t feedscreen` fails ("too few X's"), which is what turned
-# the audits job red on every push since §718. CI runs this on ubuntu.
+# the audits job red on every push since the first-screen ruling. CI runs this on ubuntu.
 FEED="$tmp/FeedScreen.swift"
 cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+*.swift > "$FEED"
 

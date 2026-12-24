@@ -4,13 +4,13 @@ import SwiftData
 /// WISE (2026-09-16) — the multi-currency account, read with a
 /// personal API token the person mints for themselves.
 ///
-/// ## Why this one passes §278's test when Plaid does not
+/// ## Why this one passes the aggregator test when Plaid does not
 ///
 /// Wise issues the credential to the PERSON, in their own settings, scoped to
 /// their own account, and it can be minted **read-only**. That is the
 /// Bitrefill / Privacy.com / Readwise shape exactly: the phone talks straight
 /// to `api.transferwise.com` carrying the person's own token, nothing
-/// authenticates as Casberi, and there is no per-user cost to anybody. §278's
+/// authenticates as Casberi, and there is no per-user cost to anybody. That
 /// refusal was never about aggregators being difficult — it was about whose
 /// identity is on the request.
 ///
@@ -96,7 +96,7 @@ enum WiseAuth {
     /// Connected means a token AND a resolved profile. A token alone can be
     /// stored and still read nothing — every balance and transfer call is
     /// per-profile — so gating on the token alone would be a seat reading
-    /// "connected" while every pass returns empty, which is §83's fake status.
+    /// "connected" while every pass returns empty, which is fake status.
     static var configured: Bool { storedToken != nil && storedProfileID != nil }
 
     static func setProfile(id: String, name: String?) {
@@ -152,7 +152,7 @@ struct WiseTransfer: Equatable {
     var created: Date?
     /// Wise's own `hasActiveIssues` — "Are there any pending issues which stop
     /// executing the transfer?". A pending transfer that is
-    /// actually STUCK read as an ordinary one in flight, which is §83's fake
+    /// actually STUCK read as an ordinary one in flight, which is fake
     /// status on the money bridge: the row said "Sending" while Wise was
     /// waiting on you. Optional because a payload without the key must not be
     /// read as "no issues" — absent means unknown, and unknown says nothing.
@@ -258,7 +258,7 @@ enum WiseFetch {
     /// carries `businessName` and `fullName`, and never `name`. So
     /// `WiseProfile.name` was **always nil**: the proof line fell through to a
     /// bare "Connected", `standing.profileName` was empty, and the name never
-    /// reached `enrichedText`. Nothing looked broken, which is the §847/§849
+    /// reached `enrichedText`. Nothing looked broken, which is the same silent
     /// shape for the third time.
     ///
     /// `fullName` is the fallback rather than the lead: the spec carries it on
@@ -388,7 +388,7 @@ enum WiseShape {
     /// The row's title. Any abnormal state LEADS, for
     /// `AppleWalletBridge.rowTitle`'s reason: `IngestSupport.titleLine` clamps
     /// at 80 characters and eats the end, so a bounced transfer reading as a
-    /// completed one is §83's fake status with the evidence clipped off.
+    /// completed one is fake status with the evidence clipped off.
     ///
     /// The two sides are both shown when they differ, because a conversion is
     /// most of what a Wise transfer IS — "£100.00 → €113.79" says something
@@ -403,7 +403,7 @@ enum WiseShape {
             // `ASCVersionState.headline`'s reason: `titleLine` clamps at 80
             // characters and a reference is exactly the long tail that eats a
             // trailing word. "Sending" over a payment Wise has halted is the
-            // §83 fake status — the money has not moved and it is waiting on
+            // fake status — the money has not moved and it is waiting on
             // you. Only on an explicit `true`; unknown keeps the plain wording.
             return transfer.hasActiveIssues == true
                 ? String(localized: "Needs attention · \(amounts)\(reference)")
@@ -434,7 +434,7 @@ enum WiseShape {
         case .pending:
             out.append(String(localized: "Pending"))
             // The title's stuck word as data, so the Wallet's Needs you can
-            // read it without parsing a title (prd §852's explicit `true`).
+            // read it without parsing a title (an explicit `true`).
             if transfer.hasActiveIssues == true { out.append(stuckTag) }
         case .returned: out.append(String(localized: "Returned"))
         }
@@ -461,7 +461,7 @@ enum WiseShape {
     }
 }
 
-// MARK: - Standing (a STATE, §216 — never a row)
+// MARK: - Standing (a STATE — never a row)
 
 struct WiseStanding: Codable, Equatable {
     struct Balance: Codable, Equatable {

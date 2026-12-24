@@ -1,6 +1,6 @@
 import Foundation
 
-/// THE LEDE — one figure, loud, with a sentence whispering under it (prd §585,
+/// THE LEDE — one figure, loud, with a sentence whispering under it (
 /// 2026-09-03, user: *"we have added exaggerated font sizes in the Devnets and
 /// the Chat functionality which i like, and we added it on the All feed
 /// too… for the lede"*).
@@ -8,14 +8,14 @@ import Foundation
 /// **The device the three liked surfaces share is not "big type", it is a
 /// SHORT FIGURE at the head rung with the words demoted under it.** That
 /// distinction is the whole of this type's reason to exist, and it was bought
-/// the hard way: §584 tried to make room heads louder by setting their
+/// the hard way: an earlier pass tried to make room heads louder by setting their
 /// existing HEADLINE at 40pt, measured it, and found a composed sentence takes
 /// 141pt on a card ~250pt tall. A figure cannot do that — it is short by
 /// nature — so the loud rung is available to it and not to the sentence.
 ///
 /// **NEVER PARSED OUT OF THE HEADLINE.** A room's `headline(_:)` is localized
 /// prose; splitting a figure back out of it is exactly the "assembled from
-/// stamped fields, never parsed back out of a localized title" rule §363 set
+/// stamped fields, never parsed back out of a localized title" rule set
 /// for the money receipt, and `money-receipt-selftest` greps for the violation.
 /// Each room composes its lede from the SAME stored values its headline reads,
 /// so the two can disagree only if the room itself is wrong.
@@ -24,9 +24,9 @@ import Foundation
 /// 20 rooms with a headline, roughly half open on a figure ("312 posts", "£1,240
 /// this month", "14 days straight") and half on a statement with no figure at
 /// all ("Payments have stopped", "Evidence was due yesterday", "Nothing to
-/// report"). A statement keeps `heading24` and is CORRECT there — §584's
+/// report"). A statement keeps `heading24` and is CORRECT there — the earlier
 /// measurement is the reason, and forcing a figure out of a room that has none
-/// would be inventing one, which on a money surface is §83.
+/// would be inventing one, which on a money surface is fake status.
 struct RoomLede: Equatable {
     /// The figure, already locale-formatted by whoever stamped it. Drawn
     /// `verbatim` at `price40` — never re-interpolated (`MoneyReceiptCard`'s

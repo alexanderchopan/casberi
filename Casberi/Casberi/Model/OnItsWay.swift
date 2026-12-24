@@ -72,7 +72,7 @@ enum OnItsWay {
 
     /// Moved in, being checked: the last step of the same trip, and nobody
     /// is waiting on you. `commitments` are the notes Take it back returns
-    /// (on this sheet since §1841).
+    /// (on this sheet since "Held up" was deleted).
     static func waitingApproval(id: String, title: String, usd: Double?, words: String? = nil, commitments: [String] = []) -> Item {
         var item = Item(id: "approval:" + id, trip: .approval, title: title, usd: usd, steps: addressSteps, current: 3, needs: nil,
                         commitments: commitments)

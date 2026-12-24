@@ -1,8 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// THE WALLET'S SUBSCRIPTIONS, a tile again since §1111 (a group
-/// of Coming up from §1107): each renewal stands on its calendar and their
+/// THE WALLET'S SUBSCRIPTIONS, a tile again (a group
+/// of Coming up before): each renewal stands on its calendar and their
 /// monthly cost is the statement; the list is Add, then every one, most
 /// expensive first.
 extension FeedScreen {
@@ -166,7 +166,7 @@ extension FeedScreen {
     }
 
     /// A plan's name as the row says it: the catalogue app's own name when
-    /// the merchant is one (§1113's rule), else the merchant's name without
+    /// the merchant is one, else the merchant's name without
     /// its web suffix when that is a service we draw a mark for ("Netflix.com"
     /// is Netflix), else the name as the card wrote it.
     static func shownName(_ raw: String) -> String {
@@ -191,7 +191,7 @@ struct WalletSubscriptionRow: View {
     var body: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         // The app's own name when the card's merchant is a catalogue app
-        // ("Netflix.com" is Netflix, §1113's rule), else the merchant's.
+        // ("Netflix.com" is Netflix), else the merchant's.
         let name = FeedScreen.shownName(item.name)
         SubscriptionRow(name: name, line: Self.line(item, mask: mask, soon: soon)) {
             figure(mask: mask, style: .price20)

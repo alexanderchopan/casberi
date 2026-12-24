@@ -747,7 +747,7 @@ enum IngestSupport {
         return again
     }
 
-    /// The funnel, for a caller that must build its own request (prd §803c,
+    /// The funnel, for a caller that must build its own request (as for
     /// Privy): a session refresh has to read `Set-Cookie` off the response and
     /// must NOT leave the rotated cookies in the shared cookie storage, which
     /// is a plain file rather than the device-only Keychain — so the caller
@@ -935,9 +935,9 @@ enum FollowPrune {
                 context.delete(thing)
             }
         }
-        // **THE TOMBSTONE OUTLIVES THE PASS THAT MAY STILL BE LANDING (prd
-        // §1411).** `forgetUnwatched` ends the memory of an unwatch — the
-        // queue and the name's resolution — and before §1411 the unfollow's
+        // **THE TOMBSTONE OUTLIVES THE PASS THAT MAY STILL BE LANDING.**
+        // `forgetUnwatched` ends the memory of an unwatch — the
+        // queue and the name's resolution — and before this the unfollow's
         // own prune ended it at once. A transfer pass or the Safe sweep that
         // began before the unfollow read its watch list once and keeps
         // landing until it is over, so rows filed after that prune stood

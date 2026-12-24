@@ -7,8 +7,8 @@ import Foundation
 /// `addressVerifiedUntil(address) → uint256`, the second an Orb verification
 /// expires, or zero for an address it has never seen. Anybody may read it. So
 /// this is a keyless `eth_call` and **no seat, no account, no key and no
-/// World App** — the same class as `WeiNames` and for the same reason (prd
-/// a fact the wallet can read on its own never also ships as an offer).
+/// World App** — the same class as `WeiNames` and for the same reason
+/// (a fact the wallet can read on its own never also ships as an offer).
 ///
 /// **Foundation-only BY DESIGN** (`Keccak256` beside it is pure too), so
 /// `scripts/worldid-selftest.sh` compiles this file WHOLE and unmodified and
@@ -64,7 +64,7 @@ enum WorldID {
     /// prove), so one host reached by two callers can only ever be labelled
     /// with one of their names. Sharing Alchemy's host filed this read under
     /// the **Wallet bridge** — for a person who never connected Wallet — while
-    /// the code, prd §785 and the harness all claimed otherwise. Two purposes,
+    /// the code, and the harness all claimed otherwise. Two purposes,
     /// two hosts, and each row says something true.
     ///
     /// dRPC because this app already reaches that provider and has measured it

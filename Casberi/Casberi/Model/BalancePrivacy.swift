@@ -150,8 +150,8 @@ enum WalletValue {
         BalancePrivacy.shared.value(TokenStats.compact(usd))
     }
 
-    /// "$12.40" — a single payment's dollars to the cent below $1,000 (prd
-    /// §1090), where the compact voice would round a card spend to "$12";
+    /// "$12.40" — a single payment's dollars to the cent below $1,000,
+    /// where the compact voice would round a card spend to "$12";
     /// whole dollars above it, every digit: a payment is exact, "+$12,000"
     /// beside "+$1,960", never "+$12K" (the compact voice
     /// is a balance's). Gated the same way.
@@ -160,7 +160,7 @@ enum WalletValue {
         return BalancePrivacy.shared.value(abs(usd).formatted(.currency(code: "USD")))
     }
 
-    /// "$8,924" for display — the EXACT dollar voice §292 uses on the approvals
+    /// "$8,924" for display — the EXACT dollar voice used on the approvals
     /// and address cards, where the whole job is ordering figures against each
     /// other and compacting would throw away the resolution the ranking is made
     /// of. Gated the same way.
@@ -202,7 +202,7 @@ enum WalletValue {
 
     // MARK: - The baked titles
 
-    /// A wallet row's title, with its amount withheld while §374 is on.
+    /// A wallet row's title, with its amount withheld while hide balances is on.
     ///
     /// This is the feature's hardest surface and the densest one: every
     /// history row is `Text(thing.title)`, and that title — "Received 0.42 ETH
@@ -220,7 +220,7 @@ enum WalletValue {
     /// this builds the line from the stamped fields instead and treats every
     /// case it cannot build as one to hide.
     ///
-    /// It also keeps §363's rule intact: facts come from stamped fields and
+    /// It also keeps the stamped-facts rule intact: facts come from stamped fields and
     /// are never parsed back out of a localized title. The only thing read out
     /// of `transferAmount` is its trailing SYMBOL, and that field is one we
     /// stamp ourselves in a documented shape ("0.9962 ETH"), not prose.
@@ -292,7 +292,7 @@ enum WalletValue {
     /// `title(_:)` rather than to invent one — the same all-or-nothing limit
     /// that method already states for its own case 3.
     ///
-    /// Gated through `BalancePrivacy.amount`, so the unit survives §374's mask
+    /// Gated through `BalancePrivacy.amount`, so the unit survives the hide-balances mask
     /// while the figure does not: a hidden row can still say the symbol was a
     /// lookalike, which is the whole reason it is in that pile.
     static func transferAmount(_ thing: Thing) -> String? {

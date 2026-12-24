@@ -2,10 +2,10 @@
 """THE ONCHAIN-CARD SEATS, AND THE FOUR WAYS THEY FAIL WITHOUT FAILING.
 
 Three seats read a card whose swipe settles on a public chain — ether.fi Cash
-on Optimism, MetaMask Card on Linea (2026-09-20), Plasma One on Plasma (prd
-§1311). They are the same object read three times, and every one of them is a
+on Optimism, MetaMask Card on Linea (2026-09-20), Plasma One on Plasma.
+They are the same object read three times, and every one of them is a
 filtered log read, a cursor, an evidence mark and a money formatter. (Gnosis
-Pay on Gnosis Chain, was the first, and left with prd §1318.)
+Pay on Gnosis Chain, was the first, and has since left.)
 
 Every check below guards a failure that COMPILES, RENDERS AND LOOKS RIGHT. That
 is the whole reason this file exists: a card seat that is subtly wrong does not
@@ -25,7 +25,7 @@ Measured when this check was written: 54 such keys in the app, 0 mixed-case.
 **(2) An amount with no currency claims no money.** A card table may hold a
 token that is not a fiat stablecoin — MetaMask Card can spend WETH — and the
 chain does not carry a price. Writing `priceValue` for one of those publishes a
-number that every downstream surface reads as dollars, which is §83's fake
+number that every downstream surface reads as dollars, which is the fake
 status in the most expensive place this app has. So in a file whose token type
 declares `currency: String?`, a `priceValue` assignment must sit inside the
 unwrap of that currency.

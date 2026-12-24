@@ -6,7 +6,7 @@ import Foundation
 /// contract, which is exactly why the All feed has never had a hero: a chart
 /// of everything at once, composed that way, is a chart of nothing. What is
 /// left is composed the other way round — it takes the WHOLE corpus and finds
-/// the axis all rooms genuinely share (the theme river went in §836; the
+/// the axis all rooms genuinely share (the theme river went with the chip peek; the
 /// semantic map, `scatter`, went with the Today brief that drew it,
 /// 2026-10-01):
 ///

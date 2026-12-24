@@ -253,7 +253,7 @@ final class PadDetailSelection {
     var thing: Thing?
 
     /// Which list that thing was opened from, so the pane's own next/previous
-    /// doors walk it (prd §645 pass 3). A VALUE beside the model, never an
+    /// doors walk it. A VALUE beside the model, never an
     /// array — corollary 4. `.none` for every caller that hands over a row
     /// with no list behind it, which is the default and the safe answer.
     var walk: WalkScope = .none

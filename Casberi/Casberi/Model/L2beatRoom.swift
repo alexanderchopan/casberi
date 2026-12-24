@@ -11,7 +11,7 @@ import Foundation
 // make — but "is there anything about the chains I use that I should know today, and how far
 // up L2BEAT's ladder are they?"
 //
-// THE STAGE IS THE SECOND FACT, EVERYWHERE. §419's head led with coverage because most
+// THE STAGE IS THE SECOND FACT, EVERYWHERE. Walletbeat's head led with coverage because most
 // wallets were barely examined. L2BEAT examines everything it lists, so the missing context
 // is not how much was checked but how much of the chain still depends on its operators
 // behaving — which is exactly what their stage ladder says, and which no single risk cell
@@ -47,7 +47,7 @@ struct L2beatRoom: Equatable {
 	}
 
 	/// L2BEAT's recorded incidents across their WHOLE registry — not filtered to the watch
-	/// list, because that is not what the registry is (§421's ruling, one product over).
+	/// list, because that is not what the registry is (the ruling, one product over).
 	///
 	/// This is the half you get for FOLLOWING alone. It is summarised rather than listed
 	/// because the incidents are already rows in the room beneath the head; what the head
@@ -96,7 +96,7 @@ struct L2beatRoom: Equatable {
 	/// emphatically NOT a ranking of the chains: THE STAGE IS NEVER A SORT KEY. A Stage 0
 	/// chain is not more urgent than a Stage 2 one, it is a chain with a different set of
 	/// standing facts, and sorting on the rung would turn a displayed composite into an
-	/// implied league table — the one thing §419's rule forbids, arriving by the back door.
+	/// implied league table — the one thing the Walletbeat rule forbids, arriving by the back door.
 	///
 	/// TOTAL, and it has to be. A head that reshuffles between opens over unchanged data
 	/// reads as broken, so every comparison falls through to the name.
@@ -155,7 +155,7 @@ struct L2beatRoom: Equatable {
 	///
 	/// Worded as the RUNG'S MEANING rather than its number, because "Stage 0" is jargon that
 	/// says nothing to anyone who has not read their methodology, and the number without the
-	/// meaning is the kind of borrowed authority §83 exists to prevent.
+	/// meaning is the kind of borrowed authority the honesty rule exists to prevent.
 	static func note(_ room: L2beatRoom) -> String {
 		guard !room.items.isEmpty else { return newsNote(room) }
 		let unread = room.items.filter { !$0.read }.count
@@ -217,7 +217,7 @@ struct L2beatRoom: Equatable {
 	static func newsHeadline(_ room: L2beatRoom) -> String {
 		guard let news = room.news, news.total > 0 else {
 			// Nothing landed on this device yet, which is a fact about the read rather than
-			// about the world — §83's rule in the one room built to report what is known.
+			// about the world — the honesty rule in the one room built to report what is known.
 			return String(localized: "Reading ETHBEAT…")
 		}
 		if news.recent > 0 {
@@ -235,7 +235,7 @@ struct L2beatRoom: Equatable {
 	/// button one line down said "Watch the chains you use" — the same act, twice,
 	/// in two different verbs. Two costs, and the second is the worse one: the words are
 	/// wasted, and a reader has to decide whether naming and watching are one thing or
-	/// two (§511's "one consequence, one word"). The verb is now the button's alone and
+	/// two ("one consequence, one word"). The verb is now the button's alone and
 	/// the note spends its whole line on what following does not cover.
 	static func newsNote(_ room: L2beatRoom) -> String {
 		guard let news = room.news, news.total > 0 else {
@@ -249,7 +249,7 @@ struct L2beatRoom: Equatable {
 
 	/// The small print. States the snapshot's own age, because a directory bundled with the
 	/// app is exactly as current as the last ship and pretending otherwise is the kind of
-	/// quiet staleness §83 exists to prevent.
+	/// quiet staleness the honesty rule exists to prevent.
 	static func coverageNote(_ room: L2beatRoom) -> String? {
 		guard !room.items.isEmpty else {
 			return room.news == nil

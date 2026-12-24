@@ -39,7 +39,7 @@ struct SafeServiceLedger: Codable, Equatable {
     /// default only ever caught a malformed one, and waiting long was the
     /// polite guess. The reads now go to Safe's Client Gateway, which sends
     /// NO rate-limit header at all and whose 429 is a per-IP BURST —
-    /// measured refilling within ~20 seconds (§789b point 4). Fifteen
+    /// measured refilling within ~20 seconds (point 4). Fifteen
     /// minutes there would take a two-second blip and turn it into a quarter
     /// hour of a room saying it cannot see the queue.
     ///

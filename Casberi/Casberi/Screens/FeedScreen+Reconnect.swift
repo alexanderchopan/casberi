@@ -10,7 +10,7 @@ extension FeedScreen {
     /// attention"), and in red in Settings › Apps. Nothing on Home, the screen
     /// people actually open, said WHICH app had stopped, so a dead connection
     /// went quiet for weeks while its rows simply stopped arriving — the
-    /// silence reads as "nothing happened", which is §299's failure one screen
+    /// silence reads as "nothing happened", which is the quiet room's failure one screen
     /// further out.
     ///
     /// Settings' row anatomy, one per app (`SettingsHome.appRow`): the icon,

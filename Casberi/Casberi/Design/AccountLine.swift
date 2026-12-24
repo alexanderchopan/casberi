@@ -8,7 +8,7 @@ import SwiftUI
 /// and there are four ends, never a fifth:
 ///
 /// - **opens** (a page, a sheet, a tray): the grey chevron (extended
-///   by §1944 to sheets on this page);
+///   later to sheets on this page);
 /// - **acts** (a verb run in place): the verb in the pick's ink, and the
 ///   whole line is the verb;
 /// - **switches**: `AccountSwitch`, two words on one track;
@@ -17,7 +17,7 @@ import SwiftUI
 /// A value never wears the pick's ink: pink is a verb's, at the end.
 enum AccountLines {
     /// A line's height: the app's row and the tap minimum, never
-    /// §1937's 32.
+    /// the old 32.
     static let pitch: CGFloat = DS.Hit.min
 }
 
@@ -186,7 +186,7 @@ struct AccountSubhead: View {
     }
 }
 
-/// **A GROUP ON ITS PLATE (amending §782 for Account's three
+/// **A GROUP ON ITS PLATE (amending the no-plates rule for Account's three
 /// groups only):** Home's section panel, its name at the section rung,
 /// the lines on it. The plate reaches past the lines' column by `bleed`, so
 /// the words stand where they would without it.

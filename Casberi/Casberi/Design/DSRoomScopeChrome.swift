@@ -2,9 +2,9 @@ import SwiftUI
 
 /// THE WALLET FAMILY'S CHROME — the box, the tiles, the account menu, in that
 /// order on every page (2026-10-01, user approving the merge
-/// mockup; it amends §750's "head, Actions, Readings").
+/// mockup; it amends the wallet Home's "head, Actions, Readings").
 ///
-/// **Every other room's anatomy: box · tiles · "whose" menu · list.** §750
+/// **Every other room's anatomy: box · tiles · "whose" menu · list.** The wallet-Home change
 /// gave Wallet, Frames and Logos a Home of their own — the head, then an
 /// Actions block of verb rows, then an Overview of `DSScopeRows` that said the
 /// tiles a second time as rows, and NO list. The merge deletes both blocks:
@@ -12,10 +12,9 @@ import SwiftUI
 ///   1. **the box** — the room's crown on Home (the figure, the chart, its
 ///      range chips), the section's figure everywhere else, one fixed box;
 ///   2. **the tiles** — the four scopes, Home first then A–Z
-///      (`DSScopeTiles.alphabetical`; the Wallet keeps its own order, prd
-///      §1686), and no verb;
+///      (`DSScopeTiles.alphabetical`; the Wallet keeps its own order), and no verb;
 ///   3. **the account pick**, published as `ShellChrome.accountRail`
-///      and drawn in the rooms tray's folder since prd §1133 deleted the pill;
+///      and drawn in the rooms tray's folder since the pill was deleted;
 ///   4. **the list** — the room's own, drawn by the room under this chrome:
 ///      on Home, what moved (the deleted Activity tile's list).
 ///
@@ -47,7 +46,7 @@ struct DSRoomScopeChrome<Scope: DSTileScope, Crown: View, Figure: View>: View {
     var bare: Bool = false
     /// A row longer than four scrolls sideways, the next tile peeking
     /// (`DSScopeTiles.scrollsColumns`; the Wallet's five since
-    /// §1468). Never a second row.
+    /// Spending became the fifth). Never a second row.
     var scrollsColumns: Bool = false
     /// Extra height for Home's box alone: the Wallet's Home
     /// leads with the map, the line and the switch, and has no tiles under
@@ -104,9 +103,9 @@ struct DSRoomScopeChrome<Scope: DSTileScope, Crown: View, Figure: View>: View {
         if chrome.accountRail != rail { chrome.accountRail = rail }
     }
 
-    /// **THE TILES LAND AT ONE HEIGHT ON EVERY PAGE, BY CONSTRUCTION (prd §765,
+    /// **THE TILES LAND AT ONE HEIGHT ON EVERY PAGE, BY CONSTRUCTION (
     /// user: "when you click the buttons home activity etc they don't maintain
-    /// their position … the bar moves up or down").** §752b claimed it from
+    /// their position … the bar moves up or down").** An earlier ruling claimed it from
     /// "the head and every figure share the 300pt slot", which was true of the
     /// boxes and false of the tiles: Home drew its crown INSIDE this row
     /// (padding, then `contentGap`), while every section drew its figure as a

@@ -21,7 +21,7 @@ import SwiftUI
 ///
 /// **It is a no-op when nothing is hidden**: the gesture is not attached at
 /// all, so a wallet with the setting off keeps exactly the hit-testing it had.
-/// That is also the §83 rail — a hold that does nothing on most installs is a
+/// That is also the honesty rail — a hold that does nothing on most installs is a
 /// dead control, and this one simply is not there.
 private struct HoldToPeek: ViewModifier {
     @State private var privacy = BalancePrivacy.shared

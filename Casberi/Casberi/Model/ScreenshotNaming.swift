@@ -14,7 +14,7 @@ enum ScreenshotTitle {
 /// Naming a screenshot the heuristic couldn't (2026-08-02).
 ///
 /// `ScreenshotTitle.from` picks the first OCR line with three or more words,
-/// and §218 already paid for why it works that way: Vision returns regions
+/// and an earlier ruling already paid for why it works that way: Vision returns regions
 /// top-to-bottom, the top of a screenshot is chrome, and first-passing-line
 /// retitled three different home-screen shots "Fitness". The three-word rule
 /// fixed that case. It cannot fix the two it leaves behind:
@@ -31,7 +31,7 @@ enum ScreenshotTitle {
 /// one thing a first-N-lines rule structurally cannot do, since the answer is
 /// usually a relationship between lines rather than any single line.
 ///
-/// **The honesty rail is the same one §218 set, enforced here rather than
+/// **The honesty rail is the same one already set, enforced here rather than
 /// assumed.** A title is a claim about what a thing IS, so the model is told
 /// to use only words the text contains, and — more importantly — a returned
 /// title is REJECTED unless most of its words really do appear in the OCR
@@ -42,7 +42,7 @@ enum ScreenshotNaming {
 
     /// A title is weak when it says nothing a person could pick out of a list:
     /// the placeholder itself, or one or two words (a nav label, a widget
-    /// name — the §218 failure shape).
+    /// name — the same failure shape).
     static func isWeak(_ title: String) -> Bool {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty || trimmed == ScreenshotTitle.placeholder { return true }

@@ -18,7 +18,7 @@ struct Composer: View {
     // `onHeight` was HERE and is deleted. It reported the content's
     // natural height so a hosting sheet could hug it, defaulted to a no-op,
     // and NO CALL SITE EVER PASSED IT — including the one embedded host there
-    // is. §581 then made this surface FILL rather than hug, so the reading had
+    // is. A later change then made this surface FILL rather than hug, so the reading had
     // nothing left to be for either. What it still cost was a
     // `.onGeometryChange` firing on every layout of the agent surface to hand
     // a number to nobody.
@@ -109,7 +109,7 @@ struct Composer: View {
     }
     @State private var turns: [ConvoTurn] = []
     /// Which settled answer the paper is showing — nil is the newest, which is
-    /// where every new answer puts it back. §581's roll is retired: one turn
+    /// where every new answer puts it back. The roll is retired: one turn
     /// on the paper, and this is the only way to another.
     @State private var browsing: Int?
     /// The question currently being answered — shown above the live answer
@@ -272,7 +272,7 @@ struct Composer: View {
         return typed.isEmpty ? nil : typed
     }
 
-    /// THE OPEN RISES INTO THE ANSWER'S OWN FRAME (PERF 2026-08-21, prd §434
+    /// THE OPEN RISES INTO THE ANSWER'S OWN FRAME (PERF 2026-08-21, an earlier
     /// ruling 3, reported:
     /// "for a split second it tries to launch the composer only and you see a
     /// greeting glitch on top of the composer before the brief shows").
@@ -352,7 +352,7 @@ struct Composer: View {
     private var isRecording: Bool { voice.isLive }
     private var hasDraft: Bool { !draft.trimmingCharacters(in: .whitespaces).isEmpty }
 
-    // MARK: - The ask panel's readings (restructured §577c)
+    // MARK: - The ask panel's readings (restructured)
     //
     // `askSurface` is DELETED. It was a second container holding a second copy
     // of the field, switched in when `asking` flipped — and that switch is
@@ -410,7 +410,7 @@ struct Composer: View {
             // what raises the keyboard to ask.
             // THE ✕ IS DELETED (2026-09-02). It and the chevron in
             // the control row both called `close()` — one surface, one verb,
-            // two controls, which is exactly the duplication §543 removed from
+            // two controls, which is exactly the duplication already removed from
             // the send row hours after shipping it. The chevron survives
             // because it is in the bottom-right thumb zone the whole floating
             // cluster was moved to (`AgentBar`'s 2026-08-07 corner ruling),
@@ -460,7 +460,7 @@ struct Composer: View {
         // it, which is what the tiles could not allow.
         VStack(alignment: .leading, spacing: 0) {
             // THE WAY BACK (2026-09-03, reported in capitals: "THERE IS NO WAY
-            // TO GO BACK TO THE APP"). §581 deleted the ✕ and the chevron as
+            // TO GO BACK TO THE APP"). An earlier change deleted the ✕ and the chevron as
             // duplicated exits and replaced them with a swipe — which was
             // written in a mockup caption and never built, so the risen agent
             // had NO exit at all and the app was a trap from the moment it
@@ -554,12 +554,12 @@ struct Composer: View {
         // cards a real floor to sit on. Opaque now too — the 0.97 was
         // letting the feed glow through a surface that claims to be a room.
         // THE BLUE — under the surface's own ground rather than
-        // THE BLUE GROUND IS GONE. §577 turned the whole surface
-        // `DS.tint` while a keyed ask was out, and §577b had already pulled it
+        // THE BLUE GROUND IS GONE. One change turned the whole surface
+        // `DS.tint` while a keyed ask was out, and a follow-up had already pulled it
         // back to the wait alone after the user's "we really went overkill with
         // all this blue". The terminal retires the last of it: the wait is a
         // white stopwatch on ink, so the ONE saturated block on this surface is
-        // the armed verb in the foot, which is §563's budget spent where it
+        // the armed verb in the foot, which is the colour budget spent where it
         // says something you can act on.
         .background(embedded ? Color.clear : DS.inkGround, in: bubbleShape)
         .clipShape(embedded ? AnyShape(Rectangle()) : AnyShape(bubbleShape))
@@ -617,7 +617,7 @@ struct Composer: View {
                 await Task.yield()
                 // THE HANDOFF GOES FIRST (2026-08-17, reported again: "it
                 // briefly opens the composer then switches to the brief").
-                // §386's fix hid the rest surface for the handoff window; it
+                // An earlier fix hid the rest surface for the handoff window; it
                 // did not shorten it, and this is what made that window long.
                 // Everything below — `computeSuggestions()` (measured ~700ms
                 // on a 12,000-row corpus, main-actor with no yield of its
@@ -648,7 +648,7 @@ struct Composer: View {
                 // be super fast when it opens too").
                 //
                 // The hold used to land on the ink rest surface, and the blue
-                // ask surface — the one §577 built, and the only thing on this
+                // ask surface — the one built for asking, and the only thing on this
                 // screen you can act on — needed a second tap on the field to
                 // reach. Two moments for one intention, the first of them a
                 // mostly-empty screen. The agent is raised to ASK, so it
@@ -722,7 +722,7 @@ struct Composer: View {
 
     /// ONE ANSWER ON THE PAPER, and history behind a control.
     ///
-    /// §581 made this a ROLL — every answer in one column, newest at the
+    /// An earlier pass made this a ROLL — every answer in one column, newest at the
     /// bottom, dated rules between them — and the device verdict was that "you
     /// can't tell what is history and what isn't" and "scrolling up is
     /// confusing to a user" (2026-09-03). Both are true and they are the same
@@ -780,13 +780,13 @@ struct Composer: View {
                 //
                 // Anchoring to the BOTTOM is a chat rule: in a thread the
                 // newest words are the last words, so the bottom is where you
-                // look. §581 kept it and then made it wrong twice over — the
+                // look. One pass kept it and then made it wrong twice over — the
                 // paper holds ONE turn rather than a growing thread, and that
                 // turn's FIRST SENTENCE is the answer, set at the display
                 // rung. Landing at the bottom scrolled the headline off the
                 // top and left you reading the tail beside the pager, which
                 // from the outside is an answer that is clipped and off
-                // screen. §288's document rule is not amended — it said a
+                // screen. The document rule is not amended — it said a
                 // document is read from its beginning, and this makes every
                 // answer one.
                 .defaultScrollAnchor(.top)
@@ -994,7 +994,7 @@ struct Composer: View {
             // you type" rather than "this is one more line of the reply".
             //
             // A container is the separation, and it is the ONE box on this
-            // surface. §578's slab is not coming back: that was a raised card
+            // surface. The old slab is not coming back: that was a raised card
             // behind the whole panel INCLUDING the keys, which is what made
             // "the boxes touching each other like an error". This is around
             // the field alone, which is the shape every other text input in
@@ -1010,7 +1010,7 @@ struct Composer: View {
             // full-bleed, so a lit key's fill survives only as a ring around
             // it — the dimming above makes the row read at a glance, and this
             // line is what makes it read with certainty. It also carries the
-            // GROUND, which is the disclosure §529 requires anyway, so it
+            // GROUND, which is the disclosure that is required anyway, so it
             // REPLACES the draft-gated note rather than joining it: one line,
             // always present, instead of a second one that appeared as you
             // typed. Drawn from `AskSubject` so the key and the words can
@@ -1065,7 +1065,7 @@ struct Composer: View {
     /// The transcript is read BEFORE the stop — `VoiceCapture.stop` clears it
     /// in a `defer` and returns nil under `keep: false`, so reading it
     /// afterwards gets an empty string and the dictation silently does
-    /// nothing (§581c's own near-miss, kept from recurring by being in one
+    /// nothing (a real near-miss, kept from recurring by being in one
     /// function rather than at each call site).
     ///
     /// The recognizer SETTLES first: the input ends and it gets up
@@ -1095,8 +1095,8 @@ struct Composer: View {
     /// magnifier say what they are without a word beside them.
     ///
     /// **Find is offered on the DEVICE alone**, because Bankr cannot search
-    /// your things and a Find key beside it would be the dead control §83
-    /// bans. It is also the one place two verbs are right where §529's
+    /// your things and a Find key beside it would be the dead control the honesty rule
+    /// bans. It is also the one place two verbs are right where the old
     /// Ask/Do pair was not: Ask reaches a model and Find provably reaches
     /// none, which is a difference somebody can act on.
     /// The foot's one key, drawn ONCE: the verb changes
@@ -1116,7 +1116,7 @@ struct Composer: View {
                             tone: .ink) { stopAsk() }
         } else if isRecording {
             // "STOP AND KEEP" IS GONE (2026-09-03, reported in capitals). The
-            // word `keep` promised the thing §581c just retired — filing what
+            // word `keep` promised the thing just retired — filing what
             // you said — and it survived the retirement because the label
             // lived in the foot while the behaviour lived in `commit`.
             //
@@ -1142,7 +1142,7 @@ struct Composer: View {
             // `-findProbe` alone. What is NOT lost is the engine: every
             // device answer is still grounded by `Retriever.rank` over your
             // own things, which is what the destination's own ground line
-            // says. What is lost is §215's separate promise that nothing was
+            // says. What is lost is the separate promise that nothing was
             // written and no model ran. One line brings the key back.
             return FootVerb(title: String(localized: "Ask"), tone: .tint) { commit() }
         } else {
@@ -1611,8 +1611,8 @@ struct Composer: View {
     /// user: "we could be using the extreme sizes b/c it's just a question…
     /// and bold", then "even using the blue and white motif").
     ///
-    /// §553/§559/§563 built a language out of one saturated block carrying one
-    /// act at the head rung, and §563 made a check of its budget: **the colour
+    /// Earlier passes built a language out of one saturated block carrying one
+    /// act at the head rung, and a later one made a check of its budget: **the colour
     /// is the only thing saying which one the room is for.** Everywhere else in
     /// the app that block is a tile. Here it is the whole surface, because here
     /// the act is the whole surface — there is nothing else on this screen to
@@ -1668,7 +1668,7 @@ struct Composer: View {
                 // placeholder never was.
                 // THE INVITATION IS THE CROWN AT REST — see
                 // `restingPanel`. `heading40` is the head rung, and this is
-                // the one place on the surface that earns it: §506 allows one
+                // the one place on the surface that earns it: the design allows one
                 // crown per surface and at rest there is nothing else here,
                 // the greeting having stepped down to the body rung in the
                 // same pass for exactly that reason.
@@ -1681,7 +1681,7 @@ struct Composer: View {
                 // write, which is the honest transition — it stops being the
                 // subject the instant you are.
                 // THE WORDS TAKE THE HEAD RUNG ON THE BLUE, and
-                // that AMENDS §575's ruling rather than reversing it. That one
+                // that AMENDS the shrink-on-focus ruling rather than reversing it. That one
                 // dropped the invitation to `body20` on focus, and its stated
                 // reason was a mismatch: "a 40pt invitation standing beside a
                 // 17pt caret reads as the field failing to match its own
@@ -1692,10 +1692,10 @@ struct Composer: View {
                 // the subject of the screen for as long as you are writing it.
                 //
                 // Everywhere else (the resting panel over a conversation, the
-                // non-embedded bubble) §575's shrink-on-focus is untouched.
+                // non-embedded bubble) the shrink-on-focus is untouched.
                 .placeholder(when: !hasDraft) {
                     // THE ONE SIZE CHANGE THAT EARNS ITSELF (2026-09-03).
-                    // §578 put the invitation at the display rung and kept it
+                    // An earlier change put the invitation at the display rung and kept it
                     // there in every state — right on an empty surface, where
                     // it is the only thing to look at, and wrong the moment
                     // there is a reply: a 64pt "Ask about this…" under a
@@ -1707,7 +1707,7 @@ struct Composer: View {
                     // not: it is a separate view inside `.placeholder(when:)`'s
                     // ZStack, so it costs the `UITextView` nothing, while
                     // changing `.dsText` on the field itself is a rebuild and
-                    // the §577c hang by a second route. The field's own rung
+                    // the hang by a second route. The field's own rung
                     // below is a constant for exactly that reason.
                     let answered = answering || !turns.isEmpty
                     Text(answered ? String(localized: "Ask about this…")
@@ -1800,7 +1800,7 @@ struct Composer: View {
             // which that's not what somebody wants if you're using her voice
             // question").
             //
-            // §581 gave the resting verb to Record on the reasoning that a
+            // An earlier change gave the resting verb to Record on the reasoning that a
             // voice note is a real thing that enters the corpus, which is true
             // and is the wrong answer HERE: you are standing on the ask
             // screen, with a destination lit and a question in mind, and

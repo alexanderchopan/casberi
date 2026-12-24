@@ -16,7 +16,7 @@ thread was not slow, it was DEADLOCKED, and the crash report names both halves.
     `UserDefaultObserver.userDefaultsDidChange` → `Update.enqueueAction` →
     `Update.begin` → `_MovableLockLock` → `__psynch_mutexwait`.
     It HOLDS `BridgeHealth.lock` (load-modify-save is one critical section,
-    prd §710) and inside it called `UserDefaults.standard.set` — which posts
+    by design) and inside it called `UserDefaults.standard.set` — which posts
     `didChangeNotification` SYNCHRONOUSLY, on the calling thread. Any app with
     an `@AppStorage` anywhere has SwiftUI's own observer on that notification,
     and the observer takes the update lock main is holding.

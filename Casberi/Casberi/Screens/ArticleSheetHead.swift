@@ -12,7 +12,7 @@ import SwiftUI
 ///
 /// **No picture, no well.** A 316pt box with only words at its foot read as
 /// a picture that failed to load (the user, on the mock), so a thing with no
-/// art starts at the publication line — the same give-way §772 rules for a
+/// art starts at the publication line — the same give-way ruled for a
 /// cover with nothing to fill its box. The decision is made from the RECORD
 /// before layout (stored pixels, a stored URL not known dead), never from a
 /// fetch, so the head cannot jump from one shape to the other while open.
@@ -179,7 +179,7 @@ struct ArticleSheetHead: View {
             HStack(spacing: DS.Space.s2) {
                 if let author {
                     // A byline carries no picture on any feed we read, so the
-                    // face is the name's first letter (§753's rule for a face
+                    // face is the name's first letter (the rule for a face
                     // with no picture).
                     Text(verbatim: String(author.prefix(1)).uppercased())
                         .dsText(.badgeInitial12)

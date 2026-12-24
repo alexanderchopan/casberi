@@ -67,7 +67,7 @@ let privacy = row("Privacy.com", ref: "privacy:txn:abc", title: "Netflix.com · 
                   merchant: "Netflix.com")
 eq("privacy.archetype", PurchaseStage.archetype(privacy)?.rawValue, "receipt")
 // A product is a watch by its KIND (Shopify and Deals, its two live
-// landers, were deleted in prd §1049; the archetype stays for the rows a
+// landers, were deleted; the archetype stays for the rows a
 // person captures and Open Food Facts' kept scans).
 let product = row("You", kind: "product",
                   title: "Cast iron pan, 26cm", price: 72, currency: "EUR",
@@ -115,7 +115,7 @@ eq("privacy.legacy.subject",
                              currency: "USD"))!.subject,
    "Netflix.com · $12.99")
 
-// 5 ── SETTLED vs AUTHORIZED (the §317 lesson). Absence says nothing — never
+// 5 ── SETTLED vs AUTHORIZED (the Apple Wallet room's lesson). Absence says nothing — never
 // "Settled" by default, which is the fake status the design law bans.
 eq("privacy.pending",
    PurchaseStage.reading(row("Privacy.com", ref: "privacy:txn:p", title: "Blue Bottle · $6.00",
@@ -170,7 +170,7 @@ ok("product.prov.silent", PurchaseStage.provenance(product) == nil)
 ok("food.prov.silent", PurchaseStage.provenance(food) == nil)
 ok("privacy.prov.silent", PurchaseStage.provenance(privacy) == nil)
 // The one that survives, naming an absence the sheet has no field for. (Gnosis
-// Pay's "never the merchant" sentence left with its seat, prd §1318.)
+// Pay's "never the merchant" sentence left with its seat.)
 ok("bitrefill.prov.code", PurchaseStage.provenance(bitrefill)?.contains("code") == true)
 // A refill has no code to explain, so it says nothing.
 ok("refill.prov.silent", PurchaseStage.provenance(refillRow) == nil)
@@ -279,12 +279,12 @@ mutate() {  # $1 = label, $2 = sed program
 mutate "fork reads the price instead of the ref" \
   's|if purchaseRefs.contains(where: ref.hasPrefix)|if row.priceValue != nil|'
 
-# An authorization reported as final — §317's own failure, one seat over.
+# An authorization reported as final — the Apple Wallet room's own failure, one seat over.
 mutate "an unmarked charge defaults to settled" \
   's|if tags.contains("Settled")  {|if true {|'
 
 # The merchant gets sliced out of the localized title instead of read from the
-# field — the §340 bug this whole file is shaped around.
+# field — the bug this whole file is shaped around.
 mutate "the merchant is sliced out of the title" \
   's|return merchant.isEmpty ? row.title.trimmingCharacters(in: .whitespaces) : merchant|return String(row.title.split(separator: "·").first ?? "")|'
 
@@ -334,7 +334,7 @@ deny "PurchaseStage reached for Thing directly — it takes primitives (Row)" '\
 # The two bridges this pass taught to stamp their merchant must keep doing it,
 # or the receipt silently falls back to the title on every row and nothing says
 # why. `transferCounterparty` is the ONE home for that fact (Apple Wallet has
-# used it since §317) — a second field would let one sheet disagree with itself.
+# already used it) — a second field would let one sheet disagree with itself.
 grep -qE 'thing\.transferCounterparty = ' "$ROOT/Casberi/Casberi/Model/BitrefillBridge.swift" \
   || { print -u2 "purchase-stage-selftest: drift — Bitrefill stopped stamping its merchant"; exit 1; }
 grep -qE 'thing\.transferCounterparty = name' "$ROOT/Casberi/Casberi/Model/PrivacyBridge.swift" \
@@ -350,18 +350,18 @@ for f in PrivacyBridge BitrefillBridge; do
 done
 
 # The sheet must actually draw it. A perfect `PurchaseStage` nothing renders is
-# the §311/§340 shape: the reading composes, and no screen shows it.
+# the unseen-reading shape: the reading composes, and no screen shows it.
 grep -qE 'PurchaseStageView\(thing:' "$ROOT/Casberi/Casberi/Screens/ThingSheetView.swift" \
   || { print -u2 "purchase-stage-selftest: drift — the sheet stopped drawing the purchase card"; exit 1; }
 # …and the spec table's `From` row is DELETED, so the stand-down
 # this guard protected has nothing left to protect.
 #
-# The history is worth keeping, because it is why §736 was right: the row said
+# The history is worth keeping, because it is why deleting the "From" row was right: the row said
 # "from a store you follow" over a deal that came from a feed publisher and
-# over a barcode a person scanned with their own hand, so §364 made it stand
-# down here. §573a then had to rewrite THIS guard when a sibling pass wrapped
+# over a barcode a person scanned with their own hand, so the Work sheet ruling made it stand
+# down here. A stale guard then had to rewrite THIS guard when a sibling pass wrapped
 # the expression. Four passes each added a conjunct saying "not on my sheet
-# either"; §736 read that as the answer — the dial already carried the door on
+# either"; the "From" row's deletion read that as the answer — the dial already carried the door on
 # every one of those sheets — and deleted the row instead of the fifth
 # conjunct.
 #
@@ -375,7 +375,7 @@ code = "\n".join(l for l in open(sys.argv[1], encoding="utf-8").read().splitline
 back = [n for n in ("hasFrom", "fromRow", "PlaceWords") if n in code]
 if back:
     print("purchase-stage-selftest: drift — the From row is back (%s)" % ", ".join(back))
-    print("  prd §736 deleted it from every sheet. A purchase sheet would say where")
+    print("  A later ruling deleted it from every sheet. A purchase sheet would say where")
     print('  this came from TWICE and differ — the row said "from a store you follow"')
     print("  over a barcode scan.")
     sys.exit(1)
@@ -383,7 +383,7 @@ FROMROW
 
 # The seller must reach the FEED row too. It was stamped by every product
 # bridge and drawn nowhere, which is half of what this pass was for. Shopify
-# and Deals shared the case until prd §1049; Open Food Facts' kept rows hold it.
+# and Deals shared the case until the categories ruling; Open Food Facts' kept rows hold it.
 grep -qE 'case "Open Food Facts":' "$ROOT/Casberi/Casberi/Screens/ShapedRows.swift" \
   || { print -u2 "purchase-stage-selftest: drift — the feed row stopped naming the seller"; exit 1; }
 

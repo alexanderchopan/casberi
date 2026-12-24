@@ -45,7 +45,7 @@ struct ArticleBody: View {
 
     @ViewBuilder private var liveBody: some View {
         let body = (thing.enrichedText ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        // THE DUPLICATE TEST (2026-09-08, prd §645 pass 1). `summaryBlock`
+        // THE DUPLICATE TEST (2026-09-08). `summaryBlock`
         // has carried this test since it shipped; the body never needed it
         // because the two sets could not overlap — only RSS and Substack
         // reached here, and `readableURL` skips a row whose summary is
@@ -64,17 +64,17 @@ struct ArticleBody: View {
                     ArticleListenButton(id: thing.id.uuidString, text: body)
                 }
                 // Defaults, unlike the generic branch: on an article the body
-                // IS the thing (§366's own test), so it is set at `reading20`
+                // IS the thing (the note sheet's own test), so it is set at `reading20`
                 // in primary ink rather than as a footnote under a fact.
                 // `markdown: false` — this is scraped prose, and nobody wrote
                 // it as markdown. `paragraphed` breaks a body that arrived as
-                // one run every three or four sentences (prd §645 amendment
+                // one run every three or four sentences (the drawn-words ruling, amendment
                 // 4); one the page already paragraphed is drawn as the page
                 // had it. `foldable: false` keeps what this view always did:
                 // as ONE block the body could never fold, and an article you
-                // opened to read is not §366's note with a "Read the rest".
+                // opened to read is not a note with a "Read the rest".
                 // `headings: true` — the page's own `<h2>`/`<h3>`, stored as
-                // `# …` lines by the parse (§645 amendment 7), are the one
+                // `# …` lines by the parse, are the one
                 // marker scraped prose takes.
                 NoteProse(text: ReadableBody.paragraphed(body),
                           foldable: false,
@@ -148,7 +148,7 @@ struct ArticleBody: View {
 /// every article would push out a real one. It is also conditional on
 /// something no verb in that file consults (whether a body actually landed),
 /// so a disc there would be present-and-dead on every story the fetch missed,
-/// which is exactly what §83 forbids. It sits on the body instead, where it
+/// which is exactly what the honesty rule forbids. It sits on the body instead, where it
 /// can only exist when there is something to read.
 /// Takes an ID and a STRING, never the `Thing` — the type is the guard.
 /// A `View` storing a model has to guard its own body against a tombstone

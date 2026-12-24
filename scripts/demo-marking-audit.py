@@ -2,13 +2,13 @@
 """Demo marking audit.
 
 WHY THIS EXISTS. Reported by the user: *"i had a user land on demo and not
-realize"* — after the capsule had been restyled four times (§662f blue with a
-pulse, §679 amber glass, §783 a flat dot, §813 new words). §864 answered with
+realize"* — after the capsule had been restyled four times (blue with a
+pulse, amber glass, a flat dot, new words). The next answer was
 a second marking at the head of the All feed (`DemoLead`) and a capsule that
-stood down under it; §919 made the capsule a big blue pill carrying the same
-fact and the same Exit, and §946 deleted the lead as the demo said twice
+stood down under it; a later change made the capsule a big blue pill carrying the same
+fact and the same Exit, and the next one deleted the lead as the demo said twice
 (user: "we also have this, so why not just use this"). The first-launch cover
-says it in words since §1083.
+says it in words now.
 
 That shape has four ways to quietly stop being true, and none of them breaks
 a build, moves a pixel on the screen a screenshot sweep opens, or shows up in
@@ -20,7 +20,7 @@ one call: it waits for the fade, deletes in one transaction, resets the source
 and tag and lands on Accounts. A second copy written at a new door
 would look right and drop one of those.
 
-TWO · **ONE MARKING, AND IT NEVER STANDS DOWN.** §83's price for the demo is a
+TWO · **ONE MARKING, AND IT NEVER STANDS DOWN.** The honesty rule's price for the demo is a
 marking that is CONTINUOUS. While the lead existed the pill hid under it, and
 the flag that hid it had to come from the viewport — `onAppear` in a `List`
 tracks cell recycling, so the first cut left the demo with NO marking for most
@@ -30,7 +30,7 @@ so its `.opacity(` may read only its own entrance (`settled`), and neither
 (a feature deleted from the surface is deleted from the model).
 
 THREE · **THE COVER BEGINS NO DEMO AND PROMISES NONE (amending
-§1083).** The cover said "Here's a demo." and began one for every new person;
+the words on the cover).** The cover said "Here's a demo." and began one for every new person;
 a tester found that demo "too crowded" and could not say what the app was
 for. The cover now lifts into the person's own empty Feed. A cover that calls
 `DemoMode.begin(`, or draws a sentence with the word in it, fails this: the
@@ -40,7 +40,7 @@ so `pourIfNeeded` is allowed.)
 
 FOUR · **THE MARKING ANSWERS THE CAPTURE DOOR, THROUGH ONE DEFINITION.**
 `-hideDemoBanner YES` (2026-09-08) takes the demo's marking out of an App Store
-still or preview, because §83's price is owed to a real user and not to a
+still or preview, because the honesty rule's price is owed to a real user and not to a
 capture. `DemoCapture.hidesMarking` is the one definition; the shell reads it
 to mount the pill, and nothing else reads the raw key — two spellings of one
 DEBUG door drift apart, and the half that drifts is the half nobody
@@ -55,7 +55,7 @@ WHAT THIS DELIBERATELY DOES NOT CHECK, so it stays honest about its reach:
   · The letters' timing against `autoLift`. Both are constants in one file
     and the fall is CoreAnimation — nothing here can measure a frame, and
     `measure-motion-by-recording-frames` is the rule for that question.
-  · Whether the capsule's own words are right. §813 is that ruling, and the
+  · Whether the capsule's own words are right. That is a ruling of its own, and the
     strings live in the catalog where `setup-copy-audit.py` reads them.
 """
 
@@ -68,7 +68,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BANNER = "Casberi/Casberi/Screens/DemoBanner.swift"
 COVER = "Casberi/Casberi/Screens/IntroCover.swift"
 MODE = "Casberi/Casberi/Model/DemoMode.swift"
-# The mark is a layer of `RootShell` since prd §919 (an overlay beside the
+# The mark is a layer of `RootShell` now (an overlay beside the
 # seat, so a pushed screen carries it); it was `MainSurface`'s top inset.
 SURFACE = "Casberi/Casberi/Shell/RootShell.swift"
 FEED = "Casberi/Casberi/Screens/FeedScreen.swift"
@@ -180,9 +180,9 @@ def audit(root: Path):
             findings.append(
                 f"the pill's opacity reads more than its entrance "
                 f"(`.opacity({m.group(1).strip()})` in {BANNER}). There is no "
-                "second marking for it to yield to since §946, so anything it "
+                "second marking for it to yield to now, so anything it "
                 "stands down for is a screen of the demo with NO marking — "
-                "the continuous marking §83 charges the demo for."
+                "the continuous marking the honesty rule charges the demo for."
             )
     if re.search(r"\.allowsHitTesting\(|\.accessibilityHidden\(\s*(?!true)", banner):
         findings.append(
@@ -235,7 +235,7 @@ def audit(root: Path):
     if "DemoMode.begin(" in cover:
         findings.append(
             f"{COVER} calls `DemoMode.begin(` — the first-launch cover begins "
-            "no demo since §1741 (a tester found the demo after it \"too "
+            "no demo now (a tester found the demo after it \"too "
             "crowded\" and could not say what the app was for). A person who "
             "never asked for a demo must not land in one."
         )

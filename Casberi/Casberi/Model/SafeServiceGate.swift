@@ -65,7 +65,7 @@ enum SafeServiceGate {
         return saved
     }())
 
-    // MARK: - The key (prd §789's capacity half)
+    // MARK: - The key (the capacity half)
 
     /// Safe's API key — a JWT made at developer.safe.global with no IP and no
     /// domain restriction, because a phone has neither: those fields match a
@@ -110,7 +110,7 @@ enum SafeServiceGate {
     }
 
     /// The `Authorization` value, or nil when there is no key — so no header
-    /// is sent at all rather than a `Bearer ` with nothing after it. §789
+    /// is sent at all rather than a `Bearer ` with nothing after it. It was
     /// measured that a bogus bearer changes nothing, which makes a malformed
     /// one indistinguishable from none; sending one would only turn a 401 we
     /// could diagnose into a quota refusal we could not.

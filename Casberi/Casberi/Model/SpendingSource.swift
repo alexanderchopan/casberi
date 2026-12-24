@@ -18,7 +18,7 @@ final class SpendingReading {
     private(set) var read = false
     /// **THE TILE'S READING:** the same charges over the picked
     /// window, with the recurring half told apart. Home keeps `reading`, the
-    /// month with nothing split, as §1201 drew it.
+    /// month with nothing split, as it was first drawn.
     private(set) var page = Spending.Reading(total: 0, earlier: nil, places: [])
     /// The window the tile stands on; Month until picked.
     private(set) var window: Spending.Window = .month
@@ -459,7 +459,7 @@ enum SpendingSource {
     }
 
     /// When a wallet of yours sent and the row carries no fee: landed before
-    /// prd §1476 kept it, or never priced. The Fees row says "from <day>"
+    /// the fee was kept, or never priced. The Fees row says "from <day>"
     /// while a window holds one of these.
     static func unpricedSends(_ moves: [Spending.Move], followed own: Set<String>) -> [Date] {
         moves.compactMap { m in

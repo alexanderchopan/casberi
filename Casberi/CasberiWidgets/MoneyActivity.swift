@@ -4,7 +4,7 @@ import SwiftUI
 import ActivityKit
 
 /// A record still in the machine, on the lock screen and in the Dynamic Island
-/// (prd §369 amendment, 2026-08-16). See `MoneyActivityAttributes` for the
+/// (2026-08-16). See `MoneyActivityAttributes` for the
 /// three rulings behind it — in particular why there is no figure anywhere in
 /// this view, and why the age is never hidden.
 struct MoneyActivity: Widget {

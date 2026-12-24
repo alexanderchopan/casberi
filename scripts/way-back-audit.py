@@ -45,8 +45,8 @@ SOURCES = [ROOT / "Casberi/Casberi", ROOT / "Casberi/Shared",
 
 # File name → the control that replaces the swipe.
 ALLOWED = {
-    # The exported private key exists nowhere else while it is shown (prd
-    # §1493): "I saved it" and "Remove the key" are the way out.
+    # The exported private key exists nowhere else while it is shown:
+    # "I saved it" and "Remove the key" are the way out.
     "MoveExportKey.swift": "I saved it · Remove the key",
     # A page's ask in Casberi's browser (connect, sign, a transaction) is
     # answered, never swiped away unanswered.

@@ -22,7 +22,7 @@ extension FeedScreen {
         return (tiles, rest)
     }
 
-    /// THE MEDIA ROOM'S GRID (built §1055): every row with a
+    /// THE MEDIA ROOM'S GRID (built): every row with a
     /// picture is a square tile — a photo, a screenshot, a video's or an
     /// album's art — and a row with none stays a row, because a tile promises
     /// a picture. `previewImageData` is tested last: it is

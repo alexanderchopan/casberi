@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""App-icon variant audit (amended by §1639).
+"""App-icon variant audit (amended).
 
-**Since §1639 (2026-11-01) the light variant IS the dark art, on purpose.** The
+**Since 2026-11-01 the light variant IS the dark art, on purpose.** The
 arm on a white tile was mostly empty space (user: "i do NOT think the logo looks
 good with white background"), and the black tile is what makes the icon
 findable (docs/brand.md section 4). So the light file must now be a byte copy of
-the dark one, every ground is dark, and the white tile §869 introduced is the
-defect. What follows is §869's history, kept because its lesson stands: the
+the dark one, every ground is dark, and the white tile introduced earlier is the
+defect. What follows is the history of the white tile, kept because its lesson stands: the
 home screen is outside every other check, so a wrong variant is caught here or
 nowhere.
 
@@ -36,7 +36,7 @@ The rules, from design/app-icon/README.md:
      design/app-icon/tentacle.py writes all three from one mask.
   7. The website's `icons/casberi-app-icon.png` is the in-app icon, byte for
      byte. It is the picture a wallet draws over every WalletConnect request
-     (`WalletConnectBridge`'s metadata), and it sat on the arm §1708 retired
+     (`WalletConnectBridge`'s metadata), and it sat on the retired arm
      for three weeks because no check compared it with the app (user,
      2026-11-27: "why does our wallet connect stuff show our old logo").
 
@@ -181,7 +181,7 @@ def audit(iconset, side=SIDE):
     if blobs["light"] != blobs["dark"]:
         findings.append(
             f"light ({declared['light']}) is not a copy of dark ({declared['dark']}) — "
-            f"§1639 keeps the black tile in the default appearance too")
+            f"the ruling keeps the black tile in the default appearance too")
     for other in ("light", "dark"):
         if blobs["tinted"] == blobs[other]:
             findings.append(
@@ -196,7 +196,7 @@ def audit(iconset, side=SIDE):
     for lum, ground in grounds.items():
         if sum(ground) / 3.0 > 128:
             findings.append(
-                f"{lum}: ground is {ground}, which is light — §1639 retired the "
+                f"{lum}: ground is {ground}, which is light — the ruling retired the "
                 f"white tile; the arm on white is mostly empty space")
 
     # 5. tinted is greyscale
@@ -288,8 +288,8 @@ def self_test():
 
     cases = []
     cases.append(("passes a correct iconset", False, lambda t: build(t, good)))
-    # the white tile §869 introduced is now the defect.
-    cases.append(("flags  a light variant on a white tile (retired by §1639)", True,
+    # the white tile introduced earlier is now the defect.
+    cases.append(("flags  a light variant on a white tile (retired)", True,
                   lambda t: build(t, {**good, "light": art(WHITE, PINK)})))
     cases.append(("flags  a light variant drawn apart from dark", True,
                   lambda t: build(t, {**good, "light": art(BLACK, (250, 250, 250))})))

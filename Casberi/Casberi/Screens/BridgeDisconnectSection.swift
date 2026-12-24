@@ -83,9 +83,9 @@ struct BridgeDisconnectSection: View {
     }
 
     /// Whether this bridge has actually dropped anything in the feed. A
-    /// balance-only seat (every exchange, §484's rowless nine) lands no
+    /// balance-only seat (every exchange, the rowless nine) lands no
     /// `Thing` at all, so offering "Remove its things too" there is a control
-    /// that does nothing — the §83 ban, in a dialog. Counted at TAP time, not
+    /// that does nothing — the dead-control ban, in a dialog. Counted at TAP time, not
     /// at render: this is a `fetchCount` over the corpus and a setup screen
     /// re-renders on every keystroke.
     private func landedAnything() -> Bool {

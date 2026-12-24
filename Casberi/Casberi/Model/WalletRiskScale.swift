@@ -116,7 +116,7 @@ enum WalletRiskScale {
     }
 
     /// What a lending position can bear, short enough to ride a Positions row
-    /// (prd §1090's sentence, cut down by §1107): "can fall 24%", the price
+    /// (one sentence, cut down): "can fall 24%", the price
     /// move against its debt that its health factor allows, rounded down. Nil
     /// for a perp, which states its own distance, and at the edge, where there
     /// is nothing left to fall.

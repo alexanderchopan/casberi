@@ -9,7 +9,7 @@ import SwiftData
 /// says whether this account has it (`is_pro`) — so a free account signs in,
 /// is told plainly what it can and cannot do, and the seat is NOT registered.
 /// Registering it would put a room in the catalog that can never fill, which is
-/// the §83 dead control wearing a green checkmark. The token is kept either
+/// the dead control wearing a green checkmark. The token is kept either
 /// way, so the day somebody subscribes it simply starts working.
 struct CardPointersScreen: View {
     @Environment(BridgeStore.self) private var store
@@ -195,7 +195,7 @@ struct CardPointersScreen: View {
 
     /// The ONE door with no row to carry a `url:` — the automatic trip out the
     /// moment a code is minted. It raises the page's own presentation directly
-    /// (prd §653's `AccountPageSheet.web`, the same destination
+    /// (`AccountPageSheet.web`, the same destination
     /// `AccountPage.doorAction` reaches) rather than this screen's `openURL`,
     /// which resolves above the page and would background the app. Mac keeps
     /// the system action, as `doorAction` does there.

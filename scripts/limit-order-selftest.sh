@@ -42,7 +42,7 @@ grep -q 'let sent = try await privateCalls(calls, on: net, reason: reason, stage
 awk '/service: "Your account"/,/throughTor/' Casberi/Casberi/Model/NetworkReach.swift | grep -q '"api.cow.fi"' \
   || { echo "✗ api.cow.fi is not declared under Your account"; exit 1; }
 # The sentence ends "now." at rest, whole and signable, until a price is
-# picked (retiring §1673 item 2's "Pick when"); a price places a
+# picked (retiring "Pick when"); a price places a
 # CoW order.
 grep -q 'return whenFor == limitPair ? (whenPick ?? .now) : .now' "$MOVE" \
   || { echo "✗ \"when\" no longer answers Now at rest"; exit 1; }

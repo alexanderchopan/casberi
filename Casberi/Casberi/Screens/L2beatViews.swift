@@ -3,7 +3,7 @@ import SwiftUI
 // The shared pieces every L2BEAT surface draws.
 //
 // THE STRIP IS FIVE CELLS AND ALWAYS FIVE. Measured 2026-08-21, all 105 projects L2BEAT
-// lists carry all five risks — so unlike §419's ratings bar, which had to be gated behind a
+// lists carry all five risks — so unlike Walletbeat's ratings bar, which had to be gated behind a
 // coverage test because most wallets were barely examined, this shape is honest for every
 // chain with no gate in front of it. What it must never do is REDISTRIBUTE: a proportional
 // bar of five findings would make a chain with one bad risk and a chain with five bad risks
@@ -58,7 +58,7 @@ struct L2beatStrip: View {
 /// and every strip in the app pays off.
 ///
 /// A pick HANDS BACK THE AXIS and does nothing itself, so the card can scroll to the row it
-/// names without this view knowing a scroll exists. `onPick` is optional and that is §83,
+/// names without this view knowing a scroll exists. `onPick` is optional and that is the honesty rule,
 /// not laziness: the thing sheet embeds this card inside a scroll it does not own, so there
 /// is nothing there for a tap to drive — and a cell that looks tappable and isn't is the
 /// dead control this app bans. Absent a handler this is a legend, drawn identically.
@@ -118,7 +118,7 @@ struct L2beatStripKey: View {
 
 /// L2BEAT's own stage, as a word.
 ///
-/// THEIR COMPOSITE, CITED AND NEVER COMPUTED — and the reason §419's "invent no composite"
+/// THEIR COMPOSITE, CITED AND NEVER COMPUTED — and the reason the "invent no composite"
 /// rule costs nothing here. The rung's own word leads; a chain L2BEAT does not place on the
 /// ladder says so rather than being shown as a zero, because "not staged" and "Stage 0" are
 /// different claims and only one of them is a rung.

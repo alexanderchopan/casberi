@@ -3,7 +3,7 @@ import SwiftData
 
 /// Apple Wallet's READING half (2026-08-06) — landed rows turned into
 /// the plain values `AppleWalletRoom` judges. The room head this once composed
-/// is deleted with its model (2026-10-01; no view had drawn it since §749/§751);
+/// is deleted with its model (2026-10-01; no view had drawn it since rows went bare and the chart heads were unified);
 /// `spends` stays because the bridge's price-rise and silence rows and the
 /// Today brief's spend bars read through it.
 ///
@@ -24,7 +24,7 @@ import SwiftData
 ///
 /// Every fact is already on the device: rows the bridge landed, plus the
 /// balance and `nextPaymentDueDate` snapshots `AppleWalletBridge` keeps behind
-/// §216's ten-minute window. No request, no new `Thing` field, no CloudKit
+/// the ten-minute window. No request, no new `Thing` field, no CloudKit
 /// deploy — `CloudflareRunwaySource`'s contract, for its reason: a head that
 /// costs a call is a head that can fail, and a room's lede must not be able to
 /// fail differently from the rows beneath it.

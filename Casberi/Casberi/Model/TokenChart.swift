@@ -135,7 +135,7 @@ struct TokenChart {
     /// that it "refetches per range", which is a refetch on a CHIP TAP, not on
     /// a clock.
     ///
-    /// §83 forbids a stale number wearing a fresh face, and the app already
+    /// The honesty rule forbids a stale number wearing a fresh face, and the app already
     /// speaks this grammar elsewhere — the wallet stamps "as of Xh ago" on
     /// last-known holdings rather than letting them read as current. This is
     /// the same sentence, on the surface that needed it most.

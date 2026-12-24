@@ -11,7 +11,7 @@ import Foundation
 /// **The seat requires CardPointers+ and says so before the tap.** Measured
 /// 2026-08-20 against a free account: all five tools answer `-32001`, so a
 /// free account can sign in and read nothing at all. That is stated on the
-/// tile rather than discovered after a sign-in hop, or it is the §83 dead
+/// tile rather than discovered after a sign-in hop, or it is a dead
 /// control — a button that completes successfully and then produces a room
 /// which can never fill.
 ///
@@ -174,8 +174,8 @@ import SwiftData
 
 /// Landing offers as things.
 ///
-/// **§216 decides what lands.** A CARD is state — twelve cards landing as
-/// twelve rows is the §223 count-as-a-thing failure — so cards never land;
+/// **State or event decides what lands.** A CARD is state — twelve cards landing as
+/// twelve rows is the count-as-a-thing failure — so cards never land;
 /// they are read only to name the card an offer sits on. An OFFER is a thing,
 /// and it is the one with a clock: its expiry becomes `dueAt`, which is what
 /// makes `NotifySweep`'s generic `deadlineNear`, the "Needs you" widget runway
@@ -235,7 +235,7 @@ enum CardPointersIngest {
     }
 
     /// The card LEADS the title, the Trello/Linear rule: it is the context that
-    /// makes the rest of the line legible, and — the §303 clamp ruling —
+    /// makes the rest of the line legible, and — the clamp ruling —
     /// `titleLine` cuts at 80, so anything that trails can be eaten.
     static func title(for offer: CardPointers.Offer) -> String {
         guard let card = offer.card, !card.isEmpty else { return offer.merchant }
@@ -250,7 +250,7 @@ enum CardPointersIngest {
     /// goes on claiming a deadline and reaches the lock screen through
     /// machinery that has no idea it is over.
     ///
-    /// **And it is MARKED, since §487.** Clearing the date alone left three
+    /// **And it is MARKED now.** Clearing the date alone left three
     /// different things wearing one appearance: an offer with genuinely no end
     /// date, one somebody snoozed, and one already redeemed all landed as a
     /// dateless row, so the room listed spent coupons among the live ones and

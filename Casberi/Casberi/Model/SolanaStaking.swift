@@ -5,7 +5,7 @@ import Foundation
 /// in the wallet's own token balance, so every existing read (Alchemy's
 /// Portfolio endpoint, the treemap, the combined total) is blind to it. A
 /// wallet with 32 SOL delegated reads as holding none of it — the same
-/// understatement §77 already treats as a honesty failure for the combined
+/// understatement the combined view already treats as a honesty failure for the combined
 /// number, just on the Solana side instead of the EVM one (a beacon-chain
 /// ETH validator has the identical shape and is a separate, harder gap —
 /// see `WalletDeFi`'s doc header for the EVM equivalent, unbuilt).

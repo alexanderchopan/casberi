@@ -47,15 +47,14 @@ struct SaveThingIntent: AppIntent {
         let container = try SharedStore.extensionContainer()
         let context = ModelContext(container)
         context.insert(thing)
-        if thing.kind == .link { ZkMoneyClaims.commit(thing) }   // prd §1384
+        if thing.kind == .link { ZkMoneyClaims.commit(thing) }
         try context.save()
         SpotlightIndex.index([thing])
         return .result(dialog: "Saved. It's in your feed.")
     }
 }
 
-/// What Siri and Shortcuts SHOW for the things you have with someone (prd
-/// §282, 2026-08-02; `ThingsWithContactIntent`) — the matched things
+/// What Siri and Shortcuts SHOW for the things you have with someone (2026-08-02; `ThingsWithContactIntent`) — the matched things
 /// as rows, instead of the titles glued into one spoken paragraph.
 ///
 /// Plain values, never `Thing`s: a snippet view is rendered by the system, in

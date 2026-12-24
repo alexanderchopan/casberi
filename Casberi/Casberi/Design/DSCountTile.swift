@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// The tiles' own grammar (`DSScopeTiles`): the pick fills in tint with white
 /// ink, an unpicked count draws no fill (a box of grey squares is the plate
-/// §782 deleted), a count that wants you says so in its WORD's tone, never a
+/// the no-plates rule deleted), a count that wants you says so in its WORD's tone, never a
 /// dot, and a zero is quieter than a figure. Becoming the pick crossfades on
 /// the template's own clock.
 struct DSCountTile: View {
@@ -86,7 +86,7 @@ struct DSCountTile: View {
     @Environment(\.dsCountCellHeight) private var cellHeight
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// EVERY COUNT ROLLS TO ITS VALUE (closing §1199's "Settings'
+    /// EVERY COUNT ROLLS TO ITS VALUE (closing "Settings'
     /// counts do not roll yet"): the crown's roll, keyed on the count itself so
     /// a store landing late rolls whether or not its caller animated. Under
     /// Reduce Motion the digits change in place.
@@ -311,8 +311,7 @@ struct DSCountGrid<Content: View>: View {
     let items: Int
     /// Across: two (Settings, Markets), three for Security's nine.
     var columns: Int = 2
-    /// Inside a box that is already a well (the Wallet's Security, prd
-    /// §1221): the grid alone, never a well inside a well.
+    /// Inside a box that is already a well (the Wallet's Security): the grid alone, never a well inside a well.
     var bare = false
     @ViewBuilder let content: Content
 

@@ -2,7 +2,7 @@ import Foundation
 
 /// **GAS IN USDC ON ETHEREUM, THROUGH PIMLICO.** Circle's
 /// paymaster on Ethereum is for EntryPoint v0.8, and the account's Safe
-/// module is v0.7 (prd §2074's EntryPoint decision), so Ethereum's fee comes
+/// module is v0.7 (the EntryPoint decision), so Ethereum's fee comes
 /// from USDC through Pimlico's ERC-20 paymaster instead: keyless on its
 /// public endpoint, measured 2026-12-05.
 ///

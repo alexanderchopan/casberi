@@ -12,7 +12,7 @@ import Foundation
 /// the Testnets category on 2026-11-25), so what is left is the door
 /// below: every connected seat's empty room.
 enum LiveRoomSources {
-    /// **EVERY CONNECTED SEAT HAS A ROOM, EMPTY OR NOT (§998
+    /// **EVERY CONNECTED SEAT HAS A ROOM, EMPTY OR NOT (an earlier rule,
     /// widened).** The room is where an app's settings live (its door beside
     /// the name), and Apps draws a connected row as a status with no
     /// way in — so a seat that had landed nothing yet (Apple Health with no

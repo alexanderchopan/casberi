@@ -46,7 +46,7 @@ extension FeedScreen {
             // App Store Connect, 2026-08-06 — its own shape for ONE row type:
             // a customer review is somebody else's words about your work, and
             // `.plain` drew it as an 80-character title with the text stored
-            // and never rendered (the §313 X finding, one room over). Verdicts
+            // and never rendered (the X finding, one room over). Verdicts
             // and builds keep the band — they are one-line facts, and giving
             // them a card would spend the room's emphasis on the rows that
             // need it least.
@@ -56,11 +56,11 @@ extension FeedScreen {
             // here, so they fell to `.plain` and drew the band's generic
             // sentence row — in rooms whose every row is a transfer, with the
             // amount and the direction already stamped on it
-            // (`transferAmount`/`transferDirection`, since prd §369 and §397)
+            // (`transferAmount`/`transferDirection`)
             // and `BandRow.moneyColumn` already built to read exactly that
             // pair. So the figure sat inside an 80-character sentence, and a
             // column of moves scanned as a column of prose where the wallet
-            // room beside them has scanned as a ledger since §158.
+            // room beside them has scanned as a ledger for a long time.
             //
             // `.ledger` rather than `.wallet`: that shape carries the wallet
             // room's whole apparatus — its section switcher, its crown, its
@@ -79,7 +79,7 @@ extension FeedScreen {
             // strip can never match and the row would print the amount twice,
             // in two units. Its honest column is the fiat one, which means
             // teaching the money column to prefer `priceValue`/`priceCurrency`
-            // for a real ISO currency; that changes what §374's mask reads
+            // for a real ISO currency; that changes what the hide-balances mask reads
             // (the trailing SYMBOL of `transferAmount`) and belongs in its own
             // pass rather than riding this one.
             //

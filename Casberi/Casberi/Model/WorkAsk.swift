@@ -18,7 +18,7 @@ import Foundation
 ///
 /// **A week, then it goes.** Nothing tells the app an ask was dealt with, so
 /// it stands for seven days from when it landed. Past that, a row still
-/// sitting in the list is history, and calling it "now" would be the §83 fake
+/// sitting in the list is history, and calling it "now" would be the fake
 /// status.
 ///
 /// Foundation-only: `scripts/work-ask-selftest.sh` compiles this file and

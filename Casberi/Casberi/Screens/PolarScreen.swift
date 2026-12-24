@@ -103,9 +103,9 @@ struct PolarScreen: View {
             // The four scopes ARE the read-only promise (Stripe's own
             // reasoning) — a token minted with only these physically
             // cannot refund, cancel, or create anything. Orders joined
-            // them in §537; a token minted before that has three, which
+            // them with sales; a token minted before that has three, which
             // costs the sales half and nothing else (see `PolarFetch.orders`).
-            // Metrics joined in §851, for the reason Orders joined in §537: the
+            // Metrics joined later, for the reason Orders joined: the
             // bridge already calls `/v1/metrics/`, whose spec says
             // "**Scopes**: metrics:read", and `PolarFetch.metrics` swallows the
             // 403 — so the room head's MRR and the seat's "$N/mo recurring"

@@ -1,8 +1,8 @@
 import Foundation
 
-/// Which face the All feed's cover wears (prd §389 amendment, 2026-08-16).
+/// Which face the All feed's cover wears (an amendment, 2026-08-16).
 ///
-/// §389 shipped the cover with two faces — a picture, or the words — and the
+/// The first version shipped the cover with two faces — a picture, or the words — and the
 /// words face is thin for exactly the things least likely to have a picture: a
 /// reminder, a calendar event, a wallet transfer, a work item. The user's
 /// ruling on seeing it: *"we should still show it but in a nice card somehow"*,
@@ -16,7 +16,7 @@ import Foundation
 /// that one object, which is the whole of the user's "isn't everywhere".
 ///
 /// **PURE, and separated from the gathering so it can be tested** —
-/// the widget's old day-lead ladder's shape exactly (deleted in §877), and for the same reason: the ladder is
+/// the widget's old day-lead ladder's shape exactly (since deleted), and for the same reason: the ladder is
 /// the part that goes silently wrong (a money arrival drawn as the words face
 /// renders perfectly and says far less than it could), while the gathering
 /// needs `@MainActor` and a `Thing`.
@@ -49,7 +49,7 @@ enum FeedLedeFace {
         /// both, and what the figure says is what the row is FOR.
         case money
         /// The thing carries a deadline, so the countdown leads and the title
-        /// sits under it — §35's rule that a perishable shows its countdown
+        /// sits under it — the rule that a perishable shows its countdown
         /// everywhere, applied to the one surface big enough to lead with it.
         case clock
         /// Title and excerpt on the source's ground. The floor of the ladder,
@@ -60,7 +60,7 @@ enum FeedLedeFace {
 
         /// Whether the body ladder draws under this face's statement.
         /// A face that is a picture, or that draws its one rung itself,
-        /// passes none — §734's reason: the picture is the object, and a
+        /// passes none — the reason: the picture is the object, and a
         /// shelf under it would clip.
         var takesLadder: Bool {
             switch self {

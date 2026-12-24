@@ -59,7 +59,7 @@ struct CardSpendSeatTests {
 
     /// The demo pours this room too, and a seeded row that the head declines
     /// would leave the one surface anyone can see without an account showing a
-    /// card seat with no card (§368's miss, which had left `demo:etherfi:<n>`
+    /// card seat with no card (an earlier miss, which had left `demo:etherfi:<n>`
     /// matching neither this prefix nor `PurchaseStage.purchaseRefs`).
     @Test func theDemoSeedsRealSpendRefs() {
         let thing = Self.row(source: EtherFiCash.source, ref: "etherficash:spend:demo0")

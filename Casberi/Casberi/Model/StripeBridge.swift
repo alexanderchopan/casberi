@@ -279,7 +279,7 @@ enum StripeSilence {
 /// prepaid quota** — nothing here is "running out of credits", and the copy
 /// says "payout runway" on purpose rather than borrowing OpenRouter's
 /// language for a completely different kind of number. Conflating the two
-/// would be exactly the §83 fake-status problem this codebase names
+/// would be exactly the fake-status problem this codebase names
 /// everywhere else: a balance reading near zero and a service about to stop
 /// answering questions are not the same fact wearing different words.
 ///
@@ -667,13 +667,13 @@ enum StripeShape {
         /// three of them that is not enough to know how it went — won and
         /// lost are both "Dispute", a payout that failed and one that paid
         /// are both "Payout". Until now the direction lived only inside the
-        /// localized title, which is exactly the trap prd §340 documented for
+        /// localized title, which is exactly the trap documented for
         /// Cursor: read it back and a device that changed language reports
         /// every past loss as a win.
         ///
         /// So it is landed as a tag, in English, never localized — Cursor's
         /// `facetTag` precedent — which `WorkStage` reads and which doubles
-        /// as a §308 facet ("stripe disputes lost").
+        /// as a facet ("stripe disputes lost").
         var facets: [String] = []
         /// The amount, in the currency's own minor units, and its ISO code —
         /// kept so the row can carry a real number (see `StripeMoney.value`).
@@ -722,8 +722,8 @@ enum StripeShape {
         return GitHubEventShape.clamp(text)
     }
 
-    /// WHO an invoice is for, off the invoice's own denormalised fields (prd
-    /// §912): `customer_name`, else `customer_email`. Both ride the invoice
+    /// WHO an invoice is for, off the invoice's own denormalised fields:
+    /// `customer_name`, else `customer_email`. Both ride the invoice
     /// object itself — no customer read — which is what the subscription
     /// event below lacks. nil when Stripe filled neither.
     private static func invoiceCustomer(_ payload: [String: Any]) -> String? {
@@ -800,7 +800,7 @@ enum StripeShape {
             }
             let (minor, code) = amount(payload)
             var closedTitle = "\(verb) · \(money(payload))"
-            if let reason = disputeReason(payload) { closedTitle += " · \(reason)" }   // prd §912
+            if let reason = disputeReason(payload) { closedTitle += " · \(reason)" }
             return Shaped(title: closedTitle,
                           url: url,
                           tag: "Dispute", when: when, dueAt: nil,
@@ -879,7 +879,7 @@ enum StripeShape {
             // doesn't exist, and the money at stake is what's still owed.
             let retry = StripeFetch.date(payload["next_payment_attempt"])
             var title = "Payment failed · \(money(payload, amountKey: "amount_due"))"
-            if let who = invoiceCustomer(payload) { title += " · \(who)" }   // prd §912
+            if let who = invoiceCustomer(payload) { title += " · \(who)" }
             if let retry { title += " — retries \(retry.formatted(deadlineFormat))" }
             let (minor, code) = amount(payload, amountKey: "amount_due")
             return Shaped(title: title,
@@ -912,7 +912,7 @@ enum StripeIngest {
     /// this only has to survive from the `await` to the line that reads it.
     @MainActor private(set) static var lastPassAlarm: String?
 
-    /// How stale the balance may be before it's re-read. The §216 split: the
+    /// How stale the balance may be before it's re-read. The state-and-event split: the
     /// balance is a STATE, the events are EVENTS. Events are read every pass,
     /// unwindowed — a dispute deadline must not wait ten minutes.
     static var balanceWindow: TimeInterval = 600
@@ -1016,13 +1016,13 @@ enum StripeIngest {
                 sourceRef: "stripe:event:\(id)"
             )
             thing.dueAt = shaped.dueAt
-            // The payload's own words about the object, as DISPLAY copy (prd
-            // §912) — the sheet draws `summary`; nothing draws `enrichedText`.
+            // The payload's own words about the object, as DISPLAY copy
+            // — the sheet draws `summary`; nothing draws `enrichedText`.
             thing.summary = shaped.summary
             // The amount as a number, not just as characters inside the title
             // (2026-08-12). Both fields or neither: a value with no currency
             // is a bare number the sheet would have to guess a symbol for, and
-            // guessing "$" is the §83 fake status in the one domain where
+            // guessing "$" is the fake status in the one domain where
             // believing it is expensive.
             if let minor = shaped.amountMinor, let code = shaped.currency,
                let value = StripeMoney.value(minor, currency: code) {

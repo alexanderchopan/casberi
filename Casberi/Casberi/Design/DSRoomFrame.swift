@@ -106,8 +106,8 @@ extension View {
     }
 }
 
-/// Whether a row stands inside one of the Feed's section panels (prd
-/// §1208d): every room row's background reads this, so the same rows a room
+/// Whether a row stands inside one of the Feed's section panels:
+/// every room row's background reads this, so the same rows a room
 /// draws bare stand on the panel inside the Feed's scroll.
 private struct FeedSectionPanelKey: EnvironmentKey {
     static let defaultValue = false

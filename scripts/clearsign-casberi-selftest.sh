@@ -140,7 +140,7 @@ check(line(ClearSign.describe(chainId: 1, to: settlement, data: preSign(uid, sig
       == ["Withdraw approval"], "signed false withdraws it")
 // An order id that is not 56 bytes is not refused here (the renderer clamps a
 // slice); GPv2Settlement reverts on it (`extractOrderUidParams`), so it cannot
-// execute. Pinned in prd §1282.
+// execute. Pinned deliberately.
 check(ClearSign.describe(chainId: 1, to: settlement, data: preSign(uid, signed: true), style: style, registry: reg) != nil,
       "the same order on Ethereum")
 

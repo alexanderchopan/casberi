@@ -8,7 +8,7 @@ import Foundation
 /// the bridge's own setup screen, which is a screen you visit to ADD a feed
 /// and then never open again. The room is where the consequence lands, and in
 /// the room a feed that has gone quiet and a feed that has DIED are the same
-/// thing — rows that stopped growing. §312 built the observation and left it
+/// thing — rows that stopped growing. The earlier health work built the observation and left it
 /// somewhere nobody stands.
 ///
 /// SILENT BY DEFAULT, which is most of the time and the whole reason this can

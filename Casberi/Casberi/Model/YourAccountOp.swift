@@ -27,8 +27,8 @@ enum YourAccountOp {
         var dollarSymbol = "USDC"
         /// A test network: free money, offered in DEBUG builds only.
         let isTest: Bool
-        /// Circle's paymaster for EntryPoint v0.7, where there is one (prd
-        /// §1780): the contract that fronts a send's gas and takes it back
+        /// Circle's paymaster for EntryPoint v0.7, where there is one:
+        /// the contract that fronts a send's gas and takes it back
         /// from the account's own USDC. Base and its testnet only.
         var usdcGas: String? = nil
         /// Pimlico's ERC-20 paymaster for EntryPoint v0.7, where Circle has
@@ -70,8 +70,8 @@ enum YourAccountOp {
         bundlers: ["https://public.pimlico.io/v2/1/rpc", "https://api.candide.dev/public/v3/1"],
         dollar: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", isTest: false,
         pimlicoGas: "0x777777777777AeC03fd955926DbF81597e66834C"))
-    /// Robinhood Chain, back with every feature (amending
-    /// §1449): every contract the account and its spend limit use is there,
+    /// Robinhood Chain, back with every feature (amending an
+    /// earlier ruling): every contract the account and its spend limit use is there,
     /// Safe's adapter published at its own address; Pimlico's
     /// public bundler serves it, Candide's does not.
     /// **A SECOND BUNDLER (2026-12-09):** Pimlico was this network's only
@@ -106,8 +106,7 @@ enum YourAccountOp {
 
     /// The account's networks, the same in every build: Base, Ethereum and
     /// Robinhood Chain, each with send, receive, swap, round-ups
-    /// and the spend limit. Base Sepolia is in none, DEBUG included (prd
-    /// §1441a, user: "we got rid of sepolia"); its constant stays for the
+    /// and the spend limit. Base Sepolia is in none, DEBUG included (user: "we got rid of sepolia"); its constant stays for the
     /// dry-run probe alone.
     static let networks: [Network] = [base, ethereum, robinhood]
 
@@ -253,8 +252,8 @@ enum YourAccountOp {
         /// The nonce's 24-byte key, empty for key 0. On the adapter its first
         /// 20 bytes name the validator (Smart Sessions).
         var nonceKey: [UInt8] = []
-        /// Who fronts the gas, when it is not the account's own ETH (prd
-        /// §1780): the paymaster, the gas its two steps may use, and what
+        /// Who fronts the gas, when it is not the account's own ETH:
+        /// the paymaster, the gas its two steps may use, and what
         /// it is handed. Nil, and the fields below are no part of anything.
         var paymaster: String? = nil
         var paymasterVerificationGasLimit: UInt64 = 0

@@ -34,7 +34,7 @@ struct WalletWhoseSwitch: View {
             .filter { a in own.map { !WalletWatch.sameAddress(a, $0) } ?? true }
     }
 
-    /// **NO SWITCH (retiring §1526, §1536 and §1590's words).**
+    /// **NO SWITCH (retiring the earlier words).**
     /// The Wallet is your money and nothing else; the wallets you follow
     /// stand in Following, each on its own page. Nothing is offered, so no
     /// surface draws the words.

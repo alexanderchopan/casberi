@@ -2,7 +2,7 @@ import SwiftUI
 
 // WHOSE FEED THIS IS, IN THE ROOM. The social rooms' person pick
 // left with their apps (money only, 2026-12-19); a merged room's app is
-// picked in the rooms tray's folder since prd §1133.
+// picked in the rooms tray's folder now.
 extension FeedScreen {
     /// The phone. Everywhere the shell's rail stands, the band keeps the faces.
     var roomScopeInRoom: Bool { roomSizeClass != .regular }

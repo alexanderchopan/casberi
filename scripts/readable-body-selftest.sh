@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi readable-body self-test — the extractor that turns a saved page into
-# the words the sheet draws (prd §645 pass 5, 2026-09-08).
+# the words the sheet draws (pass 5, 2026-09-08).
 #
 #   Casberi/Casberi/Model/ReadableParse.swift  — the whole parse
 #   Casberi/Shared/ReadableBody.swift          — the character bound
@@ -15,7 +15,7 @@
 # `private` inside `LinkTitle.swift`, which imports SwiftData and reaches
 # `Thing`, `OEmbed` and `ProductMeta` — so nothing on this machine could
 # compile them, and every claim about what the app extracts was a claim.
-# §645 pass 1 put their output on the thing sheet at `reading20`, and pass 5
+# Pass 1 put their output on the thing sheet at `reading20`, and pass 5
 # moved the two constants that bound it. Extracting the parse was the price of
 # being able to check either.
 #
@@ -38,7 +38,7 @@
 #
 # WHAT THIS CANNOT PROVE, stated rather than implied. Whether a REAL page's
 # markup yields prose — the fixtures below are shaped from real pages measured
-# for the §645 amendment (fifteen of them, over the network, which no harness
+# for the reading amendment (fifteen of them, over the network, which no harness
 # here may do) but they are still fixtures. And nothing here renders anything:
 # how 8,000 characters SIT under a preview card is a device question.
 #
@@ -76,7 +76,7 @@ if re.search(r"enrichedText\s*=\s*String\(body\.prefix\(\s*\d", src):
 PY
 grep -q 'ReadableBody.limit' "$PARSE" \
   || { echo "✗ ReadableParse no longer uses the shared bound"; exit 1; }
-# The page's paragraphs survive the share extension's script (prd §645
+# The page's paragraphs survive the share extension's script (
 # amendment 4). `innerText` separates blocks with blank lines; collapsing all
 # whitespace to one space was half of the wall of text.
 JS="Casberi/ShareExtension/SharePreprocessor.js"
@@ -90,7 +90,7 @@ grep -q 'ReadableBody.compose' "$SHARE" \
 grep -q 'ReadableBody.paragraphed' "Casberi/Casberi/Screens/ArticleBody.swift" \
   || { echo "✗ ArticleBody draws the body without paragraphed()"; exit 1; }
 
-# WHICH HOSTS A SCRAPE IS FAIR ON (prd §645 pass 5 item 4). The rule is a long
+# WHICH HOSTS A SCRAPE IS FAIR ON (pass 5 item 4). The rule is a long
 # doc comment on `FeedArticleText`, and a rule with no guard is a rule that
 # gets re-broken — this repo's own standing finding. Two halves, both read from
 # a COMMENT-STRIPPED copy, because that doc names every abstention it excludes.
@@ -277,7 +277,7 @@ let pw = ReadableParse.parseReadable(in: paywall) ?? ""
 check("the teaser is drawn", pw.contains("six hours"))
 check("…and it is not padded out to look like an article", pw.count < 200)
 
-// ── paragraphs (prd §645 amendment 6): the page's breaks, or a rule ───────
+// ── paragraphs (amendment 6): the page's breaks, or a rule ───────
 // User: "it is all in one paragraph like a giant wall of text. could we format
 // it somewhat w/ rules, like every three or four sentences enter a line break".
 print("\nparagraphs")
@@ -326,7 +326,7 @@ check("compose: no article means the description",
 check("compose: no description means the article",
       ReadableBody.compose(description: nil, article: "The piece.") == "The piece.")
 
-// ── section titles (prd §645 amendment 7) ─────────────────────────────────
+// ── section titles (amendment 7) ─────────────────────────────────
 print("\nsection titles")
 func h2(_ s: String) -> String { "<h2 class=\"x\">\(s)</h2>" }
 func h3(_ s: String) -> String { "<h3>\(s)</h3>" }
@@ -473,7 +473,7 @@ mutate "the sentence-grouping rule dropped" ReadableBody.swift \
   'out.append(block)'
 
 # 9e. Headings out of the walk again — the parse reads only <p>, and a long
-#     explainer loses its section titles (prd §645 amendment 7).
+#     explainer loses its section titles (amendment 7).
 mutate "headings dropped from the walk" ReadableParse.swift \
   '<(p|h2|h3)\\b[^>]*>(.*?)</\\1\\s*>' \
   '<(p)\\b[^>]*>(.*?)</\\1\\s*>'

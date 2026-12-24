@@ -2,7 +2,7 @@ import Foundation
 
 // L2BEAT's milestones, parsed from their config repo.
 //
-// WHY WE PARSE TYPESCRIPT, the §419 answer one product over: L2BEAT publishes machine-
+// WHY WE PARSE TYPESCRIPT, the Walletbeat answer one product over: L2BEAT publishes machine-
 // readable JSON for RISK (`api.ethbeat.org/v1/projects`) and nothing at all for the timeline. Their
 // project pages render it, but measured 2026-08-21 one of those pages is 4.5MB — a scrape
 // per chain is not a read this app can make. The source of truth is the `milestones:` array
@@ -46,7 +46,7 @@ enum L2beatMilestoneKind: String, Codable, Sendable {
 ///
 /// THE WINDOW IS THE ROOM HEAD'S OWN (`L2beatRoomSource.recencyDays`), handed in rather
 /// than redeclared. Two definitions of "recent" in one feature drift, and then the room
-/// ranks a chain first that the directory draws as old news — §311's shape, where the two
+/// ranks a chain first that the directory draws as old news — the shape where the two
 /// halves stop agreeing and nothing breaks loudly enough to notice.
 ///
 /// Pure, so the harness can prove it: nothing on this host can make L2BEAT record an
@@ -65,7 +65,7 @@ enum L2beatIncidentAge {
 	/// relative age is the one reading among them that quietly keeps moving.
 	///
 	/// The year is stringified BEFORE it is interpolated: `String(localized:)` groups an
-	/// `Int`, so the obvious spelling prints "Incident 2,022" — the §375 defect, which
+	/// `Int`, so the obvious spelling prints "Incident 2,022" — the defect, which
 	/// shipped as "2,019 was your loudest year" in a headline before a harness caught it.
 	static func mark(latest: Date, now: Date = .now, withinDays: Int,
 					 calendar: Calendar = .current) -> (text: String, recent: Bool) {
@@ -105,7 +105,7 @@ struct L2beatMilestone: Sendable, Equatable, Codable {
 
 /// The facts a milestone's thing sheet draws, kept beside the row rather than inside it.
 ///
-/// WHY A BOOK AND NOT `Thing` FIELDS, §419's reasoning unchanged: the kind, the citation and
+/// WHY A BOOK AND NOT `Thing` FIELDS, Walletbeat's reasoning unchanged: the kind, the citation and
 /// the project it names are three more facts than a `.link` row can carry, and every one
 /// would be a new stored property — a CloudKit Production deploy each (docs/
 /// cloudkit-deploy.md) for data re-read from a public document.
@@ -183,7 +183,7 @@ enum L2beatNewsParse {
 	/// The tag an INCIDENT wears.
 	///
 	/// ONE constant, read by the landing that writes it AND the room head that matches it.
-	/// §311 is what this prevents: a bridge stamped `privacypools:dep:` while the room head
+	/// What this prevents: a bridge stamped `privacypools:dep:` while the room head
 	/// fetched `privacypools:deposit:`, so no state ever moved and the room went QUIET
 	/// rather than breaking — indistinguishable from having nothing to report.
 	static let incidentTag = "Incident"
@@ -226,7 +226,7 @@ enum L2beatNewsParse {
 
 	/// `2026-05-24` at UTC NOON.
 	///
-	/// Noon, not midnight, and this is not fussiness — §419's lesson, and it bites harder
+	/// Noon, not midnight, and this is not fussiness — Walletbeat's lesson, and it bites harder
 	/// here because L2BEAT's own dates ARE midnight UTC. A midnight stamp lands on the
 	/// PREVIOUS DAY for every reader west of Greenwich, so a milestone dated today would
 	/// file itself under yesterday in the feed's day grouping across the Americas. Noon is
@@ -313,7 +313,7 @@ enum L2beatNewsParse {
 	/// A quoted string for `<field>:` inside one object.
 	///
 	/// Anchored on the field name preceded by a boundary, so `url:` cannot be found inside
-	/// `sourceUrl:` and `type:` cannot be found inside `subtype:`. §419 learned this the
+	/// `sourceUrl:` and `type:` cannot be found inside `subtype:`. Walletbeat's reader learned this the
 	/// other way round — its unanchored search found a nested `label:` and reported one
 	/// object's value as another's.
 	static func string(field: String, in object: String) -> String? {
@@ -348,7 +348,7 @@ enum L2beatNewsParse {
 
 	/// L2BEAT's formatter hard-wraps prose inside its string literals, so a description
 	/// arrives with newlines mid-sentence. They are the FORMATTER'S line breaks, not the
-	/// writer's, so they collapse to spaces — unlike a journal note, where §399 keeps them.
+	/// writer's, so they collapse to spaces — unlike a journal note, where they are kept.
 	static func unwrap(_ raw: String) -> String {
 		raw.split(whereSeparator: { $0 == " " || $0 == "\n" || $0 == "\t" })
 			.joined(separator: " ")

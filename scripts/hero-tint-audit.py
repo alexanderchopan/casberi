@@ -13,7 +13,7 @@ rule is invisible to every other check here: two hero tiles compile, render
 perfectly, pass the design-motion audit, pass the ramp audit and look — on the
 screen that has them — deliberate. Nothing degrades except the thing the
 treatment was for, and it degrades on the OTHER screens, which is where nobody
-is looking when the second tile is added. §561's finding, one design system
+is looking when the second tile is added. The sentence-case check's finding, one design system
 over: "we keep drifting", and the answer here is a script, never a reminder.
 
 Two checks.
@@ -25,7 +25,7 @@ mutually exclusive tiles (an empty room's two states, say) factors them to one
 call site, which is the better code anyway and is what `FeedScreen` does.
 
 **(2) The component is the only hero verb.** A `price40`/`price64` set INSIDE
-a `Button` is a hand-rolled tile, and a hand-rolled one silently loses §559's
+a `Button` is a hand-rolled tile, and a hand-rolled one silently loses the hero verb's
 honesty contract: `.disabled` dims a LABEL, not a fill, so an inert hand-rolled
 tile reads live. Measured over the real tree this matches exactly one line —
 `DSActVerb`'s own, which is exempt.
@@ -68,7 +68,7 @@ KNOWN_PAIR = {
     # The wait's console (2026-09-02): Stop and Edit are that same split panel
     # one room over — Stop takes `DS.inkGround`, so exactly ONE block on the
     # surface is saturated and the budget this audit protects is kept. They
-    # are a designed pair for the reason §553's are: two answers to one
+    # are a designed pair for the reason the split panel's two are: two answers to one
     # moment, and folding them to a single call site would mean a tile whose
     # verb changes under the thumb.
     "Composer.swift",

@@ -30,8 +30,8 @@ struct DSTray<Content: View>: View {
     /// to let a tray with unpredictable content length be dragged open past
     /// its natural size instead of clipping at a hard ceiling.
     var detents: Set<PresentationDetent>?
-    /// The title in the brand pink, as a place's title row wears it (prd
-    /// Data, opened from Settings, reads like Settings).
+    /// The title in the brand pink, as a place's title row wears it
+    /// (Data, opened from Settings, reads like Settings).
     var brandTitle: Bool = false
     /// The body is its own `ScrollView` with a field pinned under it (the
     /// find trays' shape). Pushed in a pane it must NOT be wrapped in a second
@@ -40,7 +40,7 @@ struct DSTray<Content: View>: View {
     /// opened inside Sources).
     var scrollsItself: Bool = false
     /// No title row: the content's own first line is its head (Move's verbs,
-    /// prd §1442). The Mac's Done stays, on a row of its own.
+    /// as a tray). The Mac's Done stays, on a row of its own.
     var titled: Bool = true
     /// The detent the caller moves, for a tray that grows when its content
     /// does (Move's choices). Nil keeps the sheet's own.
@@ -133,7 +133,7 @@ struct DSTray<Content: View>: View {
     /// A presented find tray on the phone: its field sits on the keyboard
     /// (`DSKeyboardLift`). The pane and a Mac or iPad box keep the system's.
     ///
-    /// **Off since prd §1321**: raised over a page, a find tray's field sat
+    /// **Off now**: raised over a page, a find tray's field sat
     /// under the keyboard with nothing on screen to type in (measured by the
     /// `site` and `wallet` journeys, user: "this follow a site doesn't even
     /// have a way for someone to follow a site"). The system's own keyboard
@@ -191,7 +191,7 @@ struct DSTray<Content: View>: View {
             // **THE TRAY HAS SPENT THE HEAD RUNG, AND SAYS SO** (2026-09-02).
             // Read by `DSSheetHead`, which takes the next rung down rather than
             // drawing a second `heading40` four points under this one — see its
-            // `title` for why that stopped being a fair reading of §560.
+            // `title` for why that stopped being a fair reading of the nav-sheet ruling.
             //
             // Declared HERE rather than passed by every caller: five of the six
             // `DSSheetHead`s in the app are inside a tray, so a flag would be
@@ -542,8 +542,8 @@ extension View {
 /// `DSSheetHead` reads it and takes the next rung down.
 ///
 /// **The pair was drawing two heads on five sheets and nothing could see it**,
-/// because each is right on its own. §532 gave the tray title the head rung (a
-/// tray is a place); §560 raised `DSSheetHead` to the same rung on the
+/// because each is right on its own. The type ramp gave the tray title the head rung (a
+/// tray is a place); the nav-sheet chassis raised `DSSheetHead` to the same rung on the
 /// reasoning that "a `DSSheetHead` has no amount, so its title is the largest
 /// thing on the paper". Inside a tray that premise is simply false — the tray's
 /// own title is the same size, four points above — and the result was 120pt of

@@ -15,7 +15,7 @@
 # failure below is a clean row that says something false about real money:
 #
 #   • a stake read on the Rollup that QUEUED it — every stake that followed
-#     an upgrade reads empty (§1277's defect: three of seven drawn);
+#     an upgrade reads empty (the defect: three of seven drawn);
 #   • a log for ANOTHER withdrawer taken as yours — a stranger's 200,000
 #     AZTEC in your Positions;
 #   • the view's withdrawer not checked — a stake re-registered to someone

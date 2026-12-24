@@ -71,7 +71,7 @@ enum PurchaseStage {
         case alarm
     }
 
-    /// State colour, on §302's own ruling ("a gain wears green"). Three, not
+    /// State colour, on the transfer stage's own ruling ("a gain wears green"). Three, not
     /// four: a purchase has no verdict to report — you bought a thing — so
     /// `neutral` is the common answer here and a hue is the exception.
     enum Tone: String {
@@ -139,13 +139,13 @@ enum PurchaseStage {
         /// twice. "You scanned this barcode" told someone what their own hand
         /// had just done. **A sentence survives only when it explains an
         /// ABSENCE the screen cannot** — no code on a Bitrefill order (and,
-        /// until prd §1318 removed the seat, no merchant on a Gnosis Pay
+        /// until the seat was removed, no merchant on a Gnosis Pay
         /// row) — **or a
         /// notice this app raised rather than the seat.** Everything else is
         /// nil, and the line simply doesn't draw.
         var provenance: String?
         /// The word under the dial's first disc — WHERE you land, never "Open"
-        /// (§302's Explorer ruling, generalised).
+        /// (the Explorer ruling, generalised).
         var destination: String?
         /// The A–E grade Open Food Facts published, when there is one. On the
         /// reading rather than re-derived in the view, so the sheet cannot ask
@@ -171,7 +171,7 @@ enum PurchaseStage {
         /// brand). The bridge stamped it since it shipped.
         var sellerField: String?
         /// `Thing.transferCounterparty` — WHO the money went to, on a receipt.
-        /// Apple Wallet has written the normalized merchant here since §317,
+        /// Apple Wallet has written the normalized merchant here,
         /// and this pass stamps the same field on Privacy and Bitrefill rather
         /// than inventing a second home for one meaning.
         var merchantField: String?
@@ -222,7 +222,7 @@ enum PurchaseStage {
         "applewallet:txn:", "etherficash:spend:",
         // The third onchain card. Its real refs are
         // `metamaskcard:spend:<tx>:<logIndex>`, so the prefix catches both the
-        // shipped row and the demo's — the §368 lesson, which found every
+        // shipped row and the demo's — the shopping-sheet lesson, which found every
         // seeded card row falling past the receipt because the demo invented a
         // ref shape no real row ever wears.
         "metamaskcard:spend:",
@@ -309,14 +309,14 @@ enum PurchaseStage {
 
     /// Settled, or not yet.
     ///
-    /// **This is the §317 lesson in a second seat.** Apple Wallet's cursor bug
+    /// **This is the Apple Wallet lesson in a second seat.** Apple Wallet's cursor bug
     /// was a pending authorization that could never settle; the same fact was
     /// being read and discarded by Privacy, whose payload distinguishes
     /// `settled_amount` from `amount` and whose bridge collapsed both into one
     /// number. An authorization can still change, and a receipt that doesn't
     /// say so is claiming a final figure it doesn't have.
     ///
-    /// Read from English facet tags the bridges stamp (§340's precedent), so
+    /// Read from English facet tags the bridges stamp (an earlier precedent), so
     /// it survives a language change. A row with neither tag says nothing —
     /// never "settled" by default, which would be the fake status this app's
     /// design law bans on the one screen about money.
@@ -356,7 +356,7 @@ enum PurchaseStage {
     }
 
     /// The row's own state, from its tags. (`Price drop`, `Sale` and `Deal`
-    /// were Shopify's and Deals' words, deleted with them, prd §1049.)
+    /// were Shopify's and Deals' words, deleted with them.)
     static func watchState(_ row: Row) -> Badge? {
         let tags = Set(row.tags)
         if tags.contains("Food")       { return Badge(word: word("Scanned"), tone: .neutral) }

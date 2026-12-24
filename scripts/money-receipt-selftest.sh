@@ -40,7 +40,7 @@ cd "$(dirname "$0")/.."
 RECEIPT="Casberi/Casberi/Model/MoneyReceipt.swift"
 SAYS="Casberi/Casberi/Model/MoneyCommentary.swift"
 # The one title seam, Foundation-only: a price rise's title is
-# its name half (prd §1357.4), read through `TitleSeam.split`, never by hand.
+# its name half, read through `TitleSeam.split`, never by hand.
 SEAM="Casberi/Casberi/Model/TitleSeam.swift"
 SOURCE="Casberi/Casberi/Model/MoneyReceiptSource.swift"
 CARD="Casberi/Casberi/Screens/MoneyReceiptCard.swift"
@@ -66,13 +66,13 @@ trap 'rm -rf "$TMP"' EXIT
 # assertion below still passes.
 grep -q 'if let moneyReceipt {' "$SHEET" \
   || { echo "✗ ThingSheetView no longer draws the money receipt as its hero"; exit 1; }
-# The receipt is ONE head since prd §1394 (`MoneySheetHead`: party row, figure,
+# The receipt is ONE head now (`MoneySheetHead`: party row, figure,
 # line, state, in the lead's column); it asserts the CALL, not one spelling
 # of its argument list.
 grep -q 'MoneySheetHead(receipt: moneyReceipt' "$SHEET" \
   || { echo "✗ ThingSheetView's hero branch no longer builds MoneySheetHead"; exit 1; }
 
-# --- the §369 amendment (2026-08-16) ----------------------------------------
+# --- the money-receipt amendment (2026-08-16) ----------------------------------------
 # Four changes whose failure mode is, in every case, that the card looks
 # EXACTLY as it does today. None of them can be seen by a build, a screen
 # sweep, or any assertion below.
@@ -82,7 +82,7 @@ grep -q 'MoneySheetHead(receipt: moneyReceipt' "$SHEET" \
 #    VoiceOver, and the receipt reads out as eight loose fragments.
 grep -q 'accessibilityLabel(Text(receipt.spokenLabel))' "$CARD" \
   || { echo "✗ the receipt is no longer composed into one spoken label"; exit 1; }
-# §1025 joins the first transfer after it, so the value may be a list that
+# A later rule joins the first transfer after it, so the value may be a list that
 # LEADS with `receipt.spokenValue`; finality still has to be what is spoken first.
 grep -qE 'accessibilityValue\(Text\((verbatim: \[?)?receipt\.spokenValue' "$CARD" \
   || { echo "✗ finality is no longer spoken as the receipt's accessibility value"; exit 1; }
@@ -97,15 +97,15 @@ grep -qE 'accessibilityValue\(Text\((verbatim: \[?)?receipt\.spokenValue' "$CARD
 #    fraction, that it ran on `DS.Motion.tear`, and that Reduce Motion was
 #    honoured. All three are now inverted rather than deleted, because the
 #    treatment they guarded is exactly the kind that creeps back: a paper is
-#    easy to re-add one head at a time, and §495 is still in the ledger arguing
+#    easy to re-add one head at a time, and an old ruling is still on record arguing
 #    for it.
 ! grep -q 'dsReceiptPaper\|ReceiptPaper(tear:' "$CARD" \
-  || { echo "✗ the receipt paper is back (prd §583 removed it)"; exit 1; }
+  || { echo "✗ the receipt paper is back (the paperless ruling removed it)"; exit 1; }
 ! grep -q 'DS.Motion.tear' "$CARD" \
-  || { echo "✗ the tear animation is back (prd §583 removed the edge it cut)"; exit 1; }
+  || { echo "✗ the tear animation is back (the paperless ruling removed the edge it cut)"; exit 1; }
 ! grep -q 'static let tear = Animation' "$TOKENS" \
   || { echo "✗ DS.Motion.tear is back — a motion token nothing animates"; exit 1; }
-# Since prd §1394 the head is content-sized in the lead's column (no box: the
+# The head is now content-sized in the lead's column (no box: the
 # air a fixed box held under a three-line receipt was the complaint), and the
 # state is the head's word, never a Details row.
 grep -q 'padding(.horizontal, DSRoomChassis.leadInset)' "$CARD" \
@@ -115,7 +115,7 @@ grep -q 'padding(.horizontal, DSRoomChassis.leadInset)' "$CARD" \
 grep -q 'case .settled, .filled: return nil' "$CARD" \
   || { echo "✗ a settled receipt draws a state word — it says so by saying nothing"; exit 1; }
 # WHAT THE TEAR SAID, THE STAMP MUST GO ON SAYING. This is the load-bearing
-# half of §583: the edge carried finality, and deleting it was only safe
+# half of losing the paper: the edge carried finality, and deleting it was only safe
 # because every state that resolves to `.open` also stamps a word in a
 # NON-QUIET ink. `refund` is the only case allowed in the quiet arm — it is the
 # one stamp that pairs with `.torn`. Put `pending` (or any other open state)
@@ -169,7 +169,7 @@ grep -q 'checkedAt' "$ACTVIEW" \
 grep -q 'staleDate: .now + staleAfter' "$ACTDRV" \
   || { echo "✗ the activity no longer goes stale — it would state old news in the present tense"; exit 1; }
 # Only an UNFINISHED record earns the control. (This used to read "and the
-# tear is what ends it"; §583 removed the tear, and `finality` itself is
+# tear is what ends it"; the paper's removal took the tear, and `finality` itself is
 # untouched — it was always the more useful half.)
 grep -q 'moneyReceipt.finality == .open' "$SHEET" \
   || { echo "✗ the lock-screen control is no longer gated on an unfinished record"; exit 1; }
@@ -185,7 +185,7 @@ fi
 # A receipt suppresses the content area. Without this the sheet draws the
 # receipt AND the old `default:` branch under it — which for ten families is a
 # block-explorer URL rendered as a paragraph, the exact thing this pass removed.
-# Spelled in two typed steps since prd §1187 (the body sits at the type
+# Spelled in two typed steps now (the body sits at the type
 # checker's budget): the shape gate leads with the receipt, and the content
 # flag is built on it.
 grep -q 'let shapeHasBody: Bool = moneyReceipt == nil' "$SHEET" \
@@ -215,7 +215,7 @@ fi
 # self-move's Name disc back on, both of which render as "fine".
 grep -q 'struct SwapStage' "$STAGE" \
   || { echo "✗ SwapStage is gone — a swap's rate line has nothing to divide"; exit 1; }
-# Since prd §1181 naming is the fourth tile's Save (`moneyKeep`), offered only
+# Naming is now the fourth tile's Save (`moneyKeep`), offered only
 # with a person on the other side — `moneyHasPerson`, the SAME `MovedStage`
 # gate: a self-move's other side is your own wallet.
 grep -q 'thing.source == "Wallet" && MovedStage(thing) == nil' "$SHEET" \
@@ -253,7 +253,7 @@ fi
 for f in "$ACTATTR" "$ACTVIEW"; do
   strip_comments "$f" > "$TMP/act-bare.swift"
   if grep -qE '\b(amount|figure|priceValue|balance)\b' "$TMP/act-bare.swift"; then
-    echo "✗ $f carries a money figure — the lock screen is the one surface §374 is about"; exit 1
+    echo "✗ $f carries a money figure — the lock screen is the one surface hide balances is about"; exit 1
   fi
 done
 
@@ -333,7 +333,7 @@ grep -q 'MoneyReceipt.isReading(source: thing.source, ref: thing.sourceRef)' "$S
 grep -q 'if moneyReceipt.form == .record {' "$SHEET" \
   || { echo "✗ a reading draws the record's tiles and history again"; exit 1; }
 # A balance is never a transaction: Activity's list and its history share one
-# filter (Activity's stream left Home for its own page in prd §1480).
+# filter (Activity's stream left Home for its own page earlier).
 grep -q 'let moves = Self.walletMoves(all)' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" \
   && grep -q 'walletSeeAllSection(older:' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" \
   && grep -q 'FeedScreen.walletMoves(all.live)' "Casberi/Casberi/Screens/WalletHistoryScreen.swift" \
@@ -473,7 +473,7 @@ do {
     var bare = transfer("received"); bare.direction = nil; bare.amount = nil
     let generic = MoneyReceipt.compose(bare)
     check(generic?.amount == nil, "with no stamped figure there is no headline number")
-    // Titled by its own sentence (prd §1357.1), never "In your wallet" or the
+    // Titled by its own sentence, never "In your wallet" or the
     // wallet's name, and the box does not say the sentence again.
     check(generic?.party == "Received 0.9962 ETH from maria.eth", "it is titled by its own sentence")
     check(generic?.titleFallback == nil, "and the box does not restate it")
@@ -635,7 +635,7 @@ do {
     }
     // The privacy IS the feature. A monogram would read as a face we failed to
     // load, which turns a guarantee into a bug report.
-    // Railgun's own mark, no person badge (prd §1341 amended): the void drew
+    // Railgun's own mark, no person badge: the void drew
     // as an empty disc; the sender's privacy is the line's words.
     check(unshield.subject == .named("Railgun"), "an unshield wears Railgun's mark")
     check(unshield.mine == nil, "and no person badge")
@@ -673,7 +673,7 @@ do {
     f.title = "Sent · £200.00 → €235.00"
     let sent = MoneyReceipt.compose(f)
     check(sent?.stamp == .settled && sent?.finality == .torn, "a sent transfer tears, settled")
-    // With no reference, the title is what happened to the money (§1357.1),
+    // With no reference, the title is what happened to the money,
     // never the state word alone.
     check(sent?.party?.hasPrefix("Sent ") == true && sent?.party?.contains("200") == true,
           "no reference: titled by what was sent")
@@ -737,7 +737,7 @@ do {
     check(MoneyReceipt.compose(done)?.stamp == .replaced, "a replaced proposal says so, never Settled")
 }
 
-// MARK: price rise (prd §1357.4)
+// MARK: price rise
 
 do {
     var f = MoneyReceipt.Facts(source: "Apple Wallet", title: "Notion went up — $10.00 to $12.00")
@@ -885,7 +885,7 @@ do {
     check(MoneyCommentary.number("12 USDC") == nil, "a number with a word does not")
 }
 
-// MARK: said out loud — the tear, reachable by ear (prd §369 amendment)
+// MARK: said out loud — the tear, reachable by ear
 
 do {
     // A settled send. The sign is a GLYPH in `number` (U+2212), and a screen
@@ -1040,7 +1040,7 @@ do {
     check(words?.amount?.number == "$191.40" && words?.amount?.numeric == nil,
           "with no stamped figure the title's money words stand, never parsed into a number")
 
-    // A Rocket Money plan is a BILL (prd §1341 amended): a record, so it
+    // A Rocket Money plan is a BILL: a record, so it
     // keeps its tiles (Track), its figure, and no status.
     var rm = MoneyReceipt.Facts(source: "Rocket Money", title: "Netflix — $22.99")
     rm.priceValue = 22.99
@@ -1238,7 +1238,7 @@ mutate "a zero leg is divided by" says \
 
 echo ""
 
-# --- the §369 amendment's own mutations -------------------------------------
+# --- the money-receipt amendment's own mutations -------------------------------------
 # Each is a change that leaves the receipt looking EXACTLY as it does now and
 # makes it lie, or go silent, to somebody who cannot see it.
 
@@ -1273,7 +1273,7 @@ mutate "the roll's value is filled even when the figure isn't that Double" recei
   'numeric: priced == nil ? nil : f.priceValue.map(abs)' \
   'numeric: f.priceValue.map(abs)'
 
-# --- prd §1341's own mutations ----------------------------------------------
+# --- the one-anatomy amendment's own mutations ----------------------------------------------
 echo ""
 
 # A balance drawn as a record: tiles, history and a status over a state.

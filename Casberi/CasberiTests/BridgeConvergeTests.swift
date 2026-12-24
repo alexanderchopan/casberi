@@ -4,8 +4,8 @@ import Testing
 
 /// **A renamed app's records converge to ONE row under its current name**:
 /// two "Frames Devnet" records drew as two rows in Settings ›
-/// Apps after the seat became Hegotá Frames. That seat is deleted (prd
-/// §1206), and Markets' deletion emptied `Corpus.renamedSources`,
+/// Apps after the seat became Hegotá Frames. That seat is deleted,
+/// and Markets' deletion emptied `Corpus.renamedSources`,
 /// so the cases seed a rename of their own. Pure: `BridgeStore.converged`,
 /// never a store, whose write would replace the simulator's saved records.
 struct BridgeConvergeTests {

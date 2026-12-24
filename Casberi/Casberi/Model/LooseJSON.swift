@@ -2,7 +2,7 @@ import Foundation
 
 /// Reading a shape nobody has documented (2026-09-15).
 ///
-/// The finance seats promoted in §780b — Acorns and Rocket Money — read APIs
+/// The promoted finance seats — Acorns and Rocket Money — read APIs
 /// that publish no schema and that this repo cannot exercise without somebody's
 /// real account. Their endpoints are confirmed to EXIST (Acorns' 401/404 split;
 /// Rocket Money's own bundle names its operations), but the JSON they hand back
@@ -11,7 +11,7 @@ import Foundation
 /// **The honest way to ship that is a tolerant reader plus a loud failure, not
 /// a confident parser.** A parser written against a guessed shape fails the
 /// same way whether the guess was wrong or the account is simply empty — and
-/// §83 forbids a seat that says "Synced" over either. So this finds the parts
+/// The honesty rule forbids a seat that says "Synced" over either. So this finds the parts
 /// every plausible shape has in common (a list of records, each with a name and
 /// a number), and when it finds nothing it reports the KEY NAMES it did see, so
 /// the miss is diagnosable from the person's own screen rather than from a

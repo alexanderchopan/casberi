@@ -2,7 +2,7 @@ import SwiftUI
 
 /// THE WALLET'S CALENDAR: five weeks from the start of this one,
 /// each renewal on its day as its face, in the Subscriptions tile's box
-/// (Coming up's too until §1111 made that tile Subscriptions).
+/// (Coming up's too until a later change made that tile Subscriptions).
 ///
 /// Five weeks is a month of renewals rounded out to whole weeks, so the box
 /// never pages and nothing in it claims a horizontal drag the room's pager
@@ -210,8 +210,8 @@ struct SubscriptionFace: View {
     var size: CGFloat = DS.Face.row
     /// The thing's own picture, where it has one (a feed's mark).
     var url: String? = nil
-    /// An app's own rounded square where the face is the page's art (prd
-    /// §1649); a row's lead stays round.
+    /// An app's own rounded square where the face is the page's art;
+    /// a row's lead stays round.
     var circular = true
 
     var body: some View {

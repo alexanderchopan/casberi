@@ -60,7 +60,7 @@ trap 'rm -rf "$TMP"' EXIT
 # Several read a COMMENT-STRIPPED copy: these files DOCUMENT their rules by naming what
 # they must never do ("nothing here ranks chains or folds five risks into a verdict"), so a
 # guard over raw source fires on the prose explaining the rule and reports a correct file
-# as broken. The Obsidian/Cursor lesson, earned again on §419's own generator.
+# as broken. The Obsidian/Cursor lesson, earned again on the Walletbeat generator.
 # --------------------------------------------------------------------------------------
 strip_comments() {
   python3 - "$1" <<'PY'
@@ -110,7 +110,7 @@ guard 'L2beatWatch.chainID(from: $0)' "$FEED" \
   "the feed's follow list is no longer derived from the room's own rows"
 
 # ---- Never a composite ------------------------------------------------------------------
-# The rule §419 had to enforce by refusal and this one satisfies by citation: L2BEAT
+# The rule Walletbeat had to enforce by refusal and this one satisfies by citation: L2BEAT
 # publishes a stage, so we show theirs. Nothing may compute one.
 if grep -qiE 'func +score|var +score|riskScore|overallScore|safetyScore' "$TMP/rating.nc" "$TMP/room.nc"; then
   echo "✗ something computes a score — ETHBEAT publishes a stage and this app publishes nothing"
@@ -131,9 +131,9 @@ if grep -qE 'sorted.*sentiment|\.sorted \{.*flagged' "$TMP/cardscreen.nc"; then
   exit 1
 fi
 
-# ---- §429: the five positions are NAMED, exactly once -----------------------------------
+# ---- The five positions are NAMED, exactly once -----------------------------------
 # The strip's whole design is that the same question is always in the same place, and until
-# §429 nothing in the app said which place — the correspondence was there to be learned with
+# then nothing in the app said which place — the correspondence was there to be learned with
 # nowhere to learn it. The risk card is that one place.
 guard 'L2beatStripKey(risks: project.orderedRisks,' "$TMP/cardscreen.nc" \
   "the risk card lost its keyed strip — the five positions are unnamed everywhere again"
@@ -152,7 +152,7 @@ fi
 guard 'var onPick: ((L2beatRiskAxis) -> Void)?' "$TMP/views.nc" \
   "the strip key's pick stopped being optional — it is a dead control in the thing sheet"
 
-# ---- §429: one asks toggle, not five links ----------------------------------------------
+# ---- One asks toggle, not five links ----------------------------------------------
 guard 'showsAsks: showsAsks,' "$TMP/cardscreen.nc" \
   "the asks toggle no longer reaches the rows"
 if grep -qF 'What this asks' "$TMP/cardscreen.nc"; then
@@ -160,7 +160,7 @@ if grep -qF 'What this asks' "$TMP/cardscreen.nc"; then
   exit 1
 fi
 
-# ---- §429: an event carries its date ----------------------------------------------------
+# ---- An event carries its date ----------------------------------------------------
 # "On record" is the section arguing that an assessment cannot say whether anything has
 # actually GONE WRONG. It shipped drawing those events undated, so a 2021 exploit and last
 # month's halt read identically on the card built to tell them apart.
@@ -175,8 +175,8 @@ if grep -qF 'L2beatCopy.stripShort' "$TMP/dirscreen.nc"; then
   exit 1
 fi
 
-# ---- §429: the comparison table is searchable, and its stage sort GROUPS ------------------
-# THE CALL, not the declaration — §422's lesson, and this guard's own first run earned it
+# ---- The comparison table is searchable, and its stage sort GROUPS ------------------
+# THE CALL, not the declaration — a lesson learned before, and this guard's own first run earned it
 # again: `grep -F searchField` matches `private var searchField` too, so deleting the field
 # from the page left the guard green over a directory with no search on it.
 if grep -qE '^[[:space:]]+searchField$' "$TMP/dirscreen.nc"; then
@@ -245,7 +245,7 @@ guard 'L2beatState.hasSeededIncidents' "$TMP/bridge.nc" \
 guard 'rotationSlice' "$TMP/bridge.nc" \
   "the rotating milestone walk is gone — the incident feed would only ever refresh on an app update"
 
-# ---- §234: a browse is mounted by the ROOM ------------------------------------------------
+# ---- A browse is mounted by the ROOM ------------------------------------------------
 guard 'route.push(.l2beatDirectory)' "$FEED" \
   "the room's browse no longer opens the directory directly"
 guard 'case l2beatDirectory' "$ROUTE" \
@@ -281,10 +281,10 @@ guard '"ethbeat.org", "raw.githubusercontent.com"' "$REACH" \
 # L2BEAT's milestone schema carries NO severity and NO status, so the recorded
 # incidents run from "patched, no funds at risk" to a major exploit with nothing in the data
 # separating them. Alarming on the class as a whole would spend a lock-screen slot on a
-# patch note; grading them ourselves would be the §83 fake status. The row still arrives and
+# patch note; grading them ourselves would be a fake status. The row still arrives and
 # the room head still ranks it first. Revisit the day L2BEAT publishes a severity.
 if grep -qiE 'l2beat' "$NOTIFY"; then
-  echo "✗ ETHBEAT reached NotifySweep — see the no-severity ruling in prd §428 before adding one"
+  echo "✗ ETHBEAT reached NotifySweep — see the no-severity ruling for L2BEAT before adding one"
   exit 1
 fi
 
@@ -293,7 +293,7 @@ guard 'L2beatMilestoneBook.forgetDemo(demoL2beatKeys)' "$TMP/demo.nc" \
   "the demo no longer forgets its seeded milestones by key (a dev install holds real ones)"
 guard 'demoL2beatIDs: [String] { L2beatDirectory.demoChains }' "$TMP/demo.nc" \
   "the demo's chains are hand-spelled again — they must come from the snapshot's own list"
-# THE CALL, not the declaration, and on a STRIPPED copy — §422's lesson, which cost that
+# THE CALL, not the declaration, and on a STRIPPED copy — a lesson learned before, which cost that
 # feature a guard that passed against a commented-out call and then against the function's
 # own `private static func` line.
 if grep -qE '^[[:space:]]+seedL2beatMilestones\(\)$' "$TMP/demo.nc"; then
@@ -303,7 +303,7 @@ else
   exit 1
 fi
 # The demo's findings must be DERIVED, never written: a fabricated risk finding attributed
-# to a real chain is the §83 failure inside the one feature built to stop it.
+# to a real chain is the fake-status failure inside the one feature built to stop it.
 guard 'if case .finding(let risk) = project.lead' "$TMP/demo.nc" \
   "the demo hand-writes a chain's finding instead of deriving it from ETHBEAT's own reading"
 
@@ -481,7 +481,7 @@ check("it is never a count",
 check("a warning lead reads as a caveat, not a flag",
       project(risks: [risk(.dataAvailability, "External", .warning)]).lead.shortLabel
         == "Data availability has a caveat")
-// §428's standing rule, in the newest place it could be broken.
+// L2BEAT's standing rule, in the newest place it could be broken.
 check("a clean chain is said to have nothing flagged, never to be safe",
       project(risks: clean).lead.shortLabel == "Nothing flagged")
 check("an unread chain says so rather than claiming nothing was found",
@@ -494,7 +494,7 @@ print("")
 print("The strip's key (the five positions, named)")
 
 // The strip's whole design is that the same question is always in the same place, and
-// until §429 nothing in the app said WHICH place. These five names are the only place it
+// until then nothing in the app said WHICH place. These five names are the only place it
 // is learnable, so they must be five DISTINCT non-empty words in the axis order the strip
 // paints.
 let shortNames = L2beatRiskAxis.allCases.map(\.shortLabel)
@@ -539,7 +539,7 @@ check("and it is marked recent, which is what earns the attention colour", fresh
 let old = L2beatIncidentAge.mark(latest: daysAgo(1500), now: today, withinDays: 90, calendar: ageCal)
 check("an old incident carries its year", old.text.contains(String(ageCal.component(.year, from: daysAgo(1500)))))
 check("and it is NOT marked recent", !old.recent)
-// §375's defect, which `String(localized:)` reproduces for any interpolated Int: a year
+// The archive's year defect, which `String(localized:)` reproduces for any interpolated Int: a year
 // printed as a quantity ("Incident 2,022") in the row's most decision-relevant word.
 check("the year is not group-separated", !old.text.contains(",") && !old.text.contains("."))
 check("an old mark still says what it is", old.text.hasPrefix("Incident"))
@@ -679,7 +679,7 @@ let stones = L2beatNewsParse.milestones(from: config, projectID: "arbitrum")
 check("both dated milestones parse", stones.count == 2)
 check("the incident type is read", stones.first?.kind == .incident)
 check("only the day survives an ISO stamp", stones.first?.day == "2026-05-24")
-// `title:` must not be found inside `subtitle:`. §419 learned this the other way round —
+// `title:` must not be found inside `subtitle:`. Walletbeat learned this the other way round —
 // its unanchored search found a nested `label:` and reported one object's value as
 // another's.
 //
@@ -1092,7 +1092,7 @@ mutate "the note must count how many passed Stage 0" room \
   'return String(localized: "mixed")'
 mutate "the followed head must name how many chains" room \
   'let across = news.chains == 1' 'let across = true || news.chains == 1'
-# §429 — the lead's dense form. Every one of these renders as a perfectly good-looking row.
+# The lead's dense form. Every one of these renders as a perfectly good-looking row.
 # Anchored on the phrase, NOT on `return risk.worstSentiment == .bad`: that substring's first
 # occurrence in this file is `L2beatLead.isConcerning`, so the obvious anchor mutates a
 # different function and leaves this one untested — the "right result for the wrong reason"
@@ -1104,7 +1104,7 @@ mutate "a clean chain must not be called safe in the dense form too" rating \
   'return String(localized: "Nothing flagged")' 'return String(localized: "Safe")'
 mutate "an unassessed chain must not read as clean" rating \
   'return String(localized: "Not assessed")' 'return String(localized: "Nothing flagged")'
-# §429 — the strip's key. Two names the same is a key that teaches the wrong position, which
+# The strip's key. Two names the same is a key that teaches the wrong position, which
 # is worse than no key: it makes a wrong reading of every strip in the app feel learned.
 mutate "two axes must not share a short name" rating \
   'case .stateValidation: return String(localized: "State")' \
@@ -1112,14 +1112,14 @@ mutate "two axes must not share a short name" rating \
 mutate "a short name must actually be short" rating \
   'case .exitWindow: return String(localized: "Exit")' \
   'case .exitWindow: return String(localized: "Exit window, in full, again")'
-# §429 — how old an incident is.
+# How old an incident is.
 mutate "the recency boundary must include its own day" news \
   'date >= now.addingTimeInterval(-Double(withinDays) * 86_400)' \
   'date > now.addingTimeInterval(-Double(withinDays) * 86_400)'
 mutate "an old incident must carry its year" news \
   'let year = String(calendar.component(.year, from: latest))' \
   'let year = ""'
-# §375's defect: a year printed as a QUANTITY ("Incident 2,022"), in the most
+# The archive's year defect: a year printed as a QUANTITY ("Incident 2,022"), in the most
 # decision-relevant word on a row somebody uses to choose where to put money.
 mutate "the year must not be group-separated" news \
   'let year = String(calendar.component(.year, from: latest))' \

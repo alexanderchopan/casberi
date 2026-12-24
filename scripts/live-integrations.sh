@@ -489,7 +489,7 @@ print(staged, five, int(want <= axes), "|".join(sorted(s for s in sent if s not 
     # Not fatal: a project with fewer than five is still a real chain and still
     # lands. But the five-cell strip is drawn WITHOUT a coverage gate on the
     # measured fact that every project has five, so this is the day that gets
-    # revisited (see §428's own note).
+    # revisited (see the L2BEAT note).
     warn "ETHBEAT — $five of $n projects carry all five risks; the strip's no-gate assumption is weakening"
   else
     pass "ETHBEAT — every project still carries all five risks"
@@ -521,9 +521,9 @@ fi
 hr
 # ── web3.bio ──────────────────────────────────────────────────────
 # The resolver behind `ENS` since 2026-09-24, keyless. When it stops answering
-# the app resolves NO names (the ensideas fallback went with §1573) and goes
+# the app resolves NO names (the ensideas fallback went with the on-chain resolver) and goes
 # QUIET for Base/Linea/Lens names — no row breaks, the linked rows simply never draw
-# (§311's shape). Pinned to a name whose ENS record cannot lapse quietly.
+# (the wallet-riding seats' shape). Pinned to a name whose ENS record cannot lapse quietly.
 print -P "%Bweb3.bio%b  (keyless name lookup, api.web3.bio/ns)"
 w3b=$(curl -s --max-time "$TIMEOUT" "https://api.web3.bio/ns/vitalik.eth" 2>/dev/null)
 if [[ -z "$w3b" ]]; then
@@ -535,7 +535,7 @@ else
 fi
 # ENSv2: ENS's own integration name answers 0x2222… through the v2
 # Universal Resolver and 0x1111… through an outdated one. web3.bio answered the
-# old one from 2026-10-29, so ENS names resolve ON CHAIN since prd §1629 and
+# old one from 2026-10-29, so ENS names resolve ON CHAIN now, and
 # web3.bio keeps only gateway names (Basenames, Linea) and reverse names, which
 # the chain verifies. Its stale answer is amber now; the chain's is red.
 urt=$(curl -s --max-time "$TIMEOUT" "https://api.web3.bio/ns/ens/ur.integration-tests.eth" 2>/dev/null)
@@ -613,7 +613,7 @@ hr
 # still answer or still answer in that shape. And when a name service stops
 # answering the app does not break, it goes QUIET — every row still draws, no
 # name ever appears, which from outside is indistinguishable from "this address
-# set no name" (§311's shape, and the reason this row exists).
+# set no name" (the wallet-riding seats' shape, and the reason this row exists).
 #
 # Pinned to REGISTERED names measured on 2026-09-04, and the expected answers
 # are pinned with them: `vitalik.wei` → vitalik's own address, `donnoh.gwei` →

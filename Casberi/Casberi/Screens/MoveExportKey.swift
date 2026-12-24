@@ -446,7 +446,7 @@ struct MoveExportKey: View {
                 } catch {
                     failed.append(String(localized: "\(net.name): not sent"))
                 }
-                // **SHOWN ONCE IT OPENS THE ACCOUNT SOMEWHERE (prd §1493
+                // **SHOWN ONCE IT OPENS THE ACCOUNT SOMEWHERE (the Export rule,
                 // item 3), not after every network.** Each network is a Face
                 // ID, a send and up to two minutes to land, one after another:
                 // the page said "Revealing…" for minutes and read as hung. The

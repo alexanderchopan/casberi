@@ -3,10 +3,10 @@ import SwiftUI
 /// The "Connect a wallet" row — ONE implementation of the WalletConnect
 /// handshake's UI, for both screens that offer it.
 ///
-/// §461 split the wallet manager into the roster and the Address Book, and the
+/// The wallet manager split into the roster and the Address Book, and the
 /// connect flow stayed on the roster alone — which made connecting read as
 /// watching's private door. It never was: a wallet app is also how you DISCOVER
-/// addresses (it shares accounts, and §376's picker goes and finds the Safes
+/// addresses (it shares accounts, and the picker goes and finds the Safes
 /// they sign on), and discovering is the book's business. So the row lives on
 /// both screens, and what differs is the VERB the picker lands — the roster
 /// watches (capped, starts syncing), the book names (uncapped, writes nothing

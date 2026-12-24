@@ -108,8 +108,8 @@ enum SignerSwitch {
     }
 }
 
-/// A signal any number of waiters each get their own stream of (prd §1609's
-/// Ask again, §1644's Use another wallet). An `AsyncStream` is single-use:
+/// A signal any number of waiters each get their own stream of (the
+/// Ask again, the Use another wallet). An `AsyncStream` is single-use:
 /// cancelling the task iterating it FINISHES it, so the second request of
 /// one ask (a kept session gone, then a fresh pairing) heard nothing.
 final class SignerSignal: @unchecked Sendable {

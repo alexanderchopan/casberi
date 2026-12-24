@@ -3,8 +3,8 @@ import Foundation
 /// What is left of the agent's instrument panel — the value types
 /// the answer's dial still draws from.
 ///
-/// The panel itself went in §386p, and its last surface, the source chip's
-/// long-press peek on the iPad/Mac rail, went in §836 (user: "i don't think we
+/// The panel itself is deleted, and its last surface, the source chip's
+/// long-press peek on the iPad/Mac rail, went too (user: "i don't think we
 /// need that on ipad and mac"). With it went every per-room figure the peek
 /// previewed — treemap, bars, rail, pulse, curve, wall, flow, runway, worth —
 /// and the ranking that chose between them (a figure deleted from the

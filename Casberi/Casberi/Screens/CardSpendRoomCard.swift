@@ -5,7 +5,7 @@ import SwiftUI
 /// whether that's more than usual.
 ///
 /// Shared by every onchain card (MetaMask Card, ether.fi Cash, Plasma One;
-/// Gnosis Pay until prd §1318). Only ONE thing here was ever
+/// Gnosis Pay formerly). Only ONE thing here was ever
 /// seat-specific — the mark's fill — so it is a parameter, and everything else
 /// reads `CardSpendRoom`. A second copy of this view would be a second place
 /// for the no-colour rule and the one-currency rule to drift.

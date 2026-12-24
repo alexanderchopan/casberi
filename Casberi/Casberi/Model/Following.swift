@@ -33,7 +33,7 @@ enum Following {
         var name: String
         /// The app it is followed through (`Thing.source` of its rows).
         var seat: String
-        /// Its site, for the door to its plan (§1113's rule:
+        /// Its site, for the door to its plan (the rule:
         /// a registrable domain, never a name).
         var site: String?
         /// The `authorHandle` values its rows carry (a feed's name, learned

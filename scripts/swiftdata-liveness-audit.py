@@ -441,7 +441,7 @@ def audit_file(path: pathlib.Path, findings: list[str]) -> None:
     # The trap is the CALLER's shape, which all four of enrich's call sites
     # share: `Task { @MainActor in await LinkTitle.enrich(thing, …) }`. A
     # detached task is SCHEDULED, not run — the pass that created it carries on,
-    # and §286's reconcile deletes unexplained social rows on every refresh, so
+    # and the unfollow reconcile deletes unexplained social rows on every refresh, so
     # the row can be gone before the task's first line executes.
     #
     # So unlike check 6 this does NOT look only after the last `await`: the

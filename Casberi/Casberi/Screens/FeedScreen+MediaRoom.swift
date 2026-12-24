@@ -1,6 +1,6 @@
 import SwiftUI
 
-// MARK: - Media (tiles §1118; Reading folded in)
+// MARK: - Media (tiles; Reading folded in)
 
 extension FeedScreen {
     /// The Media room: the newest thing in the box, All · Play · Read ·

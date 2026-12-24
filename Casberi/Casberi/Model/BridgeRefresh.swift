@@ -300,8 +300,8 @@ enum BridgeRefresh {
                 _ = await TokenIngest.refresh(bridge, context: context)
             }
         }
-        // Peer & Privacy Pools ride the watched wallets automatically (prd
-        // §207) — reflect that in the catalog every foreground: connected
+        // Peer & Privacy Pools ride the watched wallets automatically
+        // — reflect that in the catalog every foreground: connected
         // while a wallet is watched, dropped when the last one goes.
         store.reconcileWalletSeats()
         // A phone that signs for a Safe reads that Safe's queue with no wallet
@@ -322,7 +322,7 @@ enum BridgeRefresh {
             BridgeRefresh.landingTask { @MainActor in
                 await BridgeRefresh.stagger(s)
                 _ = await WalletIngest.refresh(context: context)
-                // The dates §790 fixed only going forward.
+                // The dates fixed only going forward.
                 if BridgeRefresh.dueForHeal("wallet.transferTimes") {
                     await WalletIngest.healUntimedTransferDates(context: context)
                 }
@@ -358,7 +358,7 @@ enum BridgeRefresh {
                 // only, newest first, six a pass, a fortnight's freshness.
                 await ContactProfiles.shared.fill(
                     AddressBook.shared.all.sorted { $0.addedAt > $1.addedAt }.map(\.address))
-                // The Addresses index, after the names landed (prd §916,
+                // The Addresses index, after the names landed (Addresses,
                 // section 2.4): stores and ledger only, no network, behind a
                 // still hand so a sweep never lands inside a gesture.
                 await GestureGate.idle()

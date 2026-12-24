@@ -317,7 +317,7 @@ done
   || fail "logic self-test failed: ${SELFTEST_FAILS[*]} — logs above, and in $OUT"
 ok "logic self-tests"
 # The slowest few, always — a total with no breakdown tells you to panic, not
-# what to do (prd §257's lesson, applied to the test suite itself).
+# what to do (the launch breakdown lesson, applied to the test suite itself).
 # NO `| head`: `head` leaving early kills `sort` with SIGPIPE (141), which
 # `pipefail` promotes to the pipeline's status — the same race this repo
 # already records for `cmd | grep -q X`, and size-dependent, so it passes on an
@@ -423,8 +423,8 @@ ok "app group container ($GROUP_LINE)"
 # reaches that screen by `route.pushBridge`, while the button reaches it by
 # `route.openSetup`, which RAISES it. The screen sweep opened the pushed copy,
 # screenshotted it, and passed — proving the screen and never the presentation.
-# So this step uses `-connectTap`, the door a person actually takes: since prd
-# §1234 that is an unconnected app's Add row in Sources › Apps (`SettingsHome`,
+# So this step uses `-connectTap`, the door a person actually takes: since
+# the catalogue move that is an unconnected app's Add row in Sources › Apps (`SettingsHome`,
 # `offerRow` → `route.openSetup`), and the hook lives beside it. 111c5512
 # deleted it with the Apps screen and this step failed every pass until it
 # came back.
@@ -496,7 +496,7 @@ ok "connect form opens (RSS)"
 # of listing them here instead of trusting a comment.
 step "Account detail sheets open without crashing"
 DETAIL_FILE="$ROOT/Casberi/Casberi/Screens/AccountDetailSheet.swift"
-DETAIL_SWEPT=(data notifications licenses)   # mcp left with the ask; licenses since §1508
+DETAIL_SWEPT=(data notifications licenses)   # mcp left with the ask; licenses since GPLv3
 DETAIL_DECLARED=($(awk '/^enum AccountDetail/{f=1} f && /^    case /{print $2} f && /^}/{exit}' "$DETAIL_FILE"))
 if [[ "${(j:,:)${(o)DETAIL_SWEPT}}" != "${(j:,:)${(o)DETAIL_DECLARED}}" ]]; then
   fail "AccountDetail cases swept here (${(j:, :)DETAIL_SWEPT}) do not match the enum (${(j:, :)DETAIL_DECLARED}) — add the new case to DETAIL_SWEPT in this script"
@@ -850,7 +850,7 @@ TS=$(date +%Y-%m-%dT%H:%M:%S)
   line "memory (RSS)"        "MB" "$MEM_MB"    "$PREV_MEM"    "$MEM_CEIL"    "$MEM_RATIO"
   line "answer (compose)"    "ms" "$ANSWER_MS" "$PREV_ANSWER" "$ANSWER_CEIL" "$ANSWER_RATIO"
   print -r -- ""
-  # The span breakdown — the whole lesson of prd §257: a launch metric with no
+  # The span breakdown — the whole lesson of the launch breakdown work: a launch metric with no
   # breakdown tells you to panic, not what to do.
   if grep -q 'launchPerf' "$PERFLOG" 2>/dev/null; then
     print -r -- "launch spans (DEBUG markers, not gated):"

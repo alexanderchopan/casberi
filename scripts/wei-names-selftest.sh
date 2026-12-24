@@ -37,7 +37,7 @@
 # THE FIXTURES ARE MEASURED, NOT INVENTED. Every calldata string and every
 # return below was taken from the live contracts on 2026-09-04 and the
 # calldata was fired at them (the Swift file's own bytes, and the chain
-# answered) — see prd §597. Re-measure before changing one.
+# answered). Re-measure before changing one.
 #
 # WHAT IT DELIBERATELY DOES NOT PROVE. It never reaches Ethereum, so it says
 # nothing about whether either registry still answers or in what shape — that
@@ -67,7 +67,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 # A COMMENT-STRIPPED copy for every negative guard. These files document their
 # own rules by naming what they must not do — `WeiNames`' header spells out the
-# zero-address failure, `AddressNames`' spells out the §169 rule against
+# zero-address failure, `AddressNames`' spells out the rule against
 # writing a resolved name into the book — so a guard grepping raw source fires
 # on the prose explaining it (the Obsidian/Cursor lesson).
 strip() {
@@ -329,7 +329,7 @@ mutate "a bare suffix accepted as a name" \
   'value.hasSuffix($0.suffix)'
 
 # 4. The two contracts transposed. Both answer, and each answers zero for the
-#    other's names — the §83 failure wearing a working screen.
+#    other's names — the fake-status failure wearing a working screen.
 mutate "the two registry contracts transposed" \
   'case .wns: return "0x0000000000696760E15f265e828DB644A0c242EB"' \
   'case .wns: return "0x9D51D507BC7264d4fE8Ad1cf7Fe191933A0a81d6"'

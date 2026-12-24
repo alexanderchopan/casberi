@@ -60,10 +60,10 @@ enum ENS {
     /// caller exposed to the same miss; gating the three functions here closes
     /// it structurally.
     ///
-    /// **web3.bio alone (the ensideas fallback deleted by §1573).**
+    /// **web3.bio alone (the ensideas fallback is deleted).**
     /// web3.bio answers Basenames and Linea names, and its records are what
     /// `NameResolve.primaryNames` reads for the linked Lens/Base rows — so the
-    /// forward check §599 requires runs against the same service that made
+    /// forward check that is required runs against the same service that made
     /// the claim. ensideas was the fallback until ENSv2 activated
     /// (2026-10-27): it answers ENS's own test name `ur.integration-tests.eth`
     /// with `0x1111…`, the outdated-resolver answer, where web3.bio answers

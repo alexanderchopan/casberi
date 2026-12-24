@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Connect-page copy audit (2026-08-06).
 
-WHY THIS EXISTS. The connect screens have now been de-walled TWICE. §218b ruled
-"one gray sentence per screen"; by §314 the import screens carried five notes
-totalling ~130 words. §314 gave the family a staged shape and a single footer;
-by §315 that footer was up to a lede plus four bullets plus a detail paragraph,
+WHY THIS EXISTS. The connect screens have now been de-walled TWICE. One ruling said
+"one gray sentence per screen"; by the next pass the import screens carried five notes
+totalling ~130 words. That pass gave the family a staged shape and a single footer;
+a pass later that footer was up to a lede plus four bullets plus a detail paragraph,
 and Instagram's connect page ran ~145 words before you had done anything —
 reported by the user, again, as *"really wordy and bad with text in different
 places"*.
 
 The lesson this repo already writes down everywhere else applies here: a rule
 that lives in memory loses. Every other load-bearing rule in CLAUDE.md is a
-script. The design system got its first mechanical check in §299 for exactly
+script. The design system got its first mechanical check for exactly
 this reason. This is the copy equivalent.
 
 SEVEN CHECKS, all static — no build, no simulator:
@@ -72,7 +72,7 @@ DELIBERATE NON-CHECKS, so nobody "improves" this into a lint that cries wolf
 and gets turned off within a week:
 
   · It does not read the intro for QUALITY. It cannot tell a true sentence from
-    a false one, and pretending otherwise would be the fake status §83 bans.
+    a false one, and pretending otherwise would be the fake status the honesty rule bans.
   · It does not require an intro at all when there is no `BridgeSetupHeader`.
     `StocktwitsScreen` has none by ruling and carries its honesty fact
     on the slab note beside the field instead — a real design decision, not an
@@ -80,7 +80,7 @@ and gets turned off within a week:
   · It does not count words in `summary`. That is the CONNECTED state, read in
     a different place for a different reason, and holding it to a connect
     page's budget would delete true differentiating information.
-    `canLine` was the other half of this exemption until prd §799 deleted it:
+    `canLine` was the other half of this exemption until the wordiness sweep deleted it:
     the wordiness sweep asked who DRAWS a seat's `can` sentences and the answer
     was one screen, `BridgeDetailScreen`, which only the demo's seats reach —
     575 words kept current where nobody could read them. A copy budget cannot
@@ -105,16 +105,16 @@ MAX_INTRO_SENTENCES = 2
 MAX_INTRO_WORDS = 30
 MAX_STEP_WORDS = 14
 # ONE LINE, MEASURED (user: "each bullet should only be one line
-# no orphan words"; re-measured for prd §729). A step or a checklist line
+# no orphan words"; re-measured for the connect page). A step or a checklist line
 # renders at 15pt regular in the act's title column, 330pt wide on a 390pt
-# screen — §729 raised it from 13pt (user: "subtext seems unnecessarily
+# screen — a later change raised it from 13pt (user: "subtext seems unnecessarily
 # small"). Measured with `NSFont.systemFont(ofSize: 15)` over all 82 step and
 # checklist lines in the tree: every line of 45 characters or fewer fits (the
 # widest, 328pt), four of 46–53 wrapped and were rewritten, and every surviving
 # 46–47 character line measures 305–323pt. This cap is that bound as
 # characters, slack by two on purpose — a character count is what a static
 # audit can enforce, and a font metric table in a text audit buys precision
-# nobody needs. It was 54 at §640b's 12pt. Localised copy is out of scope on
+# nobody needs. It was 54 at the old 12pt. Localised copy is out of scope on
 # purpose: a German step wraps and must, which is why the rule is about the
 # SOURCE copy being tight rather than about no line ever wrapping.
 MAX_STEP_CHARS = 47
@@ -144,7 +144,7 @@ NOTE_ALLOWANCE = {
 SKIP = {"BridgeSetupComponents.swift", "ImportSetupComponents.swift",
         "AccountPage.swift"}
 
-# Pages that legitimately declare NO mode (§315's check 1), each with its
+# Pages that legitimately declare NO mode (check 1), each with its
 # reason. The mode answers "what am I in for" and is drawn only while NOT
 # connected — so a page that can only ever be reached ALREADY connected has no
 # state in which to show one, and requiring it would be requiring a string
@@ -234,7 +234,7 @@ def sentences(text: str) -> int:
 # ── the catalog offer's own budget (added 2026-08-06) ──────────────────────
 #
 # The connect SCREEN had a budget and the catalog SUMMARY did not, so the same
-# sprawl the §315 rules pushed off the screen simply moved one surface over.
+# sprawl the one-sentence connect-page rules pushed off the screen simply moved one surface over.
 # The Apple Wallet offer landed at 131 words in 4 paragraphs — three times the
 # median and half again the longest legitimate entry — and nothing could see it.
 #
@@ -353,7 +353,7 @@ def audit_door_table(name: str, body: str):
 
 # ── the room door (check 7, 2026-08-24) ────────────────────────────────────
 #
-# TWO HALVES, and the SECOND one is the one that was missing. §460 shipped the
+# TWO HALVES, and the SECOND one is the one that was missing. The first pass shipped the
 # door to seventeen call sites and called it done; the user asked "you only did
 # 17? but we have like 90 apps" and the honest answer was that seventeen was a
 # count of CALL SITES, not of coverage — thirty-four connect screens still had
@@ -365,7 +365,7 @@ def audit_door_table(name: str, body: str):
 # for a source. Hand it a string no bridge stamps and NOTHING ERRORS: the pop
 # happens, the filter is written, and you land in a room that will never hold
 # a row — a tap that looks like it worked and didn't, on the one control whose
-# whole job is "your things are through here". That is §83 exactly, and it is
+# whole job is "your things are through here". That is exactly the dead-control fault, and it is
 # invisible to the build, to the screen sweep and to every other check here.
 #
 # The trap is specific and already present in the tree: the CATALOG name and
@@ -377,7 +377,7 @@ def audit_door_table(name: str, body: str):
 # text. A `source:` forwarding a constant (`SafeBridge.sourceName`,
 # `FramesIdentity.source`, `registry.displayName`) is skipped — and that is
 # the RIGHT answer, not a gap, because one constant used by both the stamp and
-# the door is the pattern that cannot drift at all (§311's own lesson: the
+# the door is the pattern that cannot drift at all (the lesson already learned: the
 # desync happened because a second file hardcoded the literal instead).
 # A source can be REAL and still have no room: `chiplessSources` ("You") is
 # stamped on rows and deliberately earns no chip and no room (Contacts left
@@ -389,7 +389,7 @@ NO_ROOM_SET_RE = re.compile(
     r'static let (?:chiplessSources): Set<String> = \[([^\]]*)\]')
 SOURCE_LITERAL_RE = re.compile(r'source:\s*"([^"]+)"')
 SOURCE_CONST_RE = re.compile(r'static let source(?:Name)?\s*=\s*"([^"]+)"')
-# The door is the account page's Activity row since §639, and its `source:` is
+# The door is the account page's Activity row, and its `source:` is
 # the page's own — so the same failure mode is read off `AccountPage(` instead
 # of `RoomDoor(`: hand it a string no bridge stamps and nothing errors, the pop
 # happens, the filter is written, and you land in a room that will never hold a
@@ -421,12 +421,12 @@ def stamped_sources(model_dir: str) -> set:
 # snooze — the row is missing because there is no room to open, not because
 # nobody got to it.
 #
-# THE CHECK INVERTED WITH §639 (2026-09-06), and it got stronger. It used to
-# ask whether a connect screen had a `RoomDoor` at all, because §460 shipped
+# THE CHECK INVERTED (2026-09-06), and it got stronger. It used to
+# ask whether a connect screen had a `RoomDoor` at all, because the first pass shipped
 # the door to seventeen call sites and called it done while thirty-four
 # screens had none — a per-door correctness check cannot see an ABSENT door.
 # The chassis draws the row for every page, so absence is no longer possible.
-# What IS possible is the opposite, and it is the same §83 defect wearing the
+# What IS possible is the opposite, and it is the same fake-status defect wearing the
 # other face: a seat that will never land a row drawing "0 today · 0 this
 # week" forever, under a state line saying it is working. So the list is read
 # in BOTH directions now — a page here must say `lands: false`, and a page
@@ -485,7 +485,7 @@ def audit_door_presence(name: str, body: str):
 # reported as exactly that ("several of the 'view feed' buttons seem dead").
 # The three writes must appear in order: close, pop, ask.
 #
-# READ OFF `AccountPage.openRoom` SINCE §639 (2026-09-06). It was `RoomDoor`'s
+# READ OFF `AccountPage.openRoom` (2026-09-06). It was `RoomDoor`'s
 # body; that type is deleted, because the Activity row is the door now and a
 # second way to build one is a second way to get it wrong. The mechanics did
 # not change — the same three writes, in the same order, for the same reason —
@@ -503,7 +503,7 @@ def audit_door_mechanics(page_src: str):
                 "back to its things went with it, and checks 7a/7b now certify "
                 "a control that does not exist"]
     body = balanced(page_src, page_src.index("{", at))
-    # FOLLOWED INTO `enterRoom()` SINCE §1029 (2026-10-01): the three writes
+    # FOLLOWED INTO `enterRoom()` (2026-10-01): the three writes
     # are shared with the landing a connect makes on its own, so the tap's
     # door delegates. The rule is unchanged; the check reads the body that
     # actually writes.
@@ -589,7 +589,7 @@ def audit_room_doors(name: str, body: str, stamped: set, roomless: set = frozens
 # LITERAL can be resolved from text. A case answering with a constant
 # (`EtherFiCash.source`, `MetaMaskCardBridge.source`) is skipped, and that is
 # the right answer rather than a gap — one constant read by both the stamp and
-# the door is the pattern that cannot drift at all (§311's lesson).
+# the door is the pattern that cannot drift at all (a lesson already learned).
 ROOM_SOURCE_FN_RE = re.compile(
     r'static func roomSource\(forID id: String\) -> String\? \{(.*?)\n    \}', re.S)
 ROOM_SOURCE_CASE_RE = re.compile(r'^\s*case\s+(.+?):\s*(.+?)\s*$', re.M)
@@ -651,11 +651,11 @@ def audit_seat_rooms(routing_src: str, store_src: str, stamped: set,
 # question underneath it: whether that room is the seat's OWN.
 #
 # Aave, Morpho, Uniswap, Hyperliquid and Aerodrome each had a catalog seat from
-# 2026-07-30 to §515, and all five land `source: "Wallet"` — so §494 wired their
+# 2026-07-30 until the DeFi seats stopped being apps, and all five land `source: "Wallet"` — so wiring their
 # Open through `roomSource` and it landed, correctly and uselessly, in the room
 # the Wallet seat's own Open opens. Five icons, one room, and a Connect that
 # connected nothing because these sweeps run for every watched wallet whether a
-# seat exists or not. §494 read the defect as a wrong door; it was a wrong seat.
+# seat exists or not. The first fix read the defect as a wrong door; it was a wrong seat.
 #
 # **The rule: a catalog seat lands rows under a source of its own.** The
 # checkable half of that is stated from the catalog side — a `roomSource`
@@ -702,7 +702,7 @@ def audit_seat_room_ownership(routing_src: str, store_src: str, catalog_src: str
     for sid in sorted(RETIRED_SEAT_IDS):
         for name in (sid, sid.capitalize()):
             if name in seated:
-                findings.append(f"“{name}” is seated again — §515 retired it: it "
+                findings.append(f"“{name}” is seated again — it was retired: it "
                                 f"lands rows under Wallet's source, so its icon "
                                 f"is a second door to Wallet's room")
                 break
@@ -803,7 +803,7 @@ def audit_source(name: str, src: str, stamped: set = None,
 
     # 1 + 2: every page declares a mode, and its intro fits the budget.
     #
-    # READ OFF `AccountPage(` SINCE §639 (2026-09-06). It was
+    # READ OFF `AccountPage(` (2026-09-06). It was
     # `BridgeSetupHeader(`, which no screen calls any more: every connect
     # screen is an account page, and the mode and the intro are its
     # parameters. Re-pointed rather than deleted — a check whose subject has
@@ -856,9 +856,9 @@ def audit_source(name: str, src: str, stamped: set = None,
                 findings.append(f"{name}: step wraps to a second line at "
                                 f"{len(lit)} chars (max {MAX_STEP_CHARS}) — {lit[:60]}…")
 
-    # 3c: A DOOR ABOVE STEPS IS ONE OBJECT (unboxed by §708). The
+    # 3c: A DOOR ABOVE STEPS IS ONE OBJECT (unboxed since). The
     # two together are one thing — the trip to the provider's site — and drawn
-    # as loose siblings they read as two of the eight blocks §640b collapsed.
+    # as loose siblings they read as two of the eight blocks the one-card change collapsed.
     # `BridgeSetupCard` is the pairing and is no longer a filled card; the
     # check is unchanged because what it pins is the pairing, not the fill.
     # Only adjacency is checked: steps with no door stay plain step lines,
@@ -870,7 +870,7 @@ def audit_source(name: str, src: str, stamped: set = None,
         if re.search(r"DSSlab(Button|Door)\(", before) and \
            not re.search(r"DSSlabField\(|DSCheckList\(", before[before.rfind("DSSlab"):]):
             findings.append(f"{name}: a door sits above BridgeStepLines outside "
-                            f"a BridgeSetupCard — §640b: the trip is one object")
+                            f"a BridgeSetupCard — the trip is one object")
 
     # 3b: a checklist line is a bullet too, and wraps in the same column.
     for m in re.finditer(r"DSCheckList\(lines:\s*\[", body):
@@ -1151,8 +1151,8 @@ def self_test() -> bool:
     else:
         print("  ✓ passes ordinary room doors (a constant is not a literal)")
 
-    # The rowless page that never declared itself — the half §460's own check
-    # could not see, inverted with §639 (see KNOWN_LANDS_NOTHING).
+    # The rowless page that never declared itself — the half the first check
+    # could not see, since inverted (see KNOWN_LANDS_NOTHING).
     f = audit_door_presence("Ghost.swift",
                             'AccountPage(name: "Ghost", seatID: "g", source: "Ghost", '
                             'mode: .noAccount, lands: false, intro: "Short.")')
@@ -1262,7 +1262,7 @@ def self_test() -> bool:
     else:
         print("  ✓ passes a seat that opens its OWN room")
 
-    # The §515 shape itself: a seat whose rows land under another seat's source.
+    # The retired-seat shape itself: a seat whose rows land under another seat's source.
     routing_7e_bad = routing_7e_ok.replace('case "peer": "Peer"',
                                            'case "peer": "Wallet"')
     f = audit_seat_room_ownership(routing_7e_bad, seats_7e, catalog_7e)
@@ -1370,7 +1370,7 @@ def self_test() -> bool:
         print("  ✗ missed a door whose writes are out of order"); ok = False
     else:
         print("  ✓ catches close/pop written the wrong way round")
-    # §1029's shape: the tap delegates to the shared writes.
+    # The connect landing's shape: the tap delegates to the shared writes.
     delegating = ('private func openRoom() {\n'
                   '    DSHaptic.tap()\n'
                   '    enterRoom()\n'

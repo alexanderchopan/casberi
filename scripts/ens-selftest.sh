@@ -66,7 +66,7 @@ strip "$EXPIRY" > "$TMP/expiry.stripped"
 # EVERY TAG THIS SEAT STAMPS MUST BE RULED MECHANICAL.
 # `theme-tags-audit.py` cannot see these and says so in its own header: it reads
 # `tags:` / `tags =` / `tags.append` LITERALS, and these are returned from
-# `ENSName.tag(for:)` as a switch and stamped through a variable. §534 ruled two
+# `ENSName.tag(for:)` as a switch and stamped through a variable. The ENS ruling covered two
 # of the six and missed four, with every check in the repo green — the rungs
 # were landing on real rows and clustering in the Themes map as though "Expiring"
 # were something somebody's corpus is about. So the guard lives here, where the
@@ -140,7 +140,7 @@ grep -q 'Offer(name: "ENS"' "$CATALOG" \
 grep -q 'Offer(name: "ENS".*group: "Wallet"' "$CATALOG" \
   || { echo "✗ the ENS offer is not in the Wallet group"; exit 1; }
 
-# §515a's tripwire, restated for THIS seat: `alsoReads` is for a protocol
+# The unseating tripwire, restated for THIS seat: `alsoReads` is for a protocol
 # read on the person's behalf that lands no rows of its own — ENS lands rows
 # under its own source, so it must never list itself there (the mistake this
 # harness exists to catch before it becomes a habit).
@@ -245,7 +245,7 @@ check("59 days lapsed is still grace (an unmigrated name's 90 days)",
       ENSName.stage(expiry: ref.addingTimeInterval(-59 * day), now: ref) == .grace)
 check("91 days lapsed is past grace — premium",
       ENSName.stage(expiry: ref.addingTimeInterval(-91 * day), now: ref) == .premium)
-// prd §1585, MEASURED 2026-10-28: a migrated name gets `ETHRegistrar`'s 28 days
+// MEASURED 2026-10-28: a migrated name gets `ETHRegistrar`'s 28 days
 // from its ENSv2 expiry, an unmigrated one `ETHRenewerV1`'s 90 from its v1 one.
 check("a migrated name 26 days lapsed is still grace",
       ENSName.stage(expiry: ref.addingTimeInterval(-26 * day), migrated: true, now: ref) == .grace)
@@ -303,7 +303,7 @@ check("grace says renew by",
       ENSName.title(name: "vitalik.eth", expiry: graceExpiry, now: ref).contains("— Renew by "))
 // MEASURED 2026-08-31 by reading the deployed controller: `renew` has NO
 // owner check — anyone can renew any name. So a grace title must NOT say the
-// owner is the only one who can act, which is what this file said until §540.
+// owner is the only one who can act, which is what this file said until the renew hand-off.
 // Wrong in the direction that talks somebody out of an act they could take.
 check("grace never claims only the owner can renew",
       !ENSName.title(name: "vitalik.eth", expiry: graceExpiry, now: ref).lowercased().contains("owner"))

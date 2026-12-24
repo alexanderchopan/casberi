@@ -173,7 +173,7 @@ struct NoteProse: View {
                 prose(text)
                     .dsText(tier)
                     .foregroundStyle(ink)
-                    // Words are what people copy a phrase out of, and until §366 no
+                    // Words are what people copy a phrase out of, and until note sheets became words, no
                     // note body in this app allowed it.
                     .textSelection(.enabled)
             }
@@ -322,7 +322,7 @@ struct NoteTagFlow: View {
 /// Both halves already existed and both were a plain list at the very bottom
 /// of the sheet, under everything: `NoteLinks` has resolved a vault's own
 /// `[[wikilinks]]` since 2026-07-28 and `ThingLinks` has answered the inverse
-/// since §340. Counted and led with, they are a READING — this note is a hub,
+/// too. Counted and led with, they are a READING — this note is a hub,
 /// or this note is a leaf — which is a thing you can act on; listed at the
 /// end, they were two more rows.
 ///
@@ -436,7 +436,7 @@ struct NoteSameDayShelf: View {
 ///
 /// ## The form, and what is deliberately not in it
 ///
-/// - **No hue.** Nothing here is a gain or a loss; it is a reading (§292's
+/// - **No hue.** Nothing here is a gain or a loss; it is a reading (the approvals
 ///   ruling, one category over).
 /// - **No glyphs on the numbers.** The noun is written out under each, where
 ///   it reads correctly at any Dynamic Type size.
@@ -488,7 +488,7 @@ struct NoteReceptionCard: View {
 
 /// A journal entry's picture (2026-08-17).
 ///
-/// §398 landed the two journal exports' photographs — Day One's `photos/`,
+/// The notes pass landed the two journal exports' photographs — Day One's `photos/`,
 /// Apple Journal's `Resources/` — as the same `previewImageData` thumbnail
 /// every other picture in this app is. And nothing drew them. An entry's own
 /// photograph appeared in exactly one place in the whole app: as a 92pt tile on
@@ -545,7 +545,7 @@ struct NoteEntryPhoto: View {
 ///
 /// The line beneath is the entry's own opening, never its title: for these
 /// sources the title IS the opening line, so drawing both would print it twice
-/// (the §398 `ExcerptRow` defect, one screen over).
+/// (the `ExcerptRow` defect, one screen over).
 struct NoteOtherYearsList: View {
     let rows: [KeyedThing]
     var onOpen: (Thing) -> Void
@@ -600,7 +600,7 @@ struct NoteOtherYearsList: View {
 /// A missing neighbour draws NOTHING rather than a disabled control: the first
 /// entry in a journal really has nothing before it, and greying out a door onto
 /// a thing that does not exist is furniture.
-/// Renamed from `NoteNeighbourDoors` (prd §645 pass 3, 2026-09-08): it was
+/// Renamed from `NoteNeighbourDoors` (pass 3, 2026-09-08): it was
 /// always generic — a pair of `KeyedThing`s and a callback — and it now serves
 /// every room rather than a journal's entries. The name was the only thing
 /// about it that said otherwise.
@@ -676,7 +676,7 @@ struct WalkDoors: View {
 /// and the words step back to tertiary ink with a strike, so a finished list
 /// reads finished at a glance. With no `onToggle` the item is a FACT — the
 /// same drawing, not a button — because a circle that takes a tap and does
-/// nothing is §83's dead control. Drawn by `DSCheckRow` (2026-12-18).
+/// nothing is a dead control. Drawn by `DSCheckRow` (2026-12-18).
 struct NoteTaskRow: View {
     let done: Bool
     let text: Text

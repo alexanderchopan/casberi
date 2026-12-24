@@ -20,7 +20,7 @@ import SwiftData
 /// walk, but an indexer has already walked it — see `monad`.
 ///
 /// This is the THIRD seat on the same shape, and the shape is the reason it is
-/// buildable at all: the Gnosis Pay seat (removed §1318) proved the
+/// buildable at all: the Gnosis Pay seat (since removed) proved the
 /// pattern, `EtherFiCash`
 /// proved it generalised, and everything below that differs from them differs
 /// because Linea measured differently, not because it was written fresh.
@@ -38,10 +38,10 @@ import SwiftData
 ///   record of card SPENDS, not a balanced ledger.
 ///
 /// The API path was deliberately NOT built, and for a sharper reason than
-/// Gnosis Pay's. Gnosis Pay's API wanted a SIWE signature, which prd §112
+/// Gnosis Pay's. Gnosis Pay's API wanted a SIWE signature, which the app
 /// forbids in-app; Baanx's wants MetaMask's own OAuth client id. Reaching it
 /// would mean this app presenting itself as MetaMask to Baanx — which is not
-/// the §701 shape (a session cookie the person owns, handed over by the person)
+/// the X-style shape (a session cookie the person owns, handed over by the person)
 /// but impersonation of another app's client. There is no version of that we
 /// would ship, so the ceiling above is permanent rather than pending.
 ///
@@ -93,7 +93,7 @@ enum MetaMaskCardBridge {
 
     /// The `Thing.source` every row here lands under. Its own room, like
     /// ether.fi Cash and unlike the retired DeFi seats: this is a card, not a
-    /// wallet reading, and prd §515 forbids a seat whose rows land under
+    /// wallet reading, and the one-room rule for wallet apps forbids a seat whose rows land under
     /// another seat's source.
     static let source = "MetaMask Card"
 
@@ -231,13 +231,13 @@ enum MetaMaskCardBridge {
         ])
 
     /// MONAD — read through an INDEX, because the chain itself refuses a walk
-    /// (2026-09-20; §857b had refused the chain outright).
+    /// (2026-09-20; an earlier ruling had refused the chain outright).
     ///
     /// Every free Monad host caps `eth_getLogs` at **100 blocks**
     /// (`rpc.monad.xyz`, `monad.rpc.thirdweb.com`; drpc and the `/mainnet`
     /// path refuse even that), and a Monad block is **0.302s**. One request
     /// buys 30 seconds of history: one day is 2,860 requests per wallet. That
-    /// arithmetic stands and is why `rpcs` is empty. What §857b missed is that
+    /// arithmetic stands and is why `rpcs` is empty. What that refusal missed is that
     /// nobody reads Monad that way — an indexer walks the head once for
     /// everyone, and this app already holds a door to one.
     ///
@@ -246,7 +246,7 @@ enum MetaMaskCardBridge {
     /// card tokens as `contractAddresses` and category `erc20` answered the
     /// wallet's WHOLE history in one 0.6s call — 42 rows, 39 to a settlement
     /// address, back eleven days — and every row carried
-    /// `metadata.blockTimestamp` (§790's missing-time trap is HyperEVM's and
+    /// `metadata.blockTimestamp` (the missing-time trap is HyperEVM's and
     /// World Chain's, not Monad's). `internal` is never asked for: Monad
     /// refuses the whole call with it (`WalletIngest.Chain.internalTransfers`).
     /// Zerion reads the same spends but has no price for vmUSD and spends the
@@ -389,7 +389,7 @@ enum MetaMaskCardBridge {
         guard !addresses.isEmpty else { return 0 }
         var added = 0
         var anyChainAnswered = false
-        // ONE CHAIN'S OUTAGE IS NOT THE SEAT'S (the §825 rule, one layer
+        // ONE CHAIN'S OUTAGE IS NOT THE SEAT'S (the same rule, one layer
         // down): a chain that cannot be reached leaves its own cursor alone
         // and the others still land. `nil` is returned only when NONE
         // answered, which is the difference between "nothing was spent" and

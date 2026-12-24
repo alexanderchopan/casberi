@@ -22,7 +22,7 @@ struct BankMark: View {
                     .clipShape(circular || size <= DS.Face.row ? AnyShape(Circle())
                                : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(size), style: .continuous)))
             } else {
-                // **A BANK, NEVER THE PIPE (after §1702):** a bank
+                // **A BANK, NEVER THE PIPE:** a bank
                 // whose own icon is not in hand wears a bank's glyph, not
                 // SimpleFIN's mark, which read as the bank on every row.
                 Image(systemName: "building.columns.fill")

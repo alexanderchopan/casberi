@@ -13,7 +13,7 @@ import SwiftData
 /// seat lands "Settled $246.31 of card spending" once a day per card, every
 /// settlement that day summed into one row, and the head counts DAYS
 /// (`CardSpendRoom.Unit.settledDay`). A row that claimed to be a purchase, or
-/// a count that called a day "1 spend", would be §83's fake status.
+/// a count that called a day "1 spend", would be fake status.
 ///
 /// **WHICH ADDRESS.** The owner is indexed on the settlement, so the person
 /// watches their own Plasma One account and the card is found by one topic

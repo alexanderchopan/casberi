@@ -15,7 +15,7 @@ import SwiftUI
 ///   is `markRatio` of the tile's shorter side, between `markFloor` and
 ///   `markCap`: a fixed 22pt read as a speck in a 94% tile (user: *"it just
 ///   looks weird to have this banker icon so small in the largest square"*),
-///   and §917's uncapped mark was a 200pt coin.
+///   and the uncapped mark was a 200pt coin.
 /// - **The tail folds.** Anything under `foldShare`, and anything the layout
 ///   would draw narrower than a tap, joins one "Other" tile that shows its
 ///   share only; that tile is never narrower than `minSide`.
@@ -146,8 +146,7 @@ enum HoldingsTreemapLayout {
 }
 
 extension EnvironmentValues {
-    /// Each holding's day move by upper-cased symbol (`HoldingMoves`, prd
-    /// §1090). Empty everywhere but the Wallet's Holdings box, where a fresh
+    /// Each holding's day move by upper-cased symbol (`HoldingMoves`). Empty everywhere but the Wallet's Holdings box, where a fresh
     /// read turns the grey blocks into the day's heat map.
     @Entry var holdingsDayMoves: [String: Double] = [:]
     /// True on the Wallet's SimpleFIN pick: a currency tile is
@@ -220,7 +219,7 @@ struct HoldingsTreemap: View {
                                 : WalletValue.money(litShare * sum),
                             caption: String(localized: "Other"))
         } else if let today = todayCaption {
-            // **THE LINE WEARS THE DAY, THE BALANCE STAYS WHITE (prd §1809,
+            // **THE LINE WEARS THE DAY, THE BALANCE STAYS WHITE (
             // user: "should we make the balance green?").** Green means up
             // and red means down; a balance is neither, so the colour
             // goes on the line that says which way the day went, and only
@@ -237,7 +236,7 @@ struct HoldingsTreemap: View {
     }
 
     /// The day as one percent of the whole balance (retiring
-    /// §1081's "2 up, 1 down today" here): over every holding, each by its
+    /// the old "2 up, 1 down today" here): over every holding, each by its
     /// dollars. A change that rounds to zero says "Flat today" with no sign.
     private var dayChange: Double? {
         HoldingMoves.dayChange(holdings.map { (usd: $0.usd, move: move($0.id)) })
@@ -259,8 +258,8 @@ struct HoldingsTreemap: View {
 
     /// A tile's fill: grey, a step stronger when pressed. **The map is grey
     /// (user, 2026-12-14: "we should make them all just be gray-ish", of the
-    /// pink pressed tile and the red and green day fills, retiring prd
-    /// §1837's "the map wears the day").** The day stays in the corner
+    /// pink pressed tile and the red and green day fills, retiring the
+    /// ruling "the map wears the day").** The day stays in the corner
     /// glyph and the caption; the fill says only which tile you are on.
     private func fill(lit isLit: Bool) -> Color {
         isLit ? DS.fillStrong : DS.fillFaint
@@ -317,7 +316,7 @@ struct HoldingsTreemap: View {
         // **ONE TAP OPENS THE TOKEN (user: "first tap should open
         // the token chart. second tap should not even be an action").** Only
         // a tile with nothing to open — "Other" — lights to read its value.
-        // Every token opens since prd §1672: its sheet is the door, chart or
+        // Every token opens now: its sheet is the door, chart or
         // none ("if you tap the eth treemap eth opens but if you tap the
         // others they don't").
         let door = isOther ? nil : holdings.first { $0.id == tile.id }
@@ -382,8 +381,8 @@ struct HoldingsTreemap: View {
                     }
                 }
                 Spacer(minLength: 0)
-                // **A TILE SAYS WHAT AND HOW MUCH, NEVER THE DAY (prd §1338,
-                // amends §1090's tile text).** The day's move is the tile's
+                // **A TILE SAYS WHAT AND HOW MUCH, NEVER THE DAY (
+                // amends the old tile text).** The day's move is the tile's
                 // edge and the row's number. **THE MONEY LEADS:**
                 // the dollars at the tile's rung, the share under them in
                 // grey; a small tile keeps the dollars alone. "Other" names
@@ -399,7 +398,7 @@ struct HoldingsTreemap: View {
                     }
                 }
                 // **THE NAME STANDS OVER THE DOLLARS (amending
-                // §1808's "under").** "Other" named itself above its figure
+                // the earlier "under").** "Other" named itself above its figure
                 // and a token under, so the figures along one row of tiles
                 // stood at two heights. Every tile reads name, then money,
                 // and the money shares the tile's foot.
@@ -425,7 +424,7 @@ struct HoldingsTreemap: View {
                                 .fixedSize()
                             // Too narrow for the dollars, a tile still says
                             // what it is (no tile stands blank;
-                            // its name since §1808, where its share stood).
+                            // its name now, where its share stood).
                             Text(verbatim: spoken)
                                 .dsText(.label15)
                                 .foregroundStyle(DS.textSecondary)

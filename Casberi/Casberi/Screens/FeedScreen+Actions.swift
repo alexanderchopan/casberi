@@ -159,7 +159,7 @@ extension FeedScreen {
             // A note of yours, reopened in the note sheet.
             chrome.editNote(thing.id)
         case .approve:
-            // The MCP door's save requests (PRD §34) went with the door
+            // The MCP door's save requests went with the door
             // (2026-10-01) and their rows with it (`SourceRename.sweepRetiredAsk`), so an
             // approval here only records the answer.
             withAnimation(DS.Motion.standard) {
@@ -358,7 +358,7 @@ extension FeedScreen {
         // **THE LAST READING, AT ONCE.** A scope with nothing on
         // screen draws what it last read, stamped with when, while the live
         // read waits on Tor; the live answer replaces it, and a failed one
-        // keeps it, stamped, as §825 does.
+        // keeps it, stamped.
         if portfolio == nil || portfolioScope != scopeKey, !DemoMode.isActive,
            let last = WalletLastReading.reading(scope: scopeKey, wallets: watched) {
             let shown = last.hiding(walletHidden)

@@ -120,7 +120,7 @@ struct BitcoinHDTests {
     }
 }
 
-/// **A wallet's own change is not a payment** — the failure §226's
+/// **A wallet's own change is not a payment** — the failure the
 /// one-address read shipped: 0.01 BTC sent out of a 0.5 BTC piece read as
 /// "Sent 0.5 BTC", and the change address was named as the recipient.
 struct BitcoinUnitAccountingTests {

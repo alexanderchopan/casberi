@@ -14,7 +14,7 @@ import UIKit
 /// `FeedArticleText`, `YouTubeShorts`), every one of them firing within ~2s of
 /// the moment somebody opens the app and starts scrolling. None of it touches
 /// launch, RSS or the answer path, so the nightly reads green over a build that
-/// stutters — the §257 lesson one layer out: a metric with no breakdown tells
+/// stutters — the launch-perf lesson one layer out: a metric with no breakdown tells
 /// you to panic, not what to do.
 ///
 /// Two readings, deliberately separate because they answer different questions:

@@ -8,7 +8,7 @@ import SwiftData
 /// refusals are the argument, and a second decision site is a second place
 /// to forget one.
 ///
-/// **The one refusal that is new here.** §425's fourth refusal — no free-form
+/// **The one refusal that is new here.** The co-signer's fourth refusal — no free-form
 /// typed data — is kept by READING the words: a statement is signed only when
 /// `SafeStatement` names it (a sign-in whose address is the Safe, a Snapshot
 /// vote cast from the Safe). Everything else declines with the hash on

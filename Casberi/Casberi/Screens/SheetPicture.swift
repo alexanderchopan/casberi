@@ -45,7 +45,7 @@ struct SheetPicture: View {
 /// rather than a `GeometryReader` or a width held in `@State`, because the
 /// height is a function of the width it is PROPOSED — decided in one pass, so
 /// a first frame can never draw it at a placeholder size (docs/gotchas.md,
-/// prd §805).
+/// the 36pt first pass).
 struct SheetPictureFrame: Layout {
     let aspect: CGFloat
     let cap: CGFloat

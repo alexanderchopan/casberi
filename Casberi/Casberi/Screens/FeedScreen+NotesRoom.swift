@@ -257,8 +257,7 @@ extension FeedScreen {
     }
 
     #if DEBUG
-    /// `-notesScope folders|voice|things` lands on that scope at mount (prd
-    /// §1099; NSLogs `notesProbe:`).
+    /// `-notesScope folders|voice|things` lands on that scope at mount (NSLogs `notesProbe:`).
     /// Once per launch.
     func notesProbe() {
         guard !Self.notesProbed else { return }

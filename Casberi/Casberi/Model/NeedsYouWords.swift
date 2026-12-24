@@ -5,8 +5,7 @@ import Foundation
 /// stored title to say the same thing are dropped there, and only there: in
 /// the Feed the title still has to carry them.
 ///
-/// - Wise leads a stuck transfer with "Needs attention · " (`WiseBridge`, prd
-///   §852): the amounts lead instead.
+/// - Wise leads a stuck transfer with "Needs attention · " (`WiseBridge`): the amounts lead instead.
 /// - Safe appends " — your signature is needed" (`SafeBridge`), which the
 ///   title seam makes the line's first clause: the clause goes, and
 ///   "2 of 3 signatures collected on …" stays the title.

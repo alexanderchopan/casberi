@@ -7,7 +7,7 @@ import Foundation
 /// of any kind: no `SourceHead` case, no `FeedScreen.Shape` case, no entry in
 /// any `FeedInsight` registry, not even a `FeedHeatmap` label — so a room
 /// holding every payment the account took drew a bare band of rows, which for
-/// money is the §247 gap at its widest. `DemoSeedAll` recorded the absence in
+/// money is the faceless-room gap at its widest. `DemoSeedAll` recorded the absence in
 /// as many words and seeded the plain rows to match.
 ///
 /// ## Why this room may state a revenue figure when `StripeRoom` may not
@@ -54,7 +54,7 @@ import Foundation
 ///     lands a refund at EVERY status and facets the ones that are not
 ///     `succeeded`. A pending or failed refund has moved no money, so counting
 ///     it against revenue understates a total nobody can check —
-///     `AppleWalletRoom`'s `isSettled` rule, the §83 fake-status ban wearing a
+///     `AppleWalletRoom`'s `isSettled` rule, the fake-status ban wearing a
 ///     dollar sign.
 ///   · **A refund never CREATES a currency.** `AppleWalletRoom`'s rule that a
 ///     store which only ever refunded you is not somewhere you spend, read the
@@ -413,7 +413,7 @@ struct DodoPaymentsRoom: Equatable {
 
     /// The line beside a currency row: what was kept, then how many payments.
     ///
-    /// `mask` is the §374 hide-balances string, PASSED IN rather than read —
+    /// `mask` is the hide-balances string, PASSED IN rather than read —
     /// this file is Foundation-only and is compiled WHOLE and unmodified by
     /// `scripts/dodo-payments-selftest.sh`, so it cannot reach `BalancePrivacy`
     /// without breaking the only proof these numbers are right. The parameter

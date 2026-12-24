@@ -5,7 +5,7 @@ import SwiftData
 /// stands. Keyless: ENS's own metadata service answers BY NAME, one GET, no
 /// account, no key, no hashing.
 ///
-/// **Why this is a seat at all.** prd §515a's tripwire says a protocol the
+/// **Why this is a seat at all.** the wallet-seat tripwire says a protocol the
 /// wallet reads on its own must never also ship as a catalog offer, because
 /// the tile then advertises a connect that does not exist. ENS clears it on the
 /// one thing the wallet structurally cannot do: `ENSExpiry` reads only names
@@ -24,7 +24,7 @@ import SwiftData
 enum ENSWatch {
 
     /// The source every followed name lands under. Its OWN source, which is
-    /// what §515 requires of a seat: five icons resolving to one room is the
+    /// what is required of a seat: five icons resolving to one room is the
     /// defect that ruling removed.
     static let source = "ENS"
 
@@ -59,9 +59,9 @@ enum ENSWatch {
     /// seat does not follow yet. What the setup screen offers as one-tap
     /// suggestions.
     ///
-    /// Deliberately NOT followed automatically. §515a's complaint was a seat
+    /// Deliberately NOT followed automatically. The tripwire's complaint was a seat
     /// lighting up for work the app was already doing without asking; a
-    /// suggestion is a tap somebody takes (the §513 Altana precedent: offer an
+    /// suggestion is a tap somebody takes (the Altana precedent: offer an
     /// account to watch, never watch one on their behalf). It also costs no
     /// network read — these rows are already in the corpus, so the suggestion
     /// list is a corpus read, not a reverse-resolution pass.
@@ -140,7 +140,7 @@ enum ENSWatch {
         // The NAME as a stamped field, riding `authorHandle` for the reason
         // `TokenWatch` and `StockWatch` both give for their symbol: a row's
         // subject must be readable without parsing it back out of a localized
-        // title (prd §363's rule).
+        // title (the stamped-facts rule).
         thing.authorHandle = name
         context.insert(thing)
         context.saveHonestly()
@@ -150,7 +150,7 @@ enum ENSWatch {
 
     /// Unfollows one name, and takes what it brought with it.
     ///
-    /// §286's ruling: disconnecting a bridge doesn't erase what it landed, but
+    /// The ruling: disconnecting a bridge doesn't erase what it landed, but
     /// a watchlist is a FOLLOW — once you stop following a name, nothing
     /// explains the renewal notice sitting in your feed about it.
     @MainActor
@@ -244,7 +244,7 @@ enum ENSState {
         /// to a property's default for a missing key — a non-optional addition
         /// throws on decode and silently empties every reading on upgrade.
         /// The trap `WalletStore.WatchedAddress.updatedAt` documents, and the
-        /// one §312 hit in `RSSStore.Feed`.
+        /// one also hit in `RSSStore.Feed`.
         var fromWallet: Bool? = nil
         /// The owner moved this name to ENSv2, which decides its
         /// grace period. Optional for the reason `fromWallet` is.
@@ -356,7 +356,7 @@ enum ENSIngest {
         let readings = ENSState.all()
         let now = Date.now
         return ENSWatch.followed(context: context)
-            // A reading with no migration status predates §1585 and holds the
+            // A reading with no migration status predates that field and holds the
             // ENSv2 date the ladder would read as v1's: re-read it at once.
             .filter { readings[$0]?.migrated == nil && readings[$0]?.unregistered != true
                 || now.timeIntervalSince(readings[$0]?.readAt ?? .distantPast) >= readWindow }

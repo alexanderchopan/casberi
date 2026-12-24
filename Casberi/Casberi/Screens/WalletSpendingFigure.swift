@@ -44,7 +44,7 @@ struct WalletSpendingFigure: View {
                 GeometryReader { geo in
                     TokenChartPlot(chart: TokenChart(closes: reading.running,
                                                      price: reading.total, change: 0),
-                                   // The Wallet's one chart ink (prd §1731,
+                                   // The Wallet's one chart ink (
                                    // retiring the tint here): this window
                                    // white, the last one grey behind it.
                                    accent: DS.textPrimary, height: geo.size.height, pulses: false,

@@ -6,7 +6,7 @@ import UIKit
 ///
 /// `ScreenshotNaming` and `ScreenshotFacts` have always handed the model OCR
 /// TEXT alone, because that was the only thing iOS 26's model could read. iOS
-/// 27 takes images in the same prompt, and the two failures §282 recorded are
+/// 27 takes images in the same prompt, and the two failures recorded earlier are
 /// both failures of text: a settings pane, a chart, a map or a receipt in
 /// columns has no line worth quoting, and the first three-word line is often a
 /// nav header. The picture carries what the lines cannot — which app this is,

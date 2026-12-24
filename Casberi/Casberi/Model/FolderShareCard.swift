@@ -3,7 +3,7 @@ import Foundation
 /// A FOLDER's card: the Notes room's folder, shared as one card
 /// listing what is in it — the folder's name as the statement, the true
 /// count and the day in the eyebrow, then up to five rows, each a thing's
-/// mark and its one-line title (§902's row). A folder has no link, so the
+/// mark and its one-line title (the shared row). A folder has no link, so the
 /// share's second representation is the same list as words, which Notes,
 /// Mail and a text field take.
 enum FolderShareCard {
@@ -16,7 +16,7 @@ enum FolderShareCard {
         var id: String { name }
 
         /// Newest first, the room's own order; a sealed note is listed by
-        /// the two words its record keeps (§982.6), never its words.
+        /// the two words its record keeps, never its words.
         @MainActor
         init(name: String, things: [Thing]) {
             self.name = name

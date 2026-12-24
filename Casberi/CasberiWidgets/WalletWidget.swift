@@ -1,7 +1,7 @@
 import WidgetKit
 import SwiftUI
 
-/// The Wallet tile (amends §1210 item 2): Home's balance, its day,
+/// The Wallet tile: Home's balance, its day,
 /// and Public and Private as Home heads them. Small tile only.
 ///
 /// It draws `WidgetWalletHome`, which Home itself publishes from the figures it
@@ -99,7 +99,7 @@ struct WalletWidgetView: View {
 
     /// One of Home's two sections, its name and its head. A side Home draws
     /// none of is left out; a withheld one reads as hidden, never as zero
-    /// (§374 rule 2).
+    /// (the hide-balances rule 2).
     @ViewBuilder
     private func side(_ name: String, _ usd: Double?, hidden: Bool) -> some View {
         if hidden || usd != nil {

@@ -12,7 +12,7 @@ import Foundation
 /// the Safe's fallback handler checks the threshold of them.
 ///
 /// **Why this file reads the inner message at all.** The outer hash tells
-/// the signer nothing. §425's fourth refusal — "no free-form typed data" —
+/// the signer nothing. The co-signer's fourth refusal — "no free-form typed data" —
 /// exists because a CoW order and a Permit ride this exact envelope and
 /// move money. So a statement is signed only when the inner message can be
 /// READ AND NAMED: a sign-in (EIP-4361, parsed field by field, whose address

@@ -46,7 +46,7 @@ extension DSSectionScope {
 ///
 /// Everything else is deliberately identical, because two switchers a few
 /// points apart on the same screen that behave differently read as a bug: the
-/// capsule, the horizontal scroll **clipped to that capsule** (§357's own
+/// capsule, the horizontal scroll **clipped to that capsule** (the room controls' own
 /// 2026-08-11 fix: a half-scrolled chip drew past the bar onto the page), the
 /// `matchedGeometryEffect` travel on the selected fill with its Reduce Motion
 /// branch (swapping in `glassEffectID` silently deletes the travel it
@@ -72,7 +72,7 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
     /// `false` for a few that always fit: equal parts of the whole
     /// width, with no scroll view (Home's All, Private and Public).
     var scrolls = true
-    // **`embedded` IS DELETED (2026-09-15).** It was §547's flag for
+    // **`embedded` IS DELETED (2026-09-15).** It was the flag for
     // drawing this switcher as the lower deck of `DSRoomRailSlab` — no glass of
     // its own, no outer padding, no rest fill, and a concentric rounded-rect
     // pick instead of a capsule — so that a pill inside a pill did not double.
@@ -81,7 +81,7 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
     // drew it un-embedded, so what survives is exactly what they were already
     // getting.
     //
-    // **§553's edge fade is NOT deleted with it.** It was reported on the
+    // **The edge fade is NOT deleted with it.** It was reported on the
     // embedded strip and lived in that branch, but the ruling is about any
     // overflowing strip — a cut word reads as a layout fault rather than as
     // more content — so it moves onto the surviving branch rather than going
@@ -95,7 +95,7 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
     /// the target can never drift from the thing that looks tappable.
     private var pickShape: AnyShape { AnyShape(Capsule(style: .continuous)) }
 
-    /// **A CUT WORD IS NOT AN AFFORDANCE (prd §553 amendment, 2026-09-01).**
+    /// **A CUT WORD IS NOT AN AFFORDANCE (an amendment, 2026-09-01).**
     ///
     /// Reported on vibenet, whose five scopes do not fit 390pt: the strip
     /// scrolls and always has, and it centres the active scope on appear — so
@@ -172,7 +172,7 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
                     .onChange(of: g.size.width) { _, w in viewportWidth = w }
             })
             .scrollBounceBehavior(.basedOnSize)
-            // §553's fade, INSIDE the clip: it fades the chips, and the bar
+            // The edge fade, INSIDE the clip: it fades the chips, and the bar
             // painted behind them stays whole. Only when
             // the strip actually overflows — a permanent fade would dim the
             // last scope of every short strip, which is the same lie pointing
@@ -206,12 +206,12 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
                     .foregroundStyle(isOn ? DS.page : wants ? DS.attentionInk : DS.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(scrolls ? 1 : 0.6)
-                    // **A CHIP'S WORD NEVER ACCEPTS A NARROWER WIDTH (prd §724,
+                    // **A CHIP'S WORD NEVER ACCEPTS A NARROWER WIDTH (
                     // 2026-09-13).** This strip sits in a `List` row, and a
                     // horizontal scroll inside a List row keeps the content
                     // width it first measured. The dot grows a chip AFTER that
                     // measure, arriving once the room resolves what needs you
-                    // (the pick's `.semibold` did too until prd §782 took the
+                    // (the pick's `.semibold` did too until the no-plates ruling took the
                     // weight off; the tint carries the pick). Squeezed by that
                     // difference the label truncated to "Revi…" on the
                     // 0xBow room — an ellipsis where a scope's whole name is

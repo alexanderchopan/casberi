@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard rails for the furnished demo (prd §217 amendment, 2026-08-07).
+"""Guard rails for the furnished demo (an amendment, 2026-08-07).
 
 WHY THIS EXISTS. Every check here re-catches a bug that ALREADY shipped once
 during this feature's own development, invisibly to every other check in the
@@ -179,7 +179,7 @@ DEMO_GATED_READS = [
     # Four rows stood here for `KalshiWatch.book`/`.categories` and
     # `PolymarketBridge.search`/`.categories` — the per-view reads that named
     # this whole class. Their seats and their code were deleted on 2026-09-06
-    # (§638's third amendment), so the rows go with them; the RULE is unchanged
+    # (a later amendment), so the rows go with them; the RULE is unchanged
     # and every surviving per-view read below is still held to it.
     # The link card's art and title — moved into `LinkPreviewCard.read` when
     # the video poster came to share it; the gate moved with it.
@@ -210,7 +210,7 @@ DEMO_GATED_READS = [
 # `KNOWN_EXEMPT` pattern this codebase uses everywhere else for "we checked,
 # this one's real". Adding a name here without checking is how this class of
 # audit rots; each entry states what it IS instead.
-# Empty since prd §972: "Voice" was the one entry (voice notes recorded
+# Empty now: "Voice" was the one entry (voice notes recorded
 # in-app), and a voice note is a note of yours now, under `You`, with no seat
 # of its own in the demo either.
 KNOWN_NO_CATALOG_SEAT: set = set()
@@ -224,8 +224,8 @@ KNOWN_NO_CATALOG_SEAT: set = set()
 # row it lands, while the catalog leads with the branded "0xBow Privacy
 # Pools" on its product page. The demo is right to match the SOURCE name.
 KNOWN_CATALOG_ALIAS: dict[str, str] = {
-    # "Privacy Pools" was "0xBow Privacy Pools" in the catalog until prd
-    # §1718 named the seat for the product; source and seat agree now.
+    # "Privacy Pools" was "0xBow Privacy Pools" in the catalog until a
+    # ruling named the seat for the product; source and seat agree now.
 }
 
 # Function names that must never be reachable only from inside `#if DEBUG` —
@@ -425,7 +425,7 @@ def check_l_seat_names_resolve_at_runtime(files_text):
     two agree today and nothing was making them.
 
     It mattered first for `RoomGear` — the room's settings door, deleted in
-    §937 — which was gated on exactly this call: a demo seat the shipped rule
+    an earlier change — which was gated on exactly this call: a demo seat the shipped rule
     can't resolve drew no door, silently, in the one mode built to show every
     room working. The resolution still decides a room's seat (its account
     page, its health), so the check stands.
@@ -464,7 +464,7 @@ def check_l_seat_names_resolve_at_runtime(files_text):
 # `DemoSeedAll`", which is the right question for the eighty seats whose
 # rooms are made of `Thing`s and structurally the WRONG one for these nine.
 # A wallet-riding protocol lands under `source: "Wallet"` or lands nothing at
-# all; an exchange balance lands nothing by §163's own ruling, which is that
+# all; an exchange balance lands nothing by its own ruling, which is that
 # it MERGES into the combined total. Neither can ever satisfy check E, and
 # before this pass that was read as "these cannot be demoed" — which was the
 # bug, not the rule.
@@ -487,7 +487,7 @@ KNOWN_ROWLESS_SEAT = {
     # Tacit lands no row: its page reads `TacitAccount.demoReading`.
     "Tacit",
     # (Hegotá Frames was rowless by ruling and furnished by a fixture account
-    # until the seat was deleted, prd §1206.)
+    # until the seat was deleted.)
 }
 
 # What proves each rowless seat is really furnished: (file key, regex). Each
@@ -539,7 +539,7 @@ def check_m_rowless_seats_are_furnished(files_text):
     says connected, the room it belongs to draws, and the one card that seat
     was supposed to add is simply absent — which from outside is
     indistinguishable from that wallet not using the protocol. It is the
-    §349 shape, one layer down from rows.
+    lying-head shape, one layer down from rows.
 
     Asserted in both directions, so the hatch cannot widen on its own: a name
     exempted from check E must be in `ROWLESS_SEAT_FIXTURE`, and a name in
@@ -572,11 +572,11 @@ def check_m_rowless_seats_are_furnished(files_text):
           "ExchangeBridge.demoBalances" in portfolio, True)
 
 
-# The five protocols that are furnished and are NOT seats (prd §515,
+# The five protocols that are furnished and are NOT seats (since
 # 2026-08-29) — Aave, Morpho, Uniswap, Hyperliquid and Aerodrome.
 #
 # `WalletDemoState.state` is the only door they have (`DemoMode` reaches no
-# network), and the Wallet room's DeFi tiles draw it. Until §515 that fixture
+# network), and the Wallet room's DeFi tiles draw it. Until they were unseated that fixture
 # was asserted only through check M, as a side effect of each having a seat —
 # so retiring the seats would have quietly retired the assertion with them, and
 # a demo whose Positions scope had gone empty would look exactly like a wallet
@@ -597,7 +597,7 @@ RETIRED_PROTOCOL_FIXTURE = {
 
 
 def check_n_retired_protocols_still_draw(files_text):
-    """Check N — the five protocols §515 unseated still have their demo book,
+    """Check N — the five unseated protocols still have their demo book,
     and have not crept back into the seat table."""
     names, _ = extract_seat_table(files_text["DemoSeedAll"])
     if names is None:
@@ -754,7 +754,7 @@ KNOWN_BALANCE_ONLY: set = set()
 KNOWN_CHIPLESS_CAPTURE: set = set()
 KNOWN_SEARCH_ONLY = {
     # `Corpus.roomOnlySources` — its demo rows are `contactsAndHome()`, not a
-    # seat in `seatTable`, so it is exempt by name (a room since prd §818).
+    # seat in `seatTable`, so it is exempt by name (a room now).
     "Contacts",
 }
 
@@ -797,7 +797,7 @@ def check_g_catalog_offers_have_demo_seats(files_text):
 
 # The eight legacy seats check G can only test by NAME, since they live in
 # `BridgeApp.demo` rather than in `seatTable`.
-# Markets left with prd §1529.
+# Markets left with its category.
 LEGACY_DEMO_SEATS = {"Wallet"}
 
 # A legacy seat that is allowed to read as not-connected — and it may only
@@ -1248,7 +1248,7 @@ def self_test():
         # `privacy:txn:demo` is already in `refPrefixes` and is still written
         # by `cards()`, so listing it as retired changes exactly one thing —
         # which is what makes this fixture test the rule it names. (It was
-        # `1claw:policy:demo` until prd §638 retired the 1Claw seat and the
+        # `1claw:policy:demo` until a later ruling retired the 1Claw seat and the
         # seeder stopped writing that ref — a fixture anchored on a ref nobody
         # writes any more mutates nothing and reports a pass, the dead-mutation
         # class mutation-liveness-audit exists for.)
@@ -1308,7 +1308,7 @@ def self_test():
     # and the third is the half-wired state that would otherwise pass every
     # other check in this file: the balances declared and nothing reading
     # them, so the seats read connected and the crown never changes.
-    # Check N's two, which used to be check M's (prd §515 moved the DeFi five
+    # Check N's two, which used to be check M's (the unseating moved the DeFi five
     # out of the seat table and their assertion with them). The failure is the
     # same one it always was — a fixture deleted or renamed while a surface goes
     # on claiming to draw it — and the second is now its opposite: the seat
@@ -1321,7 +1321,7 @@ def self_test():
 
     ok &= verify_fixture(
         "an unseated protocol creeping back into the seat table is caught",
-        # The §515 rule from the demo's side: a demo seat claims the catalog
+        # The unseating rule from the demo's side: a demo seat claims the catalog
         # offers the thing, and for these five it does not.
         lambda f: f.__setitem__("DemoSeedAll", f["DemoSeedAll"].replace(
             '("MetaMask Card", "Rides your accounts",',
@@ -1358,7 +1358,7 @@ def self_test():
         # The other direction: the fixture survives, the SEAT goes — so the
         # demo furnishes a card for an app its catalog says is not connected,
         # which is check G's failure arriving through the exemption set.
-        # BINANCE since §515 took the DeFi five out of this set: the fixture
+        # BINANCE since the unseating took the DeFi five out of this set: the fixture
         # must name a seat the set still holds, or it proves nothing.
         lambda f: f.__setitem__("DemoSeedAll", f["DemoSeedAll"].replace(
             '("Binance", "Read-only key",', '("BinanceX", "Read-only key",', 1)),

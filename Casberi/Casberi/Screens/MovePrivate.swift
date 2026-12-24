@@ -1033,7 +1033,7 @@ struct MovePrivateSentence<Head: View>: View {
 
     private var live: Bool { move.stage == .ready || failed }
 
-    /// **PRIVACY POOLS' DECK (as Earn's §1901).**
+    /// **PRIVACY POOLS' DECK (as Earn's).**
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && move.stage == .ready, back: {
             withAnimation(DS.Motion.standard) {

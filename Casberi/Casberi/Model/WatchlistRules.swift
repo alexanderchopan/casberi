@@ -15,14 +15,14 @@ struct WatchedToken: Codable, Equatable, Identifiable, Hashable, Sendable {
 /// CoinGecko's search, DeFiLlama's prices and change, DeFiLlama's chart.
 /// Foundation only, so `watchlist-selftest.sh` compiles it alone.
 ///
-/// **Keyless, never Zerion (amends §1632 item 8).** The ruling allowed one
+/// **Keyless, never Zerion (amends the batched-call allowance).** The ruling allowed one
 /// batched Zerion call; measured 2026-10-31, DeFiLlama answers a price, the
 /// day's change and a chart for a CoinGecko id and for a contract alike, and
 /// CoinGecko's search answers a name or a ticker, both with no key. So the
 /// watchlist spends nothing from the one Zerion budget every install shares.
 enum WatchlistRules {
 
-    /// A price is read at most once in this window (§216's ten minutes).
+    /// A price is read at most once in this window (ten minutes).
     static let window: TimeInterval = 10 * 60
     /// DeFiLlama's own confidence, under which a price is not shown:
     /// the line `DefiLlamaPrices` already draws.
@@ -65,7 +65,7 @@ enum WatchlistRules {
 
     enum Tone: Equatable { case up, down, flat }
 
-    /// "+2.1%", "−4.6%", or "0.0%" with no sign when it rounds to zero (§83:
+    /// "+2.1%", "−4.6%", or "0.0%" with no sign when it rounds to zero (honesty:
     /// a change that rounds to zero has no sign or colour).
     static func change(_ percent: Double) -> (words: String, tone: Tone) {
         let tenths = (percent * 10).rounded()
@@ -149,7 +149,7 @@ enum WatchlistRules {
 
     // MARK: - A holding of yours
 
-    /// The ids a holding of yours is watched under, best first (prd §1632
+    /// The ids a holding of yours is watched under, best first (the watchlist ruling's
     /// item 4): the coin's CoinGecko id when the symbol names a known coin
     /// (ETH on any chain is one coin), then each contract the account holds
     /// it at, on a chain DeFiLlama reads, in the order given. Empty when

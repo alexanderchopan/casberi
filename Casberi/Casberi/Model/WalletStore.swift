@@ -33,7 +33,7 @@ final class WalletStore {
         /// property's default for a missing key — so a non-optional addition
         /// would throw on decode and silently UNWATCH every wallet on every
         /// device that upgraded. The same trap `AddressBook.Entry.groups`
-        /// documents, and the one §312 hit in `RSSStore.Feed`.
+        /// documents, and the one hit in `RSSStore.Feed`.
         ///
         /// nil reads as `.distantPast`, which is the honest floor for a row
         /// written before the field existed: whatever the other device has
@@ -98,7 +98,7 @@ final class WalletStore {
     /// exactly where a NAME would have been. The ellipsis is the one mark that
     /// separates "this has no name, here is the tail of its address" from
     /// "this is called 9a0b" — and without it the app asserts a name nobody
-    /// gave, which is §83 in the quietest possible voice.
+    /// gave, which is a false status in the quietest possible voice.
     ///
     /// The width argument that motivated dropping it does not survive
     /// measurement: `…9a0b` at `label15` is about 34pt inside the rail's 66pt
@@ -298,7 +298,7 @@ final class WalletStore {
     /// differently on two devices depending on which of them has resolved it.
     /// A phone that had resolved `vitalik.eth` would push it under `0xd8da…`,
     /// an iPad that hadn't would hold it under `vitalik.eth`, and the merge —
-    /// seeing two keys — would watch one wallet TWICE and charge the §170 cap
+    /// seeing two keys — would watch one wallet TWICE and charge the watch cap
     /// for both. A merge key must be a pure function of what's stored, or it
     /// isn't an identity.
     ///
@@ -318,7 +318,7 @@ final class WalletStore {
     /// that BEATS a tombstone (`KeyValueMirror.mergeRemote`'s
     /// `deletedHere >= remote.mirrorStamp`). So a demo poured on any device, or
     /// a fresh sim install seeding "Main", pushed fixtures onto the person's
-    /// real phone, past the §170 cap via `applyMerged`'s grandfathering, and
+    /// real phone, past the watch cap via `applyMerged`'s grandfathering, and
     /// deleting them there did not stick: the next pour re-minted a newer stamp
     /// and they came back. Reported 2026-08-28 as a real address book holding
     /// "Main", "Everyday", "Savings" and "Hardware" at "6 of 5".
@@ -657,7 +657,7 @@ final class WalletStore {
     /// `since` narrows the window to a recent stretch (the day brief's own
     /// anchor) — the start moves forward to the last snapshot at or
     /// before that date, but NEVER earlier than the cross-wallet alignment
-    /// point, so a scoped read keeps §77's guarantee that a composition change
+    /// point, so a scoped read keeps the guarantee that a composition change
     /// can't masquerade as a move. nil (the default) reads the whole line, the
     /// behavior every existing caller already depends on.
     func holdingsDeltas(forAddress scope: String?,
@@ -707,7 +707,7 @@ final class WalletStore {
     /// Ages the history instead of truncating it.
     ///
     /// This used to be `if samples.count > 240 { removeFirst(…) }`, which with
-    /// the 4-hour throttle is a hard **40-day** ceiling — so §155's "watched"
+    /// the 4-hour throttle is a hard **40-day** ceiling — so the "watched"
     /// window chip quietly meant "the last 40 days" for anyone who had been
     /// watching longer, and the beginning of their history was dropped with no
     /// sign it had ever existed. A person's first year of holding something is
@@ -956,7 +956,7 @@ final class WalletStore {
         return false
     }
 
-    /// Whether `addresses` stands on the saved list (the §1361
+    /// Whether `addresses` stands on the saved list (the
     /// lesson). iOS can start the app before the phone's first unlock, when
     /// the defaults read as empty: the Wallet then knew no account, not even
     /// yours, until a relaunch (user: "it's like it doesn't even register i
@@ -1032,7 +1032,7 @@ final class WalletStore {
             outcome(ofAdding: account, label: Self.yourAccountName)
             return
         }
-        // Named "Your account" until prd §1487; a name you gave it stays.
+        // Named "Your account" earlier; a name you gave it stays.
         if kept.label == "Your account" || kept.label == String(localized: "Your account") {
             rename(kept.id, to: Self.yourAccountName)
         }
@@ -1080,7 +1080,7 @@ final class WalletStore {
 
     /// Room for another watch? False when the list is full — the doors read
     /// this to STATE the limit up front rather than letting a person fill in a
-    /// field that will refuse them (the §83 dead-control rule).
+    /// field that will refuse them (the dead-control rule).
     var canWatchMore: Bool { followed.count < Self.watchLimit }
 
     /// The wallets the limit counts: every watch but your own account.
@@ -1208,7 +1208,7 @@ final class WalletStore {
     }
 
     /// The name for the watched wallet a LANDED thing belongs to (2026-07-31,
-    /// prd §241's follow-up) — for a surface holding a thing's stamped address
+    /// a follow-up) — for a surface holding a thing's stamped address
     /// that needs to say whose wallet it is.
     ///
     /// Things carry the RESOLVED hex while the roster holds the watched

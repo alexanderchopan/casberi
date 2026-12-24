@@ -42,8 +42,8 @@ enum WalletRowMark {
     /// A landed thing's own `KindGlyph`. `symbol`/`tint` override the
     /// kind's glyph and hue for a room where the kind says nothing — see
     /// `WalletActionMark`; nil everywhere else. `badge` is the
-    /// protocol that carried the row, on the glyph's corner (`ProtocolMark`,
-    /// prd §1685); a flag outranks it.
+    /// protocol that carried the row, on the glyph's corner (`ProtocolMark`);
+    /// a flag outranks it.
     case kind(ThingKind, flagged: Bool = false, symbol: String? = nil,
               tint: Color? = nil, badge: String? = nil)
 }
@@ -68,7 +68,7 @@ enum WalletRowMark {
 /// no erasure and no generic `Widget`/`Row` mount (see the render-depth lesson
 /// in CLAUDE.md, paid three times).
 ///
-/// ONE FONT, per prd §190 — the title's weight is what says "tappable", not a
+/// ONE FONT, as ruled — the title's weight is what says "tappable", not a
 /// second typeface. See `DSTextStyle.heading20` for why the rounded face the
 /// Cash App borrow wanted here was the one part of it that got refused. (That
 /// reasoning arrived on a wallet-only `rowTitle17` rung; it folded into the
@@ -195,7 +195,7 @@ struct WalletMarkView: View {
 
 extension WalletRow where Trailing == EmptyView {
     /// The door form — a row whose whole job is to open something. No
-    /// chevron since prd §1272: the row is its own door, as a Feed row is.
+    /// chevron: the row is its own door, as a Feed row is.
     init(mark: Mark, title: String, subtitle: String? = nil, titleWraps: Bool = false) {
         self.init(mark: mark, title: title, subtitle: subtitle,
                   titleWraps: titleWraps) { EmptyView() }
@@ -248,7 +248,7 @@ struct WalletRowValue: View {
 /// Four rows say WHAT the next things are; a rail says how they're spread —
 /// three deadlines bunched into next week reads completely differently from
 /// three spaced over a quarter, and no list gives that at any length. The
-/// widget's "Needs you" tile has paired the two since §382a; the room drew the
+/// widget's "Needs you" tile has paired the two; the room drew the
 /// rows alone.
 ///
 /// **The invariant is inherited verbatim: the window always CONTAINS now.**

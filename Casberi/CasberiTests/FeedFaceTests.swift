@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// The four rules §879 changed, pinned where they can go wrong silently.
+/// The four rules the faces pass changed, pinned where they can go wrong silently.
 ///
 /// Each of these compiles, renders and looks fine when wrong: a picture
 /// address left HTML-escaped 404s into a glyph, a share titled with its bare
@@ -78,7 +78,7 @@ struct FeedFaceTests {
     }
 
     @Test func oldCoverFromBeforeYouLeftIsStale() {
-        // §389's case: a quiet week, nothing new — the top row is old news.
+        // The missed-news case: a quiet week, nothing new — the top row is old news.
         let now = Date.now
         let away = now.addingTimeInterval(-30 * 3600)..<now
         #expect(!FeedScreen.isCoverFresh(now.addingTimeInterval(-40 * 3600), away: away, now: now))

@@ -19,7 +19,7 @@ enum FeedTier {
 /// The feed's provenance tier, as a pure function over `Thing`.
 ///
 /// This file held the All feed's FOLD decisions — strip or sentence, the
-/// threshold, the clock carve-out — until prd §1103 put every app under its
+/// threshold, the clock carve-out — until a later change put every app under its
 /// own header with its newest thing, which left nothing to fold. The tier is
 /// what outlived them: `FeedRow` still stores whether a row arrived on its
 /// own, and the feed still recedes those rows (`isQuiet`).

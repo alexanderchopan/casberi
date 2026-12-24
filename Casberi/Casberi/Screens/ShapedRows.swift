@@ -39,13 +39,13 @@ struct BandRow: View {
     /// The Notes room's clock: the room draws one plain list with
     /// no day dividers, so each row carries its own time at the trailing
     /// edge — Apple Notes' and Messages' grammar. Nil everywhere else: a
-    /// row's age went in §902, because the day header already says when.
+    /// row's age went with the Feed's Apple pass, because the day header already says when.
     var stamp: Date? = nil
     /// The Notes room's second line for a note of yours: what it
     /// says under its title (`NotePreview`), in place of the line a bridge's
     /// row carries. Only the Notes room asks, and only for a note of yours.
     var notePreview: Bool = false
-    /// Where this row sits in its run, for the naming RIPPLE (prd §171,
+    /// Where this row sits in its run, for the naming RIPPLE (
     /// 2026-07-22): renaming a counterparty rewrites every landed transfer
     /// with that address, and the rewrite used to happen invisibly. Now each
     /// row crossfades its title as the change reaches it, a beat behind the
@@ -287,7 +287,7 @@ struct BandRow: View {
     /// already draws for a publication. A Daily Paper's `authorHandle` is a
     /// human author's NAME with no hub account behind it, so those rows carry
     /// no avatar and keep the glyph — correctly, since we have no picture of
-    /// them and inventing one would be the §83 fake-status rule in the one
+    /// them and inventing one would be the fake-status rule in the one
     /// place it is easiest to get away with.
     ///
     /// THE FEED-FOLLOW ROOMS JOINED 2026-08-14 alongside a bridge change
@@ -436,8 +436,8 @@ struct BandRow: View {
     /// says it — printing it twice was the first thing that looked wrong on
     /// screen. Display only: `thing.title` is untouched, so search, Spotlight,
     /// and the sheet all still read the full sentence.
-    /// An event's start, which rode the LINE from prd §767 and stands in the
-    /// trailing slot since §1472. It was glued to
+    /// An event's start, which rode the LINE and stands in the
+    /// trailing slot now. It was glued to
     /// the title ("Joiner site visit · 11:07 AM"), so the one fact the row's
     /// mark cannot say sat in the name while the line under it said the name
     /// of the calendar the mark had already said.
@@ -717,7 +717,7 @@ struct BandRow: View {
                 // whose title moves in place, turns its lead over and back —
                 // to the app's mark, or to its dock category's glyph when the
                 // lead already is the app's mark. The ledger's rows
-                // keep §171's ripple as their one motion on a retitle. The
+                // keep the naming ripple as their one motion on a retitle. The
                 // landing is the thing's ARRIVAL (`LandingLedger`).
                 .leadCycle(source: thing.source, id: thing.id,
                            fact: thing.title, index: rippleIndex,
@@ -785,11 +785,11 @@ struct BandRow: View {
                     // header to say when, so the row does, in the line's ink.
                     LiveTimeText(date: stamp, color: DS.textSecondary)
                 } else if let eventClock {
-                    // **AN EVENT'S START STANDS AT THE RIGHT EDGE (prd §1472,
-                    // moving §767's line).** Every other row in the Feed keeps
+                    // **AN EVENT'S START STANDS AT THE RIGHT EDGE (
+                    // moving the line).** Every other row in the Feed keeps
                     // its time there, so Day's rows held the one clock out of
                     // the column, under the title. The trailing slot is where
-                    // §902 keeps a clock, in the line's ink and size.
+                    // every row keeps a clock, in the line's ink and size.
                     Text(eventClock)
                         .dsText(.label15)
                         .monospacedDigit()
@@ -903,7 +903,7 @@ struct BandRow: View {
 
     /// Who and where, as ONE `Text`: the source's name first when
     /// the room mixes sources, then the project label in its source's legible
-    /// hue — the hue the trailing label wore since §240, kept on the same words.
+    /// hue — the hue the trailing label wore, kept on the same words.
     /// THE LINE SAYS WHAT THE LEAD CANNOT: an event's start, then
     /// the source's name only where the lead is not already the source's own
     /// mark, then the project. A calendar row led by the Calendar mark and
@@ -924,7 +924,7 @@ struct BandRow: View {
 
     private func line(project: String?, leader: Leader, qualifier: String? = nil) -> Text? {
         // THE LINE NEVER NAMES THE SOURCE (user: "i don't even
-        // want to say the name of the source b/c we have the icon"). §767 let
+        // want to say the name of the source b/c we have the icon"). An earlier ruling let
         // it through where the lead was a face or a picture; the room's
         // mixture is the dock's to say, and the sheet names the source.
         // The project clause is told apart by WEIGHT, in the line's own ink.
@@ -977,7 +977,7 @@ final class MinuteClock {
 }
 
 /// A relative time ("3m", "2h", "5d") that stays true — it re-renders each
-/// minute instead of going stale with the row (§9 polish). Moved here from
+/// minute instead of going stale with the row. Moved here from
 /// the now-deleted ThingRow.swift (2026-07-21): BandRow is the row every
 /// shaped feed actually uses, and this is the clock every one of them reads.
 struct LiveTimeText: View {
@@ -1880,7 +1880,7 @@ struct ApprovalCard: View {
 /// One tile in a room's picture grid: the picture in the ROOM'S
 /// shape, and the caption UNDER it, never on it.
 ///
-/// Until §910 the cell was a 148pt landscape crop of whatever it held, with
+/// The cell was once a 148pt landscape crop of whatever it held, with
 /// the day in a black capsule on its top corner and the title on a gradient
 /// over its foot. A phone screen is portrait, so the crop showed the middle
 /// band of every screenshot and lost the chrome that names one; the capsule
@@ -1895,7 +1895,7 @@ struct PhotoCell: View {
     enum Shape {
         /// A photograph — a square, centred: Media's every picture,
         /// Snapchat memories, and a wordless picture post. (A screenshot's own
-        /// 3:4 tile left with the Photos room, prd §1059.)
+        /// 3:4 tile left with the Photos room.)
         case square
         /// A Pinterest pin — 2:3, the platform's own default, cropped from the
         /// TOP the way Pinterest's grid cuts a long pin: its headline is up
@@ -1919,7 +1919,7 @@ struct PhotoCell: View {
     let thing: Thing
     var shape: Shape = .square
     /// The line under the tile, or nil for none (2026-07-31, moved under the
-    /// picture by prd §910). Passed in rather than always read off
+    /// picture). Passed in rather than always read off
     /// `thing.title`: a screenshot's title is what it SAYS, which at a tile's
     /// width the pixels cannot show; a Snapchat memory's is "Memory · Jan 3,
     /// 2019" — the day header's own fact — so that room passes the capture
@@ -2300,8 +2300,8 @@ struct VideoMark: View {
 /// would put its excerpt — where it's from is what you scan a reading list by.
 ///
 /// Written for a "Safari" bridge that never shipped under that name — Safari
-/// and Chrome exports merged into one "Bookmarks" offer on 2026-07-28 (prd
-/// §224), and `FeedScreen`'s `Shape` enum went on mapping `case "Safari"`
+/// and Chrome exports merged into one "Bookmarks" offer on 2026-07-28,
+/// and `FeedScreen`'s `Shape` enum went on mapping `case "Safari"`
 /// for another two weeks while `BookmarksImport` landed real `.link` things
 /// as `source: "Bookmarks"` that fell through to the plain band row instead
 /// of this one. Rewired 2026-08-10.
@@ -2350,7 +2350,7 @@ struct ReadingRow: View {
 
 /// A customer review, in the room that holds it.
 ///
-/// The §313 X-room finding, one room over: the words are the payoff and they
+/// The X-room finding, one room over: the words are the payoff and they
 /// were stored and never drawn. A review's body lands on `Thing.summary` (the
 /// Cursor display-copy rule — it is the whole reason to keep the row), and
 /// `.plain` rendered the row as `titleLine`'s 80-character clamp with the text
@@ -2420,7 +2420,7 @@ struct AppReviewRow: View {
 ///
 /// **What it adds over the row, and nothing else.** The band shows a clamped
 /// title, a 26pt thumb and a time; the three things it structurally cannot are
-/// the FULL title (`titleLine` cuts at 80 characters — §303's whole subject),
+/// the FULL title (`titleLine` cuts at 80 characters — the Cursor bridge's whole subject),
 /// the picture at a size worth looking at, and the opening of the text. So this
 /// draws exactly those. It deliberately does NOT restate the verbs (they are in
 /// the menu beside it), the project, or the source badge.
@@ -2525,7 +2525,7 @@ struct RowPeek: View {
     /// The first real words, or nothing. Suppressed when the title already IS
     /// the text — every importer that names an entry after its opening line
     /// stores that line as content's first line, and echoing it under the title
-    /// is §398's own double-read defect arriving on a new surface.
+    /// is the same double-read defect arriving on a new surface.
     private var excerpt: String? {
         // A note of yours reads as its cover does: circles, never a list's
         // `- [ ]` markdown.

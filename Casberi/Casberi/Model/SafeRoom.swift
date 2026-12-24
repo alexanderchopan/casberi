@@ -1,9 +1,9 @@
 import Foundation
 
-/// THE SAFE QUEUE'S READING (2026-08-11, prd §349 amendment) — the signature
+/// THE SAFE QUEUE'S READING (2026-08-11, amendment) — the signature
 /// queue ranked by who it's actually waiting on.
 ///
-/// **No head draws this since prd §1738** (Safe is no pick in the Wallet's
+/// **No head draws this now** (Safe is no pick in the Wallet's
 /// menu; the card, its lede, row cap and footnote are deleted). It stays as
 /// the one definition of ready / awaits you / contested that `SafeBridge`'s
 /// rows, `SafeAsk`'s sentence and `-safeRoomProbe` read. "Card" below is the
@@ -26,7 +26,7 @@ import Foundation
 ///     nothing more can be signed; what it waits on is an EXECUTION. Counting
 ///     it into "N signatures pending — waiting on others" is false twice over
 ///     (nobody's signature is pending, and it isn't the others who are
-///     holding it up). §238 already named this moment — "Fully signed —
+///     holding it up). An earlier ruling already named this moment — "Fully signed —
 ///     ready to execute" — for the delight toast, and then the head that
 ///     shipped later couldn't say it.
 ///   - **Your signature, when it is genuinely missing.** `yourTurn` is set
@@ -43,7 +43,7 @@ import Foundation
 /// ## Rival transactions (2026-08-17)
 ///
 /// A Safe executes exactly ONE transaction per nonce, so two live at one
-/// position means a signature spent on the loser is spent for nothing (§238,
+/// position means a signature spent on the loser is spent for nothing (an earlier ruling,
 /// which surfaced this in the sheet and could not surface it here because the
 /// tracking store carried no nonce). Rivals are drawn ADJACENT — `ordered`
 /// pulls a contested sibling up beside its best-ranked partner — and said
@@ -56,7 +56,7 @@ import Foundation
 ///
 /// Every fact here comes off `SafeBridge.pendingSnapshot()` — the SAME
 /// tracking store `SafeBridge.sync` already keeps to know when a pending
-/// transaction resolves (its loop-closer, prd §349's own amendment (5)/(8)),
+/// transaction resolves (its loop-closer, its own amendment (5)/(8)),
 /// upserted with `have`/`required`/`yourTurn`/`nonce`/`submittedAt`/a cached
 /// description every pass regardless of whether a new `Thing` landed. No
 /// request, no new `Thing` property, no CloudKit deploy — the
@@ -319,7 +319,7 @@ struct SafeRoom: Equatable {
     /// WHICH TRANSACTIONS THE HEAD IS ABOUT — decided ONCE, read twice.
     ///
     /// `headline` and `lede` both open on the same ladder (awaiting you, then
-    /// ready, then pending), which is §349's trouble-leads rule: one signature
+    /// ready, then pending), which is the trouble-leads rule: one signature
     /// needed from you outranks forty that are not. Spelling that ladder in
     /// both functions is how they drift into naming different transactions —
     /// and it is not hypothetical, it was caught the hour it was written.
@@ -457,7 +457,7 @@ struct SafeRoom: Equatable {
     /// wait caption. Three rings reading "3 days" in three tints are one ring
     /// in a greyscale screenshot, a PDF export, or to a red-green viewer, and
     /// the state is the more important of the two facts. So it is said, and
-    /// then reinforced by the tint — §83's honesty rule applied to an
+    /// then reinforced by the tint — the honesty rule applied to an
     /// encoding rather than to a control.
     ///
     /// **The waiting form NAMES PEOPLE since 2026-09-07, and until then could
@@ -472,7 +472,7 @@ struct SafeRoom: Equatable {
     /// `SafeBridge.TrackEntry.unsignedOwners` now keeps the outstanding owners
     /// themselves, taken from the same `confirmations` array the counts come
     /// from, and `SafeRoomSource` names them through the same chain the sheet
-    /// uses. So the claim is no longer made from a number — and §238's whole
+    /// uses. So the claim is no longer made from a number — and the whole
     /// finding ("a Safe is the only object in this app where other people act
     /// on your behalf and you wait on them; the integer throws away the one
     /// thing a person needs, which is who to go ask") finally reaches the
@@ -510,7 +510,7 @@ struct SafeRoom: Equatable {
     }
 
     /// "Waiting on alice.eth" / "Waiting on alice.eth and 2 others" — the
-    /// sentence §238 wanted at the head and could not have.
+    /// sentence the ruling wanted at the head and could not have.
     ///
     /// **One name, then a count.** Naming two runs to "Waiting on alice.eth
     /// and bob.eth", which fits; naming three does not fit a row that also
@@ -551,7 +551,7 @@ struct SafeRoom: Equatable {
     ///
     /// Read by the Today brief and the Today widget until both went with the
     /// ask (2026-10-01); `-safeRoomProbe` logs it now, and nothing draws it. A
-    /// your-turn signature notifies ONCE, at landing, and §306's 36-hour news
+    /// your-turn signature notifies ONCE, at landing, and the 36-hour news
     /// window means it can never notify again — so a request that has sat for
     /// a week has no surface that re-raises it. The brief is the honest one:
     /// it is a thing you open, not a buzz, so restating a standing obligation

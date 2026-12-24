@@ -45,8 +45,8 @@ struct SignerRequestSheet: View {
                 if ask.canAskAgain {
                     DSDoorRow(icon: "arrow.clockwise", label: "Ask again") { ask.again() }
                 }
-                // Out of a wallet that will not answer, the ask kept (prd
-                // §1644): the same signature over a fresh pairing.
+                // Out of a wallet that will not answer, the ask kept:
+                // the same signature over a fresh pairing.
                 if ask.kept, ask.canSwitch, let signer {
                     DSDoorRow(icon: "arrow.triangle.swap", label: "Use another wallet") { ask.useAnother() }
                     DSFootnote("It must hold \(AddressTail.short(signer, wholeUpTo: 4))'s key.")
@@ -280,8 +280,8 @@ struct SignerRequestSheet: View {
             }
         }
 
-        /// One sheet for the pairing and the ask; Use another wallet (prd
-        /// §1644) lets the batch's pairing go and pairs again in it, so later
+        /// One sheet for the pairing and the ask; Use another wallet
+        /// lets the batch's pairing go and pairs again in it, so later
         /// networks ride the new one.
         private func sign(_ typedData: String, chainId: Int) async throws -> [UInt8] {
             let owner = self.owner, chainIds = self.chainIds
@@ -431,8 +431,8 @@ final class SignerAsk {
     /// The ask listens for Use another wallet.
     func offerSwitch() { canSwitch = true }
 
-    /// Lets the wallet asked go and pairs another on the same ask (prd
-    /// §1644): the sheet waits for the fresh link, then shows it.
+    /// Lets the wallet asked go and pairs another on the same ask:
+    /// the sheet waits for the fresh link, then shows it.
     func useAnother() {
         guard !closing, canSwitch else { return }
         withAnimation(DS.Motion.standard) {

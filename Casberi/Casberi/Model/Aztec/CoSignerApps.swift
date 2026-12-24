@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// **THE APPS YOUR CO-SIGNER SIGNS INTO (prd §1700l items 11 and 13).** What
+/// **THE APPS YOUR CO-SIGNER SIGNS INTO.** What
 /// Apps on Aztec's browser keeps of the co-signer's work for apps, on this
 /// iPhone only: which sites you signed into with it, so their Connect leads
 /// with it next time and says so; and each send it made for one, as a

@@ -10,13 +10,13 @@ import Accessibility
 /// for a face that failed to load, which is why it is a recessed well and not a
 /// grey circle with a glyph in it.
 ///
-/// **The face is a door when it has somewhere to go** (prd §369 amendment).
+/// **The face is a door when it has somewhere to go**.
 /// In Apple Wallet you tap the merchant and get your history with them; this
 /// sheet HAS that history — `MoneyCommentaryCard` draws it a few points below —
 /// and the disc above it was inert, with naming buried at the bottom of the
 /// dial. Only `.address` opens, because only an address resolves to a real
 /// destination (`AddressCard`); a bundled asset mark and a monogram have
-/// nowhere to lead, and a door that opens onto nothing is the fake status §83
+/// nowhere to lead, and a door that opens onto nothing is the fake status the honesty rule
 /// bans. The `mine` pip is deliberately NOT a second door: at 26pt it is well
 /// under the 44pt target, and the watched wallet it names is one tap away in
 /// the Wallet manager anyway.
@@ -24,7 +24,7 @@ struct MoneySubjectDisc: View {
     let subject: MoneyReceipt.Subject
     var mine: String?
     /// What the ring punches out — the surface BEHIND the disc, so the
-    /// faces separate without a line. `DS.inkGround` since §542, when every
+    /// faces separate without a line. `DS.inkGround` since every
     /// paper became ink; a caller drawing this on some other surface passes
     /// that surface, and passing a colour the ground is not draws a halo.
     /// nil is the ground it stands on (`dsGround`: a sheet's, or ink).
@@ -185,7 +185,7 @@ struct MoneyCommentaryCard: View {
 /// build one otherwise): bar height means quantity, and ETH bars beside USDC
 /// bars on one axis mean nothing.
 ///
-/// **Playable** (prd §369 amendment): the strip carries an `AXChartDescriptor`,
+/// **Playable**: the strip carries an `AXChartDescriptor`,
 /// so somebody using VoiceOver gets the series as an Audio Graph rather than a
 /// silhouette they are told nothing about. The descriptor is built from the
 /// same `series` the bars are drawn from, so the two cannot describe different
@@ -595,7 +595,7 @@ struct MoneySheetHead: View {
     }
 
     /// THE SHEET STANDS ON ITS FACE'S COLOUR WHEN THE FACE IS A PICTURE
-    /// (narrowing §1655): a person's avatar, its main hue deepened
+    /// (narrowing the face-colour rule): a person's avatar, its main hue deepened
     /// as a song's sheet stands on its cover. A token's, an app's or
     /// a card's mark is not a picture and keeps the ink (user, of the
     /// canvas's middle option: "color for the face or nfts etc").
@@ -642,7 +642,7 @@ struct MoneySheetHead: View {
     }
 
     /// Who or what: the other side, the pair a swap traded, the card, else
-    /// the receipt's party (the row's own sentence, §1357.1).
+    /// the receipt's party (the row's own sentence).
     private var partyName: String {
         if let t = transfer { return t.theirName }
         if let s = swap {
@@ -656,7 +656,7 @@ struct MoneySheetHead: View {
         return Self.nameWithoutFigure(Self.title(receipt), amount: receipt.amount)
     }
 
-    /// **THE NAME IS THE THING (amends §1182's "the card its
+    /// **THE NAME IS THE THING (amends "the card its
     /// name").** A charge at a shop is named for the shop and its line says
     /// the card; a Blue Bottle charge read "Chase · Sapphire" over "on Chase ·
     /// Sapphire" and never said Blue Bottle. A card whose chain carries no
@@ -672,8 +672,8 @@ struct MoneySheetHead: View {
     }
 
     /// A row's sentence without the amount the figure under it states: "Put
-    /// 0.0400 ETH into Privacy Pools" over "0.0400 ETH" said it twice (prd
-    /// §1739). Only when what is left is still a phrase.
+    /// 0.0400 ETH into Privacy Pools" over "0.0400 ETH" said it twice.
+    /// Only when what is left is still a phrase.
     static func nameWithoutFigure(_ title: String, amount: MoneyReceipt.Amount?) -> String {
         guard let amount else { return title }
         let bare = amount.number.trimmingCharacters(in: CharacterSet(charactersIn: "+-−"))

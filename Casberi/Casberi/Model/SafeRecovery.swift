@@ -19,7 +19,7 @@ import Foundation
 /// contract: its `NAME()` must be the module's, the wallet must list it as
 /// an enabled module, and the wallet must list this phone as a guardian.
 /// `getRecoveryHash` on the module is the rail — the same "never sign a
-/// hash we computed alone" §425 rests on.
+/// hash we computed alone" the co-signer rests on.
 enum SafeRecovery {
 
     static let moduleName = "Social Recovery Module"

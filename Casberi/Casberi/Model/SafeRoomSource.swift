@@ -3,7 +3,7 @@ import SwiftData
 
 /// Safe's reading half (2026-08-11) — `SafeBridge`'s own tracking store
 /// turned into a `SafeRoom`, with every judgement left to `SafeRoom`. No head
-/// draws it since prd §1738 (Safe is no pick; Your account shows your Safes):
+/// draws it now (Safe is no pick; Your account shows your Safes):
 /// `SafeAsk` reads the composition, and `-safeRoomProbe` logs it.
 ///
 /// This file can touch `Thing`/`SwiftData` and so can never be compiled by a
@@ -46,7 +46,7 @@ enum SafeRoomSource {
 
     /// The module-carrying Safes, each named the way every other Safe surface
     /// names an address — `WalletIngest.knownLabel`'s chain (address book →
-    /// Farcaster handle), falling back to short hex. §238's ruling that this
+    /// Farcaster handle), falling back to short hex. The ruling that this
     /// bridge is about PEOPLE, applied to the one sentence that asks you to go
     /// and act on a specific Safe.
     @MainActor
@@ -61,7 +61,7 @@ enum SafeRoomSource {
     /// **A guard was read, alerted on, and never once stated.** `SafeConfig`
     /// has carried `guardAddr` since 2026-07-30 and `syncConfig` lands an
     /// alert when it changes — and that is the whole of it: nothing anywhere
-    /// says a guard is in place right now. That is the §292/§293 finding
+    /// says a guard is in place right now. That is the change-alert finding
     /// verbatim ("both existed only as CHANGE ALERTS, and an alert scrolls
     /// away with the stream; nothing ever stated the standing inventory"),
     /// applied to the one Safe fact that had escaped it.

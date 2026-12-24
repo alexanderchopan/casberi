@@ -2,8 +2,8 @@ import Foundation
 
 // Which wallet app you actually use, learned rather than typed.
 //
-// §419's whole naming step is a list of 32 wallets and a search field, i.e. homework, and
-// §419 §8 held the way out open without building it: a settled WalletConnect session's
+// The whole naming step is a list of 32 wallets and a search field, i.e. homework, and
+// An earlier ruling held the way out open without building it: a settled WalletConnect session's
 // peer metadata NAMES the wallet app, so the seat can offer "you've connected with Rabby —
 // watch it?" with nothing typed. This is that join's pure half — Foundation-only by design,
 // so `scripts/walletbeat-selftest.sh` compiles it WHOLE and unmodified.
@@ -30,7 +30,7 @@ enum WalletbeatMatch {
 	/// not — "Ledger Wallet", "Trezor Wallet", "Keystone Wallet", "Cypherock Wallet",
 	/// "GridPlus Wallet", "Firefly Wallet", "Uniswap Wallet" — while a WalletConnect peer
 	/// calls itself "Ledger", "Trezor", "Keystone". A strict comparison would therefore miss
-	/// nearly every hardware wallet in the registry, which is §311's silent-quiet failure:
+	/// nearly every hardware wallet in the registry, which is the silent-quiet failure:
 	/// the offer simply never appears and nothing anywhere says why.
 	///
 	/// It also earns its keep in the other direction — Safe's app announces itself as
@@ -85,7 +85,7 @@ enum WalletbeatMatch {
 	///
 	/// Ordering is by the SIGHTING, never by anything about the wallet: this is a list of
 	/// what the person did, and sorting it by coverage or by findings would turn a record of
-	/// their own actions into a ranking of their software (§419's central rule).
+	/// their own actions into a ranking of their software (the central rule).
 	///
 	/// Deduped, because one wallet app reached by two spellings ("Safe", "Safe{Wallet}") is
 	/// one wallet and must not be offered twice.

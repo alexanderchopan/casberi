@@ -25,7 +25,7 @@ import Foundation
 ///     keeps it as a SENTENCE on `enrichedText`. There is no stored rate, so the
 ///     two-tick bar cannot be drawn without re-parsing that sentence. It shows
 ///     as `.note` instead — the real sentence, which is still the payoff fact.
-///   · **Privacy Pools' anonymity-set meter.** Same shape: §228 stores "the ETH
+///   · **Privacy Pools' anonymity-set meter.** Same shape: the app stores "the ETH
 ///     pool holds about 3,900 accepted deposits" as prose. A meter would need
 ///     that integer back out of a localized string.
 ///   · **A lending position's health bar.** The health factor lives in the live

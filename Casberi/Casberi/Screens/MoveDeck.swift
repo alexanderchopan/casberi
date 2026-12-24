@@ -14,7 +14,7 @@ enum MoveDeck {
     static let stepsHeight: CGFloat = 52
     /// A kind's word under the title (`MoveDeckKinds`): one touch's height.
     static let kindsHeight: CGFloat = DS.Hit.min
-    /// Under the steps' track, before what the step asks (prd §1916's 16).
+    /// Under the steps' track, before what the step asks (16).
     static let stepsGap: CGFloat = DS.Space.s4
     /// The deck's height under its steps: room for the keys and a top row.
     /// **IT SCALES WITH THE PHONE (user, 2026-11-19: "the bottom tray could
@@ -52,8 +52,8 @@ enum MoveDeck {
     static let fieldRadius: CGFloat = 12
     /// A row's lead: a mark, a face or a glyph.
     static let lead: CGFloat = 30
-    /// Over every section's name in a Move list, the first included (prd
-    /// §2019): one step, so sections part evenly.
+    /// Over every section's name in a Move list, the first included:
+    /// one step, so sections part evenly.
     static let sectionAir: CGFloat = 24
     /// Under a section's name, before its first row.
     static let headGap: CGFloat = 2
@@ -108,8 +108,8 @@ struct MoveDeckStep: Identifiable {
     let act: () -> Void
 }
 
-/// **THE STEPS AS THE RECEIPT'S LINES, DRAWN AS THE PAD (prd
-/// §2076).** A private move's steps: its two sides as the pad's pills, what
+/// **THE STEPS AS THE RECEIPT'S LINES, DRAWN AS THE PAD.**
+/// A private move's steps: its two sides as the pad's pills, what
 /// else it asks as lines under them, and the amount large, the keys under it,
 /// as Send, Swap, Buy and Earn draw theirs.
 struct MoveReceiptSteps: View {
@@ -279,7 +279,7 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     /// where the receipt ends.
     var paper = false
     let back: () -> Void
-    /// A second word beside back: Add another (as Send's §1931).
+    /// A second word beside back: Add another (as Send's).
     var lead: AnyView? = nil
     /// A title that is a choice, Earn's Deposit · Withdraw, in
     /// the title's place; Earn drew the whole deck by hand for it.
@@ -657,7 +657,7 @@ struct MoveStageTrack: View {
 }
 
 /// **ONE TITLE, ITS KINDS UNDER IT (design pass D22, owner, 2026-12-10;
-/// amends prd §1934 for Buy):** "Gift cards  Tokens" at the title's size
+/// amends the Type title for Buy):** "Gift cards  Tokens" at the title's size
 /// stood in the title's place and read as the page's name. The verb's name
 /// is the title; its two kinds are a `heading20` switch under it at the left
 /// edge, the one you are on white, the other grey, a tap away.
@@ -1306,8 +1306,8 @@ struct MoveTokenChoice: Identifiable {
     /// with it, and an adaptive `Color` never equals another, so every
     /// figure in every Move list drew grey until 2026-12-08.
     var subInk: Color? = nil
-    /// What it earns today ("4.8%"), after the network on its line (prd
-    /// §1958): Earn's rows differ by rate, so the rate is on the choice.
+    /// What it earns today ("4.8%"), after the network on its line:
+    /// Earn's rows differ by rate, so the rate is on the choice.
     var rate: String?
     /// **WHERE IT GOES, NOT WHICH NETWORK:** Earn names the
     /// place ("Aave", "Olla") after the rate, and the network moves to the
@@ -1591,8 +1591,8 @@ struct MoveTokenGrid: View {
         .accessibilityAddTraits(lone?.picked == true ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// **HOME'S ROW, NOT A TILE (amending §1904 item 11 and
-    /// §1910's tiles; user, 2026-11-20, of tiles against rows: "i liked that
+    /// **HOME'S ROW, NOT A TILE (amending the deck's tiles and
+    /// the token grid's tiles; user, 2026-11-20, of tiles against rows: "i liked that
     /// we had token horizontal rows but understand its probably better on
     /// vertical rows").** The network is a word under the symbol, never a
     /// badge three ETHs differ by; dollars trail in bold. A line that is not

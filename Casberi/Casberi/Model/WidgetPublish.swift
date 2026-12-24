@@ -25,7 +25,7 @@ enum WidgetPublish {
     /// `things` is the caller's OWN corpus slice — the newest-600 the foreground
     /// pass already paid for. Reusing it rather than fetching again is cheaper.
     static func publishAll(things: [Thing], context: ModelContext) {
-        // The §217 demo doctrine: nothing the demo composes reaches a widget.
+        // The demo doctrine: nothing the demo composes reaches a widget.
         guard !DemoMode.isActive else { return }
         guard let group = UserDefaults(suiteName: SharedStore.appGroup) else { return }
         let things = things.live
@@ -103,7 +103,7 @@ enum WidgetPublish {
                            glyph: "note.text", rows: rows(notes, stamp: { $0.capturedAt }))
     }
 
-    /// The Feed tile's rows (after §1864): each app's newest thing
+    /// The Feed tile's rows: each app's newest thing
     /// today, newest first, as Home's Activity draws it, and how many more
     /// came. Over the caller's newest-600 slice, the slice the Feed's day
     /// reads. No money: the Wallet and Markets are

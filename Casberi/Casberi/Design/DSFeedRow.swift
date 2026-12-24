@@ -86,8 +86,8 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// like a row whose content rides below. A post's words and picture, a
     /// music row's tiles, a fold's art — all of that is `below`, under the
     /// head and untouched.
-    /// 60 since prd §1017 (the 46pt lead with 7pt of air either side); 44
-    /// since §1071, the 30pt lead with the same 7pt, so a third more rows fit
+    /// 60 once (the 46pt lead with 7pt of air either side); 44
+    /// now, for the 30pt lead with the same 7pt, so a third more rows fit
     /// a screen — and 44 is the tap minimum, so no row gets smaller than a
     /// finger.
     static var headHeight: CGFloat { DSFeed.headHeight }
@@ -236,7 +236,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
 
     /// **THREE LINES, NEVER CUT (owner, 2026-12-16: "we CANNOT have
     /// truncation", then "wrap to two lines"; a headline needed three).** Rows went to 20pt, and
-    /// §902's one line ("don't wrap them") cut most titles; a title takes a
+    /// the old one line ("don't wrap them") cut most titles; a title takes a
     /// second line when it needs one.
     private var title: some View {
         HStack(alignment: .center, spacing: DS.Space.s2) {
@@ -319,7 +319,7 @@ enum DSFeed {
     /// The head every row shares: 44pt, the tap
     /// minimum. Here, off the generic, so a row drawn by hand can name it.
     ///
-    /// **32 SINCE prd §1957 (user, 2026-11-23: "we need to put contacts and
+    /// **32 NOW (user, 2026-11-23: "we need to put contacts and
     /// other places we have rows be in the same 40point … sweep the entire
     /// app").** Every row in the app is the ledger's: a one-line row
     /// stands 32pt with the list's 4pt air above and below, a 40pt pitch. It

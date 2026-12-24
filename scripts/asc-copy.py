@@ -51,7 +51,7 @@ EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED",
 IN_REVIEW = {"WAITING_FOR_REVIEW", "IN_REVIEW"}
 
 # Words the store page may not carry. "room" reads as AI (user, 2026-09-27); the
-# ask lines sell a surface §697b turned off.
+# ask lines sell a surface that was turned off.
 BANNED = [(r"\brooms?\b", "\"room\" reads as AI (user, 2026-09-27)"),
           (r"\bASK IT\b", "the built-in ask is off"),
           (r"isn't another chatbot", "the 09-13 closing line, replaced 09-27")]

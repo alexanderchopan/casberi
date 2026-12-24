@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The renew card on a followed name's sheet (2026-08-31) — the
-/// §112 preparing surface, drawn. `ApprovalPrepareCard`'s shape with one
+/// preparing surface, drawn. `ApprovalPrepareCard`'s shape with one
 /// difference that changes everything: **this one's transaction moves money.**
 ///
 /// Everything here is a read or a hand-off. The price, the balance, the
@@ -112,7 +112,7 @@ struct ENSRenewCard: View {
     }
 
     /// The price, exact: ENSv2 prices in dollars at a fixed ratio per token,
-    /// so what is read here is what `renew` takes, with no "~" (§540's ETH
+    /// so what is read here is what `renew` takes, with no "~" (the ETH
     /// price drifted; this one cannot). The fee is still an estimate.
     private var priceTable: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {

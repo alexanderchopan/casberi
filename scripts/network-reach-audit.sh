@@ -51,7 +51,7 @@ KNOWN_NON_REACH=(
   base.mynode.home
   # Linea's explorer (2026-09-20) — the permalink a MetaMask Card spend row
   # opens in the PERSON's browser (as `gnosisscan.io` was for the Gnosis Pay
-  # row until prd §1318 removed the seat). The seat's own two RPC hosts (`rpc.linea.build`,
+  # row until a later change removed the seat). The seat's own two RPC hosts (`rpc.linea.build`,
   # `linea.gateway.tenderly.co`) are DISCLOSED in `NetworkReach`, which is what
   # makes this a permalink rather than a hidden read — a door here can never
   # stand in for an undisclosed fetch, because it is a different host.
@@ -99,7 +99,7 @@ KNOWN_NON_REACH=(
   app.ether.fi
   # Setup doors — `setupURL`/`openURL` only, never fetched. Each is the page
   # that mints the key you then paste, opened in the in-app Safari sheet
-  # since prd §653 (Safari's engine and its own store; still nothing this
+  # (Safari's engine and its own store; still nothing this
   # app requests, reads or receives) — or in Safari itself from the door's
   # long press, and always on the Mac.
   app.privacy.com calendly.com linear.app www.notion.so
@@ -375,10 +375,9 @@ tail_disclosed() {
 # The scan at the top of this file is `https://…`, so it is blind by
 # construction to a host handed straight to a socket — and the app has exactly
 # one of those: `IMAPClient` speaks IMAP itself over NWConnection on port 993,
-# and `MailProvider.host` is a bare string. Result (found 2026-08-06, prd
-# §324): Apple's and Google's mail servers had been reached since 2026-07-08
+# and `MailProvider.host` is a bare string. Result (found 2026-08-06): Apple's and Google's mail servers had been reached since 2026-07-08
 # while the screen that lists every host this app reaches named neither. The
-# §289 class in a different protocol — a host the literal scan cannot see.
+# receipts-screen class in a different protocol — a host the literal scan cannot see.
 #
 # Matched on the `imap.` prefix rather than by parsing `MailProvider`, because
 # the failure to catch is a NEW mail host anywhere in the tree, not a

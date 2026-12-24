@@ -47,7 +47,7 @@ import SwiftData
 ///     your money's available again on Peer." This only works from the
 ///     MAKER's side — a BUYER's own stuck intent can't be found this way,
 ///     because (unlike depositId) the buyer's address is never an indexed
-///     topic on either event; the §113 ruling below ("a signaled-but-
+///     topic on either event; the fills-only ruling below ("a signaled-but-
 ///     unfulfilled intent … never lands") still holds for buys.
 ///  3. RATE CONTEXT — every fill already decodes `conversionRate` and
 ///     `fiatCurrency` and then threw them away. Now, when the currency is
@@ -64,7 +64,7 @@ import SwiftData
 /// - A thing lands when a trade SETTLES, and not before. A signaled-but-
 ///   unfulfilled BUY intent is a limbo the app would have to poll and could
 ///   mis-report; it never lands. (A SELL-side stuck intent is different —
-///   prd §237 — because there the "limbo resolved to reclaim" fact is itself
+///   by ruling — because there the "limbo resolved to reclaim" fact is itself
 ///   the news, not a guess about an outcome still pending.)
 /// - The ZK design keeps the fiat leg private — the chain shows platform,
 ///   token, amount, and rate, never the counterparty or the person's Venmo
@@ -461,8 +461,8 @@ enum PeerBridge {
                 capturedAt: times[fill.block] ?? .now,
                 sourceRef: ref)
             thing.walletAddress = wallet
-            // The RAIL as data, not just as words in the title (2026-08-05,
-            // prd §311). `story.method` has always been resolved — it is what
+            // The RAIL as data, not just as words in the title (2026-08-05).
+            // `story.method` has always been resolved — it is what
             // makes the title say "with Venmo" rather than "received" — and it
             // was only ever interpolated into a string, so nothing could group
             // on it. `authorHandle` is the groupable slot every other room
@@ -500,7 +500,7 @@ enum PeerBridge {
         var token: (address: String, symbol: String?, decimals: Int?)?
         /// `conversionRate`, fiat units per one whole token, ×1e18 — the raw
         /// word straight off IntentSignaled's data (word 5). Real-units fiat
-        /// paid is `tokenAmount * conversionRateRaw / 1e18` (prd §237's rate
+        /// paid is `tokenAmount * conversionRateRaw / 1e18` (the rate
         /// line); nil when the signal itself couldn't be found.
         var conversionRateRaw: Double?
         /// The intent's own `timestamp` field (word 6) — when the BUYER
@@ -619,7 +619,7 @@ enum PeerBridge {
     }
 
     /// Only symbols that are UNAMBIGUOUS on their own — "$" alone could mean
-    /// USD, AUD, CAD, MXN, … (all in §113's `currencies` map), and showing it
+    /// USD, AUD, CAD, MXN, … (all in the `currencies` map), and showing it
     /// for the wrong one would misstate the amount, not just its styling. So
     /// this covers only the four that don't collide within that table; every
     /// other code falls back to "CODE " (space-suffixed: "SGD 30.00", never

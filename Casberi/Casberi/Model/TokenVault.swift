@@ -4,12 +4,12 @@ import Security
 /// Personal-access tokens live in the Keychain — never UserDefaults, never a
 /// server. One generic-password item per bridge, readable only by this app.
 ///
-/// **A pasted key reaches your other devices (amends §277 item 2;
-/// user, 2026-10-07: "yes let them").** §277 made every item device-only and
+/// **A pasted key reaches your other devices (amends the device-only rule;
+/// user, 2026-10-07: "yes let them").** The first rule made every item device-only and
 /// never weighed what that cost: someone on the iPhone and the Mac connected
 /// every keyed account twice. A key you PASTE now syncs through iCloud
 /// Keychain — end-to-end encrypted with or without Advanced Data Protection,
-/// the route §982's locked-note key already takes — and the other device
+/// the route the locked-note key already takes — and the other device
 /// registers the seat when the key arrives (`BridgeStore.reconcileKeyedSeats`).
 /// What stays on the device, by `syncs(_:)`'s allowlist:
 ///
@@ -121,7 +121,7 @@ enum TokenVault {
     }()
 
     /// The key, THIS DEVICE'S OWN COPY FIRST. A key pasted before
-    /// §1162 keeps its device-only copy beside the synced one
+    /// keys synced keeps its device-only copy beside the synced one
     /// (`migrateToSynced` never deletes it), and two devices may each have
     /// held a different key for one app — a work account here, a personal one
     /// there. The copy this device was given is the one it keeps reading; the
@@ -268,7 +268,7 @@ enum TokenVault {
     /// in memory, and leaves the item untouched when it fails.
     ///
     /// A synchronizable item is left alone: it cannot be `ThisDeviceOnly`,
-    /// and since §1162 it is synced on purpose (`migrateToSynced`).
+    /// and now it is synced on purpose (`migrateToSynced`).
     @discardableResult
     static func migrateToDeviceOnly(force: Bool = false)
     -> (hardened: Int, alreadyRight: Int, failed: Int) {

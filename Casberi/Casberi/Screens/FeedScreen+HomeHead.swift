@@ -82,8 +82,8 @@ extension FeedScreen {
                 .listRowSeparator(.hidden)
                 // What the Wallet's own Home asked for as it stood: the launch's scope, the recovery check, the ASP.
                 .task {
-                    // Your account is made on the first run's Home (prd
-                    // §1741); here since the first run draws no
+                    // Your account is made on the first run's Home;
+                    // here since the first run draws no
                     // Wallet section to make it.
                     YourAccountFirstOpen.makeIfFresh()
                     WalletWhoseSwitch.applyLaunchChoice(chrome)
@@ -285,8 +285,8 @@ extension FeedScreen {
     @ViewBuilder
     var homeMoneyCard: some View {
         if !homeBare || homePlated || homeReadingHead || homeEmptyZero {
-            // **THE BALANCE IS THE PAGE'S FIRST LINE (over §1855's
-            // plate and §1856's foot; user, of the mock: "this is probably
+            // **THE BALANCE IS THE PAGE'S FIRST LINE (over the earlier
+            // plate and foot; user, of the mock: "this is probably
             // the smartest option").** No plate: the balance, the day with
             // Public and Private, then the doors, on the page's black in the
             // rows' column, so the feed starts high. Holdings is a section
@@ -763,7 +763,7 @@ extension FeedScreen {
     }
 
     /// How many of the Wallet's latest moves Activity shows on Home while
-    /// there is no feed (over §1858's three apps' newest): what
+    /// there is no feed (over the three apps' newest): what
     /// reaches the foot of the screen under a three-token head.
     static let homeFeedlessMoves = 3
 
@@ -1046,7 +1046,7 @@ extension FeedScreen {
         }
         var out: [HomePlace] = []
         if PrivateMove.available {
-            // The place alone (retiring §1971 item 25's
+            // The place alone (retiring the
             // network beside it): Home is sums, and every private row on
             // Holdings names its network.
             out.append(HomePlace(id: Self.homePoolsPlace, name: "Privacy Pools",
@@ -1056,7 +1056,7 @@ extension FeedScreen {
             out.append(HomePlace(id: Self.homeRailgunPlace, name: "Railgun", usd: sum(railgunUSD)))
         }
         // Grey like every place: colour is a move or a warning, never a
-        // place (retiring §1779's ink here).
+        // place (retiring the ink here).
         // Wherever its rows stand (`walletShowsAztec`), so money held there
         // is never left out for want of a prover on this device.
         if aztecStore.isShown {
@@ -1095,7 +1095,7 @@ extension FeedScreen {
             case let (x?, y?) where x != y: x > y
             case (_?, nil): true
             case (nil, _?): false
-            // Equal sums (a new account's, all $0) read A–Z (prd §2027,
+            // Equal sums (a new account's, all $0) read A–Z (as ruled,
             // user: "no balances that are sorting them").
             case let (x?, y?) where x == y: a.element.name < b.element.name
             default: a.offset < b.offset
@@ -1458,7 +1458,7 @@ extension FeedScreen {
     // MARK: - The jumps
 
     /// The Wallet's moves on Home, as their section says it: Activity
-    /// (was "Wallet" under §1812). The rail's Activity page keeps
+    /// (was "Wallet" before). The rail's Activity page keeps
     /// "Wallet", where Activity is the page itself.
     /// Since 2026-12-06 the group's name is not a door: its Transactions
     /// line is, and that line and its page say one word, so the

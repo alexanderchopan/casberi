@@ -5,7 +5,7 @@
 #
 #   Casberi/Casberi/Design/MoneyClause.swift   compiled WHOLE and unmodified
 #
-# WHAT §900 CHANGED, and what each half of this file holds:
+# WHAT THE ONE-GRAMMAR PASS CHANGED, and what each half of this file holds:
 #
 #   • MONEY TRAILS THE TITLE. "Ada Lovelace · $49.00" draws "Ada Lovelace" with
 #     $49.00 in the trailing slot. `MoneyClause.split` decides what is money,
@@ -13,7 +13,7 @@
 #     driven over the titles the bridges and the demo actually land — including
 #     the ones that must be left alone ("$ETH", "€100 in bitcoin", a dispute
 #     whose figure is followed by a deadline).
-#   • (A fold's money rule went with the folds, prd §1103.)
+#   • (A fold's money rule went with the folds.)
 #   • BLUE IS FOR WHAT YOU TAP. A new row's time is primary ink at medium
 #     weight, the next event's countdown is primary, and the line's project
 #     clause is medium weight in the line's own ink — none of them the tint,
@@ -129,14 +129,14 @@ guards() {
   # The folds are deleted — feed-groups-selftest.sh holds the
   # app headers that replaced them. Their plate stays deleted with them.
   grep -q -- 'DSFoldLead' <<< "$R" \
-    && echo "a fold's lead stands on a plate again (prd §903 deleted DSFoldLead)"
+    && echo "a fold's lead stands on a plate again (DSFoldLead was deleted)"
 
-  # Blue is for what you tap. The age itself left the row in prd §902; the one
+  # Blue is for what you tap. The age itself left the row in the All feed pass; the one
   # that stays is an alarm-class arrival's, in the state's red.
   grep -q -- 'LiveTimeText(date: thing.capturedAt, color: DS.destructiveInk)' <<< "$R" \
     || echo "an alarm-class arrival no longer keeps its age in red"
   grep -q -- 'timeInk(' <<< "$R" \
-    && echo "a time ink ladder is back — the age left every ordinary row in prd §902"
+    && echo "a time ink ladder is back — the age left every ordinary row in the All feed pass"
   grep -q -- 'Text(countdown).dsText(.label15).foregroundStyle(DS.tint)' <<< "$R" \
     && echo "the countdown wears the tint again"
   grep -qE -- 'labelHue|legibleInk\(for: thing\.source\) \?\? DS\.textSecondary' <<< "$R" \
@@ -145,7 +145,7 @@ guards() {
     || echo "the line's project clause is no longer told apart by weight"
 
   # The door counts, from the window's own walk: every room's section path.
-  # Home has no door since prd §1154 ("at the end of the day is the end of the
+  # Home has no door now ("at the end of the day is the end of the
   # day": its rows are not windowed and no "Show older" closes it), so one.
   # Inside the Feed's scroll a section's tail is More instead, on
   # the same window, so the door is the else of that one branch.
@@ -162,18 +162,18 @@ guards() {
 
   # The head every row shares: a minimum height the lead is
   # centred in, the title on one line, and no count tail anywhere.
-  # Since prd §1136j a row under an app header draws no lead and keeps no
+  # A row under an app header now draws no lead and keeps no
   # head height; every row with a lead still does.
   grep -q -- '.frame(minHeight: groupedSource == nil ? Self.headHeight : 0,' <<< "$T" \
     || echo "DSFeedRow's head is no longer a fixed-minimum block for a row with a lead"
   grep -q -- 'HStack(alignment: groupedSource == nil ? .center : .top, spacing: DS.Space.s3)' <<< "$T" \
     || echo "DSFeedRow's lead is no longer centred in the head"
   # Two lines, never cut (owner, 2026-12-16: "we CANNOT have truncation"),
-  # retiring §902's one line; a thread's bubble keeps `DSThreadBubble.lines`.
+  # retiring the one-line rule; a thread's bubble keeps `DSThreadBubble.lines`.
   grep -qF -- '.lineLimit(thread ? DSThreadBubble.lines : 3)' <<< "$T" \
     || echo "DSFeedRow's title is cut at one line again (2026-12-16: three lines)"
   grep -q -- 'lineTail' <<< "$T" \
-    && echo "a line tail is back on DSFeedRow — a fold's count left in prd §902"
+    && echo "a line tail is back on DSFeedRow — a fold's count left in the All feed pass"
   grep -q -- 'DSFeed.more' <<< "$R" \
     && echo "a fold counts its members again"
 

@@ -62,7 +62,7 @@ final class AddressBook {
         case key
         /// Somebody in the phone's own address book (2026-08-27).
         ///
-        /// **This is the case that widens §169's copy test**, and it is a
+        /// **This is the case that widens the naming copy test**, and it is a
         /// deliberate reversal rather than an oversight: that ruling made the
         /// book crypto-only so "the list stays scannable at fifty rows and
         /// honest at every one", which was right while the book held only
@@ -128,7 +128,7 @@ final class AddressBook {
             case .key:          return String(localized: "Key")
             // `.contact`/`.social` say nothing here: their row already carries
             // the source in `provenance` ("Contacts", "Bluesky · @uma"), and a
-            // word repeating what the line beside it says is §366's
+            // word repeating what the line beside it says is the
             // read-it-twice.
             case .wallet, .unknown, .contact, .social: return nil
             }
@@ -172,14 +172,14 @@ final class AddressBook {
         /// default for a missing key, so a non-optional addition would throw
         /// on decode and take the WHOLE book with it (the decode is one `try?`
         /// over the entire dictionary). A stored `groups` list lived here from
-        /// 2026-08-01 until prd §691 deleted the feature; an old book's key is
+        /// 2026-08-01 until the feature was deleted; an old book's key is
         /// simply not read.
         /// When this entry last CHANGED — the merge stamp iCloud sync compares
         /// (`AddressBookSync`). Distinct from `addedAt`, which records when the
         /// address was first named and deliberately never moves.
         var updatedAt: Date? = nil
         /// When the chain was last ASKED what this address is (2026-08-13,
-        /// prd §372) — distinct from `updatedAt` in both directions: this
+        /// as ruled) — distinct from `updatedAt` in both directions: this
         /// moves when a detection merely RAN, and never when the person edits
         /// anything.
         ///
@@ -227,7 +227,7 @@ final class AddressBook {
         /// uma", "Farcaster · uma" (2026-08-27).
         ///
         /// It exists because merging a person's accounts into one row
-        /// (`AddressBookPeople.merged`, deleted by prd §916) left the card with one `address` field
+        /// (`AddressBookPeople.merged`, deleted since) left the card with one `address` field
         /// standing for several things: it held the FIRST source's namespaced
         /// key, which is our own bookkeeping, and the card would have printed
         /// it and offered to copy it. A person has no address; they have
@@ -306,7 +306,7 @@ final class AddressBook {
     /// entries. Watching by ENS named a row under "vitalik.eth" while every
     /// chain read — counterparty naming, reverse ENS — named another under the
     /// hex, and the two never met: two rows, same wallet, one of them wearing
-    /// the star (found 2026-07-25, when prd §212 made the book the Wallet
+    /// the star (found 2026-07-25, when the book became the Wallet
     /// manager's main content and the duplicate became the first thing you
     /// see). Only names ever alias (a spelling with a dot); a hex or base58
     /// address is already the identity.
@@ -478,7 +478,7 @@ final class AddressBook {
     /// Send from Aztec lists them before anything else.
     var aztecAccounts: [Entry] { all.filter { AztecAddressText.isAztec($0.address) } }
 
-    /// **TACIT ACCOUNTS, BY NAME (as Railgun's §1965):** the
+    /// **TACIT ACCOUNTS, BY NAME (as Railgun's are):** the
     /// Tacit addresses you saved after paying them; Send's To offers them in
     /// Contacts.
     var tacitAccounts: [Entry] { all.filter { TacitOut.isTacitAddress($0.address) } }
@@ -509,7 +509,7 @@ final class AddressBook {
     /// all find rows. Provenance joined on 2026-08-13 because it's already
     /// printed on the row by `subline`: a field the person can read and
     /// cannot search reads as a broken search, whichever field it is. (A
-    /// group arm sat here until prd §691 deleted groups.)
+    /// group arm sat here until groups were deleted.)
     func search(_ query: String) -> [Entry] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !q.isEmpty else { return all }
@@ -573,7 +573,7 @@ final class AddressBook {
     /// here" for a row that already exists under
     /// another name. No-op for an address the book doesn't hold: filing a tag
     /// implies keeping the address (the rule the deleted group door had,
-    /// prd §691), but unlike that door this one is never asked to invent a row — every
+    /// and which went with it), but unlike that door this one is never asked to invent a row — every
     /// caller has already named the address by the time it reaches here.
     func addNetwork(_ tag: String, for address: String) {
         let key = Self.key(for: address)

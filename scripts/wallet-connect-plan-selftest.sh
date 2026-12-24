@@ -18,7 +18,7 @@
 # every single add failed — so watching three wallets and then connecting one
 # sharing four landed two, dropped two, and said "connected". Nobody can catch
 # that by using the app: you do not know how many accounts your wallet chose to
-# share, so there is no number to notice was wrong. It is prd §307/§309's
+# share, so there is no number to notice was wrong. It is the
 # silent-truncation class with the report made structurally impossible.
 #
 # Every mutation below is therefore a SILENT WRONG ANSWER — the class that
@@ -48,12 +48,12 @@ cd "$(dirname "$0")/.."
 
 PLAN="Casberi/Casberi/Model/WalletConnectPlan.swift"
 SCREEN="Casberi/Casberi/Screens/WalletScreen.swift"
-# §466 moved the field ConnectWalletRow lives inside — and with it,
+# A later ruling moved the field ConnectWalletRow lives inside — and with it,
 # showConnectPicker — off WalletScreen and into WalletWatchField, shared with
 # the roster section the book then hosted. The picker's own single-sheet
 # discipline still holds on BOTH hosts; see the guards below.
 #
-# **§511 DELETED THAT ROSTER SECTION** (`WalletRosterSection.swift`) with the
+# **THAT ROSTER SECTION IS DELETED** (`WalletRosterSection.swift`) with the
 # pinned block it drew, so the guards that named it are re-pointed rather than
 # dropped — "a guarded function that moves files takes its guard with it".
 # Where they land is decided by what each one was actually protecting, and it
@@ -65,7 +65,7 @@ SCREEN="Casberi/Casberi/Screens/WalletScreen.swift"
 #     `ConnectWalletRow` itself joins it too, since it is the one file every
 #     host reaches this through and nothing had ever checked it;
 #   · the WIRING guard followed the spelling. The roster carried a
-#     `onConnectFound:` parameter it never read — dead since §498 moved the
+#     `onConnectFound:` parameter it never read — dead since a later change moved the
 #     watch field out — and the live route was always the book's own
 #     `ConnectWalletRow(onFound:)`. The guard now names the surviving door,
 #     which is the one that can actually break.
@@ -102,7 +102,7 @@ grep -vE '^[[:space:]]*(//|\*|/\*)' "$FIELD" > "$FIELDCODE"
 grep -vE '^[[:space:]]*(//|\*|/\*)' "$CONNECTROW" > "$ROWCODE"
 # The negative check covers every host that could reach a connected account:
 # WalletScreen, the field where ConnectWalletRow lives, the BOOK, which
-# embeds its own copy of that row since §498 and is the surviving host §511's
+# embeds its own copy of that row and is the surviving host the
 # deleted roster section used to be — and the row itself, which every one of
 # them reaches this through and which nothing had ever checked.
 for f in "$CODE" "$FIELDCODE" "$BOOKCODE" "$ROWCODE"; do
@@ -115,8 +115,8 @@ done
 grep -q 'onConnectFound(found)' "$FIELDCODE" \
   || { echo "✗ a settled session no longer routes to the picker (WalletWatchField)"; exit 1; }
 # The picker route is bubbled to WHICHEVER host's own single sheet owns it —
-# and §466's rule is about the SINGLE sheet, not about the spelling of one
-# route case. §639 moved WalletScreen onto `AccountPage`, whose one
+# and the rule is about the SINGLE sheet, not about the spelling of one
+# route case. A later change moved WalletScreen onto `AccountPage`, whose one
 # presentation is the page's own `AccountPageSheet`; the picker rides it
 # through `cardSheet:`, which is that presentation and not a fourth sibling
 # `.sheet` (FeedScreen's lesson, unchanged). The BOOK still owns its own
@@ -130,7 +130,7 @@ grep -q 'sheet = .card(id: "connect")' "$CODE" \
   || { echo "✗ WalletScreen no longer wires the field's found accounts to its own sheet"; exit 1; }
 grep -q 'onConnectFound:' "$CODE" \
   || { echo "✗ WalletScreen no longer takes the field's found accounts at all"; exit 1; }
-# The book's own connect row, which is the live door since §511 deleted the
+# The book's own connect row, which is the live door since the deletion of the
 # roster section that carried a second (and never-read) `onConnectFound:`.
 
 # The sheet must open on the PLAN's preselection, never its own. A sheet that
@@ -311,7 +311,7 @@ do {
           p.rows.count == 1)
 }
 do {
-    // §170 grandfathers an install already past the limit. The arithmetic must
+    // The watch cap grandfathers an install already past the limit. The arithmetic must
     // floor at zero rather than going negative, which would make `overflow`
     // larger than the list and `selectionCeiling` nonsense.
     let over = (1...7).map { (n: Int) -> String in

@@ -14,7 +14,7 @@ over it. So the key covers, and must keep covering:
   * the harness script itself, whole (its stubs, fixtures and mutations are
     written inline, so any change to what it CHECKS changes the key), and
   * every repo file the harness NAMES, whole — not just `.swift`:
-    `notify-selftest` reads both entitlements files, and the §383 rule it
+    `notify-selftest` reads both entitlements files, and the wiring rule it
     guards is exactly "the code may claim the level only while the key is
     there", which lives in the entitlements and not in Swift, and
   * the Swift compiler version, so a toolchain change re-runs everything.

@@ -6,7 +6,7 @@ import SwiftData
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
     /// The one sheet this screen can have open at a time (2026-07-24, fixing
-    /// prd §196's "opens and dismisses itself on first try"). Five separate
+    /// the "opens and dismisses itself on first try"). Five separate
     /// `.sheet` modifiers stacked on one view — thing/token/combined
     /// wallets/allocation/Worth-a-look — fought each other for the
     /// presentation controller: SwiftUI only reliably drives one
@@ -16,7 +16,7 @@ extension FeedScreen {
     /// worked because the machinery had quieted. One enum route behind one
     /// `.sheet(item:)` removes the contention entirely.
     enum FeedSheetRoute: Identifiable {
-        /// A row, and the LIST it was opened from (prd §645 pass 3). The scope
+        /// A row, and the LIST it was opened from. The scope
         /// is a VALUE — never a `[Thing]`, which is corollary 4 and build 177
         /// exactly — so the neighbour doors rebuild the predicate rather than
         /// hold the array. `.none` wherever the list cannot be rebuilt, which
@@ -38,7 +38,7 @@ extension FeedScreen {
         case following(String, Following.Room)
         /// The Feed's sections in order, from its Reorder tile.
         case feedOrder
-        /// The Wallet's Follow, the Watch tile since prd §1105.
+        /// The Wallet's Follow, the Watch tile.
         case walletFollow
         /// One place's charges, from its Places row (2026-12-07).
         case spendingPlace(String)
@@ -54,7 +54,7 @@ extension FeedScreen {
         /// Home's +: every add.
         /// One subscription, by its key.
         case subscription(String)
-        /// Track a subscription by hand (the verb since §1117).
+        /// Track a subscription by hand (the verb).
         case subscriptionAdd
         /// Track a subscription, opened on one app: raised once on the
         /// arrival a first connect made.
@@ -168,8 +168,8 @@ extension FeedScreen {
                 return nil
             }
         }
-        // The Notes room's folder list draws the cover and no rows (prd
-        // §980), so only the cover is walkable there.
+        // The Notes room's folder list draws the cover and no rows,
+        // so only the cover is walkable there.
         if Pinboard.isPinnedRoom(source), chrome.notesScope == .folders, chrome.notesFolder == nil {
             return ledeThingID(in: [(Pinboard.room, visible)]).map { [$0.uuidString] } ?? []
         }
@@ -235,8 +235,8 @@ extension FeedScreen {
     func sheetContent(_ route: FeedSheetRoute) -> some View {
         switch route {
         case .thing(let thing, let walk):
-            // Zoom transition DROPPED for thing opens (2026-07-30, prd
-            // ruling 232): a beta tester on build 225 hit a deterministic crash
+            // Zoom transition DROPPED for thing opens (2026-07-30):
+            // a beta tester on build 225 hit a deterministic crash
             // opening any photo ("every photo, instantly, every time")
             // that never reproduced for the dev or on the simulator —
             // headless open, the real tile-tap zoom, and the sheet content
@@ -398,7 +398,7 @@ extension FeedScreen {
             && !NoteLock.isLocked(thing) && !Highlight.isHighlight(thing)
     }
 
-    /// The scope a row tap carries (prd §645 pass 3) — the room and the kind
+    /// The scope a row tap carries — the room and the kind
     /// filter this list is actually showing.
     ///
     /// **`narrowed` is the whole safety of it.** `liveVisible` applies four

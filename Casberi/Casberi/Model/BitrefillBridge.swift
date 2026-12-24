@@ -11,7 +11,7 @@ import Foundation
 /// carries product/name/value/image and delivered_time, but NO redemption
 /// status (Bitrefill can't know a code was spent at Amazon) and NO expiry —
 /// so rows never claim "unused" or "expires"; the shelf/pulse mock stays
-/// deferred until the API can back it (prd ruling §103). The same schema
+/// deferred until the API can back it. The same schema
 /// dates every time field as an ISO8601 STRING and returns JSON `null` for
 /// a not-yet-delivered order's `delivered_time` — `firstDate` reads the
 /// first field that actually parses, so a null never poisons the fallback.
@@ -125,7 +125,7 @@ enum BitrefillFetch {
         // WHO you bought from, as a field rather than the head of a joined
         // title (2026-08-12). `transferCounterparty` is "the other
         // side of the money" on every seat that writes it — Apple Wallet's
-        // merchant since §317, Privacy's since this pass — so the purchase
+        // merchant already, Privacy's since this pass — so the purchase
         // sheet reads one field and can never disagree with itself.
         //
         // NOT normalized the way a card descriptor is: this is a catalogue
@@ -295,8 +295,8 @@ enum BitrefillBalance {
         UserDefaults.standard.removeObject(forKey: bucketKey)
     }
 
-    /// The balance as a number and its currency, for the Wallet total (prd
-    /// Bitrefill folded into the One Wallet, and this balance
+    /// The balance as a number and its currency, for the Wallet total
+    /// (Bitrefill folded into the One Wallet, and this balance
     /// had no other place to be read once its room went).
     static var reading: (amount: Double, currency: String)? {
         guard UserDefaults.standard.object(forKey: amountKey) != nil else { return nil }

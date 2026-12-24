@@ -22,7 +22,7 @@
 #   • THE DEMO REACHING OUT. `verify.sh`'s "Demo reaches nothing" found
 #     `api.ensideas.com` reached for a fabricated address once; the gate is
 #     at the function that reads, and this proves it (no request is made).
-#   • A `/` IN A NAME TURNING THE QUERY INTO A PATH (§735's Gmail trap).
+#   • A `/` IN A NAME TURNING THE QUERY INTO A PATH (the Gmail trap).
 #   • AN `eip155:` AVATAR HANDED TO AN IMAGE VIEW.
 #   • A CHECKSUMMED ADDRESS MISSING ITS OWN LOWERCASED RECORD.
 #
@@ -146,7 +146,7 @@ check(Web3Bio.record(row("ens", "x.eth", V, display: ""))?.displayName == nil, "
 guard case .records(let recs) = Web3Bio.parse(vitalik, status: 200) else { exit(1) }
 let own = Web3Bio.names(recs, ownedBy: V)
 check(own.count == 1 && own.first?.platform == .ens,
-      "only the record whose OWN address is the query names it (the §599 half)")
+      "only the record whose OWN address is the query names it (the ownership half)")
 check(Web3Bio.names(recs, ownedBy: V.uppercased().replacingOccurrences(of: "0X", with: "0x")).count == 1,
       "a checksummed spelling still finds its lowercased record")
 check(Web3Bio.names(recs, ownedBy: "0xe4aaa97cda406c6af7c02a5260a8013910bd683c").first?.platform == .lens,
@@ -341,7 +341,7 @@ PY
 
 echo ""
 echo "Mutations — each is a resolver that looks completely normal:"
-mutate "a stranger's record names this address (§599 half one dropped)" \
+mutate "a stranger's record names this address (ownership half one dropped)" \
   'records.filter { $0.address.caseInsensitiveCompare(address) == .orderedSame }' \
   'records'
 mutate "ownership compares case-sensitively (a checksummed address loses its names)" \

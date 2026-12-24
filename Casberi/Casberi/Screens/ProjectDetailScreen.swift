@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Project detail (gap §9.1 / PRD open item 4) — the header paints from the
+/// Project detail (PRD open item 4) — the header paints from the
 /// tile, the composition paints under it. Both are RECORD, not synthesis:
 /// `compose()` is deterministic grouping of things the person already owns, so
 /// per brief §5 ("generated surfaces stream; records paint") it paints whole,

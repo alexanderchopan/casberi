@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Primary-verb audit (2026-09-05).
 
-WHY THIS EXISTS. §190 made the slab the app's one shape for a manage page's
+WHY THIS EXISTS. The slab is the app's one shape for a manage page's
 controls, and `setup-copy-audit.py`/`connect-shape-audit.py` made that family's
 WORDS and ARRANGEMENT mechanical. Nothing made the VERB mechanical. So the one
 control every one of those screens is FOR — the filled block you tap to commit
@@ -10,7 +10,7 @@ control every one of those screens is FOR — the filled block you tap to commit
 it "the one verb", which is what `DSSlabButton` IS), and three glass pills on
 the bridge detail screen. Each rendered perfectly. Each was a different height,
 a different radius and a different material from the slab beside it, which is
-exactly the collage §190 was written to end, re-accumulating one screen at a
+exactly the collage the slab rule was written to end, re-accumulating one screen at a
 time because the rule lived in a doc comment.
 
 The user's words for it, which are the whole spec: *"this is a component we
@@ -20,7 +20,7 @@ ONE CHECK, static, no build:
 
     A Button whose label paints a FULL-WIDTH solid fill and holds a verb must
     be drawn by a component — `DSSlabButton` or `DSActVerb`. (The devnet
-    panels left with the Actions block, prd §1039.)
+    panels left with the Actions block.)
 
 "Full-width" is the whole of what keeps this from crying wolf, and it was
 MEASURED rather than guessed. Dropping it takes the finding count on a clean
@@ -53,7 +53,7 @@ WHAT THIS DELIBERATELY DOES NOT CHECK, so it stays honest about its reach:
   · Whether a screen has the RIGHT NUMBER of primaries. `connect-shape-audit.py`
     already recorded why: counting filled slabs reports seven screens on a clean
     tree, because an import page legitimately carries a download door AND a
-    commit. §190's sentence is about weight, not arithmetic.
+    commit. The slab rule's sentence is about weight, not arithmetic.
   · A fill built at runtime from a venue's own hue (`tint` as a passed-in
     property). Those exist — `DSActVerb` takes one — and they are
     components already; a hand-rolled one would be missed. Stated rather than

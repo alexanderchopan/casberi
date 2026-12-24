@@ -3,7 +3,7 @@ import Foundation
 import LocalAuthentication
 import Security
 
-/// The recovery key of prd §1421: a P-256 key in iCloud Keychain, so every
+/// The recovery key: a P-256 key in iCloud Keychain, so every
 /// device signed in to your Apple ID has it and a new phone can recover with
 /// no phrase. A synced item cannot live in the Secure Enclave or carry a
 /// biometric access control (both are device-only), so the app asks for

@@ -10,7 +10,7 @@ import Foundation
 // `.link` sheet serves all of them the same way — a title, a URL and some tags. A watched
 // chain is a STANDING ASSESSMENT with no date worth showing; a milestone is something that
 // HAPPENED, with a kind and a citation; a revision is a note that somebody CHANGED THEIR
-// MIND, which is only meaningful as before-and-after. Drawing all three alike is the §313
+// MIND, which is only meaningful as before-and-after. Drawing all three alike is the
 // X-room failure one layer further in.
 
 enum L2beatSheet {
@@ -50,7 +50,7 @@ enum L2beatSheet {
 	///
 	/// The ref is `l2beat:rev:<project>:<axis-or-stage>:<after>:<day>` — written by
 	/// `L2beatIngest.revisionRef` and parsed only here, so the two halves are one grammar
-	/// rather than two hardcoded spellings (§311's lesson: a producer and a consumer that
+	/// rather than two hardcoded spellings (the lesson: a producer and a consumer that
 	/// disagree make the surface go QUIET rather than break).
 	struct Revision: Equatable, Sendable {
 		var projectID: String
@@ -112,7 +112,7 @@ enum L2beatSheet {
 ///
 /// Hoisted out of `L2beatWatch` (which needs SwiftData) so the pure half can read the same
 /// constants the landing writes. `L2beatWatch` forwards to these rather than re-declaring
-/// them — two spellings of a ref prefix is exactly the §311 bug.
+/// them — two spellings of a ref prefix is exactly the two-spellings bug.
 enum L2beatIdentity {
 	static let source = "ETHBEAT"
 	static let seatID = "l2beat"

@@ -20,8 +20,8 @@
 #     deliberate and is the same dead-source bug mirrored.
 #   • "All" pinned again on the phone costs a visible chip AND renders twice,
 #     since it is in `scrollingLabels` now.
-#   • The hold coming back re-opens a three-round argument (§384 → §390 →
-#     §550) about which of two destinations an invisible gesture should hide,
+#   • The hold coming back re-opens a three-round argument (twice re-ruled
+#     already) about which of two destinations an invisible gesture should hide,
 #     and a hold that reaches the agent while the panel ALSO offers it is two
 #     doors to one room, one of them unmarked.
 #
@@ -85,14 +85,14 @@ strip_comments "$CHIPS" > "$TMP/chips.nc"
 strip_comments "$DOORS" > "$TMP/doors.nc"
 
 # --- 1. the band is a BOTTOM inset -----------------------------------------
-# Reads the MOUNT and its content across a line break: §865a put the keyboard
+# Reads the MOUNT and its content across a line break: a fix put the keyboard
 # gate inside this inset's builder, so the one-line spelling this used to match
 # is gone while the fact it checks — the band is mounted on the BOTTOM edge —
 # is unchanged. Matching a formatting rather than a fact is what made that a
 # two-guard change instead of one.
 tr '\n' '\001' < "$TMP/main.nc" \
   | grep -q 'safeAreaInset(edge: \.bottom, spacing: 0) {[^}]*bandInset' \
-  || { echo "✗ MainSurface no longer applies bandInset to the BOTTOM edge — the whole of §591"; \
+  || { echo "✗ MainSurface no longer applies bandInset to the BOTTOM edge — the whole of the move"; \
        echo "  is that the app's primary navigation sits in the thumb zone."; fail=1; }
 grep -q 'safeAreaInset(edge: .top, spacing: 0) { bandInset }' "$TMP/main.nc" \
   && { echo "✗ the band is back on the TOP edge."; fail=1; }
@@ -134,7 +134,7 @@ grep -q 'DSDock.SeatInset()' "$TMP/root.nc" \
 # `DSDock.SlabInset` is DELETED with the phone's strip: the band
 # holds no slab, so nothing pads one. `SeatInset` above is the one fold-follower.
 grep -q 'DSDock.SlabInset()' "$TMP/main.nc" \
-  && { echo "✗ MainSurface pads a slab again — the strip is the rooms tray since §930."; fail=1; }
+  && { echo "✗ MainSurface pads a slab again — the strip is the rooms tray now."; fail=1; }
 strip_comments "Casberi/Casberi/Shell/ShellChrome.swift" > "$TMP/chrome.nc"
 grep -q 'func trackFold' "$TMP/chrome.nc" && grep -q 'func settleFold' "$TMP/chrome.nc" \
   || { echo "✗ ShellChrome lost trackFold/settleFold — the fold is a direction flip again."; fail=1; }
@@ -168,25 +168,25 @@ grep -q 'chrome.pageDragX = 0' "$TMP/main.nc" \
 # else can see it: the build is clean, the app turns pages perfectly, and a
 # screenshot cannot photograph a ramp.
 grep -q 'let lift: CGFloat = 0' "$TMP/main.nc" \
-  || { echo "✗ PagerDrag lifts the page into a card again — since prd §1207 item 3 the"; \
-       echo "  pages are one strip and the page slides flat (amends §648)."; fail=1; }
+  || { echo "✗ PagerDrag lifts the page into a card again — now the"; \
+       echo "  pages are one strip and the page slides flat (amends the earlier card)."; fail=1; }
 grep -q 'heading \* 4 \* lift' "$TMP/main.nc" \
-  || { echo "✗ the tilt is no longer on the same ramp as the rest of the card — §632's 4° is"; \
+  || { echo "✗ the tilt is no longer on the same ramp as the rest of the card — the 4° tilt is"; \
        echo "  the ruling, and it is only reached if it rides the turn."; fail=1; }
 grep -q 'abs(x) / width' "$TMP/main.nc" \
-  && { echo "✗ the screen-width share is back in PagerDrag — that is the §648 defect itself."; fail=1; }
+  && { echo "✗ the screen-width share is back in PagerDrag — that is the travel defect itself."; fail=1; }
 grep -q 'let p = min(1, abs(chrome.pageDragProgress))' "$TMP/main.nc" \
   || { echo "✗ PagerCover no longer runs on the drag's progress — the two halves of the"; \
-       echo "  carousel would disagree about when a turn is a turn, which is §648's cause."; fail=1; }
-# THE PAGE IS NOT CLIPPED AT REST, AND THE BAND PAINTS NO PLATE (prd §677,
-# 2026-09-10, user: "why is there a black bar. the shapes and glass bar doesn't
+       echo "  carousel would disagree about when a turn is a turn, which is the travel defect's cause."; fail=1; }
+# THE PAGE IS NOT CLIPPED AT REST, AND THE BAND PAINTS NO PLATE
+# (2026-09-10, user: "why is there a black bar. the shapes and glass bar doesn't
 # go over the screen?"). Three layers made that bar: `PagerDrag`'s clip (radius
-# 0 at rest still clips to the page's bounds, which stop at the band), §649's
+# 0 at rest still clips to the page's bounds, which stop at the band), the old
 # opaque page-colour plate behind the band, and the soft scroll-edge fade over
 # the whole inset. The clip is `PageClip`, a Shape that reaches below the page
 # at rest and is the rounded card only while lifted; the plate is gone; the
 # bottom edge fade is hidden. Seen on the simulator: rows run under the folder
-# and the dock, and the glass refracts them. §649's scrim guards are retired
+# and the dock, and the glass refracts them. The old scrim's guards are retired
 # with the scrim — a fixed ramp on a plate that no longer exists is not a rule.
 grep -q 'clipShape(PageClip(lift: lift))' "$TMP/main.nc" \
   || { echo "✗ PagerDrag no longer clips through PageClip — a plain clipShape cuts"; \
@@ -195,13 +195,13 @@ grep -q 'struct PageClip: Shape' "$TMP/main.nc" \
   || { echo "✗ PageClip is gone."; fail=1; }
 awk '/private var bandInset: some View/,/private var bandContent: some View/' "$TMP/main.nc" \
   | grep -qE 'DS\.page|DS\.themedPage|Color\.black' \
-  && { echo "✗ the bottom band paints an opaque plate again (prd §677 retired §649's scrim) —"; \
+  && { echo "✗ the bottom band paints an opaque plate again (the scrim was retired) —"; \
        echo "  the glass would float over the page colour with nothing to refract."; fail=1; }
 strip_comments "Casberi/Casberi/Design/Glass.swift" > "$TMP/glass677.nc"
 grep -q 'scrollEdgeEffectHidden(true, for: .bottom)' "$TMP/glass677.nc" \
   || { echo "✗ the feed's bottom scroll-edge fade is back — over a band that holds"; \
        echo "  a folder or a rail it is ~160pt of page colour, i.e. the plate by another name."; fail=1; }
-# THE LEAN MOVED INTO ITS OWN LEAF (2026-09-06, prd §632 second amendment) —
+# THE LEAN MOVED INTO ITS OWN LEAF (2026-09-06, a second amendment) —
 # THE SELECTION TRAVELS ON A GLIDE AND NEVER LEANS. `ChipLean` —
 # the fill drifting toward the neighbour under a drag and snapping back on
 # landing, its travel on whatever bouncy spring the change came in — is
@@ -212,8 +212,8 @@ grep -q 'struct SelectionTravel' "$TMP/chips.nc" \
   || { echo "✗ SelectionTravel is gone — the selection has no single object to travel as."; fail=1; }
 [ "$(grep -c 'SelectionTravel(ns: ' "$TMP/chips.nc")" -ge 2 ] \
   || { echo "✗ the fill and the ring no longer both travel through SelectionTravel."; fail=1; }
-# THE SELECTION DOES NOT TRAVEL, AND THE EFFECT IS GONE. §667 pinned
-# the travel to a glide, §697 guarded that on an animated transaction, §675 set
+# THE SELECTION DOES NOT TRAVEL, AND THE EFFECT IS GONE. One ruling pinned
+# the travel to a glide, the next guarded that on an animated transaction, another set
 # the animation to nil — and the fill STILL deformed between chips, measured at
 # 8 frames. `matchedGeometryEffect` is not an animation you switch off; it is a
 # travel mechanism. It is removed, and the chip's tap no longer wraps its
@@ -321,8 +321,7 @@ grep -q 'axis == .vertical ? labels.filter { $0 != "All" } : labels' "$TMP/chips
 # --- 5. the leading seat is the FACE alone, and the catalogue is the strip's
 #        LAST item ---------------------------------------------------------
 # THE OCTOPUS IS GONE (2026-09-11), and the grid door that stood
-# beside the face for a few hours went to the strip's tail the same day (prd
-# §700, user: "have the app icon not be fixed on the tab bar. only make the
+# beside the face for a few hours went to the strip's tail the same day (user: "have the app icon not be fixed on the tab bar. only make the
 # avatar be fixed"). The face is the one mark that is about you and the one
 # that must survive into a pushed room; the catalogue is a place, and places
 # scroll. The failure this guards is arithmetic and invisible: the melt, the
@@ -342,15 +341,15 @@ grep -q 'AvatarChip(' "$TMP/doors.nc" \
 # The face is a TOGGLE (user, 2026-09-12: "if you press your avatar again it
 # closes that screen"). It is the one door that stands ON TOP of the screen it
 # opens, so a second press that re-presents the same screen is a control that
-# looks live and does nothing — §83's dead control. Both seats (the phone's
+# looks live and does nothing — a dead control. Both seats (the phone's
 # fixed dock seat and the iPad rail's own avatar) must route through
 # `HomeRoute.toggle`, never `present`. It opened ACCOUNTS since
-# prd §796 (user, 2026-09-17: "what if the avatar icon was for apps and we put
-# a settings button"); it was Settings from §700 to then.
-# Since prd §1133f both seats TOGGLE the rooms tray, which holds every room,
+# a later ruling (user, 2026-09-17: "what if the avatar icon was for apps and we put
+# a settings button"); it was Settings before then.
+# Now both seats TOGGLE the rooms tray, which holds every room,
 # app, place and the search; a rail face that opened Apps left the iPad and
-# the Mac no way to a room's apps once §1133 deleted the title pill.
-# On the PHONE since prd §1280 the face goes to the Feed (user: "if we have
+# the Mac no way to a room's apps once the two-controls ruling deleted the title pill.
+# On the PHONE now the face goes to the Feed (user: "if we have
 # for wallet we should have for feed"); the bar is the tray's door there. It is
 # still never a dead control: pressed with the tray up it closes it, and on
 # the Feed it returns to the top. The rail's face keeps the toggle (below).
@@ -360,10 +359,10 @@ SHELLCHROME="$ROOT/Casberi/Casberi/Shell/ShellChrome.swift"
 awk '/func goToFeed\(\)/{f=1} f{print} f&&/^    }/{exit}' "$SHELLCHROME" > "$TMP/gofeed.nc"
 grep -q 'feedTop += 1' "$TMP/gofeed.nc" \
   || { echo "✗ goToFeed no longer returns the Feed to its top — pressed on the Feed the face"; \
-       echo "  would do nothing, §83's dead control."; fail=1; }
+       echo "  would do nothing, a dead control."; fail=1; }
 grep -q 'sourceRequest = "All"' "$TMP/gofeed.nc" \
   || { echo "✗ goToFeed no longer lands on the Feed."; fail=1; }
-# The rail's face goes to the Feed too since prd §1714 (the tray it opened
+# The rail's face goes to the Feed too now (the tray it opened
 # is deleted): the two faces are one door and behave identically.
 grep -q 'chrome.goToFeed()' "$TMP/main.nc" \
   || { echo "✗ the rail's face no longer goes to the Feed as the phone's does."; fail=1; }
@@ -376,7 +375,7 @@ grep -q "let door: Node = door == .apps ? .casberi : door" "Casberi/Casberi/Shel
   || { echo "✗ a door asking for the catalogue no longer lands on Sources."; fail=1; }
 grep -rq 'openSettings = ' Casberi/Casberi --include='*.swift' \
   && { echo "✗ HomeRoute.openSettings is back — the doors present Settings outright."; fail=1; }
-# SETTINGS ARE ON THE ACCOUNT PAGE (amending §1111): the deep
+# SETTINGS ARE ON THE ACCOUNT PAGE: the deep
 # link and -openSettings open Account, and Apps holds no Settings folder (a
 # second way into Settings is a second meaning).
 [ "$(grep -c 'chrome.openSettings()' "$TMP/root.nc")" -ge 2 ] \
@@ -386,8 +385,8 @@ grep -rq 'openSettings = ' Casberi/Casberi --include='*.swift' \
   || { echo "✗ the Settings folder is back in Apps — settings are on Account."; fail=1; }
 grep -qE '^[[:space:]]*case casberi[[:space:]]*$' "Casberi/Casberi/Shell/HomeRoute.swift" \
   || { echo "✗ HomeRoute.Node lost Casberi's own settings page."; fail=1; }
-# `.settings` is the Mac's own Settings page since §1893 (the Mac has no
-# Account page to hold them); it must say so, or it is §1111's second node back.
+# `.settings` is the Mac's own Settings page (the Mac has no
+# Account page to hold them); it must say so, or it is the second settings node back.
 ! grep -qE '^[[:space:]]*case settings[[:space:]]*$' "Casberi/Casberi/Shell/HomeRoute.swift" \
   || grep -q "SETTINGS' OWN PAGE on the Mac" "Casberi/Casberi/Shell/HomeRoute.swift" \
   || { echo "✗ a second Settings node is back — Settings is .casberi, and .settings the Mac's alone."; fail=1; }
@@ -437,7 +436,7 @@ if "tailTile" in cell:
              "  tail it was held for is deleted, so at three categories the tiles would\n"
              "  spread around a gap nothing stands in.")
 if "+ allTile" not in cell:
-    sys.exit("✗ categoryCell no longer counts the All tile — it is a tile since prd §767\n"
+    sys.exit("✗ categoryCell no longer counts the All tile — it is a tile now\n"
              "  and takes a cell like every category beside it.")
 PY3
 # THE BREAKAGE ALARM SURVIVES THE DOOR. The grid glyph filled,
@@ -450,7 +449,7 @@ grep -q 'DoorAlarm(' "$TMP/topdoors.nc" \
        echo "  door that used to pulse is deleted, so this is the only one left."; fail=1; }
 grep -q 'bridges.attentionCount > 0' "$TMP/topdoors.nc" \
   || { echo "✗ DoorAlarm no longer reads the bridge store's attention count — it is a LEAF"; \
-       echo "  for prd §670's reason, and it must read the fact it draws."; fail=1; }
+       echo "  for the usual leaf reason, and it must read the fact it draws."; fail=1; }
 grep -q 'dash: \[3, 3\]' "$TMP/topdoors.nc" \
   || { echo "✗ the alarm ring is not DASHED (2026-07-21) — solid means selected and dashed"; \
        echo "  means broken; the same hue in both jobs is indistinguishable."; fail=1; }
@@ -458,7 +457,7 @@ grep -q 'Apps, needs attention' "$TMP/topdoors.nc" \
   || { echo "✗ the face's spoken name no longer says a connection needs attention."; fail=1; }
 
 # --- 6. a CATEGORY still springs its folder out of its own chip -------------
-# Unchanged by §697: the octopus's folder is gone, every category's is not.
+# Unchanged by that change: the octopus's folder is gone, every category's is not.
 grep -q 'DockSpringRow(' "$TMP/main.nc" \
   || { echo "✗ MainSurface no longer uses DockSpringRow — a category's folder does not"; \
        echo "  spring out of its chip, which is the whole of the Mac-dock ruling."; fail=1; }
@@ -471,10 +470,10 @@ grep -q 'openFolder == .doors' "$TMP/chips.nc" \
   && { echo "✗ SourceChips draws the doors folder again."; fail=1; }
 
 # --- 7. the ask is DELETED, and deleted EVERYWHERE ---------------------------
-# prd §697b turned the ask off behind one flag; the 2026-10-01 ruling deleted it
+# A ruling turned the ask off behind one flag; the 2026-10-01 ruling deleted it
 # (user: "re the ask side, we don't need it"). Each line below is a door a
 # person would meet BY ACCIDENT if it came back — a Home Screen tile, a Siri
-# phrase, a Control Center button, an icon long-press, a link. §377's lesson is
+# phrase, a Control Center button, an icon long-press, a link. The lesson is
 # that a feature reachable by five doors is a feature turned off at four of
 # them, so these are checked one by one.
 for gone in AgentBar DoorsStrip SourcesTray SourcesOverlay DoorsPanel; do
@@ -513,7 +512,7 @@ for wf in "$WIDGETS_DIR"/*.swift; do
 done
 
 # --- 7. a folder tap LANDS and opens; the standing chip only toggles ---------
-# prd §663 (2026-09-09) overturned the §591 amendment this guard used to pin
+# A later ruling (2026-09-09) overturned the amendment this guard used to pin
 # ("a folder tap doesn't switch what is on your screen"): a tap that changes
 # nothing on screen is a two-tap navigation, and the strip is the app's tab
 # bar. So the folder branch MUST reach go(to:) — but only for ANOTHER
@@ -539,7 +538,7 @@ branch = src[i:tail if tail > i else i + 6000]
 # returns; anywhere else LANDS first and springs the folder after the flight,
 # so nothing overlaps the room's mount. Both arms must survive.
 if "let standingHere = BridgeCatalog.category(forSource: filter.source) == label" not in branch:
-    print("✗ the category tap no longer asks whether you are standing in it — prd §663:")
+    print("✗ the category tap no longer asks whether you are standing in it — the chip ruling:")
     print("  another category's chip goes there; the standing chip only toggles.")
     sys.exit(1)
 if "if standingHere {" not in branch or "chrome.openFolder = opening ? .category(label) : nil" not in branch:
@@ -548,11 +547,11 @@ if "if standingHere {" not in branch or "chrome.openFolder = opening ? .category
 if "go(to: label, landNow: true)" not in branch:
     print("✗ a category tap no longer LANDS in the room.")
     sys.exit(1)
-# THE SEQUENCING (re-based by §671): the land comes first, the
+# THE SEQUENCING (re-based since): the land comes first, the
 # folder's spring follows it inside a generation-guarded wait — past the
-# ROOM'S MOUNT since §671 (the tap lands on its own frame, so there is no
+# ROOM'S MOUNT now (the tap lands on its own frame, so there is no
 # flight to wait past), capped at the flight's length. A folder sprung in the
-# same frame as the room's build is the stutter §668 fixed.
+# same frame as the room's build is the stutter that was fixed.
 land_at = branch.find("go(to: label, landNow: true)")
 spring_at = branch.find("chrome.openFolder = .category(label)")
 if land_at < 0 or spring_at < 0:
@@ -576,10 +575,10 @@ if src.count("landNow: true") < 4:
     print("  chip, the plain chip, a folder's venue pick and a room's own switcher all pass")
     print("  `landNow: true` to `go(to:)`.")
     sys.exit(1)
-# a tap CUTS. §671's departing card — a picture of the room being left,
+# a tap CUTS. The departing card — a picture of the room being left,
 # flown across the screen — was the "sort of scroll when you click the icons"
 # the user reported for four builds running; measured at 8 frames of travel on
-# a warm snapshot cache, which is why §671's own check (run on a COLD cache,
+# a warm snapshot cache, which is why that change's own check (run on a COLD cache,
 # where no picture exists) read as a clean cut.
 if "cutNow(to: target)" not in src:
     print("✗ a tap no longer cuts — it is flying a card or a cover across the")
@@ -683,7 +682,7 @@ grep -q 'agentSize(minimized: false)' "$TMP/clearance.nc" \
 grep -q 'fold' "$TMP/clearance.nc" \
   && { echo "✗ DSDock.seatClearance follows the fold — it is a scroll view's bottom content"; \
        echo "  inset, so a height that tracks the fold re-insets it on every scroll tick:"; \
-       echo "  the bouncing screen prd §674 fixed."; fail=1; }
+       echo "  the bouncing screen that was fixed."; fail=1; }
 grep -qF 'dsSeatClearance(!node.isContacts || !ContactsPage.ownsFoot(route))' "$TMP/main.nc" \
   || { echo "✗ MainSurface's pushed-screen resolver no longer leaves the seat's column clear"; \
        echo "  (DSDock.seatClearance) — every pushed screen ends its last row under the"; \
@@ -700,7 +699,7 @@ grep -qF 'dsSeatClearance(!node.isContacts || !ContactsPage.ownsFoot(route))' "$
        echo "  every screen has to remember the rule again."; fail=1; }
 
 # --- 10. the keyboard COVERS the dock, it never lifts it (2026-09-21) -------
-# prd §865, AMENDED the same day after the first run on a simulator — the
+# The keyboard ruling, AMENDED the same day after the first run on a simulator — the
 # original was written on a machine with neither Xcode nor a device, and it
 # shipped a fix that compiled, passed every guard here, and changed nothing at
 # all on any of the four fields it named.
@@ -716,7 +715,7 @@ grep -qF 'dsSeatClearance(!node.isContacts || !ContactsPage.ownsFoot(route))' "$
 #     `.safeAreaInset(edge: .bottom)`, which both RESERVES its height and
 #     POSITIONS it. Inside the content the opt-out cannot move it; at the mount
 #     it strips the scroll view's keyboard inset too and the focused field's
-#     baseline lands UNDER the keyboard (§865's own "edge widens", from the
+#     baseline lands UNDER the keyboard (the ruling's own "edge widens", from the
 #     other side — also measured). The reserved HEIGHT is what yields.
 #   • SO THE FLAG IS BACK, FOR ONE HALF, WITH A FLOOR. `ShellChrome.keyboardUp`
 #     is the band's and only the band's. An iPad hardware keyboard posts the
@@ -731,12 +730,12 @@ grep -q 'ignoresSafeArea(.keyboard, edges: .bottom)' "$TMP/kbd.nc" \
   || { echo "✗ dsStaysUnderKeyboard no longer ignores the keyboard on the BOTTOM EDGE ALONE —"; \
        echo "  a wider opt-out stops the scroll view rising too, so the field it exists to"; \
        echo "  reveal goes under the keyboard instead of under the dock."; fail=1; }
-# THE PIN. Without it the opt-out is a no-op: measured, the shipped §865 moved
+# THE PIN. Without it the opt-out is a no-op: measured, the shipped version moved
 # nothing on any of its four fields.
 grep -q 'frame(maxHeight: .infinity, alignment: .bottom)' "$TMP/kbd.nc" \
   || { echo "✗ dsStaysUnderKeyboard no longer pins the seat to the TRUE bottom. An opt-out"; \
        echo "  on a child does not undo a parent the keyboard already compressed, so the"; \
-       echo "  seat lands on top of the keyboard again — the shipped §865 exactly."; fail=1; }
+       echo "  seat lands on top of the keyboard again — the shipped defect exactly."; fail=1; }
 # THE SEAT'S HALF: exactly one caller, and it is RootShell's.
 [ "$(grep -c 'dsStaysUnderKeyboard()' "$TMP/root.nc")" = "1" ] \
   || { echo "✗ RootShell's seat does not opt out of the keyboard exactly once — the face"; \
@@ -782,7 +781,7 @@ grep -q 'if !chrome.keyboardUp { bandInset }' "$TMP/main.nc" \
   || { echo "✗ MainSurface's band is not gated on keyboardUp AT ITS MOUNT — it keeps reserving its height"; \
        echo "  — the .safeAreaInset line is what reserves the height, so the gate has to"; \
        echo "  be there. Otherwise the band keeps reserving under a keyboard, which is the"; \
-       echo "  gap §865 was warned about."; fail=1; }
+       echo "  gap that was warned about."; fail=1; }
 grep -q 'ShellChrome.keyboardFloor' "$TMP/main.nc" \
   || { echo "✗ MainSurface writes keyboardUp without the height floor — an iPad shortcut"; \
        echo "  bar then counts as a keyboard and folds the dock away."; fail=1; }
@@ -823,7 +822,7 @@ for page in data notifications language; do
 done
 
 
-# --- 12. THE SWIPE SLIDES ON THE PAGE'S OWN GROUND, AND THE COVER DRAWS NO GROUND (amending §898) --
+# --- 12. THE SWIPE SLIDES ON THE PAGE'S OWN GROUND, AND THE COVER DRAWS NO GROUND (amending the brand-ground swipe) --
 # The ground under a room swipe is the shell's own coat — the crown's
 # #1a1a1a under the dark card, black under the light one, flat (`SwipeGround`,
 # `DS.swipeTable`) — lit on the turn's ramp and gone at rest; the cover is
@@ -833,13 +832,13 @@ done
 # the background still"); the cover painting a page or a picture again,
 # which hides the table; a snapshot capture coming back for a reader that no
 # longer exists; the table sliding back to a hue or a grey;
-# the frosted sheet §898c deleted coming back with its per-size render.
+# the frosted sheet that was deleted coming back with its per-size render.
 grep -q 'SwipeGround()' "$TMP/main.nc" \
   || { echo "✗ the shell's coat no longer mounts SwipeGround — the swipe is dealt on"; \
        echo "  the page colour again."; fail=1; }
 grep -q 'DS.themedPage.opacity(min(1, abs(chrome.pageDragProgress)' "$TMP/main.nc" \
   || { echo "✗ SwipeGround is off the turn's ramp — the table and the card would disagree"; \
-       echo "  about when a turn is a turn (§648's cause, again)."; fail=1; }
+       echo "  about when a turn is a turn (the travel defect's cause, again)."; fail=1; }
 awk '/^private struct PagerCover/,/^}/' "$TMP/main.nc" > "$TMP/cover.nc"
 [ -s "$TMP/cover.nc" ] \
   || { echo "✗ PagerCover is gone or renamed — the swipe no longer names its destination."; fail=1; }
@@ -850,24 +849,24 @@ grep -q 'DS.headInk' "$TMP/cover.nc" \
   || { echo "✗ the cover's word is not the title's ink — the next page arriving names"; \
        echo "  itself as its title will (3)."; fail=1; }
 grep -q 'drawHierarchy' "$TMP/main.nc" \
-  && { echo "✗ a window snapshot is back in MainSurface — nothing reads one since §898."; fail=1; }
+  && { echo "✗ a window snapshot is back in MainSurface — nothing reads one now."; fail=1; }
 awk '/^private struct SwipeGround/,/^}/' "$TMP/main.nc" > "$TMP/ground-view.nc"
 grep -qE 'BrandSheet|\.task\(|Image\(uiImage|GeometryReader' "$TMP/ground-view.nc" \
   && { echo "✗ SwipeGround renders a sheet again — the table is the other page, flat, a"; \
        echo "  colour and a ramp and nothing else."; fail=1; }
 [ ! -f "Casberi/Casberi/Design/BrandSheet.swift" ] \
-  || { echo "✗ BrandSheet.swift is back — §898c deleted the frosted sheet with the pink"; \
+  || { echo "✗ BrandSheet.swift is back — a later change deleted the frosted sheet with the pink"; \
        echo "  it was lit for."; fail=1; }
 strip_comments "Casberi/Casberi/Design/DesignTokens.swift" > "$TMP/tokens.nc"
 grep -q 'swipeTable' "$TMP/tokens.nc" \
   && { echo "✗ DS.swipeTable is back — the dealt card and its table are retired by prd"; \
-       echo "  §1207 item 3; a token nothing reads is a deleted feature's model."; fail=1; }
+       echo "  ruling; a token nothing reads is a deleted feature's model."; fail=1; }
 [ ! -f "Casberi/Casberi/Shell/RoomSnapshots.swift" ] \
   || { echo "✗ RoomSnapshots.swift is back — a store with no reader."; fail=1; }
 
 # --- 13. AN APP'S SETTINGS OPEN FROM APPS, NO ROOM DRAWS A SLIDERS DISC, AND A
-# TRAY MARK HAS NO HOLD (amending §1033) ---------------------------
-# §1033 put a sliders disc beside each room's name; once rooms merged, the disc
+# TRAY MARK HAS NO HOLD ---------------------------
+# An earlier ruling put a sliders disc beside each room's name; once rooms merged, the disc
 # no longer named one app, and the user ruled one door: a connected row in
 # Apps opens that app's account page. A hold on a tray mark stays deleted.
 strip_comments "Casberi/Casberi/Shell/LibrarySearch.swift" > "$TMP/tray.nc"
@@ -875,18 +874,18 @@ strip_comments "Casberi/Casberi/Screens/SettingsHome.swift" > "$TMP/apps.nc"
 [ ! -f "Casberi/Casberi/Shell/RoomAccountDoor.swift" ] \
   && ! grep -q 'RoomAccountDoor' Casberi/Casberi/Screens/FeedScreen*.swift \
   || { echo "✗ a room draws a sliders disc again — settings open from Apps."; fail=1; }
-# Pushed beside Sources since §1321 item 2 (`pushBridge`); either call opens it.
+# Pushed beside Sources now (`pushBridge`); either call opens it.
 grep -Eq 'route\.(openAccount|pushBridge)\(BridgeRouter\.destination\(forID:' "$TMP/apps.nc" \
   || { echo "✗ a connected row in Apps no longer opens its account page."; fail=1; }
-# §1159 amended this: an app's icon in a tray row holds Open, then Settings,
+# A later ruling amended this: an app's icon in a tray row holds Open, then Settings,
 # its account page through the one call Settings' row makes. Any other hold in
-# the tray is still §1033's deleted one.
+# the tray is still the deleted one.
 if grep -q '\.contextMenu' "$TMP/tray.nc"; then
   grep -q 'accountPage(BridgeRouter.destination(forID:' "$TMP/tray.nc" \
     && grep -q 'route.openAccount(dest)' "$TMP/tray.nc" \
-    || { echo "✗ a tray mark holds something other than §1159's Open · Settings — §1033 deleted it."; fail=1; }
+    || { echo "✗ a tray mark holds something other than Open · Settings — it was deleted."; fail=1; }
   [ "$(grep -c '\.contextMenu' "$TMP/tray.nc")" -le 1 ] \
-    || { echo "✗ the tray holds more than one menu — only an app's icon takes §1159's."; fail=1; }
+    || { echo "✗ the tray holds more than one menu — only an app's icon takes one."; fail=1; }
 fi
 
 if [ $fail -eq 0 ]; then

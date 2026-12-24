@@ -14,7 +14,7 @@ enum L2beatRoomSource {
 
 	/// How long an incident counts as recent.
 	///
-	/// NINETY DAYS, three times §419's window, and the difference is measured rather than
+	/// NINETY DAYS, three times Walletbeat's window, and the difference is measured rather than
 	/// taste: Walletbeat publishes roughly one or two incidents a week, L2BEAT has recorded
 	/// 37 in five years across 105 chains. At thirty days this head would read "no incidents"
 	/// almost permanently, which is true and useless — a window has to be long enough that

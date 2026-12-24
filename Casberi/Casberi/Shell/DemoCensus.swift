@@ -145,7 +145,7 @@ enum DemoCensus {
 
         // ── Widgets / notify ──────────────────────────────────────────────
         // The Feed tile's rows are COMPOSED here and never published: nothing
-        // the demo makes reaches a Home Screen (§217 doctrine,
+        // the demo makes reaches a Home Screen (by doctrine,
         // `WidgetPublish.publishAll` returns under the demo). What is judged is
         // what the tile WOULD draw. Ranked, not required: a run
         // past midnight has no today (the wallet's flow it replaced went with

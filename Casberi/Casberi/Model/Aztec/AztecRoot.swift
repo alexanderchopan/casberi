@@ -31,7 +31,7 @@ enum AztecRoot {
 
     /// The root, made the first time it is asked for. `made` says which.
     /// `create: false` never makes one: an account already used here must
-    /// find ITS root, never start a new, empty account over it (prd §1700f
+    /// find ITS root, never start a new, empty account over it (phone test
     /// item 5).
     static func ensure(create: Bool = true) -> (bytes: Data, made: Bool)? {
         var read = query

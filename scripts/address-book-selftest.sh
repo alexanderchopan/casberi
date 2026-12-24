@@ -12,7 +12,7 @@
 #
 #   · a letter heading over rows that don't start with it, which is invisible
 #     until you look for the one row that isn't there
-#   · a scrubber offering a letter that scrolls nowhere — §83's dead control,
+#   · a scrubber offering a letter that scrolls nowhere — a dead control,
 #     twenty-six times
 #   · `…44b1` filed under `4` (or under `…`), giving the index a dozen headings
 #     nobody can aim at, on a book where every un-named wallet is one
@@ -32,8 +32,8 @@
 # four device drawings proved a force-free graph layout answers a
 # different geometric question for every corpus shape, and the reading moved to
 # `AddressSpineCard` — itself deleted 2026-08-27 (user ruling); the
-# arithmetic survived in `AddressConnections` until prd §1041 deleted it
-# with its last surface, and a §497 negative below keeps the drawing from
+# arithmetic survived in `AddressConnections` until it was deleted
+# with its last surface, and a negative check below keeps the drawing from
 # quietly returning.
 #
 # Pure, local, deterministic — no network, no simulator. Exit non-zero on
@@ -46,7 +46,7 @@ BOOK="Casberi/Casberi/Model/AddressBook.swift"
 ACTIVITY="Casberi/Casberi/Model/AddressActivity.swift"
 # The ROSTER — your own five addresses, and nothing else.
 SCREEN="Casberi/Casberi/Screens/WalletScreen.swift"
-# §466 split WalletScreen further: the field that WATCHES (shared with the
+# A later pass split WalletScreen further: the field that WATCHES (shared with the
 # roster section below it now lives in the book) and the roster ITSELF —
 # rows, rename, remove, sync status — moved into the book as its own section.
 # `$SCREEN` is what remains: the first address, the room door, the book door,
@@ -55,7 +55,7 @@ SCREEN="Casberi/Casberi/Screens/WalletScreen.swift"
 # rather than deleted, the same rule this harness's own header states for
 # `address-sky-selftest.sh`'s retirement.
 FIELD="Casberi/Casberi/Screens/WalletWatchField.swift"
-# §511 DELETED `WalletRosterSection.swift` with the pinned block it drew — the
+# The two-lists fix DELETED `WalletRosterSection.swift` with the pinned block it drew — the
 # five are ordinary rows of the book now, found through the `Watching` chip.
 # What survived it is the unwatch verb (the fold, the prune, the sentence, the
 # undo) and the chain read's own status, which is not a row; `$UNWATCH` is that
@@ -65,7 +65,7 @@ FIELD="Casberi/Casberi/Screens/WalletWatchField.swift"
 # `address-sky-selftest.sh`'s retirement.
 UNWATCH="Casberi/Casberi/Screens/WalletWatching.swift"
 PEOPLE="Casberi/Casberi/Model/AddressBookPeople.swift"
-# The BOOK — everyone else, as a room. §461 split these; before it, both of
+# The BOOK — everyone else, as a room. A later pass split these; before it, both of
 # these were one screen, which is why most of the guards below moved file
 # rather than changing.
 # BOOKSCREEN is gone: the address book screen is deleted and the
@@ -132,12 +132,12 @@ grep -q 'static func summaries(in context: ModelContext)' "$ACTIVITY" \
 # pass; the fix is a single `let` threaded down. A section builder that goes
 # back to the store for its own copy silently restores the cost.
 
-# (§441's one-corpus-walk guards went with `AddressConnections`, prd §1041.)
+# (The one-corpus-walk guards went with `AddressConnections`.)
 
-# ── §461: NOTHING ON A READING SURFACE CHANGES WHAT THE APP READS ───────────
+# ── NOTHING ON A READING SURFACE CHANGES WHAT THE APP READS ───────────
 #
-# The star retired here 2026-08-24 with `connectPromote`'s lift, `§441`'s star
-# flight having already gone in §448. The three guards below are the whole
+# The star retired here 2026-08-24 with `connectPromote`'s lift, the star
+# flight having already gone. The three guards below are the whole
 # ruling, and each failure they catch renders as a perfectly ordinary screen:
 # a book row that quietly starts a chain sync, an address card that spends one
 # of five slots, or a roster that has grown a second address book inside it.
@@ -157,12 +157,12 @@ grep -q 'outcome(ofAdding:' "$TMP/unwatch-bare.swift" \
 grep -q 'outcome(ofAdding:' "$TMP/views-bare.swift" \
   && { echo "✗ the address card words a refusal itself — see above"; exit 1; }
 
-# ── §511: THE TWO WATCH DOORS, COUNTED ──────────────────────────────────────
+# ── THE TWO WATCH DOORS, COUNTED ──────────────────────────────────────
 #
-# The three greps above were the whole of §461's negative and they stopped
+# The three greps above were the whole of the earlier negative and they stopped
 # meaning what they say. `outcome(ofAdding:)` is only the WORDING door; the
-# call that actually enrols an address is `add`, and §498 put one in the book
-# (the paste preview's capsule) while §511 put one on the address card (the
+# call that actually enrols an address is `add`, and one pass put one in the book
+# (the paste preview's capsule) while another put one on the address card (the
 # overflow menu's Watch row). Both are deliberate, both are argued in their own
 # files — and a guard that passes because a new door chose a different spelling
 # is green for the wrong reason, which is the failure this repo spends harnesses
@@ -173,10 +173,10 @@ grep -q 'outcome(ofAdding:' "$TMP/views-bare.swift" \
 # `grep -c` counts lines, and a second call appended to the same line is exactly
 # how the equivalent guard in `safetx-selftest.sh` was first defeated.
 count_of() { python3 -c "import sys;print(open(sys.argv[1]).read().count(sys.argv[2]))" "$1" "$2"; }
-# **TWO WATCH DOORS, RE-PINNED.** The book screen carried §498's
+# **TWO WATCH DOORS, RE-PINNED.** The book screen carried the
 # paste-preview capsule; that door is the Wallet catalog page's own field now,
 # and it watches through `outcome(ofAdding:)` so the cap and the duplicate case
-# are answered in words rather than swallowed. §511's row menu stays on the
+# are answered in words rather than swallowed. The row menu stays on the
 # shared row in $VIEWS (counted below). Nothing else may watch.
 [[ "$(count_of "$TMP/follow-bare.swift" 'outcome(ofAdding:')" == "1" ]] \
   || { echo "✗ WalletFollow has other than exactly one follow door"; exit 1; }
@@ -187,8 +187,8 @@ count_of() { python3 -c "import sys;print(open(sys.argv[1]).read().count(sys.arg
 grep -q 'outcome(ofAdding:' "$TMP/field-bare.swift" "$TMP/tray-bare.swift" \
   && { echo "✗ a follow door calls outcome(ofAdding:) itself — the wording belongs to WalletFollow"; exit 1; }
 [[ "$(count_of "$TMP/views-bare.swift" 'WalletStore.shared.add(')" == "1" ]] \
-  || { echo "✗ the address card has other than exactly one follow door — §511 allows the overflow menu's Follow row and nothing else"; exit 1; }
-# The card may only ADD. Stopping a watch carries a corpus prune, §511's
+  || { echo "✗ the address card has other than exactly one follow door — only the overflow menu's Follow row is allowed and nothing else"; exit 1; }
+# The card may only ADD. Stopping a watch carries a corpus prune, a
 # keep-or-fold decision and an undo, and a second copy of that is two answers to
 # one question.
 # The card and the book row both OFFER the unwatch; neither may implement it.
@@ -196,9 +196,9 @@ grep -q 'outcome(ofAdding:' "$TMP/field-bare.swift" "$TMP/tray-bare.swift" \
 # owes a sentence and an undo for both, and a second copy would get one of those
 # subtly differently.
 grep -q 'WalletUnwatch.perform(' "$TMP/views-bare.swift" \
-  || { echo "✗ the address card cannot stop a follow — a plain tap is the discoverable door §511 added"; exit 1; }
+  || { echo "✗ the address card cannot stop a follow — a plain tap is the discoverable door added for it"; exit 1; }
 
-# ── §511: ONE CONSEQUENCE, ONE WORD ─────────────────────────────────────────
+# ── ONE CONSEQUENCE, ONE WORD ─────────────────────────────────────────
 #
 # The report this fixes was a vocabulary bug, not a model bug: the roster's
 # destructive verb and the book's were both spelled "Remove" and meant two
@@ -209,7 +209,7 @@ grep -q 'Label("Stop following"' "$TMP/views-bare.swift" \
 grep -qE 'Label\("Remove", ' "$TMP/views-bare.swift" \
   && { echo "✗ the address card says the bare 'Remove' again"; exit 1; }
 
-# ── §511: THE FOLD, THE SENTENCE, THE UNDO ──────────────────────────────────
+# ── THE FOLD, THE SENTENCE, THE UNDO ──────────────────────────────────
 #
 # The keep-or-fold decision must come from the harnessed function, or it is the
 # screen's own and nothing above can test it — and this decision DELETES a book
@@ -225,28 +225,28 @@ grep -q 'action: .init(label:' "$TMP/unwatch-bare.swift" \
   || { echo "✗ the unfollow toast carries no Undo"; exit 1; }
 grep -q 'FollowPrune.pruneUnwatchedWallets' "$TMP/unwatch-bare.swift" \
   || { echo "✗ an unfollow no longer prunes the wallet's landed rows"; exit 1; }
-# The discoverable door. §461 made these rows bare, which is right for the
+# The discoverable door. The rows were made bare, which is right for the
 # resting state and left unwatching reachable only by two gestures nothing on
 # screen mentions.
 # THE INERT MARK. With the pinned block gone the book must say which
 # rows the app actually READS, or the only way to find out is to run a filter —
 # a control answering a question the list should already have answered. A glyph
-# and never the star: a star is a CONTROL on a row, which is exactly what §461
+# and never the star: a star is a CONTROL on a row, which is exactly what the earlier ruling
 # deleted.
 # …and the row's own star is drawn only when a caller passes the closure, so
 # no screen may pass one. The book row keeps the parameter so any future
 # caller still gets one anatomy, and a parameter nobody passes is what makes
 # that safe.
 grep -q 'onToggleWatch' "$TMP/screen-bare.swift" "$TMP/unwatch-bare.swift" \
-  && { echo "✗ a screen passes a follow toggle to its rows — §511 merged the lists and did NOT bring the star back"; exit 1; }
+  && { echo "✗ a screen passes a follow toggle to its rows — the lists were merged and did NOT bring the star back"; exit 1; }
 # The flight overlay is DELETED (2026-10-01): nothing had mounted
 # `AddressFlightOverlay` since the book screen went, so its anchors
 # published into a preference nobody read. A feature deleted from the surface
 # is deleted from the model, and this keeps it deleted.
 [[ -f "Casberi/Casberi/Screens/AddressFlight.swift" ]] \
-  && { echo "✗ AddressFlight.swift is back; nothing mounts its overlay since §690"; exit 1; }
+  && { echo "✗ AddressFlight.swift is back; nothing mounts its overlay since the book folded into the Wallet page"; exit 1; }
 
-# ── §448: ONE ROW ANATOMY, ONE FACE PER ADDRESS ─────────────────────────────
+# ── ONE ROW ANATOMY, ONE FACE PER ADDRESS ─────────────────────────────
 #
 # The shelf drew every watched wallet twice on one screen — a 56pt face in a
 # 64pt slot with its name captioned in `label15` (about nine characters, so
@@ -254,15 +254,15 @@ grep -q 'onToggleWatch' "$TMP/screen-bare.swift" "$TMP/unwatch-bare.swift" \
 # with the whole name, a subline and a filled star. Every guard here defends a
 # failure that renders as a perfectly ordinary list.
 
-# ONE LIST, reversing §461's exclusion and restoring §448's own reading
+# ONE LIST, reversing the watched-wallet exclusion and restoring the one-face reading
 # of the same question: "a search that also filtered them out would be a search
 # that cannot find the wallets you watch". With no block above, excluding them
 # here would mean the book cannot find the addresses you care most about.
 # The head must name what it LISTS. "Everyone else" was true only while the five
 # sat above; under a narrowing chip it says the count and NOT the population's
-# name, because the lit chip is already the name (§366's read-it-twice).
+# name, because the lit chip is already the name (the read-it-twice rule).
 
-# ── §511: THE WATCHING CHIP AND ITS CAP ─────────────────────────────────────
+# ── THE WATCHING CHIP AND ITS CAP ─────────────────────────────────────
 
 # RENAMING A WATCHED WALLET GOES THROUGH THE ROSTER. The card is the only
 # place a watched wallet is named now that the pinned block is gone, and
@@ -280,7 +280,7 @@ grep -qE 'setName\(|\.remove\(' "$TMP/people-bare.swift" \
 # the ramp rung it was drawn at and this screen is the only place it was ever
 # used at this size.
 
-# ── §448: THE FEWEST WORDS ──────────────────────────────────────────────────
+# ── THE FEWEST WORDS ──────────────────────────────────────────────────
 #
 # User ruling, 2026-08-22: "in the connected section we have redundancy … I
 # want it with the least amount of words ever there". The card said one thing
@@ -291,10 +291,10 @@ grep -qE 'setName\(|\.remove\(' "$TMP/people-bare.swift" \
 # drawing is deleted; the arithmetic stays in the model for the probe. A
 # reference returning here is the ruling being quietly reversed.
 [[ -f "Casberi/Casberi/Screens/AddressSpineCard.swift" ]] \
-  && { echo "✗ AddressSpineCard.swift is back; §497 deleted it with its only call site"; exit 1; }
+  && { echo "✗ AddressSpineCard.swift is back; it was deleted with its only call site"; exit 1; }
 # The connections model itself is deleted, and stays deleted.
 [[ -f "Casberi/Casberi/Model/AddressConnections.swift" ]] \
-  && { echo "✗ AddressConnections.swift is back; prd §1041 deleted it with its last surface"; exit 1; }
+  && { echo "✗ AddressConnections.swift is back; it was deleted with its last surface"; exit 1; }
 
 
 # THE THREE MOVE DOORS. Each is named, because two of them exist
@@ -322,11 +322,11 @@ removes=$(grep -o 'Label("Remove from book"' "$TMP/views-bare.swift" | wc -l | t
 [ "$removes" -ge 1 ] \
   || { echo "✗ the book names 'Remove from book' $removes time(s) — the swipe and the long-press menu must each carry it, or an unwatched row's swipe is Move-only again"; exit 1; }
 
-# NEGATIVE, on comment-stripped copies: §435's money ruling. The manager is a
+# NEGATIVE, on comment-stripped copies: the money ruling. The manager is a
 # PEOPLE screen and the feed's crown owns the money reading, once.
 for f in "$TMP/screen-bare.swift"; do
   grep -q 'WalletValue.money' "$f" \
-    && { echo "✗ a money figure returned to the address book — §435 struck every one of them off this screen"; exit 1; }
+    && { echo "✗ a money figure returned to the address book — every one of them was struck off this screen"; exit 1; }
 done
 
 # NEGATIVE: `lastPhrase` may never ask the SYSTEM clock again.
@@ -340,26 +340,26 @@ grep -qE 'isDateIn(Today|Yesterday)' "$TMP/shape-bare.swift" \
 
 # NEGATIVE: the sky is gone and must not come back by reference.
 [[ -f "Casberi/Casberi/Model/AddressSky.swift" ]] \
-  && { echo "✗ AddressSky.swift is back; §440 replaced it with the spine"; exit 1; }
+  && { echo "✗ AddressSky.swift is back; it was replaced with the spine"; exit 1; }
 
-# ── §462: THE SAVE ANSWERS, AND THE QUIET TOP ───────────────────────────────
+# ── THE SAVE ANSWERS, AND THE QUIET TOP ───────────────────────────────
 #
 # The save's three answers are one flow, and each fails silently alone: a
 # whisper that stopped counting reads as a save that rewrote nothing, a scroll
 # that stopped firing files the row off-screen, and a flight with no Reduce
-# Motion guard is the §79 violation the motion audit cannot see (it is
+# Motion guard is the violation the motion audit cannot see (it is
 # gesture-driven, so the audit's appear-trigger check never fires).
 
-# ── §461 → 2026-09-06: THE DOORS, REVERSED ──────────────────────────────────
+# ── 2026-09-06: THE DOORS, REVERSED ──────────────────────────────────
 #
-# §461 put a book door on the wallet rail, §498/§591 put an unconditional one
-# on the doors strip, and §545 gave the devnet rails the same slot. All of
-# them are GONE by user ruling (2026-09-06, the Accounts direction — prd
+# An earlier ruling put a book door on the wallet rail, two more put an unconditional one
+# on the doors strip, and a later one gave the devnet rails the same slot. All of
+# them are GONE by user ruling (2026-09-06, the Accounts direction — a
 # ruling to follow with the address book's own dissolution): "wallets do not
 # need an address book icon b/c the addresses live in the catalogue entries",
 # and a room's one trailing door leads to that room's catalog entry, wearing
 # the catalog's own mark (`RoomGear` drew `square.grid.2x2`, not a gear; the
-# door itself is deleted in §937).
+# door itself is deleted).
 # The people list itself still exists for now, reached from the Wallet
 # entry (`WalletScreen.footSection`'s "Address book" slab door) — the one
 # place a wallet address is managed from, which is the whole point. When the
@@ -399,7 +399,7 @@ grep -q 'case addressBook' "$ROUTE" \
 grep -q 'AddressBookScreen()' "$SHELL_MAIN" \
   && { echo "✗ the shell resolves an address-book screen that no longer exists"; exit 1; }
 # THE ADD VERB IS GONE, not merely stepping aside at the cap (reversing
-# §461's own "steps aside at the cap" — watching a new wallet and seeing the
+# the earlier "steps aside at the cap" — watching a new wallet and seeing the
 # whole roster are the same screen now that the roster moved into the book,
 # so a second slot pointing at the identical destination was chrome, not a
 # choice; the same move a devnet rail made the same day). The arithmetic
@@ -413,11 +413,11 @@ grep -q 'AddressBookScreen()' "$SHELL_MAIN" \
 grep -q 'if let action = rail.action' Casberi/Casberi/Screens/FeedScreen+RoomTitle.swift \
   || { echo "✗ the title's account menu no longer leads with the room's act"; exit 1; }
 grep -q 'addTitle: wallet.canWatchMore ? String(localized: "Add a wallet") : nil' "$SHELL_MAIN" \
-  && { echo "✗ the wallet rail's add slot came back cap-gated — §466 removed it outright, not just at five of five"; exit 1; }
+  && { echo "✗ the wallet rail's add slot came back cap-gated — it was removed outright, not just at five of five"; exit 1; }
 # THE WAY ONWARD. The roster is a connect page and was the one screen in
 # the catalog's largest family without the door every other one carries.
 #
-# §639 makes that door STRUCTURAL rather than a component somebody remembered
+# The one-account-page ruling makes that door STRUCTURAL rather than a component somebody remembered
 # to place: `AccountPage`'s Activity row IS the way onward, drawn for every
 # seat that lands things, and `RoomDoor` is deleted. So the guard inverts the
 # same way `setup-copy-audit`'s check 7b did — the page must be built on the
@@ -431,9 +431,9 @@ grep -q 'source: "Wallet"' "$TMP/wallet-screen-bare.swift" \
   || { echo "✗ the wallet page no longer names the source whose room its Activity row opens"; exit 1; }
 grep -q 'lands: false' "$TMP/wallet-screen-bare.swift" \
   && { echo "✗ the wallet page declares it lands nothing — that suppresses the Activity"; \
-       echo "  row, i.e. the View feed door §460 required"; exit 1; }
+       echo "  row, i.e. the required View feed door"; exit 1; }
 
-# --- §502: the five delight moments ------------------------------------------
+# --- the five delight moments ------------------------------------------
 # Each of these is motion or a fact that renders as NOTHING when its wiring is
 # cut: the deck simply doesn't draw, the letter simply doesn't answer, the
 # address simply stays folded. A build cannot see any of it, and neither can a
@@ -448,8 +448,8 @@ grep -q 'addressHeroArrival(size: Self.identityFace)' "$TMP/views-bare.swift" \
 grep -q 'DS.Face.list / size' "$TMP/reveal-bare.swift" \
   || { echo "✗ the hero's entering size is no longer a ramp tier — a literal there is a size the face has never been drawn at"; exit 1; }
 grep -q 'guard !reduceMotion else { grown = true; return }' "$TMP/reveal-bare.swift" \
-  || { echo "✗ the hero's growth no longer honours Reduce Motion (§299's law, and design-motion-audit only sees appear-triggered animation it can name)"; exit 1; }
-# THE DOOR THAT STAYS SHUT. prd §232 dropped `.navigationTransition(.zoom)` for
+  || { echo "✗ the hero's growth no longer honours Reduce Motion (the law, and design-motion-audit only sees appear-triggered animation it can name)"; exit 1; }
+# THE DOOR THAT STAYS SHUT. An earlier change dropped `.navigationTransition(.zoom)` for
 # SHEETS after a deterministic device crash that never reproduced here, and the
 # obvious way to "improve" this moment is to put it back. Read from a
 # comment-stripped copy, because both files explain the decision by naming the
@@ -617,7 +617,7 @@ let mixed = [row("Ada", "a", added: 0, watched: false, activity: 1),
              row("Mia", "m", added: 50, watched: true, activity: 5)]
 check("name is alphabetical",
       AddressBookShape.ordered(mixed, order: .name).map(\.id) == ["a", "m", "z"])
-// §433's surviving half: a star is the person's own statement that a row
+// The surviving half of the manager rebalance: a star is the person's own statement that a row
 // matters more, so recency honours it.
 check("recent hoists the followed, then newest-named",
       AddressBookShape.ordered(mixed, order: .recent).map(\.id) == ["m", "z", "a"])
@@ -719,7 +719,7 @@ check("all takes everything", Filter.allCases.allSatisfy { Filter.all.matches(ki
 check("only all fails to narrow",
       Filter.allCases.filter { !$0.narrows } == [.all])
 
-// A CHIP WITH NO MEMBERS IS §83'S DEAD CONTROL. On a fresh crypto-only book
+// A CHIP WITH NO MEMBERS IS A DEAD CONTROL. On a fresh crypto-only book
 // four of the five would be exactly that.
 check("all is always offered", AddressBookShape.availableFilters(kinds: []) == [.all])
 check("a chip appears only with members",
@@ -744,7 +744,7 @@ check("all always settles as itself",
 
 // The Watching chip. It is offered only over a roster that exists,
 // its label carries the cap the deleted block used to state, and `watched`
-// travels beside `kind` rather than inside it — §461's ruling in the type
+// travels beside `kind` rather than inside it — the ruling in the type
 // system, and the reason no row can ever toggle it.
 check("the following chip needs a roster",
       AddressBookShape.availableFilters(kinds: ["wallet"], watching: 0) == [.all, .wallets])
@@ -884,7 +884,7 @@ mutate "the index stops being derived from the sections" \
 mutate "the day count stops handing over to the month" \
   'if days < 7 { return String(localized: "\(days) days ago") }' \
   'return String(localized: "\(days) days ago")'
-# The two rungs §448 rewrote. Each renders as an ordinary subline: a row you
+# The two rungs that were rewritten. Each renders as an ordinary subline: a row you
 # dealt with this morning reading "0 days ago", or yesterday's reading "1 days
 # ago" — plural, and wrong twice over.
 mutate "today stops being its own rung" \
@@ -921,7 +921,7 @@ mutate "the wallets chip stops taking unchecked addresses" \
 mutate "the wallets chip stops taking smart accounts" \
   'case .wallets:  return kind == "wallet" || kind == "smartAccount" || kind == "unknown"' \
   'case .wallets:  return kind == "wallet" || kind == "unknown"'
-# A chip whose only possible outcome is an empty list — §83's dead control,
+# A chip whose only possible outcome is an empty list — a dead control,
 # four times over on a fresh book.
 mutate "a chip is offered over a population that is not there" \
   '!filter.narrows || kinds.contains(where: { filter.matches(kind: $0) })' \
@@ -933,7 +933,7 @@ mutate "a selection outlives the population it filters" \
   'availableFilters(kinds: kinds, watching: watching).contains(selected) ? selected : .all' \
   'selected'
 
-# ── §511: the fold that DELETES a book entry ────────────────────────────────
+# ── the fold that DELETES a book entry ────────────────────────────────
 #
 # Every one of these renders as a perfectly ordinary list — the row is simply
 # there, or simply not — and the direction that fails silently is the expensive
@@ -962,7 +962,7 @@ mutate "the fold keeps everything, so the second gesture is back" \
   'if !isPlaceholderName { return true }' \
   'if true { return true }'
 
-# ── §511: the Watching chip ─────────────────────────────────────────────────
+# ── the Watching chip ─────────────────────────────────────────────────
 mutate "the Following chip is offered over an empty roster" \
   'if filter == .watching { return watching > 0 }' \
   'if filter == .watching { return true }'
@@ -973,7 +973,7 @@ mutate "the chip label drops the cap" \
   'String(localized: "Following \(count)/\(limit)")' \
   'String(localized: "Following \(count)")'
 
-# ── §549: the demo never leaves this device ─────────────────────────────────
+# ── the demo never leaves this device ─────────────────────────────────
 # The book mirrors through the SAME `KeyValueMirror` as `WalletStore`, and only
 # the wallet store had a fixture rail — so `syncSnapshot` was a bare
 # `{ entries }` and anyone who tapped "Try the demo" with iCloud sync on wrote

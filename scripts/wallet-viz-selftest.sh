@@ -80,7 +80,7 @@ grep -q 'var amount: Double? = nil' Casberi/Casberi/Model/WalletIngest.swift \
 # cut is only as durable as these guards, because every one of the deleted
 # lines is the kind a later pass re-adds in good faith — each looked helpful in
 # isolation, and each was invisible as a duplicate unless you had the crown
-# card and the §417 group header in view at the same time.
+# card and the group header in view at the same time.
 #
 # (1) The FEED's combined map draws bare. Its title was the group header's own
 # three words verbatim, and its subline's money was the crown two cards up.
@@ -94,7 +94,7 @@ grep -q 'var amount: Double? = nil' Casberi/Casberi/Model/WalletIngest.swift \
 # so a guard that found its string reports failure, and a negative guard that
 # should have fired reports success. A herestring has no pipe to signal.
 INGEST_CODE=$(sed 's://.*::' "$INGEST")
-# Since prd §953 the combined document carries its "$35K across N tokens"
+# The combined document carries its "$35K across N tokens"
 # line again — it is the Holdings crown's NUMBER, read by `GenTagMap.roomReading`
 # to take the true-area treemap branch, which never drew for the
 # combined portfolio while the line was empty. It still DRAWS nothing: the
@@ -113,13 +113,13 @@ grep -q 'TagMap(\\(q(g.label))' <<< "$INGEST_CODE" \
   || { echo "✗ the per-wallet map lost its label — that one names the WALLET, and with"; \
        echo "  several maps stacked it is the only thing telling them apart"; exit 1; }
 #
-# (2) Nothing sits above the map inside the card. §417 promoted the
+# (2) Nothing sits above the map inside the card. A ruling promoted the
 # concentration sentence to `heading24` here, which put two 22pt lines on top
 # of each other once the group headers landed in the same pass.
 FEED_CODE=$(sed 's://.*::' "$FEED" | sed '/^[[:space:]]*\/\/\//d')
 if grep -q 'concentrationLead' <<< "$FEED_CODE"; then
   echo "✗ the holdings card grew a lead above its map again — the"
-  echo "  §417 group header IS this card's title"
+  echo "  the group header IS this card's title"
   exit 1
 fi
 #
@@ -185,7 +185,7 @@ enum ExchangeBridge {
         case kraken, coinbase
         var display: String { rawValue.capitalized }
     }
-    // §484's demo fixture reads this table. EMPTY on purpose — see the note
+    // The demo fixture reads this table. EMPTY on purpose — see the note
     // on `WalletStore.shared`.
     struct DemoHolding {
         let symbol: String
@@ -403,7 +403,7 @@ do {
 // Same 84 old moves as the case above — but set aside by the adapter as older
 // than price data instead of counted as failures. They must not reach the
 // floor: on the then-DEFAULT `.watched` range (the whole record, deleted by
-// prd §1717) the window was the whole corpus and nothing ever aged out, so
+// a later change) the window was the whole corpus and nothing ever aged out, so
 // counting them made the floor permanently
 // unclearable and the card permanently invisible.
 do {
@@ -442,7 +442,7 @@ check(WalletFlow.band(legs: [leg(true, "Only", 500)]) == nil, "declines on a sin
 check(WalletFlow.band(legs: [leg(true, "Zero", 0), leg(false, "Also", 0)]) == nil,
       "declines when every price is zero")
 
-// THE DECLINE NAMES ITSELF (2026-09-03, prd §589 — user: "the activity chart
+// THE DECLINE NAMES ITSELF (2026-09-03 — user: "the activity chart
 // isn't showing. for me or vitalik"). One ladder, read by the slot AND the
 // probe, and its answer is the exact inverse of `band`'s on every fixture —
 // the same fixtures, so a gate that moves in one and not the other fails here.
@@ -1004,7 +1004,7 @@ eq(WalletUserOps.word(uoData(costWei: TENTH), at: 2), 1e16, "the cost word is re
 eq(WalletUserOps.word(uoData(costWei: TENTH), at: 9), 0, "a word past the end reads zero")
 eq(WalletUserOps.word(nil, at: 0), 0, "absent data reads zero")
 
-// (AddressConnections' assertions are deleted with the model, prd §1041.)
+// (AddressConnections' assertions are deleted with the model.)
 
 // ===========================================================================
 // WalletPortfolio — the merged book

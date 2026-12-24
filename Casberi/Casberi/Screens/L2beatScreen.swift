@@ -53,7 +53,7 @@ struct L2beatScreen: View {
 			// THE SHELF IS THE CHASSIS'S ROSTER NOW, and the defect it was
 			// rebuilt for goes with it: the shelf drew its lone dashed add slot
 			// under "Watching 0 · tap for its assessment, hold to stop watching" —
-			// gesture copy for rows that do not exist, §83's dead control wearing
+			// gesture copy for rows that do not exist, a dead control wearing
 			// prose. A roster with no rows draws no label at all, and the gestures
 			// are the chassis's rather than a caption's.
 			rows: rows,
@@ -68,7 +68,7 @@ struct L2beatScreen: View {
 				// STATE FIRST, THEN THE ACTS. The registry tier is what this seat
 				// IS for somebody who never names a chain, and it used to be the
 				// last thing on the screen — a filled primary button below the
-				// field, the browse link and two notes, which is §190's "a screen's
+				// field, the browse link and two notes, which is the "a screen's
 				// one filled block, so it reads as THE verb" with the verb buried.
 				followBlock
 				watchBlock
@@ -141,7 +141,7 @@ struct L2beatScreen: View {
 	/// Naming a chain: type it, or walk the whole registry. ONE BLOCK, in that order.
 	///
 	/// What was here instead: the field, then the sync result splitting it from a bare blue
-	/// "Browse all 105" — the one shape §190 names as what the slab replaced ("a headed
+	/// "Browse all 105" — the one shape the slab ruling names as what the slab replaced ("a headed
 	/// section with a blue text link") — then two notes, with the shelf's own add slot
 	/// stranded below all of it. The two ways to find a chain now sit together, and the read's
 	/// result reports at the end of the block instead of cutting through the middle of it.
@@ -167,7 +167,7 @@ struct L2beatScreen: View {
 				// L2BEAT covers 105 chains and there are far more in the world, so "no
 				// match" is a common answer and must not read as an error. It no longer
 				// carries the count: the door directly beneath it states it, and saying it
-				// twice two lines apart is the wordiness §315 exists to stop.
+				// twice two lines apart is the wordiness the one-sentence connect rule exists to stop.
 				DSSlabNote(text: String(localized: "ETHBEAT doesn't cover that one."), plain: true)
 			}
 

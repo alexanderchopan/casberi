@@ -2,7 +2,7 @@ import Foundation
 
 /// **ROUND-UPS, SET ASIDE (user: "i guess what i am worried about
 /// is that a user spends the money that they were supposed to save").**
-/// Until §1690 the change was a number on this phone and the dollars stayed
+/// At first the change was a number on this phone and the dollars stayed
 /// in the account, spendable, until a send carried ~$10 into the private
 /// balance. Now every send sets its change aside as it goes, into ONE place:
 /// Round-ups, USDC lent on Aave on Base by your own account, where it earns
@@ -23,9 +23,9 @@ import Foundation
 ///   offered as something lent, and a pot larger than the aUSDC there is
 ///   cut down to it (`healed`).
 /// - **The move.** On Base it rides the send itself: Aave's withdrawal, then
-///   §1574's Across deposit into the private pool on Ethereum. A send on
+///   the Across deposit into the private pool on Ethereum. A send on
 ///   another network is followed by that same operation on Base, signed
-///   under the Face ID asked at the tap (§1687's `FaceIDAhead`, `again()`). Either way it is
+///   under the Face ID asked at the tap (`FaceIDAhead`, `again()`). Either way it is
 ///   simulated first, and a move that does not check out waits for the next
 ///   send: Round-ups stays where it is, set aside and earning.
 ///
@@ -66,7 +66,7 @@ enum RoundUpsPot {
         set { UserDefaults.standard.set(digits(newValue), forKey: owedKey) }
     }
 
-    /// **THE OLD COUNTS BECOME OWED, ONCE.** Before §1690 the change was only
+    /// **THE OLD COUNTS BECOME OWED, ONCE.** At first the change was only
     /// counted (`yourAccount.roundUps.private.<chain>` and
     /// `.saved.<chain>`); nothing was set aside, so it is all owed, and the
     /// next send sets it aside. The old keys are removed; a test network's

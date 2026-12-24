@@ -3,8 +3,8 @@
 
 Three ASCII dots and the last four characters, spelled in ONE place,
 `Casberi/Shared/AddressTail.swift`. Never cut at both ends (`0x4b19…e07a`),
-never the `…` character. The rule had been ruled three times before (§483,
-§495, the 2026-10-19 "never front and end truncation") and each time a file
+never the `…` character. The rule had been ruled three times before (twice,
+then the 2026-10-19 "never front and end truncation") and each time a file
 somewhere still spelled its own: `YourAccountPreview.short` drew
 `0x1a2B…cD09` into Move's sentence, `AztecSignRequest.short` drew ten and
 eight, the demo carried `0x9f…21`, and nine files each kept a private

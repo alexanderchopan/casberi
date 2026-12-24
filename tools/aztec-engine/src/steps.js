@@ -33,7 +33,7 @@ export function sawProof() {
 }
 
 // Every transaction handed to Aztec's node, watched or not: a send that
-// failed is tried again another way only when this has not moved (prd §1700aa).
+// failed is tried again another way only when this has not moved.
 let reached = 0;
 export const sendsReached = () => reached;
 

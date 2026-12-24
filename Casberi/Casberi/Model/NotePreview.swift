@@ -5,12 +5,12 @@ import Foundation
 ///
 /// A list says how far along it is and what is next ("2 of 3 done · bread"),
 /// a locked note says only that it is locked (its record holds nothing else,
-/// §982), a voice note says how long it runs and the words after its title
+/// by rule), a voice note says how long it runs and the words after its title
 /// ("0:42 · then the courtyards") — "Voice note" only when it has
 /// neither, because the waveform lead already says what it is — a one-line
 /// note draws no second line,
 /// and anything else shows the first line after the one its title was made from
-/// — never the title twice (§398's defect, in a new room).
+/// — never the title twice (the notes rooms' old defect, in a new room).
 ///
 /// Foundation-only, so `note-checklist-selftest.sh` compiles it whole beside
 /// `NoteChecklist` and `NoteSheet`.
@@ -41,7 +41,7 @@ enum NotePreview {
         return underTitle(title: title, content: content).first.map(plain)
     }
 
-    /// What a note of yours reads on the Notes room's cover (§908's Notes
+    /// What a note of yours reads on the Notes room's cover (the Notes
     /// face): the lines under its title, a list's items as the circles its
     /// sheet draws, a link as its title — never the title twice, never a
     /// box's markdown. The caller draws nothing for a locked or voice note.

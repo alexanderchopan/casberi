@@ -36,7 +36,7 @@ enum YourAccount7579 {
     static let smartSession = "0x00000000008bDABA73cD9815d79069c247Eb4bDA"
     /// Multicall3, the standard contract at one address on every network.
     /// Anyone may make it call anything, so a token approved to it is a token
-    /// anyone can take: never approved (kept by §2074).
+    /// anyone can take: never approved (kept).
     static let multicall3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
     /// Safe's singleton factory (`CREATE2` of `salt ‖ initcode`, the same
     /// address on every network), which published the adapter on Ethereum in

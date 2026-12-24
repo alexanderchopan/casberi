@@ -7,12 +7,12 @@ import SwiftUI
 /// what it needs on its step, in amber, and the one row under the list is
 /// the way on: the address it is waiting at, where the move is made. A
 /// deposit Privacy Pools is checking offers Take it back there instead
-/// (moved here from Needs you by §1841).
+/// (moved here from Needs you).
 struct OnItsWaySheet: View {
     let item: OnItsWay.Item
     /// Opens Receive on the private address. Called once the sheet has gone
     /// (a sheet that raises Move while it closes is re-rendered without the
-    /// shell's environment: prd §1767).
+    /// shell's environment).
     var openAddress: () -> Void = {}
     /// Takes back the notes named, once the sheet has gone (as above).
     var takeBack: ([String]) -> Void = { _ in }

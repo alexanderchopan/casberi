@@ -95,7 +95,7 @@ enum PrivateRoot {
         var used: Bool { nonce > 0 || (Decimal(string: balance) ?? 0) > 0 }
     }
 
-    /// Twenty unused in a row ends the walk, as BIP44's does (§1097's).
+    /// Twenty unused in a row ends the walk, as BIP44's does.
     static let gap: UInt32 = 20
 
     /// The indices to ask next, or nil when the walk is done: `gap` past the

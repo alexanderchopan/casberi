@@ -5,7 +5,7 @@ import UIKit
 ///
 /// The address card's whole argument is that an identicon is a cheaper way to
 /// recognise an address than reading forty-two characters — `AddressMark`'s own
-/// header has said "a wallet is a WHO" since §169, and `WalletFace.tint` derives
+/// header has long said "a wallet is a WHO", and `WalletFace.tint` derives
 /// the card's entire colour from the address's bytes. The card stated that in
 /// prose and drew it as a static picture with a string underneath, so the one
 /// relationship worth teaching — this face IS these characters — was never once
@@ -153,7 +153,7 @@ private struct AddressChunkReveal: ViewModifier {
 /// The card opens as a sheet, and a sheet arrives as a new surface — so the
 /// 96pt face at the top of it read as a picture this screen had, rather than
 /// as the 36pt face you had your finger on a beat earlier. `AddressMark` draws
-/// the same mark at both sizes off the same address, which is the claim §483
+/// the same mark at both sizes off the same address, which is the claim the wallet room
 /// makes about these faces ("just different accounts of the same thing"), and
 /// nothing on screen said it.
 ///
@@ -165,10 +165,10 @@ private struct AddressChunkReveal: ViewModifier {
 ///
 /// **What this deliberately is NOT: a flight from the row.** Three doors were
 /// weighed and all three are shut. `.navigationTransition(.zoom)` is out —
-/// prd §232 dropped it for sheets after a device-specific crash that never
+/// it was dropped for sheets after a device-specific crash that never
 /// reproduced here. `AddressFlightOverlay` cannot cross a presentation
 /// boundary: its two anchors have to resolve in ONE preference space, which is
-/// why §444's filing flight runs wholly inside the move sheet. And measuring
+/// why the filing flight runs wholly inside the move sheet. And measuring
 /// the hero's global frame to interpolate by hand gives a delta that is wrong
 /// by however far the sheet still has to rise, since `onAppear` fires mid
 /// presentation. A scale is the part of the claim that can be made honestly
@@ -252,7 +252,7 @@ private struct AddressCopySweep: ViewModifier {
 
 /// THE ADDRESS INTRODUCING ITSELF (2026-09-04).
 ///
-/// §597 taught this card to stand an auto name (`…44b1`, nobody's word) under
+/// This card was taught to stand an auto name (`…44b1`, nobody's word) under
 /// the name the ADDRESS claims — its verified primary on ENS, Wei or Gwei —
 /// and drew the swap as a cross-fade. A cross-fade is what this app uses for a
 /// value that CHANGED; nothing changed here. The app went and asked three
@@ -270,7 +270,7 @@ private struct AddressCopySweep: ViewModifier {
 /// nothing was learned. The caller passes `typeOn` for the one specific string
 /// that landed, so a later rename to something else takes the ordinary swap;
 /// a name you typed yourself being typed back at you is the app performing
-/// your own act (§83's shape, in motion).
+/// your own act (fake status, in motion).
 ///
 /// **The caret is what stops it reading as a glitch.** From the first frame
 /// there is a mark on the line, so the name grows out of something rather than

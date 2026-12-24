@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// ONE APP'S WALLET IN THE ROOM'S FRAME (re-laid by §1187, the
+/// ONE APP'S WALLET IN THE ROOM'S FRAME (re-laid by the
 /// design canvas "People, apps and checks, the Apple pass"): the app's name
 /// is the title; the box holds its mark, when Privy made the wallet, what the
 /// wallet holds and each holding with its dollars, and when you last used it;

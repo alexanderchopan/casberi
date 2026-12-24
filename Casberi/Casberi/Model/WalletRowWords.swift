@@ -9,7 +9,7 @@ import Foundation
 ///
 /// - **A swap** is the trade as it reads, its verb left to the swap glyph:
 /// "0.0136 ETH for 32.55 USDC", the venue on the line ("On
-///   Uniswap"), and VoiceOver keeps "Swapped …" (`spoken`). It was §1414's
+///   Uniswap"), and VoiceOver keeps "Swapped …" (`spoken`). It was the
 ///   pair, "ETH → USDC on Uniswap", with the amounts on either side.
 /// - **A move between your own accounts** names the two accounts
 ///   ("accountless.eth → You") and puts the amount on the right with no
@@ -296,13 +296,13 @@ enum WalletRowWords {
         // `CounterpartyRetitle`, `BalancePrivacy` and the demo read, and
         // VoiceOver keeps the verb (`spoken`).
         // **ACTIVITY KEEPS THE SENTENCE MOVE WROTE (amending
-        // §1555's "the swap glyph says Swapped"):** a swap's row reads as a
+        // "the swap glyph says Swapped"):** a swap's row reads as a
         // send's and a receive's do, verb first, in the past tense.
         // **THE PAIR IS THE NAME, THE AMOUNTS THE LINE (amending
-        // §1805's whole sentence):** "Swapped 1,240 USDC for 0.4962 E…" ran
+        // the whole sentence):** "Swapped 1,240 USDC for 0.4962 E…" ran
         // off the row. The name keeps the verb and says what for what
         // ("Swapped USDC for ETH"); the amounts and the venue are the line.
-        // **THE GLYPH SAYS "SWAPPED" AGAIN (amending §1805 item
+        // **THE GLYPH SAYS "SWAPPED" AGAIN (amending the pair-as-name ruling's item
         // 8):** the pair is the name ("ETH → TAC"), the lead's two-way arrow
         // the verb; `FollowedSince`, a line with no glyph, keeps the word.
         let name = "\(out.symbol) → \(inn.symbol)"

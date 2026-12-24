@@ -5,7 +5,7 @@ import Foundation
 ///
 /// Payment, sale and payout bridges title their rows "<who or what> · <amount>",
 /// so a column of rows put the dollars at a different x on every line and a
-/// day's money could not be scanned. §764 already rules that money trails the
+/// day's money could not be scanned. The row anatomy already rules that money trails the
 /// title in `price20`; `BandRow` only did it for a directional transfer, which
 /// carries its amount in its own field. This finds the same fact in the title.
 ///

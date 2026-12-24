@@ -5,8 +5,8 @@
 #
 #   Casberi/Casberi/Model/CategoryOrder.swift
 #     — defaultOrder  (the 2026-08-11 ruling, kept as the default — minus the
-#                      Markets slot since prd §638 deleted that category, and
-#                      the Voice slot since prd §972)
+#                      Markets slot since the Markets deletion removed that category, and
+#                      the Voice slot since Voice was retired)
 #     — reconcile     (a stored order made safe to sort by)
 #     — rank          (where a label sorts; Int.max for one we've never heard of)
 #     — set / reset / isCustom
@@ -210,7 +210,7 @@ let d = CategoryOrder.defaultOrder
 func rawStored() -> [String]? { UserDefaults.standard.stringArray(forKey: "chips.categoryOrder") }
 
 // --- the default itself -----------------------------------------------------
-// NINE since prd §972 (2026-09-28): the 2026-08-11 ruling named eleven slots.
+// NINE since 2026-09-28: the 2026-08-11 ruling named eleven slots.
 // "Markets" left with its category, and "Voice" left when a voice note
 // became a note of yours with no source of its own. Pinned as a count
 // AND as the absences, so either slot creeping back fails here rather than
@@ -221,7 +221,7 @@ check("the five, in the user's order",
 check("Agents is not a slot (money only, 2026-12-19)",
       !d.contains("Agents") && !CategoryOrder.reconcile(["Agents", "Wallet"]).contains("Agents"))
 check("Reading is not a slot (folded into Media)", !d.contains("Reading"))
-check("a stored order from before §1204 sheds its Reading slot",
+check("a stored order from before the Media fold sheds its Reading slot",
       !CategoryOrder.reconcile(["Reading", "Media", "Wallet"]).contains("Reading"))
 check("Markets is not a slot", !d.contains("Markets"))
 check("Testnets is not a slot (deleted with Logos, 2026-11-25)", !d.contains("Testnets"))
@@ -230,7 +230,7 @@ check("a stored order sheds its Testnets slot",
 check("a stored order sheds its Markets slot",
       !CategoryOrder.reconcile(["Wallet", "Markets", "Build"]).contains("Markets"))
 check("Voice is not a slot (no source carries it)", !d.contains("Voice"))
-check("a stored order from before §972 sheds its Voice slot",
+check("a stored order from before Voice was retired sheds its Voice slot",
       !CategoryOrder.reconcile(["Life", "Voice", "Wallet"]).contains("Voice"))
 check("no duplicate slot", Set(d).count == d.count)
 // The six categories (2026-12-05): Work became Build, and Day and Notes
@@ -278,7 +278,7 @@ check("…and the list is still complete", Set(dupes) == Set(d) && dupes.count =
 // The forward-compatibility case, and the one nobody would ever see reported:
 // somebody rearranges their strip, a later build adds a category, and their
 // stored list has no opinion about it.
-// Life and Social stand in (Shopping, the old stand-in, left with §1051a;
+// Life and Social stand in (Shopping, the old stand-in, left with the move to Reading;
 // Testnets after it, 2026-11-25).
 let older = CategoryOrder.reconcile(d.filter { $0 != "Life" && $0 != "Social" })
 check("a category missing from a stored order still appears", older.contains("Life") && older.contains("Social"))

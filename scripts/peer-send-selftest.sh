@@ -112,7 +112,7 @@ mutate "matched read as paid" 's/case "delivered": \.paid/case "delivered", "mat
 
 # The engine holds no key and signs nothing: it may only BUILD
 # Peer's calls. A sell with a signer, a withdraw that sends, or any of
-# peer.buy() (prd §1608 stands) fails here.
+# peer.buy() (Peer's Deposit stays parked) fails here.
 JS="tools/peer-engine/src/engine.js"
 calls=$(grep -oE "\.sell\.[A-Za-z]+" "$JS" | sort -u | tr '\n' ' ')
 [[ "$calls" == ".sell.capabilities .sell.estimate .sell.fillStats .sell.order .sell.orders .sell.prepare .sell.prepareWithdraw " ]] \

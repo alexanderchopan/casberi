@@ -82,7 +82,7 @@ struct AppleWalletScreen: View {
 
     @ViewBuilder private var promiseBlock: some View {
         // Not numbered: these are three FACTS, not an ordered procedure —
-        // §220's rule, and numerals here would send the eye hunting for a
+        // and numerals here would send the eye hunting for a
         // step 1 that doesn't exist.
         BridgeStepLines(steps: [
             String(localized: "Read on \(DS.device). Nothing is uploaded."),

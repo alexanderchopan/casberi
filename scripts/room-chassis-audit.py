@@ -5,9 +5,9 @@ WHY THIS EXISTS. User: "move the other 22 onto the shared template, so every
 room's top looks like it came from the same hand". Four source rooms composed
 `DSRoomChassis`; twenty-two drew their head cards by hand the day their source
 landed, and read side by side they were one anatomy spelled twenty-two ways —
-four gap rungs, two footnote rungs, a tap target in half of them. §745 moved
+four gap rungs, two footnote rungs, a tap target in half of them. A later pass moved
 every one onto `DSRoomChassis` (the slot rooms keep `DSRoomSlot`, the others
-compose `DSRoomChassis.Head`). §495 is the reason this has to be mechanical:
+compose `DSRoomChassis.Head`). The sheet heads' paper is the reason this has to be mechanical:
 shared COMPONENTS never held a shared TEMPLATE, and the next room added from
 memory is the twenty-third hand-drawn head.
 
@@ -20,11 +20,10 @@ TWO CHECKS, both on the comment- and string-stripped body of every
      would pass a file-wide grep, and a doc comment naming the template would
      pass a raw one.
   B. The card's body does not apply `.dsWidgetSurface()` itself. The head's
-     layout is the template's (`dsRoomHeadBlock()`), and since prd §758 that
+     layout is the template's (`dsRoomHeadBlock()`), and now that
      template paints NO plate — so a body that paints one is not merely a
      second surface, it is the elevated card coming back to the one kind of
-     block the user has now asked three times to see without one (§757,
-     §758).
+     block the user has now asked three times to see without one.
 
 WHAT IT CANNOT SEE: whether the card composes the template WELL — a body that
 wraps a hand-drawn VStack in one `DSRoomChassis.Block` passes. It reads shapes,

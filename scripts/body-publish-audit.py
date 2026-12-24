@@ -237,7 +237,7 @@ def self_test() -> bool:
         "if !roomHasContent { empty() }")), 1)
 
     # A net keyed only on the scene and the budget never looks again when a
-    # populated room goes empty mid-mount — prd §592's other half.
+    # populated room goes empty mid-mount — the other half of the empty-state rescue.
     check("a key without emptiness is a finding", len(net_key_ignores_emptiness(
         'private var safetyNetKey: String {\n  "\\(scenePhase)" + (rowBudget == nil ? "|full" : "|b")\n}')), 1)
     check("a key with emptiness passes", net_key_ignores_emptiness(

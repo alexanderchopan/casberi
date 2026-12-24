@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// THE NOTES ROOM — the notes you wrote (2026-09-28). It held
-/// what you pinned too until prd §1175 deleted Pin (user: "why don't we just
+/// what you pinned too until Pin was deleted (user: "why don't we just
 /// get rid of pinning, seems superfluous … it just creates another list when
 /// a person could go where the thing is"); the name `Pinboard` is history.
 ///
@@ -17,7 +17,7 @@ import SwiftData
 /// a second, worse bookmark.
 ///
 /// **What it was.** Pinned — a flat list, newest pin first, behind a door
-/// drawn only once something was pinned (2026-08-10, then §961). The
+/// drawn only once something was pinned (2026-08-10). The
 /// user folded it into Notes ("pinning could pin things to notes
 /// instead of a separate pinned icon and area"): one always-drawn door in
 /// You, and Pin is how anything in the app gets in. The 2026-08-10 deferral
@@ -39,7 +39,7 @@ enum Pinboard {
     /// used to live). The name stays `isPinnedRoom` at every call site: the
     /// sentinel changed, the seventy tests of it did not.
     ///
-    /// **NOT the word the door draws.** §969 spelled the sentinel `"Notes"`,
+    /// **NOT the word the door draws.** An earlier version spelled the sentinel `"Notes"`,
     /// and `"Notes"` is also a catalog CATEGORY (Apple Notes, Obsidian, Day
     /// One, Apple Journal) — and, through `BridgeCatalog`'s vendor-prefix
     /// alias, the SOURCE that resolves to the Apple Notes seat. So the tray's
@@ -59,8 +59,7 @@ enum Pinboard {
 
     // MARK: - Membership
 
-    /// A note you wrote — or shared in, or dictated as text — or SPOKE (prd
-    /// §971, a voice thing the note sheet recorded): your own source, the
+    /// A note you wrote — or shared in, or dictated as text — or SPOKE (a voice thing the note sheet recorded): your own source, the
     /// note or voice kind. The room's one membership since Pin went.
     static func isNote(_ thing: Thing) -> Bool {
         thing.source == "You" && (thing.kind == .note || thing.kind == .voice)
@@ -115,14 +114,14 @@ enum Pinboard {
 /// themselves. New raises the note page; Search raises the find
 /// tray over your notes.
 ///
-/// **Pinned left the row.** §983 put Pinned at the head of All
+/// **Pinned left the row.** An earlier ruling put Pinned at the head of All
 /// under its own name, so the tile showed a list All already led with — the
 /// slot went to Search, the one verb a notes app is for that this room did
-/// not have (Reading, Social and Markets got theirs in §1081).
+/// not have (Reading, Social and Markets got theirs in the Markets pass).
 ///
-/// **Folders is back, with folders behind it.** §972 deleted the
-/// tile because §969 drew it before the feature: it lit and showed the same
-/// list as All, §83's dead control. Now it lights onto the folder list
+/// **Folders is back, with folders behind it.** An earlier ruling deleted the
+/// tile because it was drawn before the feature: it lit and showed the same
+/// list as All, a dead control. Now it lights onto the folder list
 /// (`NoteFolderName`), a folder opens in the room, and a row files from its
 /// long press.
 ///

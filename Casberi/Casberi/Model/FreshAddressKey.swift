@@ -6,7 +6,7 @@ import P256K
 /// **THE FRESH ADDRESSES' KEYS — DEBUG builds only, Sepolia only.**
 ///
 /// Address `i`'s key is `FreshAddress.key(root:index:)` of a fresh root.
-/// Since prd §1562 that root is derived from the private root in iCloud
+/// That root is derived from the private root in iCloud
 /// Keychain (`PrivateRoot.derive(_:.freshAddresses)`), so a new phone walks
 /// the same addresses back (`FreshReceive.restore`). Addresses made before
 /// it come from the device-only root (`entry.root == nil`): made on this
@@ -26,7 +26,7 @@ enum FreshAddressKey {
 
     enum Failure: Error { case keychain(OSStatus), curve, noRoot }
 
-    /// The device-only root, if this phone made one before prd §1562.
+    /// The device-only root, if this phone made one before the root moved to iCloud Keychain.
     private static func legacyRoot() throws -> [UInt8] {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

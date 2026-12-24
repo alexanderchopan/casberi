@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi signer self-test, the §913 half — the arithmetic behind the three
+# Casberi signer self-test, the signer-capabilities half — the arithmetic behind the three
 # things the co-signer signs beyond a Safe transaction, and the one way it is
 # asked (docs/specs/signer-spec.md §12).
 #
@@ -191,8 +191,8 @@ guard_check() {   # $1 = SafeStatementSigner path, $2 = SafeRecoverySigner path,
   return 0
 }
 guard_check "$STATEMENT_SIGNER" "$RECOVERY_SIGNER" "$ENCLAVE_SIGNER" "$ENCLAVE_KEY" \
-  || { echo "✗ a §913 refusal is missing or weakened — run guard_check in scripts/safe-signer-selftest.sh"; exit 1; }
-echo "  ✓ the §913 refusals are in the shipped signers"
+  || { echo "✗ a signer-capabilities refusal is missing or weakened — run guard_check in scripts/safe-signer-selftest.sh"; exit 1; }
+echo "  ✓ the signer-capabilities refusals are in the shipped signers"
 
 # The privacy screen says what the signers do now.
 grep -q 'read back from Safe'"'"'s service by its hash' "$REACH" \
@@ -496,7 +496,7 @@ if failures == 0 {
 SWIFT
 
 SOURCES=("$TX" "$KECCAK" "$CLEARSIGN" "$TYPED" "$STATEMENT" "$RECOVERY" "$WEBAUTHN" "$PEERREQ")
-echo "safe-signer-selftest: compiling the five §913 encoders WHOLE and unmodified…"
+echo "safe-signer-selftest: compiling the five signer encoders WHOLE and unmodified…"
 swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "${SOURCES[@]}" "$TMP/main.swift" \
   || { echo "✗ the shipped encoders do not compile Foundation-only — something reached the Keychain, the curve, the network or SwiftData"; exit 1; }
 "$TMP/run" || exit 1

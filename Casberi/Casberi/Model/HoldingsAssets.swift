@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT YOU HOLD, THREE WAYS (2026-12-16, over prd §2046's page).** All is
+/// **WHAT YOU HOLD, THREE WAYS (2026-12-16, over the earlier page).** All is
 /// every token once, after what your apps hold; Private and Public are their
 /// places. Home's card opens on All.
 enum HoldingsLens: String, CaseIterable, Identifiable {

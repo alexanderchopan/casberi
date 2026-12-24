@@ -27,7 +27,7 @@ struct DSFigureReading: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            // A number takes `price40` (prd §766's rung for a number in a
+            // A number takes `price40` (the rung for a number in a
             // lead); `heading24` beside a `body20` caption read as the same size.
             Text(number)
                 .dsText(.price40)

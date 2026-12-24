@@ -5,21 +5,21 @@ import SwiftUI
 ///
 /// The marking was a `safeAreaInset` on the top of `MainSurface`:
 /// every demo screen's lead began a band lower than the same room outside the
-/// demo, it was the one piece of chrome left on the top edge after §752 and
-/// §767, and a pushed screen — resolved past that inset — carried no marking
+/// demo, it was the one piece of chrome left on the top edge after the room-section and
+/// shell changes, and a pushed screen — resolved past that inset — carried no marking
 /// at all. The user asked whether content sitting somewhere else than in the
 /// real app takes away from the demo. Mocked on the real rooms, an overlay has
 /// nowhere to float: every room opens on the box and the lead's
 /// statement starts at the well's top, so every overlay landed on the one
-/// sentence a room exists to say. §919 had the well ABSORB it; since §930 put
+/// sentence a room exists to say. The well used to ABSORB it; since the dock tray put
 /// the room's title first, every screen RESERVES the band instead
 /// (`screenClearance`: a room above its title row, a pushed screen at
-/// `MainSurface`'s resolver beside `dsSeatClearance`) — prd §1005.
+/// `MainSurface`'s resolver beside `dsSeatClearance`).
 ///
 /// **Blue, not glass (user, with four fills mocked on the real rooms).** Glass
-/// read as status and a real person walked past it (§864's own diagnosis).
+/// read as status and a real person walked past it.
 /// Blue is the app's word for "tap me", and it holds on both themes, where a white pill vanishes on
-/// light. §746's two pills (`Chip`, `DSStamp`) gain a third, and it belongs
+/// light. The two pills (`Chip`, `DSStamp`) gain a third, and it belongs
 /// to the floating layer: a marking that carries its own way out.
 @MainActor
 enum DSDemoMark {
@@ -69,7 +69,7 @@ enum DSDemoMark {
 }
 
 /// The pill itself: whatever words it is handed, on `DS.tint`, with one lift.
-/// Drawn HERE because a capsule behind content outside `Design/` is §746's
+/// Drawn HERE because a capsule behind content outside `Design/` is the pill rule's
 /// failure (`ds-template-audit.py` check C), and this one is a template with
 /// one caller, `DemoBanner`.
 struct DSDemoPill<Label: View>: View {

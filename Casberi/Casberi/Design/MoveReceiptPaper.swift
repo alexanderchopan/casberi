@@ -14,7 +14,7 @@ import SwiftUI
 /// again under the amount.
 struct MoveReceiptPaper<Content: View>: View {
     /// How it ended, pressed on once it is over; nil stamps nothing (a move
-    /// still waiting, or one not seen yet, is not stamped: prd §83).
+    /// still waiting, or one not seen yet, is not stamped: the honesty rule).
     let stamp: String?
     /// Feeds up from the foot once as it appears: a move that just landed.
     /// A receipt opened later lies as it was left.

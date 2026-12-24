@@ -5,14 +5,14 @@ extension L2beatDirectoryScreen.Layer: DSSectionScope {}
 
 /// Every chain L2BEAT covers.
 ///
-/// THE SORT IS THE WHOLE DESIGN PROBLEM, and §419 solved it for Walletbeat by refusing every
+/// THE SORT IS THE WHOLE DESIGN PROBLEM, and the Walletbeat card solved it by refusing every
 /// order but the alphabet and coverage — because Walletbeat publishes no composite and
 /// offering one would put our weighting behind their name. HERE THE ANSWER IS DIFFERENT, and
 /// the difference is the point: L2BEAT publishes its own ladder, so "by stage" is THEIR order
 /// presented, not ours computed. Nothing on this screen adds five sentiments together.
 ///
 /// The third order, "most flagged", is a count of L2BEAT's own calls — the same category of
-/// fact as §419's "most reviewed", and equally not a verdict: a chain with four flags is one
+/// fact as Walletbeat's "most reviewed", and equally not a verdict: a chain with four flags is one
 /// L2BEAT has more to say about, not one that is four times worse.
 ///
 /// Measured 2026-08-21: 76 of 105 are Stage 0 and 19 are not on the ladder at all, which is
@@ -23,7 +23,7 @@ extension L2beatDirectoryScreen.Layer: DSSectionScope {}
 /// nothing. Banded, it says how many are on each rung and WHAT THE RUNG MEANS — a sentence
 /// that until now could only be reached by opening a card, one chain at a time.
 ///
-/// SEARCH LEADS THE PAGE (the §200 ruling, "make sure the search bar is at the top"). The
+/// SEARCH LEADS THE PAGE (the ruling, "make sure the search bar is at the top"). The
 /// connect screen has had an instant offline search since this seat shipped while the
 /// comparison table — the surface actually built for finding one chain among 105 — made you
 /// scroll for it.
@@ -114,7 +114,7 @@ struct L2beatDirectoryScreen: View {
 						withAnimation(DS.Motion.standard) { layer = picked }
 					}
 
-					// Hidden while searching, the §200 shape: an ordering is a statement about
+					// Hidden while searching, the catalog's shape: an ordering is a statement about
 					// a whole list, and three matches have no order worth choosing. Results
 					// rank prefix-first instead, which is the only order a search wants.
 					if !searching {

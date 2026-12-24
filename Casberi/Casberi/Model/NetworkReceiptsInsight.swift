@@ -13,7 +13,7 @@ import Foundation
 /// counts and names are what this draws.
 ///
 /// **Grouped by SERVICE, not by host.** The rows below already list hosts; a
-/// map of hosts would restate them (§208's "one thing said twice") and would
+/// map of hosts would restate them (the "one thing said twice" fault) and would
 /// also lie about proportion — a wallet sweep spreads its traffic over five
 /// per-chain Alchemy hosts, so per-host cells would show five medium shares
 /// where the truth is one large one. A person can act on "the wallet asks
@@ -22,7 +22,7 @@ import Foundation
 /// **An undeclared host does NOT get promoted into a big cell.** It is the
 /// finding this screen exists for, so the instinct is to make it the largest
 /// thing on the card — but area and opacity here mean magnitude and only
-/// magnitude (§145's wash rule), and a two-request stranger drawn as the
+/// magnitude (the wash rule), and a two-request stranger drawn as the
 /// biggest cell is a fake number in service of a true alarm. It carries state
 /// in its FILL (attention, not tint), the headline carries the count, and the
 /// screen's own "Not on the list" section — which already sorts above

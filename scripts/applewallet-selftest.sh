@@ -81,7 +81,7 @@ if [[ "${1:-}" == "--mutate" ]]; then
 fi
 
 ROOM="Casberi/Casberi/Model/AppleWalletRoom.swift"
-LEDE="Casberi/Casberi/Model/RoomLede.swift"   # prd §585 — the shared lede type these rooms now return
+LEDE="Casberi/Casberi/Model/RoomLede.swift"   # the shared lede type these rooms now return
 [[ -f "$ROOM" ]] || { echo "✗ $ROOM not found"; exit 1; }
 
 SRC="Casberi/Casberi/Model/AppleWalletRoomSource.swift"
@@ -134,7 +134,7 @@ grep -qiE 'nothing is uploaded|never uploaded|not uploaded|never leaves' "$SCREE
 # guard proved nothing about the promise it was written to protect. The
 # standing lesson (CLAUDE.md, the reach-audit ship gate) earned again: run
 # `verify.sh`, not the audits you happen to remember. Re-anchored 2026-09-14:
-# §729 reworded the line to "Disconnect deletes everything it brought in."
+# The connect page rewrite reworded the line to "Disconnect deletes everything it brought in."
 grep -q 'deletes everything it brought in' "$SCREEN" \
   || { echo "✗ the setup screen no longer promises deletion on disconnect"; exit 1; }
 
@@ -203,7 +203,7 @@ grep -q 'capturedAt: creep.at' "$BRIDGE" \
   || { echo "✗ a price rise is no longer stamped with its own date — a backfilled rise would land as today's news"; exit 1; }
 grep -q 'capturedAt: AppleWalletRoom.silenceOccurredAt(silence)' "$BRIDGE" \
   || { echo "✗ a silence is no longer stamped with the date it missed"; exit 1; }
-# §313's ruling, still true: a CHARGE never notifies. Only the delta does.
+# The charge ruling, still true: a CHARGE never notifies. Only the delta does.
 grep -q 'thing.tags.contains("Price rise")' "Casberi/Casberi/Model/NotifySweep.swift" \
   || { echo "✗ a price rise no longer reaches the notify sweep"; exit 1; }
 # The bridge lands rows and never decides what notifies — `NotifySweep` reads
@@ -485,8 +485,8 @@ do {
     for i in 0..<8 { s.append(spend("M\(i)", Double(100 - i), Double(i + 1))) }
     let card = AppleWalletRoom.compose(spends: s, now: now)
     check("the board caps", card?.merchants.count == AppleWalletRoom.merchantCap)
-    // "the tail is FOLDED, not dropped" is removed with `moreMerchants` (prd
-    // §745): the drawn board it folded is deleted, so there is no tail to fold.
+    // "the tail is FOLDED, not dropped" is removed with `moreMerchants`:
+    // the drawn board it folded is deleted, so there is no tail to fold.
 }
 do {
     // Older than the window: history exists, but the board is this month.
@@ -774,7 +774,7 @@ SWIFT
 # Re-probe before trusting it again after adding mutations.
 # ONE compile line, written once and run by both the assertion build and every
 # mutation child. Two copies drift, and the drift is invisible in the direction
-# that prints a tick — §468's bug, where a mutation variant quietly
+# that prints a tick — a past bug, where a mutation variant quietly
 # compiled a different file set and scored thirty-four type errors as catches.
 cat > "$TMP/build.zsh" <<'BUILDSH'
 MW="$1"
@@ -890,7 +890,7 @@ mutate "inferred dates outrank real deadlines" \
   'if a.kind != b.kind { return a.kind == .payment }' \
   'if a.kind != b.kind { return a.kind == .recurring }'
 
-# 11. (Removed, prd §745: "the tail dropped instead of folded" mutated
+# 11. (Removed: "the tail dropped instead of folded" mutated
 #     `moreMerchants`, which is deleted with the drawn merchant board.)
 
 # 12. Refunds rank as purchases.

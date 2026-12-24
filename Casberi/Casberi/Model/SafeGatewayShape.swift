@@ -6,14 +6,14 @@ import Foundation
 /// **Why there is a translation rather than a rewrite.** The readers above it
 /// — `SafeBridge.describe`, `SafeSigner.transaction(from:)`, the confirmation
 /// walk, the pending-duration line — have been parsing the transaction
-/// service's row shape since §652, and that parsing is correct and covered.
+/// service's row shape since the batch reading, and that parsing is correct and covered.
 /// So the edge adapts to the shape the app already reads, and everything
 /// inland is untouched. One file to get right, and it is Foundation-only, so
 /// `safe-gateway-selftest.sh` compiles it whole and drives it without a
 /// network.
 ///
 /// **The four differences that would each fail SILENTLY**, measured on a real
-/// Safe with a real pending queue (§789b point 6) rather than read off the
+/// Safe with a real pending queue (point 6) rather than read off the
 /// spec:
 ///
 /// 1. An address is `{value, name, logoUri}`, not a bare string — but not
@@ -26,7 +26,7 @@ import Foundation
 ///    ISO 8601 and `ClaudeImport.parseDate` expects it. An Int handed to that
 ///    parser is nil, and nil is "no date", which is not an error anywhere.
 /// 4. The queued LIST carries `methodName`/`actionCount` but no
-///    `dataDecoded`, so the batch reading §652 built needs the per-transaction
+///    `dataDecoded`, so the batch reading needs the per-transaction
 ///    detail. That is the one place this host costs more requests than the
 ///    service, and it is per PENDING TRANSACTION, not per Safe.
 enum SafeGatewayShape {
@@ -146,8 +146,8 @@ enum SafeGatewayShape {
 
     /// The EXECUTED multisig transactions on the history's first page,
     /// newest first, at most `cap`, each in the transaction service's row
-    /// shape that `SafeBridge.describe` and `landOutcome` already read (prd
-    /// §1249): `safeTxHash` (lowercased), `safe`, `nonce`, `isExecuted`,
+    /// shape that `SafeBridge.describe` and `landOutcome` already read:
+    /// `safeTxHash` (lowercased), `safe`, `nonce`, `isExecuted`,
     /// `executionDate`, and whatever of `to`/`value`/`dataDecoded`/
     /// `actionCount` the list's `txInfo` carries.
     ///
@@ -162,7 +162,7 @@ enum SafeGatewayShape {
     ///     close a loop on;
     ///   * only `txStatus == "SUCCESS"` — a FAILED or CANCELLED execution did
     ///     not "go through", and the closing row's sentence says it did;
-    ///   * **a row with no readable `timestamp` is DROPPED** (§790's rule):
+    ///   * **a row with no readable `timestamp` is DROPPED** (the no-time rule):
     ///     its only other date would be this pass's clock, and an executed
     ///     transaction dated "now" is a fabricated recency;
     ///   * nil only when the body is not a list at all — an empty history is

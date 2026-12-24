@@ -129,7 +129,7 @@ struct WalletbeatDirectoryScreen: View {
 					.lineLimit(2)
 					.fixedSize(horizontal: false, vertical: true)
 				// ITS OWN LINE, deliberately. It could be squeezed into the fact line
-				// below, but that line's order is §422's ruling — an unresolved incident
+				// below, but that line's order is ruled — an unresolved incident
 				// leads it because it outranks coverage — and this is not a finding at
 				// all: it says which of the thirty-two rows are about software this
 				// person actually runs. Different question, different line, and the
@@ -214,7 +214,7 @@ struct WalletbeatDirectoryScreen: View {
 		// would leave the second and third wallets unmarked. The book is also
 		// where the STATUS lives, and a resolved incident must not mark anything
 		// — a permanent warning on a wallet whose bug was fixed years ago is the
-		// §83 fake status pointing the other way.
+		// fake status pointing the other way.
 		//
 		// Landed incidents only, so this marks what the person's own corpus can
 		// show. Someone who has never synced sees no markers rather than a claim

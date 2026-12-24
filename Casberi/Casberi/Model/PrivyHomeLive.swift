@@ -166,13 +166,13 @@ final class PrivyHomeStore {
         DefaultsWrite.set(Data((on ? "1" : "0").utf8), forKey: Self.showEmptyKey)
     }
 
-    /// Every shown app's money by symbol, for the Wallet total (prd §1048,
-    /// user: "you need to include privy with wallet"; reverses §826's "leave
-    /// privy separate"). No toggle: §803g's "Count in Wallet total" defaulted
+    /// Every shown app's money by symbol, for the Wallet total (
+    /// user: "you need to include privy with wallet"; reverses the earlier "leave
+    /// privy separate"). No toggle: the old "Count in Wallet total" defaulted
     /// on and is not coming back, because the merged Wallet is the one place
     /// money is stated. A hidden app stays out, as it does in the room.
     ///
-    /// This is a STORED reading beside live ones, which is how §826's crown
+    /// This is a STORED reading beside live ones, which is how the wallet crown
     /// once showed Zora's money and none of the person's own. So
     /// `WalletIngest.portfolioRead` never lets it stand ALONE.
     var walletHoldings: [(symbol: String, usd: Double, appID: String, app: String)] {

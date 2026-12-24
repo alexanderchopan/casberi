@@ -294,7 +294,7 @@ enum PrivacyPoolsBridge {
     static let evidence = WalletSeatEvidence("privacypools.accounts")
 
     /// What a DEPOSIT row's `sourceRef` begins with. One constant because the
-    /// landing and the status poll's `retag` must agree on it and, from §311
+    /// landing and the status poll's `retag` must agree on it and
     /// until 2026-08-10, silently did not — see `retag`. `WalletNeedsYou`
     /// reads the same constant, so what needs you can never drift from what
     /// the bridge actually lands.
@@ -363,8 +363,7 @@ enum PrivacyPoolsBridge {
     /// "3,900" from 3,947, "12" from 12 — two significant figures, taken from
     /// `PrivacyPoolsRoom` rather than spelled again (2026-08-17).
     ///
-    /// The once-a-day cover refresh and its store (`PrivacyPoolsCover`, prd
-    /// §397) are deleted with the head that read them: the set
+    /// The once-a-day cover refresh and its store (`PrivacyPoolsCover`) are deleted with the head that read them: the set
     /// size is said where you send, off `PoolCover` (counted on the phone).
     private static func roundedSet(_ n: Int) -> String {
         PrivacyPoolsRoom.roundedSet(n)
@@ -489,7 +488,7 @@ enum PrivacyPoolsBridge {
 
     /// The one-time repair for reclaims that landed before 2026-08-17.
     ///
-    /// What this fixes is the stored TAG, which is what search, the §308
+    /// What this fixes is the stored TAG, which is what search, the
     /// facets and the row's own chrome read — without it a deposit reclaimed
     /// last month keeps saying "Declined".
     ///
@@ -735,7 +734,7 @@ enum PrivacyPoolsBridge {
         // The DIRECTION, so the room's rows read as a ledger.
         // `BandRow.moneyColumn` needs the pair — an amount with no
         // direction has no sign, so it stays inside the sentence — and
-        // until this the pair was half-stamped: §369 landed the amount and
+        // until this the pair was half-stamped: the money receipt landed the amount and
         // nothing ever landed the side it went. Money into the pool is
         // money out of the wallet, which is what "sent" means everywhere
         // else in this app.
@@ -743,7 +742,7 @@ enum PrivacyPoolsBridge {
         // The size as STRUCTURED data (2026-08-17) — the same
         // `priceValue`/`priceCurrency` pair Railgun and the cards already
         // stamp, and the only reason the room can state what is in the
-        // pools per asset. §349 refused that figure because the amount
+        // pools per asset. An earlier ruling refused that figure because the amount
         // lived solely inside a localized title; this is what retires the
         // refusal. Both existing fields — no CloudKit deploy — and
         // deposits landed before today stay `unpriced`, counted and named
@@ -1061,7 +1060,7 @@ enum PrivacyPoolsBridge {
     /// it would be worse than saying nothing.
     ///
     /// The ref is built from `depositRefPrefix` rather than spelled again, and
-    /// that is a FIX, not tidiness. §311 shipped this lookup spelled
+    /// that is a FIX, not tidiness. An earlier build shipped this lookup spelled
     /// `"privacypools:deposit:"` while `landDeposits` lands
     /// `"privacypools:dep:"`, so the fetch matched nothing, ever: every deposit
     /// on every device stayed tagged `Pending` for life, including the ones the
@@ -1138,8 +1137,7 @@ enum PrivacyPoolsBridge {
             let watching = stored == "pending" || stored == "poi_required"
             switch status {
             case "approved", "declined":
-                // The deposit's OWN row learns its state (2026-08-05, prd
-                // §311). Until now the status lived in the alert's title text
+                // The deposit's OWN row learns its state (2026-08-05). Until now the status lived in the alert's title text
                 // and a UserDefaults watchlist, so nothing could group or
                 // filter on it — the room could not say how much was still
                 // waiting, and "what's pending" had no answer. Re-tagged in

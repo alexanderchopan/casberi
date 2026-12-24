@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The one wide slot in the foot, wearing whatever verb is available.
 ///
-/// **The slot never moves and never changes shape** — it is the §577c rule
+/// **The slot never moves and never changes shape** — it is the rule
 /// applied to the verb rather than to the field: Record, Find, Ask, Send, Stop
 /// and a failure's own fix are one capsule at one height in one position, so
 /// the thing under your thumb is always the thing that acts.
@@ -36,7 +36,7 @@ struct AgentWideKey: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: DS.Space.s2) {
-                // ONE KEY, MORPHING (the §867 rule): a host draws a
+                // ONE KEY, MORPHING (the one-key rule): a host draws a
                 // single key whose verb changes, so a glyph that changes —
                 // waveform to stop, stop to check — travels instead of
                 // hard-cutting, and a word arriving or leaving fades.
@@ -99,14 +99,14 @@ struct AgentWideKey: View {
 
 /// YOUR QUESTION, AS A BUBBLE.
 ///
-/// §581 folded it to a 12pt "You asked" caption on the reasoning that you
+/// An earlier pass folded it to a 12pt "You asked" caption on the reasoning that you
 /// wrote it and already know what it says. True, and beside the point: what a
 /// caption cannot do is say WHOSE WORDS THESE ARE. Reported 2026-09-03 — "it is
 /// confusing what text is what" — over a screen holding a grey question, a
 /// grey destination line and a grey reply, none of which announced its author.
 ///
 /// A bubble is the one convention every person on a phone already reads
-/// without being taught, and using it HERE costs nothing that §581 was
+/// without being taught, and using it HERE costs nothing that the caption was
 /// protecting: the surface is still not a chat, because there is exactly one
 /// bubble and it is always yours. The agent's words never take one — they are
 /// set on the paper, at the display rung, which is what keeps the answer the
@@ -137,7 +137,7 @@ struct AgentAskedCaption: View {
 
 /// The agent's written reply, in a bubble of its own.
 ///
-/// §581 set a reply as the SCREEN — first sentence at the display rung, the
+/// An earlier pass set a reply as the SCREEN — first sentence at the display rung, the
 /// rest below it — and the device verdict was that the question, the
 /// destination line and the reply were three greys with nothing saying whose
 /// words were whose ("it is confusing what text is what", 2026-09-03). The

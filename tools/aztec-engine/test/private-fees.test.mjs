@@ -1,4 +1,4 @@
-// Private gas (prd §1700aa): how a send chooses to pay, when it may be tried
+// Private gas: how a send chooses to pay, when it may be tried
 // again from the account's own gas, and that the pinned contract address is
 // the one the shipped bytecode derives.
 //

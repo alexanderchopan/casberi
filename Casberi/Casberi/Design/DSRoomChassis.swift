@@ -40,17 +40,17 @@ enum DSRoomChassis {
     /// the rail down, and have less of the list above the fold. as long as
     /// three items show user can scroll below the fold").**
     ///
-    /// This REVERSES the direction §483 and §495 pushed and does not overturn
+    /// This REVERSES the direction two earlier rulings pushed and does not overturn
     /// their reasoning, which is worth being precise about because both were
-    /// answering a real complaint. §483 shortened the wallet sparkline to 96
-    /// "to buy a third transaction row above the fold"; §495 closed ~22pt of
+    /// answering a real complaint. The first shortened the wallet sparkline to 96
+    /// "to buy a third transaction row above the fold"; the second closed ~22pt of
     /// air between the three chassis gaps for the same row. Both treated the
     /// list as the thing being bought and the drawing as what pays. That was
     /// right while the drawing was the smaller claim; it stopped being right
     /// once every scope in four rooms had a drawing built to fill this box.
     /// The figure is why the room is opened. It had a fifth of the screen.
     ///
-    /// **The arithmetic, because "three rows" is a number.** §495 measured the
+    /// **The arithmetic, because "three rows" is a number.** An earlier pass measured the
     /// chrome above the first row at 535pt of an 874pt screen, 48pt of which is
     /// the demo banner no install has — so ~487 shipping, leaving 387pt of
     /// list, of which the floating agent bar covers ~98. At the ~90pt a
@@ -58,13 +58,13 @@ enum DSRoomChassis {
     /// the floor the user set.
     ///
     /// **So this constant does not stand alone: it is paid for by the row.**
-    /// §588's other half puts the three devnet rooms on `WalletRow`'s single
+    /// The other half of the crown change puts the three devnet rooms on `WalletRow`'s single
     /// anatomy at ~56pt, which takes the same 199pt of clear list to 3.5 rows.
     /// Growing the box without shrinking the row spends a row this ruling
     /// promised to keep — if either half is ever reverted, revert both.
     ///
     /// Every figure that DERIVES from `figureSlot` grows for free, which is
-    /// what §548's "a figure whose cells are `figureSlot` divided by its own
+    /// what the rule "a figure whose cells are `figureSlot` divided by its own
     /// row count cannot overflow" bought in advance. A figure that hard-codes
     /// a height instead does not shrink or clip — it leaves a band of dead air
     /// at the bottom of a top-aligned box, which is the silent failure to look
@@ -84,7 +84,7 @@ enum DSRoomChassis {
     ///
     /// The wallet family's head was `visualSlot` inside `DSRoomScopeChrome`'s
     /// `s2` of vertical padding — this is that block's outer height, spelled
-    /// from the same two terms. §757 has since let the wallet family's HOME
+    /// from the same two terms. A later change has since let the wallet family's HOME
     /// crown drop the slot's floor, so on Home it is a ceiling there and a
     /// fixed height everywhere else.
     /// Every other room's lead takes it: a `Head` card, the insight heroes and
@@ -95,7 +95,7 @@ enum DSRoomChassis {
     /// **THE BOX INSIDE THE WELL — what every lead's content is sized to.**
     /// `leadHeight` less the well's own `s4` above and below.
     /// It was spelled `leadHeight - 2 * DS.Space.s4` at ten sites; one
-    /// spelling. (The demo pill's share left it in §1005: the room reserves
+    /// spelling. (The demo pill's share left it later: the room reserves
     /// the pill's band above its title now, so the well keeps all of itself.)
     @MainActor static var leadBox: CGFloat { leadHeight - 2 * DS.Space.s4 }
 
@@ -121,9 +121,9 @@ enum DSRoomChassis {
     // quarter of a row, and it reads as more than it measures because four
     // separate gaps close at once. The slot is deliberately untouched.
     //
-    // **The slot is no longer untouched — §588 grew it, in the opposite
+    // **The slot is no longer untouched — the crown change grew it, in the opposite
     // direction to this paragraph.** The three gaps stay closed: air with
-    // nothing behind it is still worth nothing, and that half of §495 is not
+    // nothing behind it is still worth nothing, and that half of the old rule is not
     // reversed by anything. What is reversed is the premise that the list is
     // what the chrome should be spent on. See `visualSlot`'s own note.
     //
@@ -183,7 +183,7 @@ enum DSRoomChassis {
     /// with the words inside the lead card), and the face is centred on the
     /// same column (`rowLeadCentre`, read by `DSDock.clusterInset`). Boxes —
     /// the card, the tiles, the tray — keep the outer line; the title stands
-    /// in the rows' column since prd §1471 (`titleIndent`).
+    /// in the rows' column (`titleIndent`).
     static let rowInset: CGFloat = leadInset
     /// A section name's glyph column (user, 2026-10-23: "look how all this stuff
     /// has different indentation on the headers"): a 17pt symbol centered in one
@@ -216,7 +216,7 @@ enum DSRoomChassis {
     static let leadGap: CGFloat = DS.Space.s4
 
     /// **ONE GAP BETWEEN SECTIONS (the 2026-10-17 design audit,
-    /// finding 6).** When §1382 dropped the panels' fill, their air stayed on
+    /// finding 6).** When the bare sections change dropped the panels' fill, their air stayed on
     /// both sides of every seam, and the List's own section spacing stood
     /// between each of the three Sections a panel is made of: about 190pt of
     /// nothing between "More from Notes" and "Social". The gap is this one
@@ -308,7 +308,7 @@ enum DSRoomChassis {
     /// eyeballed: the pixel scan was too noisy to settle it and the row's own
     /// `listRowInsets` was exact.
     ///
-    /// **ZERO NOW.** §766's well took `s3` of its own outside the
+    /// **ZERO NOW.** The lead's well took `s3` of its own outside the
     /// slot, so this `s3` was the doubling again: a box's number, chart and
     /// picker stood at 46 over rows at 32, and a treemap stopped 14pt short
     /// of the rows' trailing edge. The well's `s3` is the one that closes the
@@ -362,18 +362,18 @@ enum DSRoomChassis {
     ///
     /// **It is a FLOOR for the line, not a fit.** The box clips, so being a
     /// few points generous costs a band of dead air and being a few points
-    /// mean costs the bottom of the drawing — and §588's whole complaint was
+    /// mean costs the bottom of the drawing — and the crown change's whole complaint was
     /// air. Which direction to be wrong in is therefore settled: generous.
     static let crownChrome: CGFloat = 116
 
-    /// **AND THE RANGE CHIPS, WHICH `crownChrome` DOES NOT COVER (prd §688,
+    /// **AND THE RANGE CHIPS, WHICH `crownChrome` DOES NOT COVER (
     /// user: "looks like the rail is touching the ranges" / "the silhouettes
     /// are coming off the top of the rail").**
     ///
     /// Two reports of one fault, measured on the simulator: the chips track's
     /// bottom sat 13px above the rail slab's own top edge and the faces inside
     /// it were flush to that edge. `crownChrome` was set when the crown drew
-    /// caption, number and change — §683 gave every devnet the chips too, and
+    /// caption, number and change — the one-Home change gave every devnet the chips too, and
     /// nothing added their height to the budget, so the crown overflowed its
     /// box and pushed the chips down onto the rail.
     ///
@@ -384,10 +384,10 @@ enum DSRoomChassis {
     /// points off the bottom of the line.
     static let crownRangeChips: CGFloat = 46
 
-    /// **WHAT IS LEFT OF THE BOX FOR A CROWN'S LINE — chips included (prd §688
+    /// **WHAT IS LEFT OF THE BOX FOR A CROWN'S LINE — chips included (an
     /// amendment, 2026-09-14, user: "7d and watched is clipping").**
     ///
-    /// §688 added `crownRangeChips` and spent it in `RoomHomeCrown`, the shared
+    /// The holdings change added `crownRangeChips` and spent it in `RoomHomeCrown`, the shared
     /// template. The WALLET room does not go through that template — it builds
     /// `WalletBalanceHeadline` itself — and it read the bare `crownChart`
     /// constant, which budgets `crownChrome` alone. So the one room that has
@@ -397,7 +397,7 @@ enum DSRoomChassis {
     /// the same chips against the same bare budget one tab over.
     ///
     /// A constant could not be right for both cases — the chips are not always
-    /// offered (a record with one honest window draws none, §83's dead control)
+    /// offered (a record with one honest window draws none, a dead control)
     /// — so this asks, and there is nothing left for a caller to get wrong but
     /// the question it is answering.
     static func crownChart(box: CGFloat = DSRoomChassis.visualSlot, chips: Bool) -> CGFloat {
@@ -419,7 +419,7 @@ enum DSRoomChassis {
     /// **The CHROME differs by what each crown draws around its line.** Wallet
     /// carries a range strip and vibenet deliberately does not, which
     /// is 30pt on its own. Forcing all three to one number measured 36–58pt of
-    /// dead air in two of them — the precise thing §588 exists to remove, so
+    /// dead air in two of them — the precise thing the crown change exists to remove, so
     /// spending it to make the constants look tidier would be answering the
     /// complaint with the complaint.
     ///
@@ -454,7 +454,7 @@ enum DSRoomChassis {
 ///
 /// **Reserving the row unconditionally is the load-bearing part.** It makes
 /// every scope's drawing begin at the same y. (It also cleared the room's
-/// settings gear, until §937 deleted that control.)
+/// settings gear, until that control was deleted.)
 struct DSRoomSlot<Figure: View>: View {
     /// The scope's own headline, or nil where the drawing names itself. The
     /// ROW is reserved either way — see the type's own note.
@@ -468,7 +468,7 @@ struct DSRoomSlot<Figure: View>: View {
     /// and misaligns it with every other scope's headline, which is the
     /// opposite of what reserving the row is for.
     ///
-    /// Since §551 the crown draws at the SAME RUNG as the headline it stands
+    /// Now the crown draws at the SAME RUNG as the headline it stands
     /// in for, which is what makes "stands in the row" true optically as well
     /// as structurally — at `price64` it stood in the row and was still 40pt
     /// taller than every scope it aligned with.
@@ -515,8 +515,8 @@ struct DSRoomSlot<Figure: View>: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(.horizontal, DSRoomChassis.contentInset)
-        // EVERY SLOT IS THE FIXED BOX, HOME'S CROWN INCLUDED. §757
-        // let the Home crowns drop the floor; §760 gives it back, because every
+        // EVERY SLOT IS THE FIXED BOX, HOME'S CROWN INCLUDED. One ruling
+        // let the Home crowns drop the floor; the next gives it back, because every
         // other room's lead is now held to this height and Home is the room the
         // height was taken from.
         .frame(minHeight: DSRoomChassis.visualSlot + extra,

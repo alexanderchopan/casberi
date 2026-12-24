@@ -16,7 +16,7 @@ import SwiftData
 ///     all 3,412 imported things" was a filled tint slab, i.e. the single most
 ///     dangerous control on the screen dressed as its main verb.
 ///   · `DSSlabNote` says *"every manage page gets exactly one"*, restating
-///     §218's one-gray-sentence rule. X had five, totalling about 130 words of
+///     the one-gray-sentence rule. X had five, totalling about 130 words of
 ///     centered tertiary text before you had done anything at all.
 ///   · `BridgeFooterNote` was built (2026-07-31) for exactly this wall, with a
 ///     lede and a `points` list — and not one import screen used it.
@@ -235,7 +235,7 @@ struct ImportArchiveSection: View {
     }
 }
 
-/// How old the import is, and the way back out (redressed §314).
+/// How old the import is, and the way back out (redressed to one verb at a time).
 ///
 /// The removal is unchanged in every respect that matters — same scope, same
 /// confirmation, same recoverability. What changed is its WEIGHT. It shipped as

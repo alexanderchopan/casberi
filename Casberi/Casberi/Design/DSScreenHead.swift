@@ -4,13 +4,13 @@ import SwiftUI
 ///
 /// The system's large title stood at the top edge at 34pt, beside a back
 /// chevron. The name sits in the rows' column and scrolls away with them
-/// — and since prd §915 it takes its OWN rung, `heading34`: at
+/// — and now it takes its OWN rung, `heading34`: at
 /// `heading24` the screen's name, its sections, its switcher and "Since you
 /// left" were four jobs on one rung, so nothing on the Accounts screen
 /// outranked anything else. One scale now: the screen at 34, a section at
 /// 24, a switcher's words at 17.
 ///
-/// **A room wears one too, since prd §930.** Until then no room had a title:
+/// **A room wears one too, now.** Until then no room had a title:
 /// the dock's lit tile named the category under your thumb. With the strip
 /// folded into the rooms tray, nothing on the screen said which room you were
 /// in, so every room names itself here, first in its list, the way a pushed
@@ -19,7 +19,7 @@ import SwiftUI
 /// **A CATEGORY'S TITLE ROW.** Its name in the head
 /// ink; once something in it is picked, the name greys and the pick after a
 /// dot takes the primary ink:
-/// "Wallet · Coinbase", "You · Settings". A label that presses nothing (§1133:
+/// "Wallet · Coinbase", "You · Settings". A label that presses nothing (
 /// the face says where, the tiles say what), on one line at one height
 /// picked or not, so nothing under it moves; a long pair shrinks to fit.
 /// Every room draws it first in its list, and You's three screens (Apps,
@@ -41,8 +41,7 @@ struct DSRoomTitleRow: View {
     /// tray, which is fine but shouldn't be the only way"). Nil keeps the
     /// row a label.
     var onTitle: (() -> Void)? = nil
-    /// The app the row names, pressed: its settings, its account page (prd
-    /// §1444, user: "the sliders is the absolute clearest hands down"). Draws
+    /// The app the row names, pressed: its settings, its account page (user: "the sliders is the absolute clearest hands down"). Draws
     /// the sliders disc after the pick, or after the title on an app's own
     /// page, the glyph the long press's Settings wears, so what an app's page
     /// manages is found on the page. Nil keeps the words labels.

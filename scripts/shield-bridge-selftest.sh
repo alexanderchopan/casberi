@@ -22,7 +22,7 @@
 #     co-signer never approved, an authwit for the
 #     bridge instead of its minter proxy (the burn reverts after proving), or a
 #     content hash under another selector (the exit can never be finished);
-#   • any request to Proof of Clean Hands (ID) — Passport only, §1700e item 1.
+#   • any request to Proof of Clean Hands (ID) — Passport only.
 #
 #   Casberi/Casberi/Model/Aztec/BrowserEthereum.swift — your account as an
 #   Ethereum provider on Human Passport's page: a page that could send, sign
@@ -60,7 +60,7 @@ grep -q "Buffer.from('69328dec', 'hex')" "$ENGINE" \
 grep -q "proxyClass: '0x18fa95a66c31125278bf4d07166e30fff3ad7e12b232710bf7e376f36f2d4b8a'" "$ENGINE" \
   || { echo "✗ the minter proxy's class is no longer pinned"; exit 1; }
 
-# ── Private gas, read (prd §1700aa) ─────────────────────────────────────
+# ── Private gas, read ─────────────────────────────────────
 # Gas goes to the shared private fee contract and the next send mints it.
 # Each line below is a wiring a screen cannot show: a send that never offers
 # its waiting deposit pays in public; one that never records what it minted
@@ -87,7 +87,7 @@ grep -q 'where !deposit.claimed && !deposit.isPrivate {' "$GAS" \
 grep -q 'plan\["kind"\] as? String ?? "own"' "$GAS" && grep -q 'kind: plan.kind)' "$GAS" \
   || { echo "✗ a gas deposit no longer keeps where the engine sent it"; exit 1; }
 if grep -q 'needs 30 AZTEC' "$MOVE"; then
-  echo "✗ a move-in is stopped again for want of AZTEC: gas is bought with what is moved (prd §1700aa)"; exit 1
+  echo "✗ a move-in is stopped again for want of AZTEC: gas is bought with what is moved"; exit 1
 fi
 grep -q 'YourAccountSwap.checked(quote, sell: sell, amount: units, chainId: net.chainId)' "$GAS" \
   || { echo "✗ gas is bought through calls Swap's own check has not read"; exit 1; }
@@ -167,7 +167,7 @@ grep -q 'static let wrapSelector = "0xd0e30db0"' "$APP" \
 grep -q '\["USDC", "ETH", "WETH"\].compactMap' "$MOVE" && grep -q 'var wraps: Bool { mode == .deposit && symbol == "ETH" }' "$MOVE" \
   || { echo "✗ ETH and WETH are no longer separate choices going into Aztec"; exit 1; }
 
-# ── A deposit arrives on its own (prd §1700ac) ──────────────────────────
+# ── A deposit arrives on its own ──────────────────────────
 # The claim ran only while Move's Aztec sentence stood. It is now asked from
 # three places through one door, and what a screen cannot show is the door:
 # a second caller of the two settles would prove one claim twice, a claim
@@ -189,7 +189,7 @@ awk '/func warm\(\)/,/^    }/' "$STORE" | grep -q 'await AztecArrivals.settle()'
   || { echo "✗ a deposit is claimed only while Move's sentence stands again: the Wallet's open, its Holdings row or Move no longer asks"; exit 1; }
 awk '/static func settle\(\) async/{s=1} s&&/markShieldClaimed\(d.nonce\)/{m=NR} s&&/PrivateActivity.land\(hash: d.transaction,/{l=NR} s&&/await AztecAccountStore.shared.refresh\(\)/{r=NR} END{exit !(m && l && r && m<l && l<r)}' "$APP" \
   || { echo "✗ a claimed deposit no longer lands its Activity row, or lands it before the claim stood"; exit 1; }
-# The empty place is its header at $0 since prd §1973 item 7 (the row went).
+# The empty place is its header at $0 (the row went).
 grep -q 'ForEach(store.arriving) { deposit in' "$HOLD" \
   && grep -q 'out.append(HomePlace(id: Self.homeAztecPlace, name: "Aztec", usd: sum(aztecUSD)))' "Casberi/Casberi/Screens/FeedScreen+HomeHead.swift" \
   || { echo "✗ Holdings no longer draws a deposit on its way into Aztec, or Aztec's place when it is empty"; exit 1; }

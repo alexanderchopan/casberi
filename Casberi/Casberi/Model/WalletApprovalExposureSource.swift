@@ -22,7 +22,7 @@ import SwiftData
 /// change for a deployed contract.
 ///
 /// Reads only. Tapping a row opens `ApprovalPrepareCard`, which prepares a
-/// revoke and hands the signature somewhere else — prd §112, unchanged.
+/// revoke and hands the signature somewhere else — unchanged.
 extension WalletApprovalExposure {
 
     /// Builds the exposure from approval things whose live check already ran.
@@ -104,7 +104,7 @@ extension WalletApprovalExposure {
     ///
     /// The card has always said what you and an address have DONE together
     /// ("40 · since Mar 3 · net −0.80 ETH") and never what that address can
-    /// still DO. §292 computed exactly that and landed it on the approvals
+    /// still DO. The app computed exactly that and landed it on the approvals
     /// card alone, so the one screen where a person decides whether an address
     /// is trustworthy was the one screen that didn't show the only fact with a
     /// consequence. The approval rows were already on the card — an approval
@@ -130,7 +130,7 @@ extension WalletApprovalExposure {
     /// One `WalletPrepare.check` per approval THIS address holds, which is a
     /// handful, against the room's whole-book pass. Nothing is cached and
     /// nothing is persisted: an allowance is live state, and a stale
-    /// "can move $8,924" is the fake status §83 bans in the one place it would
+    /// "can move $8,924" is the fake status the honesty rule bans in the one place it would
     /// be believed instantly.
     @MainActor
     static func forSpender(_ address: String, context: ModelContext)

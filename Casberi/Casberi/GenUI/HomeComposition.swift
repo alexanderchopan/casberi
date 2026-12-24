@@ -103,7 +103,7 @@ enum HomeComposition {
             // which kind of sale it was — neither says what anything is
             // ABOUT. Deliberately not facets: "sale" is among the most
             // ordinary words in the language, so promoting it would hide
-            // every link and note about the subject (§397's `Account` rule).
+            // every link and note about the subject (the `Account` rule).
             "Sale", "New subscriber",                     // Polar
             // The two state labels the money bridges share (2026-08-31).
             // "Dispute" and "Subscription" say what a row IS — a chargeback,
@@ -116,7 +116,7 @@ enum HomeComposition {
             // Logos. STATE, every one: what happened to a watched
             // LEZ account, never what it is about.
             "Received", "Sent", "Initialized", "Created", "Minted", "Burned",
-            "Printed",                                    // prd §1084: an NFT copy printed
+            "Printed",                                    // an NFT copy printed
             "Private", "Program",
             // a token row's kind, and your node's states.
             "Token", "Node", "Offline", "Synced", "Behind", "Voucher",
@@ -126,7 +126,7 @@ enum HomeComposition {
             // mechanical-only for the same reason, and "opened"/"closed"/
             // "merged"/"proposed" are among the most ordinary words in the
             // language, so promoting them would hide every link and note
-            // about the subject (§397's `Account` reasoning).
+            // about the subject (the `Account` reasoning).
             "Patch", "Proposed", "Merged", "Opened", "Closed",
             // GitHub's three notification ASKS — what a thread wants
             // from you, stamped as data so `GitHubRoom` never has to read it
@@ -143,7 +143,7 @@ enum HomeComposition {
             // Hand-listed here, which is what this half of the set is for.
             //
             // ("Photo" left this list on 2026-08-18 — it is a facet now, so
-            // the derived half excludes it. §375 said in as many words that
+            // the derived half excludes it. The archive pass said in as many words that
             // the tag made "photos I posted" a filter and it had never reached
             // the vocabulary; this list's own comment recorded that gap for
             // five days.)
@@ -151,16 +151,16 @@ enum HomeComposition {
             "Runway",                                     // Stripe, Cloudflare
             "Shielded",                                   // Privacy Pools
             "Trending", "Watching", "Watchlist",          // discovery, watches
-            // ENS (completed by §540). What a followed name's row IS
+            // ENS (completed later). What a followed name's row IS
             // right now, never what it is about — the rungs of the expiry
             // ladder plus the two moments. "Grace" is the window after expiry
             // in which the name is protected from re-registration and CAN
-            // STILL BE RENEWED (§540 measured that renewal is permissionless;
-            // §534's "only its owner can renew" was wrong and is corrected
+            // STILL BE RENEWED (it was measured that renewal is permissionless;
+            // the earlier "only its owner can renew" was wrong and is corrected
             // here too). The name itself ("nick.eth") is a real subject and
             // stays out of this set.
             //
-            // **§534 ruled two of these six and missed four**, and the audit
+            // **The ENS seat work ruled two of these six and missed four**, and the audit
             // could not catch it: `theme-tags-audit.py` reads `tags:` / `tags
             // =` / `tags.append` literals, while these are returned from
             // `ENSName.tag(for:)` as a switch and stamped through a variable.
@@ -171,7 +171,7 @@ enum HomeComposition {
             "Renewed", "Registered",                       // the two moments
             // A watched GitHub person's pushes and releases. STATE
             // by this set's own rule — it says what a row IS, never what it is
-            // about. Deliberately NOT a §308 facet either: "activity" is among
+            // about. Deliberately NOT a search facet either: "activity" is among
             // the most ordinary words in the language, and gating it behind a
             // named source would still leave it filtering half the corpus's
             // vocabulary for a tag one bridge stamps.

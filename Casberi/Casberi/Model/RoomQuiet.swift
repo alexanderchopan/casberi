@@ -18,7 +18,7 @@ import Foundation
 ///   hides it.
 ///
 /// This is the generalisation of a ruling the app already made once, for
-/// Trello (§291 follow-up): *a successful read that finds NOTHING explains
+/// Trello (a follow-up): *a successful read that finds NOTHING explains
 /// itself*, because a working connection that legitimately lands zero is
 /// otherwise indistinguishable from a broken one. That was a sentence on one
 /// setup screen. This is the same sentence where people actually stand.

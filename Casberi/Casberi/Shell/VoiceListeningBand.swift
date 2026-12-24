@@ -4,12 +4,12 @@ import SwiftUI
 /// word, the live level strip, and the transcript as it grows. Drawn above the
 /// foot of the composer and above the band of the note sheet — one shape, so a
 /// person who has spoken to the agent knows what recording a note looks like,
-/// and a fix here reaches both (§720's class: a shape drawn by hand in two
+/// and a fix here reaches both (one class of bug: a shape drawn by hand in two
 /// places is fixed in one).
 ///
 /// It takes the host's own `VoiceCapture` and reads it HERE, so the clock and
 /// the level — ten changes a second — re-render this band and nothing above
-/// it. The composer's body is large; it read `elapsed` itself until §973.
+/// it. The composer's body is large; it read `elapsed` itself until a later pass.
 ///
 /// **The motion is the app's own, and every piece of it honours Reduce Motion.**
 /// The dot `breathing()` — the one loop the app keeps for

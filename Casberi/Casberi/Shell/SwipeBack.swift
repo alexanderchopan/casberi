@@ -4,7 +4,7 @@ import UIKit
 /// The swipe back, on a screen whose system back button is hidden.
 ///
 /// SwiftUI's `navigationBarBackButtonHidden(true)` also disables UIKit's
-/// interactive pop, and §767 hides that button on every pushed screen because
+/// interactive pop, and the shell hides that button on every pushed screen because
 /// the dock's leading seat is the back door. This probe hands the pop gestures
 /// a delegate that allows them whenever there is a frame to pop.
 ///

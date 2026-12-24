@@ -5,7 +5,7 @@ import UIKit
 /// how many are new, as Home's widget says it; the fourth reads Show balances
 /// while they are hidden. Require Face ID stands under them, iOS's own.
 ///
-/// **REGISTERED here, DELIVERED to the scene delegate (prd §377,
+/// **REGISTERED here, DELIVERED to the scene delegate (
 /// docs/gotchas.md).** A SwiftUI app is scene-based, so a tap on a running
 /// app arrives at `windowScene(_:performActionFor:)` and a cold launch's in
 /// `UIScene.ConnectionOptions.shortcutItem`; `CasberiSceneDelegate` takes

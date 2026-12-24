@@ -13,8 +13,8 @@ struct SubscriptionSheet: View {
     /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
     let id: String
-    /// What it costs: the Wallet's sheet says it; Settings' never does (prd
-    /// §1136 item 10), so it shows when it renews and where it is from.
+    /// What it costs: the Wallet's sheet says it; Settings' never does,
+    /// so it shows when it renews and where it is from.
     var showsMoney = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -150,8 +150,8 @@ struct SubscriptionSheet: View {
     }
 }
 
-/// TRACK A SUBSCRIPTION (the verb since §1117; made one tap,
-/// §1161; a list you can fill without a card). Day's tray in money:
+/// TRACK A SUBSCRIPTION (the verb; made one tap,
+/// a list you can fill without a card). Day's tray in money:
 /// rows over a search field at the bottom.
 ///   1. FROM YOUR CARDS — charges that look like a plan and are not tracked
 ///      yet (`SubscriptionsReading.suggestions`). A tap tracks one.

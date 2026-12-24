@@ -12,7 +12,7 @@ import CoreGraphics
 /// picks a figure is one sentence — **a mark packs, a word tiles**: a cell
 /// with a mark of its own on ONE scale becomes a circle whose area IS its
 /// share and whose mark IS the label (the Watch honeycomb, App Library); a
-/// cell that is a word, or whose amounts are not on one scale (§688's devnet
+/// cell that is a word, or whose amounts are not on one scale (devnet
 /// holdings), keeps the table.
 ///
 /// **What the layout promises, each guarded in `scripts/circle-pack-selftest.sh`:**
@@ -28,7 +28,7 @@ import CoreGraphics
 ///     them and the whole cluster is centred in the box.
 ///   · DETERMINISTIC AND IN INPUT ORDER. The same shares in the same box give
 ///     the same circles, returned at the caller's indices — the caller's
-///     identities key the view (§501's travel), so an output that re-sorted
+///     identities key the view (the marks' travel), so an output that re-sorted
 ///     would move the wrong mark.
 ///
 /// **Placement is a greedy compact packing**, not d3's front chain: circles are

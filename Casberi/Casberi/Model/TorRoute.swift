@@ -194,7 +194,7 @@ enum TorRoute {
 }
 
 /// When a host was last reached directly after Tor refused it, so the move
-/// that used it can say "not through Tor" (prd §1495's one fallback).
+/// that used it can say "not through Tor" (the one fallback).
 final class TorFallback: @unchecked Sendable {
     static let shared = TorFallback()
     private let lock = NSLock()

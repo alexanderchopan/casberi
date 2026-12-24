@@ -5,7 +5,7 @@ import Observation
 /// red figure was every flagged transfer ever, so it only grew. Opening one,
 /// or holding it for Mark as seen, keeps its id here; the door counts what
 /// is left, and a seen one leaves the page for the Seen row at its foot
-/// (over §1587's grey row). On this device only.
+/// (over the grey row). On this device only.
 @MainActor @Observable
 final class ThreatsSeen {
     static let shared = ThreatsSeen()

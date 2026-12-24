@@ -58,7 +58,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCES = [ROOT / "Casberi" / "Casberi", ROOT / "Casberi" / "Shared"]
 
 # `dsNavSheet` joined the list on 2026-09-01, and it is a SPELLING fix rather
-# than a widening: prd §560's nav-sheet family is `dsPageSheet()` plus a corner
+# than a widening: the nav-sheet family is `dsPageSheet()` plus a corner
 # (see `DSNavSheet.swift` — `dsNavSheet()` calls `dsPageSheet()` on its first
 # line), so a view wearing it is sized exactly as it was before. Four registered
 # files migrated to the new helper in that pass and this audit failed all four
@@ -270,7 +270,7 @@ struct Page: View {
     }
 }
 """
-# prd §560's nav-sheet family. It is `dsPageSheet()` plus a corner, so a view
+# The nav-sheet family. It is `dsPageSheet()` plus a corner, so a view
 # wearing it IS sized — and this fixture is what stops the next reader
 # "tidying" the helper back out of MAC_SIZING and failing four correct files.
 NAV_SHEET_OK = """

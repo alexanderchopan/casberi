@@ -9,8 +9,8 @@ style stops being itself.
 This is the CHEAP INSTRUMENT, not a fix and not a gate. It prints every
 middle-tier site with the text it sets and the shape of the file it sits in, so
 a sweep can be judged site by site instead of run blind. Several of these rungs
-are SETTLED — §551 measured `stat24` for the room chassis, §451 made a head
-card's lead a note at `heading24`, §560 settled `DSSheetHead` at `heading40`
+are SETTLED — `stat24` was measured for the room chassis, a ruling made a head
+card's lead a note at `heading24`, a ruling settled `DSSheetHead` at `heading40`
 and the receipt's party at `heading24` — so a blanket edit would reverse
 rulings that have measurements behind them. The census exists to tell those
 apart from the sites nobody ever ruled on.
@@ -22,7 +22,7 @@ Usage:
 
 **`--flat` is the mode that found something.** The middle tier turned out to be
 mostly SETTLED — 26 of the 114 are a room head card's lead at `heading24`,
-which §451 ruled deliberately — so "delete the middle tier" would have reversed
+which was ruled deliberately — so "delete the middle tier" would have reversed
 rulings rather than found faults. What is a real fault is a surface with no
 crown AT ALL: everything in the bottom two tiers, so nothing on it is the
 subject. `NetworkReachScreen` was the sharpest case — the app's
@@ -30,7 +30,7 @@ central privacy claim set at `subhead15`, above a list of sixty services each
 of whose NAME was drawn larger than the claim.
 
 Most flat surfaces are correctly flat and the tool does not pretend otherwise:
-a ROW is quiet ground by design (`ShapedRows`), a connect screen is §190 slabs,
+a ROW is quiet ground by design (`ShapedRows`), a connect screen is slabs,
 and a directory is a list. Read the output, do not sweep it.
 """
 import re

@@ -182,7 +182,7 @@ enum ProbeHooks {
         // it never reads or logs a secret's value. The before/after pair is
         // the check that the migration actually re-writes old items, which is
         // invisible otherwise since a wrongly-stored key works perfectly.
-        // Since prd §1162 a pasted key SYNCS, so the pass is "every item
+        // A pasted key now SYNCS, so the pass is "every item
         // where its rule puts it" (`misplaced == 0`), and both migrations run.
         Hook(key: "keychainProbe") { _, _ in
             let before = TokenVault.policyCensus()
@@ -630,7 +630,7 @@ enum ProbeHooks {
         // `-privacyPoolsRoomProbe` and `-railgunRoomProbe` are deleted with
         // their heads.
         // Safe's reading (2026-08-11) — its subject is mostly `SafeBridge`'s
-        // own tracking state. No head draws it since prd §1738; `SafeAsk`
+        // own tracking state. No head draws it now; `SafeAsk`
         // still reads the composition, which is what this logs. Pair with
         // `-approvalProbe`/`-safeProbe` to land a pending queue first.
         Hook(key: "safeRoomProbe") { _, context in
@@ -858,12 +858,12 @@ enum ProbeHooks {
             }
         },
         // `-walletbeatSheetProbe YES` — which anatomy each landed row's sheet draws, and
-        // whether the facts behind it are actually there (prd §419 amendment).
+        // whether the facts behind it are actually there.
         //
         // It exists because a sheet falling back to the GENERIC anatomy looks like a
         // deliberate design rather than a bug: a title, a link and some tags is a
         // perfectly plausible screen. The two ways it happens are a ref namespace that
-        // stopped matching (§311's silent-quiet class) and an incident whose facts were
+        // stopped matching (the silent-quiet class) and an incident whose facts were
         // never recorded, and only the second is visible from the row itself.
         Hook(key: "walletbeatSheetProbe") { _, context in
             let rows = ((try? context.fetch(FetchDescriptor<Thing>(
@@ -887,7 +887,7 @@ enum ProbeHooks {
                     }
                 case .revision:
                     if let (rev, attribute) = WalletbeatSheetSource.revisionAttribute(for: thing) {
-                        // The BEFORE is the §430 field and is printed apart from the
+                        // The BEFORE is the older field and is printed apart from the
                         // after: a row landed before it existed reads `before=none`,
                         // which is the honest state and not a parse failure.
                         detail = "\(rev.walletID).\(rev.attributeID) \(rev.before?.rawValue ?? "none")→\(rev.after.rawValue) named=\(attribute != nil)"
@@ -980,7 +980,7 @@ enum ProbeHooks {
         // It exists because a sheet falling back to the GENERIC anatomy looks like a
         // deliberate design rather than a bug: a title, a link and some tags is a
         // perfectly plausible screen. The two ways it happens are a ref namespace that
-        // stopped matching (§311's silent-quiet class) and a milestone whose facts were
+        // stopped matching (the silent-quiet class) and a milestone whose facts were
         // never recorded, and only the second is visible from the row itself.
         Hook(key: "l2beatSheetProbe") { _, context in
             let rows = ((try? context.fetch(FetchDescriptor<Thing>(
@@ -1377,8 +1377,8 @@ enum ProbeHooks {
                 }
             }
         },
-        // `-ensFollow "<name[,name]>"` — follow each name headlessly (prd
-        // §534), NSLogging the outcome word per name (followed / adopted —
+        // `-ensFollow "<name[,name]>"` — follow each name headlessly,
+        // NSLogging the outcome word per name (followed / adopted —
         // the wallet already had this row / already / invalid), then runs one
         // sync so the standing is readable in the same launch.
         Hook(key: "ensFollow") { spec, context in
@@ -1485,8 +1485,8 @@ enum ProbeHooks {
                 NSLog("Wallet probe: %@ new", n.map(String.init) ?? "FAILED")
             }
         },
-        // `-seedBalanceHistory "<usd,usd,…>"` writes Home's balance line (prd
-        // §2048), which is otherwise recorded 4h apart from the live figure:
+        // `-seedBalanceHistory "<usd,usd,…>"` writes Home's balance line,
+        // which is otherwise recorded 4h apart from the live figure:
         // 4h spacing, the newest 5 minutes back, as `-seedWalletHistory`
         // does and for its reasons. Through `ScratchDefaults`, so it lands
         // in the demo's store too.
@@ -1512,7 +1512,7 @@ enum ProbeHooks {
         //
         // The address selector (2026-07-21) is what makes the COMBINED line
         // testable: `combinedValueSamples` only starts once EVERY watched
-        // wallet has a sample, so a two-wallet stack (prd §155's banded hero)
+        // wallet has a sample, so a two-wallet stack (the banded hero)
         // needs two seeded lines, one per launch.
         //
         // Each sample also carries a holdings snapshot so the attribution
@@ -1643,8 +1643,8 @@ enum ProbeHooks {
                 }
             }
         },
-        // `-nftOriginProbe YES|"<network>|<hash>"` — the NFT-origin rule (prd
-        // §481), which decides whether an NFT arriving at a watched wallet
+        // `-nftOriginProbe YES|"<network>|<hash>"` — the NFT-origin rule,
+        // which decides whether an NFT arriving at a watched wallet
         // becomes a row. One NSLog per fact (the `-todayProbe` truncation
         // lesson).
         //
@@ -1947,7 +1947,7 @@ enum ProbeHooks {
         },
         // `-web3bioProbe <name|0x…>` — every record web3.bio holds for one
         // query: platform, identity, the record's OWN address, and
-        // for an address the two verdicts §599 needs — whether the record
+        // for an address the two verdicts the address book needs — whether the record
         // names this address at all (web3.bio's graph joins others in) and
         // whether the forward query comes back to it. An empty answer is the
         // ordinary one; the lines say which silence it is.
@@ -2214,7 +2214,7 @@ enum ProbeHooks {
                 }
             }
         },
-        // (`-connectionsProbe` is deleted with `AddressConnections`, prd §1041:
+        // (`-connectionsProbe` is deleted with `AddressConnections`:
         // the connections reading lost its last surface with the Accounts tile.)
         // `-userOpProbe YES` — who actually paid (2026-08-03). Walks
         // the wallet's recent outgoing transactions, re-reads each receipt and
@@ -2349,7 +2349,7 @@ enum ProbeHooks {
         // puts the account there with the recovery key an owner; `outside`
         // adds the co-signer `-coSignerOffOwner` (never asked to sign) at one
         // key; `adapter` moves the account onto Safe's 7579 adapter (where
-        // every account opened since §1447 is); `on` requires it (threshold
+        // every account opened since the two-keys change is); `on` requires it (threshold
         // 2, this phone alone); `off` turns
         // it off with this phone's key and the recovery key; `send` sends 1
         // wei to itself on Face ID alone. `all` runs recovery to send,
@@ -2655,7 +2655,7 @@ enum ProbeHooks {
             }
         },
         // `-publishAdapterProbe <network>` — Safe's 7579 adapter onto a network
-        // that lacks it, from Rhinestone's own Ethereum transaction (prd §1447
+        // that lacks it, from Rhinestone's own Ethereum transaction (the two-keys ruling,
         // item 18). Simulated unless `-adapterThrowaway` names this account.
         Hook(key: "publishAdapterProbe") { raw, _ in
             Task { @MainActor in
@@ -2690,7 +2690,7 @@ enum ProbeHooks {
         // dollar from the account to itself with round-ups as set:
         // the change counted, or bought once the count reaches `RoundUps.buyAt`
         // (on the pools for a token on this network, Relay for one elsewhere,
-        // prd §1545). `-coSignWith` for a both-keys account. Throwaway only.
+        // a round-up buy). `-coSignWith` for a both-keys account. Throwaway only.
         Hook(key: "roundUpSendProbe") { raw, _ in
             Task { @MainActor in
                 func log(_ line: String) { NSLog("roundUpSend| %@", line) }
@@ -3111,7 +3111,7 @@ enum ProbeHooks {
                     }
                     switch await SafeSigner.prepare(seg: seg, safeTxHash: hash) {
                     case .success(let ready):
-                        // `fully=` is the field to read on a real Safe: §238
+                        // `fully=` is the field to read on a real Safe: an earlier pass
                         // measured 96 of 100 transactions as `multiSend`, so
                         // most rows here are batches, and `decoded=yes
                         // fully=no` is the shape of a batch this app can name
@@ -3134,8 +3134,8 @@ enum ProbeHooks {
                                   call.isDelegateCall ? " DELEGATECALL" : "",
                                   call.to, call.value, String(describing: call.reading))
                         }
-                        // What the sign block draws above the calls (prd
-                        // §1249): the simulation, one line per change, or the
+                        // What the sign block draws above the calls:
+                        // the simulation, one line per change, or the
                         // reason it was not simulated. UNMEASURED until a run
                         // on a real Safe prints `simulated`.
                         switch await SafeSimulator.simulate(chainId: ready.chainId, safe: ready.safeAddress,
@@ -3956,7 +3956,7 @@ enum ProbeHooks {
                 // and a refusal nobody can see is a refusal nobody fixes.
                 // WHICH CHAINS ARE ACTUALLY ASKED FOR — the
                 // effective set, off the same rule every ingest reads. A chain
-                // ON in the picker but absent here is the defect §827 fixed,
+                // ON in the picker but absent here is the defect that one chain rule fixed,
                 // and it is the first line to read when money is missing.
                 NSLog("Portfolio probe: chains asked = %@",
                       WalletChainStore.activeNetworkIDs().joined(separator: ", "))
@@ -3966,7 +3966,7 @@ enum ProbeHooks {
                 let unreadable = await WalletIngest.unreadableNetworks()
                 NSLog("Portfolio probe: followed but unreadable = %@",
                       unreadable.isEmpty ? "none" : unreadable.joined(separator: ", "))
-                // ANSWERED, PRICED NOTHING — the failure §827's
+                // ANSWERED, PRICED NOTHING — the failure the chain rule's
                 // line could not see. Read AFTER the pass below would be
                 // fresher; this is the last pass's finding, stated first so
                 // it is never missed.
@@ -4019,8 +4019,8 @@ enum ProbeHooks {
                 for line in read.doc { NSLog("Portfolio probe doc: %@", line) }
             }
         },
-        // `-defillamaProbe <address>` walks the DeFiLlama price backstop (prd
-        // §115) end-to-end for one wallet: how many held tokens Alchemy leaves
+        // `-defillamaProbe <address>` walks the DeFiLlama price backstop
+        // end-to-end for one wallet: how many held tokens Alchemy leaves
         // unpriced, and how many the keyless `coins.llama.fi` fill then rescues
         // (with each price + confidence, and which fell under the floor). The
         // count alone can't tell "Alchemy priced everything" from "the backstop
@@ -4381,7 +4381,7 @@ enum ProbeHooks {
                 // draws the earlier copy and, for a token, the things that
                 // name it. Reported here as a diagnostic count only.
                 let near = RelatedThings.neighbours(of: subject, in: all)
-                NSLog("relatedProbe: neighbours=%d (diagnostic — not drawn since §632)", near.count)
+                NSLog("relatedProbe: neighbours=%d (diagnostic — not drawn any more)", near.count)
             }
         },
         // `-linksProbe "<title prefix>"` — what the thing sheet's "Points at
@@ -4599,8 +4599,8 @@ enum ProbeHooks {
         // Takes an optional SOURCE (`-topicMapProbe Instagram`) since 2026-07-31
         // — the same treemap now maps an Instagram export's own captions and
         // comments ("What you write about"), whose terms come off `content` at
-        // import with no OCR to wait for. Bare `YES` means Obsidian since prd
-        // §832, when Photos and Files lost their maps to the newest-thing lead.
+        // import with no OCR to wait for. Bare `YES` means Obsidian since
+        // Photos and Files lost their maps to the newest-thing lead.
         Hook(key: "topicMapProbe") { spec, context in
             let source = (spec == "YES" || spec.isEmpty) ? "Obsidian" : spec
             Task { @MainActor in
@@ -4614,7 +4614,7 @@ enum ProbeHooks {
                 // it filtered a room of `.note` posts down to `.screenshot`,
                 // found nothing, and reported "no card" on every run — the one
                 // headless view of this card was blind for X from the day the
-                // seat shipped, and blind for TikTok and Files too once §309
+                // seat shipped, and blind for TikTok and Files too once the other import rooms
                 // gave the map a kind SET. Deliberately wide: the map narrows
                 // by kind and tag itself, so handing it the room is right and
                 // guessing its membership here is what broke.
@@ -4642,7 +4642,7 @@ enum ProbeHooks {
         // named. This is the check the delight pass needed and nothing else
         // could make: each card is individually easy to reason about, and the
         // bug that actually happens is one card silently owning the slot
-        // another was built for (the §219 social roster spent weeks that way,
+        // another was built for (the social roster spent weeks that way,
         // beaten by a heatmap nobody thought to rank against it). The ORDER
         // lives in `FeedScreen.shapedSections` — this mirrors it, so a change
         // there means a change here.
@@ -5024,7 +5024,7 @@ enum ProbeHooks {
                       row.noFeed ? "YES" : "NO",
                       FeedFreshness.trouble(for: row.url) ?? "-")
             }
-            // What each READING ROOM would say about its own feeds (prd §455,
+            // What each READING ROOM would say about its own feeds (
             // 2026-08-23) — the line the room draws, above its head.
             //
             // Reported per room rather than left to be inferred from the
@@ -5188,7 +5188,7 @@ enum ProbeHooks {
     ///
     /// The ORDER below mirrors `FeedScreen.shapedSections`; a card added
     /// there needs a `note(...)` here, or this reports "leads with NOTHING"
-    /// about a room that leads with a card (the §219 failure inverted).
+    /// about a room that leads with a card (the usual failure inverted).
     @MainActor
     /// Returns the leader's name (nil when the room leads with rows only) so
     /// `DemoCensus` can judge every room the demo furnishes through the SAME
@@ -5209,12 +5209,12 @@ enum ProbeHooks {
 
         // 1. the PER-SOURCE heads — each claims exactly one room, and
         // together they outrank everything below (`FeedScreen`'s own
-        // `sourceHead`, 2026-08-04 prd §298; the runway 2026-08-03 prd
-        // §296). Mirrored here the day each landed: this probe's whole
+        // `sourceHead`, 2026-08-04; the runway,
+        // 2026-08-03). Mirrored here the day each landed: this probe's whole
         // job is naming what really leads a room, and a card added to
         // `shapedSections` without a line here would make the probe
         // confidently report "leads with NOTHING" about a room that
-        // leads with a card — the §219 failure inverted, which is the
+        // leads with a card — the usual failure inverted, which is the
         // one this probe exists to stop.
         //
         // They share rank 1 because they cannot compete: a room is
@@ -5229,7 +5229,7 @@ enum ProbeHooks {
         // is global, so an ungated `compose` answers for EVERY room.
         // Without the gate, `-roomInsightProbe Photos` on a device with
         // Stripe connected reported the Photos room as leading with
-        // `stripeHead` — the §219 failure this probe exists to catch,
+        // `stripeHead` — the failure this probe exists to catch,
         // committed by the probe itself. (The runway line shipped with
         // that hole on 2026-08-03 and is fixed here too.)
         note("stripeHead", source == "Stripe"
@@ -5241,7 +5241,7 @@ enum ProbeHooks {
         // 2026-09-01 — exactly the drift this hook's own header warns
         // against, found by adding the second one: this probe would
         // have reported "leads with NOTHING" about a Polar room that
-        // leads with a card, which is the §219 failure inverted and
+        // leads with a card, which is the usual failure inverted and
         // the one thing this probe exists to stop. Both read `things`
         // the way `cursorHead` does — the deadlines and the payments
         // ARE the subject — so each `compose` would already answer nil
@@ -5293,13 +5293,13 @@ enum ProbeHooks {
              : nil)
         // `cursorHead`, `radicleHead`, `appleWallet` and `appStoreConnect` are
         // deleted with their models (2026-10-01): no view had drawn them since
-        // §749/§751, and those rooms lead with their newest thing.
+        // rows went bare again, and those rooms lead with their newest thing.
         // `instagramHead` is deleted with its model: the Instagram
-        // room leads with its newest thing and never had a drawn head since §751.
+        // room leads with its newest thing and never had a drawn head since the text heads took the cover.
         // The journal and agent heads are DELETED:
         // those rooms lead with their newest entry or conversation.
         // 2. the anniversary — the two journals' entries (Snapchat's
-        // memories left in §832). It OUTRANKS every head above in
+        // memories have since left). It OUTRANKS every head above in
         // `shapedSections`, so it is printed after them and the `leader`
         // below still names the right winner only because every head above
         // answers nil for these rooms.

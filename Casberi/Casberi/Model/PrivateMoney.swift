@@ -39,8 +39,7 @@ enum PrivateMoney {
         let tx: String
         let at: Date
         var status: Status
-        /// The private root whose account holds it (`PrivateRoot.id`, prd
-        /// §1562); nil for the device-only account notes were made in before.
+        /// The private root whose account holds it (`PrivateRoot.id`); nil for the device-only account notes were made in before.
         var root: String? = nil
         /// The yield pool's share token the note holds: then
         /// `amount` is SHARES at `decimals` (18), and what it is worth in
@@ -253,7 +252,7 @@ enum PrivateMoney {
     /// A deposit Wallet › Needs you shows: one 0xBow's ASP did not approve
     /// (or wants a proof of), red, whose act is Take it back — the ragequit,
     /// a public exit to the address it came from. **A deposit still being
-    /// checked asks nothing of you (amends §1561):** it stays in
+    /// checked asks nothing of you:** it stays in
     /// Holdings › Private with its steps, Take it back on its steps sheet,
     /// and is never an ask.
     struct Ask: Equatable, Identifiable {

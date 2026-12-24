@@ -10,7 +10,7 @@ import SwiftData
 // that answers those five questions for 105 chains and publishes its own Stage 0/1/2 ladder
 // over the answers.
 //
-// TWO HALVES, SPLIT ALONG §216. Risk assessments are a STATE — a chain's standing does not
+// TWO HALVES, SPLIT ALONG STATE AND EVENT. Risk assessments are a STATE — a chain's standing does not
 // change by the hour — so they ride a window and update in place. Milestones are EVENTS, so
 // they land as things stamped with the day they happened and are never windowed away.
 //
@@ -24,7 +24,7 @@ import SwiftData
 /// askable, and filterable — rather than being a setting only its own screen can see.
 enum L2beatWatch {
 	// Forwarded, never re-spelled: `L2beatIdentity` is the one grammar, and the pure sheet
-	// half reads it too. Two spellings of a ref prefix in two files is precisely §311, where
+	// half reads it too. Two spellings of a ref prefix in two files is precisely the bug where
 	// a bridge stamped `privacypools:dep:` and a room head matched `privacypools:deposit:`
 	// — the room went quiet rather than breaking.
 	static let source = L2beatIdentity.source
@@ -49,7 +49,7 @@ enum L2beatWatch {
 
 	/// Whether the seat is ON, independent of whether any chain is watched.
 	///
-	/// TWO TIERS OVER ONE SEAT, §421's shape: FOLLOWING is free and gets you L2BEAT's
+	/// TWO TIERS OVER ONE SEAT: FOLLOWING is free and gets you L2BEAT's
 	/// recorded INCIDENTS, for every chain they cover — that is what the registry is, and
 	/// gating it behind naming a chain first would make the ecosystem feed reachable only by
 	/// someone who already knew which chain to ask about. WATCHING a chain is the upgrade: it
@@ -218,7 +218,7 @@ enum L2beatState {
 	}
 
 	/// Forget only the chains named. Used by the demo teardown, which must not take a dev
-	/// install's real watches with it (prd §401's by-name rule).
+	/// install's real watches with it (the by-name rule).
 	static func forgetDemo(_ ids: [String]) {
 		var map = projects()
 		for id in ids { map.removeValue(forKey: id) }
@@ -511,7 +511,7 @@ enum L2beatIngest {
 
 	/// The title a revision row wears.
 	///
-	/// §303's clamp ruling: `titleLine` cuts at 80 characters, so what matters LEADS. For a
+	/// The clamp ruling: `titleLine` cuts at 80 characters, so what matters LEADS. For a
 	/// stage move that is the stage, because "Base reached Stage 1" is the whole story and a
 	/// trailing rung is exactly what the clamp eats.
 	static func revisionTitle(project: L2beatProject, change: L2beatChange) -> String {
@@ -543,7 +543,7 @@ enum L2beatIngest {
 			title: IngestSupport.titleLine(revisionTitle(project: project, change: change)),
 			content: project.pageURL?.absoluteString ?? "",
 			source: source,
-			// Stamped NOW, deliberately, and this diverges from §419 on purpose: Walletbeat
+			// Stamped NOW, deliberately, and this diverges from the Walletbeat ruling on purpose: Walletbeat
 			// publishes a `lastUpdated` for each entry, so a revision there could be dated to
 			// the day THEY revised it. L2BEAT's summary carries no such field — it says what
 			// is true, not when it became true — so the only honest stamp is when we noticed,
@@ -596,7 +596,7 @@ enum L2beatIngest {
 
 	/// The chain LEADS every milestone title.
 	///
-	/// §303's clamp ruling again, and here it is the difference between a usable feed and an
+	/// The clamp ruling again, and here it is the difference between a usable feed and an
 	/// unusable one: L2BEAT writes milestone titles for a page that already says which chain
 	/// you are looking at, so "Nitro upgrade" and "Stage 1 achieved" carry no subject at all.
 	/// In a mixed feed of 105 chains a subject-less title is unreadable, and a trailing chain

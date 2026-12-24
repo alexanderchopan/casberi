@@ -114,7 +114,7 @@ enum ZkMoneyWire {
     /// manifest's `plainWithdrawalExecutor` for v6 and v6-sky. MEASURED over
     /// 14 days: the v6 portal paid DAI to its executor 186 times and to people
     /// 9 times; the executor then paid 175 addresses. So "DAI from a portal",
-    /// §1273's whole rule, named almost no withdrawal after September.
+    /// the whole rule, named almost no withdrawal after September.
     /// On Aztec V6 the DAI portal pays its `plainWithdrawalExecutor` and it
     /// pays the person (measured 2026-11-03: portal → `0x7c8c…` → person,
     /// 0.1 DAI to the FPC funder, a tip to the operation executor); the
@@ -541,7 +541,7 @@ enum ZkMoneyWire {
         let extraData: [UInt8]
     }
 
-    /// **THE RESOLVER IS THE ONE ENS NAMES, ASKED AT PAY TIME (prd §1750;
+    /// **THE RESOLVER IS THE ONE ENS NAMES, ASKED AT PAY TIME (
     /// zk.money, 2026-11-11: "yes ENS will be accurate").** A pin went
     /// stale in eight days and every tag stopped paying. ENS's
     /// registry is asked for zk.money's resolver before each lookup, and the

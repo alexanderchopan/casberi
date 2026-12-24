@@ -6,7 +6,7 @@ import Foundation
 /// SHA-256 here is pinned to the FIPS vectors before anything trusts it.
 ///
 /// **Why a Safe can take an Enclave key at all.** A Safe's `ecrecover` speaks
-/// secp256k1 and the Enclave speaks P-256, which is why §425's key is raw
+/// secp256k1 and the Enclave speaks P-256, which is why the co-signer key is raw
 /// scalar bytes in a Keychain item rather than hardware. Safe's passkey
 /// module closes that gap with a CONTRACT owner: a proxy deployed at an
 /// address derived from the public key, whose `isValidSignature` verifies a

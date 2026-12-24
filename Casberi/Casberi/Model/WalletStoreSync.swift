@@ -2,7 +2,7 @@ import Foundation
 
 /// The watch list's iCloud mirror (2026-08-13).
 ///
-/// **Why it exists.** §266 mirrored the address book and named this gap in the
+/// **Why it exists.** An earlier change mirrored the address book and named this gap in the
 /// same breath: `WalletStore.addresses` is equally the person's own data and
 /// did NOT mirror, so a second device received a wallet's NAME but not its
 /// WATCH. The result reads as a bug — your iPad shows "Mom" in the book, with

@@ -13,13 +13,13 @@ import Security
 /// widget, Spotlight, the embedding index and the agent all read the record,
 /// and the record no longer holds the words. A gate that only hid them in
 /// Casberi's own screens would leave them in iCloud, in search and in every
-/// answer — §83's fake status in the one place somebody trusted it.
+/// answer — fake status in the one place somebody trusted it.
 ///
 /// **The key lives in iCloud Keychain (the user's ruling, 2026-09-28), which
 /// is Apple's own design for its locked notes:** a locked note opens on each
 /// of your devices, and survives a new phone. It was the first Keychain
-/// item the app stored synchronizable; each one since is a reasoned exception to §277's
-/// device-only rule, recorded in `keychain-audit.py`'s `KNOWN_EXEMPT`: §277
+/// item the app stored synchronizable; each one since is a reasoned exception to the
+/// device-only rule, recorded in `keychain-audit.py`'s `KNOWN_EXEMPT`: that rule
 /// keeps a bridge's credential from leaving the device, and this key's whole
 /// job is to reach your other devices, end-to-end encrypted by iCloud
 /// Keychain as Apple Notes' own key is.

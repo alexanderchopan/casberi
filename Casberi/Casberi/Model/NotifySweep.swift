@@ -3,7 +3,7 @@ import SwiftData
 
 /// Reads the corpus and says what deserves a notification.
 ///
-/// **Why a sweep rather than a hook in every bridge.** Every event §306 names
+/// **Why a sweep rather than a hook in every bridge.** Every event the notification rules name
 /// already lands as a `Thing` — the bridges do that work and this feature adds
 /// nothing to it. So the classification lives in ONE file that reads what
 /// landed, rather than a call site scattered across eight bridges that each
@@ -23,7 +23,7 @@ enum NotifySweep {
     /// How far back a landed row may be and still be news. A background pass
     /// that has not run for two days must not announce two days of history at
     /// once — the alerts-are-news doctrine every bridge here already follows
-    /// (`SocialInbound.newsWindow`, Privacy Pools §228).
+    /// (`SocialInbound.newsWindow`, Privacy Pools).
     static let newsWindow: TimeInterval = 36 * 3600
 
     /// Everything worth telling someone about, given the corpus as it stands.
@@ -47,7 +47,7 @@ enum NotifySweep {
         var photos: [String: Data] = [:]
         let fresh = live.filter { $0.capturedAt > now.addingTimeInterval(-newsWindow) }
         // The wallet apps the person said they use. Derived from the
-        // corpus rather than passed in, and that is §419's design paying off:
+        // corpus rather than passed in, and that is the Walletbeat design paying off:
         // the Walletbeat watch IS a `Thing`, so the rows this sweep already
         // holds carry the whole list — no store to read, no parameter to thread
         // down from a caller, and nothing that can be out of date with what the
@@ -238,7 +238,7 @@ enum NotifySweep {
         //   alarming ones qualify. An approval deliberately does not notify: it
         //   is welcome news you will see the moment you open anything, it
         //   already rains in-app, and spending the right-hand slot on good news
-        //   is what §306 spent a ruling avoiding.
+        //   is what a whole ruling was spent avoiding.
         if ref.hasPrefix("asc:version:") {
             let state = ASCVersionState(rawValue: String(ref.split(separator: ":").last ?? ""))
             return state?.alarming == true ? .appRejected : nil
@@ -251,8 +251,8 @@ enum NotifySweep {
         //   vote (`aztec:vote:`) stays a row.
         if ref.hasPrefix("aztec:stake:"), ref.contains(":stopped:") { return .nodeDown }
         if ref.hasPrefix("aztec:exit:") { return .poolCleared }
-        //   An Aztec upgrade while money sits on the Rollup it leaves (prd
-        //   §1446): told once, at landing; the row lands only for
+        //   An Aztec upgrade while money sits on the Rollup it leaves:
+        // told once, at landing; the row lands only for
         //   someone with money in zk.money or their own Aztec account.
         if ref.hasPrefix("aztec:upgrade:") { return .networkUpgrade }
         //   A zFi order whose escrow can be taken back: money
@@ -351,7 +351,7 @@ enum NotifySweep {
         //   writing down because both card bridges land perfectly good rows
         //   that would fit `moneyIn`'s shape inverted (user's ruling,
         //   2026-08-05). Your bank and your card app already buzz you for
-        //   every tap, instantly and reliably. §306's whole discipline is that
+        //   every tap, instantly and reliably. The notifications ruling's whole discipline is that
         //   the right-hand slot is the only one this app owns, and spending it
         //   to repeat a notification you already get is not service — it is
         //   noise wearing our icon. The spends still land, still rank in the
@@ -366,11 +366,11 @@ enum NotifySweep {
         //   arrived — Refunded · Amazon · $12.00". That rule was written for
         //   wallet transfers, where money received really is news; a refund on
         //   your own card is the reversal of a purchase you already know about,
-        //   and §313's ruling that a charge never notifies covers its undoing
+        //   and the ruling that a charge never notifies covers its undoing
         //   for the same reason. So this bridge answers for ALL of its own
         //   rows and never falls through.
         if thing.source == AppleWalletBridge.sourceName {
-            // A recurring price that ROSE, and only that. §313's ruling holds
+            // A recurring price that ROSE, and only that. The ruling holds
             // and this is its one exception, for the reason the ruling gives:
             // your bank pushed you the charge minutes ago and pushed you
             // nothing about the delta. A subscription quietly costing more
@@ -420,7 +420,7 @@ enum NotifySweep {
             // which is not persisted on the thing — so nothing here can tell an
             // arrival from an alarm, and guessing from the title would be the
             // localized-string trap this file exists to avoid. A payout
-            // announced as good news when it FAILED is exactly the §83 fake
+            // announced as good news when it FAILED is exactly the fake
             // status, so neither fires until the shape carries a marker.
         }
         // — Work's "Needs you": a review, assignment or
@@ -441,7 +441,7 @@ enum NotifySweep {
     /// holds. A social row's avatar is remote and already hydrated; a
     /// screenshot's thumbnail is bytes we stored. Everything else declines, and
     /// `Notifications` falls to the source mark.
-    /// Rung 1 of §306's ladder, widened: every picture the row
+    /// Rung 1 of the attachment ladder, widened: every picture the row
     /// ALREADY HOLDS reaches the lock screen, not only the two fields the
     /// first cut read. The person who acted leads (a face over a cover), then
     /// stored bytes, then the row's own art by URL — the same URL the feed row

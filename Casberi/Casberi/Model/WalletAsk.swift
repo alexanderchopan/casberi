@@ -8,7 +8,7 @@ import SwiftData
 /// Also home of the away recap's wallet line: the value's change over the frozen
 /// away window, from the samples that bracket it.
 ///
-/// Stays inside §71/§77's frame — the number is these watched wallets' onchain
+/// Stays inside the frame — the number is these watched wallets' onchain
 /// value read on this iPhone, never a claim about the person's whole net worth,
 /// so the copy says "in your wallet" / "across your wallets", never "portfolio"
 /// or "net worth".

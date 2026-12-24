@@ -27,7 +27,7 @@ struct NoteTrashTray: View {
                         }
                     }
                 }
-                // The honesty line (§748's kept kind): where the notes are,
+                // The honesty line (the kind that is kept): where the notes are,
                 // for how long, and that another device does not have them.
                 DSFootnote(Text("Kept \(NoteTrashRules.keepDays) days, then gone."))
             }

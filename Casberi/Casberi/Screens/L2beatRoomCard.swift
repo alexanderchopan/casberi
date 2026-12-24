@@ -35,7 +35,7 @@ struct L2beatRoomCard: View {
 				}
 			}
 
-			// The label is the VERB the tier is missing (§421's ruling). Following alone, the
+			// The label is the VERB the tier is missing (Walletbeat's ruling). Following alone, the
 			// useful next act is naming the chains your money is actually on — "browse"
 			// describes the screen rather than the reason to open it, and this is the only
 			// door to that screen from inside the room.

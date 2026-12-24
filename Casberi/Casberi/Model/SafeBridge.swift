@@ -5,7 +5,7 @@ import SwiftData
 /// Safe (formerly Gnosis Safe) multisig support (2026-07-20, extended
 /// 2026-07-30) — three ways a watched wallet touches a Safe, all keyless
 /// against Safe's own Transaction Service, all riding `WalletIngest.refresh`
-/// exactly like approvals (no separate connect step, §207 "watching is
+/// exactly like approvals (no separate connect step, "watching is
 /// consent"):
 ///
 /// (1) The watched address IS a Safe — its pending queue lands as things
@@ -86,7 +86,7 @@ import SwiftData
 ///     outside-the-threshold shape the right-hand slot is reserved for; nor
 ///     does an executed or replaced outcome (5) — closure with nothing left
 ///     to act on, so it stays a feed row rather than a buzz.
-/// (8) Safe gets its OWN source and its own room head (2026-08-11, prd §349
+/// (8) Safe gets its OWN source and its own room head (2026-08-11,
 ///     amendment). It used to land under `source: "Wallet"` like Aave/Morpho/
 ///     Hyperliquid/Aerodrome — folded in as a sub-lens because it had no chip
 ///     of its own to fold. That premise no longer held: Peer/Privacy Pools/
@@ -151,7 +151,7 @@ enum SafeBridge {
     /// app itself links a queued or executed row to (`multisig_<safe>_<hash>`
     /// is Safe's own id shape for a multisig transaction). Until this pass a
     /// pending row had no door at all: the person read "your signature is
-    /// needed" and had nowhere to go and sign (§83's dead row). An executed
+    /// needed" and had nowhere to go and sign (a dead row). An executed
     /// outcome takes the same page rather than an explorer: the gateway row
     /// shape carries no on-chain `transactionHash` (`SafeGatewayShape.txRow`),
     /// and Safe's page states the outcome either way.
@@ -331,11 +331,11 @@ enum SafeBridge {
 
     /// The gateway answers the queue in two steps: a list that names each
     /// pending transaction, then one read per transaction for the decoded
-    /// call the batch reading needs (§652's `multiSend` is 96% of real Safe
+    /// call the batch reading needs (`multiSend` is 96% of real Safe
     /// traffic, and the list carries only `methodName`/`actionCount`).
     ///
     /// **A detail that does not answer fails the whole read, on purpose.** A
-    /// queue of four returned as three is §789's bug one layer down — a
+    /// queue of four returned as three is the refused-read bug one layer down — a
     /// refused read rendering as a smaller queue rather than as "we could not
     /// look". nil here means unreachable, and the room says so.
     private static func fetchPendingQueue(chain: Chain, address: String) async -> [[String: Any]]? {
@@ -390,7 +390,7 @@ enum SafeBridge {
         var fallbackHandler: String? = nil
         var implementation: String? = nil
         /// True on a snapshot that READ the two fields above. A snapshot
-        /// written before §1249 decodes them as nil, which is "not read", not
+        /// written before the loop closed decodes them as nil, which is "not read", not
         /// "none" — so a change is stated only between two snapshots that
         /// both read them, and the first pass after the update is silent.
         var extrasRead: Bool? = nil
@@ -496,14 +496,14 @@ enum SafeBridge {
 
     // MARK: - This phone's own keys as owners
 
-    /// This phone's signer addresses, lowercased: the §425 key's own, and the
+    /// This phone's signer addresses, lowercased: the co-signer key's own, and the
     /// Enclave key's signer contract where one has been read (the
     /// same address on every chain the factory reached, so one cached read
     /// names it, `SafeSigner.standing`'s rule). Reads `UserDefaults` only —
     /// never the Keychain — so it costs nothing and raises no prompt.
     ///
-    /// Until §1249 neither was ever an owner candidate: a Safe naming only
-    /// this phone (the co-signer §425 built) was invisible to the queue, and a
+    /// At first neither was ever an owner candidate: a Safe naming only
+    /// this phone (the co-signer) was invisible to the queue, and a
     /// Safe watched directly never said whose turn it was even when the
     /// phone was the owner it waited on.
     static func phoneOwners() -> [String] {
@@ -650,8 +650,7 @@ enum SafeBridge {
     }
 
     /// One detected Safe as its config snapshot last read it: who owns it,
-    /// how many must sign, and what can move it without a signature (prd
-    /// §1614, the Safe pick's box and "Without a signature"). Costs no
+    /// how many must sign, and what can move it without a signature (the Safe pick's box and "Without a signature"). Costs no
     /// network, the `knownModules` read with every field.
     struct KnownSafe: Equatable {
         let seg: String
@@ -687,7 +686,7 @@ enum SafeBridge {
     ///
     /// `guardAddr` has been read and diffed since 2026-07-30 and the standing
     /// fact was never exposed to any surface — `syncConfig` alerts on a
-    /// CHANGE and an alert scrolls away, which is the §292/§293 finding about
+    /// CHANGE and an alert scrolls away, which is the change-alert finding about
     /// modules and delegates, one field over.
     static func knownGuards() -> [SafeGuard] {
         let detected = (UserDefaults.standard.array(forKey: detectedKey) as? [String]) ?? []
@@ -1050,8 +1049,8 @@ enum SafeBridge {
     }
 
     /// "multiSend" → "multi send", "depositETH" → "deposit ETH" — an ABI
-    /// method's camelCase as words, through `WalletRowWords.method` (prd
-    /// splitting on every capital read "deposit e t h"). Purely
+    /// method's camelCase as words, through `WalletRowWords.method`
+    /// (splitting on every capital read "deposit e t h"). Purely
     /// cosmetic; never changes WHICH method is named, only how it reads.
     private static func humanize(_ method: String) -> String {
         WalletRowWords.method(method)
@@ -1110,7 +1109,7 @@ enum SafeBridge {
     }
 
     /// Reads every Safe this pass touches (watched directly, watched through
-    /// a signer, or — since prd §1249 — owned by one of this phone's keys)
+    /// a signer, or — now — owned by one of this phone's keys)
     /// and lands a thing for every newly seen pending `safeTxHash`, plus a
     /// config-change alert for any Safe whose owners, threshold, modules,
     /// guard, fallback handler or code drifted since last seen, plus
@@ -1133,7 +1132,7 @@ enum SafeBridge {
     /// One pass's running state, threaded through `syncSafe` so a Safe
     /// reached twice in one pass (watched directly AND through a watched
     /// owner, or on two of its owners) is checked once and never lands the
-    /// same ref twice. Until §1249 the second sighting read the same
+    /// same ref twice. At first the second sighting read the same
     /// `existing` snapshot as the first, so it could insert a duplicate row
     /// (found by reading, not measured).
     private struct Pass {
@@ -1240,7 +1239,7 @@ enum SafeBridge {
             // WHO is still outstanding, from the same `confirmations` the
             // counts above come from — `roster` is the one reader of that
             // array, so the head and the sheet cannot disagree about who
-            // has signed (§238's people rule, finally reaching the head).
+            // has signed (the people rule, finally reaching the head).
             let outstanding = roster(owners: owners, tx: tx, you: you)
                 .filter { !$0.signed }.map { $0.address.lowercased() }
             trackPending(ref: ref, seg: chain.seg, safeAddress: safeAddress,
@@ -1279,10 +1278,10 @@ enum SafeBridge {
     /// Lands every executed multisig transaction on the history's first page
     /// that the corpus does not hold yet, as the SAME closing row the
     /// loop-closer lands (`wallet:safeoutcome:<seg>:<hash>`, `landOutcome`),
-    /// dated by its EXECUTION, never by this pass (§790's rule: a row the
+    /// dated by its EXECUTION, never by this pass (the no-time rule: a row the
     /// parse cannot date is dropped by `SafeGatewayShape.history`).
     ///
-    /// Until §1249 the feed knew only what it had watched go pending, so a
+    /// At first the feed knew only what it had watched go pending, so a
     /// Safe first seen today, or a transaction proposed and executed between
     /// two foregrounds, had no history at all in the corpus.
     @MainActor
@@ -1318,7 +1317,7 @@ enum SafeBridge {
     /// confirmed real, read through the Client Gateway and landed exactly as
     /// the foreground does (`syncSafe`), so a signature waiting on you is a
     /// row — and, through the notify sweep that runs next, a notification —
-    /// while the app is closed. Before §1249 a Safe was read only on a
+    /// while the app is closed. At first a Safe was read only on a
     /// foreground, so "your signature is needed" reached the lock screen only
     /// after you had already opened the app.
     ///
@@ -1437,7 +1436,7 @@ enum SafeBridge {
     /// "Ready to execute" is its own face rather than a fraction (2026-08-17).
     /// `have >= required` means the threshold is MET: nobody's signature is
     /// pending and what it waits on is an execution, so "3 of 3 signatures
-    /// collected — waiting on others" was wrong twice in one line. §238 named
+    /// collected — waiting on others" was wrong twice in one line. An earlier ruling named
     /// this state for its delight toast and no row ever wore it.
     ///
     /// It also fixes a false alarm: `yourTurn` is `!hasSigned(you)` alone, so
@@ -1465,7 +1464,7 @@ enum SafeBridge {
             // there. The room head above this row learned the same lesson in
             // the same pass; both read `SafeRoom.Entry.isExecutable`, so
             // there is one answer rather than two that can disagree (the
-            // §349 finding: "the head one line above it said something
+            // earlier finding: "the head one line above it said something
             // else").
             if let blocked = entry.blockedBy {
                 let title = blocked == 1
@@ -1531,7 +1530,7 @@ enum SafeBridge {
         var nonce: Int?
         /// The owners who have NOT signed this yet, lowercased (2026-09-07).
         ///
-        /// §238 ruled this bridge is about PEOPLE — "who to go ask" is the
+        /// An earlier ruling says this bridge is about PEOPLE — "who to go ask" is the
         /// only thing a fraction cannot say — and `SafeQueueCard` has drawn
         /// the full lit/dim roster since that day. The ROOM HEAD could not,
         /// and said so in `SafeRoom.stateLabel`'s own doc: "this card holds
@@ -1741,7 +1740,7 @@ enum SafeBridge {
                 continue   // still live — leave tracked
             }
             // The gateway takes a bare `safeTxHash` as a transaction id
-            // (measured §789b), so this stays one read keyed on what we hold.
+            // (measured), so this stays one read keyed on what we hold.
             guard let root = SafeGatewayShape.txRow(
                     await SafeServiceGate.get("\(baseURL(chain))/transactions/\(hash)").json)
             else { continue }   // unreachable or throttled this pass — recheck next time
@@ -1805,7 +1804,7 @@ enum SafeBridge {
     @MainActor
     /// `requireExecuted: false` drops the `nonce > 0` spam filter, and there
     /// is exactly one caller allowed to ask for that: `SafeSigner`, about the
-    /// address THIS APP generated moments ago (prd §426 amendment). The filter
+    /// address THIS APP generated moments ago (an amendment). The filter
     /// exists because `/owners/{addr}/safes/` answers for any address ever
     /// named an owner and a decoy Safe is free to deploy — but a decoy has to
     /// be deployed naming an address that already exists, and a freshly
@@ -2056,8 +2055,7 @@ enum SafeBridge {
     /// already gives `.safe` (an already-signed item isn't yours to act on
     /// anymore). Absent (not just zero) for an address with nothing pending
     /// anywhere. The Wallet screen's live summary row.
-    /// What's pending for one address, and the door to it (2026-07-31, prd
-    /// §241). The count was always here; `queueURL` is `SafeBridge`'s own
+    /// What's pending for one address, and the door to it (2026-07-31). The count was always here; `queueURL` is `SafeBridge`'s own
     /// verified `safeAppURL(chain:safeAddress:)` — built since 2026-07-30 and,
     /// until now, never handed to the one surface that asks a person to go
     /// sign something.

@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHICH PRIVATE POCKET A TOKEN GOES TO, AND HOW MUCH MOVES (prd §1713
+/// **WHICH PRIVATE POCKET A TOKEN GOES TO, AND HOW MUCH MOVES (
 /// items 1 and 2).** Foundation-only, so `railgun-selftest.sh`
 /// compiles it whole and unmodified.
 ///

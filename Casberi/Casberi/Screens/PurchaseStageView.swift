@@ -51,7 +51,7 @@ struct PurchaseStageView: View {
         }
         // The amount is the hero — money moving is the module doctrine's own
         // standing exception, and the wallet's `price40` rung is where it
-        // belongs. A refund wears the confirm hue on §302's ruling that a gain
+        // belongs. A refund wears the confirm hue on the ruling that a gain
         // wears the colour whole; a purchase stays plain, because spending is
         // not a loss state and colouring it would editorialize.
         if let amount = reading.amount {
@@ -138,7 +138,7 @@ struct PurchaseStageView: View {
     }
 
     /// The price. (What it fell from went with Shopify, the one seat that
-    /// recorded a move, prd §1049.)
+    /// recorded a move.)
     @ViewBuilder private var priceBar: some View {
         Text(verbatim: reading.amount ?? "")
             .dsText(.heading24)

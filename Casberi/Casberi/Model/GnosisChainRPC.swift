@@ -4,7 +4,7 @@ import Foundation
 /// public hosts — first that answers wins.
 ///
 /// TWO callers: `SafeSigner`'s `getTransactionHash` cross-check on the `gno`
-/// rail (2026-09-07, prd §425 amendment) — that file's conduct guard requires
+/// rail (2026-09-07, an amendment) — that file's conduct guard requires
 /// every host it names to be Safe's own, so a chain read it borrows lives
 /// here, disclosed in `NetworkReach` under "Gnosis Chain" — and the Fileverse
 /// seat's portal log and block dates (`eth_getLogs` and
@@ -12,7 +12,7 @@ import Foundation
 /// documents".
 ///
 /// The hosts were measured for the Gnosis Pay seat (2026-07-26),
-/// which owned this reader until prd §1318 removed the seat. What that
+/// which owned this reader until the seat was removed. What that
 /// measurement found still holds for anyone adding a caller:
 /// `gnosis-rpc.publicnode.com` 403s and `rpc.ankr.com/gnosis` demands auth,
 /// hence this pair; both answered `eth_getLogs` and batched

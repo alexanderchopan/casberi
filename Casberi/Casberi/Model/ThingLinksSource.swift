@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// The `Thing`-reading half of the "points at this" shelf (2026-08-08,
-/// prd §335) — everything `ThingLinks` deliberately cannot see.
+/// ruled) — everything `ThingLinks` deliberately cannot see.
 ///
 /// Split for the reason `AddressConnectionsSource` and `ASCRoomSource` are:
 /// the judgement is pure and harness-tested, the fetching is not and cannot be.
@@ -132,7 +132,7 @@ enum ThingLinksSource {
     /// `postText` is the full post that `title`'s 80-char clamp cut, and
     /// `enrichedText` is where an imported archive keeps the words nothing
     /// draws — which for X is exactly where a 2019 post's expanded t.co link
-    /// lives, i.e. the case this edge exists to catch (prd §308's
+    /// lives, i.e. the case this edge exists to catch (
     /// `CrossSourceEcho.writtenAbout`).
     ///
     /// `summary` is excluded: it is display copy a bridge wrote (a Trello card

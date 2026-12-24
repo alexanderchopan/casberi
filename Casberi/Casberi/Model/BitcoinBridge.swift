@@ -351,7 +351,7 @@ enum BitcoinBridge {
     }
 
     /// The name a watched entry goes by in refs and defaults keys: an address
-    /// lowercased (every key §226 wrote), a wallet's key by its fingerprint —
+    /// lowercased (every key the single-address read wrote), a wallet's key by its fingerprint —
     /// an extended key is 100+ characters where no address passes 74, so the
     /// length decides without parsing (this is read per row per render).
     static func unitKey(_ watched: String) -> String {
@@ -375,7 +375,7 @@ enum BitcoinBridge {
     /// Below this, an amount reads in SATS instead of BTC (2026-07-27).
     ///
     /// Not decoration — the denomination is doing legibility work, which is
-    /// the §218 test for delight ("does structural work"). "0.00042 BTC"
+    /// the test for delight ("does structural work"). "0.00042 BTC"
     /// reads as nothing; "42,000 sats" reads as an amount. Above 0.01 the
     /// relationship inverts (100,000,000 sats is a wall of digits where
     /// "1 BTC" is a fact), so the switch is genuinely about which unit tells
@@ -538,7 +538,7 @@ enum BitcoinBridge {
 
     /// Lands — or reconciles — the halving row.
     ///
-    /// The ENSExpiry shape exactly (prd §168's forward-deadline chip): the
+    /// The ENSExpiry shape exactly (the forward-deadline chip): the
     /// ref is the TARGET HEIGHT, stable for the whole epoch, and `dueAt`
     /// carries the date structurally so the "What's coming up?" chip and the
     /// brief's what's-next module both pick it up with no new surface. The

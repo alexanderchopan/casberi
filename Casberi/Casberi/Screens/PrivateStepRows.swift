@@ -278,7 +278,7 @@ struct MoveStepCapsule: View {
         .animation(DS.Motion.standard, value: opened)
         .onChange(of: opened, initial: true) { _, on in chrome.slipHasPlus = on }
         .animation(DS.Motion.standard, value: steps.away.map { !rowSaysIt($0) } ?? false)
-        // **LANDED (amending §1806's toast):** the stamp, the
+        // **LANDED (amending the toast):** the stamp, the
         // hold, the tear. Under Move's sheet the slip is covered, so the
         // toast still says it there.
         .onChange(of: steps.away?.ok) { _, ok in

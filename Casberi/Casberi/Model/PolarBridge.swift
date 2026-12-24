@@ -61,13 +61,13 @@ import SwiftData
 /// **Read-only STRUCTURALLY, Stripe's/PostHog's grade — not Dodo's SCOPED
 /// box.** Polar's Organization Access Tokens carry real PER-RESOURCE scopes,
 /// and this bridge needs four: `refunds:read`, `subscriptions:read`,
-/// `orders:read` (added by §537, for the sales above), and
+/// `orders:read` (added for the sales above), and
 /// `organizations:read` (a nicety — see `validate`). A token minted with only
 /// those four physically cannot issue a refund, cancel a subscription, or
 /// create a product, whatever this file does.
 ///
 /// **`orders:read` is the one scope an ALREADY-CONNECTED token will not have,
-/// and that case must fail SOFT.** Every token minted before §537 was minted
+/// and that case must fail SOFT.** Every token minted before the sales scope was minted
 /// against a setup screen that asked for three scopes and said in as many
 /// words that individual payments never land. Polar answers a read outside a
 /// token's scope with a 403, so `PolarFetch.orders` returns nil there, exactly
@@ -628,7 +628,7 @@ enum PolarShape {
     // MARK: Sales
 
     /// The billing reasons that are an EVENT rather than a tally, and the
-    /// whole of the §537 amendment in one constant.
+    /// whole of the sales amendment in one constant.
     ///
     /// `subscription_cycle` — the monthly renewal — is deliberately absent,
     /// and is the only shape here that would genuinely be "a tally wearing a
@@ -653,7 +653,7 @@ enum PolarShape {
     /// themselves set. UNMEASURED against a live order: run `-polarProbe`.
     ///
     /// A zero-amount order is REFUSED. A free-tier `subscription_create` is a
-    /// signup, not a sale, and "Sold X · $0.00" is the §83 fake status —
+    /// signup, not a sale, and "Sold X · $0.00" is a fake status —
     /// stating a transaction that never moved money.
     static func order(_ row: [String: Any]) -> Shaped? {
         guard let id = row["id"] as? String, !id.isEmpty else { return nil }
@@ -667,7 +667,7 @@ enum PolarShape {
         let currency = (row["currency"] as? String) ?? ""
         guard !currency.isEmpty else { return nil }
 
-        // The PRODUCT leads and the amount trails, §303's clamp ruling: the
+        // The PRODUCT leads and the amount trails, the clamp ruling: the
         // discriminator between one sale and the next is which product sold,
         // so a long product name must never push the thing that varies past
         // `titleLine`'s 80-character cut. The amount is also stamped on
@@ -713,7 +713,7 @@ enum PolarShape {
         let product = row["product"] as? [String: Any]
         let name = (product?["name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         // The product is the object and the verb its qualifier (`TitleSeam`,
-        // §915); the price tail after it is `titleMoney`'s own seam.
+        // the one-seam rule); the price tail after it is `titleMoney`'s own seam.
         var title = name.map { TitleSeam.join($0, verb) } ?? verb
         // The price it was, where the row carries one: `amount` in
         // minor units, `currency`, and `recurring_interval` ("month"/"year")
@@ -797,7 +797,7 @@ enum PolarIngest {
         // Every read failing at once is "couldn't connect"; any one
         // succeeding means the key works and this pass has real news. Orders
         // counts here, but its nil is NEVER on its own a failure — a token
-        // minted before §537 has no `orders:read` and 403s forever while the
+        // minted before the sales scope has no `orders:read` and 403s forever while the
         // rest of the bridge works perfectly (see the type doc).
         guard refunds != nil || subs != nil || orders != nil else { return nil }
 
@@ -817,7 +817,7 @@ enum PolarIngest {
 
     /// One home for the sales ref shape — built here and matched in
     /// `refresh`'s first-sight test, so the producer and the consumer can
-    /// never drift the way §311's did (see `scripts/ref-shape-audit.py`).
+    /// never drift the way an earlier one did (see `scripts/ref-shape-audit.py`).
     static let orderRefPrefix = "polar:order:"
 
     /// How many past sales a FIRST sync brings back. Bounded because the walk
@@ -881,7 +881,7 @@ enum PolarIngest {
         // net that was never there, which is worse than having none. The
         // re-read is genuinely owed and comes back with the disputes rewrite:
         // `/v1/disputes/{id}` exists, on the endpoint this feature should have
-        // been reading all along (see the open ruling in §851).
+        // been reading all along (see the open ruling on that endpoint).
 
         for (dispute, refundID) in seenDisputes {
             let status = (dispute["status"] as? String) ?? ""
@@ -1053,7 +1053,7 @@ enum PolarIngest {
 
         // The SALES half. Reported separately from the count
         // because "0 sales" has four causes that render as one silence and
-        // only one is a bug: a token minted before §537 (no `orders:read`,
+        // only one is a bug: a token minted before the sales scope (no `orders:read`,
         // a 403 — BY FAR the likeliest, and the endpoint status is the only
         // place it is visible), a genuinely quiet account, an account whose
         // every order is a `subscription_cycle` renewal this deliberately
@@ -1061,7 +1061,7 @@ enum PolarIngest {
         // what separates the third from the fourth.
         let (ordersBody, ordersStatus) = await IngestSupport.getJSONBody(
             "\(PolarAccount.api)/orders/?limit=1", auth: "Bearer \(key)", headers: PolarAccount.versionHeader)
-        NSLog("[Casberi] polarProbe orders endpoint: HTTP %d (403 = token predates §537, re-mint with orders:read)", ordersStatus)
+        NSLog("[Casberi] polarProbe orders endpoint: HTTP %d (403 = token predates the sales scope, re-mint with orders:read)", ordersStatus)
         if ordersStatus != 200 {
             NSLog("[Casberi] polarProbe orders endpoint reason: %@",
                   PolarFetch.errorDetail(ordersBody) ?? "no reason field in the response body")

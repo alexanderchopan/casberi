@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi feed-reading self-test — the §455 pass over the reading rooms
+# Casberi feed-reading self-test — the pass over the reading rooms
 # (2026-08-23): the article you can actually read, the board that narrows its
 # own room, and the feed that says when it stopped answering.
 #
@@ -42,7 +42,7 @@ ARTICLE="Casberi/Casberi/Model/FeedArticleText.swift"
 BODY="Casberi/Casberi/Screens/ArticleBody.swift"
 CONTENT="Casberi/Casberi/Screens/ThingContent.swift"
 INSIGHT="Casberi/Casberi/Model/FeedInsight.swift"
-# The cover and the two post cards — §756's three readers of one answer.
+# The cover and the two post cards — the three readers of one answer.
 LEDE="Casberi/Casberi/Screens/FeedLedeCard.swift"
 ROWS="Casberi/Casberi/Screens/ShapedRows.swift"
 # FeedScreen is split across files. Checks read the room as ONE text,
@@ -155,14 +155,14 @@ for banned in URLSession NetworkLedger; do
 done
 
 # ── 3. The board is DELETED, and so is the scope it was the control for ────
-# §455 made a reading room's board a switcher: tap a publisher, the room
-# narrows to them. prd §723 deleted the board from every room, so the scope
+# A reading room's board was a switcher: tap a publisher, the room
+# narrows to them. The ranked-board cut deleted the board from every room, so the scope
 # lost its only control and went with it — `ReadingScope`, `roomScoped`,
 # `leaderboardPick`, `scopedBoard` and `LeaderboardHero` are all gone. These
 # are the checks that they STAY gone; a `readingScope` with no board to set it
-# is the dead control §83 bans, and a `roomScoped` that narrows nothing is a
+# is the dead control the honesty rule bans, and a `roomScoped` that narrows nothing is a
 # filter every room pays for and none uses.
-# prd §1085 brought the NAME back for a different control: `ReadingScope` is
+# The Reading tiles brought the NAME back for a different control: `ReadingScope` is
 # now the room's tiles (All · Highlights · Follow · Search), set by a tile tap,
 # so `readingScope` is no longer evidence of the board and left this list.
 for gone in 'FeedInsight.Leaderboard' 'LeaderboardHero' 'roomScoped'; do
@@ -190,15 +190,15 @@ grep -q 'let isRoom = source != "All"' "$FEED" \
 grep -q 'guard isRoom || Self.isCoverFresh(thing.capturedAt, away: AppVisit.away)' "$FEED" \
   || { echo "✗ a room's cover is gated on ledeMaxAge again — a room whose newest"; \
        echo "  item is a day old would draw no head at all"; exit 1; }
-# Since prd §1136i the post-fold floor is gone outright: it was Home's alone,
+# The post-fold floor is gone outright now: it was Home's alone,
 # and Home is Today. Whatever comes back must not reach a room.
 ! grep -q 'memo.groups.reduce(1, { $0 + $1.1.count }) < Self.ledeMinRows' "$FEED" \
   || { echo "✗ the post-fold ledeMinRows floor is back — a quiet"; \
        echo "  room would lose the cover this rule exists to give it"; exit 1; }
 # …and the anatomy veto is NOT freshness, so it still applies in both. It is
-# `coverDeclines` since prd §756 — `standsAlone` minus the posts — and it must
+# `coverDeclines` — `standsAlone` minus the posts — and it must
 # stay a separate question from `standsAlone`, which the run layout still asks
-# for every row. Since prd §763 a ROOM skips a declining row and covers the next
+# for every row. A ROOM skips a declining row and covers the next
 # one; the All feed still declines outright. The Notes room never declines:
 # its rows are whatever you pinned, and a room holding only a pinned
 # token pulse had no cover, so its tiles rose to the top of the screen.
@@ -207,7 +207,7 @@ grep -q 'if source != Pinboard.room, coverDeclines(thing) {' "$FEED" \
        echo "  card or a token pulse would draw twice, or the Notes room"; \
        echo "  declines its pinned pulse and its tiles rise to the top"; exit 1; }
 grep -A1 'if source != Pinboard.room, coverDeclines(thing) {' "$FEED" | grep -q 'guard isRoom else { return nil }' \
-  || { echo "✗ the All feed's cover reaches past a declining row (prd §763 ruled for"; \
+  || { echo "✗ the All feed's cover reaches past a declining row (ruled for"; \
        echo "  rooms) — an older card would sit above a newer consent card"; exit 1; }
 _veto=$(awk '/private func coverDeclines\(/{f=1} f{print} f&&/^    }$/{exit}' "$TMP/feed.nocomment")
 case "$_veto" in
@@ -226,14 +226,14 @@ grep -q '\.dsRoomHeadBlock()' "$TMP/lede.nocomment" \
   || { echo "✗ the cover draws the lead's count foot again"; exit 1; }
 # THE LADDER GROWS: the words, the lede and the cast shelf take the
 # rung the FIT names, and the fit is chosen by what fits the box — never by a
-# string's length (§766's reason, kept) and never a third rung (§762's ramp).
+# string's length (the lead well's reason, kept) and never a third rung (the named type ramp).
 grep -q 'dsText(underArt ? .heading24 : fit.statementRung)' "$TMP/lede.nocomment" \
   || { echo "✗ the cover's statement no longer takes the fit's rung, caption-fixed under art"; exit 1; }
 grep -q 'dsText(fit.ledeRung)' "$TMP/lede.nocomment" \
   || { echo "✗ the cover's lede no longer takes the fit's rung"; exit 1; }
 grep -q 'rows: fit.castRows' "$TMP/lede.nocomment" \
   || { echo "✗ the cast shelf no longer takes the fit's rows"; exit 1; }
-# Three rungs since prd §1734: a short thing alone in the box takes the screen
+# Three rungs now: a short thing alone in the box takes the screen
 # name's `heading34` (the poster tier), never larger.
 grep -q 'case .poster: .heading34' "$TMP/lede.nocomment" \
   && grep -q 'case .large: .heading28' "$TMP/lede.nocomment" \
@@ -241,14 +241,14 @@ grep -q 'case .poster: .heading34' "$TMP/lede.nocomment" \
   || { echo "✗ the fit's statement rung is not the three-rung switch on the tier"; exit 1; }
 grep -q 'tier == .regular ? 1 : 2' "$TMP/lede.nocomment" \
   || { echo "✗ the shelf's rows are not the tier's — mid and large both grow it"; exit 1; }
-# `heading28` (was `heading40` until prd §1006) is the LADDER's rung and lives only in the tier switch. `body20`
-# is the app's body rung and the §907 faces draw it on their own terms (a
+# `heading28` (formerly `heading40`) is the LADDER's rung and lives only in the tier switch. `body20`
+# is the app's body rung and the face-pass faces draw it on their own terms (a
 # cast's caption, the media scrim's line), so it is not fenced here.
 # Outside the switch exactly ONE line spells it: WORK B's state word,
 # a face's own statement at the large rung. A second is the ladder leaking.
 [ "$(grep -E 'heading28' "$TMP/lede.nocomment" | grep -vcE 'tier == |case \.large:')" -eq 1 ] \
   || { echo "✗ the large words rung is spelled outside the fit's tier switch more than the"; \
-       echo "  one place §908 allows (the state word) — the ladder is leaking"; exit 1; }
+       echo "  one place the face pass allows (the state word) — the ladder is leaking"; exit 1; }
 # The tiers are tried LARGE, then MID, then REGULAR, two spellings each for the
 # grown tiers: the ladder steps up before it steps down, a cover that must cut
 # content to keep the growth keeps the content instead, and a sentence that
@@ -263,7 +263,7 @@ tiers = re.findall(r"tier:\s*\.(large|mid|regular)", m.group(1))
 if tiers != ["large"] * 2 + ["mid"] * 2 + ["regular"] * 8:
     print("✗ the fit ladder is not two large, two mid, then eight regular:", tiers); sys.exit(1)
 PY2
-# EVERY COVER HOLDS THE BOX (reversing §772's give-way and §775). The
+# EVERY COVER HOLDS THE BOX (reversing the box's give-way, and the All feed cover's opt-out). The
 # frame's floor and ceiling are the same box, and nothing on the card or at its
 # mount can lower the floor: no `fillsLead`, no `holdsLead`, no `fillsTheBox`.
 # (2026-12-15) Notes' newest alone hugs its words: an opening, not a cover.
@@ -273,24 +273,24 @@ grep -q 'minHeight: hugs ? nil : box,' "$TMP/lede.nocomment" && grep -q 'maxHeig
 grep -vE 'minHeight: hugs \? nil : box,' "$TMP/lede.nocomment" | grep -qE 'minHeight: [^b]' \
   && { echo "✗ the cover's minHeight is decided by something other than the box"; exit 1; }
 grep -qE 'fillsLead|holdsLead|fillsTheBox|shortFit' "$TMP/lede.nocomment" "$TMP/feed.nocomment" \
-  && { echo "✗ a switch that lets a cover shrink is back (prd §904 deleted fillsLead,"; \
+  && { echo "✗ a switch that lets a cover shrink is back (the one-height ruling deleted fillsLead,"; \
        echo "  holdsLead, fillsTheBox and shortFit — one height, every room)"; exit 1; }
 grep -q 'leaderboard' "$TMP/feed.nocomment" \
   && { echo "✗ FeedScreen's code still mentions a leaderboard"; exit 1; }
-# THE SHAPED ROOMS COVER TOO. §723 reached only `bundledSections`;
+# THE SHAPED ROOMS COVER TOO. The board's removal reached only `bundledSections`;
 # music and the reading list route through `groupedSections` and kept a count
 # lede ("N songs today", "N saved this month") in the cover's slot.
 grep -qE '\b(ListeningLede|ReadingLede|listeningLedeSection|readingLedeSection)\b' "$TMP/feed.nocomment" \
   && { echo "✗ a count lede is back in a shaped room — the newest thing is its head"; exit 1; }
 # The generic room path (social, Reading, Media…); the reading list's own arm
 # left with its room (Bookmarks folded into Reading).
-# The PREFIX, not the closing paren: §959 gave the generic path a trailing
+# The PREFIX, not the closing paren: A later change gave the generic path a trailing
 # `scopeControl:` argument, and a guard pinned to `)` read that as the cover gone.
 [ "$(grep -c 'cover: heroShown ? nil : ledeThingID(in: days)' "$TMP/feed.nocomment")" -ge 1 ] \
   || { echo "✗ a headless room no longer covers its newest thing"; exit 1; }
 # The music rooms' own cover check is deleted with `musicSections`:
 # Apple Music and Spotify fold into Media, whose plain path covers its newest.
-# The picture-grid page (Photos', reachable from Library by §1418) leads with
+# The picture-grid page (Photos', reachable from Library by a tap) leads with
 # its newest thing, lifted out ABOVE the grid (`newestLead`). No grid declines
 # the cover any more.
 grep -qE 'cover: heroShown \|\| !(memoryTiles|tiles|photoTiles|imageTiles)\.isEmpty' "$FEED" \
@@ -298,7 +298,7 @@ grep -qE 'cover: heroShown \|\| !(memoryTiles|tiles|photoTiles|imageTiles)\.isEm
 [ "$(grep -c 'let (cover, uncovered) = newestLead(visible, heroShown: heroShown)' "$FEED")" -eq 1 ] \
   || { echo "✗ a picture-grid room no longer leads with its newest thing above the grid"; exit 1; }
 grep -q 'photoGridSection' "$FEED" \
-  && { echo "✗ a room draws one grid of every picture it holds again — the tiles stand under the rows' day headers since prd §910"; exit 1; }
+  && { echo "✗ a room draws one grid of every picture it holds again — the tiles stand under the rows' day headers now"; exit 1; }
 # THE DAY'S PICTURES TILE UNDER ITS HEADER. Five rooms pass their
 # tile test to `groupedSections`, which hands it to every `daySection`; the
 # section splits its own rows and draws the tiles between its header and its
@@ -331,7 +331,7 @@ grep -q 'LinearGradient(colors: \[.clear, .black.opacity(0.65)\]' "$ROWS" \
 # put the same card at two heights depending on the room.
 grep -q 'if let coverThing { Section { ledeListRow(coverThing) } }' "$FEED" \
   || { echo "✗ groupedSections no longer draws a shaped room's cover above the days"; exit 1; }
-# Home draws its cover through `homeLead` since prd §1136i (today's cover, else
+# Home draws its cover through `homeLead` (today's cover, else
 # the newest thing kept), still as the first Section above the day dividers.
 grep -q 'homeLead(homeCover, heroShown: heroShown)' "$FEED" && grep -q 'Section { ledeListRow(ledeThing, label: ' "$FEED" \
   || { echo "✗ the All feed no longer draws its cover above the first divider"; exit 1; }
@@ -348,8 +348,8 @@ grep -q 'let quiet = head?.quietLine != nil && Shape(source: source).carriesCove
 # gate that picks a head card — it is why a social room draws no topic map, no
 # mosaic, no distribution and no density grid — and it draws NOTHING itself, so
 # `heroShown` may not carry it. It did for a month: the faces were a card in the
-# feed when the term was written, left for the shell in §362 and for the
-# dock's own capsule in §753, and the term stayed. Every social room with two or
+# feed when the term was written, left for the shell in an earlier change and for the
+# dock's own capsule, and the term stayed. Every social room with two or
 # more accounts drew no head and no cover — an empty slot at the top of the one
 # room family whose newest thing is what you came for.
 #
@@ -357,11 +357,11 @@ grep -q 'let quiet = head?.quietLine != nil && Shape(source: source).carriesCove
 # present in the gates above it, so a file-wide grep would prove nothing.
 _hero=$(awk '/let heroShown = /{f=1} f{print} f&&/distribution != nil/{exit}' "$TMP/feed.nocomment")
 [ -n "$_hero" ] \
-  || { echo "✗ could not read heroShown's expression — the §755 check below would"; \
+  || { echo "✗ could not read heroShown's expression — the suppression-term check below would"; \
        echo "  pass on nothing."; exit 1; }
 case "$_hero" in
   *rosterAccounts*) echo "✗ heroShown counts rosterAccounts as a head again — the faces"; \
-       echo "  have not drawn in the feed since §362, so this suppresses the cover in"; \
+       echo "  have not drawn in the feed for a long while, so this suppresses the cover in"; \
        echo "  every social room and puts nothing in its place."; exit 1;;
 esac
 # A text anniversary must draw words (the journal rooms that could lead with one

@@ -479,7 +479,7 @@ mutate() {
   # SURVIVED branch was skipped, and the function returned 0: a mutation that
   # never ran, counted as CAUGHT. Two mutations sat in exactly that state
   # after the polarity fix, and the run still printed "11 mutations caught".
-  # The third shape of the §627 class: the detector fired and nobody listened.
+  # The third shape of the passing-mutation class: the detector fired and nobody listened.
   python3 - "$DIGEST" "$dir/digest.swift" "$from" "$to" <<'PY' || { echo "  ✗ STALE MUTATION (anchor not found, nothing tested): $label"; return 1; }
 import sys
 src, dst, a, b = sys.argv[1:5]

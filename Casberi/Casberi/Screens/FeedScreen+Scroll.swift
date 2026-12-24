@@ -730,8 +730,8 @@ extension FeedScreen {
         let first = leading.map { NeedsYouWords.name($0.title) }
         let yours = wallet ? YourAccountDemo.shownAddress : nil
         let pending = yours.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
-        // Before anything has moved the Wallet's own row says it (prd
-        // §1839): one row for your account on the whole of Activity.
+        // Before anything has moved the Wallet's own row says it:
+        // one row for your account on the whole of Activity.
         let walletCarries = quietActivity && money.isEmpty
         // Your own account, found in iCloud Keychain, comes before anything
         // the one made here wants.
@@ -800,8 +800,8 @@ extension FeedScreen {
                     }
                 }
                 if !waiting.isEmpty {
-                    // What waits on you opens the thing, the whole row (prd
-                    // §1840): the review, the failed run, the reply.
+                    // What waits on you opens the thing, the whole row:
+                    // the review, the failed run, the reply.
                     daySection("", waiting, nextEventID: nil, dated: false, headed: false, inFeed: true)
                 }
             }
@@ -903,7 +903,7 @@ extension FeedScreen {
         .listRowSeparator(.hidden)
     }
 
-    /// **MONEY, BY THE SAME RULE (amending §1807's latest
+    /// **MONEY, BY THE SAME RULE (amending the latest
     /// three).** Each money app's newest move, as every category reads; the
     /// word opens all of it, the Wallet's Money page.
     @ViewBuilder
@@ -951,10 +951,10 @@ extension FeedScreen {
         let word = homeHeadShown ? String(localized: "Latest") : String(localized: "Wallet")
         let back = homeHeadShown ? Self.homeWalletName : word
         let shown = fresh.isEmpty ? Array(moves.prefix(1)) : fresh
-        // **WITH NO FEED THE WALLET'S HISTORY FILLS THE PANEL (prd §1864,
+        // **WITH NO FEED THE WALLET'S HISTORY FILLS THE PANEL (as ruled,
         // user: "how do we make it so it's not so empty").** Its latest
         // moves, seen or not, whichever app made them; one row per app left
-        // a single wallet with one row over a black page (§1858's three).
+        // a single wallet with one row over a black page.
         let latest = landed.sorted { $0.capturedAt > $1.capturedAt }.prefix(Self.homeFeedlessMoves)
         let onHome = homeFeedless ? Array(latest) : Array(shown.prefix(1))
         if !homeHeadShown || homeFeedless {
@@ -1107,7 +1107,7 @@ extension FeedScreen {
     /// every title wears, its category's glyph before it and what is new
     /// since your last visit after it (counting down as you read past).
     /// The sections do not fold; a category's name opens its page
-    /// (amending §1208a). As it reaches the top it
+    /// As it reaches the top it
     /// shrinks into the pill that names where you are.
     private func scrollHeader(_ category: String, glyph: String, _ things: [Thing],
                               choices: [SectionChoice] = []) -> some View {
@@ -1194,7 +1194,7 @@ extension FeedScreen {
         let order = pillSections
         let line = Self.pinLine + 0.5
         let current = order.last { (memo.sectionTops[$0] ?? .infinity) <= line }
-        // THE NEXT NAME PUSHES THE PINNED ONE OFF (prd §1386's "until the
+        // THE NEXT NAME PUSHES THE PINNED ONE OFF (the "until the
         // next section's pushes it off", built): as the next section's name
         // rises into the header's height, the header rises with it, so the
         // two never overlap and the next one arrives exactly where its copy
@@ -1212,7 +1212,7 @@ extension FeedScreen {
         feedSection = current
     }
 
-    /// **THE SECTION'S HEADER PINS (amends §1208d's pill).** Once
+    /// **THE SECTION'S HEADER PINS (amends the pill).** Once
     /// a section's name has scrolled past, the same header — its pink glyph
     /// and its name at the rows' inset, on the page's ground — holds the top
     /// edge until the next section's pushes it off, as a List's section
@@ -1417,7 +1417,7 @@ extension FeedScreen {
     }
 }
 
-/// A section's panel (amends §782 for the Feed's sections only):
+/// A section's panel (amends the earlier rule for the Feed's sections only):
 /// the room's fill, inset to the box's column, its top and foot rounded at
 /// the widget radius so a category reads as one object.
 extension EnvironmentValues {
@@ -1428,12 +1428,12 @@ extension EnvironmentValues {
     /// them is that air and the chips belong to the feed they jump through.
     @Entry var feedSectionLeads: String? = nil
     /// Home's money sections (Needs you, Activity, Holdings) stand close:
-    /// no section gap over them and a short top on their word (prd §1857,
+    /// no section gap over them and a short top on their word (as ruled,
     /// user: "spacing isn't good", "you can't see the first app on there
     /// above the fold"). The feed's sections keep the one gap.
     @Entry var feedSectionClose: Bool = false
-    /// Whether the panel draws its fill: nowhere, since prd §1393 (the
-    /// Feed's and the Wallet's since §1382, Library's since §1383). The
+    /// Whether the panel draws its fill: nowhere now (the
+    /// Feed's and the Wallet's went first, Library's next). The
     /// shape stays, so rows keep their column and the gaps their height;
     /// the only fills left are the Apps page's folders, which are not panels.
     @Entry var feedSectionPanelFilled: Bool = false
@@ -1502,7 +1502,7 @@ struct SectionPanel: View {
     /// necessarily look cohesive"; "did transactions change?").** Move's pages
     /// put each list on one bubble; Home's categories, the Feed's sections and
     /// every Wallet card now stand the same way, rows bare inside. Needs you
-    /// keeps a told bubble per ask instead. Amends prd §1382's bare panels.
+    /// keeps a told bubble per ask instead. Amends the bare panels.
     static let bubbled = true
 }
 
@@ -1516,7 +1516,7 @@ struct SectionPanel: View {
 
 /// **NO DOT ON A ROW (user: "why do we need the red indicator
 /// dots? if this is a feed of notification they will always be there").**
-/// The dot §1208d drew by every row that came since you left is deleted: in
+/// The dot once drawn by every row that came since you left is deleted: in
 /// a feed of what arrived, nearly every row wore one. The section's "N new"
 /// says it once. This draws nothing; it only notes the row as read once it
 /// has scrolled past the top, which is what counts that number down.
@@ -1556,7 +1556,7 @@ enum GlanceMetrics {
 /// THE GLANCE TILE'S FRAME: one height, the room's faint
 /// fill, a press, a head of mark · category · when, then the words, then
 /// "N new". What this app reaches draws a category in it (the Feed's and the
-/// Wallet's tiles went with prd §1256 and §1257).
+/// Wallet's tiles are gone).
 struct GlanceShell<Top: View, Mark: View, Words: View>: View {
     let category: String
     let when: String?
@@ -1821,7 +1821,7 @@ extension FeedScreen {
 }
 
 extension FeedScreen {
-    /// What a Feed section's + adds: since prd §1300 every
+    /// What a Feed section's + adds: now every
     /// catalogue app in the category that follows something by name
     /// (`FollowByName`), A–Z, connected or not; Social ends with the rest of
     /// its apps. A category with no such app draws no +.
@@ -1873,7 +1873,7 @@ extension FeedScreen {
         }
         // **THE WALLET'S ACCOUNTS LIST ADDS FROM ITS HEADER:**
         // Follow a wallet, Connect an app. The Feed's Wallet section that
-        // shared the menu is deleted (amending §1347).
+        // shared the menu is deleted.
         if category == Self.accountsName {
             adds = walletAccountAdds
         }
@@ -2043,7 +2043,7 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
 }
 
 /// **A THING SHEET'S NAMED BLOCK IS THE FEED'S SECTION (bare
-/// since prd §1393, user: "we still have gray cards in places like on the
+/// now, user: "we still have gray cards in places like on the
 /// wallet thing sheets. they need to be removed from the app everywhere
 /// except on the apps page where they are folders").** A pink glyph and the
 /// name in the head ink, a figure trailing when the block has one, the rows

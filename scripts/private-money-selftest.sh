@@ -186,11 +186,11 @@ HOLD="Casberi/Casberi/Screens/FeedScreen+WalletPrivate.swift"
 use "$SENT" '}) { verbWord(title(.send)) }' "the private sentence no longer leads with Move's verb word"
 # Privacy Pools (or Railgun, for a token that goes there) is a recipient at
 # the top of To, named as Home names it.
-# Its own mark since prd §1984, under Private since §1985.
+# Its own mark now, and under Private.
 # Send's row names its network, then what it earns, as Make private's card does (2026-12-17).
 use "$SENT" 'toRow("Privacy Pools", sub: privateLine(.pools, base: privateNet, picked: picked, comparing: comparing),' "Privacy Pools is no longer a recipient at the top of To"
 use "$SENT" 'toRow("Railgun", sub: privateLine(.railgun, base: String(localized: "Ethereum"), picked: picked, comparing: comparing),' "Railgun is no longer a recipient for the tokens that go there"
-# Named by its chain alone, as every place, since prd §1985; no subtitle
+# Named by its chain alone, as every place, now; no subtitle
 # repeating the name (2026-12-05 walk: "Aztec / Aztec").
 # Make private is a thread of its own (2026-12-17): the row names Ethereum alone.
 use "$SENT" 'toRow("Aztec", sub: privateLine(.aztec, base: nil, picked: picked, comparing: comparing),' "your private account on Aztec is no longer a recipient in To"
@@ -237,7 +237,7 @@ use "tools/privacy-pools-engine/src/engine.js" 'const r = await s.relayWithdraw(
 use "Casberi/Casberi/Resources/privacy-engine.js" 'relayWithdraw' "the shipped bundle cannot relay — rebuild with tools/privacy-pools-engine/build.mjs"
 use "Casberi/Casberi/Design/BridgeIcon.swift" 'if PrivateMoney.isActivity(thing.sourceRef) { return "eye.slash" }' "a private move's Activity row lost its eye"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'venues: cash + privy + privately + lent,' "private money no longer counts in the Wallet's total"
-# The three reads run beside the holdings since prd §1732, so each is its own
+# The three reads run beside the holdings now, so each is its own
 # `async let` behind the one switch, and the sum is what the total takes.
 use "Casberi/Casberi/Model/WalletIngest.swift" 'let privatelyOn = combined || yours' "Yours no longer counts your private balance; only All does"
 # Each capped like Lent since 2026-12-10 (`privateWithin`): past five seconds
@@ -373,7 +373,7 @@ use "$FRESHK" "if let root { return try FreshSigner.key(index, root: root) }" "a
 use "$HOLD" 'await FreshReceive.shared.check(context: modelContext)' "Holdings no longer looks at the fresh addresses"
 echo "  ok   a fresh address: Receive's switch, its tail and code, your own deposit sent from it, its root the private root"
 
-# ── prd §1567: every gap closed on Ethereum ────────────────────────────────
+# ── every gap closed on Ethereum ────────────────────────────────
 # Receive privately on Ethereum: the fresh key, from the root, signs only what
 # FreshTx can make (a router's deposit, a token's approval of its router);
 # the deposit is checked against the plan and its gas budget before it signs;
@@ -492,7 +492,7 @@ use "$ETH" 'carried <= most else { throw Failure.noPool }' "a deposit may carry 
 use "$ETH" 'guard quit.recipient.lowercased() == owner.lowercased() else { throw Failure.notOwner }' "a ragequit paying someone other than your account is signed"
 use "$ETH" 'reason: String = String(localized: "Send from Privacy Pools"),' "a relayed send no longer asks for the device owner"
 use "$ETH" 'try await open(account, reason: reason)' "a relayed send no longer asks for the device owner"
-# Since §1881 `send` hands every relayed send to `relayedSend`, which opens.
+# Now `send` hands every relayed send to `relayedSend`, which opens.
 awk '/static func send\(token: String/,/^    }$/' "$ETH" | grep -q 'relayedSend(account: account' || { echo "✗ a relayed send skips the one door that asks for the device owner"; exit 1; }
 awk '/private static func relayedSend\(/,/^    }$/' "$ETH" | grep -q 'try await open(account, reason: reason)' || { echo "✗ a relayed send opens without asking for the device owner"; exit 1; }
 [[ $(grep -c 'try await YourAccountChain.privateCalls(' "$ETH") -ge 2 ]] || { echo "✗ a deposit or Take it back no longer goes through your account"; exit 1; }
@@ -592,7 +592,7 @@ check(P.rows([note("z", "0", .approved), note("y", "x", .approved)]).isEmpty, "a
 check(P.anyWaiting(notes) && !P.anyWaiting([note("a", "1", .approved)]), "waiting is asked again, approved is not")
 check(P.anyWaiting([note("p", "1", .needsProof)]) && !P.anyWaiting([note("r", "1", .rejected)]), "poi_required is asked again, rejected is not")
 
-// Needs you (narrowed by §1841): only a deposit refused or
+// Needs you (narrowed): only a deposit refused or
 // wanting a proof, oldest first; one still being checked asks nothing.
 let now0 = t1.addingTimeInterval(3600)
 let asks = P.asks(notes, now: now0)
@@ -650,7 +650,7 @@ check(P.activityTitle(figure: "0.001 ETH", to: "...ca9a") == "0.001 ETH to ...ca
 check(P.activityTitle(figure: "1 USDC", to: "...ebf6", on: "Aztec") == "1 USDC to ...ebf6 on Aztec", "a send from Aztec names where it went")
 // A private row's parts, read back by its writer.
 check(P.activityParts("1 USDC to ...ebf6 on Aztec") == P.ActivityParts(kind: .sent, figure: "1 USDC", party: "...ebf6", network: "Aztec"), "a send on Aztec: who, what and where")
-check(P.activityParts("1 USDC to ...ebf6") == P.ActivityParts(kind: .sent, figure: "1 USDC", party: "...ebf6"), "a send before §2021 names no network")
+check(P.activityParts("1 USDC to ...ebf6") == P.ActivityParts(kind: .sent, figure: "1 USDC", party: "...ebf6"), "a send from before sends named where they went names no network")
 check(P.activityParts("2 USDC to Bob on Mars") == P.ActivityParts(kind: .sent, figure: "2 USDC", party: "Bob on Mars"), "an unknown network is part of the name")
 check(P.activityParts("0.001 ETH to Privacy Pools") == P.ActivityParts(kind: .movedIn, figure: "0.001 ETH", party: "Privacy Pools"), "moving in to Privacy Pools")
 check(P.activityParts("5 USDC to Aztec") == P.ActivityParts(kind: .movedIn, figure: "5 USDC", party: "Aztec"), "a place is moving in, never a person")
@@ -875,7 +875,7 @@ check(Y.uint("255") == String(repeating: "0", count: 62) + "ff" && Y.uint("-1") 
 check(P.choices(balance: "100000000000000000", reserve: "1000000000000000", ladder: P.mainnetLadder, minimum: "4000000000000000")
       == ["0.005", "0.01", "0.025", "0.05"], "Ethereum's amounts start at the pool's smallest deposit")
 
-// ── prd §1567 ──────────────────────────────────────────────────────────────
+// ── fresh addresses ──────────────────────────────────────────────────────────────
 // A fresh address's own transaction on Ethereum, against viem 2.45.3: the
 // ppETH router's deposit (unsigned, its hash, signed with parity 1) and a
 // USDC approval of ppUSDC's router.
@@ -1162,7 +1162,7 @@ let waitBook: [F.Entry] = [
     F.Entry(index: 3, address: "0xc", made: made0, state: .moved(amount: "1", tx: "0x1"), chainId: 1),
     F.Entry(index: 4, address: "0xd", made: made0, state: .tooLittle(amount: "1"), chainId: 1),
     F.Entry(index: 5, address: "0xe", made: made0, state: .waiting, chainId: 1),
-    // 5 USDC, never base-unit dust, which §1959 leaves off whatever network.
+    // 5 USDC, never base-unit dust, which the dust rule leaves off whatever network.
     F.Entry(index: 6, address: "0xf", made: made0, state: .needsGas(amount: "5000000"), symbol: "USDC"),
 ]
 check(F.waiting(waitBook, on: 1).map(\.address) == ["0xb", "0xa"], "Holdings misses money waiting at a one-time address, or lists money that is not waiting")
@@ -1275,7 +1275,7 @@ mutate "the unwrap goes to the zap, not the router" "$YIELD" 's/let routerWord =
 mutate "USDC's shares count as 18-place USDC" "$PM" 's/pool\.underlyingDecimals < pool\.shareDecimals,/pool.underlyingDecimals > 99,/'
 mutate "Ethereum offers less than the pool takes" "$PM" 's/return units \+ keep <= have && units >= floor/return units + keep <= have/'
 mutate "a rate past 100% is a rate" "$YIELD" 's/guard apr < 1 else \{ return nil \}//'
-# prd §1567
+# fresh addresses
 mutate "a fresh key may make any transaction" "$FTX" 's/guard FreshTx\.allowed\(to: to, data: data, value: value, network: network\) else \{ return nil \}//'
 mutate "a fresh key approves any spender" "$FTX" 's/return spender == String\(repeating: "0", count: 24\) \+ pool\.router\.dropFirst\(2\)\.lowercased\(\)/return true/'
 mutate "a fresh key signs on a test network" "$FTX" 's/guard !network\.isTest, PrivateMoney/guard PrivateMoney/'
@@ -1418,7 +1418,7 @@ echo "  ok   the review's fixes in use: kept before sent, followed past two minu
 # Add money is deleted: Move is the way in. The draft that
 # opened its blank stays for the doors that still write one.
 use "$SENT" 'if let which = d.opens { open = which }' "a draft no longer opens its blank"
-# No slider anywhere in Move (finishing §1754).
+# No slider anywhere in Move (finishing the Move tightening).
 [[ ! -e Casberi/Casberi/Design/DSShareSlider.swift ]] || { echo "✗ Move's slider is back"; exit 1; }
 ! grep -rqE 'DSShareSlider|[^A-Za-z]Slider\(' Casberi/Casberi/Screens Casberi/Casberi/Design Casberi/Casberi/Shell \
     || { echo "✗ a slider is drawn again (no sliders)"; exit 1; }
@@ -1445,7 +1445,7 @@ awk '/    private func blank\(_ text: String, ink: Color/,/^    }$/' "$SENT" > "
 use "$TMP/blank" 'MoveSentenceBlanksKey.self' "a word of the sentence no longer reports its row"
 use "$SENT" '.onPreferenceChange(MoveSentenceBlanksKey.self) { sentenceBlanks = $0 }' "the rows no longer read the sentence on screen"
 use "$SENT" 'for b in sentenceBlanks {' "the rows are listed by hand again: a sentence can hold a choice with no row"
-# Earn draws no sentence since §1931: its receipt lines are the page.
+# Earn draws no sentence now: its receipt lines are the page.
 # The private decks draw their sentence through `MoveDeckStatus`,
 # which holds the rule once.
 use "Casberi/Casberi/Screens/MoveSentence.swift" '.allowsHitTesting(false)' "MoveSentence's sentence takes a touch again"
@@ -1476,7 +1476,7 @@ use "$SENT" 'MoveChoiceRowLabel(name: r.name, value: r.value, ink: r.valueInk ??
 # an unanswered row is named by what it asks, and its chevron points where its list opens.
 use "$SENT" 'asks: r.value == Self.unpicked, isOpen: menuOpen != nil && menuOpen == r.opens)' "an unanswered Move row says Choose again, or its chevron no longer turns"
 use "Casberi/Casberi/Screens/MoveBack.swift" 'Image(systemName: "chevron.down").dsGlyph(.caption, weight: .semibold)' "a choice row's chevron points to a page again"
-# prd §1897 (retiring §1892's pinned title): the sentence stands on top and
+# Retiring the pinned title: the sentence stands on top and
 # the deck is the page's foot, on Home's panel.
 # the deck is the whole page, on no panel.
 use "$SENT" '.overlay { if !rawOpen { deck.transition(.opacity) } }' "Move's receipt is no longer the page"
@@ -1484,7 +1484,7 @@ use "$SENT" '.overlay { if !rawOpen { deck.transition(.opacity) } }' "Move's rec
 use "$SENT" 'if !saidInItsRow(warning), !readyListed {' "a first send is said twice again, in its row and under the rows"
 use "$SENT" 'guard now == nil, advances, !menuUp else { return }' "a list opens by itself after one closed by hand, or never"
 # a row's list is a menu on the row, in every sentence; the next
-# one waits for the last to be gone. §1889: it opens in place under its row.
+# one waits for the last to be gone. Now it opens in place under its row.
 use "$SENT" 'if menuShown(r.opens).wrappedValue, let which = r.opens {' "Move's rows no longer open their lists in place under them"
 use "$SENT" 'guard let open, choiceRowList.contains(where: { $0.opens == open }) else { return nil }' "a list with no row has nowhere to open"
 use "$SENT" '.onDisappear { menuGone() }' "the next menu no longer waits for the last to leave"
@@ -1541,7 +1541,7 @@ use "$FRESHV" 'ReceiveAbout(place: .tacit)' "Tacit's card draws no line about it
     || { echo "✗ an Aztec screen wears the pick's pink: Aztec is its own colour"; exit 1; }
 # the three money rows left Home; Account opens on the Safe.
 ! grep -rq 'walletPlaceRows' Casberi/Casberi/Screens || { echo "✗ Home's three money rows are back"; exit 1; }
-# prd §1786, 2026-12-23: the private places are Move's cards alone.
+# 2026-12-23: the private places are Move's cards alone.
 AZT="Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift"
 ! grep -q 'mark: "safe", title: String(localized: "Safe")' "$AZT" || { echo "✗ the Safe is a row under its own box again"; exit 1; }
 use "$PAGES" 'WalletUnsignedSection(part: .unsigned,' "Without a signature left Permissions"
@@ -1594,7 +1594,7 @@ wmutate "money short of gas reads as moving in" 's/current: needsGas \? 1 : 2/cu
 wmutate "a row counts from zero" 's/step \\\(current \+ 1\) of/step \\(current) of/'
 wmutate "a waiting step hides what it needs" 's/let step = needs \?\? steps\[current\]/let step = steps[current]/'
 wmutate "approval waits on you" 's/steps: addressSteps, current: 3, needs: nil/steps: addressSteps, current: 3, needs: "Waiting"/'
-# Send's From is the token since prd §2076 item 6: the pad's sides are the
+# Send's From is the token now: the pad's sides are the
 # token list and To, and the token list's Aztec pick carries the address.
 use "$SENT" 'case .send: [.with, .to]' "Send's From is no longer the token list"
 use "$SENT" 'goAztec(.send, recipient: AztecAddressText.isAztec(typed) ? typed.lowercased() : resolved?.address)' "From's private account drops the address already typed"

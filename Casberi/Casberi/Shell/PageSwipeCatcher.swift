@@ -12,7 +12,7 @@ import UIKit
 ///   attaches into the page-transition subtree: while a switch animates, the
 ///   outgoing and incoming rooms coexist, and the new room's walk kept finding
 ///   the DYING room's scroller — the recognizer died with it and the next
-///   swipe hit nothing. An attach that races every transition is the §261
+///   swipe hit nothing. An attach that races every transition is the
 ///   class of bug wearing UIKit clothes.
 ///
 /// The window dies with the scene and never transitions, so this attaches

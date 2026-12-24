@@ -1,7 +1,7 @@
 import Foundation
 
-/// **A Signer is a key that answered, not an address a wallet named (prd
-/// §1516).** A WalletConnect session's account list is the wallet's word: a
+/// **A Signer is a key that answered, not an address a wallet named.**
+/// A WalletConnect session's account list is the wallet's word: a
 /// watch-only address, the wrong one of several, or a smart wallet not
 /// deployed yet (no code, so `isContract` passes) all connect, and none can
 /// sign for the account. Added anyway, the Signer exists on paper, and once

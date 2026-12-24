@@ -31,7 +31,7 @@ extension FeedScreen {
         await store.readYield()
         await RailgunHoldings.shared.refresh()
         // A new phone finds its private money again here (every
-        // build since §1567): each root's notes from the pool, its fresh
+        // build now): each root's notes from the pool, its fresh
         // addresses walked back. Once per root; the line says so meanwhile.
         // Every root's notes again on a cadence, and what was sent and not
         // seen asked about (the review of 2026-10-26, finding 2).
@@ -85,8 +85,8 @@ extension FeedScreen {
             ForEach(rows) { row in
                 walletPrivateRow(row, mask: mask, prices: store.shownPrices)
             }
-            // What arrived at a one-time address and has not moved in (prd
-            // §1778): never invisible. Its addresses are Privacy Pools'.
+            // What arrived at a one-time address and has not moved in:
+            // never invisible. Its addresses are Privacy Pools'.
             walletFreshWaitingRows(mask: mask, prices: store.shownPrices)
             // Your links nobody has claimed: still yours, sent out of here.
             walletClaimLinkRows(mask: mask, prices: store.shownPrices)
@@ -161,7 +161,7 @@ extension FeedScreen {
         return Button {
             DSHaptic.selection()
             // Receive, where every address money reached has its Status line
-            // (§1823's pinned address is every live one now).
+            // (The pinned address is every live one now).
             MoveMenu.pick(.receive, chrome)
         } label: {
             HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
@@ -189,7 +189,7 @@ extension FeedScreen {
     }
 
     /// **RAILGUN'S TOKENS IN THE PRIVATE BLOCK (4 and 5,
-    /// §1721).** Network · fact · place, the place last and no inline mark:
+    /// Railgun rows).** Network · fact · place, the place last and no inline mark:
     /// "DAI — Ethereum · Railgun", the dollars trailing (the amount
     /// where Casberi has no price). What Railgun's screening has not yet
     /// listed reads "Private in about an hour", grey, behind a clock: a
@@ -230,8 +230,8 @@ extension FeedScreen {
     func walletTacitRow(mask: String?) -> some View {
         let tacit = TacitAccount.shared
         // Reading, why it could not, what it missed, or how old it is: never
-        // an empty place, never an old figure passed off as today's (prd
-        // §2033). A tap on a warning or a date reads again.
+        // an empty place, never an old figure passed off as today's.
+        // A tap on a warning or a date reads again.
         if let status = tacit.status {
             walletTacitStatusRow(status)
         }
@@ -667,7 +667,7 @@ extension FeedScreen {
     }
 
     /// **WHAT A RAILGUN ROW OPENS:** its page, Send and Swap on
-    /// it (user, 2026-11-21; Send opens with your account in To, §1721 item
+    /// it (user, 2026-11-21; Send opens with your account in To, send ruling, item
     /// 3); still in Railgun's hour, its steps, nothing to move
     /// yet. Its row under Railgun and All's opened token take the one door.
     func walletRailgunDoor(_ h: RailgunHoldings.Held, units: String, line: String?, pending: Bool, refused: Bool = false,
@@ -889,8 +889,8 @@ extension FeedScreen {
         }
     }
 
-    /// Take it back on a deposit Privacy Pools is still checking (prd §1576,
-    /// from its steps sheet since §1841): each note, one after another, as
+    /// Take it back on a deposit Privacy Pools is still checking (offered
+    /// from its steps sheet now): each note, one after another, as
     /// Needs you's row does it; a failure says its words.
     func walletTakeBack(_ commitments: [String]) {
         let wanted = Set(commitments.map { $0.lowercased() })
@@ -915,7 +915,7 @@ extension FeedScreen {
     }
 }
 
-/// **NOT APPROVED, IN NEEDS YOU (narrowed by §1841).** One row
+/// **NOT APPROVED, IN NEEDS YOU (narrowed later).** One row
 /// per deposit 0xBow's ASP refused (or wants a proof of): the red mark,
 /// "0.0001 ETH not approved", and its line is the act, "Take it back": the
 /// ragequit, a public exit to the address the deposit came from
@@ -1057,7 +1057,7 @@ extension FeedScreen {
     }
 }
 
-/// **A HOLDINGS ROW'S WORDS (over §1954's two lines):** the name,
+/// **A HOLDINGS ROW'S WORDS (over the two lines):** the name,
 /// then one short fact after it in grey, on one line. The name never gives
 /// way; a fact that does not fit beside it stands under it. Stepped in under
 /// its place the fact always stands under the name (2026-12-14): beside it,

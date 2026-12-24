@@ -129,7 +129,7 @@ KNOWN_ACRONYMS: set[str] = {
     # amount on Make private. "Tac" is no one's spelling.
     "TAC",
     # Aztec's token, spelled as its contract's symbol: the gas a first send
-    # buys, "30 AZTEC" (prd §1700aa). "Aztec" is the network, not the unit.
+    # buys, "30 AZTEC". "Aztec" is the network, not the unit.
     "AZTEC",
     # Graphics Interchange Format — the word X and Instagram both use for an
     # animated picture, and what a live DM transcript names one.
@@ -151,9 +151,9 @@ KNOWN_ACRONYMS: set[str] = {
     # spelling nobody, including ENS, uses.
     "ENS",
     # Solana Name Service — Bonfida's, the `.sol` registry the wallet field has
-    # resolved since prd §85. web3.bio files a `.sol` record under this
-    # platform and `Web3Bio.Platform.sns.label` names it beside ENS (prd
-    # §916); the same reasoning as ENS's exemption, one initialism over.
+    # resolved since Solana joined the wallet. web3.bio files a `.sol` record under this
+    # platform and `Web3Bio.Platform.sns.label` names it beside ENS;
+    # the same reasoning as ENS's exemption, one initialism over.
     "SNS",
 }
 

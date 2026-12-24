@@ -1,7 +1,7 @@
 import SwiftUI
 
 // THE ROOM'S TITLE NAMES WHERE YOU ARE, AND PRESSES NOTHING (user:
-// "ok, i like this direction"; amends §1127).
+// "ok, i like this direction").
 //
 // Mail's shape: the face opens the tray, which says WHERE (a category, an app
 // or account in it, You's places), and the tiles say WHAT (Home, Holdings…).
@@ -10,7 +10,7 @@ import SwiftUI
 // the row is one height picked or not, and you change the pick from the tray.
 
 /// The title row of a You place that is a screen (Apps, Addresses,
-/// Settings): the place alone, in pink (amending §1129 — your
+/// Settings): the place alone, in pink (amending an earlier ruling — your
 /// name lives on the tray's You row, so the title's first word is always
 /// pink and always says where you are).
 struct YouHead: View {
@@ -38,7 +38,7 @@ extension FeedScreen {
     /// never your name before it (Markets is the Wallet's tile).
     var youPlaceName: String {
         if Pinboard.isPinnedRoom(source) { return String(localized: "Notes") }
-        // Activity since prd §1807 ("Feed" from §1203, "Today" before it):
+        // Activity now ("Feed" before, "Today" earlier):
         // what happened, beside Home, what you have.
         return PlaceTab.feed.label
     }
@@ -68,8 +68,8 @@ extension FeedScreen {
                            onSettings: appSettings, root: titleRoot)
                 .demoTagOnTitle()
             }
-            // THE ACCOUNTS ARE A MENU ON THE TITLE where the rail stands (prd
-            // §1405): the strip that floated over the rows in the band is
+            // THE ACCOUNTS ARE A MENU ON THE TITLE where the rail stands:
+            // the strip that floated over the rows in the band is
             // gone, and the Mac has no tray to pick from.
             accountTitleMenu
         }
@@ -109,7 +109,7 @@ extension FeedScreen {
         }
     }
 
-    /// **THE TITLE IS THE WHOLE PATH (amending §1812's last
+    /// **THE TITLE IS THE WHOLE PATH (amending the last
     /// three).** The hierarchy is Home, Activity, an app: a category is a
     /// word on Activity and has no page. An app's page reads "Home ·
     /// Activity · App Store Connect"; a door taken on it reads "Activity ·
@@ -117,8 +117,8 @@ extension FeedScreen {
     /// Each grey name goes to its page. Nil on Home's own pages and on
     /// Activity, which already lead with Home.
     var titleRoot: DSTitleBack? {
-        // The phone's Home is the root every page already names (prd
-        // §1843): "Home · Holdings", "Home · X", with no word before it.
+        // The phone's Home is the root every page already names:
+        // "Home · Holdings", "Home · X", with no word before it.
         if roomSizeClass == .compact, PhoneHome.isOn, pageScope == nil { return nil }
         if walletUnderActivity {
             return DSTitleBack(word: PlaceTab.wallet.label) {
@@ -234,7 +234,7 @@ extension FeedScreen {
         if source == CategoryFold.walletRoom, selectedSeat == nil,
            let section = chrome.walletSection, section != .home {
             // A page goes back to where you opened it (amending
-            // §1480 item 9's fixed map): Needs you to Activity, Following
+            // the fixed map): Needs you to Activity, Following
             // to Account, Tokens to Holdings (`ShellChrome.walletBackStep`).
             return {
                 DSHaptic.selection()
@@ -329,7 +329,7 @@ extension FeedScreen {
             return slot.name
         }
         if mergedMenuDraws, let seat = selectedSeat { return seat.name }
-        // **AN APP PICKED IN THE WALLET IS NAMED ON EVERY TILE (prd §1618 item
+        // **AN APP PICKED IN THE WALLET IS NAMED ON EVERY TILE (Wallet apps ruling, item
         // 10, user: "is the app pages name in the header on all their
         // pages?").** "Wallet · Privy" on Home and on Holdings, Activity and
         // Spending alike; the lit tile says which page. A pushed page keeps
@@ -385,7 +385,7 @@ extension FeedScreen {
     /// Activity · Money" (or the app's name), the path every app page from
     /// Activity reads, and its way back is Activity. Money reached
     /// from Home keeps "Home · Money".
-    /// Since the merge with §1827 it reads that ruling's one fact, the
+    /// Since the merge with the trail ruling it reads that ruling's one fact, the
     /// Wallet's trail rooted on Activity, not `activityReturn`.
     var walletUnderActivity: Bool {
         roomSizeClass == .compact && walletBacksToActivity && chrome.walletSection == .activity

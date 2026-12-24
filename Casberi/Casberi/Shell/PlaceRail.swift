@@ -3,8 +3,7 @@ import SwiftUI
 /// **THE RAIL IS THE TAB BAR (step 1 of the Mac shell pass).**
 ///
 /// Where the shell draws a rail (`MainSurface.showsRail`: the Mac and a
-/// regular iPad) it lists what the phone's bar lists (`PlaceTabBar`, prd
-/// §1327): Feed · Wallet · Library, and Move. The rail of
+/// regular iPad) it lists what the phone's bar lists (`PlaceTabBar`): Feed · Wallet · Library, and Move. The rail of
 /// nine categories it replaces was the phone's dock turned 90°, and
 /// the phone no longer has that dock: Day is a Feed section, every other
 /// category is a section of the Feed's one scroll, and the places you

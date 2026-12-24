@@ -189,7 +189,7 @@ enum AaveLend {
     }
 
     /// The rate alone, "5.1%", for a line that names Aave as its last word
-    /// (Holdings' Lent rows, prd §1718: network · fact · place).
+    /// (Holdings' Lent rows: network · fact · place).
     static func rateOnly(_ apy: Double?) -> String? {
         guard let apy, apy > 0 else { return nil }
         let pct = apy * 100

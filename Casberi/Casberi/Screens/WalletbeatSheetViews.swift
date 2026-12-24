@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The three Walletbeat sheet heads (prd §419 amendment).
+// The three Walletbeat sheet heads.
 //
 // Every view here is FLAT BY LAW — plain stacks, no generic `Widget`/`Row` mount (the
 // first-frame render-depth lesson, paid three times).
@@ -135,7 +135,7 @@ struct WalletbeatIncidentHead: View {
 	/// files incidents against products they do not rate (their SafePal and Slope entries
 	/// name no rated wallet at all), so the id falls back to itself — an incident naming a
 	/// wallet we cannot name is still about that wallet — and offering a report card that
-	/// does not exist would be the dead control §83 bans.
+	/// does not exist would be the dead control the honesty rule bans.
 	@ViewBuilder
 	private func affectedRows(_ ids: [String]) -> some View {
 		ForEach(Array(ids.enumerated()), id: \.element) { index, id in

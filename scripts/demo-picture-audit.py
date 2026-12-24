@@ -47,7 +47,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SEED = ROOT / "Casberi/Casberi/Model/DemoSeedAll.swift"
 # The DEBUG dev seed names its four screenshots by `sample:demo-shot-N` too, and
-# since prd §1026 they are drawn in the same table, so it is read alongside.
+# they are now drawn in the same table, so it is read alongside.
 CORPUS = ROOT / "Casberi/Casberi/Model/DemoCorpus.swift"
 ASSETS = ROOT / "Casberi/Casberi/Assets.xcassets"
 EACH_CAP = 160 * 1024

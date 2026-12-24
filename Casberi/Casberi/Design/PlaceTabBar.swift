@@ -12,14 +12,14 @@ import SwiftUI
 /// derived from the one switch the shell already has, and the swipe walks the
 /// same places in the same order (`HomeScope.phoneWalk`).
 ///
-/// **THREE PLACES AND THE ACT (amends §1422's five and §1640's
+/// **THREE PLACES AND THE ACT (amends the five tabs and the
 /// Search circle; user, 2026-11-07: "feed wallet and library are all
 /// places. and 'move' the the fab"; "i do think we can get rid of the
 /// search").** Feed · Wallet · Library stand in the capsule and are the swipe;
 /// Move, an act and a tray, is the circle at the trailing edge where
 /// Search stood. Search is deleted from the bar: it is Library's field
 /// (`LibrarySearch`), and ⌘F focuses that field on the Mac. The order holds
-/// §1640's reading — the Feed first as the place you land, Library last as
+/// the old reading — the Feed first as the place you land, Library last as
 /// the App Library is — and Move beside the Wallet buys nothing, because a
 /// tray raised over wherever you are is not a place anyone walks to.
 ///
@@ -42,8 +42,8 @@ enum PlaceTab: String, Identifiable, CaseIterable {
         }
     }
 
-    /// The place's `filter.source`; nil for Move, which is no place (prd
-    /// a tray over wherever you are), so the swipe never lands on it.
+    /// The place's `filter.source`; nil for Move, which is no place
+    /// (a tray over wherever you are), so the swipe never lands on it.
     @MainActor var source: String? {
         switch self {
         case .feed:    "All"
@@ -68,7 +68,7 @@ enum PlaceTab: String, Identifiable, CaseIterable {
     /// a room off the five is nobody's tab.
     /// A tab pressed: the place's own door, the one its tile and
     /// the face took before. The Feed's, pressed on the Feed, returns to the
-    /// top (§1280's face); Library is Sources' place. ONE door for
+    /// top (the face's job); Library is Sources' place. ONE door for
     /// the phone's bar, the rail and the ⌘-digits.
     @MainActor static func open(_ tab: PlaceTab, chrome: ShellChrome, route: HomeRoute) {
         // The Mac has no Home and no Move (`WalletHere`): a key
@@ -111,7 +111,7 @@ enum PlaceTab: String, Identifiable, CaseIterable {
 }
 
 /// The bar itself: three places in one glass capsule and Move a circle beside
-/// it at the trailing edge (amending §1640's Search circle). Read
+/// it at the trailing edge (amending the old Search circle). Read
 /// down, the places fold into Move's circle (`ShellChrome.minimized`, the
 /// scroll fold the band already had); a scroll back up unfolds it.
 struct PlaceTabBar: View {
@@ -129,13 +129,13 @@ struct PlaceTabBar: View {
     /// fill, a lighter pill, as iOS 26's bar draws its selected tab.
     static var lens: Color { DS.page }
     private var size: CGFloat { DSDock.agentSize(fold: chrome.fold) }
-    /// **THE PHONE'S BAR IS FEED · WALLET (amends §1715; user:
+    /// **THE PHONE'S BAR IS FEED · WALLET (amends the three-places bar; user:
     /// "move on right w/ feed and wallet in capsule on left").** Apps left
     /// the bar for the title row's trailing end (`FeedScreen.appsDoor`) and
     /// is still the page past the Wallet on the swipe, as the App Library
     /// is; with it gone nothing stands between the Wallet and Move. The rail
     /// keeps all three places.
-    /// **HOME · ACTIVITY (amends §1783).** One wallet: what you
+    /// **HOME · ACTIVITY (amends the Feed · Wallet bar).** One wallet: what you
     /// have, then what happened. Apps left the swipe and the title row for a
     /// card on Home.
     static let places: [PlaceTab] = [.wallet, .feed]
@@ -156,13 +156,13 @@ struct PlaceTabBar: View {
             }
             HomePlusButton()
             Spacer(minLength: 0)
-            // **MOVE ALONE (retiring §1812's Home seat; user: "now
+            // **MOVE ALONE (retiring the Home seat; user: "now
             // that activity no longer has category pages, do we need to have
             // wallet be a button in the capsule at bottom?").** The seat was
             // one tap home from four levels down; the levels are Home,
             // Activity and an app now, every page swipes right to its parent
             // and every title leads back, so the act stands by itself on the
-            // bar's glass, as §1809 first drew it.
+            // bar's glass, as it was first drawn.
             moveSeat
                 .dsGlass(cornerRadius: size / 2, tint: Self.lens)
                 // The capture flight lands on the one thing here.
@@ -176,7 +176,7 @@ struct PlaceTabBar: View {
     ///
     /// **A PINK GLYPH ON THE BAR'S GLASS (user, 2026-11-09, of the canvas
     /// "Move button: white or glass with pink": "lets make move glass w/
-    /// pink"; amends prd §1735 item 2's solid ink disc).** Its glyph wears the
+    /// pink"; amends the earlier solid ink disc).** Its glyph wears the
     /// verb's pink (`DS.moveInk`), always, with no word under it.
     private var moveSeat: some View {
         Button {
@@ -210,7 +210,7 @@ struct PlaceTabBar: View {
     }
 }
 
-/// **MOVE IS THE DOLLAR, ALWAYS (owner, 2026-12-22; retires prd §1741's face
+/// **MOVE IS THE DOLLAR, ALWAYS (owner, 2026-12-22; retires the face
 /// on Move).** A chosen avatar used to replace the sign. Your face is Settings'
 /// row in the +, so on Move it would draw one picture for two doors.
 struct MoveMark: View {
@@ -224,7 +224,7 @@ struct MoveMark: View {
     }
 }
 
-/// Where the capture flight lands (prd §930's seat, the Feed's door since):
+/// Where the capture flight lands (the dock tray's seat, the Feed's door since):
 /// the Feed's tab, as the face published it before.
 struct FeedTabFrame: View {
     @Environment(ShellChrome.self) private var chrome

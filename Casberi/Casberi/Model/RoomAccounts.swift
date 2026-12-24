@@ -105,7 +105,7 @@ enum RoomAccounts {
     /// own, and every door that named its room lands in the merged room
     /// scoped to it. Nil for a source that is its own room.
     static func host(ofSource source: String) -> (room: String, seat: Seat)? {
-        // Day's apps are Day's in the catalogue since prd §1347, so no room
+        // Day's apps are Day's in the catalogue now, so no room
         // has to be asked first. Notes is asked LAST: Obsidian, Apple Journal
         // and Day One left Life for the Notes category and their rows
         // stand in Notes, so Notes hosts them; Notion joined them.
@@ -123,23 +123,23 @@ enum RoomAccounts {
     static let mergedRooms: [String] = [CategoryFold.walletRoom, mediaRoom,
                                           lifeRoom, dayRoom, workRoom, socialRoom]
 
-    /// The Reading room (built §1052) folded into
+    /// The Reading room folded into
     /// Media. The name stays as the source a shared article is
     /// stamped with (`ShareHome`) and the key of Media's Read half; no room
     /// carries it, and a door that names it lands on Media's Read.
     static let readingRoom = "Reading"
 
-    /// The Media room (built §1055).
+    /// The Media room.
     static let mediaRoom = "Media"
 
-    /// The Life and Day rooms (built §1056). Life is a
+    /// The Life and Day rooms. Life is a
     /// category; Day is not since the six categories (2026-12-05): it is the
     /// Feed's section of Life's calendars and to-dos (`dayGroup`), and its
     /// room on iPad and the Mac.
     static let lifeRoom = "Life"
     static let dayRoom = "Day"
 
-    /// The Build room (built §1057 as Work; Build since the six
+    /// The Build room (built as Work; Build since the six
     /// categories, 2026-12-05).
     static let workRoom = "Build"
 
@@ -189,7 +189,7 @@ enum RoomAccounts {
     private static let trades = String(localized: "Trades and privacy")
     private static let names = String(localized: "Names")
 
-    /// A category's catalogue members as seats, A to Z (§995's order for a
+    /// A category's catalogue members as seats, A to Z (the A to Z order for a
     /// room's picks): a room whose apps have no money to slice and no screen
     /// of their own needs no table of its own, so a new app in the category
     /// joins the menu with nothing to add here. `group` is empty: the menu
@@ -201,7 +201,7 @@ enum RoomAccounts {
     }
 
     /// Reading's: RSS, Substack, Bookmarks, NerdWallet, L2BEAT
-    /// and Walletbeat. Since §1204 not a
+    /// and Walletbeat. Now not a
     /// room but Media's Read half: the apps whose catalogue group is Reading
     /// or Saves, which the catalogue files under Media.
     private static let reading: [Seat] = media.filter { seat in
@@ -225,7 +225,7 @@ enum RoomAccounts {
 
     /// Notes': the apps you write in, picked from their tray
     /// icons, so "Notes · Obsidian". Obsidian, Apple Journal and Day One are
-    /// the Notes category's since §1347, Notion with them since §1358.
+    /// the Notes category's, Notion with them.
     private static let notes: [Seat] = Pinboard.writtenSources.sorted {
         $0.localizedStandardCompare($1) == .orderedAscending
     }.map { Seat(name: $0, source: $0, holder: nil, group: "", mark: $0) }
@@ -236,8 +236,8 @@ enum RoomAccounts {
         .map { Seat(name: $0.name, source: $0.name, holder: nil, group: "", mark: $0.name) }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 
-    /// The catalogue group whose apps the Day section is built from (prd
-    /// §1239): calendars and to-dos, the Day category's.
+    /// The catalogue group whose apps the Day section is built from:
+    /// calendars and to-dos, the Day category's.
     static let dayGroup = "Schedule"
 
     /// Whether a row is Day's: it stands in Day's section, never in Life's.
@@ -254,7 +254,7 @@ enum RoomAccounts {
     /// row, so it never reaches the menu.
     private static let social = catalogSeats(socialRoom)
 
-    /// The Wallet's (Bitrefill since §1051a). L2BEAT and Walletbeat
+    /// The Wallet's (Bitrefill too). L2BEAT and Walletbeat
     /// are Reading's, not the Wallet's.
     private static let wallet: [Seat] = [
         Seat(name: "Safe", source: SafeBridge.sourceName,

@@ -6,10 +6,10 @@ import Observation
 /// **The gap this closes.** A notice's sentence names a cast — "New post
 /// notifications for Roman Storm and 7 others" — and the corpus stored exactly
 /// one of them. `XLiveNotifications.actor(from:)` reads `template.from_users`,
-/// which is an ARRAY, and takes `.first` by an explicit §707 decision: the row's
+/// which is an ARRAY, and takes `.first` by an explicit decision: the row's
 /// lead is a 26pt disc, so one face is all it can draw and the headline already
 /// says how many there were. That reasoning is correct for a row and wrong for a
-/// 316pt lead, which is where the same notice landed once §755/§756 put a cover
+/// 316pt lead, which is where the same notice landed once a cover was put
 /// at the top of every room — eight people named, one face drawn, and 176pt of
 /// black under the sentence (user, 2026-09-15: "we made it so there wouldn't be
 /// any air on the leads. so for like this, could you show more avatars or
@@ -24,14 +24,14 @@ import Observation
 ///
 /// **The cost that buys, stated rather than hidden.** The roster is device-local:
 /// it does not sync, and a notice that has scrolled past X's own 40-entry window
-/// (§704's finding) can never gain one. Both are the same shape as the likers'
+/// can never gain one. Both are the same shape as the likers'
 /// roll, and both are honest failures — a lead with no cast falls to the next
-/// rung of §772's ladder rather than drawing an empty shelf.
+/// rung of the ladder rather than drawing an empty shelf.
 ///
 /// **Generic on purpose.** Keyed on `Thing.sourceRef`, holding handles and face
 /// URLs, with nothing about X in it. X's notice digest is the first caller; a
 /// Farcaster "N others liked", a GitHub review roster and a group chat are the
-/// same fact and get the same store rather than a second one (§489's rule).
+/// same fact and get the same store rather than a second one (one shared store).
 ///
 /// Unisolated and `@Observable` like `SocialLikers`/`BlueskyStore` beside it:
 /// written from the `@MainActor` ingest passes, read from a lead's body,
@@ -172,7 +172,7 @@ struct ThingCastRoll: Codable, Equatable {
 
     /// How many the shelf cannot show once it has drawn `shown` of them. Zero
     /// when the shelf holds the whole cast, which is the case where no counter
-    /// is drawn at all — `+0` is the §83 dead control, in a circle.
+    /// is drawn at all — `+0` is the dead control, in a circle.
     func remainder(afterShowing shown: Int) -> Int {
         max(total - shown, 0)
     }

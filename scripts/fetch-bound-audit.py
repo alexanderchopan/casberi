@@ -152,7 +152,7 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
         "bound here re-lands rows the store already holds.",
     ("Screens/AccountDetailSheet.swift", "deleteEverything"):
         "'Delete everything' has to see everything. A limit leaves rows behind "
-        "under a verb that promises none — the §83 failure at its most "
+        "under a verb that promises none — the fake-status failure at its most "
         "expensive.",
     # `BridgeDetailScreen.purgeThings` left this list on 2026-09-06:
     # that screen is on `AccountPage` now and disconnects through
@@ -165,7 +165,7 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
         "is about to dismiss.",
     # `WalletConnectionScreen.disconnectWallet` left this list on 2026-09-06:
     # that page's Disconnect was a second copy of the one the
-    # Wallet account page grew in §639b — same verb, same dialog, same
+    # Wallet account page grew — same verb, same dialog, same
     # keep-or-purge choice — so it is deleted, and the purge it defended now
     # runs only through `BridgeDisconnectSection.disconnect` above.
     ("Screens/ProjectDetailScreen.swift", "corpus"):
@@ -236,8 +236,8 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
         "let 'See all · 700' open a page showing 500 with nothing saying so. "
         "The five-row preview is what keeps the common case cheap.",
     # The source room's `init` USED to sit here, on the reasoning that a
-    # permanent bound would make its head describe a room it never saw. prd
-    # §600 (2026-09-04) took the bound by splitting the two readers instead —
+    # permanent bound would make its head describe a room it never saw. A
+    # ruling (2026-09-04) took the bound by splitting the two readers instead —
     # the list is bounded at `sourceRoomFetchLimit`, and the head reads the
     # whole room through `fullRoomRows` below — so that exemption became
     # unreachable and this audit correctly refused to keep it. Removed rather

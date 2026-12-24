@@ -526,8 +526,8 @@ final class PrivateMove {
         return leastIn(symbol) ?? "1"
     }
 
-    /// **AN EARLIER SEND TO THE SAME PLACE IS FINISHED, NOT SENT AGAIN (prd
-    /// §1988).** To Base or Robinhood, a send whose withdrawal went out and
+    /// **AN EARLIER SEND TO THE SAME PLACE IS FINISHED, NOT SENT AGAIN.**
+    /// To Base or Robinhood, a send whose withdrawal went out and
     /// whose deposit did not: the next send there goes from what already
     /// left, so the sentence names that, never a new amount.
     var finishing: PrivateSendAway.Pending? {

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE SHEET HEAD — one anatomy for what a thing sheet opens with (prd §495,
+/// THE SHEET HEAD — one anatomy for what a thing sheet opens with (
 /// user: *"the sheet for activity should look in some way like the design we
 /// have for wallet activity"*, then *"so should account sheets, and
 /// permissions sheets"*).
@@ -23,7 +23,7 @@ import SwiftUI
 /// to sheets that have no amount to draw.
 ///
 /// **THERE IS NO PAPER UNDER IT ANY MORE** (2026-09-03, user: *"i
-/// think it looks WAY better without the card"*). §495's raised ground, ink
+/// think it looks WAY better without the card"*). The raised ground, ink
 /// pour and torn edge are deleted; the anatomy above is what fixed "a jumble
 /// of text", and the object around it was drawing a second boundary for a
 /// block that already had one. `DSSheetHeadBlock` at the bottom of this file
@@ -49,7 +49,7 @@ struct DSSheetHead<Disc: View>: View {
     /// The thing's own words, at `heading40` — the HEAD rung.
     ///
     /// **This doc said `heading24`, "the receipt's `party` tier", and had said
-    /// it since §532 raised the code without it (2026-09-01).** A
+    /// it since the type ramp change raised the code without it (2026-09-01).** A
     /// stale doc on a shared component is worse than none: it points at the
     /// loser of a settled question, so the next reader either "fixes" the code
     /// down to it or copies the wrong number into a fourth sheet.
@@ -67,13 +67,13 @@ struct DSSheetHead<Disc: View>: View {
     /// than an exception to it** (2026-09-02). "Its title is the largest thing
     /// on the paper" is the premise the whole paragraph above rests on, and in
     /// a tray it is false: `DSTray` draws its own title at `heading40` four
-    /// points higher (a tray is a place). §560 raised this line without
+    /// points higher (a tray is a place). The nav-sheet chassis raised this line without
     /// noticing, so **five of the six heads in the app began drawing a second
     /// head under the first** — 120pt of headline before the first fact, which
     /// on `VibenetCreateSheet` pushed the new account's address under the
     /// pinned action and sliced it through the middle. Both rulings are intact:
     /// the tray title says WHERE YOU ARE, this says WHAT IT IS, and one surface
-    /// spends the head rung once (`heading40`'s own doc, and §506's rule for
+    /// spends the head rung once (`heading40`'s own doc, and the type ramp's rule for
     /// the crown one rung up).
     ///
     /// It reads that from the environment rather than a parameter, so no caller
@@ -88,7 +88,7 @@ struct DSSheetHead<Disc: View>: View {
     // looks WAY better without the card"). It chose whether the paper's bottom
     // edge was scalloped, and there is no paper left for an edge to belong to.
     //
-    // On this head the tear was always DECORATION — §498's own door says so
+    // On this head the tear was always DECORATION — its own door says so
     // ("every caller here passes `true`") — so nothing it carried is lost.
     // The money receipt's tear was STATE, and that is answered separately in
     // `MoneyReceiptCard`: every `.open` receipt already carries a non-quiet
@@ -165,7 +165,7 @@ struct DSSheetHead<Disc: View>: View {
         }
         // **IT IS THE ARRANGEMENT, NOT AN OBJECT** (2026-09-03).
         //
-        // §495 read the head's illegibility ("a jumble of text") as a missing
+        // An earlier ruling read the head's illegibility ("a jumble of text") as a missing
         // OBJECT and gave it a raised surface, an ink pour and a scalloped
         // bottom edge. It also gave it the anatomy above — disc and stamp on a
         // row, lead, title at the head rung, one supporting line, one sentence
@@ -173,7 +173,7 @@ struct DSSheetHead<Disc: View>: View {
         // 12 → 40 down the block, the paper was a second boundary around
         // something that already had one, and it read as packaging.
         //
-        // So §495's "deliberate exception to headers-no-cards" is withdrawn
+        // So the "deliberate exception to headers-no-cards" is withdrawn
         // and the general rule applies here after all.
         .dsSheetHeadBlock()
     }
@@ -182,7 +182,7 @@ struct DSSheetHead<Disc: View>: View {
 /// THE HEAD'S OWN METRICS, with no object under them (2026-09-03,
 /// user: *"i think it looks WAY better without the card"*).
 ///
-/// **This replaces `DSReceiptPaper`, and the deletion is the ruling.** §495
+/// **This replaces `DSReceiptPaper`, and the deletion is the ruling.** An earlier ruling
 /// gave every sheet head a receipt paper — a raised ground, an ink pour and a
 /// scalloped bottom edge — on the reasoning that a head drawn bare read as
 /// "a jumble of text". That reasoning was about ARRANGEMENT, and the
@@ -195,7 +195,7 @@ struct DSSheetHead<Disc: View>: View {
 /// **What the paper actually contributed, and why a modifier survives it.**
 /// Strip the ground, the pour, the clip and the shadow and what is left is
 /// spacing — a horizontal inset and top/bottom room. That still wants to live
-/// in one place for §498's original reason: five heads composing their own
+/// in one place for the original reason: five heads composing their own
 /// insets is how they drift apart with every check still green. So the
 /// modifier stays and only its body changes.
 ///
@@ -203,7 +203,7 @@ struct DSSheetHead<Disc: View>: View {
 /// its content inset `s4`, so removing it without this would put a 40pt title
 /// against the screen edge. On the money receipt the paper was ALSO inset `s4`
 /// by its call site, which double-indented that head one step deeper than the
-/// eyebrow above it and the rows below it — visible in the §583 mockup and
+/// eyebrow above it and the rows below it — visible in the paperless-head mockup and
 /// noticed there before this shipped. One inset now, so every line on a sheet
 /// shares a left edge.
 ///

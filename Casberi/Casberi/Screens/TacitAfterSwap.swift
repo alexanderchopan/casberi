@@ -6,7 +6,7 @@ import Foundation
 @MainActor
 enum TacitAfterSwap {
     /// The offer's words, on the toast and the swap's receipt row alike. Kept
-    /// here, not in Move: §1781 keeps Make private out of Move's verbs, and
+    /// here, not in Move: Make private stays out of Move's verbs, and
     /// this is an offer after a swap, never a verb.
     static var verb: String { String(localized: "Make private") }
 

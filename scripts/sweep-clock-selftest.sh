@@ -126,13 +126,13 @@ import Foundation
 // STUBS for the two app types SweepClock reaches (2026-09-05). This
 // harness compiles SweepClock.swift Foundation-only, so anything it names has
 // to exist here or nothing compiles at all — which is how this harness went
-// red: §623 gave the clock a saves count and a Diagnostics reading, and the
+// red: a later change gave the clock a saves count and a Diagnostics reading, and the
 // stub file was never widened to match. Deliberately inert: the clock's
 // arithmetic is what is under test, and a stub that DID something would let a
 // mutation pass by being caught in the stub instead of in the code.
 enum SaveCensus {
     nonisolated(unsafe) static var count = 0
-    nonisolated(unsafe) static var requested = 0   // §658: asks beside saves
+    nonisolated(unsafe) static var requested = 0   // asks beside saves
 }
 enum PerfReadings {
     nonisolated(unsafe) static var recorded: [(String, Double, String)] = []

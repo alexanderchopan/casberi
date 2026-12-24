@@ -7,7 +7,7 @@ import SwiftUI
 // Walletbeat — under a caption that coached its own gestures ("Watching 5 ·
 // hold to unwatch"). Every one of those seats is an account page now, and the
 // page has ONE roster: a vertical list with a swipe, a Mac-mirroring
-// right-click, and one verb. Two roster shapes for one job is what §639 was
+// right-click, and one verb. Two roster shapes for one job is what the one-account-page ruling was
 // called for.
 //
 // The SLOT stays because `PostHogRoomCard` draws it in the ROOM, which is a

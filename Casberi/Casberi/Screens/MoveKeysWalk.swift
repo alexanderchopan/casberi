@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **YOUR ACCOUNT, RIGHT AFTER CREATE (rebuilt by §1501).**
+/// **YOUR ACCOUNT, RIGHT AFTER CREATE (rebuilt with the create flow).**
 /// Four steps in the sentence's grammar, each one that can wait — a recovery
 /// key in iCloud Keychain, a co-signer in another wallet, with a co-signer a
 /// spend limit, and round-ups — then the account itself, Created, with Done.
@@ -9,7 +9,7 @@ import SwiftUI
 /// move on each network, and round-ups are this phone's setting.
 ///
 /// The walk was reviewed word by word (user, 2026-10-24: "i want to talk
-/// about every word"); §1501 records each line and why.
+/// about every word").
 struct MoveKeysWalk: View {
     let account: String
     var inTray = false

@@ -226,7 +226,7 @@ for verb in 'postJSONArray' 'deleteJSON' '"PUT"' '"PATCH"' '"DELETE"' 'httpMetho
   printf '%s' "$SIGNER_CODE" | grep -qF -- "$verb" \
     && { echo "✗ SafeSigner.swift gained a write verb ($verb) — the one-POST promise is now false"; exit 1; }
 done
-# TWO POSTS since prd §1249, of ONE signature, to Safe's two confirmation
+# TWO POSTS now, of ONE signature, to Safe's two confirmation
 # doors in turn: the Client Gateway's `addConfirmation` first, the Queue
 # Service's signatures endpoint only when the gateway did not take it.
 # Still one write — the second door is reached only on a non-2xx from the
@@ -295,7 +295,7 @@ grep -qi 'signature is sent to Safe' "$REACH" \
   || { echo "✗ NetworkReach no longer says a signature is SENT — the privacy screen understates what this app does"; exit 1; }
 
 # The two facts must reach a SCREEN, not just a struct. A perfect
-# `hasNoSpareOwner` nothing renders is the §311 failure — the reading exists,
+# `hasNoSpareOwner` nothing renders is the wallet-riding seats' failure — the reading exists,
 # the room stays quiet, and from outside that is indistinguishable from being
 # fine.
 CARD_CODE=$(strip_comments "$CARD")
@@ -309,22 +309,22 @@ grep -q 'needingASpareOwner' Casberi/Casberi/Screens/SafeScreen.swift \
 grep -q 'report.reachable' Casberi/Casberi/Screens/SafeScreen.swift \
   || { echo "✗ the N-of-N warning no longer gates on the read having answered — silence would read as an all-clear"; exit 1; }
 
-# THE CATALOG COPY was where this feature's promise was read (§303's
+# THE CATALOG COPY was where this feature's promise was read (the Cursor bridge's
 # tripwire: the Safe offer once said "signing always happens in your own Safe
-# app"). Since prd §1975 Safe is no offer at all: it is Your account, and a
+# app"). Safe is no offer at all now: it is Your account, and a
 # tile would sell it as an app to connect. So the check is that it stays out.
 CATALOG="Casberi/Casberi/Model/BridgeCatalog.swift"
 grep -qE '^[[:space:]]*Offer\(name: "Safe",' "$CATALOG" \
-  && { echo "✗ Safe is a catalog offer again — prd §1975 made it Your account, not an app"; exit 1; }
+  && { echo "✗ Safe is a catalog offer again — a later ruling made it Your account, not an app"; exit 1; }
 # …and the two honest limits that make the claim safe to print at all.
 #
-# READ OFF THE SCREEN, NOT THE OFFER. Until §641 these lived in the
+# READ OFF THE SCREEN, NOT THE OFFER. Formerly these lived in the
 # offer's `features` list, which the product page drew; that page and those
 # lists are deleted, so the catalog literal is now name/tagline/group and can
 # never carry a limit again. The RULING is unchanged — the limit travels with
 # the pitch — so this reads the screen the tagline's claim leads to. Checking
 # the offer here would be checking a file that structurally cannot pass.
-# §1416 cut "It can never execute" from the page; Face ID still travels with it.
+# A later change cut "It can never execute" from the page; Face ID still travels with it.
 for claim in 'Face ID'; do
   grep -qi "$claim" "$SCREEN" \
     || { echo "✗ SafeScreen claims signing without saying '$claim' — the limit has to travel with the pitch"; exit 1; }
@@ -642,7 +642,7 @@ check(".undecoded is the only reading the surface may not state as fact",
         && SafeCalldata.batch([]).isDecoded == true)
 
 // --- THE BATCH WALK (2026-09-07) -------------------------------------------
-// §238 measured 96 of a real Safe's last 100 transactions as `multiSend`, so
+// The Safe pass measured 96 of a real Safe's last 100 transactions as `multiSend`, so
 // this is the shape a co-signer actually meets. Until this pass the sign
 // block answered every one of them with "Casberi won't summarise a batch",
 // which is honest and is a refusal to do the job on almost every real case.
@@ -786,7 +786,7 @@ check("…and an empty batch is never 'fully readable' — [] is the refusal",
       !SafeCalldata.batch([]).isFullyReadable)
 
 // --- THE OPERATION READS FIRST ----------------------------------
-// Until §1249 the reader never saw `operation`: a `multiSend` was walked as the
+// Formerly the reader never saw `operation`: a `multiSend` was walked as the
 // Safe's batch whatever contract it went to and however it was called, and a
 // top-level DELEGATECALL into any other contract was summarised as whatever its
 // calldata claimed — which is not the call being made.
@@ -1343,7 +1343,7 @@ mutate "a dirty address word is accepted in calldata" \
 
 # --- THE BATCH WALK (2026-09-07) --------------------------------------------
 # Every one of these produces a batch that renders perfectly and is not the
-# transaction being signed. §238 measured 96 of 100 real Safe transactions as
+# transaction being signed. The Safe pass measured 96 of 100 real Safe transactions as
 # `multiSend`, so these are mutations on the COMMON path, not an exotic one.
 
 # THE PARTIAL LIST — the single most dangerous failure this walker can have.

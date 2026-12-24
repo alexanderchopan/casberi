@@ -19,7 +19,7 @@ import Foundation
 // MARK: - Classes
 
 /// The two classes, and there is no third (the once-a-day whisper was
-/// the third until prd §706 cut it — its tap had led nowhere since §697b, and
+/// the third until it was cut — its tap had led nowhere since the ask was deprecated, and
 /// a line about a day you already scrolled says nothing). A class decides
 /// interruption and batching.
 enum NotifyClass: String, Sendable, CaseIterable {
@@ -30,7 +30,7 @@ enum NotifyClass: String, Sendable, CaseIterable {
 }
 
 /// Every event that may ever notify. The list is CLOSED on purpose: adding a
-/// case is the moment to re-read §306's never-fires list, and the harness
+/// case is the moment to re-read the never-fires list, and the harness
 /// asserts every case routes to a class and carries a severity.
 enum NotifyKind: String, Sendable, CaseIterable {
     // — alarm
@@ -75,8 +75,8 @@ enum NotifyKind: String, Sendable, CaseIterable {
     /// funds" news an ERC-20 approval carries.
     case safeSignatureNeeded
     /// Walletbeat published a HIGH or CRITICAL security incident that is still
-    /// open and names a wallet app the person told us they use (2026-08-20,
-    /// prd §422). Every other alarm here is about money that has already moved
+    /// open and names a wallet app the person told us they use (2026-08-20).
+    /// Every other alarm here is about money that has already moved
     /// or is about to; this one is about the SOFTWARE HOLDING IT, which is the
     /// only alarm in this file nobody else can send — a wallet vendor
     /// disclosing its own vulnerability does not push you a notification, and
@@ -236,7 +236,7 @@ enum NotifyKind: String, Sendable, CaseIterable {
         self == .disputeOpened || self == .deadlineNear
     }
 
-    /// The exceptions to the digest (user ruling, prd §770: "time sensitive
+    /// The exceptions to the digest (user ruling, "time sensitive
     /// can be exceptions"). Everything else waits for the next digest slot, so
     /// these are the four kinds where hours of waiting can cost something the
     /// person cannot get back: money challenged with an evidence clock, a
@@ -451,11 +451,11 @@ struct NotifyPlan: Sendable, Equatable {
     /// Set for `deadlineNear`/`disputeOpened` — drives the "3 days" phrasing.
     var deadline: Date?
     /// The source whose mark fills the right-hand slot when no photo can be
-    /// had — rung 2 of §306's attachment ladder, and the reason a failed photo
+    /// had — rung 2 of the attachment ladder, and the reason a failed photo
     /// never leaves the slot empty.
     var source: String?
     /// Rung 1: a real photo this thing already holds. `.none` is the normal
-    /// case and never a defect — most events have no picture, and §306 forbids
+    /// case and never a defect — most events have no picture, and the rule forbids
     /// drawing one.
     var art: NotifyArt = .none
     /// WHERE it happened, in words — the source, or "Your post on X". Drawn as
@@ -523,7 +523,7 @@ enum NotifyRules {
     /// switch notifications off, and the eleventh is never the one that
     /// mattered.
     ///
-    /// Since prd §770 only the plans that STAND ALONE reach this (the four
+    /// Now only the plans that STAND ALONE reach this (the four
     /// kinds in `NotifyKind.standsAlone`); everything else goes to
     /// `NotifyDigest`. Money arrivals used to collapse here as a second group,
     /// and that group is deleted with the path that fed it, rather than kept
@@ -676,7 +676,7 @@ struct NotifyLedger {
 
 // MARK: - The digest
 
-/// **AS THINGS ARRIVE, ONE PER APP (replacing §770's evening
+/// **AS THINGS ARRIVE, ONE PER APP (replacing the evening
 /// digest).** Everything that does not stand alone goes out on the sweep that
 /// finds it, one notification per app: one arrival is itself; several are the
 /// app as the title and one line ("Ana replied · 4 more"), the faces as the
@@ -775,9 +775,9 @@ enum NotifyDigest {
     // MARK: - A count, and the one thing that is not
 
     /// Nothing a digest says is cut with an ellipsis (user, 2026-09-17), and
-    /// since §883 that holds by construction: the title is a place name and
+    /// now that holds by construction: the title is a place name and
     /// the body one short line — a count, a total, or a kind's `brief` and
-    /// how many more. §809's character budgets and fitting ladders had
+    /// how many more. The character budgets and fitting ladders had
     /// nothing left to fit, so they are deleted; `notify-selftest.sh` keeps
     /// the measured lock-screen widths (28 and 32) as the property it checks.
 
@@ -794,8 +794,8 @@ enum NotifyDigest {
         usd.formatted(.currency(code: "USD").precision(.fractionLength(usd >= 100 ? 0 : 2)))
     }
 
-    /// One thing a digest can state, ranked by `NotifyKind.digestRank` (prd
-    /// §881): every alarm that waits for the evening is its own fact, the
+    /// One thing a digest can state, ranked by `NotifyKind.digestRank`:
+    /// every alarm that waits for the evening is its own fact, the
     /// money that moved is one, and each other kind is one. The body names
     /// only the first; the card walks them all in this order.
     struct Fact: Sendable, Equatable {
@@ -893,8 +893,8 @@ enum NotifyDigest {
     /// could still use the icons and images"). The title is the place alone;
     /// the thumbnail's faces and app tiles say who; the long press says what.
     ///
-    /// Two things are not a count, because a count would hide them (prd
-    /// §883): something that needs you names itself (`App Review said no ·
+    /// Two things are not a count, because a count would hide them:
+    /// something that needs you names itself (`App Review said no ·
     /// 4 more`), and money says how much arrived (`+$1,240`), since that
     /// number IS the news. Everything else names its newest arrival and
     /// counts the rest (`Ana replied · 4 more`), since one app's

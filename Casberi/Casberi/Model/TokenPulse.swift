@@ -84,7 +84,7 @@ final class TokenPulse {
         stockLines[ref] = (closes: chart.closes, fetchedAt: .now)
     }
 
-    /// Demo mode (prd §351 follow-up, 2026-08-11, user: "how come on tokens
+    /// Demo mode (2026-08-11, user: "how come on tokens
     /// there isn't a sparkline and up down percent") — the same problem
     /// `-seedWalletHistory` solves for the balance curve, here for the
     /// Tokens room. `DemoMode.begin` runs `BridgeRefresh.refreshAllConnected`

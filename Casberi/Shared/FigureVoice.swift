@@ -3,7 +3,7 @@ import Foundation
 /// What a DRAWING says out loud ("a drawing either speaks or is
 /// hidden, never silent-and-present").
 ///
-/// **Why this file exists.** §299 adopted the rule and applied it by hand to
+/// **Why this file exists.** The design check adopted the rule and applied it by hand to
 /// the four figures in front of it that day — `WalletFlowBand`,
 /// `WalletRiskStrip`, and the two rails it chose to hide. Everything drawn
 /// since has been decided one call site at a time, and the 2026-08-23 sweep
@@ -21,7 +21,7 @@ import Foundation
 ///  1. **Two grammars for one figure drift.** The runway is drawn in three
 ///     places (`GenRunway`, `WalletRunwayRail`, the Today widget's `TodayRunway`).
 ///     Written three times it would be described three ways, and
-///     the §418 lesson — a duplicate parser that reads the same bytes worse
+///     the parser lesson — a duplicate parser that reads the same bytes worse
 ///     than the original — is exactly this shape.
 ///  2. **A sentence is arithmetic, and arithmetic here gets a harness.** Every
 ///     other number this app speaks aloud is compiled whole and mutation-tested
@@ -33,7 +33,7 @@ import Foundation
 ///     in-app twins say without a second copy crossing a process boundary.
 ///
 /// **THE RULE THESE ALL FOLLOW: say the figure's CLAIM, not its contents.**
-/// §299 settled this when it hid the Stripe and Cloudflare rails — "a spoken
+/// The design check settled this when it hid the Stripe and Cloudflare rails — "a spoken
 /// rail is the same facts a second time in a worse order". A heatmap does not
 /// read out 371 cells; it says how much, over how long, and where the peak was.
 /// A board does not read out every row; the rows below it are already text. The
@@ -44,7 +44,7 @@ import Foundation
 /// is empty, an unknown peak is omitted rather than guessed at zero, and a
 /// curve whose ends we cannot read reports direction alone. A confident wrong
 /// sentence is worse than silence, because the person hearing it has no picture
-/// to check it against — the §83 honesty law, on the one surface where it
+/// to check it against — the honesty law, on the one surface where it
 /// cannot be caught by looking.
 enum FigureVoice {
 
@@ -92,7 +92,7 @@ enum FigureVoice {
 
     // MARK: - A time rail
 
-    /// Dots on a track. The spread is the claim (`WalletRunwayRail`'s own §299
+    /// Dots on a track. The spread is the claim (`WalletRunwayRail`'s own
     /// reasoning), plus the one fact the drawing carries in HUE ALONE.
     ///
     /// **Overdue is the load-bearing half.** `GenRunway` and the widget's
@@ -131,7 +131,7 @@ enum FigureVoice {
     /// A board, a treemap, a source mix: what leads, and how far out in front.
     ///
     /// **Only the lead and the runner-up are named, and that is deliberate.**
-    /// Reading six cells aloud is the "dozen stray slab labels" §299 hid the
+    /// Reading six cells aloud is the "dozen stray slab labels" the design check hid the
     /// rails to avoid, and on a board the rows are already text beneath the
     /// bars. What the picture adds is RANK — which is biggest, and whether the
     /// field is close or a runaway — so that is what it says.
@@ -144,7 +144,7 @@ enum FigureVoice {
             return String(localized: "Nothing to rank yet.")
         }
         // A row with no `detail` states its RANK and no number. That is not a
-        // fallback for missing data — it is what §213 requires of the figures
+        // fallback for missing data — it is what the day brief's money pass requires of the figures
         // whose cells are forbidden to print a count (the widget's source mix
         // and themes map). Rank is the whole of what those tiles claim, so
         // rank is the whole of what they say.

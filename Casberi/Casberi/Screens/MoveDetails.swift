@@ -20,7 +20,7 @@ struct MoveDetails: View {
     let account: String
     /// The network fee's ceiling in dollars at the Wallet's ETH price.
     let networkFeeUSD: Double?
-    /// Every warning, in order, each with whether it is red (prd §1509 item
+    /// Every warning, in order, each with whether it is red (the signing-details rule, item
     /// 2: the line shows one, Details lists them all), and what the
     /// addresses were checked against.
     var warnings: [(text: String, red: Bool)] = []

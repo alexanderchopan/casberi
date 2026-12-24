@@ -119,7 +119,7 @@ struct SettingsHome: View {
             // open inside Sources, so the title says both, "Sources ·
             // Settings", and "Sources" presses back, as the category's word
             // does over an app's pick. The "‹ Sources" row it replaces
-            // stood in the content because §752 kept the top clear.
+            // stood in the content because the top is kept clear.
             // LIBRARY IS A TAB (5): its name alone, as
             // every tab's page reads; the bar says where the others are.
             // **"HOME · APPS" ON THE PHONE.** Apps opens from
@@ -210,8 +210,8 @@ struct SettingsHome: View {
             openOffer(name)
         }
         .onChange(of: chrome.settingsPick, initial: true) { _, pick in
-            // Apps is one face now: the Settings folder is deleted (prd
-            // §1808), so a pick only lands here.
+            // Apps is one face now: the Settings folder is deleted,
+            // so a pick only lands here.
             guard pick != nil else { return }
             chrome.settingsPick = nil
         }
@@ -288,7 +288,7 @@ struct SettingsHome: View {
         let other = String(localized: "Other")
         let byCategory = Dictionary(grouping: offers) { BridgeCatalog.category(of: $0) }
         // **THE SIX IN ORDER (2026-12-05, product.md: Wallet · Build ·
-        // Agents · Social · Media · Life; retires §1974's A–Z).** The order
+        // Agents · Social · Media · Life; retires the A–Z).** The order
         // the Feed and Apps' search read (`CategoryOrder`); the Wallet, drawn
         // first as its own section, is pulled out of the list by
         // `SourcesLibrary`. A name the order does not know sorts A–Z after
@@ -367,7 +367,7 @@ struct SettingsHome: View {
     }
 
     /// **AN APP YOU HAVE GOES; HOLDING IT MANAGES IT (reverses
-    /// §1050f's tap).** Library draws the App Library, where a tap opens the
+    /// the old tap).** Library draws the App Library, where a tap opens the
     /// app, so one of yours lands where the tray's icon does: its feed rises
     /// over Library. Its page is the long press's Settings, or Casberi ›
     /// Apps. One with nowhere to go (`landsNothing`) or one that needs you

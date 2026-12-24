@@ -56,7 +56,7 @@ struct WalletbeatScreen: View {
 			// THE SHELF IS THE CHASSIS'S ROSTER NOW, and the defect it was
 			// rebuilt for goes with it: the shelf drew its lone dashed add slot
 			// under "Watching 0 · tap for its review, hold to stop watching" —
-			// gesture copy for rows that do not exist, §83's dead control wearing
+			// gesture copy for rows that do not exist, a dead control wearing
 			// prose. A roster with no rows draws no label at all, and the gestures
 			// are the chassis's rather than a caption's.
 			rows: rows,
@@ -71,7 +71,7 @@ struct WalletbeatScreen: View {
 				// STATE FIRST, THEN THE ACTS. The registry tier is what this seat
 				// IS for somebody who never names a wallet, and it used to be the
 				// last thing on the screen — a filled primary button below the
-				// field, the browse link and two notes, which is §190's "a screen's
+				// field, the browse link and two notes, which is "a screen's
 				// one filled block, so it reads as THE verb" with the verb buried.
 				followBlock
 				watchBlock
@@ -135,7 +135,7 @@ struct WalletbeatScreen: View {
 			])
 		} else {
 			// The free tier, and the reason it has its own verb: the incidents are about the
-			// whole registry, so there is nothing to name before they can arrive. Before §421
+			// whole registry, so there is nothing to name before they can arrive. Before this
 			// they were gated behind watching a wallet — not a decision anyone took, just the
 			// watch list doubling as the connect act.
 			DSSlabButton(tile: .follow, title: String(localized: "Follow the security news"),
@@ -147,14 +147,14 @@ struct WalletbeatScreen: View {
 	/// the whole registry. ONE BLOCK, in that order.
 	///
 	/// What was here instead: the field, then the sync result splitting it from a bare blue
-	/// "Browse all 32" — the one shape §190 names as what the slab replaced ("a headed section
+	/// "Browse all 32" — the one shape named as what the slab replaced ("a headed section
 	/// with a blue text link") — then two notes, with the shelf's own add slot stranded below
 	/// all of it. The three ways to find a wallet now sit together, and the read's result
 	/// reports at the end of the block instead of cutting through the middle of it.
 	@ViewBuilder private var watchBlock: some View {
 		VStack(alignment: .leading, spacing: DS.Space.s2) {
 			// ABOVE the field, because it is the answer to the question the field asks.
-			// §419's naming step is a search over the registry, and for anybody who has ever
+			// The naming step is a search over the registry, and for anybody who has ever
 			// connected a wallet the app already knew which one — the handshake's peer
 			// metadata names it.
 			suggestionRows
@@ -179,7 +179,7 @@ struct WalletbeatScreen: View {
 				// Walletbeat rates a few dozen wallets and there are hundreds in the world, so
 				// "no match" is the COMMON answer and must not read as an error. It no longer
 				// carries the count: the door directly beneath it states it, and saying it twice
-				// two lines apart is the wordiness §315 exists to stop.
+				// two lines apart is the wordiness to avoid.
 				DSSlabNote(text: String(localized: "Walletbeat doesn't rate that one."), plain: true)
 			}
 
@@ -211,7 +211,7 @@ struct WalletbeatScreen: View {
 	/// record of what this person already did, handed back so they need not retype it.
 	///
 	/// A plain header rather than a `DSSlabNote`: the sentence is a heading for the rows
-	/// under it rather than fine print, and the screen's one §315 gray sentence is spent on
+	/// under it rather than fine print, and the screen's one gray sentence is spent on
 	/// the search's no-match answer.
 	@ViewBuilder
 	private var suggestionRows: some View {

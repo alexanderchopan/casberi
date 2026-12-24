@@ -10,11 +10,11 @@ is a judgment somebody independent made about whether your money can leave.
 WHY A SNAPSHOT AT ALL, given the live read is one 290KB request for all 105 projects: so the
 directory opens instantly and offline on a device that has never synced, and so a FOLLOWER
 has L2BEAT's incident history without naming a chain first. The live read then supersedes it
-for anything the sweep has seen. Bundled baseline + live enrichment, the §419 shape.
+for anything the sweep has seen. Bundled baseline + live enrichment, the Walletbeat shape.
 
 WHY WE NEVER COMPUTE A STAGE OR A SCORE: L2BEAT publishes its own composite and this cites
 it. Nothing here ranks chains, sums sentiments, or picks a "safest" — that is an editorial
-act, and putting our judgment behind their name is §83.
+act, and putting our judgment behind their name breaks the honesty rule.
 
 Usage:
   scripts/l2beat-snapshot.py             # regenerate the Swift directory in place
@@ -393,7 +393,7 @@ def gather() -> dict:
         # FOLLOWING gets L2BEAT's incident history for every chain they cover, which is 33
         # rows and ~8KB; WATCHING a chain adds that chain's full timeline, read live. The
         # alternative — bundling all 226 — measured ~56KB of string literals compiled into
-        # every shipped binary, which is the §419 `whyItMatters` decision with the same answer.
+        # every shipped binary, which is the Walletbeat `whyItMatters` decision with the same answer.
         "incidents": incidents,
         "milestoneCount": len(every),
     }
@@ -422,7 +422,7 @@ class Notes:
     only 110 DISTINCT sentences — L2BEAT writes one explanation per (value, axis) and reuses
     it across every chain with that reading. Emitting them inline is 83KB of literals in
     every shipped binary; emitting them once and indexing is under 20KB. That is what makes
-    bundling the COMPLETE risk table affordable, where §419 had to drop Walletbeat's longest
+    bundling the COMPLETE risk table affordable, where an earlier snapshot had to drop Walletbeat's longest
     prose from its snapshot to stay under budget.
     """
 
@@ -728,7 +728,7 @@ def self_test() -> int:
     # The negative guard reads a COMMENT-STRIPPED copy. The generated header DOCUMENTS this
     # rule by naming what it must never emit ("nothing here ranks chains or folds five risks
     # into a verdict"), so a guard over raw text fires on the prose explaining it and reports
-    # a correct file as broken — §419 earned this on its own guard's first run.
+    # a correct file as broken — Walletbeat earned this on its own guard's first run.
     body = "\n".join(l for l in out.splitlines() if not l.lstrip().startswith("//")).lower()
     check("emits no score field", "score" not in body)
     check("emits no ranking field", "rank" not in body)

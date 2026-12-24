@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """THE DAY DIVIDER WEARS THE HEAD INK.
 
-Since prd §1252 the words that name a place take `DS.headInk` (white words,
+The words that name a place now take `DS.headInk` (white words,
 pink glyphs); the day dividers were the first such words and still go
 through one token, so the hue can come back in one line. Every check below
 reads `headInk` where it read `brandInk`; the reasons are kept as written.
@@ -25,7 +25,7 @@ Four checks.
 
 **(1) Both day headers take `DS.headInk`.** The day label is drawn at exactly
 two sites — `daySection` in `FeedScreen` and the All feed's `FeedDayDivider`
-(its own file since prd §767, where `bundledSections` used to draw the label
+(its own file now, where `bundledSections` used to draw the label
 inline); both must reach `brandInk`, and neither may fall back to
 `DS.textPrimary` on the label itself.
 
@@ -45,7 +45,7 @@ nowhere else. `CasberiMark` reads `DS.brand`.
 
 **(5) The sheet heads' day word.** A sheet has no divider, so
 `ArticleSheetHead`'s eyebrow and the other sheet heads' name lines name the day
-in the divider's pink (the picture head went with prd §1186). It must read
+in the divider's pink (the picture head has since gone). It must read
 `FeedScreen.dayWord` — the divider's own function, which `dayLabel` must
 still delegate to — so the second pink in the app can only ever say a DAY,
 never "4d" or a clock time; and the head may take `DS.headInk` exactly
@@ -74,11 +74,11 @@ DIVIDER = "Casberi/Casberi/Screens/FeedDayDivider.swift"
 TOKENS = "Casberi/Casberi/Design/DesignTokens.swift"
 SHEET_HEADS = (
     "Casberi/Casberi/Screens/ArticleSheetHead.swift",
-    "Casberi/Casberi/Screens/MoneyReceiptCard.swift",   # prd §887
-    "Casberi/Casberi/Screens/SheetPartyHead.swift",   # prd §892
+    "Casberi/Casberi/Screens/MoneyReceiptCard.swift",   # the money sheet's head
+    "Casberi/Casberi/Screens/SheetPartyHead.swift",   # the moment sheet's head
 )
 BRAND_HEX = "FA2D48"
-# Four since prd §1059: the folded rooms' named groups (Reminders' Doing and
+# Four now: the folded rooms' named groups (Reminders' Doing and
 # Done, Mail's Waiting on you, CardPointers' deadlines, Walletbeat's wallets,
 # L2BEAT's chains) left with the room-level arms that drew them. What stands is
 # the filtered All and the Notes room's three.
@@ -268,7 +268,7 @@ def main() -> int:
         print("SELF-TEST FAILED")
         return 1
 
-    # The All feed's divider moved into its own view in prd §767, so the two
+    # The All feed's divider moved into its own view so the two
     # label sites span two files; check (1) counts across both.
     # FeedScreen is split across files: every part joins the text.
     parts = sorted((root / FEED).parent.glob("FeedScreen+*.swift"))

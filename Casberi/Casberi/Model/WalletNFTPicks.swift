@@ -21,9 +21,9 @@ import Foundation
 ///
 /// ## The collection is the unit
 ///
-/// §240 recorded it and it holds: a pick names a CONTRACT, never a token id.
+/// An earlier ruling recorded it and it holds: a pick names a CONTRACT, never a token id.
 /// "Show my Squiggles" is a sentence someone means; "show Squiggle #4132 and
-/// #7781 but not #221" is filing, which §178/§229 retired and which nobody
+/// #7781 but not #221" is filing, which was retired and which nobody
 /// does. Per-piece trimming inside a picked collection is a later question, not
 /// a v1 one.
 
@@ -66,7 +66,7 @@ enum NFTPickKey {
 /// `isSpam` is Alchemy's own flag and is used for ORDER ALONE — never to hide,
 /// and never shown as a label. Two reasons, and they are different: the user's
 /// ruling ("i'd rather let user pick which nfts to show than hide a bunch in
-/// 'junk'"), and §83 — the flag is a third party's guess, so printing "spam"
+/// 'junk'"), and honesty — the flag is a third party's guess, so printing "spam"
 /// beside somebody's collection states a guess as a fact on the one screen
 /// where they are deciding what they care about. Sorting is reversible and
 /// costs nothing when it's wrong; a label isn't and doesn't.
@@ -93,7 +93,7 @@ struct NFTCollection: Identifiable, Sendable, Equatable {
     /// Read for the feed's NFT-origin rule, where it can only ever ADD a row:
     /// safelisting is positive evidence, and its ABSENCE is no evidence at all
     /// (most legitimate collections are not safelisted). Deliberately drawn
-    /// NOWHERE in the picker — §387 ruled that a third party's classification
+    /// NOWHERE in the picker — the ruling is that a third party's classification
     /// may order that list and never label it, and a "verified" badge beside
     /// somebody's own collection states a guess as a fact just as loudly
     /// as a "spam" one does.

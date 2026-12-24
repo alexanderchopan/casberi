@@ -68,7 +68,7 @@ extension FeedScreen {
 
     /// Where a row sits in its day's shared card (ruling 2026-07-21,
     /// superseding 2026-07-13's gap-only clustering): a contiguous run of
-    /// row-shaped things within a day merges into ONE card — the §61
+    /// row-shaped things within a day merges into ONE card — the 
     /// section-lift mechanic brought to the plain list — while the
     /// rhythm-breakers (`standsAlone`) keep free-standing cards between
     /// runs, and the new-since seam splits a day's card in two.
@@ -122,9 +122,9 @@ extension FeedScreen {
     /// The run-aware card surface: first/last rows carry the card's rounded
     /// shoulders and the s1 breathing edge; middle rows run square and
     /// GAPLESS, so a row's shadow falls on the adjacent same-color fill and
-    /// vanishes (§61's measured mechanic) — only the run's outer silhouette
+    /// vanishes (the measured mechanic) — only the run's outer silhouette
     /// casts, one lifted card instead of a stack of shadowed rows.
-    /// `shadowed: false` for a source-skinned row. §61's mechanic is that a
+    /// `shadowed: false` for a source-skinned row. The mechanic is that a
     /// RUN casts one silhouette because its middle rows are gapless and their
     /// shadows fall on an identical fill — a skinned row is always `.only`, so
     /// every row in the feed would cast its own, which is both forty offscreen
@@ -160,7 +160,7 @@ extension FeedScreen {
     /// on the ink, every shape, every run length. What keeps a surface: the
     /// designed-card anatomies (consent card, post, takeaway, fat token row
     /// — cards by anatomy, their surface IS this background) and the head
-    /// reads (map, chart, mosaic, lede), which stay §160 parcels.
+    /// reads (map, chart, mosaic, lede), which stay parcels.
     ///
     /// `selected` is the keyboard walk's position (Mac, 2026-07-31) and is
     /// painted HERE rather than as a `.background` on the row's content,
@@ -181,8 +181,8 @@ extension FeedScreen {
     /// **Colour here says WHICH SOURCE, so it may only appear where the answer
     /// varies.** In the All room a screenful of hues tells you at a glance what
     /// your day was made of. Inside a source room every row would be the same
-    /// hue — a permanent colour that says nothing, which is §297's own argument
-    /// for draining the crown pour in exactly that room, and §8's colour law
+    /// hue — a permanent colour that says nothing, which is the very argument
+    /// for draining the crown pour in exactly that room, and the colour law
     /// (identity, state, or nothing) reaching the row surface.
     ///
     /// Guards liveness FIRST, `standsAlone`'s reason verbatim: this is read in
@@ -245,7 +245,7 @@ extension FeedScreen {
         } else {
             // ROWS ARE BARE AGAIN (2026-09-15, user: "i made a
             // mistake by adding cards to rows i think it makes the app look
-            // worse"). §743's per-row plate is withdrawn for every row,
+            // worse"). The per-row plate is withdrawn for every row,
             // cards by anatomy included: the day header groups, the ink is
             // the ground, and the only surface a list row may wear is the
             // Mac walk's selection wash below.
@@ -257,8 +257,8 @@ extension FeedScreen {
     /// row gets the wash alone; a card row keeps its surface with the wash over
     /// it, so a consent card or a post still reads as the card it is.
     private func selectionWash(_ position: RunPosition, bare: Bool) -> some View {
-        // `position` and `bare` are unread since prd §743: the wash takes
-        // one `.only` shape and inset. Since §749 there is no plate under
+        // `position` and `bare` are unread now: the wash takes
+        // one `.only` shape and inset. There is now no plate under
         // it — the row is bare, so the wash is the whole surface.
         RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
             .fill(DS.tintDim)
@@ -367,7 +367,7 @@ extension FeedScreen {
                                              skin: skin)))
             // Feed rhythm: `air` (see `thingAir`). A card that
             // stands alone keeps s2 — it has no padding of its own inside.
-            // ONE GAP, HOME INCLUDED (retiring §1157's `groupAir`):
+            // ONE GAP, HOME INCLUDED (retiring `groupAir`):
             // every Feed page spaces its rows alike, the 24pt section names
             // separating the groups; the Wallet passes `rowAir`, its 52pt.
             .environment(\.dsThreadRun, threadRun ?? .init())
@@ -482,7 +482,7 @@ extension FeedScreen {
                 let merchant = CardPointers.merchant(title: thing.title, card: thing.authorHandle)
                 DSFeedRow(name: merchant,
                           // Their words for what the offer gives, never a
-                          // number we made (§420's no-total refusal, on the row
+                          // number we made (the no-total refusal, on the row
                           // this time).
                           line: DSFeed.line(thing.summary)) {
                     if let mark = SubscriptionFace.mark(for: merchant) {
@@ -631,7 +631,7 @@ extension FeedScreen {
                                 emphasized: thing.id == nextEventID,
                                 live: isLive(thing),
                                 // NO AGE, the Notes page included (2026-12-05,
-                                // retiring §969's clock): some of its rows drew
+                                // retiring the clock): some of its rows drew
                                 // one and others none, and no other list's rows
                                 // carry one. Newest first says
                                 // the order; a note's page says when.
@@ -822,7 +822,7 @@ struct RowEntrance: ViewModifier {
     let style: Style
     /// Skip the stagger and appear at rest (PERF 2026-09-04).
     ///
-    /// A room change is a REMOUNT (§265's `.id(filter.source)`), so every swipe
+    /// A room change is a REMOUNT (`.id(filter.source)`), so every swipe
     /// played this cascade on the first thirteen rows — thirteen animation
     /// transactions, each with its own delay — *inside* the frames the page's
     /// own move transition needed. Two motions on one row, competing for the

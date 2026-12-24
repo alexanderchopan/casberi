@@ -29,7 +29,7 @@ import SwiftUI
 /// door already on every row; what was gained is that the row of faces above the
 /// feed no longer means two different things in two different rooms.
 ///
-/// **It is chrome, and chrome is pinned.** §357 hoisted the wallet rail to
+/// **It is chrome, and chrome is pinned.** One change hoisted the wallet rail to
 /// `MainSurface.roomControls` because a scope control mounted inside
 /// `FeedScreen` — which carries `.id(filter.source)` under a move transition —
 /// is destroyed by the very move it commands. The social rail inherits that
@@ -81,25 +81,24 @@ struct FaceScopeRail: View {
     let scope: String?
     /// The shell's fold state (`ShellChrome.minimized`). See `faceSize`.
     let compact: Bool
-    /// **The room names the pick itself, so the rail draws faces only** (prd
-    /// §450, 2026-08-22, user ruling on a mock: *"i almost feel like we should
+    /// **The room names the pick itself, so the rail draws faces only** (2026-08-22, user ruling on a mock: *"i almost feel like we should
     /// remove the names there"*, then *"D is best"*).
     ///
     /// ONE flag rather than a `captions` knob beside a `selectionRing` knob,
     /// and that is the whole point: those two are not independent settings, they
     /// are one ruling with two consequences. Dropping the caption takes the
-    /// caption's selection cue with it (§362 drew selection as opacity AND the
-    /// caption; its ink, not its weight, since prd §782), so the ring has to step in — and the ring is only
+    /// caption's selection cue with it (the rail drew selection as opacity AND the
+    /// caption; its ink, not its weight, as ruled), so the ring has to step in — and the ring is only
     /// free where `ringed` has nothing to say, which is the same rooms whose
     /// caption moved. Two flags would let a caller ask for a captionless rail
     /// with no visible selection at all, a state nobody designed.
     ///
-    /// True only for the WALLET rail, and §362's sameness ruling is knowingly
+    /// True only for the WALLET rail, and the sameness ruling is knowingly
     /// bent here rather than broken: the wallet room has a crown card directly
     /// under the rail with a caption slot already in it
     /// (`WalletBalanceHeadline.caption`), and a social room has neither that
     /// card nor five faces — a Farcaster roster runs to dozens, where unlabelled
-    /// avatars are the §362 identicon problem at scale. So the rail keeps one
+    /// avatars are the identicon problem at scale. So the rail keeps one
     /// anatomy and one behaviour; what differs is whether the name is drawn HERE
     /// or one card down, which is a fact about the room, not a style.
     var namesInRoom: Bool = false
@@ -124,7 +123,7 @@ struct FaceScopeRail: View {
     /// belongs to `ringed` (social: they posted since you last looked) and to
     /// `namesInRoom` rails, and no embedded rail is either.
     var embedded: Bool = false
-    /// **Drawn inside the dock's folder capsule, after the venues** (prd §753,
+    /// **Drawn inside the dock's folder capsule, after the venues** (
     /// user: "b seems most like a mac dock", "lets go with B").
     ///
     /// The capsule already is the glass, the scroll view and the glass
@@ -159,7 +158,7 @@ struct FaceScopeRail: View {
     /// entries of one kind. The add verb is about THIS rail's own subject (one
     /// more face here); this is a door out to the room holding everyone who is
     /// not on it. Kept out of the social rail entirely — there is no book of
-    /// handles, and a trailing door with nowhere to go is §83's dead control.
+    /// handles, and a trailing door with nowhere to go is a dead control.
     ///
     /// **It never takes the selection ring**, because it is not a scope: the
     /// ring belongs to the picked wallet whatever is open, and a door that can
@@ -185,7 +184,7 @@ struct FaceScopeRail: View {
     ///
     /// **This is the size BOTH rails wear now**, and the social faces came down
     /// to it rather than the wallet faces going up to the social row's old 56.
-    /// §356's reasoning decides it: pinned above a room, a rail is chrome and
+    /// This reasoning decides it: pinned above a room, a rail is chrome and
     /// stays subordinate to the content it scopes. At 56 it read as the room's
     /// headline — which is exactly what `SocialRosterHero` was, and it is not
     /// what either of them is any more.
@@ -219,16 +218,16 @@ struct FaceScopeRail: View {
 
     /// 66 is what buys a name room to read. Without a name the slot is exactly
     /// the touch floor, which is what makes the whole rail fit: All + five
-    /// wallets (§170's cap) + one trailing door is `7 × 44 + 6 × 2 + 2 ×
+    /// wallets (the cap) + one trailing door is `7 × 44 + 6 × 2 + 2 ×
     /// DS.Space.s4` = 356pt, inside the 393pt of an iPhone 17 Pro. The control
     /// stops scrolling on the phone it was measured against — a small phone
     /// still scrolls, and nothing here promises otherwise.
     ///
     /// **ONE trailing door at the cap, and that arithmetic is why**.
     /// The book slot is a second one, so at five watched the rail would want
-    /// `8 × 44 + 7 × 2 + 36` = 402pt and start scrolling — on the control §450
+    /// `8 × 44 + 7 × 2 + 36` = 402pt and start scrolling — on the control a ruling
     /// shrank precisely so it would not. The caller drops the ADD verb at the
-    /// cap, which §83 wants anyway: an "Add a wallet" that cannot add is a
+    /// cap, which honesty wants anyway: an "Add a wallet" that cannot add is a
     /// control that does nothing, and the roster screen still states the cap
     /// where it can be acted on.
     private var slotWidth: CGFloat {
@@ -375,7 +374,7 @@ struct FaceScopeRail: View {
     /// A `tintDim` slab behind the picked face was the fourth way this app's
     /// two stacked rails said "selected" — word fill, icon ring, venue wash,
     /// face disc — and it is the one that fights its own subject hardest: a
-    /// face is a picture, so a coloured plate behind it tints the person. §359
+    /// face is a picture, so a coloured plate behind it tints the person. One earlier pass
     /// had already ruled for the mark case one rail up ("a fill cannot speak
     /// on a brand mark, because the mark IS its own fill") and this is the
     /// same argument for an identicon.
@@ -456,11 +455,11 @@ struct FaceScopeRail: View {
                     .frame(width: faceSize, height: faceSize)
                     // Embedded, the SLOT behind this circle carries the tint
                     // (`pickFill`), so a tinted disc inside a tinted slot would
-                    // be the same colour laid twice — the doubling §547 removed
+                    // be the same colour laid twice — the doubling removed
                     // from the chips one deck down, in the one slot that has no
                     // face of its own to separate the two. Neutral here, and the
                     // pick still reads: the slot is filled and nothing else is.
-                    // **SELECTION IS THE ONLY THING THAT FILLS** (prd §483,
+                    // **SELECTION IS THE ONLY THING THAT FILLS** (
                     // 2026-08-26 — the colour rule, asked for directly: *"pick
                     // a rule and lets stick to it"*).
                     //
@@ -498,8 +497,8 @@ struct FaceScopeRail: View {
 
     /// One face over its name.
     ///
-    /// **Selection is opacity and ink, never a ring** (§351's rule, which this
-    /// control respects rather than restates; ink, not weight, since prd §782): a tint ring already means "the
+    /// **Selection is opacity and ink, never a ring** (an earlier rule, which this
+    /// control respects rather than restates; ink, not weight, as ruled): a tint ring already means "the
     /// active chip" one tier up in the strip and a dashed orange one means "needs
     /// reconnecting", so a third ring for selection would be a third meaning for
     /// one mark. The face itself is the identity, so it can carry selection by
@@ -688,7 +687,7 @@ struct FaceScopeRail: View {
     /// On the social rail `ringed` says "they posted since you last looked". On
     /// the wallet rail that flag is never set — `FaceScopeRail.Item.ringed`'s own
     /// doc says wallets have nothing equivalent to say — which is what leaves
-    /// the mark free to carry selection there. §351 reserves a tint
+    /// the mark free to carry selection there. An earlier rule reserves a tint
     /// ring for "the active chip" one tier up in the strip, and this is the same
     /// meaning one tier down, so it reads as the app being consistent rather
     /// than as a third sense for one mark.
@@ -707,12 +706,12 @@ struct FaceScopeRail: View {
     }
 }
 
-/// The wallet adapter (widened to the whole Wallet category by §356,
-/// hoisted to the shell by §357, folded into `FaceScopeRail` by §362).
+/// The wallet adapter (widened to the whole Wallet category,
+/// hoisted to the shell, folded into `FaceScopeRail`).
 // **`FramesScopeRail` IS DELETED (2026-09-15).** The Frames room
 // draws no `FaceScopeRail` any more — its accounts are the cards of
 // `DSAccountDeck`, built by the room's own `slots(_:)` — so the adapter
-// that existed only to feed a rail went with it, per §723.
+// that existed only to feed a rail went with it.
 // `WalletScopeRail.shows` survives for the reason its own note gives.
 
 enum WalletScopeRail {
@@ -731,7 +730,7 @@ enum WalletScopeRail {
     // **`items` AND `matches` ARE DELETED (2026-09-15).** The wallet
     // room draws no `FaceScopeRail` any more — its accounts are the cards of
     // `DSAccountDeck`, built by `FeedScreen.walletAccountSlots` — so the two
-    // members that existed only to feed that rail went with it, per §723: a
+    // members that existed only to feed that rail went with it, as ruled: a
     // feature deleted from the surface is deleted from the model, or it is the
     // dead control one layer down that no screen sweep sees.
     //
@@ -781,7 +780,7 @@ enum WalletScopeRail {
 /// was the only thing that drew one. `DSAccountDeck` draws the same faces at
 /// card size, and the alternative was a second copy of this switch — which is
 /// exactly how the wallet rail and `SocialRosterHero` drifted into the three
-/// differences §362 spent a pass collapsing.
+/// differences a whole pass was spent collapsing.
 ///
 /// The circle/squircle split is load-bearing rather than cosmetic: a project's
 /// mark in a circle says a PERSON published it (the same distinction

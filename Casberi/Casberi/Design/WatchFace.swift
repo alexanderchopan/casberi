@@ -13,7 +13,7 @@ struct WatchFace: View {
     /// A system symbol drawn in place of the logo — Apple's, which no third
     /// party may draw as a picture (`systemMark`).
     var symbol: String? = nil
-    /// The image failed: the letters stand (measured 2026-10-21, prd §1467:
+    /// The image failed: the letters stand (measured 2026-10-21:
     /// CoinPaprika's logo host resolves and then times out, so every
     /// followed coin wore the broken-image glyph until this).
     @State private var dead = false

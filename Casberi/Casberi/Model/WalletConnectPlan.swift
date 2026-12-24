@@ -15,7 +15,7 @@ import Foundation
 ///     and `watchConnected` only reported trouble when EVERY add failed — so
 ///     watching three wallets and then connecting one sharing four accounts
 ///     landed two, dropped two, and said "connected". That is exactly the
-///     class §307/§309 named in the import rooms: a silent cap is only ever
+///     class named in the import rooms: a silent cap is only ever
 ///     found by somebody who knows how much they put in, and nobody knows how
 ///     many accounts their wallet shared.
 /// (3) The handshake ALSO knows about Safes the shared address signs on
@@ -29,7 +29,7 @@ import Foundation
 ///
 /// It deliberately makes NO judgement about whether an address is "yours".
 /// A session proves control of the keys, and a Safe reverse-lookup proves
-/// current ownership, but neither is a claim this app repeats back — §295's
+/// current ownership, but neither is a claim this app repeats back — the
 /// standing ruling ("limit the analysis, it should be factual") applies with
 /// full force to a screen whose whole job is to state what was found.
 enum WalletConnectPlan {
@@ -58,7 +58,7 @@ enum WalletConnectPlan {
         let origin: Origin
         /// Already in the watch list. Such a row is shown (its absence would
         /// read as "your wallet didn't share it") and cannot be picked — no
-        /// checkbox that would mean nothing, §83.
+        /// checkbox that would mean nothing.
         let alreadyWatching: Bool
         /// The comparison form. Also the identity, so one address reached by
         /// both roads — shared AND signed-on — is one row, not two.

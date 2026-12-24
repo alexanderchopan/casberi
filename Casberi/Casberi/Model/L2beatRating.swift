@@ -2,17 +2,17 @@ import Foundation
 
 // L2BEAT's risk assessments, as a model.
 //
-// THE CENTRAL RULE, inherited whole from §419: every judgment here is L2BEAT'S and this app
+// THE CENTRAL RULE, inherited whole from Walletbeat: every judgment here is L2BEAT'S and this app
 // only ever counts, groups and quotes it. Nothing in this file scores a chain, ranks one
 // against another, or folds five risks into a verdict.
 //
 // AND HERE THE RULE IS FREE, WHICH IT WAS NOT FOR WALLETBEAT. Walletbeat publishes no
-// composite, so §419 had to refuse to invent one. L2BEAT publishes ITS OWN — `stage`, the
+// composite, so the app had to refuse to invent one. L2BEAT publishes ITS OWN — `stage`, the
 // Stage 0/1/2 ladder their whole methodology exists to produce — so the honest move is to
 // cite theirs and compute nothing. Measured 2026-08-21 across all 105 projects: 76 Stage 0,
 // 6 Stage 1, 4 Stage 2, 19 "Not applicable".
 //
-// WHY THERE IS NO COVERAGE GATE HERE. §419 built `WalletbeatCoverage` because most wallets
+// WHY THERE IS NO COVERAGE GATE HERE. The Walletbeat work built `WalletbeatCoverage` because most wallets
 // were barely examined — sixteen of thirty-two under a quarter, two at literal zero — so a
 // bar drawn from raw counts stated a verdict nobody had reached. L2BEAT has no such hole:
 // measured 2026-08-21, all 105 projects carry all 5 risks, every one with a value, a
@@ -27,7 +27,7 @@ import Foundation
 ///
 /// DRIVEN BY THIS ENUM AND NEVER BY THE PAYLOAD'S ORDER. Measured 2026-08-21, all 105
 /// projects list the five in one identical order — which is exactly the condition under
-/// which depending on it is invisible until the day it changes. §419's rule: an unknown
+/// which depending on it is invisible until the day it changes. The Walletbeat rule: an unknown
 /// group is skipped rather than guessed into a slot, and the order a card draws in can
 /// never depend on JSON ordering.
 enum L2beatRiskAxis: String, CaseIterable, Codable, Sendable {
@@ -89,7 +89,7 @@ enum L2beatRiskAxis: String, CaseIterable, Codable, Sendable {
 	/// displayed anywhere here is L2BEAT's, quoted verbatim; these five lines are a plain
 	/// description of what the column means, because "Proposer Failure" tells a reader
 	/// nothing on its own. They are about the QUESTION and never about any chain's answer
-	/// to it, so they stay true whatever L2BEAT rates — the `whyItMatters` split from §419,
+	/// to it, so they stay true whatever L2BEAT rates — the `whyItMatters` split from Walletbeat,
 	/// with the sides reversed because L2BEAT does not publish this text and Walletbeat did.
 	/// Every surface that shows one pairs it with L2BEAT's own answer, never in place of it.
 	var asks: String {
@@ -192,7 +192,7 @@ struct L2beatRisk: Codable, Sendable, Equatable, Identifiable {
 	/// strip shows `sentiment` verbatim because that is their headline call. But the LEAD is
 	/// a choice of what to say first, and leading with something mild while L2BEAT has
 	/// written "the single hardcoded address can withdraw all funds" one line down is the
-	/// §419 Rabby failure — a naive read handing back the opposite of what the people we are
+	/// Rabby failure — a naive read handing back the opposite of what the people we are
 	/// citing actually said. Measured 2026-08-21: this changes the reading of exactly 2 of
 	/// 525 risks, and one of them is that sentence.
 	var worstSentiment: L2beatSentiment {
@@ -329,7 +329,7 @@ struct L2beatProject: Codable, Sendable, Equatable, Identifiable {
 	///
 	/// THE SELECTION RULE IS FIXED AND STATED, because choosing which finding leads is the
 	/// one editorial act this feature cannot avoid — so it is mechanical rather than
-	/// tasteful, exactly as §419 made it. Under review always wins: L2BEAT saying "we are
+	/// tasteful, exactly as Walletbeat's was made. Under review always wins: L2BEAT saying "we are
 	/// re-examining this" outranks any reading of theirs that may be about to change.
 	/// Otherwise the first `bad` in their own axis order leads, then the first `warning`,
 	/// and a project with neither is said to have nothing flagged rather than being called
@@ -412,7 +412,7 @@ enum L2beatHost {
 
 	/// Every project, with its stage and all five risks, in ONE request.
 	///
-	/// Walletbeat needed one ~342KB document per wallet, which is why §419 had to bundle a
+	/// Walletbeat needed one ~342KB document per wallet, which is why that room had to bundle a
 	/// counts-only snapshot and fetch a full card per wallet opened. This is 177KB for every
 	/// project (2026-12-15), so there is no per-project read at all.
 	static var summaryURL: URL? {
@@ -448,7 +448,7 @@ enum L2beatSummaryParse {
 	///
 	/// The live path takes this one. `IngestSupport.getJSON` hands back a parsed object, and
 	/// re-encoding it to `Data` only to parse it again is a 290KB round trip on every sweep
-	/// — §419 did exactly that because its documents are 342KB per wallet and it needed the
+	/// — Walletbeat's reader did exactly that because its documents are 342KB per wallet and it needed the
 	/// `Data` shape anyway. The `Data` overload above stays for the harness and for anyone
 	/// holding bytes.
 	static func projects(fromObject root: Any) -> [L2beatProject] {
@@ -561,7 +561,7 @@ enum L2beatRevisions {
 	///
 	/// A risk moving to `unknown` is deliberately NOT reported: an unreadable sentiment is
 	/// our information degrading, not the chain's safety changing, and wording it as news
-	/// would read as a downgrade of the chain (§419's withdrawn-rating rule).
+	/// would read as a downgrade of the chain (the withdrawn-rating rule).
 	///
 	/// A stage moving to `notApplicable` is reported, because that IS a real change: L2BEAT
 	/// removing a chain from the ladder is them saying the ladder no longer describes it.

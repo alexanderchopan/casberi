@@ -78,7 +78,7 @@ enum SignerKey {
     static var exists: Bool { address() != nil }
 
     /// Whether the KEY is still there, as opposed to whether we remember its
-    /// address (prd §426 amendment).
+    /// address (an amendment).
     ///
     /// These come apart, and until this existed the app could not tell you so.
     /// `.biometryCurrentSet` means the Keychain item is **destroyed** — not
@@ -87,7 +87,7 @@ enum SignerKey {
     /// cached address in UserDefaults survives all of that, so the app went on
     /// showing a signer and a Sign button, and the tap failed with the same
     /// sentence a CANCELLED prompt gives. A control that looks live and is
-    /// permanently dead is the §83 failure, on the screen where it costs most.
+    /// permanently dead is the dead-control failure, on the screen where it costs most.
     ///
     /// It asks for ATTRIBUTES ONLY — no `kSecReturnData` — so the item's value
     /// is never decrypted and no biometric prompt is raised. That is what
@@ -205,7 +205,7 @@ enum SignerKey {
         // The spec also listed `.privateKeyUsage`. That flag applies to a
         // Secure Enclave `kSecClassKey`, and this is raw scalar bytes in a
         // generic password — the Enclave speaks P-256 and a Safe cannot accept
-        // one without a deployed WebAuthn signer contract, which prd §425
+        // one without a deployed WebAuthn signer contract, which the co-signer ruling
         // explicitly does not build. Including it here would be a flag with
         // nothing to govern.
         control = SecAccessControlCreateWithFlags(nil, accessible, [.biometryCurrentSet], &acError)

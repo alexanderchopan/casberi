@@ -43,13 +43,13 @@ struct SafeScreen: View {
     /// **Held in `@State`, refreshed on appear and after a sync, NEVER read
     /// from the body.** Both numbers come off `SafeBridge`'s tracking store,
     /// which is a `UserDefaults` read plus a JSON decode — cheap once and a
-    /// per-row cost inside a computed property the body evaluates (prd §626,
-    /// and §628's rule that a fetch belongs in `onAppear`/`.task` and never in
+    /// per-row cost inside a computed property the body evaluates (the per-row rule,
+    /// and the rule that a fetch belongs in `onAppear`/`.task` and never in
     /// something a body reads). The first cut of this feature did exactly that
     /// and decoded the store once per roster row per render.
     @State private var queueReading: (outstanding: [String: Int], pending: Int) = ([:], 0)
 
-    // MARK: §913 — the Secure Enclave key, the paired apps, the guarded wallets
+    // MARK: The Secure Enclave key, the paired apps, the guarded wallets
 
     /// The Secure Enclave owner: whether the key is there, the
     /// proxy address the factory answered with, and whether this chain can
@@ -76,7 +76,7 @@ struct SafeScreen: View {
 
     private var hasWallets: Bool { !WalletStore.shared.addresses.isEmpty }
     /// A queue to read: a watched wallet, or this phone's own key, which is an
-    /// owner in its own right since prd §1249 — the co-signer's Safes are read
+    /// owner in its own right — the co-signer's Safes are read
     /// with no wallet watched at all.
     private var canSync: Bool { hasWallets || SafeSigner.hasAnyKey }
     /// A key to pair an app to or read a request for.
@@ -99,7 +99,7 @@ struct SafeScreen: View {
                                        connected: safeCount > 0, store: store),
             mode: .watchedWallets,
             // WHO YOU SIGN WITH is the roster. Safe earned its own source in
-            // §349's amendment (it used to land under "Wallet"), so there is a
+            // a later amendment (it used to land under "Wallet"), so there is a
             // real room and a real list. READ rows, so no Remove: a co-owner
             // is a fact about the Safe, and a swipe offering to drop one would
             // be a control that cannot do what it says. The "You" pill lands
@@ -313,11 +313,11 @@ struct SafeScreen: View {
 
     /// The whole setup, and it is one tap and an address.
     ///
-    /// **No form and no toggle** — §217's tripwire: the moment a connect page
-    /// grows a switch it is the connect screen §96 deleted. Making the key is
+    /// **No form and no toggle** — the tripwire: the moment a connect page
+    /// grows a switch it is the connect screen that was deleted. Making the key is
     /// a verb with a visible outcome; whether this phone is actually an owner
     /// is read from the CHAIN at sign time, never claimed here, because a
-    /// green "connected" that the Safe does not agree with is the §83 fake
+    /// green "connected" that the Safe does not agree with is the fake
     /// status in the one place believing it costs money.
     ///
     /// It states the two costs every other wallet app trains people not to
@@ -420,7 +420,7 @@ struct SafeScreen: View {
     // MARK: - The Secure Enclave key
 
     /// The Secure Enclave owner. Its bytes never exist in this process,
-    /// which is the one promise the §425 key cannot make; the cost is that
+    /// which is the one promise the signer key cannot make; the cost is that
     /// the Safe takes it only through a signer contract the desktop deploys.
     /// A deleted key's address-book name goes with it.
     private func forgetKeyNames() {
@@ -599,7 +599,7 @@ struct SafeScreen: View {
 
     // MARK: - Who you sign with
 
-    /// WHO YOU SIGN WITH — the page's roster since §639. A Safe is the one
+    /// WHO YOU SIGN WITH — the page's roster. A Safe is the one
     /// place in this app where others act on your behalf, and the co-signers
     /// are the part of it worth recognising at a glance. Named from the
     /// address book / a linked contact where possible; short hex otherwise, never a

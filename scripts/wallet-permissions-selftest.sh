@@ -12,7 +12,7 @@
 #     looks completely right, because a total quietly missing a grant is more
 #     misleading than no total
 #   • an unpriced holder counted as ZERO, which sorts the most dangerous
-#     things in the scope last (§292 states this trap in its own words)
+#     things in the scope last (this trap has been stated before)
 #   • the eyebrow printing "$0" for a wallet whose only holder is a Safe
 #     module — real exposure, no dollars, and a zero says the opposite
 #
@@ -186,7 +186,7 @@ check(WalletPermissions.merged([
 ]).first?.accounts == ["0xAAA"],
       "the same wallet on two chains is named once, case-insensitively")
 
-// A PRICED grant never merges: §292 has ranked it and its amount is its own.
+// A PRICED grant never merges: the ranking has placed it and its amount is its own.
 let twoGrants = WalletPermissions.merged([
     h(.cappedAmount, "Uniswap", 10), h(.cappedAmount, "Uniswap", 20),
 ])
@@ -197,7 +197,7 @@ check(WalletPermissions.rungs(twoGrants).first?.usd == 30, "and their total is s
 // two biggest.
 check(WalletPermissions.merged([
     h(.cappedAmount, "big", 100), h(.cappedAmount, "small", 1),
-]).map(\.name) == ["big", "small"], "the merge preserves §292's ranking")
+]).map(\.name) == ["big", "small"], "the merge preserves the ranking")
 
 // ── the two halves of the scope ──────────────────────────────────────────────
 //
@@ -286,7 +286,7 @@ mutate "a token rung stops expecting a figure, so a failed price read goes silen
 mutate "a rung names more holders than it can draw" \
   "names: group.prefix(namesShown).map(\\.name)" "names: group.map(\\.name)"
 
-# prd §514 — the duplication the merge exists to end, and the three ways the
+# The duplication the merge exists to end, and the three ways the
 # merge itself can be wrong while still rendering a plausible card.
 mutate "the same delegate on six wallets counted six times again" \
   "let mergeable = holder.usd == nil" "let mergeable = false"
@@ -309,18 +309,18 @@ mutate "a grant is offered to the acting list as well as to the approvals list" 
 # ── drift guards: the wiring the compiled arithmetic cannot prove ────────────
 strip() { sed -E 's://.*::' "$1" | sed -E '/^[[:space:]]*\/\/\//d'; }
 
-# **PERMISSIONS IS A PAGE OFF HOME AGAIN SINCE prd §1480** (it was Security's
-# upper half under §1107): what acts as you, then what can spend for you.
+# **PERMISSIONS IS A PAGE OFF HOME AGAIN** (it was Security's
+# upper half before): what acts as you, then what can spend for you.
 grep -q 'walletActingSection' "$FEED" && grep -q 'walletApprovalsSection' "$FEED" \
   && grep -q 'case .permissions:' "$FEED" \
   || fail "Permissions no longer lists what acts as you and what can spend for you"
 
 # The scope's EMPTY flag must be the section's OWN gate, computed from the same
-# source with the same arguments — §483's rule, whose failure was a chip that
+# source with the same arguments — the rule, whose failure was a chip that
 # opened a blank page.
 #
 # AMENDED 2026-09-05. This grepped for `permissions: !WalletPermissionsSource…`,
-# the inline publication flag as §483 spelled it, and §611 (`15188dc4`, "every
+# the inline publication flag as first spelled, and a later change (`15188dc4`, "every
 # scope is a chip on every room, and an empty scope says what it would hold")
 # moved that flag into `walletScopeIsEmpty(_:)` — where the sense is inverted
 # because the function now answers "is this scope empty" rather than "does this
@@ -332,15 +332,15 @@ grep -q 'walletActingSection' "$FEED" && grep -q 'walletApprovalsSection' "$FEED
 #
 # READ FROM A COMMENT-STRIPPED COPY, unlike the version this replaces: the
 # region it greps carries a doc comment that names `permissions`,
-# `exposure.isEmpty` and the §490 reasoning in prose, so a raw-source grep here
+# `exposure.isEmpty` and the reasoning in prose, so a raw-source grep here
 # can be satisfied by the explanation instead of the code (the Obsidian/Cursor
 # lesson).
 FEED_BARE="$(mktemp -t wallet-perm-feed)"
 strip "$FEED" > "$FEED_BARE"
 
-# Since prd §1480 the gate is the Permissions page's: its skeleton draws on
+# The gate is the Permissions page's: its skeleton draws on
 # the checkup's own counts, and the delegations count is the acting list's
-# own split. Since prd §1762 an Aztec app's authorizations are permissions
+# own split. An Aztec app's authorizations are permissions
 # too, so the skeleton also waits on there being none of those.
 grep -q 'if standsEmpty, counts(\\.delegations) + counts(\\.approvals) == 0, !walletShowsAztecGrants {' "$FEED_BARE" && grep -q 'if JustRevoked.today(scope: chrome.walletScope).isEmpty {' "$FEED_BARE" && grep -q 'walletEmptySaid(.permissions)' "$FEED_BARE" \
   || fail "the Permissions page's empty gate has drifted from the checkup's counts"
@@ -369,7 +369,7 @@ strip "$MAP" | grep -A 2 'static func power(for grant:' | grep -q 'if grant.forA
 grep -q 'usd: nil,' "$MAP" \
   || fail "an acting party can now carry a dollar amount"
 
-# prd §514 — the LIST half. `namesShown` promises "the list below carries
+# The LIST half. `namesShown` promises "the list below carries
 # every holder", and until this it carried only the token grants: a Safe
 # module, a delegate and a keystore credential were counted by the card and
 # listed by nothing, which is how a wallet with six delegates and no approvals
@@ -390,10 +390,10 @@ grep -q 'walletActingSection' "$FEED" \
 # match is no longer the room's rows. Take the block that draws the acting list.
 # The empty scope's skeleton gate sits between the case and the
 # lists, so the window is wide enough to reach past it (eight lines since
-# §1633's revoked-today branch and the lead verb stand before them).
-# Since prd §1480 the lists stand on the Permissions page: the acting list,
+# The revoked-today branch and the lead verb stand before them).
+# The lists stand on the Permissions page: the acting list,
 # then the approvals. Signatures waiting on you lead Needs you instead.
-# Since prd §1809 the lists are one builder, `walletPermissionRows`, drawn by
+# The lists are one builder, `walletPermissionRows`, drawn by
 # the Permissions page and by Risks, which holds Permissions on the whole
 # Wallet: the order is read where it is written once.
 # Since 2026-12-15 the page opens on what apps can spend, what you can do
@@ -408,13 +408,13 @@ grep -q 'walletPermissionRows(standsEmpty: false)' "$FEED_BARE" \
 strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 8 'func walletNeedsYouPage(' | grep -q 'walletSignaturesSection' \
   || fail "signatures waiting on you no longer lead Needs you"
 
-# NOTHING HERE SIGNS OR REVOKES, AND ONE ROW OPENS (prd §1594,
-# amending §514's "a list, not a control"): a delegate row hands its key to
+# NOTHING HERE SIGNS OR REVOKES, AND ONE ROW OPENS (
+# amending "a list, not a control"): a delegate row hands its key to
 # `onOpen`, whose sheet says what it is and offers the wallet app that set it.
 # Nothing else in the list is a control — no page, no sheet, no tap of its own
 # — and a module row stays still, since only the Safe's owners remove one.
 strip "$ROWS" | grep -qE 'openURL|onTap|sheet' \
-  && fail "the acting-parties list grew a control — §112: it opens no page and no sheet of its own"
+  && fail "the acting-parties list grew a control — it opens no page and no sheet of its own"
 [[ $(strip "$ROWS" | grep -c 'Button') -le 1 ]] \
   || fail "the acting-parties list grew a second control — only a delegate row opens"
 if strip "$ROWS" | grep -q 'Button'; then
@@ -423,7 +423,7 @@ if strip "$ROWS" | grep -q 'Button'; then
 fi
 
 # The row's words are the RUNG's, so a row and the crown above it can never
-# describe the same holder differently. Since prd §944 the row says the power's
+# describe the same holder differently. The row says the power's
 # short word (`power.short`), the one the crown's marks speak too.
 grep -qE 'holder\.power\.(phrase|short)' "$ROWS" \
   || fail "the row stopped taking its sentence from the rung it is counted in"
@@ -431,16 +431,16 @@ grep -qE 'holder\.power\.(phrase|short)' "$ROWS" \
 # rather than tidied one.
 grep -q 'holder.accounts.map' "$ROWS" \
   || fail "a merged holder no longer names the wallets it acts for"
-# §293's ceiling sentence is cut: the list names who can act, and
+# The ceiling sentence is cut: the list names who can act, and
 # narrates nothing about what it could not read.
 grep -q 'modulesUnreadable' "$ROWS" \
-  && fail "the list narrates unreadable modules again — §1416 cut it"
+  && fail "the list narrates unreadable modules again — that narration was cut"
 
-# THE PAIR, BOTH DIRECTIONS (2026-08-31, amended by prd §1272). The two
+# THE PAIR, BOTH DIRECTIONS (2026-08-31, amended since). The two
 # Permissions lists sit one above the other and must never behave alike: the
 # acting list is inert by the ruling above, so the approvals list — which opens
 # each grant's sheet, and with it the only revoke hand-off this app has — must
-# BE a door. Since §1272 no row draws a chevron ("a row is its own door, as a
+# BE a door. No row draws a chevron ("a row is its own door, as a
 # Feed row is"), so the door is the row's press, not a glyph. Guarded here
 # rather than in the card's own harness because the fact being protected is
 # the DIFFERENCE between the two files, and a guard living in one of them can
@@ -451,8 +451,8 @@ GRANTS="Casberi/Casberi/Screens/WalletApprovalExposureCard.swift"
 # lesson, caught by mutation on this guard's first run).
 strip "$GRANTS" | grep -q 'onOpen(grant)' || fail "the approvals rows stopped opening their grant — they are as inert as the list above them"
 strip "$GRANTS" | grep -q 'buttonStyle(RowPress())' || fail "the approvals rows stopped answering the hand"
-# ...and §1272: no chevron in any spelling, the deleted component included.
-strip "$GRANTS" | grep -qE 'DSChevron|Image\(systemName: "chevron' && fail "the approvals rows draw a chevron again — prd §1272: a row is its own door"
+# ...and no chevron in any spelling, the deleted component included.
+strip "$GRANTS" | grep -qE 'DSChevron|Image\(systemName: "chevron' && fail "the approvals rows draw a chevron again — a row is its own door"
 # A tap that finds nothing must SAY so — a silent return is indistinguishable
 # from the door being broken, which is the report this pass answered.
 # Blank lines squeezed first — `strip` leaves a comment as an empty line, so a
@@ -461,6 +461,6 @@ strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 3 'first(where: { $0.isLive &&
 
 # (The devnets' Permissions figure, `RoomPermissionsFigure`, and its two
 # guards — one ordered sentence, the count drawn as a figure — went with
-# Hegotá Frames, its last caller; the Wallet's card went with §1107.)
+# Hegotá Frames, its last caller; the Wallet's card went too.)
 
 print "  ok   18 mutations, 20 drift guards"

@@ -3,8 +3,8 @@ import SwiftUI
 /// What is left of the agent's instrument panel.
 ///
 /// The bento grid itself was deleted with the panel and sat here
-/// with no call site until prd §717's sweep removed it, along with its corner
-/// badge and its tile entrance. The chip peek went in §836, and every figure
+/// with no call site until a later sweep removed it, along with its corner
+/// badge and its tile entrance. The chip peek went too, and every figure
 /// only it drew went with it. What survives is what the answer still draws:
 /// the room hue below and the dial (`GenDial`, through `FigureView`). The
 /// semantic map (`ScatterFigure`) went with the Today brief (2026-10-01). An

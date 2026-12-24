@@ -132,7 +132,7 @@ enum WalletFlow {
     /// It wasn't, before. The original reasoning said the decline "resolves on
     /// its own — old moves leave a 7- or 30-day window", which is true of those
     /// two ranges and false of the DEFAULT one: `WalletRange.watched` (the
-    /// whole record, deleted by prd §1717) had a nil span, so its window was
+    /// whole record, since deleted) had a nil span, so its window was
     /// the entire corpus and nothing ever left it. On
     /// any wallet with real history the unpriceable rows outnumbered the
     /// priceable ones permanently, the floor never cleared, and the card was
@@ -158,7 +158,7 @@ enum WalletFlow {
     ///
     /// A blank slot has four causes that render identically, and only one —
     /// a read that failed to price moves it could have priced — is a bug. The
-    /// other three are honest answers about the window, and §83 says an
+    /// other three are honest answers about the window, and the honesty rule says an
     /// honest answer is drawn, never left as air. The probe and the screen
     /// both read THIS enum, so the log and the slot cannot disagree about why
     /// nothing was drawn.

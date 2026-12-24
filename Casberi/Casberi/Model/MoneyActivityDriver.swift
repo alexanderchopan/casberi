@@ -4,14 +4,14 @@ import SwiftData
 import ActivityKit
 #endif
 
-/// Starts, refreshes and ends the money receipt's Live Activity (prd §369
+/// Starts, refreshes and ends the money receipt's Live Activity (
 /// amendment, 2026-08-16). See `MoneyActivityAttributes` for the three rulings
 /// that keep it honest.
 ///
 /// Shaped after `ImportActivityDriver` — the whole ActivityKit surface behind
 /// one `#if`, empty bodies on Mac Catalyst, and no permission spent (Live
 /// Activities are a Settings switch, not a prompt, which is why this needs none
-/// of §306's rationing).
+/// of the notification rationing).
 ///
 /// **Keyed by `Thing.id`, and that is what makes it safe to call from anywhere.**
 /// `start` refuses a second activity for a record that already has one, and

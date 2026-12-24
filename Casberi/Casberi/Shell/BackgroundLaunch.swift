@@ -19,7 +19,7 @@ import UIKit
 /// wrong with the code it died in.
 ///
 /// **The arithmetic is the whole argument, and it is the app's own number.**
-/// prd §628 measured this app's first real paint on a phone at **1.3s**. The
+/// An earlier pass measured this app's first real paint on a phone at **1.3s**. The
 /// report's own line reads `Elapsed application CPU time (seconds): 9.976,
 /// 16% CPU` — a backgrounded app is CPU-throttled, and at 16% a 1.3s build is
 /// about **8 seconds of wall clock** before the store, the first query or a
@@ -92,7 +92,7 @@ enum BackgroundLaunch {
     /// — see the second section of this type's note for what that distinction
     /// cost. An empty scene set answers `false`: it means the question was asked
     /// before any scene existed, and a wrong "yes" there is a permanently blank
-    /// window, while a wrong "no" is only the pre-§642 behaviour.
+    /// window, while a wrong "no" is only the old behaviour.
     private static func resolve() -> Bool {
         #if DEBUG
         // The gate's only headless door. Nothing on this machine can make iOS

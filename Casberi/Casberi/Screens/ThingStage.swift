@@ -101,7 +101,7 @@ struct SwapStage {
 /// confirm (the caller routes through the same confirm dialog), Share raises
 /// the system share sheet with the card (`ShareTray`).
 ///
-/// **THE ROOMS' TILES SINCE prd §1178** (user: "for the buttons on the thing
+/// **THE ROOMS' TILES** (user: "for the buttons on the thing
 /// sheets i'd like them to be same size they are on the rooms … so we are
 /// never hand rolling"): the round discs became `DSScopeTiles`, the very
 /// template You's row and every room's tiles draw, every tile a verb — the

@@ -426,7 +426,7 @@ extension FreshTx {
     /// Robinhood goes home in one Across deposit whose message lands it
     /// straight in the ppUSDC pool for your private account: the handler
     /// approves the router, runs the deposit this phone proved, and drains
-    /// what is left to the same address on Ethereum (§1574's message, the
+    /// what is left to the same address on Ethereum (the message, the
     /// drain to the address, never your account). A private USDC send to
     /// Base or Robinhood leaves from a fresh sender: its approval of
     /// Ethereum's SpokePool, then its deposit straight to the recipient as

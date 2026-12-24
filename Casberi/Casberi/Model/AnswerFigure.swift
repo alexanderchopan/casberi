@@ -53,7 +53,7 @@ import Foundation
 ///     2-stacked miniature. They answer the same question, so the richer one
 ///     goes first and the compact one catches the sets too small for it — a
 ///     figure sized to its evidence rather than two different claims.
-///   • WHICH DAYS (`dailyBars`) last, which §247 already ruled the weakest lead
+///   • WHICH DAYS (`dailyBars`) last, which was already ruled the weakest lead
 ///     when it moved the heatmap to the end of `shapedSections`. The clock said
 ///     it better for every week that had a rhythm, so what reaches here is the
 ///     thin week — and seven columns are the honest drawing for one.
@@ -68,7 +68,7 @@ import Foundation
 /// oversight. MONEY: `valueSparkLine` draws the wallet's own recorded balance
 /// samples and takes no rows at all, so it would answer about the wallet rather
 /// than about the matches — a figure whose subject isn't the set beneath it is
-/// the §83 fake status. MEANING: `TodayBrief.clusterMap` is `async` and needs a
+/// the banned fake status. MEANING: `TodayBrief.clusterMap` is `async` and needs a
 /// `ModelContext` for the vectors plus a PCA projection, and this function is
 /// synchronous by design so the figure beats the model to the screen. SUBJECTS:
 /// there is no emitter that maps `ocrTopics`/`tags` over an arbitrary hit set —
@@ -99,7 +99,7 @@ enum AnswerFigure {
     ///
     /// `hits` is the set the answer is GROUNDED on, not the corpus — which is
     /// why both eyebrows say "these" and neither says "today". A figure whose
-    /// eyebrow claims a wider subject than its data is the §83 fake status in
+    /// eyebrow claims a wider subject than its data is the banned fake status in
     /// the one place a number is believed on sight.
     ///
     /// Rows are filtered once, at this boundary (corollary 4): dead models

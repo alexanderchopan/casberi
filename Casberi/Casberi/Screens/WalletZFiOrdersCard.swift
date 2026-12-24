@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Orders held on zFi's boards, in Holdings' Positions (2026-10-12, prd
-/// §1281): one row per order — a fixed-price sell, a falling-price auction or
+/// Orders held on zFi's boards, in Holdings' Positions (2026-10-12): one row per order — a fixed-price sell, a falling-price auction or
 /// a rising bid — marked by its two assets.
 ///
 /// A sibling of the Aztec staking card: the escrow is the trailing figure, in

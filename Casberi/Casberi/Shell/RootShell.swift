@@ -99,7 +99,7 @@ struct RootShell: View {
     /// at 16% CPU is an eight-second bill against a ten-second wall. It flips
     /// true on the first sign of a foreground and never flips back: a mount is
     /// the ordinary cold-launch build, one frame earlier than the person can
-    /// see, and UNMOUNTING on background would be §614's root-invalidation all
+    /// see, and UNMOUNTING on background would be the root-invalidation hang all
     /// over again — the thing the privacy cover became a window to avoid.
     @State private var shellMounted = !BackgroundLaunch.isBackgroundLaunch
     /// Debounce for `handleActivation`'s two Mac launch-time doors — see its
@@ -132,7 +132,7 @@ struct RootShell: View {
     }
     /// What the dock's seat goes back to, or nil while it is the face. A push
     /// pops (the Mac's). **On the phone the face is always the
-    /// face (amends §1203)**: every category is a stop in
+    /// face**: every category is a stop in
     /// the walk, so nothing is a level in and nothing needs a ‹.
     private var seatBack: (() -> Void)? {
         if !sceneState.route.path.isEmpty { return { sceneState.route.goBack() } }
@@ -141,7 +141,7 @@ struct RootShell: View {
 
     /// A tab pressed: the place's own door, the one its tile and
     /// the face took before. The Feed's, pressed on the Feed, returns to the
-    /// top (§1280's face); Library is Sources' place.
+    /// top (the face's rule); Library is Sources' place.
     private func openPlaceTab(_ tab: PlaceTab) {
         PlaceTab.open(tab, chrome: chrome, route: sceneState.route)
     }
@@ -189,7 +189,7 @@ struct RootShell: View {
                 try? await Task.sleep(for: .seconds(4))
                 NSLog("[Casberi] openSection: %@", raw)
                 // A verb tile is never a page; the wallet family
-                // has none since §1107 and §1108.
+                // has none since the four-tile changes.
                 if let s = WalletSection(rawValue: raw) {
                     if PhoneHome.isOn, s != .home, room == CategoryFold.walletRoom {
                         // On the phone a Wallet page is opened from
@@ -417,7 +417,7 @@ struct RootShell: View {
             if WalletHere.isOn { SafePeer.startIfNeeded { modelContext } }
             // Landing (2026-07-13, simplified 2026-07-20 — the Pinned board
             // retired, docs/archive/agent-brief.md rulings 11-12; reverted to
-            // "always All" 2026-07-28 per user feedback — the §131 amendment
+            // "always All" 2026-07-28 per user feedback — the Pinned board amendment
             // that persisted "wherever you left it" is undone). Deep links
             // and debug hooks below can still override this within the same
             // launch.
@@ -628,21 +628,20 @@ struct RootShell: View {
                     // cover off every Apple Music row, and Apple Music left
                     // the catalogue; `SourceRename.sweepRetiredSeats` drops
                     // those rows at every launch.
-                    // MIGRATION v3 IS GONE, AND ITS ABSENCE IS THE FIX (prd
-                    // §650, 2026-09-08) — the second of this family, and the
+                    // MIGRATION v3 IS GONE, AND ITS ABSENCE IS THE FIX (2026-09-08) — the second of this family, and the
                     // one that also moved a ref. It renamed the token-watch
                     // seat's rows from "Dexscreener" to "Tokens" and rewrote
                     // their `dexscreener:` ref prefix to `tokens:`, once per
-                    // install. §647's finding applies unchanged: the store
+                    // install. The finding below applies unchanged: the store
                     // mirrors to CloudKit, so a row that arrives after the
                     // stamp is written keeps BOTH old strings forever. The
-                    // source half read as §647's own symptom (no seat, so no
+                    // source half read as the renamed seat's own symptom (no seat, so no
                     // fold and no mark); the ref half is worse, because it
                     // renders perfectly — `TokenWatch.add`'s already-watching
                     // guard misses the row and the same coin lands a SECOND
                     // time. `Corpus.renamedSources` carries the prefix pair now
                     // and `SourceRename.sweep` above rewrites both at EVERY
-                    // launch. `migrationsCurrent` stays 9, for §647's reason.
+                    // launch. `migrationsCurrent` stays 9, for the same reason.
                     if migrationsStored < 5 {
                         // One-time re-write (2026-08-02): keychain
                         // accessibility is fixed when an item is ADDED, so keys
@@ -713,7 +712,7 @@ struct RootShell: View {
                         // ingest re-read reachability on each foreground and
                         // reconciled unpaired accessories away — so a row left
                         // behind is a lock that says "Reachable" forever,
-                        // which is the §83 fake status in the one place
+                        // which is the fake status in the one place
                         // somebody might act on it. A stale row is worse here
                         // than for any activity bridge.
                         //
@@ -744,8 +743,7 @@ struct RootShell: View {
                         // lists — a dead control that opens nothing.
                         bridges.remove("homekit")
                     }
-                    // MIGRATION v9 IS GONE, AND ITS ABSENCE IS THE FIX (prd
-                    // §647, 2026-09-08). It renamed the two ethrex seats'
+                    // MIGRATION v9 IS GONE, AND ITS ABSENCE IS THE FIX (2026-09-08). It renamed the two ethrex seats'
                     // rows exactly once per install, which is the wrong
                     // shape for a store that mirrors to CloudKit: every row that
                     // arrived after the stamp was written kept the old name
@@ -895,7 +893,7 @@ struct RootShell: View {
                 d.fetchLimit = 1
                 if ((try? modelContext.fetch(d)) ?? []).isEmpty || ZkMoneyLink.scrub(raw).secrets.first != nil {
                     modelContext.insert(thing)
-                    if thing.kind == .link { ZkMoneyClaims.commit(thing) }   // prd §1384
+                    if thing.kind == .link { ZkMoneyClaims.commit(thing) }
                     modelContext.saveHonestly()
                 }
                 NSLog("[Casberi] saveLink: %@ (%@)", thing.title, content)
@@ -968,10 +966,10 @@ struct RootShell: View {
             // 2026-07-20), so there's only ever one surface to time against.
             // This onAppear runs after the whole tree mounts — same proven
             // timing as the `-deeplink` hook above.
-            // Settings is its own screen again since prd §933 (a section of
-            // Accounts from §796 to then), so the hook presents it outright;
+            // Settings is its own screen again (a section of
+            // Accounts for a while before that), so the hook presents it outright;
             // `-openAddresses YES` is the same shape one word over.
-            // Settings is Casberi's own page again since prd §1111 (the apps
+            // Settings is Casberi's own page again (the apps
             // are their own door, Apps), so `-accountDetail`, read in
             // `SettingsRows`, stands on the screen this presents.
             // `-openTray YES` / `-traySearch "<words>"`: Search is Library's
@@ -1078,9 +1076,9 @@ struct RootShell: View {
             // `-rainPulse <s>` bumps the refresh pulse after a delay — plays
             // the pull-to-refresh delight (avatar spin + the tile shower)
             // without a gesture, for headless verification and screen
-            // recordings. **It was `-berryPulse` until prd §655 (2026-09-08)**
+            // recordings. **It was `-berryPulse` until (2026-09-08)**
             // — grep that name in anything written before today; the shower
-            // has rained no berries since §619, and the app's mark is an
+            // has rained no berries since the rain became app tiles, and the app's mark is an
             // octopus rather than a berry in the first place.
             let rainDelay = UserDefaults.standard.double(forKey: "rainPulse")
             if rainDelay > 0 {
@@ -1088,7 +1086,7 @@ struct RootShell: View {
                     try? await Task.sleep(for: .seconds(rainDelay))
                     // The roster a real All-feed pull would set.
                     // On a device with nothing connected this is EMPTY, which
-                    // since §655 deals nothing rather than berries — that is
+                    // now deals nothing rather than berries — that is
                     // the honest reading (no source was asked), and it is why
                     // the log says the count.
                     let roster = BridgeRefresh.roster(store: bridges)
@@ -1108,7 +1106,7 @@ struct RootShell: View {
             if cycleDelay > 0 {
                 Task { @MainActor in
                     // Earlier runs' probe rows go first: three on one day
-                    // grouped, and a grouped lead never turns (§901a's trap).
+                    // grouped, and a grouped lead never turns (a grouped row's trap).
                     clearLeadCycleProbes(in: modelContext)
                     try? await Task.sleep(for: .seconds(cycleDelay))
                     // `-leadCycleFace YES`: land a Slack message
@@ -1676,7 +1674,7 @@ struct RootShell: View {
         // every single foreground re-evaluates the whole shell body for
         // nothing. Same reasoning as `redactNow`'s removal above.
         if !hasBeenActive { hasBeenActive = true }
-        // Freeze the away window (prd §67 ⑥) — the All feed's "new since
+        // Freeze the away window — the All feed's "new since
         // you were away" grounds on it; things landing from here on are
         // arriving while you're present.
         AppVisit.markOpened()
@@ -1759,7 +1757,7 @@ struct RootShell: View {
                 #else
                 BridgeRefresh.refreshAllConnected(context: modelContext, store: bridges)
                 #endif
-                // Tracked money records, brought up to date (prd §369 amendment).
+                // Tracked money records, brought up to date.
                 // HERE and not in the background sweep, deliberately: this is the
                 // pass that really re-read the sources, and a Live Activity's
                 // "checked 2h ago" is a claim about the SOURCE, not about our own
@@ -1797,7 +1795,7 @@ struct RootShell: View {
                 EmbeddingIndex.backfill(context: modelContext)
                 // Stamp what each new thing can REACH (a phone number, an
                 // address) once, instead of re-detecting it per row per
-                // render — prd §260. Same bounded-sweep shape as the
+                // render — same bounded-sweep shape as the
                 // embedding backfill above, and deliberately in the same
                 // deferred block: it is the work the launch window exists
                 // to keep clear. Its scans hop off the main actor themselves
@@ -2015,7 +2013,7 @@ struct RootShell: View {
             // Anything dropped on the shell lands as a thing (capture: drop).
             MainSurface()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                // The demo's marking is a LAYER of this stack now (prd §919,
+                // The demo's marking is a LAYER of this stack now (
                 // below the seat), not an inset on this surface: an inset
                 // moved every room's lead and a push covered it.
                 // The demo's drain — see `ShellChrome.demoLeaving`.
@@ -2104,7 +2102,7 @@ struct RootShell: View {
             // object of type BridgeStore found", on every open, with a clean
             // compile and every static audit green. The helper is about
             // position in the chain, not about sheets.
-            // The sources tray's presentation block was DELETED in the §591
+            // The sources tray's presentation block was DELETED in the dock
             // amendment. Every feed is a chip in the dock now and the four
             // doors that are not a feed open as a row above it (`DoorsStrip`,
             // rendered by `MainSurface.roomControls`), so nothing is raised
@@ -2127,7 +2125,7 @@ struct RootShell: View {
             // to full height — not drag-to-dismiss, which is rebuilt in
             // `SourcesOverlay`. Those two got conflated for a moment here.
             // The rooms tray that stood here is deleted
-            // with prd §1715: Search is Library's field.
+            // because Search is Library's field.
 
             // Move's screen stands under the band: a layer before
             // the cluster, so the button that shuts it stands over it.
@@ -2143,7 +2141,7 @@ struct RootShell: View {
                 // narrower to read as SEPARATE from the bar (2026-07-22, the
                 // double-bar ruling) — coordinated, not fused.
                 DSGlassContainer(spacing: 0) {
-                // **LEADING since §591 (2026-09-03).** The 2026-08-07 ruling
+                // **LEADING since (2026-09-03).** The 2026-08-07 ruling
                 // that moved this cluster off the centre of the bottom edge
                 // stands whole — centred chrome sat over the middle of the
                 // reading column, which is the one column this app exists to
@@ -2164,12 +2162,12 @@ struct RootShell: View {
                 // load-bearing on both sides, since `MainSurface` reserves the
                 // seat with a `.padding(.leading,)` that mirrors too.
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
-                    // THE HINT AND THE BAR ARE BOTH GONE (prd §697,
+                    // THE HINT AND THE BAR ARE BOTH GONE (
                     // 2026-09-11). `AgentHintCapsule` taught the hold that
                     // raised the agent, and `AgentBar` was the agent's own
                     // seat; the ask is deprecated, so what stands in the
                     // dock's leading seat is your face — Accounts since
-                    // prd §796 (Settings until then; it is a door in the
+                    // a while ago (Settings until then; it is a door in the
                     // Accounts head row now). The
                     // catalogue stood beside it for a few hours, went
                     // to the strip's tail and is DELETED there:
@@ -2178,7 +2176,7 @@ struct RootShell: View {
                     //
                     // No zoom anchor, and none anywhere now: the `.zoom` into
                     // Apps was declared in `MainSurface` against ITS namespace
-                    // and grew out of the tail tile's glyph, which §798 took
+                    // and grew out of the tail tile's glyph, which was later taken
                     // with the tile.
                     // On a pushed screen the seat is the way back,
                     // so no screen needs a back chevron at its top edge.
@@ -2189,7 +2187,7 @@ struct RootShell: View {
                     // itself with the face (`SourceChips(onAccounts:)`), so a
                     // resting seat here drew a second door to Accounts in the
                     // same frame. With nothing pushed there is nowhere to go
-                    // back to, and a seat that did nothing would be §83's
+                    // back to, and a seat that did nothing would be a
                     // dead control — so it is not mounted at all.
                     // THE PLACES ARE TABS: on the phone, with
                     // nothing pushed, the band is the tab bar and Search; a
@@ -2203,8 +2201,8 @@ struct RootShell: View {
                         }
                     } else if padShell.railInset == 0 || !sceneState.route.path.isEmpty {
                         DockDoors(onAccounts: {
-                                      // THE FACE GOES TO THE FEED (prd §1280,
-                                      // amends §930 and §1207 item 4 on the
+                                      // THE FACE GOES TO THE FEED (
+                                      // amends the earlier face and tray rulings on the
                                       // phone): the band is three places, the
                                       // Feed, the tray (the bar) and the
                                       // Wallet. On the Feed it returns to the
@@ -2219,7 +2217,7 @@ struct RootShell: View {
                                   onBack: seatBack)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             // The band's Search bar and Wallet button went
-                            // with prd §1422: Search is a tab and the Wallet is
+                            // when Search is a tab and the Wallet is
                             // one, so the face alone stands here, as the way back.
                     }
                 }
@@ -2249,7 +2247,7 @@ struct RootShell: View {
                 .modifier(DSDock.SeatCentre())
                 .padding(.trailing, DS.Space.s4)
                 // Aligned to the chip row's CENTRE, not to the bottom edge
-                // (§591 amendment) — see `DSDock.agentBottomInset` for why a
+                // (the folder amendment) — see `DSDock.agentBottomInset` for why a
                 // shared bottom padding leaves the bar sitting 6pt low, and why
                 // the number has to follow the fold.
                 .modifier(DSDock.SeatInset())
@@ -2264,10 +2262,10 @@ struct RootShell: View {
                 .transition(.opacity)
             }
 
-            // THE DEMO'S STANDING MARK, over everything but the cover (prd
-            // §919). Hosted HERE, beside the seat and outside the
+            // THE DEMO'S STANDING MARK, over everything but the cover.
+            // Hosted HERE, beside the seat and outside the
             // `NavigationStack`, so it survives a push — as `MainSurface`'s
-            // top inset (§591 to §864) every pushed screen in the demo carried
+            // top inset, for a time, every pushed screen in the demo carried
             // no marking at all. An OVERLAY, never an inset, so nothing on the
             // page moves for it; the lead's well absorbs it (`DSDemoMark`) and
             // a pushed screen reserves it (`dsDemoMarkClearance`).
@@ -2368,7 +2366,7 @@ struct RootShell: View {
                     // ground that once stood in for it went with the ask.
                     DS.page.ignoresSafeArea()
                     // THE MORPH RIDES A SHAPE, NEVER THE CONTENT (2026-08-22,
-                    // prd §445, user: "the agent still opens in a janky way").
+                    // user: "the agent still opens in a janky way").
                     // See `Composer`'s own note at the modifier this replaces
                     // for the mechanism: `matchedGeometryEffect` matches SIZE,
                     // so pairing it with the composer's content container laid
@@ -2386,7 +2384,7 @@ struct RootShell: View {
                     agentSurface
                 }
                 .transition(.opacity)
-                // THE PROXY TITLE IS DELETED. It was §167 item 1's
+                // THE PROXY TITLE IS DELETED. It was the brief design pass's
                 // scaffolding: a `heading24` copy of the whisper's own words,
                 // mounted in this same `composerOpen` transaction so the
                 // capsule's title had a live `matchedGeometryEffect` pair to
@@ -2431,7 +2429,7 @@ struct RootShell: View {
                            removal: .move(edge: .bottom).combined(with: .opacity))
     }
 
-    // `toggleDoors` is DELETED with the octopus's folder (prd §697,
+    // `toggleDoors` is DELETED with the octopus's folder (
     // 2026-09-11): there is nothing left to toggle. Settings and Accounts are
     // drawn in the dock (`DockDoors`); `chrome.sourcesRequest`, the
     // `-openSources` probe hook and the Mac menu item that all reached this
@@ -2554,8 +2552,8 @@ struct RootShell: View {
         // link: the New tile's own raise, wherever the shell stands.
         case "note":
             chrome.newNote += 1
-        // casberi://everything?q=<words> — the page the words make (prd
-        // §1211 item 8), the door Shortcuts' Everything with… opens.
+        // casberi://everything?q=<words> — the page the words make,
+        // the door Shortcuts' Everything with… opens.
         case "everything":
             let words = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first { $0.name == "q" }?.value ?? ""
@@ -2567,7 +2565,7 @@ struct RootShell: View {
             openPage(q)
         // casberi://brief — the agent, raised onto the brief (2026-07-25).
         // `casberi://brief` and `casberi://ask?q=` are GONE with the ask
-        // (2026-10-01; dark since prd §697b). Nothing mints either any more,
+        // (2026-10-01; dark before that). Nothing mints either any more,
         // and an old link falls to `default` and opens nothing, as it did
         // while they were gated.
         case "thing":
@@ -2595,7 +2593,7 @@ struct RootShell: View {
         case "pair":
             guard let uri = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                     .queryItems?.first(where: { $0.name == "uri" })?.value else { return }
-            // Safe is no app since prd §1975, so no catalogue door: the
+            // Safe is no app now, so no catalogue door: the
             // link pushes the Safe page itself, as `-openSafe` does.
             sceneState.route.pushBridge(.safe)
             Task { @MainActor in
@@ -2754,7 +2752,7 @@ struct RootShell: View {
     private func saveDropped(_ text: String) {
         guard let thing = Capture.thing(from: text) else { return }
         modelContext.insert(thing)
-        if thing.kind == .link { ZkMoneyClaims.commit(thing) }   // prd §1384
+        if thing.kind == .link { ZkMoneyClaims.commit(thing) }
         modelContext.saveHonestly()
         SpotlightIndex.index([thing])
         land(thing, undoable: true)
@@ -3167,7 +3165,7 @@ struct RootShell: View {
         // on-sim). "Overdue" only ever appeared to work here because it is a
         // word a reminder itself retrieves on — an accident of vocabulary, not
         // a branch. Answers through the composer itself rather than a parallel
-        // builder, so the two paths cannot drift (the §132 principle).
+        // builder, so the two paths cannot drift (the same-path principle).
         // "On this day" across every imported room (2026-08-05).
         // Before `matchesUpcoming` because the two vocabularies don't collide
         // and this one is more specific; answered through the composer itself
@@ -3346,7 +3344,7 @@ struct RootShell: View {
         lastAnswerHits = hits
         // If the query names a tag ("about work"), the answer opens with that
         // tag's tile — tap it to open the tag's view, the same push the Home
-        // treemap makes (PRD §17: a topic opens its view, not a Feed filter).
+        // treemap makes (a topic opens its view, not a Feed filter).
         let tag = matchedTag(query, in: allThings())
         // THE MODEL ANSWERS ONLY WHEN APPLE INTELLIGENCE IS ON (2026-10-01).
         // The on-device model stopped answering as an agent; without the seat
@@ -3374,7 +3372,7 @@ struct RootShell: View {
             let followUp = isFollowUp(query) && !lastAnswerHits.isEmpty
             let retrievalThin = hits.count < 4
             // A lookup gets a figure too (2026-08-16). `.synthesis` has led with
-            // one since §384 and this branch never did, which made the picture
+            // one for a while and this branch never did, which made the picture
             // an accident of which mode the router happened to pick rather than
             // a property of having retrieved something. Computed HERE for the
             // same two reasons the synthesis arm states: the rows are live at
@@ -3514,8 +3512,7 @@ struct RootShell: View {
             if recent.isEmpty {
                 recent = pool.filter { $0.capturedAt >= now.addingTimeInterval(-7 * 86_400) }
             }
-            // An ARCHIVE has no recent window and never will (2026-08-05, prd
-            // §307). Both filters above are empty the moment an import
+            // An ARCHIVE has no recent window and never will (2026-08-05). Both filters above are empty the moment an import
             // finishes, so "summarize my X" could not reach the model at all —
             // it fell to the deterministic recap every time, which is the one
             // shape that can't summarize anything. A bulk-import room hands
@@ -3696,8 +3693,8 @@ struct RootShell: View {
         var descriptor = FetchDescriptor<Thing>(
             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
         descriptor.fetchLimit = 2000
-        // The tools search THIS snapshot, so the reader's subtraction (prd
-        // §639) happens here as well as on the candidates — a search tool
+        // The tools search THIS snapshot, so the reader's subtraction
+        // happens here as well as on the candidates — a search tool
         // that could reach a shut-out source would undo the candidate filter.
         let all = AccountReaders.readable((try? modelContext.fetch(descriptor)) ?? [],
                                           by: reader)
@@ -4080,7 +4077,7 @@ struct RootShell: View {
         // other pixel of this app is painted by the design system — the page
         // background, the crown pour, the six bleed hues — and the title bar
         // was the one strip of the window that was not. Hiding the title (and
-        // owning no toolbar, which this app deliberately does not — prd §273,
+        // owning no toolbar, which this app deliberately does not —
         // the chip rail IS the navigation) collapses that strip and lets the
         // page, and its pour, run to the top edge behind floating window
         // buttons.

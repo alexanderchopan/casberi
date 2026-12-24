@@ -10,7 +10,7 @@
 // memory (`prepared`, the sessions) and die with it. Nothing is persisted.
 //
 // Two networks: Sepolia (11155111, the DEBUG build's test money) and Ethereum
-// (1, prd §1563: your private balance, earning on Aave through 0xBow's yield
+// (1: your private balance, earning on Aave through 0xBow's yield
 // pools). `open` refuses any other chain, here and in Swift
 // (`PrivacyNetwork.check`). Nothing here signs: a prepared transaction goes
 // back to Swift, which has your account send it with Face ID.

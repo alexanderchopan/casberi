@@ -54,8 +54,8 @@ enum NoteLinks {
 }
 
 extension NoteLinks {
-    /// A kept note's `[[links]]`, resolved against EVERYTHING you keep (prd
-    /// §982) — the note sheet's link key writes the exact title of a thing
+    /// A kept note's `[[links]]`, resolved against EVERYTHING you keep
+    /// — the note sheet's link key writes the exact title of a thing
     /// you picked, from any source, so the vault's same-source rule would
     /// resolve none of them. Newest match wins when two things share a
     /// title, which is the one you most likely meant; the note never links

@@ -67,7 +67,7 @@ enum ZerionAPI {
         // 2026-09-19. `robinhood` (`external_id` 0x1237 = 4663),
         // read off `/v1/chains/` and checked against the user's own wallet:
         // positions came back PRICED (ETH 0.0031 = $8.10) with the filter
-        // carrying it. This is the fix §826's Alchemy union could never be —
+        // carrying it. This is the fix the Alchemy union could never be —
         // Alchemy's Portfolio answers Robinhood with every balance and NO
         // price, the native coin included (25 rows, 0 priced, measured), so
         // that arm dropped every dollar at the `price > 0` guard.
@@ -487,7 +487,7 @@ enum ZerionAPI {
         let operationType: String?
         /// Zerion's own name for the app the transaction went through
         /// (`attributes.application_metadata.name`: "Uniswap", "Aave") — read
-        /// since prd §912 so a venue the known-contracts table has no row for
+        /// so a venue the known-contracts table has no row for
         /// is still named ("Swapped … on Uniswap"). nil when Zerion names
         /// none; a table label, when there is one, still wins.
         let applicationName: String?

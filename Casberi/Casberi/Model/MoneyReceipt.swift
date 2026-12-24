@@ -1,6 +1,6 @@
 import Foundation
 
-/// The receipt — one anatomy for every money thing in the corpus (prd §369,
+/// The receipt — one anatomy for every money thing in the corpus (ruled
 /// 2026-08-12).
 ///
 /// **Why this exists.** Until now exactly three things got a hero on the thing
@@ -106,8 +106,7 @@ struct MoneyReceipt: Equatable {
             case .pending:      return String(localized: "Pending")
             case .settling:     return String(localized: "Settling")
             case .filled:       return String(localized: "Filled")
-            // "Needs you", the app's one word for what waits on you (prd
-            // §1333, user: "'your turn' is lame"); the Safe's tag stays data.
+            // "Needs you", the app's one word for what waits on you (user: "'your turn' is lame"); the Safe's tag stays data.
             case .yourTurn:     return String(localized: "Needs you")
             case .shielded:     return String(localized: "Shielded")
             case .screening:    return String(localized: "Screening")
@@ -166,7 +165,7 @@ struct MoneyReceipt: Equatable {
         var tone: Tone
         /// The figure as a NUMBER, where one was actually stamped — what
         /// `contentTransition(.numericText(value:))` counts between when a
-        /// pending authorization settles at a different amount (prd §369
+        /// pending authorization settles at a different amount (
         /// amendment).
         ///
         /// Optional and usually nil, deliberately. `number` is the display
@@ -232,7 +231,7 @@ struct MoneyReceipt: Equatable {
     var hue: Hue
     /// A record of something that happened, or a READING of where things
     /// stand: an Acorns account's balance (a
-    /// Rocket Money plan is a bill, a record, since §1341's amendment). A reading draws the box and nothing after it:
+    /// Rocket Money plan is a bill, a record). A reading draws the box and nothing after it:
     /// no tiles, no history, no lock screen. Last, so every record arm keeps
     /// its call as it was.
     var form: Form = .record
@@ -241,7 +240,7 @@ struct MoneyReceipt: Equatable {
 
     // MARK: - Said out loud
 
-    /// The whole receipt as ONE spoken sentence (prd §369 amendment).
+    /// The whole receipt as ONE spoken sentence (a later amendment).
     ///
     /// **Why this is here and not in the view.** The card reads out as eight
     /// separate stops otherwise — "image", "Sent to", "maria.eth", "minus 0
@@ -368,12 +367,12 @@ struct MoneyReceipt: Equatable {
         source == "Acorns"
     }
 
-    /// A Rocket Money plan is a BILL, not a balance (prd §1341 amended): what
+    /// A Rocket Money plan is a BILL, not a balance (as amended): what
     /// it charges and the day it was charged or falls due, with Track beside
     /// it. It lands as a note, so the source half lets it through by name.
     static func isBill(source: String) -> Bool { source == "Rocket Money" }
 
-    /// A sale paid to you, or its refund, from the seller apps (prd §1659,
+    /// A sale paid to you, or its refund, from the seller apps (
     /// user: "its the same data"): it opens the money receipt every other
     /// money row opens, not Work's status block. A dispute or a failed
     /// renewal is an alarm, not money that moved, and keeps Work's.
@@ -405,7 +404,7 @@ struct MoneyReceipt: Equatable {
     }
 
     /// A state is never a transaction: an account (Acorns'), or an app that made you a wallet (`privy:app:`,
-    /// Holdings' Apps since §1124). Home's Transactions and the history
+    /// Holdings' Apps). Home's Transactions and the history
     /// behind it leave these out, and Holdings lists them.
     ///
     /// A Rocket Money plan is a reading too and is NOT here: one dated ahead
@@ -563,7 +562,7 @@ struct MoneyReceipt: Equatable {
             lead: received ? String(localized: "Received into")
                            : String(localized: "Sent from"),
             // The row's own sentence ("Received 0.0250 BTC"), never the
-            // wallet's name as the title (prd §1357.1).
+            // wallet's name as the title.
             party: actionTitle(f.title),
             titleFallback: nil,
             amount: parts.number.isEmpty ? nil
@@ -749,7 +748,7 @@ struct MoneyReceipt: Equatable {
         // units), never parsed back out of the localized title.
         let was = creepWas(ref: f.sourceRef).flatMap { currency($0, code: f.priceCurrency) }
         // The row's own words without the restated prices after the seam:
-        // "Notion went up 20%" (prd §1357.4); the box carries the figures.
+        // "Notion went up 20%"; the box carries the figures.
         let words = TitleSeam.split(f.title).name
         return MoneyReceipt(
             subject: f.counterparty.map { Subject.named($0) } ?? .named(f.source),
@@ -794,7 +793,7 @@ struct MoneyReceipt: Equatable {
         let priced = currency(f.priceValue, code: f.priceCurrency)
         let started = dayPhrase(f.capturedAt)
         // With no reference of yours, the title is what happened to the money
-        // (prd §1357.1), never the state word alone ("Came back").
+        // never the state word alone ("Came back").
         let money = priced ?? (parts.count > 1 ? parts[1] : nil)
         let said: String? = money.map { m in
             stuck ? String(localized: "\(m) waits on you")
@@ -835,7 +834,7 @@ struct MoneyReceipt: Equatable {
         let received = f.direction == "received"
         let parts = split(f.amount)
         return MoneyReceipt(
-            // The app's own mark (prd §1341 amended): money in an app's wallet
+            // The app's own mark: money in an app's wallet
             // wears the app, never a stranger's face or a person badge.
             subject: .named(f.source),
             mine: nil,
@@ -901,7 +900,7 @@ struct MoneyReceipt: Equatable {
             form: .reading)
     }
 
-    // MARK: Bills (prd §1341 amended)
+    // MARK: Bills
 
     /// A Rocket Money plan as what it is: a bill. Its name (the part of
     /// `RocketMoneyLive`'s "<name> — <money>" before the seam), what it
@@ -949,7 +948,7 @@ struct MoneyReceipt: Equatable {
         // receipt each already say where screening stands.
         let sentence = String(localized: "In since \(dayPhrase(f.capturedAt)).")
         return MoneyReceipt(
-            // The pool's own mark, no person badge (prd §1341 amended): the
+            // The pool's own mark, no person badge: the
             // wallet it came from is the line under the figure.
             subject: .named(f.source),
             mine: nil,
@@ -974,7 +973,7 @@ struct MoneyReceipt: Equatable {
         let unshield = f.direction == "received"
         let parts = split(f.amount)
         return MoneyReceipt(
-            // Railgun's own mark both ways (prd §1341 amended). The void drew
+            // Railgun's own mark both ways. The void drew
             // as an empty black disc with a person badge — a face that failed
             // to load; the sender's privacy is said in words, on the line.
             subject: .named(f.source),
@@ -1035,7 +1034,7 @@ struct MoneyReceipt: Equatable {
             lead: outcome ? String(localized: "Sent from")
                           : String(localized: "Waiting to send"),
             // The row's own words when the act cannot be read, never the
-            // Safe's name standing in (prd §1357.1).
+            // Safe's name standing in.
             party: act?.title ?? actionTitle(f.title),
             // Safe stamps no amount field, and a multisig payload's value is
             // exactly the kind of number this file will not parse out of prose.
@@ -1142,7 +1141,7 @@ struct MoneyReceipt: Equatable {
         // A figure the bridge stamped is drawn once, in the box, unsigned —
         // with no direction it has no sign to wear.
         let parts = split(f.amount)
-        // **TITLED BY ITS OWN SENTENCE (prd §1357.1).** "Received 500 USDC
+        // **TITLED BY ITS OWN SENTENCE.** "Received 500 USDC
         // from sam.eth", "Bought SOL" — never "In your account" or the
         // wallet's name standing in for what happened.
         return MoneyReceipt(

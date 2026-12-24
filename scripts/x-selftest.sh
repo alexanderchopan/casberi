@@ -309,7 +309,7 @@ check("a hostile handle is refused",
       handle("https://x.com/" + String(repeating: "a", count: 40)) == nil)
 check("markup in a handle is refused", handle("https://x.com/%3Cscript%3E") == nil)
 
-print("the reply lead — §303's clamp ruling as a test")
+print("the reply lead — the clamp ruling as a test")
 // The bug: `titleLine` cuts at 80 characters, so a TRAILING recipient is what
 // the cut eats. A reply of ordinary length lost the one word that made it
 // findable, and the room showed no recipient on most of its replies.

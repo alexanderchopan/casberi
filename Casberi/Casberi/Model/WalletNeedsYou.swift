@@ -1,7 +1,7 @@
 import Foundation
 
 /// **THE WALLET'S NEEDS YOU, AS ONE RULE (Day gathers it,
-/// §1327 item 9).** What waits on the person with no date to wait for: a Safe
+/// ruled).** What waits on the person with no date to wait for: a Safe
 /// transaction still in the queue, a Privacy Pools deposit not yet cleared, a
 /// Wise transfer Wise is holding until you act, a zFi order whose escrow waits
 /// on the board, and a subscription that went up, for one monthly cycle.

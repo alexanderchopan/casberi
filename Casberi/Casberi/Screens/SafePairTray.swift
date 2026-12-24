@@ -35,7 +35,7 @@ struct SafePairTray: View {
     }
 }
 
-/// **READ A PASTED REQUEST, ON ITS OWN PAGE (§913 tier 0).** The
+/// **READ A PASTED REQUEST, ON ITS OWN PAGE (tier 0).** The
 /// typed data of a Safe transaction, a Safe message or a recovery; what it
 /// reads is handed back to the page, which raises the ask once this tray
 /// has gone (one screen, one sheet).

@@ -8,8 +8,8 @@ import PhotosUI
 /// uniform tiles, and every neighboring surface — the feed, the Apps page,
 /// this screen's own detail trays — already speaks rows). Pushed from Apps,
 /// not a tab of its own (2026-07-06 restructure).
-/// The settings rows — the third SECTION of the Accounts screen since prd
-/// §796 (Manage | Connect | Settings), drawn by `AppsScreen` under its
+/// The settings rows — the third SECTION of the Accounts screen since an
+/// earlier ruling (Manage | Connect | Settings), drawn by `AppsScreen` under its
 /// switcher. It was its own pushed screen (`SettingsScreen`) behind the dock's
 /// face until then; the face opens Accounts now, and Settings is one pick
 /// away inside it, so this view is the rows, the colophon and the sheets they
@@ -64,8 +64,8 @@ struct SettingsRows: View {
             if inPane { route.push(.settingsPage(page)) }
             else { route.fromAccountsList { route.push(.settingsPage(page)) } }
         } else if route.sheet != nil || SettingsHome.bandSearches {
-            // On the phone a setting is a page pushed beside Sources (prd
-            // §1321), never a sheet over it.
+            // On the phone a setting is a page pushed beside Sources,
+            // never a sheet over it.
             DSHaptic.tap()
             route.push(.settingsPage(page))
         } else {
@@ -107,7 +107,7 @@ struct SettingsRows: View {
             .onChange(of: scenePhase) { _, phase in if phase == .active { readCounts() } }
             // `onDismiss` re-reads the mirrored counts: a tray
             // that changed what a row states must not leave the row stale
-            // (§83's fake status).
+            // (fake status).
             .sheet(item: $detail, onDismiss: { readCounts() }) {
                 presented(AccountDetailSheet(detail: $0))
             }
@@ -241,7 +241,7 @@ struct SettingsRows: View {
             // NO NAME ROW (user: "if we add it to the account page
             // should we remove it from settings?"): these rows close Account's
             // page, whose box above is the face and the name, and a tap there
-            // asks §1835's question. One page, one door.
+            // asks the Data question. One page, one door.
             // "Data" (user ruling 2026-08-24, reversing the 2026-07-24 ruling
             // that made it "Privacy") — still the ONE home for all of it: where
             // your things live (on device / iCloud + ADP), what leaves this
@@ -321,7 +321,7 @@ struct SettingsRows: View {
             // accounts page, so it just seems confusing").
             //
             // It was the ask's row, and the ask has been dark since
-            // §697b — but the reason it survived §718's hiding rule is that it
+            // then — but the reason it survived the hiding rule is that it
             // was the ONLY door to three keys: Anthropic, OpenAI and Google
             // had no seat of their own, because the catalog tiles of those
             // names are the chat importers. Those three pages carry the key
@@ -404,7 +404,7 @@ struct SettingsRows: View {
     /// the last row rather than inside a group, because it is a signature and
     /// not a setting.
     ///
-    /// It is deliberately NOT a control. §83 bans dead controls, and this is
+    /// It is deliberately NOT a control. The honesty rule bans dead controls, and this is
     /// the distinction that keeps it honest: a control carries an affordance
     /// (a tile surface, a chevron, a tap target) and must then do something.
     /// This carries none, so nothing about it offers to be pressed. The one
@@ -591,7 +591,7 @@ struct AccountRow: View {
 
     /// THE APP ROW'S ANATOMY (`AppsScreen.appRow`): a `DS.Mark.tile`
     /// lead, a regular 17pt title, the fact at 12pt in the tertiary tier under
-    /// it, then the trail; `s3` between, `s2` above and below. §764/§767 had
+    /// it, then the trail; `s3` between, `s2` above and below. An earlier pass had
     /// given this row the PUSH row's shape — a 26pt disc and the fact trailing
     /// — so the settings rows and the app rows one pick away were two
     /// anatomies on one screen.

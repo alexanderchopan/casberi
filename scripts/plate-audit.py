@@ -6,20 +6,20 @@ radius, lifted off the page by the ambient card shadow — was the app's default
 way of saying "these things belong together". It has been taken off one kind of
 block at a time, each after its own report:
 
-  • §749  every row, and the reading cover's own deck
+  •       every row, and the reading cover's own deck
           ("i made a mistake by adding cards to rows i think it makes the app
            look worse")
-  • §708  every account page ("nothing on an account page is boxed but the
+  •       every account page ("nothing on an account page is boxed but the
           entry well")
-  • §757  the wallet family's Actions and Readings ("they should not have
+  •       the wallet family's Actions and Readings ("they should not have
           cards")
-  • §758  every room head ("again here, we don't want cards that are like this")
-  • §759  the remaining forty-four — every gen-UI module, L2BEAT and Walletbeat
+  •       every room head ("again here, we don't want cards that are like this")
+  •       the remaining forty-four — every gen-UI module, L2BEAT and Walletbeat
           and their sheets, the settings list, the two wallet cards, the themes
           lede, the wallet's coming-up section, the naming prompt, the address
           book's nudge, the X person card, Cloudflare's runway, a devnet's
           roster ("more cards, these gotta go")
-  • §782  the plates that survived under OTHER spellings (user, of the wallet's
+  •       the plates that survived under OTHER spellings (user, of the wallet's
           "Worth a look" tray: "these plates"): `dsInkFill` on every row of
           that tray, `dsWell` around rows, paragraphs, fact tables and stat
           tiles in the thing sheet, the social sheet and a dozen cards, and
@@ -29,7 +29,7 @@ WHY A MECHANICAL CHECK, AND NOT A LINE IN A DOC. Six passes of the same
 deletion is six chances for the next session to paste a plate onto the next
 block it writes — the modifier is one line, it reads as harmless, and it renders
 as a perfectly tidy card in every screenshot, every screen sweep and every
-build. §759 pinned one spelling and §782 found three more. The only thing that
+build. One pass pinned one spelling and a later one found three more. The only thing that
 can catch it is a grep that runs on every verify.
 
 THE THREE CHECKS
@@ -82,11 +82,11 @@ INK_ALLOWED = {
 
 # file name → (wells it may draw, why). Counted, like ds-template-audit's ratchet.
 WELL_ALLOWED = {
-    # No box draws a well since prd §1381: the top box keeps its size and place, no fill.
+    # No box draws a well now: the top box keeps its size and place, no fill.
     "Glass.swift": (0, "the definition itself"),
     "Composer.swift": (1, "the composer's draft field — the floating layer"),
     "VoiceListeningBand.swift": (1, "the live transcript, one band for the composer and the note sheet — the floating layer"),
-    "AgentChatView.swift": (1, "the agent room's entry field — the one thing §782 "
+    "AgentChatView.swift": (1, "the agent room's entry field — the one thing the other-spellings pass "
                                "leaves a well for, and the same shape the composer's "
                                "own draft field takes"),
     "AddressBookViews.swift": (2, "the name entry field and the compact copy button's face; the action tiles lost theirs"),
@@ -149,9 +149,9 @@ def report(findings: list[tuple[str, int, str]]) -> int:
         where = f"{rel}:{line}" if line else rel
         print(f"    {where}  {text}")
     print()
-    print("  Six passes deleted plates from every kind of block in the app (§749")
-    print("  rows, §708 account pages, §757 the wallet family's lists, §758 every")
-    print("  room head, §759 the remaining forty-four, §782 the other spellings).")
+    print("  Six passes deleted plates from every kind of block in the app (")
+    print("  rows, account pages, the wallet family's lists, every")
+    print("  room head, the remaining forty-four, the other spellings).")
     print("  What separates two blocks is air. A well holds only what you type")
     print("  into, a room's lead, a monospaced value or a small control face. If")
     print("  a NEW surface genuinely needs one, that is a ruling in docs/design-system.md")

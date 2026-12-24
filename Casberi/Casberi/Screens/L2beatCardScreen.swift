@@ -7,7 +7,7 @@ import SwiftUI
 /// Nothing is selected, ranked or summarised: the only editorial act available here would
 /// be choosing which findings matter, and that is exactly the act this feature refuses.
 ///
-/// AND THE ORDER IS NEVER RE-SORTED, which is where this diverges from §419 on purpose.
+/// AND THE ORDER IS NEVER RE-SORTED, which is where this diverges from the Walletbeat card on purpose.
 /// That card put a wallet's failures first inside each dimension, a defensible reading order
 /// over twenty-nine ragged attributes. Here there are five, they are the same five on every
 /// chain, and the strip beside every row in the app paints them in this exact order — so a
@@ -15,7 +15,7 @@ import SwiftUI
 /// and know which question is red without reading a word.
 ///
 /// SPLIT FROM ITS SCREEN so a watched chain's THING SHEET draws the same card. Before that
-/// split in §419's own history the feed's rows opened a generic link sheet while the
+/// split in Walletbeat's own history the feed's rows opened a generic link sheet while the
 /// feature's primary surface was reachable only from setup — the room could not reach its
 /// own card.
 struct L2beatRiskCard: View {
@@ -25,7 +25,7 @@ struct L2beatRiskCard: View {
 	/// Handed in only by a host that OWNS the scroll this card sits inside — which is the
 	/// screen and not the thing sheet. Absent, the strip key is a legend rather than a
 	/// control, because a cell that looks tappable and cannot move anything is exactly the
-	/// dead control §83 bans.
+	/// dead control the honesty rule bans.
 	var onScrollToAxis: ((L2beatRiskAxis) -> Void)?
 
 	@Environment(\.modelContext) private var modelContext
@@ -295,7 +295,7 @@ struct L2beatRiskCard: View {
 	///
 	/// A bundled reading and a freshly-read one look identical on screen, and the bundled one
 	/// is exactly as current as the last app update — pretending otherwise is the quiet
-	/// staleness §83 exists to prevent.
+	/// staleness the honesty rule exists to prevent.
 	private var freshnessLine: String {
 		let attribution = L2beatCopy.attribution + "."
 		guard project != nil else { return attribution }

@@ -15,13 +15,13 @@ import SwiftData
 /// 2. **The act field, always first** — "adding should always be first so a
 ///    user has a way to do what they want to do." Not connected: it IS the
 ///    connect form. Connected: the add/search field. Needs reconnecting:
-///    "Paste a new token". **It draws ROWS, not slabs** (§640,
+///    "Paste a new token". **It draws ROWS, not slabs** (
 ///    `Design/DSAccountAct.swift`): the door, the entry and the verb are the
 ///    same 56pt row anatomy as the facts below them.
 /// 3. **Plain rows** — Activity (opens the room), Your key (where it lives,
 ///    never a character of it), **Notes** — an ENTRY ROW, the note itself
 ///    in the title column, inline and visible on the page, growing as it is
-///    typed or pasted (§640's filled box is gone, its reason —
+///    typed or pasted (the filled box is gone, its reason —
 ///    "they may have an actual note to paste" — kept). **No "What it
 ///    reaches" row** (user: "we already have 'what it reaches' in
 ///    settings") — the ONE registry is the privacy screen's, where a person
@@ -39,11 +39,11 @@ import SwiftData
 ///    then Quiet; ONE removal verb, "Remove".
 /// 6. **Exits** — Pause reading, Disconnect.
 ///
-/// The rejected variants are recorded in §639 so nobody restores them: cards
+/// The rejected variants are recorded so nobody restores them: cards
 /// and slabs ("looks like a SaaS tool"), tabs, a Yours section, showing any
 /// part of the token, privacy slogans on a reach row, and "room" as a word.
 ///
-/// **The slot order is the chassis, not an audit.** §608 made the order a
+/// **The slot order is the chassis, not an audit.** An earlier change made the order a
 /// property of each screen's body and audited it; here the adopter fills two
 /// closures (`act`, `more`) and hands over data for the rest, so the order
 /// cannot be got wrong by a screen at all. `scripts/account-page-selftest.sh`
@@ -62,7 +62,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// where the two differ (`RoomDoor`'s rule) — the Activity row opens it.
     let source: String
     let state: AccountPageShape.State
-    /// HOW this seat connects — the §315 fact the chip on `BridgeSetupHeader`
+    /// HOW this seat connects — the fact the chip on `BridgeSetupHeader`
     /// carried, and the one thing the state line cannot say: "Not connected"
     /// does not tell you whether you are about to paste a key, point at an
     /// export, or type a name. Drawn only while not connected, because once it
@@ -76,14 +76,14 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     var keyed = false
     /// Whether this seat lands `Thing`s at all.
     ///
-    /// FALSE for the rowless seats (§484's nine, and every agent key): a
+    /// FALSE for the rowless seats (the nine, and every agent key): a
     /// Venice key answers questions and stores nothing, an exchange reports a
     /// balance and lands no row. For those the Activity row would read "0
     /// today · 0 this week" about a seat that will never have a count — the
-    /// §83 number-about-nothing, one row under a state line saying it is
+    /// number-about-nothing, one row under a state line saying it is
     /// working. ("Who may read it" carried the second half of this argument
     /// — it would have offered to shut readers out of a corpus with nothing
-    /// in it — until §708 deleted that block outright; the flag now governs
+    /// in it — until a change deleted that block outright; the flag now governs
     /// the Activity row alone.)
     var lands = true
     /// How THIS app connects, under the name while it is not connected,
@@ -99,13 +99,13 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// store; the chassis sorts and labels them.
     var rows: [AccountPageShape.Row] = []
     /// What is typed in the act field, so the roster below can answer the
-    /// same keystrokes (§639 amendment — one bar, two jobs). The adopter owns
+    /// same keystrokes (one bar, two jobs). The adopter owns
     /// the text because the field is its own; the chassis only reads it.
     var query: String = ""
     /// Removing a roster row, where removing one is a thing a person can do.
     /// NIL where it is not — a seat whose rows are its own apps or its own
     /// repositories has a roster to READ, and a swipe offering to remove one
-    /// would be the §83 dead control with a destructive tint on it.
+    /// would be the dead control with a destructive tint on it.
     var onRemoveRow: ((String) -> Void)? = nil
     /// Tap on a row — the person or repo profile where one exists. Rows
     /// with no destination are reads, not controls.
@@ -116,8 +116,8 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// inferable default would force every one of the ~40 call sites to spell
     /// out a type they do not use.
     var rowMenu: ((String) -> AnyView)? = nil
-    /// Which cards push inside a sheet's stack rather than rising (prd
-    /// §1247): a card that is a page does; a web sign-in keeps its own sheet.
+    /// Which cards push inside a sheet's stack rather than rising:
+    /// a card that is a page does; a web sign-in keeps its own sheet.
     var cardPushes: (String) -> Bool = { _ in false }
     /// A SHEET only this seat can compose, raised through the page's ONE
     /// presentation (`.card`). L2BEAT's risk assessment and Walletbeat's
@@ -150,7 +150,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// page's own ground: the chassis applies `plainAccountRow()` to whatever
     /// comes back, so an adopter cannot hand back a row with a separator and
     /// system insets while every row around it has neither. An adopter that
-    /// needs a filled shape here is drawing a slab §639 ruled out.
+    /// needs a filled shape here is drawing a slab that was ruled out.
     @ViewBuilder var more: () -> More
     /// The "Your key" sheet's content — the paste field, from the adopter,
     /// because the verb that stores a key is the bridge's own.
@@ -179,7 +179,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// precisely build 539's watchdog one surface over: UIKit lays a sheet's
     /// hosting view out SYNCHRONOUSLY on every offset change, and SwiftUI
     /// resolves each row's index by a linear walk, so the update is
-    /// O(rows × sections) per offset. §657 bounded the person room and left
+    /// O(rows × sections) per offset. An earlier change bounded the person room and left
     /// this chassis unbounded — and this page's own doc anticipates "forty
     /// repos or a hundred and forty accounts", while an OPML export drops
     /// hundreds of feeds into RSS's roster in one tap. Making the row cheaper
@@ -326,8 +326,8 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             guard seat != nil else { return }
             await ServiceLinks.shared.refresh(modelContext, seats: store.bridges.map(\.name))
         }
-        // A typed query is a new list, so it gets a new first screenful (prd
-        // §710) — otherwise a window opened to 300 rows stays open once the
+        // A typed query is a new list, so it gets a new first screenful
+        // — otherwise a window opened to 300 rows stays open once the
         // query clears, which is the bound gone by the back door. Guarded on
         // the value so a keystroke over an unopened window writes nothing.
         .onChange(of: query) { _, _ in if windowSteps != 0 { windowSteps = 0 } }
@@ -376,7 +376,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                 chrome.connectLanding = source
                 let backToLibrary = fromLibrary
                 enterRoom()
-                // **ONE TAP BACK (keeps §1029's landing):** adding
+                // **ONE TAP BACK (keeps the landing):** adding
                 // several apps from Library is one trip each, not a hunt.
                 if backToLibrary {
                     let chrome = chrome, route = route
@@ -419,7 +419,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// and tiles at one y. The title names the place (Apps, as Settings › Apps
     /// › GitHub); the app is in the box, the way a contact is in its card.
     @ViewBuilder private var roomFrame: some View {
-        // Sources since prd §1254: the Apps screen is deleted, and
+        // Sources: the Apps screen is deleted, and
         // every app's page is reached from Sources.
         Group {
             if fromApp {
@@ -523,7 +523,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     // MARK: - The tiles
 
     /// The seat's own acts, then the chassis': Open (its rows in their room),
-    /// Website, Pause. Four at most (prd §1184's one row); Pause gives way
+    /// Website, Pause. Four at most (one row); Pause gives way
     /// first and then stands as a row in the exits.
     private var shownTiles: [AccountTile] {
         var all = tiles + board.tiles
@@ -770,7 +770,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     }
 
     /// NOTES IS AN ENTRY ROW — the disc, then the note itself in
-    /// the title column, no fill. §640 drew a caption over a filled box so a
+    /// the title column, no fill. An earlier version drew a caption over a filled box so a
     /// person could paste a real note; the box was the last gray shape on a
     /// page whose rule is that nothing is boxed (user: "they look bolted on
     /// and vibe coded"), and the user ruled the note stays INLINE — *"someone
@@ -1080,7 +1080,7 @@ extension View {
 
 
 /// disc glyph · body20 title over its subhead15 fact (`DSPushRowLabel`) ·
-/// chevron only if it opens a screen. Every list's pitch, 52 (prd §1496;
+/// chevron only if it opens a screen. Every list's pitch, 52 (
 /// it was 56), no background. A row with no action is a READ,
 /// drawn without a button so nothing on it can be mistaken for a control.
 struct AccountFactRow: View {

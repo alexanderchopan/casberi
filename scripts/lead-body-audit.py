@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lead-body audit (2026-09-15).
 
-WHY THIS EXISTS. §766 ruled that a room's lead is one well with three zones and
+WHY THIS EXISTS. The ruling is that a room's lead is one well with three zones and
 that "nothing in it is air it could honestly fill". The zone in the middle then
 shipped with exactly ONE filler — `thing.summary` — which an article has and
 almost nothing else does, so the ruling reached RSS and left every other kind
@@ -10,7 +10,7 @@ naming eight people, with one face drawn, for anybody to see it.
 
 That is the shape of defect a script catches and a screen sweep does not: the
 lead renders perfectly, every audit is green, and what is wrong is what ISN'T
-there. §772's answer is a LADDER — cast, quote, lede, parts, tags — and a ladder
+there. The answer is a LADDER — cast, quote, lede, parts, tags — and a ladder
 is only worth anything if every face reaches it and every rung keeps drawing.
 
 FIVE CHECKS, static, no build.
@@ -36,7 +36,7 @@ FIVE CHECKS, static, no build.
 
   D. **The lead's quote draws no well.** `SocialQuoteCard` is `dsWell`, correct
      in a row (rows stand on nothing) and wrong in a lead, which since
-     §766 IS a well — a well inside a well is the plate-on-a-plate §759 spent a
+     the lead-well ruling IS a well — a well inside a well is the plate-on-a-plate the no-plates pass spent a
      pass deleting. So `DSLeadQuote` may not call `dsWell`, and `FeedLedeCard`
      may not reach for `SocialQuoteCard`.
 
@@ -48,12 +48,12 @@ FIVE CHECKS, static, no build.
 WHAT THIS DELIBERATELY DOES NOT CHECK, so it stays honest about its reach.
 
   · **Whether the rungs are the RIGHT ones, or in the right order.** That is
-    §772's ruling and a person's judgement; a script can only hold the wiring.
+    the ladder ruling and a person's judgement; a script can only hold the wiring.
   · **Whether anything FITS.** Whether twelve candidates are enough at AX5 type
     on an SE is a layout question, and layout needs a device. This file cannot
     see a clipped shelf and does not pretend to.
-  · **Whether the box is filled.** Every cover holds `leadHeight` since prd
-    §904; whether the ladder fills it or leaves air is a device question.
+  · **Whether the box is filled.** Every cover holds `leadHeight` since
+    a ruling gave every cover one height; whether the ladder fills it or leaves air is a device question.
   · **Other leads.** A room `Head` fills its box through `LeadFit` and its own
     rows, which `room-chassis-audit.py` already governs. This is the COVER's
     ladder only.
@@ -161,7 +161,7 @@ def audit(root: Path):
     card_path, body_path, face_path = root / CARD, root / BODY, root / FACE
     for p in (card_path, body_path, face_path):
         if not p.exists():
-            findings.append((str(p.relative_to(root)), "the file §772 names is gone"))
+            findings.append((str(p.relative_to(root)), "the file the ladder ruling names is gone"))
             return findings
     card = strip_comments(card_path.read_text())
     body = strip_comments(body_path.read_text())
@@ -170,7 +170,7 @@ def audit(root: Path):
     # --- A. every face arm reaches the body -----------------------------------
     cover = block(card, re.compile(r"func\s+cover\s*\("))
     if not cover:
-        findings.append((str(CARD), "`cover(...)` is gone — §772's ladder is drawn from it"))
+        findings.append((str(CARD), "`cover(...)` is gone — the lead ladder is drawn from it"))
     else:
         kinds = set(re.findall(r"case\s+(\w+)", block(face, re.compile(r"enum\s+Kind"))))
         drawn = set(re.findall(r"case\s+\.(\w+)\s*:", cover))
@@ -183,7 +183,7 @@ def audit(root: Path):
                 (str(CARD), "`cover` never calls `bodyBlock` — no face reaches the ladder"))
         else:
             # Drawn ONCE, outside the switch: a call inside an arm gives the
-            # ladder to that face alone, which is the defect §772 exists to end.
+            # ladder to that face alone, which is the defect the ladder exists to end.
             switch = block(cover, re.compile(r"switch\s+face"))
             if "bodyBlock(" in switch:
                 findings.append(
@@ -209,7 +209,7 @@ def audit(root: Path):
     # --- C. the cast is a shelf, not a pile -----------------------------------
     cast = block(body, re.compile(r"struct\s+DSLeadCast"))
     if not cast:
-        findings.append((str(BODY), "`DSLeadCast` is gone — §772's cast has nowhere to draw"))
+        findings.append((str(BODY), "`DSLeadCast` is gone — the lead's cast has nowhere to draw"))
     else:
         if "FacePile" in cast:
             findings.append(

@@ -33,7 +33,7 @@ import Observation
 /// the honest mitigation is that leaving is always one tap away and always
 /// complete (`DemoSeedAll.teardown`).
 ///
-/// **The §83 obligation.** A fake Stripe dispute and a fake $12,480 crown in
+/// **The honesty obligation.** A fake Stripe dispute and a fake $12,480 crown in
 /// the app's ordinary chrome are exactly the fake status the honesty rule
 /// bans. So the demo is never silent: while it is active the shell wears a
 /// standing banner that says so and carries the way out. If that banner is
@@ -145,7 +145,7 @@ enum DemoMode {
         // `BridgeRefresh`'s own gate instead (`TokenPulse.reseedDemoIfNeeded`).
         TokenPulse.shared.seedDemo()
         // (`PredictionPulse.seedDemo` sat here from 2026-08-12 until the
-        // Kalshi and Polymarket seats left the catalog, 2026-09-06, prd §638.)
+        // Kalshi and Polymarket seats left the catalog, 2026-09-06.)
 
         NSLog("[Casberi] demoMode: began")
     }
@@ -247,7 +247,7 @@ enum DemoMode {
     /// morning's lag; past it, a demo whose whole job is showing the app
     /// ALIVE starts showing the opposite.
     ///
-    /// Two hours since prd §1136i: Home is Today, so a demo opened later in
+    /// Two hours now that Home is Today, so a demo opened later in
     /// the day than it was poured would show a thin Today. Re-dating from the
     /// table is cheap and idempotent.
     private static let staleAfter: TimeInterval = 2 * 3600

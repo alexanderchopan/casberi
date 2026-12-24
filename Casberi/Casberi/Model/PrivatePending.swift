@@ -78,7 +78,7 @@ final class PrivatePending {
                 }
             case .failed:
                 // The batch it carried goes back on the count it came off.
-                // Since §1690 the count is Round-ups' `owed`: the next send sets it aside.
+                // Now the count is Round-ups' `owed`: the next send sets it aside.
                 if let reserved = op.reserved {
                     RoundUpsPot.owed = RoundUpsPot.sum(RoundUpsPot.owed, reserved)
                 }

@@ -26,7 +26,7 @@ import WebKit
 /// registration and a deposit (with its proof), find your notes and the
 /// private balance, and prepare a private transfer or a withdrawal to an
 /// address (with their proofs). It SENDS nothing: a prepared transaction is
-/// for your account to send (on Ethereum, prd §1563: Face ID; on Sepolia,
+/// for your account to send (on Ethereum, Face ID; on Sepolia,
 /// the DEBUG test sender). Sepolia and Ethereum only (`PrivacyNetwork.check`).
 /// Nothing is persisted: notes live in the page.
 @MainActor

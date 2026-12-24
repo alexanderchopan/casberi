@@ -9,7 +9,7 @@ extension AccountReaders {
 
     /// The readers the page draws: Apple Intelligence when its switch is on
     /// and it can answer. **Only readers that EXIST.** A mark for a
-    /// model that never answers here is a toggle governing nothing — the §83
+    /// model that never answers here is a toggle governing nothing — the 
     /// dead control — so with the switch off the row is empty and the caption
     /// says the default.
     static func available() -> [Reader] {

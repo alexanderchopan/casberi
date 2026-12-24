@@ -10,7 +10,7 @@ import SwiftUI
 ///
 /// **The tinted one is the drift, and this settles it toward the other two.**
 /// A row painted entirely in the accent colour is web-footer grammar — it
-/// reads as a link, and §480 already named "three blue links in a row" as a
+/// reads as a link, and the detail-sheet review already named "three blue links in a row" as a
 /// fault on the sheet next door. A door here is a ROW: a secondary icon in a
 /// fixed column so the labels align down the sheet, and the label in primary
 /// ink because it is the thing you are reading, not a citation of it.
@@ -20,22 +20,22 @@ import SwiftUI
 /// this — is this row now. The one colour it may take is DESTRUCTIVE, because
 /// that ink is a meaning and not an accent: `role: .destructive`.
 ///
-/// `DSSlabDoor` is the sibling and NOT the same object: it is §190's connect-
+/// `DSSlabDoor` is the sibling and NOT the same object: it is the connect-
 /// screen slab, a tall tinted card that `connect-shape-audit.py` enforces on
 /// setup pages. This is the small one, for a sheet whose content is a reading
 /// and whose doors sit under it.
 ///
 /// Honesty: the row is a `Button` with a `contentShape`, so its whole
 /// width is the target — a door that only answers on its 18pt glyph is a
-/// control that mostly does nothing — and it is 44pt tall (since §746).
+/// control that mostly does nothing — and it is 44pt tall.
 struct DSDoorRow: View {
     /// The SF Symbol naming where this goes — an explorer, a settings page, a
     /// copy. It sits in a fixed-width column so a run of doors aligns.
     let icon: String
     let title: Text
     var role: ButtonRole? = nil
-    /// A door into another world wears that world's ink on its glyph (prd
-    /// Aztec's); nil is the brand's, as every glyph's.
+    /// A door into another world wears that world's ink on its glyph
+    /// (Aztec's); nil is the brand's, as every glyph's.
     var glyphInk: Color? = nil
     let act: () -> Void
 
@@ -92,7 +92,7 @@ struct DSDoorRowLabel: View {
         HStack(spacing: DS.Space.s2) {
             Image(systemName: icon)
                 .dsGlyph(.caption, weight: .regular)
-                // Pink, as every glyph is since prd §1252.
+                // Pink, as every glyph is.
                 .foregroundStyle(role == .destructive ? DS.destructive : glyphInk ?? DS.brandInk)
                 // The column, not the glyph's own width: SF Symbols are
                 // not uniform, so without it a stack of doors staircases.
@@ -110,7 +110,7 @@ struct DSDoorRowLabel: View {
 }
 
 /// **Copy, and say it was copied — as a row (was `DSCopyCapsule`,
-/// §715).** A bare tap-to-copy went unnoticed (user, 2026-07-15), so the word
+/// before the templates pass).** A bare tap-to-copy went unnoticed (user, 2026-07-15), so the word
 /// swaps to "Copied" for two seconds. The value is copied SENSITIVE
 /// (local-only, expiring) by default because every caller so far copies a
 /// sign-in code; pass `sensitive: false` for anything public.

@@ -7,9 +7,9 @@ import SwiftData
 /// It exists because there were two definitions and they disagreed. The
 /// address card's "Your history together · N" counted Wallet counterparty
 /// transactions plus the Peer fills and Privacy Pools deposits a watched
-/// wallet made (the §207 seats, which ride the watched wallets and have no
+/// wallet made (the seats, which ride the watched wallets and have no
 /// home of their own). The Wallet manager's "Most active" sort counted only
-/// the first kind — the §207 addition never propagated back — so a wallet
+/// the first kind — the later addition never propagated back — so a wallet
 /// whose activity is mostly Peer fills sorted as inactive while its own card
 /// said "· 40". Two readings of one word is a bug that can only be fixed by
 /// deleting one of them, so `belongs(_:)` below is now the only answer to
@@ -71,8 +71,8 @@ enum AddressActivity {
     /// strings, and it costs nothing — `all(in:)` is already sorted
     /// newest-first, so the first thing seen for a key IS its most recent.
     ///
-    /// Deliberately no amount, no direction and no rate. §435's ruling is that
-    /// this screen states relationships and never money, and §295's is that it
+    /// Deliberately no amount, no direction and no rate. One ruling is that
+    /// this screen states relationships and never money, and another's is that it
     /// states facts and never analysis — "how much you have dealt and when you
     /// last did" is both of those and nothing more.
     struct Summary: Equatable {

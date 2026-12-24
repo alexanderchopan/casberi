@@ -47,7 +47,7 @@ enum SafeAsk {
         }
         // WHAT it is and WHO it waits on, when the room head knows — the same
         // sentences the Safe card draws, so the ask and the card cannot say
-        // different things about one queue (§349's "the head one line above
+        // different things about one queue (the finding "the head one line above
         // it said something else"). Costs nothing: `compose` reads the
         // tracking store `SafeBridge.sync` already keeps.
         guard let room = SafeRoomSource.compose(), let lead = room.lead else { return head }

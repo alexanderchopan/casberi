@@ -5,7 +5,7 @@ import Security
 /// (2026-10-17). Shared: the app's paste and the share extension
 /// both capture payment links.
 ///
-/// §1273 kept nothing after the `#`, because the row syncs to iCloud and
+/// The first pass kept nothing after the `#`, because the row syncs to iCloud and
 /// lives in Spotlight, and whoever holds the secret can take the money. That
 /// was safe and it lost the money's way home: a link someone sent you could
 /// no longer be claimed from where you kept it. Now the row still keeps only

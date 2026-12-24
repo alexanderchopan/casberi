@@ -151,7 +151,7 @@ final class RSSStore {
 
     /// The whole pass's learned facts, applied in ONE write.
     ///
-    /// **`setTitle`/`setURL` in a loop is `add` in a loop.** §710 fixed the
+    /// **`setTitle`/`setURL` in a loop is `add` in a loop.** An earlier pass fixed the
     /// import path — `feeds` carries `didSet { persist() }`, so every mutation
     /// is a full `JSONEncoder` pass over the array plus a `UserDefaults`
     /// write, and landing an export one feed at a time cost N encodes of an
@@ -244,7 +244,7 @@ enum RSSIngest {
         // Conditional GET, and the feed's own health, both live in
         // `FeedFreshness` (2026-08-05) — which also attributes the host to
         // "RSS" for the receipts screen. A feed URL is whatever the person
-        // pasted, so it can never be in the reach registry (prd §205 lists
+        // pasted, so it can never be in the reach registry (the privacy page lists
         // "the feeds you follow") and the call site has to name the service
         // itself.
         let outcome = await FeedFreshness.fetch(url, as: "RSS")
@@ -689,7 +689,7 @@ enum FeedParser {
         /// What the item files itself under — an RSS `<category>`, an Atom
         /// `<category term/label>`, an `<itunes:category text>`. Cleaned and
         /// capped at `categoryCap`; lands
-        /// on `Thing.tags`, which feeds §308 facet filtering, so junk here
+        /// on `Thing.tags`, which feeds facet filtering, so junk here
         /// degrades search.
         var categories: [String] = []
         /// Rowless facts the item carries for its row, encoded
@@ -951,7 +951,7 @@ enum FeedParser {
         }
 
         /// A feed category is free text, and it lands on `Thing.tags` — the
-        /// same field §308 facets filter on — so a sentence, a URL or a raw
+        /// same field the facets filter on — so a sentence, a URL or a raw
         /// "&amp;" would degrade search rather than sharpen it. Cleaned,
         /// length-capped, deduped case-insensitively, and capped in number:
         /// four is a subject list, twenty is a keyword-stuffed feed.

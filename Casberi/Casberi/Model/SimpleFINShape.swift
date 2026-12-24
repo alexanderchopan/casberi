@@ -291,7 +291,7 @@ enum SimpleFINShape {
     }
 
     /// The bank's statement line under the title, when it says something the
-    /// title does not (prd §912's shape): the memo, else the description.
+    /// title does not (the landed-row shape): the memo, else the description.
     static func statementLine(_ t: Transaction) -> String? {
         let name = label(t)
         for line in [t.memo, t.description].compactMap({ $0 })

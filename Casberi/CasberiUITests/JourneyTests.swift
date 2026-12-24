@@ -167,8 +167,8 @@ final class JourneyTests: XCTestCase {
             throw XCTSkip("no catalogue list (run through journeys.sh catalog)")
         }
         let names = list.split(separator: "\n").map(String.init).filter { !$0.isEmpty }
-        // Apps' own page: `-openSettings` lands on the Account page since prd
-        // §1808, which draws no Apps door.
+        // Apps' own page: `-openSettings` lands on the Account page since
+        // the one-wallet fixes, which draws no Apps door.
         let fresh = ["-onboarded", "YES", "-demo.corpusAllowed", "NO", "-deeplink", "casberi://apps"]
         for name in names {
             let w = Walk("catalog-\(Walk.slug(name))", launch: fresh, test: self, quiet: true)
@@ -231,7 +231,7 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    /// An app by name, found as a person finds it: Library's field (prd §1715;
+    /// An app by name, found as a person finds it: Library's field (
     /// the Search tab is deleted), then its row
     /// (counted: the Library tab, the field's focus and the row).
     @MainActor private func openApp(_ w: Walk, _ name: String) {

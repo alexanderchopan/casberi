@@ -72,7 +72,7 @@ final class ShareViewController: UIViewController {
                 return insert(thing) ? .notes : nil
             }
             if provider.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-                // A picture is a note of yours holding it (prd §974's shape:
+                // A picture is a note of yours holding it (a one-picture note's shape:
                 // `previewImageData` at the app's one 480px size, "Photo").
                 guard let bytes = await pictureBytes(from: provider) else { return nil }
                 let thing = Thing(kind: .note, title: String(localized: "Photo"),
@@ -84,7 +84,7 @@ final class ShareViewController: UIViewController {
         // Safari sends ONLY the preprocessing result when the extension
         // declares `NSExtensionJavaScriptPreprocessingFile` — one
         // `com.apple.property-list` attachment, no URL (measured 2026-10-08,
-        // prd §1200) — so a share from Safari reached here with nothing kept
+        // a share's landing) — so a share from Safari reached here with nothing kept
         // and said "Couldn't save" every time. The page's address is in the
         // result (`SharePreprocessor.js`'s "url").
         if let raw = pageInfo?["url"] as? String, let url = ShareHome.link(inText: raw) {
@@ -145,13 +145,13 @@ final class ShareViewController: UIViewController {
         let thing = Thing(kind: .link, title: title, content: url.absoluteString, source: home.source)
         let article = (pageInfo?["articleText"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let excerpt = (pageInfo?["excerpt"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Description THEN article, not description OR article (prd §645
+        // Description THEN article, not description OR article (
         // amendment 4): both are drawn now, and the script hands over the
         // page's paragraphs with their breaks.
         let body = ReadableBody.compose(description: excerpt, article: article)
         if body.count >= 40 {
             // `ReadableBody.limit`, not a literal: the app clamps the same
-            // column in another process, both are DRAWN since prd §645 pass 1,
+            // column in another process, both are DRAWN since pass 1,
             // and `LinkTitle.enrich` will not re-fetch this row — it bails on
             // anything already wearing a real title, which is what a Safari
             // share arrives with. So this clamp is final for a shared link.

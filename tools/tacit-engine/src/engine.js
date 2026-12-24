@@ -20,7 +20,7 @@ import { zapQuote, zapRun, readReserves, assetRow, marketOf, ackKind } from '../
 import { secp, keccak_256, sha256, hexToBytes, bytesToHex } from '../vendor/dapp/vendor/tacit-deps.min.js';
 // Tacit's DeFi pool, its private pool on Ethereum: Tacit's own pool library
 // (vendor/dapp/confidential-pool-ux.js, MIT), for its `balance` read and,
-// since prd §2006, the three steps that leave a farm.
+// the three steps that leave a farm.
 // It is where a Tacit-chain deposit the chain does not take goes back to.
 import { makeConfidentialPoolUx } from '../vendor/dapp/confidential-pool-ux.js';
 import { setActiveNetwork } from '../vendor/dapp/confidential-deployments.js';

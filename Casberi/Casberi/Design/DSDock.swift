@@ -55,7 +55,7 @@ enum DSDock {
         lerp(agentSize(minimized: false), agentSize(minimized: true), fold)
     }
 
-    /// A strip chip's mark — the size the seat was until §1093, and still
+    /// A strip chip's mark — the size the seat was until the face button grew, and still
     /// `DS.Face.seat` at rest. Read by `SourceChips.iconSize`.
     static func chipMark(minimized: Bool) -> CGFloat { minimized ? 40 : 46 }
     static func chipMark(fold: CGFloat) -> CGFloat {
@@ -67,7 +67,7 @@ enum DSDock {
     static let faceShare: CGFloat = 32.0 / 46.0
 
     /// **THE LEADING SEAT HOLDS ONE DOOR — YOUR FACE (2026-09-11).**
-    /// §697 seated two marks here, the face and the catalogue grid, and the
+    /// The dock at first seated two marks here, the face and the catalogue grid, and the
     /// grid moved the same day to the TAIL of the strip (user: "have the app
     /// icon not be fixed on the tab bar. only make the avatar be fixed"): the
     /// face is the one thing in the dock that is about you; the catalogue is
@@ -90,7 +90,7 @@ enum DSDock {
     /// How much taller the chip under a POINTER stands
     /// than its neighbours at rest — the Mac dock's magnification, as a share
     /// of the chip (2026-09-09). Read by the strip's wave
-    /// (`SourceChips.wave(for:)`, pointer only since prd §662h); the caption that once named the lifted
+    /// (`SourceChips.wave(for:)`, pointer only since the scrub was deleted); the caption that once named the lifted
     /// chip is deleted, so nothing else keys on it.
     static let scrubLift: CGFloat = 0.4
 
@@ -204,7 +204,7 @@ enum DSDock {
 
     static func agentBottomInset(minimized: Bool) -> CGFloat {
         // Centre on centre, not edge on edge: the seat has stood at the
-        // chip's FRAME since §1093, but the formula keeps the fold honest if
+        // chip's FRAME since the face button grew, but the formula keeps the fold honest if
         // either ever moves again. Before that, the chip's FRAME was larger (it
         // carries the ring's room), so bottom-aligning still leaves the bar
         // half the difference too low — and that difference changes with the
@@ -265,9 +265,9 @@ enum DSDock {
     /// hand-kept clearance drifts the moment it moves again.
     ///
     /// **Pinned to the UNFOLDED seat rather than following `fold`, and that is
-    /// prd §674 rather than laziness.** This is a scroll view's bottom
+    /// the no-bounce rule rather than laziness.** This is a scroll view's bottom
     /// content inset; a height that tracked the fold would re-inset the scroll
-    /// view on every scroll tick, which is the bouncing screen §674 fixed. The
+    /// view on every scroll tick, which is the bouncing screen fixed before. The
     /// unfolded seat is the larger of the two, so the folded one clears too.
     static var seatClearance: CGFloat {
         agentBottomInset(minimized: false) + agentSize(minimized: false) + DS.Space.s3
@@ -284,7 +284,7 @@ extension View {
         }
     }
 
-    /// **THE KEYBOARD COVERS THE DOCK; IT NEVER LIFTS IT** (prd §865,
+    /// **THE KEYBOARD COVERS THE DOCK; IT NEVER LIFTS IT** (
     /// 2026-09-21, user: *"you can barely see what you're entering"*, on an
     /// agent room's Chat page — **amended 2026-09-21 after the first run on a
     /// simulator, which the original was written without**).

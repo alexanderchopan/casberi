@@ -5,8 +5,8 @@ import P256K
 
 /// **THE TESTNET SENDER — DEBUG builds only, Sepolia only.**
 ///
-/// Move to private needs something to SEND the deposit. Your account (prd
-/// §1424) is the right sender and the one this becomes: but it runs on Base,
+/// Move to private needs something to SEND the deposit. Your account
+/// is the right sender and the one this becomes: but it runs on Base,
 /// Ethereum and Robinhood only (Sepolia was removed from it), and it
 /// signs with a Secure Enclave key a simulator does not have. So until the
 /// pool reaches mainnet, a DEBUG build sends from this: one secp256k1 key
@@ -18,7 +18,7 @@ import P256K
 /// made for another chain), it is compiled out of every shipped binary, and
 /// it holds only Sepolia ETH someone sent it.
 ///
-/// **Since prd §1562 the sender is the private root's owner**
+/// **Now the sender is the private root's owner**
 /// (`PrivateAccount`), derived from the root in iCloud Keychain, so a new
 /// phone sends from the same address and nothing it held is lost. A phone
 /// that made the device-only key before the root keeps sending from it (its
@@ -39,7 +39,7 @@ enum PrivacyTestnetSender {
     static var address: String? { UserDefaults.standard.string(forKey: addressKey) }
 
     /// The device-only sender's address, while its key is on this phone
-    /// (made before prd §1562; no new one is ever made).
+    /// (made before the iCloud root; no new one is ever made).
     static var legacyAddress: String? {
         guard let key = try? read() else { return nil }
         return SignerKey.ethereumAddress(uncompressedPublicKey: [UInt8](key.publicKey.dataRepresentation))

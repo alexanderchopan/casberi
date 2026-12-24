@@ -11,7 +11,7 @@ import SwiftUI
 /// # Why a List and not a drag on the strip
 ///
 /// The strip is a horizontal `ScrollView` and a chip's long press is already
-/// the §384 room peek, so a drag there fights two gestures — one of them the
+/// the room peek, so a drag there fights two gestures — one of them the
 /// arbitration `BoardDragDriver` lost before it was retired. A vertical `List`
 /// gets the whole interaction from UIKit for free, with a real accessibility
 /// story (VoiceOver's own move actions) that no hand-rolled drag would have.

@@ -4,7 +4,7 @@ import Foundation
 /// it may mistake the token icon for the token someone interacted with").**
 ///
 /// A wallet row that a protocol carried — a swap on Uniswap, a deposit into
-/// Privacy Pools, a lend on Aave — keeps leading with what it DID (§516's
+/// Privacy Pools, a lend on Aave — keeps leading with what it DID (the
 /// action glyph), and the protocol's own mark rides that glyph's corner. The
 /// mark never LEADS: a full-size circle at the head of a money row already
 /// means "the token" everywhere in the Wallet, and Uniswap's unicorn there

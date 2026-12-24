@@ -16,7 +16,7 @@ import SwiftUI
 /// style here: a filled blue chip was a button wearing a chip's name, and an
 /// inert one was a fact wearing a control's.
 ///
-/// Lived in `Shell/Composer.swift` until §715 moved it here.
+/// Lived in `Shell/Composer.swift` until the templates pass moved it here.
 struct Chip: View {
     let text: String
     var glyph: String? = nil
@@ -91,12 +91,12 @@ private struct RangePick<Option: Hashable>: DSSectionScope {
 /// row of chips now and draws nothing of its own.
 ///
 /// It draws NOTHING under two ranges, and that is the rule rather than the
-/// caller's manners: a lone chip is a control with no alternative, which §83
+/// caller's manners: a lone chip is a control with no alternative, which the honesty rule
 /// calls a dead control.
 struct DSRangeChips<Option: Hashable>: View {
     let ranges: [Option]
     let range: Option
-    /// The chip's word. Generic since §715: the vibenet account's window
+    /// The chip's word. Generic: the vibenet account's window
     /// strip picks a different type.
     let label: (Option) -> String
     let onPick: (Option) -> Void
@@ -198,7 +198,7 @@ struct DSRangeChips<Option: Hashable>: View {
 extension DSRangeChips where Option == WalletRange {
     init(ranges: [WalletRange], range: WalletRange, slim: Bool = false,
          onPick: @escaping (WalletRange) -> Void) {
-        // (Slim text said "All" for the whole-record window until prd §1717
+        // (Slim text said "All" for the whole-record window until the balance line
         // deleted that window; 7d and 30d read the same in either grammar.)
         self.init(ranges: ranges, range: range, label: { $0.chipLabel },
                   slim: slim, onPick: onPick)

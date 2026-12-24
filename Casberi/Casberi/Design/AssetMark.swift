@@ -13,7 +13,7 @@ import SwiftUI
 /// unnamed thing in this app wears, and half a row of real logos beside half a
 /// row of neutral discs is the honest picture of what we actually know.
 ///
-/// **Three rungs since prd §931** (user, 2026-09-26: *"we aren't fetching all
+/// **Three rungs now** (user, 2026-09-26: *"we aren't fetching all
 /// the icons and we have access to them"*, reversing the 2026-08-01 "nothing
 /// here fetches"): the bundled mark first — offline, shipped, never wrong —
 /// then the picture the holdings read itself named (`TokenIconBook`, Zerion's

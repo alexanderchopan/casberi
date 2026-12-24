@@ -395,7 +395,7 @@ let x402 = Thing(title: "EMC2 · Onchain alpha, wallet flow, and DEX analytics",
                  source: "Circle x402", kind: .link)
 check("a scoped read that comes back empty falls through",
       rank("onchain photos analytics", [txn, x402]).contains(x402.title))
-// …and the scope is KEPT whenever it answers, which is §307's whole ruling.
+// …and the scope is KEPT whenever it answers, which is the whole point of the searchable-room ruling.
 let inRoom = Thing(title: "Receipt for the hotel", source: "Photos", kind: .screenshot)
 let elsewhereSame = Thing(title: "Receipt for the hotel", source: "Gmail", kind: .link)
 check("a scope that answers is not widened",
@@ -404,7 +404,7 @@ check("a scope that answers is not widened",
 // a source name introduced as a SUBJECT is not a scope. Reported live —
 // "what did I post about a wallet" scoped to the Wallet room, stripped the word
 // from the terms, and returned that room's newest transactions. NON-EMPTY, so
-// §318's escape hatch above never fired and the person's own post was never
+// the whole-corpus escape hatch above never fired and the person's own post was never
 // reached by anything. This is the case the empty-result fallback cannot cover.
 //
 // Sources are named explicitly because `BridgeCatalog` is stubbed here, so the
@@ -420,7 +420,7 @@ check("\"a <source>\" is a common noun, not a room",
       Retriever.sourceFilter(in: "I saved a wallet article", sources: ["Wallet"]) == nil)
 check("\"about <source>\" is a subject too",
       Retriever.sourceFilter(in: "what did I read about wallet", sources: ["Wallet"]) == nil)
-// …and §307's own phrasing is untouched: a bare source name still scopes.
+// …and the imported-room search's own phrasing is untouched: a bare source name still scopes.
 check("a bare source name still scopes",
       Retriever.sourceFilter(in: "search my wallet stuff", sources: ["Wallet"])?.source == "Wallet")
 
@@ -479,7 +479,7 @@ check("a dropped kind is not reported, and does not filter",
 
 // A SCOPE THE FALLBACK STOOD DOWN WAS NEVER APPLIED, so reporting it would be
 // a chip explaining a result it had no part in. The scoped pass here empties
-// (the one Photos row says none of these words), §318's fallback re-reads the
+// (the one Photos row says none of these words), the empty-result fallback re-reads the
 // whole corpus, and the answer comes back with no scope at all.
 let pShot = Thing(title: "IMG_4821", source: "Photos")
 let x402Row = Thing(title: "Onchain alpha, photos flow and analytics", source: "You")
@@ -554,7 +554,7 @@ check("empty body → nil",      Retriever.matchWindow(in: "", terms: ["lisbon"]
 print("contentTerms — the query's content words, order kept, stops stripped")
 check("a question strips to its subject",
       Retriever.contentTerms("What did I save about climate change?") == ["climate", "change"])
-check("the §307 polite form strips to its one real word",
+check("the polite form strips to its one real word",
       Retriever.contentTerms("Can you search my X stuff") == ["x"])
 check("punctuation splits, order survives",
       Retriever.contentTerms("pasta—recipe from Lisbon!") == ["pasta", "recipe", "lisbon"])
@@ -614,7 +614,7 @@ mutate "the phrase bonus removed from rank" \
   'if entry.titleText.contains(pair) { score += 2.5 }' ''
 mutate "the empty-scope fallback removed (an app-named word walls the answer)" \
   'honourSource: false, dropping: dropping)' 'honourSource: true, dropping: dropping)'
-mutate "the fallback fires even when the scope answered (§307 undone)" \
+mutate "the fallback fires even when the scope answered (the scope ruling undone)" \
   'guard scoped.hits.isEmpty else { return scoped }' ''
 mutate "find re-capped at the grounding limit (a count that is really a cap)" \
   'return Outcome(hits: hits, scopes: scopes)' \

@@ -12,8 +12,8 @@ final class Watchlist {
 
     static let storeKey = "wallet.watchlist.v1"
 
-    /// What the screens show and change: the demo's list in the demo (prd
-    /// demo data on every tab, never the person's own; user,
+    /// What the screens show and change: the demo's list in the demo
+    /// (demo data on every tab, never the person's own; user,
     /// 2026-11-04: "the demo doesn't currently have a token watched … have it
     /// watch eth"), else this phone's.
     var tokens: [WatchedToken] {

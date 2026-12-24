@@ -46,7 +46,7 @@ final class FollowedNews {
 
     /// When you last opened each wallet's page, read once, kept in memory,
     /// written through `DefaultsWrite` (never a `UserDefaults` write here,
-    /// §721).
+    /// the deadlock rule).
     private static var seenCache: [String: Double]?
 
     private static var seen: [String: Double] {

@@ -8,8 +8,8 @@ import WalletConnectSign
 ///
 /// When an operation needs both keys, the Signer (MetaMask, Rabby, any
 /// WalletConnect wallet) signs the SafeOp as typed data; before it becomes a
-/// key at all, it signs `YourAccountSignerProof`'s typed data once (prd
-/// §1516). This is the ONE place Casberi asks a wallet to sign anything, and
+/// key at all, it signs `YourAccountSignerProof`'s typed data once.
+/// This is the ONE place Casberi asks a wallet to sign anything, and
 /// it is shaped so nothing outlives the one signature:
 /// - its own proposal, never `WalletConnectBridge.readOnlyNamespaces()`
 ///   (that one asks for nothing and stays that way): ONE chain and ONE
@@ -45,8 +45,7 @@ enum YourAccountSignerLink {
         case switched
     }
 
-    /// How long the Signer is waited for, connecting and then signing (prd
-    /// §1601; was five minutes each, the screen frozen for all of it).
+    /// How long the Signer is waited for, connecting and then signing (was five minutes each, the screen frozen for all of it).
     static let wait: Duration = .seconds(120)
 
     static let method = "eth_signTypedData_v4"

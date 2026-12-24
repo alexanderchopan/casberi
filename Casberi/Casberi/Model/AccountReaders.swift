@@ -84,7 +84,7 @@ enum AccountReaders {
         let suite = defaults ?? Self.defaults
         var book = load(suite)
         var entry = book[seat] ?? Entry(source: source, denied: [])
-        // The source is re-stamped on every write: a §629 rename moves the
+        // The source is re-stamped on every write: a seat rename moves the
         // seat's rows under a new name, and the next tap on this page is the
         // moment the record learns it.
         entry.source = source

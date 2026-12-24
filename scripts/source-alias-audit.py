@@ -27,11 +27,11 @@ chip should not be there. Nothing else here can see it:
     while the ROWS stay blank, which is a strictly weirder screen than the
     original and reads as a rendering fault rather than a naming one;
   * the sweep drifting back INSIDE the migration version gate, which is the
-    shape §647 exists to reject: a one-shot cannot be complete against a
+    shape this audit exists to reject: a one-shot cannot be complete against a
     CloudKit-mirrored store, because rows arrive after it has run and it never
     runs again.
 
-A SECOND HALF, added by §650. Some renames moved the rows' REF NAMESPACE with
+A SECOND HALF, added later. Some renames moved the rows' REF NAMESPACE with
 the name (`dexscreener:` → `tokens:`), and converging only the source leaves the
 row half-way: it finds its seat, its room and its mark, and stays invisible to
 every consumer that matches the ref exactly. That failure renders even better
@@ -48,7 +48,7 @@ Nine checks, all static — no build, no simulator, no network.
      onto a live seat and declared to have left the catalog).
   D. `BridgeCatalog.seatNameBySource` reads `Corpus.renamedSources`.
   E. Every source→identity resolver canonicalises (for `BridgeIcon` that is
-     `BridgeIconArt.assetName`, the memo added in §668; E2 pins the property's
+     `BridgeIconArt.assetName`, the memo added later; E2 pins the property's
      delegation to it): `BridgeIcon.assetName`,
      `BridgeGlyph.symbol`, `BridgeGlyph.glyphTint`, `DS.brandHue` and
      `Notifications.brandAsset` each call `Corpus.canonicalSource`.
@@ -56,7 +56,7 @@ Nine checks, all static — no build, no simulator, no network.
      `migrationsStored <` gate.
   G. `SourceRename.sweep` APPLIES a declared ref prefix — it reads
      `rename.refPrefix` and assigns `sourceRef`. A pair sitting in the table
-     that nothing acts on is the §650 bug with a fix's paperwork filed.
+     that nothing acts on is the moved-namespace bug with a fix's paperwork filed.
   H. Every declared CURRENT ref prefix is a namespace the tree really writes.
      The ref analogue of check A: rewriting rows into a namespace no producer
      uses moves them from one place no consumer matches to another.
@@ -109,7 +109,7 @@ SWEEP_HEADER = "static func sweep(context: ModelContext) -> Int {"
 
 # file, enclosing declaration, the symbol whose body must canonicalise
 RESOLVERS = [
-    # `BridgeIconArt.assetName`, not `BridgeIcon.assetName` (prd §668,
+    # `BridgeIconArt.assetName`, not `BridgeIcon.assetName` (
     # 2026-09-10): the mangling moved into a memo, so the property now
     # delegates and the canonicalisation lives one level down. The delegation
     # itself is check E2 below, or the property could re-implement the mangling
@@ -333,7 +333,7 @@ def read_all():
             ref_corpus())
 
 
-# The self-test's own rename. §1529 emptied `Corpus.renamedSources` (Markets'
+# The self-test's own rename. The Markets deletion emptied `Corpus.renamedSources` (Markets'
 # Dexscreener → Tokens → Markets chain left with the seat), and every case here
 # had mutated a LIVE entry, so A, B, H and I went dead and C and G stopped
 # firing. The cases now seed one entry of their own into the literal and mutate

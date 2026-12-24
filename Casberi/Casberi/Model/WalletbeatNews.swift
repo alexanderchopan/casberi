@@ -208,7 +208,7 @@ enum WalletbeatNewsParse {
 	/// The tag an unresolved incident wears.
 	///
 	/// ONE constant, read by the landing that writes it AND the room head that matches it.
-	/// §311 is what this prevents: a bridge stamped `privacypools:dep:` while the room head
+	/// The silent-quiet failure is what this prevents: a bridge stamped `privacypools:dep:` while the room head
 	/// fetched `privacypools:deposit:`, so no state ever moved and the room went QUIET
 	/// rather than breaking — indistinguishable from having nothing to report.
 	static let openTag = "Unresolved"
@@ -330,7 +330,7 @@ enum WalletbeatNewsParse {
 
 	/// Walletbeat hard-wraps prose inside its string literals, so a summary arrives with
 	/// newlines mid-sentence. They are the FORMATTER'S line breaks, not the writer's, so
-	/// they collapse to spaces — unlike a journal note, where §399 keeps them.
+	/// they collapse to spaces — unlike a journal note, where the app keeps them.
 	private static func unwrap(_ raw: String) -> String {
 		raw.replacingOccurrences(of: "\n", with: " ")
 			.replacingOccurrences(of: "\t", with: " ")

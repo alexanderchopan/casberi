@@ -28,7 +28,7 @@ import Foundation
 ///     one real deadline FinanceKit hands over, `nextPaymentDueDate`.
 ///   • `merchants` — who you pay, ranked by AMOUNT. It names the lede's top
 ///     merchant and feeds the Today brief. The head's drawn board of it is
-///     deleted (§723's card-spend board), so nothing here folds a
+///     deleted (the card-spend board), so nothing here folds a
 ///     tail for a drawing any more.
 ///
 /// ## Currencies are NEVER summed
@@ -45,7 +45,7 @@ import Foundation
 /// vanish. `Spend.isSettled` gates every arithmetic path. A pending row still
 /// LANDS in the feed (it happened, and you want to see it), but the moment it
 /// enters a total the room starts stating numbers that change under it, which
-/// is the §83 fake-status ban wearing a dollar sign.
+/// is the fake-status ban wearing a dollar sign.
 ///
 /// ## Refunds subtract, they don't rank
 ///
@@ -628,10 +628,10 @@ enum AppleWalletRoom {
     /// the MERCHANT in the caption where the app's voice already lives ("all
     /// at Tesco" rather than a bare figure). Nil with no merchants: the
     /// headline's own empty branch is "Your card, this month", a statement
-    /// with no figure in it, and §584 measured that a statement belongs at
+    /// with no figure in it, and it was measured that a statement belongs at
     /// `heading24` rather than being handed a manufactured zero.
     ///
-    /// §374's mask is applied by the CALLER here rather than taken as a
+    /// The hide-balances mask is applied by the CALLER here rather than taken as a
     /// parameter, because this room's card already resolves it — see
     /// `CardSpendRoom.lede` for the version that takes it, and the reason the
     /// mask must suppress `numeric` as well as the string.

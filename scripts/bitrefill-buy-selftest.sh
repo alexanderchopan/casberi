@@ -223,7 +223,7 @@ let mine = B.Standing.parse(orders: json("{\"orders\":[{\"invoice_id\":\"other\"
 check(mine.delivered && mine.redemption?.code == "Z", "my/orders picks this invoice's row")
 check(B.Standing.parse(orders: json("{\"orders\":[]}"), invoiceID: "f6d5") == nil, "no row, no standing")
 check(B.Redemption.parse(["code": "  "]) == nil, "blank is nothing")
-check(B.orderID(ref: B.ref(invoiceID: "f6d5")) == "f6d5" && B.orderID(ref: "bitrefill:invoice:1") == nil, "the ref round-trips in the §103 shape")
+check(B.orderID(ref: B.ref(invoiceID: "f6d5")) == "f6d5" && B.orderID(ref: "bitrefill:invoice:1") == nil, "the ref round-trips in its shape")
 check(B.faceWords(spoken: "52.5", value: "$50", product: amazon) == "Pay 52.5 USDC to Bitrefill for a $50 Amazon.com gift card", "what Face ID says")
 check(B.money(52.5, currency: "USD") == "$52.50" && B.money(50, currency: "USD") == "$50", "money, whole without cents")
 
@@ -254,7 +254,7 @@ mutate 's/\.sorted \{ \$0\.value < \$1\.value \}//' "packages in the server's or
 
 # ── Reachability: the words are wired (a guard asserts the USE) ────────────
 grep -q 'case .buy: buyClauses' "$MOVE" || fail "Move's sentence has no Buy clauses"
-# Buy is a verb of Move's menu since prd §1852; its gift cards are the kind
+# Buy is a verb of Move's menu now; its gift cards are the kind
 # offered only once an account can pay (`buyAvailable`).
 grep -qF 'case .buy, .deposit: buyAvailable ? [.buy, .deposit] : []' "$MOVE" || fail "Buy is drawn with no account"
 grep -q 'if verb == .buy { buyNow(); return }' "$MOVE" || fail "the foot's verb does not buy"

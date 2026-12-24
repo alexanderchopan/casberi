@@ -284,8 +284,7 @@ final class CompanyQuotes {
                             marketCap: number(cap).flatMap { $0 > 0 ? $0 : nil }, at: .now)
     }
 
-    /// One parse for every CoinPaprika ticker (`CoinFollow.ticker`, prd
-    /// §1250), the followed coin's row and this pack's alike.
+    /// One parse for every CoinPaprika ticker (`CoinFollow.ticker`), the followed coin's row and this pack's alike.
     nonisolated private static func coin(_ id: String) async -> CompanyQuote? {
         guard let ticker = await CoinWatch.ticker(id: id) else { return nil }
         return CompanyQuote(price: ticker.price, change: ticker.change24h,

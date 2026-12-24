@@ -17,11 +17,11 @@
 	<array>
 		<string>financial-data</string>
 	</array>
-	<!-- Time Sensitive Notifications — the key that makes prd §306's two
+	<!-- Time Sensitive Notifications — the key that makes the two
 	     deadline alarms (a dispute with evidence due, a closing window) able to
 	     break through a Focus. `Notifications.swift` has always SET
 	     `interruptionLevel = .timeSensitive` for those two kinds; without this
-	     key iOS silently caps it to `.active`, which is the §83 fake-status
+	     key iOS silently caps it to `.active`, which is the fake-status
 	     shape in the one place with no screen to inspect — nothing fails, no
 	     log line appears, and the notification arrives looking exactly right.
 	     HOW IT GOT ONTO THE APP ID, measured 2026-08-14, because the two

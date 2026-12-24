@@ -112,7 +112,7 @@ struct PrivyScreen: View {
                                 can: Self.canLines)
     }
 
-    /// Registered on the SESSION (§703's lesson), then synced.
+    /// Registered on the SESSION (Spotify's lesson), then synced.
     private func confirm() async {
         DSHaptic.success()
         register(proof: String(localized: "Signed in"))

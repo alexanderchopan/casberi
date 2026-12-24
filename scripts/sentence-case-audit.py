@@ -328,7 +328,7 @@ KNOWN_PROPER: set[str] = {
     # private balance" (user, 2026-11-04: "It's a name").
     "Round",
     "Ethrex", "Reown", "WalletConnect", "Visa", "Mastercard", "Metamask", "Delegator",
-    # The CHAIN is Hegotá; the SEAT is "Hegotá UTXO" since §629. The rename
+    # The CHAIN is Hegotá; the SEAT is "Hegotá UTXO" after the ethrex rename. The rename
     # took the accented spelling out of the catalog (which is where proper
     # nouns are derived from), leaving four sentences that name the network
     # itself — "Sent test ETH on Hegotá" — with nothing to vouch for them.
@@ -396,7 +396,7 @@ def catalog_proper_nouns() -> set[str]:
     for m in re.finditer(r'name: "([^"]+)"', text):
         words.update(WORD.findall(m.group(1)))
     # What is built into Your account is named the same way, with no offer
-    # since prd §1975: Privacy Pools, Railgun, Safe (`accountSources`).
+    # now: Privacy Pools, Railgun, Safe (`accountSources`).
     m = re.search(r'static let accountSources: Set<String> = \[(.*?)\]', text, re.S)
     if m:
         for name in re.findall(r'"([^"]+)"', m.group(1)):
@@ -567,7 +567,7 @@ def self_test() -> int:
         ("Apple Wallet", False, "a catalog seat name, derived not listed"),
         ("Open in Safe", False, "a brand name trailing a verb"),
         ("Add to Casberi", False, "our own name"),
-        ("Show Release", False, "'Release' names a §308 facet tag"),
+        ("Show Release", False, "'Release' names a facet tag"),
         ("Scope to All wallets", False, "'All' is the chip's name"),
         # Prose is not this rule's business — that is where capitals belong.
         ("They appeared in a transfer. You have not named them.", False,

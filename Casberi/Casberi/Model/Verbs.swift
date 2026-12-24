@@ -39,8 +39,8 @@ struct Verb: Identifiable {
         /// Send to the other side of a transfer: Move rises with
         /// Send and this address in To. In-app, like `.openAddress`.
         case sendTo(String)
-        /// Cancel a send to a payment-app handle no buyer has taken (prd
-        /// §2036): Peer's withdrawal, signed with Face ID, brings the money
+        /// Cancel a send to a payment-app handle no buyer has taken:
+        /// Peer's withdrawal, signed with Face ID, brings the money
         /// back to your account. The one write here, and it asks before it
         /// signs (Face ID, the co-signer).
         case cancelPeerSend
@@ -153,8 +153,8 @@ enum VerbDerivation {
             if !ownApps.contains(thing.source),
                let v = externalVerb(for: thing, apps: [.todoist]) { out.append(v) }
         case .link:
-            // A zk.money payment link whose secret this device kept (prd
-            // §1384): the money's way home leads. The index alone is read
+            // A zk.money payment link whose secret this device kept:
+            // the money's way home leads. The index alone is read
             // here, never the Keychain.
             if ZkMoneyClaims.has(thing.id) {
                 // With an account here, the money lands in it: zk.money's
@@ -230,8 +230,8 @@ enum VerbDerivation {
                                 icon: isExplorer || isRevoke ? "arrow.up.right" : "safari",
                                 action: .openURL(url)))
             }
-            // A World ID grant's door is where you claim the next one (prd
-            // §792) — World App's grants screen, named by where it lands.
+            // A World ID grant's door is where you claim the next one
+            // — World App's grants screen, named by where it lands.
             // Gated on the counterparty World's own grant contract names as its
             // holder (so no other WLD row grows it) AND on World App answering
             // its scheme here, because an unclaimed scheme opens nothing.
@@ -248,9 +248,9 @@ enum VerbDerivation {
             // thing rather than about the app, and it was a label: a person
             // watching several wallets could read which one a card spend or a
             // DeFi move belonged to and had no way to go there. The stage
-            // sheets have had that door since §369 (the receipt's subject face
+            // sheets have had that door already (the receipt's subject face
             // opens the address card); a mint, a spend or a DeFi move gets no
-            // stage, so it had the fact and no door — which is the §408 shape
+            // stage, so it had the fact and no door — which is the fact-with-no-door shape
             // exactly, one kind over.
             //
             // The WORD is the wallet's own name, following `walletVerbs`'
@@ -415,7 +415,7 @@ enum VerbDerivation {
         }
 
         // 1d — WORK THAT LIVES IN ITS OWN APP OPENS THERE, named for it
-        // (sheet sweep, 2026-10-16; prd §364's where-you-land rule). A
+        // (sheet sweep, 2026-10-16; the where-you-land rule). A
         // Linear issue, a Trello card, a Slack message or a Sentry error
         // keeps its page on the record; the door was "Open link" ("Open" on
         // the tile), or missing where the kind derived none. First, because
@@ -467,7 +467,7 @@ enum VerbDerivation {
         // still gets nothing on that path, because Apple publishes no scheme
         // that opens Mail's INBOX — `message:` opens a message or nothing, and
         // `mailto:` is a composer, so a disc that opens a blank draft while
-        // claiming to open your mail would be the dead control §83 bans.
+        // claiming to open your mail would be the dead control the honesty rule bans.
         let handsOffAlready = out.contains(where: {
             if case .openURL = $0.action { return true } else { return false }
         })
@@ -483,12 +483,12 @@ enum VerbDerivation {
         // NEVER on a row an app owns (sheet sweep, 2026-10-16): a GitLab
         // issue's state is GitLab's, and a local tick would be a write the
         // seat cannot make (acts by seat declined) and a status the next
-        // read reverts — the §83 fake status.
+        // read reverts — the fake status.
         if thing.mark == .todo || thing.mark == .doing,
            thing.source != "Reminders", !ownApps.contains(thing.source),
            BridgeCatalog.offer(forSource: thing.source) == nil,
-           // Your account's own rows (a Safe's ask) are no app's since prd
-           // §1975, and still not yours to tick.
+           // Your account's own rows (a Safe's ask) are no app's since
+           // an earlier ruling, and still not yours to tick.
            !BridgeCatalog.accountSources.contains(thing.source),
            !out.contains(where: { $0.label == "Mark done" }) {
             out.append(Verb(label: "Mark done", icon: "checkmark.circle", action: .markDone))
@@ -837,8 +837,8 @@ enum HandOffState {
     /// two were missed because Calendar and Reminders ship with iOS, so the
     /// scheme is always answerable THERE. Mac Catalyst is where that stops
     /// being true, and the reviewer's Mac is where it surfaced.
-    /// `shareddocuments` joined 2026-08-19 with the Files hand-off (prd
-    /// §408). Same reason as `obsidian`: connecting a folder says the person
+    /// `shareddocuments` joined 2026-08-19 with the Files hand-off.
+    /// Same reason as `obsidian`: connecting a folder says the person
     /// has a FOLDER, which says nothing about whether the Files app is on this
     /// device — and on Mac Catalyst nothing claims the scheme at all, which is
     /// the platform that turned the Calendar miss above into an App Store
@@ -852,8 +852,8 @@ enum HandOffState {
     /// `worldapp` joined 2026-09-16 with the World ID grant door:
     /// watching a World App wallet says nothing about whether World App is on
     /// THIS phone — it may be somebody else's wallet, or read on a Mac.
-    /// `metamask` joined 2026-10-28 with the delegation sheet's Revoke (prd
-    /// §1594), for the same reason: a delegation to MetaMask's contract says
+    /// `metamask` joined 2026-10-28 with the delegation sheet's Revoke,
+    /// for the same reason: a delegation to MetaMask's contract says
     /// nothing about whether MetaMask is on this phone.
     /// `tg` joined 2026-11-30 with the chat sheet's Reply: reading
     /// your chats through TDLib says nothing about whether Telegram's own app
@@ -1002,7 +1002,7 @@ enum HandOff {
 // `PlaceWords` was HERE and is DELETED (2026-09-15).
 //
 // It composed the thing sheet's "From — in your inbox" row: one place phrase
-// per kind, behind an 80pt label column. §634 had already deleted four of its
+// per kind, behind an 80pt label column. An earlier pass had already deleted four of its
 // arms for saying something true of every row in the corpus ("saved by you",
 // "written by you", "recorded by you", "banked by you"), and kept the rest on
 // the test that they "name a real place". Applied to the survivors, that test

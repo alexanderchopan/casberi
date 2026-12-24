@@ -2,7 +2,7 @@ import Foundation
 
 /// Renewing a followed name — PREPARED here, signed somewhere else
 /// (2026-08-31; paid in a stablecoin since ENSv2). The
-/// §112 preparing surface, second instance: `WalletPrepare` does this for an
+/// preparing surface, second instance: `WalletPrepare` does this for an
 /// approval's revoke, and this does it for a `.eth` renewal. Casberi reads the
 /// price, encodes the transactions, quotes the fee, and hands them to the
 /// person's own wallet. It signs nothing and holds no key.
@@ -81,7 +81,7 @@ enum ENSRenew {
     }
 
     /// Kept as a switch rather than deleted, so turning the card off again is
-    /// one line if ENS moves the renewal a second time (§1573 did exactly
+    /// one line if ENS moves the renewal a second time (one change did exactly
     /// that, and the sheet drew `ENSRenewDoor` in its place).
     static let prepares = true
 
@@ -229,7 +229,7 @@ enum ENSRenew {
     ///
     /// `renew` pulls the price with `safeTransferFrom` (read from the verified
     /// source), so the contract needs an allowance first. The oracle prices in
-    /// dollars at a fixed ratio per token — no oracle drift, unlike §540's ETH
+    /// dollars at a fixed ratio per token — no oracle drift, unlike the earlier ETH
     /// price — so the price read now is the price taken, and a buffer would
     /// only leave a standing allowance behind. An open-ended one is what this
     /// app's own approvals card flags as exposure.

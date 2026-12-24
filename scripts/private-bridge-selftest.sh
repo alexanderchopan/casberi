@@ -122,7 +122,7 @@ grep -qF 'await move.readCrossing()' Casberi/Casberi/Screens/MovePrivate.swift \
 # Save now is deleted: a round-up saves with your sends only.
 grep -qF 'saveRoundUpsNow' Casberi/Casberi/Screens/MoveSecurity.swift Casberi/Casberi/Screens/HomeAddChat.swift \
   && { echo "✗ Save now is back: round-ups save with your sends only"; exit 1; }
-# Since §1690 the bridged save is Round-ups' move from Base.
+# Now the bridged save is Round-ups' move from Base.
 grep -qF 'var ride = try await PrivateBridge.ride(budget: total, from: base, account: account)' Casberi/Casberi/Model/RoundUpsPot+Chain.swift \
   || { echo "✗ Round-ups no longer moves into the private pool from Base"; exit 1; }
 echo "✓ private bridge: the handler's message, the fee and the two calls"

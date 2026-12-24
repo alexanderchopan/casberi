@@ -7,7 +7,7 @@ import Foundation
 /// ## It spends nothing
 ///
 /// Every fact here is already on the device: rows the bridge landed, their own
-/// `dueAt`, and the reading snapshot `PolarState` keeps behind §216's
+/// `dueAt`, and the reading snapshot `PolarState` keeps behind the
 /// ten-minute window. No request, no new `Thing` field, no CloudKit deploy —
 /// `StripeRoom`'s own contract, for the same reason.
 ///

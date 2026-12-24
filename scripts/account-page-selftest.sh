@@ -89,14 +89,14 @@ for f in "$TMP/token-bare.swift" "$TMP/detail-bare.swift"; do
   for old in 'BridgeSetupPage(' 'BridgeSetupHeader(' 'BridgeConnectedState(' 'RoomDoor(' \
              '.dsSlabSection()' 'RecentThingsSection('; do
     grep -qF "$old" "$f" \
-      && { echo "✗ ${f:t} still draws $old — the slab-and-section anatomy §639 replaced"; exit 1; }
+      && { echo "✗ ${f:t} still draws $old — the slab-and-section anatomy the one account page replaced"; exit 1; }
   done
 done
 
 # 2. ONE removal verb, "Remove", on every migrated screen and on the chassis.
 for f in "$TMP/page-bare.swift" "$TMP/token-bare.swift" "$TMP/detail-bare.swift"; do
   grep -qE '"(Unfollow|Unfollow|Stop following|Stop following)"' "$f" \
-    && { echo "✗ ${f:t} carries a second removal verb — §639: the verb is Remove, everywhere"; exit 1; }
+    && { echo "✗ ${f:t} carries a second removal verb — the verb is Remove, everywhere"; exit 1; }
 done
 grep -q 'Label("Remove", systemImage: "minus.circle")' "$TMP/page-bare.swift" \
   || { echo "✗ the chassis roster row has no Remove swipe"; exit 1; }
@@ -109,7 +109,7 @@ menus=$(grep -c '.contextMenu {' "$TMP/page-bare.swift" || true)
 # 3. No cards, no slab fills on the page — the only filled element is the field.
 for bad in 'dsWell(' 'DSSlabDoor(' 'DSSlabButton(' 'surfaceListRow' 'dsTapCard()'; do
   grep -qF "$bad" "$TMP/page-bare.swift" \
-    && { echo "✗ AccountPage draws $bad — §639: no cards, no slabs (\"looks like a SaaS tool\")"; exit 1; }
+    && { echo "✗ AccountPage draws $bad — no cards, no slabs (\"looks like a SaaS tool\")"; exit 1; }
 done
 grep -q 'DSSlabField(' "$TMP/token-bare.swift" \
   || { echo "✗ an adopter lost its act field — the one filled element, always first"; exit 1; }
@@ -139,7 +139,7 @@ grep -q 'route.push(.reach)' "$SETTINGS" \
 python3 - "$TMP/page-bare.swift" <<'PY' || { echo "✗ the Activity row's door no longer closes, pops, then asks — in that order (RoomDoor's lesson)"; exit 1; }
 import sys, re
 src = open(sys.argv[1]).read()
-# §1029 moved the writes into `enterRoom()` so a connect's own landing makes
+# A later pass moved the writes into `enterRoom()` so a connect's own landing makes
 # them too; the tap's door must still go through it.
 tap = re.search(r'private func openRoom\(\) \{(.*?)\n    \}', src, re.S)
 m = re.search(r'private func enterRoom\(\) \{(.*?)\n    \}', src, re.S)
@@ -151,7 +151,7 @@ sys.exit(0 if 0 <= a < b < c else 1)
 PY
 
 # 7. One presentation on the chassis; the adopters own none of their own.
-# Since prd §1240 the one presentation is `dsOneSheet` (a sheet, or a push
+# The one presentation is now `dsOneSheet` (a sheet, or a push
 # inside a sheet's stack); still exactly one.
 sheets=$(grep -cE '\.sheet\(|\.dsOneSheet\(' "$TMP/page-bare.swift" || true)
 [[ "$sheets" -eq 1 ]] || { echo "✗ AccountPage has $sheets presentations — one screen, one sheet"; exit 1; }
@@ -166,7 +166,7 @@ grep -q 'AccountNotes.note(for: seatID)' "$TMP/page-bare.swift" \
   || { echo "✗ the Notes row no longer loads the stored note"; exit 1; }
 grep -q 'AccountNotes.set(now, for: seatID)' "$TMP/page-bare.swift" \
   || { echo "✗ the Notes row no longer stores what is typed"; exit 1; }
-# §1029 grew the block (it also clears `onScreen`), so read the block, not a line.
+# A later pass grew the block (it also clears `onScreen`), so read the block, not a line.
 perl -0ne 'exit(/\.onDisappear \{[^}]*AccountVisits\.stamp\(seatID\)/ ? 0 : 1)' "$TMP/page-bare.swift" \
   || { echo "✗ the visit is not stamped on disappearance — the ring would never clear"; exit 1; }
 perl -0ne 'exit(/\.onAppear \{[^}]*AccountVisits\.stamp/ ? 0 : 1)' "$TMP/page-bare.swift" \
@@ -179,9 +179,9 @@ perl -0ne 'exit(/\.onAppear \{[^}]*AccountVisits\.stamp/ ? 0 : 1)' "$TMP/page-ba
 #    grows back here is a control nobody asked for, one screen from the
 #    receipts that answer the same question for the whole app.
 grep -q 'AccountReaderMark\|Who may read it' "$TMP/page-bare.swift" \
-  && { echo "✗ the readers block is back on the account page — §708 deleted it"; exit 1; }
+  && { echo "✗ the readers block is back on the account page — it was deleted"; exit 1; }
 grep -q 'AccountReaders.caption' Casberi --include='*.swift' -r \
-  && { echo "✗ the readers caption has a call site again — §708 deleted the copy with the block"; exit 1; }
+  && { echo "✗ the readers caption has a call site again — the copy was deleted with the block"; exit 1; }
 
 # 10. ENFORCEMENT — every hand-off to a model passes through the reader filter.
 grep -q 'AccountReaders.readable(things, by: reader).map' "$TMP/root-bare.swift" \
@@ -202,7 +202,7 @@ grep -q 'confirmationDialog' "$TMP/detail-bare.swift" \
 grep -qF 'Remove \(bridge.name)' "$TMP/detail-bare.swift" \
   && { echo "✗ BridgeDetailScreen says Remove where every other screen says Disconnect"; exit 1; }
 
-# 12. THE ROOM'S FRAME (amends §639's centred head): the page's
+# 12. THE ROOM'S FRAME (amends the centred head): the page's
 #     top is a room's title, box and tiles, through the templates — never a
 #     head drawn to match — and the mark in the box is `hero`, because the
 #     box is one size and `account`'s 76pt clipped its last line.
@@ -244,15 +244,15 @@ acts=$(grep -c 'dsAccountAct()' "$TMP/page-bare.swift" || true)
 stray=$(grep -rl 'dsAccountAct()' Casberi --include='*.swift' | grep -v 'Screens/AccountPage.swift' \
         | grep -v 'Design/DSAccountAct.swift' || true)
 [[ -z "$stray" ]] \
-  || { echo "✗ dsAccountAct() is set outside the chassis: $stray — §640: two places, nowhere else"; exit 1; }
+  || { echo "✗ dsAccountAct() is set outside the chassis: $stray — two places, nowhere else"; exit 1; }
 
 # 14. NOTES IS AN INLINE ENTRY ROW that GROWS (user: "having a way to
 #     add the note inline is better… someone may want to come back to this
-#     page and see it, not have to click another time"; §640's reason kept:
+#     page and see it, not have to click another time"; the earlier reason kept:
 #     "they may have an actual note to paste"). Two ways to lose it, both of
 #     which render fine: a one-line cap truncates a pasted paragraph into the
 #     row, and a sheet hides it behind a tap. It also must not wear a fill —
-#     the box is what §708 removed.
+#     the box is what was removed.
 NOTE_FIELD="${NOTE_FIELD:-Casberi/Casberi/Design/DSNoteField.swift}"
 #     The field itself is `DSNoteField` (2026-12-23), so both halves are read:
 #     the page asks for ten lines, and the field grows by what it is asked.
@@ -260,9 +260,9 @@ NOTE_FIELD="${NOTE_FIELD:-Casberi/Casberi/Design/DSNoteField.swift}"
   && grep -q 'axis: \.vertical' "$NOTE_FIELD" && grep -q '\.lineLimit(lines)' "$NOTE_FIELD"; } \
   || { echo "✗ the Notes field no longer grows 1...10 — a pasted note truncates, or a box is back"; exit 1; }
 grep -q 'multilineTextAlignment(.trailing)' "$TMP/page-bare.swift" "$NOTE_FIELD" \
-  && { echo "✗ the Notes field is right-aligned again — that is the row shape §640 replaced"; exit 1; }
+  && { echo "✗ the Notes field is right-aligned again — that is the row shape that was replaced"; exit 1; }
 grep -q 'AccountNotesSheet\|case .notes' "$TMP/page-bare.swift" \
-  && { echo "✗ Notes opens a sheet — §708: the note stays on the page"; exit 1; }
+  && { echo "✗ Notes opens a sheet — the note stays on the page"; exit 1; }
 
 echo "✓ drift guards"
 
@@ -341,7 +341,7 @@ check("quiet after, in the caller's order", split.quiet.map(\.id) == ["a", "c"])
 check("equal counts never swap (stable)", S.split(rows).active.map(\.id) == split.active.map(\.id))
 check("labels", S.watchingLabel(5) == "Following · 5" && S.quietLabel(2) == "Quiet · 2")
 
-// ── ONE BAR, TWO JOBS (§639 amendment) ───────────────────────────────────
+// ── ONE BAR, TWO JOBS (amendment) ───────────────────────────────────
 // The field is the add verb AND the roster's filter, and the words have to
 // say so: a second search field under the roster was tried and withdrawn
 // ("i don't think someone would see that as a search"), and labelling the
@@ -476,7 +476,7 @@ mutate "$READERS" '        if entry.denied.isEmpty { book.removeValue(forKey: se
 mutate "$NOTES" 'if trimmed.isEmpty { book.removeValue(forKey: seat) } else { book[seat] = trimmed }' \
        'book[seat] = trimmed' \
        "a blank note is stored as a note"
-# The one-bar filter (§639 amendment). Its two failure modes are opposite and
+# The one-bar filter (amendment). Its two failure modes are opposite and
 # both silent: a query that filters nothing leaves the person scrolling 140
 # rows they just searched, and a filter that ignores the trim turns a stray
 # space into an empty roster.

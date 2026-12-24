@@ -14,7 +14,7 @@ import Foundation
 /// Stakes made to follow the latest Rollup moved with each
 ///   upgrade and emitted nothing: of one delegator's ten stakes, four queued
 ///   on earlier Rollups read status 0 there and VALIDATING on the current
-///   one. Reading a stake where it was queued drew three of seven (§1277's
+///   one. Reading a stake where it was queued drew three of seven (the earlier
 ///   defect). So the view is always asked of the canonical Rollup, which the
 ///   Registry names (`getCanonicalRollup()`), so the next upgrade follows.
 /// - `getAttesterView(address)` (`0x34a51ed5`) returns eleven static words:
@@ -475,8 +475,8 @@ enum AztecStakeWire {
         String(localized: "Aztec upgrades from \(u.executableFrom.formatted(.dateTime.month(.abbreviated).day())): take your money out of zk.money first")
     }
 
-    /// The same row for someone whose own Aztec account holds money (prd
-    /// §1872): a move out takes an hour or more, and gas never comes back.
+    /// The same row for someone whose own Aztec account holds money:
+    /// a move out takes an hour or more, and gas never comes back.
     static func upgradeTitleForAccount(_ u: Upgrade) -> String {
         String(localized: "Aztec upgrades from \(u.executableFrom.formatted(.dateTime.month(.abbreviated).day())): move your money out of Aztec first")
     }

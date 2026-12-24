@@ -4,7 +4,7 @@ import Foundation
 /// generalised 2026-09-20) — what the card actually costs you.
 ///
 /// **It was Gnosis Pay's and is now every onchain card's (the Gnosis Pay seat
-/// itself was removed in prd §1318), and the rename is
+/// itself was removed), and the rename is
 /// the point rather than tidying.** Nothing in this type was ever
 /// Gnosis-specific: a `Sighting` is an amount, a currency and a moment, and
 /// every judgement below — currencies never summed, an unreadable amount
@@ -12,7 +12,7 @@ import Foundation
 /// never observed — is true of any card that settles onchain. MetaMask Card
 /// stamps the same two fields for the same reason, so it reads this head
 /// rather than a copy of it. Copying would have meant 519 lines where a fix
-/// applied to one reaches neither the other (§720's rule, which this repo has
+/// applied to one reaches neither the other (a rule this repo has
 /// paid for more than once).
 ///
 /// The SEAT-specific half lives in each room's own source
@@ -21,8 +21,8 @@ import Foundation
 /// filter on, and the probe prefixes. Nothing else differs, and if something
 /// starts to, it belongs there and not here.
 ///
-/// §222 landed every card settlement as its own row and the room led with a
-/// list of them, which for a spending card is the §247 gap at its widest: a
+/// The first cut landed every card settlement as its own row and the room led with a
+/// list of them, which for a spending card is the faceless-room gap at its widest: a
 /// list of purchases is a statement, and nobody opens a statement to read it
 /// line by line. The standing question is **how much have I put through this
 /// card lately, and is that more or less than usual?**
@@ -48,7 +48,7 @@ import Foundation
 /// ## What it may NOT draw: where you spent it
 ///
 /// The obvious card for a payment card is a merchant board, and these bridges
-/// structurally cannot have one. §222's measured ceiling: merchant names never
+/// structurally cannot have one. The measured ceiling: merchant names never
 /// reach the chain — the settlement is an ERC-20 transfer from your account to
 /// the issuer's, and that is all there is. `AppleWalletRoom` ranks merchants
 /// because FinanceKit hands them over; drawing the same card here would mean
@@ -456,7 +456,7 @@ struct CardSpendRoom: Equatable {
 
     /// The line beside a currency row: the money, then how many times.
     ///
-    /// `mask` is the §374 hide-balances string, PASSED IN rather than read —
+    /// `mask` is the hide-balances string, PASSED IN rather than read —
     /// this file is Foundation-only and is compiled WHOLE and unmodified by
     /// `scripts/wallet-rooms-selftest.sh` against inert stubs, so it cannot
     /// reach `BalancePrivacy` without breaking the only proof these numbers
@@ -484,14 +484,14 @@ struct CardSpendRoom: Equatable {
     /// activity, not an amount, and hiding it would say less than the truth.
     /// THE LEDE — what the card spent, as a figure.
     ///
-    /// **§374's mask is honoured and that is what decides the `numeric`.** When
+    /// **The hide-balances mask is honoured and that is what decides the `numeric`.** When
     /// balances are hidden the figure IS the mask, and no `numeric` is handed
     /// over — a digit roll counting to a real value under a `••••` would leak
     /// the magnitude through the animation, which is the one way a mask can
     /// fail while looking correct.
     ///
     /// The currency code is the UNIT rather than part of the figure, so the
-    /// number reads first — and it is never summed across currencies (§349's
+    /// number reads first — and it is never summed across currencies (the
     /// standing rule here: a total spanning EUR and GBP is a number that means
     /// nothing). The caption carries what the headline says about the others.
     static func lede(_ room: CardSpendRoom, locale: Locale = .current,

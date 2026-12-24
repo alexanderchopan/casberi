@@ -9,7 +9,7 @@ import Foundation
 ///
 /// ## Why rungs and not a ranked list of dollars
 ///
-/// §292 already ranks token approvals by `min(allowance, balance) × price`,
+/// The app already ranks token approvals by `min(allowance, balance) × price`,
 /// and that ranking is right for what it covers. It cannot cover this scope,
 /// for two reasons that are properties of the data rather than of the design:
 ///
@@ -18,10 +18,10 @@ import Foundation
 ///   an operator grant (`setApprovalForAll`) manages a whole collection this app prices at
 ///   nothing. None of them has a dollar figure, so a money-ranked card either
 ///   omits them — which hides the most dangerous things in the scope — or
-///   sorts them as zero, which puts them last. §292 states that trap in its
+///   sorts them as zero, which puts them last. The token ranking states that trap in its
 ///   own words and solves it with a separate line; at four kinds of holder a
 ///   line is no longer enough.
-/// - **A COUNT of grants was already refused and still is.** §292 opens on
+/// - **A COUNT of grants was already refused and still is.** The token ranking opens on
 ///   exactly that: *"a count can't, because approvals aren't equal"*. What is
 ///   counted here is not grants, it is CAPABILITY — the rungs are fixed and
 ///   ordered, and a rung's number says how many things have that power. Ten
@@ -54,7 +54,7 @@ enum WalletPermissions {
         static func < (a: Power, b: Power) -> Bool { a.rawValue < b.rawValue }
 
         /// The rung's label — SENTENCE CASE, standing on its own (user ruling,
-        /// prd §493).
+        /// settled).
         ///
         /// It was a lowercase fragment completing the count beside it ("2 can
         /// move a token with no limit"), which reads as one sentence in a
@@ -114,7 +114,7 @@ enum WalletPermissions {
         /// The line is UNBOUNDEDNESS, never severity-as-opinion: the four
         /// above it reach everything of some kind, and the one below reaches a
         /// stated amount. A capped grant you made on purpose
-        /// is not an alarm (§292's own note about spelling the minus rather
+        /// is not an alarm (the ranking's own note about spelling the minus rather
         /// than colouring it, applied one scope over).
         var isUnbounded: Bool { self <= .wholeCollection }
 
@@ -136,14 +136,14 @@ enum WalletPermissions {
     /// types so this file needs neither.
     ///
     /// `usd` is Optional and nil means WE DON'T KNOW OR THERE IS NO AMOUNT —
-    /// never zero. §292 makes the same distinction for the same reason: a
+    /// never zero. The token ranking makes the same distinction for the same reason: a
     /// zero sorts last and reads as harmless, and the holders with no amount
     /// are the ones at the top of this list.
     struct Holder: Equatable, Sendable {
         let power: Power
         /// What to call it. Already resolved by the caller — a wrong name on
         /// a permissions notice sends someone to revoke the wrong thing
-        /// (§239's rule, which `Party.displayName` already keeps).
+        /// (a rule `Party.displayName` already keeps).
         let name: String
         let usd: Double?
         /// One short fact the rung can carry when it has room ("installed
@@ -196,12 +196,12 @@ enum WalletPermissions {
     /// which is what the rung claims to count.
     ///
     /// **Only UNPRICED holders merge.** A priced grant is a distinct grant
-    /// with its own amount that §292 has already ranked, and folding two would
+    /// with its own amount that has already been ranked, and folding two would
     /// either drop an amount or invent a sum — the rung's own all-or-nothing
     /// rule (`Rung.usd`) one level up. Unpriced holders have no amount to
     /// lose, which is exactly the class that duplicates.
     ///
-    /// Order is preserved: the first sighting keeps its position, so §292's
+    /// Order is preserved: the first sighting keeps its position, so the
     /// ranking survives and the two names a rung shows are still its first
     /// two.
     static func merged(_ holders: [Holder]) -> [Holder] {
@@ -239,7 +239,7 @@ enum WalletPermissions {
         let power: Power
         let count: Int
         /// Up to `namesShown`, in the order the caller supplied them. Never
-        /// re-sorted here: the caller's order is the ranked one (§292 ranks
+        /// re-sorted here: the caller's order is the ranked one (it ranks
         /// its grants by dollars at stake), and re-sorting by name would
         /// throw that away for tidiness.
         let names: [String]
@@ -275,7 +275,7 @@ enum WalletPermissions {
     ///
     /// **The order is the type's, never the data's** — that is what makes the
     /// drawing stable. A room whose rows reshuffle between opens over
-    /// identical data reads as broken (§292's total-order rule), and here the
+    /// identical data reads as broken (the total-order rule), and here the
     /// stability is stronger than sorted: the rungs are the SAME four rows on
     /// every wallet that has them, so the shape is learnable.
     static func rungs(_ holders: [Holder]) -> [Rung] {

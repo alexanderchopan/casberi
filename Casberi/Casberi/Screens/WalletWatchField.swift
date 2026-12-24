@@ -23,8 +23,8 @@ private struct WalletMissedDraft: Equatable {
 /// The ONE way to watch a wallet (2026-08-24) — paste an address,
 /// resolve an ENS/SNS name, connect a wallet app, or peek at an example.
 ///
-/// **Why this is a shared view now.** §461 put this field on `WalletScreen`
-/// alone; §466 moved the roster it fed into `AddressBookScreen`, which means
+/// **Why this is a shared view now.** An earlier change put this field on `WalletScreen`
+/// alone; a later one moved the roster it fed into `AddressBookScreen`, which means
 /// two screens now need to be able to watch — `WalletScreen`, for the FIRST
 /// wallet (setup's one act), and the book's own roster section, for the
 /// second through fifth (a repeatedly). Copied, the two would answer the
@@ -115,8 +115,8 @@ struct WalletWatchField: View {
                 .padding(.horizontal, DS.Space.s1)
                 .transition(.opacity)
             }
-            // The automatic way in. It steps aside the moment you type (prd
-            // §440): it is only relevant on an empty field, so leaving it
+            // The automatic way in. It steps aside the moment you type:
+            // it is only relevant on an empty field, so leaving it
             // under the preview would stack two ways to add one address on
             // top of each other.
             // **FIRST RUN ONLY.** This card drew under the field on a

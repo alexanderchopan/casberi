@@ -398,7 +398,7 @@ enum YourAccountKey {
 
     /// What the spend limit kept on this phone: its own Enclave key, that
     /// key's policy stamp, and each network's plan. Nothing signs with or
-    /// reads any of them since §2074 deleted the session path. A session left
+    /// reads any of them since the deletion of the session path. A session left
     /// standing on chain is removed by the next co-signer change
     /// (`YourAccountChain.requireCoSigner`, `turnOffLimit`, `turnOffAlone`);
     /// without its key it can sign nothing meanwhile.

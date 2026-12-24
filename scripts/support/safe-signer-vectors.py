@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Derive the constants the co-signer's four new doors stand on.
 
-WHY THIS EXISTS. §425's co-signer signs ONE thing — a Safe transaction hash —
+WHY THIS EXISTS. The co-signer signs ONE thing — a Safe transaction hash —
 and `scripts/support/safetx-vectors.py` derives every number that hash rests
-on. §913 gives the same key (and a Secure Enclave sibling) three more things
+on. A later ruling gives the same key (and a Secure Enclave sibling) three more things
 to sign and one more way to be asked, and each brings its own preimage:
 
   * a Safe MESSAGE (EIP-1271, `SafeMessage(bytes message)`) — a Snapshot vote

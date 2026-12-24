@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **APPS: RECENT, THE WALLET, THEN THE FEED (retiring §1316's
+/// **APPS: RECENT, THE WALLET, THEN THE FEED (retiring the
 /// grid of folders).** Recent leads; the Wallet is its own section, two rows
 /// of its apps; the Feed's categories follow in the product's order
 /// (`CategoryOrder`, 2026-12-05), one line each. Yours are
@@ -52,7 +52,7 @@ struct SourcesLibrary: View {
                 SourcesQuickStrip(title: String(localized: "Start with any of these"), apps: starts, adds: true,
                                 needs: { _ in false }, settings: { _ in nil }, open: openApp)
             }
-            // **THE WALLET, THEN THE FEED (retiring §1316's
+            // **THE WALLET, THEN THE FEED (retiring the
             // folder grid; user: "we could also have wallet be first and like
             // a different section than the feed ones").** A crypto user
             // scanned nine folders to find Wallet among the feeds. Now the
@@ -135,7 +135,7 @@ struct SourcesLibrary: View {
 }
 
 /// **WHAT IS YOURS IS IN COLOUR; THE REST STEPS BACK (amending
-/// §1319's green dot).** A dot on every app you have said nothing once most
+/// the green dot).** A dot on every app you have said nothing once most
 /// were lit, and a full Library and an empty one looked alike. An app you
 /// could add draws at `stepped`; the one dot left is amber, on an app of
 /// yours that needs you, so a mark on an icon is always an exception.
@@ -273,8 +273,8 @@ struct FeedStartBox: View {
     /// The lead's one size (the Mac's and iPad's box); on the phone's
     /// Activity it stands under the Wallet at its own height.
     var fitsLead = true
-    /// Closes the box for good, drawn as a cross beside the sentence (prd
-    /// §1857); nil draws none.
+    /// Closes the box for good, drawn as a cross beside the sentence;
+    /// nil draws none.
     var dismiss: (() -> Void)? = nil
     let open: (String) -> Void
 

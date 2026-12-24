@@ -34,8 +34,8 @@ extension FeedScreen {
         return FollowByName.whats[seat.name] != nil
     }
 
-    /// What a room follows, narrowed to the app whose page this is (prd
-    /// §1813): GitHub's page lists GitHub's repos, not every watch in Work.
+    /// What a room follows, narrowed to the app whose page this is:
+    /// GitHub's page lists GitHub's repos, not every watch in Work.
     func followingItems(_ room: Following.Room) -> [Following.Item] {
         let items = FollowingReading.shared.items(for: room)
         guard pageUnderActivity, let seat = selectedSeat else { return items }

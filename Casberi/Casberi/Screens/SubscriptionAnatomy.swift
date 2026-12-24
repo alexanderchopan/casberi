@@ -186,7 +186,7 @@ enum SubscriptionWords {
     static let planGlyph = "arrow.triangle.2.circlepath"
 }
 
-/// Both Subscriptions sheets open at their page's own height (prd §886's
+/// Both Subscriptions sheets open at their page's own height (the
 /// fit, as a thing's sheet does), so the last door never sits under the
 /// sheet's edge at the half detent. It follows the page while the person has
 /// not moved the sheet, never overrides a drag to full height, and ignores a

@@ -80,7 +80,7 @@ struct HomePanelFade: View {
     }
 }
 
-/// **THE PANEL ITSELF (Move's deck since §1900):** the curved top
+/// **THE PANEL ITSELF (Move's deck now):** the curved top
 /// edge in a faint grey that fades to the page over `fade`. Home lays it under
 /// its List at the cap's place; Move stands its deck on it.
 struct HomePanelSurface: View {

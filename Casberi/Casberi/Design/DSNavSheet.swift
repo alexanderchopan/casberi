@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE NAV-SHEET CHASSIS — the third sheet family, given a name (prd §560,
+/// **THE NAV-SHEET CHASSIS — the third sheet family, given a name (
 /// 2026-09-01).**
 ///
 /// This app presents sheets in three shapes and only two of them had a
@@ -58,7 +58,7 @@ import SwiftUI
 /// photo included), a vibenet sheet on `dsInk` is the room's ink, and
 /// `BridgeConnectionSheet` states `DS.surfaceSheet` because a form is not a
 /// page. Forcing one would flatten a distinction the person set, which is the
-/// §558 rule ("do not 'harmonize' a refusal") applied one layer down. What is
+/// payments-rooms rule ("do not 'harmonize' a refusal") applied one layer down. What is
 /// shared here is the GEOMETRY, which had no reason to differ and did.
 extension View {
     /// The presentation half — sizing and corner. Applied to the `.sheet`'s
@@ -80,7 +80,7 @@ extension View {
     /// **A SHEET CLOSES ONE WAY (owner, 2026-12-24).** A tray closed by its
     /// grabber and these by "Done" at the top right, the one control at the
     /// top of a screen left in the app. They take the grabber and lose the
-    /// button, which amends §560's "a nav sheet has no grabber". `button`
+    /// button, which amends the chassis's "a nav sheet has no grabber". `button`
     /// keeps "Done" for a web sign-in alone: the page under it scrolls and
     /// takes the drag, and leaving one before it finishes is a cancel the
     /// caller has to hear.
@@ -130,8 +130,8 @@ extension View {
 
 }
 
-/// `dsReadSheet`'s body. A reading sheet PUSHED inside another sheet (prd
-/// §1238) draws as a page (`dsInPane`) and sets no detents, or the host sheet
+/// `dsReadSheet`'s body. A reading sheet PUSHED inside another sheet
+/// draws as a page (`dsInPane`) and sets no detents, or the host sheet
 /// would shrink to the pushed page's half height.
 private struct DSReadSheet: ViewModifier {
     let detent: Binding<PresentationDetent>?
@@ -139,7 +139,7 @@ private struct DSReadSheet: ViewModifier {
     @Environment(\.dsInPane) private var inPane
 
     func body(content: Content) -> some View {
-        // A reading sheet opens FULL height (retiring §886's fit
+        // A reading sheet opens FULL height (retiring the content-height fit
         // and the half detent): on iOS 26 a sheet below full height floats
         // above the screen's bottom edge and the page shows in the gap; only
         // the full detent reaches the edge.

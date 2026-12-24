@@ -43,7 +43,7 @@ extension FeedScreen {
                 aztecRow(title: holding.name, line: String(localized: "NFT"),
                          figure: mask ?? Self.nftFigure(holding), mark: nil, tone: DS.textPrimary)
             }
-            // On its way in (prd §1700ac): one grey row per deposit Aztec has
+            // On its way in: one grey row per deposit Aztec has
             // not handed over, its mark dimmed, as Railgun's unlisted money is
             // — a state, nobody waiting on you, never amber.
             ForEach(store.arriving) { deposit in
@@ -87,7 +87,7 @@ extension FeedScreen {
             let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
             ForEach(store.publicHeld) { holding in
                 let gas = holding.kind == .feeJuice
-                // Gas is one figure wherever it is kept (prd §1700aa): the
+                // Gas is one figure wherever it is kept: the
                 // account's own and what it holds in the private fee contract.
                 // And what Aztec has carried for the next send to mint.
                 let units = gas ? NSDecimalNumber(decimal: holding.gasUnits + AztecGas.carried(store.snapshot.gas ?? [])).stringValue
@@ -112,8 +112,8 @@ extension FeedScreen {
             if store.shown.used, !store.publicHeld.contains(where: { $0.kind == .feeJuice }) {
                 let carried = AztecGas.carried(store.snapshot.gas ?? [])
                 if carried > 0 {
-                    // Carried and waiting for the next send to mint it (prd
-                    // §1886): gas you hold, never None.
+                    // Carried and waiting for the next send to mint it:
+                    // gas you hold, never None.
                     aztecRow(title: "Fee Juice", line: Self.gasLine(AztecGas.state, network: false),
                              figure: mask ?? Self.gasFigure(carried), mark: "AZTEC", tone: DS.textSecondary,
                              act: { feedSheet = .aztecGas })
@@ -153,7 +153,7 @@ extension FeedScreen {
     }
 
     /// What Aztec has carried is claimed while its row stands, asked again
-    /// every half minute (prd §1700ac); the row leaves with the claim.
+    /// every half minute; the row leaves with the claim.
     private var aztecArriving: some View {
         Color.clear.task(id: AztecAccountStore.shared.arriving.map(\.nonce)) {
             while !AztecAccountStore.shared.arriving.isEmpty, !Task.isCancelled {
@@ -178,7 +178,7 @@ extension FeedScreen {
     }
 
     /// Holdings' row anatomy (`walletPrivateRow`), with no act: nothing opens
-    /// until Aztec has its sends (§1700 step 4), so it is not a button.
+    /// until Aztec has its sends, so it is not a button.
     /// A collection's figure: its one token's number, else how many, with a
     /// plus when more were held than were read.
     static func nftFigure(_ holding: AztecAccountStore.Holding) -> String {
@@ -244,7 +244,7 @@ extension FeedScreen {
     /// **ONE ROW:** the token, its grey fact, the figure. The
     /// fact is grey like every row's:
     /// colour is a move or a warning, never a place (item 3, retiring
-    /// §1779's ink on balance lists).
+    /// the ink on balance lists).
     private func aztecRowLabel(title: String, line: String?, figure: String?, mark: String?, tone: Color,
                                arriving: Bool) -> some View {
         HStack(alignment: .center, spacing: DSRoomChassis.headGap) {

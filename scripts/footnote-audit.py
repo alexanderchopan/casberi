@@ -7,9 +7,9 @@ sentences, prose next to every control. The rule, in their words: **"one
 explaining sentence per screen at most, and only if it says something the
 controls don't."**
 
-§708 and §729 applied that to the account pages, and `setup-copy-audit.py`
+The account and connect pages applied that to the account pages, and `setup-copy-audit.py`
 check 8 holds the setup screens to it. Everywhere else it lived in memory,
-which is the thing this repo keeps learning loses: §218b ruled "one gray
+which is the thing this repo keeps learning loses: the connect-page ruling was "one gray
 sentence per screen" and two passes later the screens held five. So the
 sentence has ONE view, `DSFootnote` (`Design/DSFootnote.swift`), and this
 script counts it.
@@ -39,7 +39,7 @@ FOUR CHECKS, all static — no build, no simulator:
 
 THE KEPT CATEGORIES (why an allowance may exceed one). Each is kept regardless
 of the cap, and each allowance below names which it is:
-  (a) honesty and overclaim guards — §83's fake-status ban said out loud
+  (a) honesty and overclaim guards — the fake-status ban said out loud
       ("Apple holds the keys unless Advanced Data Protection is on…", "… doesn't report token counts
       to us").
   (b) consent, money and signing disclosures — what a signature does, who pays,
@@ -114,7 +114,7 @@ ALLOWANCE = {
     # A mail thing's header-only line (a) and a Home accessory's read-only
     # line (a) are two kinds' content blocks in one file.
     "ThingContent.swift": (2, "two kinds' blocks; (a)"),
-    # Connect form and connected state are exclusive (§315's NOTE_ALLOWANCE
+    # Connect form and connected state are exclusive (the NOTE_ALLOWANCE
     # shape): the form's region fact, the connected state's arrivals.
     "AppStoreConnectScreen.swift": (2, "exclusive states: form / connected"),
     # The key form refuses a money-moving key; the verdict says the venue

@@ -84,8 +84,8 @@ enum DemoCorpus {
         Date(timeIntervalSinceNow: -hours * 3600)
     }
 
-    /// Today at a clock time, so an event's row and its words agree (prd
-    /// "Evening run" read 9:49 AM because it was dated "45 minutes
+    /// Today at a clock time, so an event's row and its words agree
+    /// ("Evening run" read 9:49 AM because it was dated "45 minutes
     /// from now"). `ahead` moves a time already past to tomorrow, for the one
     /// event the agenda needs ahead of now.
     private static func today(_ hour: Int, _ minute: Int = 0, ahead: Bool = false) -> Date {
@@ -146,9 +146,9 @@ enum DemoCorpus {
     /// `things()` cannot see them, so an install that seeded an older table
     /// kept every copy: a phone measured 2026-11-05 still held a dozen
     /// "Voice note: …" rows after `-demoCorpusClear` removed 219 (they were
-    /// retitled by prd §900). Matched by title alone, still only on rows with
+    /// retitled later). Matched by title alone, still only on rows with
     /// no `sourceRef`, because the source names have moved too (`Voice` is
-    /// `You` since §972). Append a title here whenever one leaves the table.
+    /// `You` now). Append a title here whenever one leaves the table.
     static let retiredTitles: Set<String> = [
         "Book recommendation", "Bought BONK", "Deploy casberi-api to production",
         "Deploy run failed — 2 tests red", "Deploy the staging build",
@@ -209,8 +209,7 @@ enum DemoCorpus {
                   content: "Base · Uniswap · gas 0.4 USDC", source: "Wallet",
                   capturedAt: ago(hours: 3), tags: ["Onchain"],
                   provenance: Provenance(app: "Wallet"), sourceRef: "wallet:0xa1"),
-            // The two DIRECTIONAL rows carry their direction (2026-08-28, prd
-            // §516) — `WalletActionMark` reads that field to give a send and a
+            // The two DIRECTIONAL rows carry their direction (2026-08-28) — `WalletActionMark` reads that field to give a send and a
             // receipt different marks, and these four fixtures predate the
             // field entirely, so on a dev sim the transactions page opened on
             // four identical glyphs. Direction ONLY, no `transferAmount`:

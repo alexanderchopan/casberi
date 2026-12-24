@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// AZTEC staked on Aztec mainnet, in Holdings' Positions (2026-10-12, prd
-/// §1277): one row per sequencer the watched wallets can withdraw,
+/// AZTEC staked on Aztec mainnet, in Holdings' Positions (2026-10-12): one row per sequencer the watched wallets can withdraw,
 /// then one per token-sale vault still holding unstaked AZTEC.
 ///
 /// A sibling of the perps and liquidity cards, not a row inside Lending:

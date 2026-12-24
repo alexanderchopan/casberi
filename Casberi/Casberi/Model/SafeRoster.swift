@@ -13,7 +13,7 @@ struct SafeRoster: Equatable {
 
     /// One owner as the box draws it.
     enum Face: Equatable {
-        /// This phone's key (your account's "Signs from", or §425's co-signer key).
+        /// This phone's key (your account's "Signs from", or the co-signer key).
         case phone
         /// Your account's recovery key, in iCloud Keychain.
         case recovery

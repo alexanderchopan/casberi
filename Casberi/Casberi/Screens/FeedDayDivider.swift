@@ -13,7 +13,7 @@ import SwiftUI
 /// only hierarchy this app has, and a size step down would land on the row
 /// titles beneath it.
 ///
-/// **It is also felt (prd §866.)** Passing under the finger, a divider ticks
+/// **It is also felt.** Passing under the finger, a divider ticks
 /// once — see `FeedSeam` for the two disciplines that keep that a texture
 /// rather than a rattle. It rides THIS view rather than the day headers in
 /// general, which scopes it to the All feed by construction: `bundledSections`

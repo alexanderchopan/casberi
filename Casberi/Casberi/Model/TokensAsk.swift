@@ -91,7 +91,7 @@ enum TokensAsk {
     /// `symbol(of:)` (2026-07-17, the fat feed row) so the separator lives in
     /// this file only, never re-split at a call site.
     ///
-    /// Both seams: titles have been written `"Name — $SYM"` since §915, and a
+    /// Both seams: titles have been written `"Name — $SYM"` since the seam changed, and a
     /// row landed before it still reads `"Name · $SYM"`. Splitting on the old
     /// one alone drew every watched row's whole title as its name.
     static func name(of title: String) -> String {

@@ -19,7 +19,7 @@ import Foundation
 ///
 /// ## The three rules, each load-bearing
 ///
-/// **1. Facts come from STAMPED FIELDS, never from the title.** §363's rule,
+/// **1. Facts come from STAMPED FIELDS, never from the title.** The rule,
 /// and the reason this takes `direction`/`amount` rather than a string to
 /// parse: a localized title reorders, and a row landed before those fields
 /// existed has the number only inside its prose. A row that cannot be split
@@ -42,7 +42,7 @@ import Foundation
 /// that safe: a row landed carrying "-0.25" would otherwise print a minus the
 /// verb has already contradicted or duplicated.
 ///
-/// The SYMBOL still survives §374's mask and the figure does not, for
+/// The SYMBOL still survives the hide-balances mask and the figure does not, for
 /// `BalancePrivacy.amount`'s own stated reason: a row reading "••••" has lost
 /// its subject, "•••• ETH" still says which asset moved. Direction is not lost
 /// under the mask either — the verb never masks.
@@ -81,7 +81,7 @@ enum AddressHistoryRow {
     ///   - direction: `Thing.transferDirection` — "sent" or "received", or nil.
     ///   - amount: `Thing.transferAmount`, stamped as "0.9962 ETH".
     ///   - fallbackTitle: what the row draws when it cannot be split. Pass
-    ///     `WalletValue.title(thing)`, which has already applied §374's mask
+    ///     `WalletValue.title(thing)`, which has already applied the hide-balances mask
     ///     to the prose — this type never masks a title it did not build.
     ///   - hidden: `BalancePrivacy.shared.hidden`.
     ///   - mask: `BalancePrivacy.mask`.
@@ -107,7 +107,7 @@ enum AddressHistoryRow {
     /// The symbol is the trailing token and only when it is a plausible one —
     /// letters only, 2…12 characters, the `MoneyReceipt.split` rule.
     /// A spoofed token whose "symbol" is a phishing domain must not be promoted
-    /// into the one slot §374's mask leaves visible, and an amount whose tail
+    /// into the one slot the hide-balances mask leaves visible, and an amount whose tail
     /// is not a symbol is returned whole rather than guessed at.
     ///
     /// Any sign already on the stamped string is stripped: the VERB carries

@@ -6,8 +6,8 @@
 #
 # Every failure reads as a cut row or a wrong word:
 #   • "Swapped 0.0136 ETH → 32.55 USDC on…" — the sentence drawn as the name;
-#     the row reads "ETH → USDC", the verb left to the lead's glyph (prd §1987,
-#     amending §1805's verb first), amounts and venue on the line
+#     the row reads "ETH → USDC", the verb left to the lead's glyph (
+#     amending the verb-first rule), amounts and venue on the line
 #   • "Received 5.214713 USDC privately on Aztec" — an own act's sentence as
 #     the name; the place is the name, the signed amount on the right, the
 #     glyph the verb; an approval names who holds the key

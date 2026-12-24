@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **Private gas on Aztec** (prd §1700aa): gas kept in the shared private fee
+/// **Private gas on Aztec**: gas kept in the shared private fee
 /// contract, minted by the next send, and bought with a little of what is
 /// being moved. A wrong answer here is a send told to mint a deposit the
 /// account's own claim already took, an account stopped for want of AZTEC it
@@ -29,7 +29,7 @@ struct AztecPrivateGasTests {
     }
 
     @Test func aDepositFromBeforePrivateGasStillReadsAndIsTheAccountsOwn() throws {
-        // What builds before §1700aa stored: no `kind`.
+        // What builds before private gas stored: no `kind`.
         let old = #"{"nonce":9,"amountUnits":"30000000000000000000","transaction":"0xaa","messageHash":"0xbb","leafIndex":"3","claimed":false,"at":0}"#
         let kept = try JSONDecoder().decode(AztecAccountStore.GasDeposit.self, from: Data(old.utf8))
         #expect(kept.kind == nil)
@@ -57,7 +57,7 @@ struct AztecPrivateGasTests {
 
     @Test func aMoveInBringsPrivateGasWhateverTheAccountHoldsOfItsOwn() {
         let ten = Decimal(string: "10000000000000000000")!
-        // An account funded before §1700aa holds gas of its own, which names
+        // An account funded before private gas holds gas of its own, which names
         // it on every send: a move-in still brings private gas.
         #expect(AztecGas.ridesAlong(gas: [], inside: 0))
         #expect(AztecGas.ridesAlong(gas: [deposit(1, kind: nil)], inside: 0), "a deposit of its own on the way is not private gas")

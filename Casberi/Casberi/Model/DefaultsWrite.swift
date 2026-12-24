@@ -5,8 +5,8 @@ import Foundation
 ///
 /// **The crash this exists to prevent.** Build 570 on a phone died
 /// `0x8BADF00D` — a scene-update watchdog, main thread deadlocked, four
-/// minutes after launch. It is not §614's family (nothing was rendering too
-/// slowly) and not §646's (no query was re-read): the main thread and a bridge
+/// minutes after launch. It is not the slow-render family (nothing was rendering too
+/// slowly) and not the re-read family (no query was re-read): the main thread and a bridge
 /// sweep took two locks in opposite orders.
 ///
 ///   · MAIN, inside a view body, holds SwiftUI's update lock (every body runs

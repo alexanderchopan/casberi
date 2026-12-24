@@ -9,7 +9,7 @@ import Foundation
 /// The key that signs is a P-256 key the caller holds (the Secure Enclave in
 /// the app, a software key in the Mac check). What it signs is the module's
 /// SafeOp hash — read from the module itself (`getOperationHash`), never
-/// re-derived — as a WebAuthn challenge, in the exact bytes Casberi's §913
+/// re-derived — as a WebAuthn challenge, in the exact bytes Casberi's
 /// co-signer already proved on chain (`SafeWebAuthn`).
 enum SafeAccount {
     static let safeL2 = "0x29fcB43b46531BcA003ddC8FCB67FFE91900C762"
@@ -250,7 +250,7 @@ enum SafeAccount {
 
     /// Sign the prepared operation with `key`, have the chain check the exact
     /// bytes first (the factory verifies a WebAuthn signature for a key with
-    /// no contract deployed — the §913 rail), and return it signed.
+    /// no contract deployed — the co-signer rail), and return it signed.
     static func sign(_ net: Chain.Network, _ prepared: Prepared, with key: Key, as owner: String = sharedSigner, log: (String) -> Void) async throws -> Op {
         guard let digest = SafeWebAuthn.signingDigest(challenge: prepared.hash) else { throw Chain.RPCError(message: "no digest") }
         let (r, s) = try await key.sign(digest)
@@ -292,7 +292,7 @@ enum SafeAccount {
 
     /// One transaction, signed by the device key: deploy the recovery key's
     /// signer proxy (Safe's factory) and add it as an owner at threshold 1 —
-    /// the no-delay second owner of prd §1421.
+    /// the no-delay second owner.
     static func addOwnerCall(account: String, key: Key, owner: String) -> [UInt8] {
         let create = sel("createSigner(uint256,uint256,uint176)") + key.x + key.y + verifiers
         let add = sel("addOwnerWithThreshold(address,uint256)") + w(owner) + w(1)

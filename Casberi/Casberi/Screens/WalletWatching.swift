@@ -4,10 +4,10 @@ import SwiftData
 /// THE WATCHED FIVE, AFTER THE PINNED SECTION (2026-08-29).
 ///
 /// **What this file replaces.** `WalletRosterSection` drew the five addresses
-/// this app reads as a block above the address book — §461 lifted it out of
-/// `WalletScreen`, §466 moved it into the book, and 2026-08-27 flattened its
+/// this app reads as a block above the address book — one change lifted it out of
+/// `WalletScreen`, a later one moved it into the book, and 2026-08-27 flattened its
 /// raised card because "the screen read as a wallet widget with an address book
-/// underneath rather than as an address book". §511 finishes that same move by
+/// underneath rather than as an address book". A later change finishes that same move by
 /// deleting the block: the five are ordinary rows in the A–Z list now, found
 /// through the `Watching` chip, and this file is the two things the block was
 /// doing that a row cannot do for itself.
@@ -18,13 +18,13 @@ import SwiftData
 /// a user can filter."* Three facts back it. The five ALREADY have a permanent
 /// home — the face scope rail above every feed — so the block was the third
 /// surface for one set. The block made the book two lists, which is the shape
-/// §461 exists to prevent and which it accidentally rebuilt one level down. And
+/// the ownership boundary exists to prevent and which it accidentally rebuilt one level down. And
 /// the bug that started this session was a pure consequence of the split:
 /// unwatching DEMOTED a row from the top block into the list below, silently,
 /// which is indistinguishable from a delete that failed — so you removed twice,
 /// with the same word, to get rid of one address.
 ///
-/// **§461 survives it.** Its ruling is that watching is not an attribute any
+/// **The ownership boundary survives it.** Its ruling is that watching is not an attribute any
 /// screen showing people can toggle, and a filter is a property of the LIST
 /// while a star is a control on the ROW. No star returns; `AddressBookRow`'s
 /// `onToggleWatch` is still passed by nobody, and the harness still says so.
@@ -48,7 +48,7 @@ enum WalletUnwatch {
     /// book entry is not a second fact, it is the residue of the watch. The
     /// residue leaves with it; anything somebody authored stays.
     ///
-    /// **The sentence.** Under §511's merged list an unwatch no longer moves
+    /// **The sentence.** Under the merged list an unwatch no longer moves
     /// the row anywhere, which removes the demotion this toast originally
     /// existed to explain — but it still deletes landed rows, and in the folded
     /// case it deletes the entry too, so a destructive act with no report and no
@@ -107,7 +107,7 @@ enum WalletUnwatch {
     @discardableResult
     static func dropRiders(of address: String, context: ModelContext, bridges: BridgeStore) -> [String] {
         SafeBridge.forgetUnfollowed(context: context)
-        // Safe is no seat since prd §1975 (it is Your account), so what can
+        // Safe is no seat (it is Your account), so what can
         // leave here is an app riding the follows: Peer, a card, ether.fi.
         let before = Set(bridges.bridges.map(\.name))
         bridges.reconcileWalletSeats()

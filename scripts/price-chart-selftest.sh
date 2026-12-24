@@ -6,7 +6,7 @@
 #   Casberi/Casberi/Design/TokenChartView.swift   (TokenChartStyle)
 #   Casberi/Casberi/Model/StockChart.swift
 #   Casberi/Casberi/Model/TokenChart.swift
-#   Casberi/Casberi/Model/CoinWatch.swift      (a coin's chart, prd §1250: guards)
+#   Casberi/Casberi/Model/CoinWatch.swift      (a coin's chart: guards)
 #
 # WHY A HARNESS. Every failure here renders as a perfectly good-looking chart.
 # `xcodebuild` is happy, a screen sweep photographs a plausible curve, and the
@@ -86,7 +86,7 @@ grep -q 'accessibilityChartDescriptor(PriceChartDescriptor' "$CHART" \
 grep -q 'change: (price - first) / first' "$STOCK" \
   || { echo "✗ the stock delta no longer describes the price it is drawn under"; exit 1; }
 
-# --- the price OBJECT (prd §369 amendment) ----------------------------------
+# --- the price OBJECT ----------------------------------
 OBJ="Casberi/Casberi/Model/PriceObject.swift"
 OBJSRC="Casberi/Casberi/Model/PriceObjectSource.swift"
 CARD="Casberi/Casberi/Screens/PriceObjectCard.swift"
@@ -100,7 +100,7 @@ done
 # eleven money families had no hero for months.
 grep -q 'PriceObjectCard(object: priceObject(' "$CHART" \
   || { echo "✗ the chart no longer draws the price object as its hero"; exit 1; }
-# Three families since prd §1250: a token, a stock and a coin followed by its
+# Three families now: a token, a stock and a coin followed by its
 # own price. Four since the sheet sweep (2026-10-16): the demo's watched pulse
 # boxes its price in the room's frame too, and its boxed price must drop its
 # own name the same way.

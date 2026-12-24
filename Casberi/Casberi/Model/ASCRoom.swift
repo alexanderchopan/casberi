@@ -1,7 +1,7 @@
 import Foundation
 
 /// How App Store Connect's setup screen words an app's STANDING (2026-08-06,
-/// prd §324) — "In review · 2 days".
+/// as ruled) — "In review · 2 days".
 ///
 /// This was the room head's model until the head left the screen and
 /// its ranking, headline and note were deleted with it (2026-10-01, the rule

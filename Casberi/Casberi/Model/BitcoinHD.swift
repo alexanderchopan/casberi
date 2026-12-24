@@ -4,7 +4,7 @@ import P256K
 
 /// A whole Bitcoin WALLET, watched from its public key.
 ///
-/// §226 read Bitcoin one address at a time, and a modern wallet (Sparrow,
+/// The first version read Bitcoin one address at a time, and a modern wallet (Sparrow,
 /// BlueWallet, Ledger, Trezor) never reuses one: every receive takes a fresh
 /// address, and a send's change goes to another fresh one. Watching a single
 /// address of such a wallet read every spend as its WHOLE coin — 0.01 BTC sent

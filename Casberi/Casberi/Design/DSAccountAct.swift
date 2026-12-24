@@ -6,15 +6,15 @@ import SwiftUI
 /// The report: *"all of the set up pages basically look like shit"*, with a
 /// screenshot of App Store Connect's key form — a blue commit slab, three
 /// prose steps, two green ticks, a picker slab, three field slabs and a
-/// footnote, stacked. §639b had already put every one of the 55 screens on
+/// footnote, stacked. An earlier pass had already put every one of the 55 screens on
 /// `AccountPage`, so the header, the facts, the readers and the roster were
 /// all the row grammar; the ACT slot in the middle was still the slab stack
-/// §190 built for the wallet manager, and one page carried both. That is the
-/// same complaint §639b answered ("all of these different pages should have
+/// the slab rule built for the wallet manager, and one page carried both. That is the
+/// same complaint the account-page move answered ("all of these different pages should have
 /// the same DNA"), one slot further in.
 ///
-/// **What this changes is where a slab is drawn, never what a slab is.** §190
-/// and §613 stand everywhere they were written for — the wallet manager, the
+/// **What this changes is where a slab is drawn, never what a slab is.** The slab rule
+/// and the connect-verb component stand everywhere they were written for — the wallet manager, the
 /// devnet rooms' Send/Top up, the trays' compact filters. Inside an account
 /// page's act (and inside the "Your key" sheet, which draws the same block)
 /// the primitives render their ROW form instead, so all 55 screens change
@@ -63,7 +63,7 @@ enum DSActRow {
     /// was only a placeholder in the title column read as one more title, and
     /// nobody could tell it took a paste. The disc's own recipe — the well
     /// tone under `DS.pourInk` — so a field and the discs beside it are one
-    /// material, and on ink it has an edge (§545's finding).
+    /// material, and on ink it has an edge (the address book's finding).
     static let wellHeight: CGFloat = 44
     static var well: some View {
         let shape = RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
@@ -76,11 +76,11 @@ enum DSActRow {
     /// **The ink disc takes the POUR** (2026-09-06). `DS.surfaceWell` is
     /// `#080809` and the page is `#000000` — a 1.03:1 step, so on every row
     /// below the header's wash the disc simply was not there, and a column of
-    /// rows with no left edge reads as ragged floating text. This is §545's
-    /// finding on the field, one control over, and it takes §545's answer:
+    /// rows with no left edge reads as ragged floating text. This is the address book's
+    /// finding on the field, one control over, and it takes the same answer:
     /// the well tone with `DS.pourInk` over it, clipped to the circle.
     ///
-    /// **NO DISC SINCE prd §1254** (user: "we don't use backing for the
+    /// **NO DISC NOW** (user: "we don't use backing for the
     /// buttons"): the glyph stands bare in the disc's box, pink as every
     /// glyph is, a commit's in the tint. The box stays, so the title
     /// column does not move.

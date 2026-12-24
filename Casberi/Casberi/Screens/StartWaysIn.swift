@@ -17,7 +17,7 @@ struct StartWaysIn: View {
 
     /// The ways this host offers, drawn A–Z as given. The Wallet's Spending
     /// offers three; the empty Feed's box is `FeedStartBox`
-    /// since prd §1741.
+    /// now.
     var ways: [Way] = [.app, .calendar, .subscription, .wallet]
     /// A fixed row height, the rows standing at the box's top (user, of three
     /// rows stretched over the box: "you have a lot of extra spacing"). Nil:

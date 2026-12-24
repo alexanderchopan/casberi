@@ -25,7 +25,7 @@ import SwiftUI
 /// - **A drawing reveals in the direction it means.** A line that accrues over
 ///   time wipes left to right; a bar that is a share of a whole grows from its
 ///   own base; a dot on a scale travels to its reading. Motion that runs
-///   against the drawing's own axis is decoration, and decoration is what §129
+///   against the drawing's own axis is decoration, and decoration is what the full-ink ruling
 ///   spent the app's hue budget getting rid of.
 /// - **One beat, then done.** Every animation here is a ONE-SHOT arrival,
 ///   guarded so a re-render (theme flip, Dynamic Type, a scroll back into

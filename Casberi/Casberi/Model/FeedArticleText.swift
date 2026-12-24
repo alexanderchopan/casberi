@@ -20,7 +20,7 @@ import SwiftData
 /// never got it, because they arrive named and `LinkTitle.enrich` bails on
 /// anything already wearing a real title.
 ///
-/// WHICH HOSTS A SCRAPE IS FAIR ON (prd §645 pass 5 item 4, 2026-09-08). §455
+/// WHICH HOSTS A SCRAPE IS FAIR ON (2026-09-08). The first cut
 /// never had to answer this: the two sources were feeds, and a feed is a
 /// publisher you chose. Drawing the body (pass 1) made the question real, so
 /// the rule is written here rather than left in the shape of a `Set`:
@@ -72,8 +72,8 @@ enum FeedArticleText {
     /// doc for the rule, and for why the three feed bridges below it abstain.
     static let sources: Set<String> = ["RSS", "Substack", "Bookmarks"]
 
-    /// The service a page read is filed under on the receipts screen (prd
-    /// §289): the row's source where the reach registry declares it (RSS,
+    /// The service a page read is filed under on the receipts screen:
+    /// the row's source where the reach registry declares it (RSS,
     /// Substack), else "Saved links", the page you kept. Bookmarks has no
     /// entry of its own, so its name was dropped and the site read as a host
     /// not on the list (#616).
@@ -103,7 +103,7 @@ enum FeedArticleText {
     /// alone. Feeds that ship `content:encoded` land well past this and are
     /// skipped entirely, which is most of the good ones.
     ///
-    /// **400 until prd §645 pass 5 (2026-09-08), and its reasoning was a
+    /// **400 until 2026-09-08, and its reasoning was a
     /// RETRIEVAL argument** — *"the publisher gave us the article's opening,
     /// and a scrape would mostly repeat it."* True of an index and false of a
     /// reader: 400 characters is about 65 words, which is a standfirst, and
@@ -319,7 +319,7 @@ enum FeedArticleText {
         // summary is already substance (`thinSummary`) keeps `enrichedText`
         // nil for good, so the same few hundred rows were hydrated on main on
         // every foreground to be thrown away by `readableURL`. `ArticleScout`
-        // is a `@ModelActor` (the `ChipWalker` shape, prd §617: never the
+        // is a `@ModelActor` (the `ChipWalker` shape, never the
         // main context off main) and hands back plain values.
         guard let candidates = await ArticleScout.scan(window: window) else { return report }
         let pending = candidates.filter { (attempts[$0.ref] ?? 0) < maxAttempts }
@@ -413,7 +413,7 @@ actor ArticleScout {
                 // while disagreeing about when.
                 //
                 // The SOURCE travels with the row, read here while it is
-                // certainly live (prd §645 pass 5 item 4): it names the service
+                // certainly live: it names the service
                 // on the receipts screen, and a reach to somebody's saved page
                 // filed under a bridge they never connected is a WRONG
                 // DISCLOSURE.

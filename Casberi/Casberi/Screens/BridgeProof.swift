@@ -2,13 +2,13 @@ import SwiftUI
 
 /// What a bridge says happened.
 ///
-/// **THE FILE IS THIS TYPE ALONE SINCE §639 (2026-09-06).** It was
+/// **THE FILE IS THIS TYPE ALONE SINCE 2026-09-06.** It was
 /// `BridgeSetupPage.swift`, and it held the chassis of that name plus this
 /// enum. Every screen is an `AccountPage` now, so the chassis is deleted
 /// rather than left as a second way to build a page nobody builds — along with
 /// `BridgeSetupHeader`, `BridgeConnectedState`, `BridgeConnectionSheet`,
 /// `RoomDoor` and `RecentThingsSection`, whose jobs the chassis does. What
-/// they were FOR is recorded in §608/§639 and guarded by
+/// they were FOR is guarded by
 /// `setup-anatomy-audit.py`'s check A, which fails the build if any of those
 /// names comes back onto a page.
 ///
@@ -20,7 +20,7 @@ import SwiftUI
 /// directions.
 ///
 /// **The Bool was the dangerous half, and it had already shipped wrong.**
-/// §252 found five screens passing a hardcoded `resultIsError: false` while
+/// Five screens were found passing a hardcoded `resultIsError: false` while
 /// assigning real failures ("Couldn't reach the chain…") into the same
 /// variable — so a network failure arrived in confirm green, wearing the
 /// count-up animation, with no shake and no failure haptic. Each was fixed by
@@ -47,7 +47,7 @@ enum BridgeProof: Equatable {
     case landed(Int, noun: String? = nil)
     /// The handshake worked, before anything has synced. `detail` names what
     /// it connected TO when the bridge really holds that fact — never a guess
-    /// (the identity rule `BridgeConnectedState` carried before §639: never
+    /// (the identity rule `BridgeConnectedState` carried before the account page: never
     /// a name we would guess).
     case connected(String? = nil)
     /// A line this bridge composes ITSELF, because the outcome really is

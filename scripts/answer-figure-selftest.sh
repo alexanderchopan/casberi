@@ -58,7 +58,7 @@
 #
 # WHAT IT CANNOT SEE: whether `GenSourceMix`/`GenBars` still RENDER what these
 # lines describe (that is the renderer's own grammar, and `SourceMix` had no
-# emitter at all between §386g and this pass), and whether the figure is the one
+# emitter at all between the named-sections pass and this pass), and whether the figure is the one
 # a person would want — only that it is true of the rows it was drawn from.
 #
 # Pure, local, deterministic — no build, no network, no simulator. Exit non-zero
@@ -328,7 +328,7 @@ extension Array where Element == Thing {
     grab(thing, "static func isImportReceipt"),
     "}\n",
     # The dial, shipped. Its mark arithmetic has been covered by
-    # `agent-panel-selftest` since §339 and is NOT re-tested here — what this
+    # `agent-panel-selftest` since every room got furnished and is NOT re-tested here — what this
     # needs is the real FLOOR and the real placement, so the ladder's assertions
     # are about a clock the renderer would actually draw.
     "enum AgentPanel {",

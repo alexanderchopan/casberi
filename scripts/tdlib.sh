@@ -22,8 +22,7 @@ set -euo pipefail
 
 TDLIB_COMMIT=4c6377aa7386c39217878a9a56d581922ad37ca4
 # Built for SIZE, not speed: -Os took the iPhone binary from 34.6 MB to
-# 28.4 MB installed and the download from 11.5 MB to 9.4 MB (measured, prd
-# §1575), and a library that reads chats a few times an hour never notices.
+# 28.4 MB installed and the download from 11.5 MB to 9.4 MB (measured), and a library that reads chats a few times an hour never notices.
 # Part of the cache key, so a change of flavour never reuses old slices.
 BUILD_TYPE=MinSizeRel
 # Upstream's own OpenSSL recipe pin (td/example/ios/build-openssl.sh).

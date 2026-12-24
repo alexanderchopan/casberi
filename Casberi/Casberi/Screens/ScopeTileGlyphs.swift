@@ -10,7 +10,7 @@ import Foundation
 /// Each chosen by the user from three rendered options (2026-09-15).
 /// `person.2` is also the People seat's glyph inside Life; kept on purpose.
 enum ScopeTileGlyph {
-    /// Bars since prd §1252 (user: "the 'home' on wallet and 'markets' icons
+    /// Bars now (user: "the 'home' on wallet and 'markets' icons
     /// are basically the same. make home be bar chart"); it was the rising
     /// line Markets' own glyph also draws.
     static let home        = "chart.bar"
@@ -50,7 +50,7 @@ enum ScopeTileGlyph {
     /// for frames. We need a different icon for apps there"*).
     ///
     /// It wore `frames` for a month. A framed transaction and an app that
-    /// holds a wallet for you are two meanings, and §815's rule reads both
+    /// holds a wallet for you are two meanings, and the one-glyph rule reads both
     /// ways: one meaning is one glyph, so two meanings may not share one.
     ///
     /// A 2x2 grid of squares, the one affordance that says "apps" without
@@ -61,7 +61,7 @@ enum ScopeTileGlyph {
     /// `CategoryFold.glyph(for:)`'s fallback is never drawn
     /// (`category-fold-selftest.sh`).
     static let apps        = "square.grid.2x2"
-    /// Every room's All, a stack since prd §1169 (user: "do we
+    /// Every room's All, a stack now (user: "do we
     /// have 'All' elsewhere in the app b/c it needs to be same icon"): the
     /// inbox tray it wore is Today's alone now.
     static let all         = "square.stack"
@@ -96,7 +96,7 @@ enum ScopeTileGlyph {
     /// is still ahead. NOT the bare `calendar`, which is the dock's Life glyph
     /// and the event kind's: one glyph carries one meaning.
     static let comingUp     = "calendar.badge.clock"
-    /// Subscriptions (a tile again since §1111): two arrows
+    /// Subscriptions (a tile again): two arrows
     /// chasing each other, what comes round again. The Wallet's and Day's
     /// tiles share it, because they are one idea in two rooms.
     static let subscriptions = "arrow.triangle.2.circlepath"

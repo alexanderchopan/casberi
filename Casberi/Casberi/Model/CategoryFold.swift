@@ -30,16 +30,16 @@ import Foundation
 ///
 /// **What this does NOT do.** It does not decide what a category chip's ROOM
 /// looks like once you're inside it — every folded category with ≥2 present
-/// members gets the generic `CategoryVenueSwitcher` (the §351 follow-up,
+/// members gets the generic `CategoryVenueSwitcher` (a follow-up,
 /// "each category should have a switcher"; this doc once said only Markets
 /// had one, which cost a session a wrong answer), and anything beyond that
 /// is the room's own business. It does not touch Wallet's own room content:
-/// §354 ruled Wallet behaves like every other category, its one divergence
+/// It was ruled that Wallet behaves like every other category, its one divergence
 /// being the landing anchor below.
 enum CategoryFold {
     /// How many members must be PRESENT before a category's own venue
     /// SWITCHER draws (`CategoryVenueSwitcher`, wired generically in
-    /// `FeedScreen.categorySwitcher` — prd §351, "each category should have a
+    /// `FeedScreen.categorySwitcher` — "each category should have a
     /// switcher"). A different question from whether the CHIP folds, which has
     /// no floor at all.
     ///
@@ -59,7 +59,7 @@ enum CategoryFold {
     /// on the shell rather than the screen.
     ///
     /// (`MarketsRoom.switcherFloor` aliased this until the Markets category was
-    /// deleted, 2026-09-06, prd §638.)
+    /// deleted, 2026-09-06.)
     static let switcherFloor = 1
 
     /// Every catalog category's members, resolved once — `static let`, not a
@@ -102,12 +102,12 @@ enum CategoryFold {
     /// for "render this as a word chip, not a source icon."
     static func isCategory(_ label: String) -> Bool { memberCache[label] != nil }
 
-    /// The SF Symbol a category chip wears above its word (prd §662,
+    /// The SF Symbol a category chip wears above its word (added
     /// 2026-09-09, user: "with long words like 'shopping' a user has to scroll
     /// further… icons with the words under them"). A category has no brand to
     /// wear, so these are the system's own glyphs, each chosen by the
     /// user from three rendered options against the alternatives:
-    /// `dollarsign` for the Wallet since prd §1063 (it was `creditcard.fill`,
+    /// `dollarsign` for the Wallet now (it was `creditcard.fill`,
     /// chosen over the dollar sign because the room holds EVM, Solana and
     /// Bitcoin, until Apple Wallet's card and the category's sat side by side
     /// in the tray);
@@ -144,7 +144,7 @@ enum CategoryFold {
         "Agents":   "terminal",
         "Media":    "play.circle",
         "Social":   "bubble.left.and.bubble.right",
-        // "All" is a tile since prd §767: the inbox, since the room is
+        // "All" is a tile now: the inbox, since the room is
         // every account's newest in one place.
         "All":      "tray.full",
     ]
@@ -295,7 +295,7 @@ enum CategoryFold {
     private static let anchors: [String: String] = [walletCategory: walletRoom]
 
     /// The Wallet category's name, and the balance room inside it — the two
-    /// strings §354's anchor and §356's face rail both key on, spelled once so
+    /// strings the Wallet anchor and the face rail both key on, spelled once so
     /// a catalog rename breaks a build rather than silently switching the
     /// anchor off and the rail out.
     static let walletCategory = "Wallet"
@@ -305,7 +305,7 @@ enum CategoryFold {
     /// the CloudKit rows all key on. It happens to equal `walletCategory`
     /// today, and the pair is spelled separately anyway: they are a category
     /// and a seat, they are only accidentally the same word, and that
-    /// coincidence is exactly what §356's "Wallets" display label exists to
+    /// coincidence is exactly what the "Wallets" display label exists to
     /// hide from the reader — never from the data.
     static let walletRoom = "Wallet"
 

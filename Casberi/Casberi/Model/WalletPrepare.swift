@@ -99,7 +99,7 @@ enum WalletPrepare {
 
     /// The two steps that fail because a host did not answer, not because
     /// the grant is gone: a caller holding an earlier answer stands on it
-    /// (prd §825's rule, applied to grants).
+    /// (the last-reading rule, applied to grants).
     static let receiptUnreadable = "receipt unreadable"
     static let stateUnreadable = "state unreadable"
     static func couldNotLook(_ step: String) -> Bool {

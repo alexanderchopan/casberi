@@ -10,7 +10,7 @@ import UIKit
 /// the other end sees. So it is drawn on the ink sheet (the solid black
 /// sheets are the identity, not the theme of the day), it carries the thing's
 /// own words and never a model's, and it draws no figure a reader
-/// could act on — no balance, no address (§83 applied outward).
+/// could act on — no balance, no address (the honesty rule applied outward).
 ///
 /// `Model` is pure and built once on the main actor from a live `Thing`;
 /// the pictures are fetched after, off it; `render` turns the finished model
@@ -144,8 +144,8 @@ enum ShareCard {
                      symbol: BridgeIcon.noteSymbol(for: thing))
     }
 
-    /// A kept voice note's length (§987.1), off its stored span; nil for
-    /// anything else, a sealed note included (its `audio` is a box, §982.6).
+    /// A kept voice note's length, off its stored span; nil for
+    /// anything else, a sealed note included (its `audio` is a box).
     static func voiceLength(_ thing: Thing) -> String? {
         guard isVoice(thing) else { return nil }
         return VoiceLength.seconds(from: thing.capturedAt, to: thing.endAt).map { VoiceLength.label($0) }

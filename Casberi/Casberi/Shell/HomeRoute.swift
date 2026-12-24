@@ -37,8 +37,8 @@ final class HomeRoute {
             return false
         }
         /// APPS: one list of every app, connected or not, with
-        /// the Added filter. §1050g folded Settings into it for four days;
-        /// §1111 gave Settings its own door back.
+        /// the Added filter. One change folded Settings into it for four days;
+        /// A later one gave Settings its own door back.
         ///
         /// `.apps` and `.casberi` are DOORS, never pushed since
         /// `present` and `toggle` land them as places in You
@@ -46,7 +46,7 @@ final class HomeRoute {
         case apps
         /// SETTINGS: Casberi's own (theme, iCloud sync, the Data tray, What
         /// this app reaches, Diagnostics), the tray's Settings door and
-        /// `casberi://settings` (again since §1111).
+        /// `casberi://settings` (again).
         case casberi
         /// SETTINGS' OWN PAGE on the Mac: Settings are the last
         /// card of the Wallet's Account page everywhere else, and the
@@ -69,7 +69,7 @@ final class HomeRoute {
         case project(String)
         /// Walletbeat's full directory.
         ///
-        /// Its own node so the ROOM can reach it in one push. §234 already ruled that a
+        /// Its own node so the ROOM can reach it in one push. An earlier ruling already said that a
         /// browse belongs at the head of the room and "never by a setup screen —
         /// connecting an exchange is not browsing it"; this screen was reachable only
         /// through the connect screen, so reading the directory meant a trip into the
@@ -77,7 +77,7 @@ final class HomeRoute {
         /// naming step rather than a browse.
         case walletbeatDirectory
         /// L2BEAT's full directory — its own node for the same reason
-        /// Walletbeat's has one: §234's ruling that a browse belongs at the head of the
+        /// Walletbeat's has one: the ruling that a browse belongs at the head of the
         /// room, never behind the setup screen.
         case l2beatDirectory
         /// The address book — everyone you have dealt with.
@@ -106,7 +106,7 @@ final class HomeRoute {
         /// its notice verbatim, by its section's name in `Licenses.md`.
         case license(String)
     }
-    /// The pushed stack — the Mac's only, since prd §1132: on the phone and
+    /// The pushed stack — the Mac's only: on the phone and
     /// the iPad nothing pushes, and every step `place` takes rises in `sheet`.
     /// Emptying it means "back to the room", so it closes the sheet too: the
     /// fifteen doors that end by writing `path = []` (a landing after a
@@ -163,8 +163,8 @@ final class HomeRoute {
         }
     }
 
-    /// **PAGES, NOT SHEETS, ON THE PHONE (retiring §1132 and
-    /// §1208m there, user: "settings opens up in a sheet within a sheet …
+    /// **PAGES, NOT SHEETS, ON THE PHONE (retiring two earlier
+    /// rulings there, user: "settings opens up in a sheet within a sheet …
     /// its all very confusing where you are").** A place lands as a page
     /// under the band and a step deeper pushes on the pager's stack, as the
     /// Mac does; the title says where you are and its grey word goes back.
@@ -179,7 +179,7 @@ final class HomeRoute {
 
     static func place(_ door: Node) -> HomeScope.Place? {
         switch door {
-        // The catalogue is no place since prd §1136 (Apps left You's tiles):
+        // The catalogue is no place (Apps left You's tiles):
         // it rises as a sheet over Settings, so a swipe down is the way back
         // (user: "there is no way to get back").
         case .casberi: .settings
@@ -201,7 +201,7 @@ final class HomeRoute {
     var accountsSplit = false
 
     /// True while pushes land in the Accounts pane rather than on `path`.
-    /// Library (`.settings` since §1321; it was Apps) hosts the pane's pushes.
+    /// Library (`.settings`; it was Apps) hosts the pane's pushes.
     var paneHostsPushes: Bool { accountsSplit && path.isEmpty && sheet == nil && shownPlace == .settings }
 
     /// The frame the person is actually looking at: the pane's top while it
@@ -258,8 +258,8 @@ final class HomeRoute {
     /// top of one already there.
 
     ///
-    /// A You place (Apps, Addresses, Settings) lands in place instead (prd
-    /// §1129): the stack empties and the shell cuts to it.
+    /// A You place (Apps, Addresses, Settings) lands in place instead:
+    /// the stack empties and the shell cuts to it.
     @MainActor func present(_ door: Node) {
         // **THE CATALOGUE IS SOURCES › APPS (user: "user needs to
         // land on sources / apps").** The Apps screen was a second list of the
@@ -288,13 +288,13 @@ final class HomeRoute {
 
     /// The avatar's own door: press it once to land on `door`, press it again
     /// to leave (user, 2026-09-12 — "if you press your avatar again it closes
-    /// that screen"). The door was Settings then and is Accounts since §796.
+    /// that screen"). The door was Settings then and is Accounts now.
     ///
     /// The face is the one seat that survives INTO the screen it opens (it is
     /// hosted on `RootShell`'s layer, above the stack — see `DockDoors`), so
     /// while that screen is up the control is still under the thumb and the only
     /// honest reading of a second press is "put it back". A door that stays
-    /// lit and does nothing is the dead control §83 forbids.
+    /// lit and does nothing is the dead control the honesty rule forbids.
     ///
     /// Pops ONE frame rather than clearing the stack, so a door opened over
     /// something (Apps → Settings) returns to what was underneath — `present`
@@ -347,14 +347,13 @@ final class HomeRoute {
         place(node)
     }
 
-    /// The connect FORM, raised over whatever the person was looking at (prd
-    /// §218, 2026-07-25). Mounted once, on `MainSurface`'s stack, so a Connect
+    /// The connect FORM, raised over whatever the person was looking at (2026-07-25). Mounted once, on `MainSurface`'s stack, so a Connect
     /// tapped on a catalog tile, a peek preview, the Discover deck or a product
     /// page all behave identically — and so the form itself is never a second
     /// copy of anything: it's the bridge's own setup screen, rendered by the
     /// same `BridgeDestinationView` the pushed route uses.
     ///
-    /// Since prd §1132 it is the one sheet rooted at `.connect`; this reads
+    /// It is now the one sheet rooted at `.connect`; this reads
     /// and writes that root so the form's callers keep their word.
     var connectForm: BridgeRouter.Destination? {
         get { if case .connect(let dest)? = sheet { dest } else { nil } }
@@ -420,7 +419,7 @@ final class HomeRoute {
     /// Feed"), which would otherwise move the world under a sheet still
     /// sitting on top of it.
     @MainActor func closeConnectForm() {
-        // Whatever is raised, since §1132 made every account page a sheet:
+        // Whatever is raised, since every account page became a sheet:
         // the screen calling this is about to move the world behind it.
         closeSheet()
     }

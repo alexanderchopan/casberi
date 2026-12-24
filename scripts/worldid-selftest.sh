@@ -193,7 +193,7 @@ grep -q 'WorldID.verifiedUntilSeconds(from: returned) ?? WorldID.unreadableSecon
 
 # 2. ABSENCE DRAWS NOTHING. The card switches all four cases and the two
 #    silent ones must stay silent. (The person room's line went with the
-#    Farcaster seat's verified addresses, prd §1110.)
+#    Farcaster seat's verified addresses.)
 grep -q 'case .absent, .unknown:' "$TMP/card.stripped" \
   || { echo "✗ the address card no longer answers .absent/.unknown together — absence must draw nothing"; exit 1; }
 grep -A 1 'case .absent, .unknown:' "$TMP/card.stripped" | grep -q 'EmptyView()' \
@@ -208,12 +208,12 @@ fi
 # 3. THE READ IS BOUGHT BY AN INTENT, never by a row. `fill` may be reached
 #    from a card task, and from nowhere that scrolls.
 callers=$(grep -rn "WorldIDSource.shared" --include="*.swift" Casberi/Casberi | grep -v "Model/WorldIDSource.swift" | wc -l | tr -d ' ')
-# Eight since prd §918: the Addresses card reads the wallets on its OWN open
+# Eight now: the Addresses card reads the wallets on its OWN open
 # (`.task`, bounded to three), which is exactly the rule — a card opening
-# buys the read. Six since §1110 took the person room's two. A seventh caller
+# buys the read. Six since the Farcaster removal took the person room's two. A seventh caller
 # is a row scrolling past until proven otherwise.
 [[ "$callers" -le 6 ]] \
-  || { echo "✗ $callers callers of WorldIDSource — a read is bought by opening a card or a room, never by a row scrolling past (AddressNames' rule; 6 since §1110)"; exit 1; }
+  || { echo "✗ $callers callers of WorldIDSource — a read is bought by opening a card or a room, never by a row scrolling past (AddressNames' rule; 6 since the Farcaster removal)"; exit 1; }
 
 # 4. THE HOST IS DISCLOSED, and under its own service. It is a `g.alchemy.com`
 #    subdomain, so the receipts screen would file it under the Wallet bridge —
@@ -242,26 +242,26 @@ grep -q 'service: "World ID"' "$TMP/source.stripped" \
   || { echo "✗ the read no longer names itself to NetworkLedger — the receipts screen would attribute it to the Wallet bridge"; exit 1; }
 
 # 5. WORLD CHAIN IS ON BY DEFAULT, because it was measured (which
-#    amends §785's off-until-measured guard rather than deleting it). On means
+#    amends the off-until-measured guard rather than deleting it). On means
 #    three things together, and each alone ships a quiet hole: in the default
 #    set (fresh installs), in the seed list (every install that chose its
 #    chains before today — `seeded`'s own doc), and mapped in Zerion (which is
 #    what makes it free: one request per wallet already carries every mapped
-#    chain). §826 corrected the parenthesis this comment used to carry — an
+#    chain). A later change corrected the parenthesis this comment used to carry — an
 #    UNMAPPED chain was not merely "an Alchemy chain per wallet", it could not
 #    be read AT ALL while Zerion answered, which is why Robinhood was off,
 #    invisible, and wearing a dead toggle. `wallet-total-audit.py` owns that
 #    rule for the unmapped chains; this check stays World Chain's.
 grep -q '("worldchain-mainnet", "World Chain")' "$CHAINS" \
   || { echo "✗ World Chain is not in the wallet's chain picker"; exit 1; }
-# The WHOLE array, not a fixed window: this was `grep -A 4`, and §826 added a
+# The WHOLE array, not a fixed window: this was `grep -A 4`, and a later change added a
 # tenth chain that pushed `worldchain-mainnet` onto the last line the window
 # still reached. It passed on luck, and the next chain would have failed a
 # check about World Chain for a reason that had nothing to do with it.
 defaults=$(sed -n '/defaultNetworkIDs = \[/,/\]/p' "$CHAINS")
 echo "$defaults" | grep -q 'worldchain-mainnet' \
   || { echo "✗ World Chain is not ON by default"; exit 1; }
-# GENERATION-AGNOSTIC (prd §827a bumped every seed key to .v2, and the next
+# GENERATION-AGNOSTIC (a later change bumped every seed key to .v2, and the next
 # repair will bump them again) — this check is about the ROW existing, never
 # about which generation it names.
 grep -qE '\("worldchain-mainnet", *"wallet\.chains\.worldchainSeeded\.v[0-9]+"\)' "$CHAINS" \

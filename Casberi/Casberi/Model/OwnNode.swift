@@ -14,8 +14,8 @@ import Foundation
 /// Pure (Foundation): the address rule, the check's verdict and its words,
 /// held by `own-node-selftest.sh`. The store and the requests are the app's.
 enum OwnNode {
-    /// What is kept: each network's checked address. **No switch (prd
-    /// §1833):** a network with an address reads from it, one without reads
+    /// What is kept: each network's checked address. **No switch:**
+    /// a network with an address reads from it, one without reads
     /// the public nodes. A setting kept with the old switch OFF forgets its
     /// addresses on decode, so turning it off still means off.
     struct Settings: Codable, Equatable, Sendable {

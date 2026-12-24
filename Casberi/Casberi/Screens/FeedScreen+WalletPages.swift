@@ -24,7 +24,7 @@ extension FeedScreen {
     /// height: a Feed section and a Wallet door are one anatomy, and Home
     /// scans as a list of names and numbers. What a door's line said (a count
     /// by kind, a state) is the page's; the state Home must show rides the
-    /// figure's ink (`figureTone`, §1004: a status takes the ink), or a short
+    /// figure's ink (`figureTone`, a status takes the ink), or a short
     /// `word` at the row rung in its ink where there is no figure ("No
     /// recovery key", amber — the way Apple trails "Off"). `act` replaces
     /// opening the page (a verb row: Create an account, Follow a wallet,
@@ -229,7 +229,7 @@ extension FeedScreen {
         let needs = walletNeedsCount(upcoming: upcoming)
         let counts = walletSecurityCounts
         let permissions = counts.delegations + counts.approvals + (walletShowsAztecGrants ? AztecGrantsStore.shared.grants.count : 0)
-        // One account with nothing on Home (prd §1492's quiet state).
+        // One account with nothing on Home (the quiet state).
         let quiet = !onAll && !walletOnFollowing && !(yours != nil && yoursPicked)
             && needs == 0 && permissions == 0 && counts.flagged == 0
         // The walk's close re-reads the pending mark below.
@@ -284,9 +284,8 @@ extension FeedScreen {
                            word: bridges.bridges.first { seat.owns($0.name) }?.statusLine,
                            act: { openAppPage(seat.name) })
             }
-            // **NEEDS YOU STANDS AT 0 (prd §1618 item 1 on an app, §1729
-            // everywhere, user: "Yes, build A").** A COUNT IS WHITE (prd
-            // §1737, user: "we can just make them all white. b/c it is really
+            // **NEEDS YOU STANDS AT 0 (on an app first, then
+            // everywhere, user: "Yes, build A").** A COUNT IS WHITE (user: "we can just make them all white. b/c it is really
             // subjective isn't it?"): pink, amber and red stood on three doors
             // in a row and which count earned which was a judgement. The door
             // says what it counts; none is grey.
@@ -312,7 +311,7 @@ extension FeedScreen {
                 // Every threat is red on its own row; the door's
                 // count is white. The count is what you have
                 // not seen yet, and none left says so. No threat
-                // found, and the word says whether Nymis has looked (§1729
+                // found, and the word says whether Nymis has looked (Needs you ruling,
                 // item 2): "Unscanned" while an account in scope has never
                 // been read, "None" once every one has.
                 let unseen = walletLive.flagged.live.filter { !ThreatsSeen.shared.contains($0.id) }.count
@@ -324,13 +323,12 @@ extension FeedScreen {
                 walletDoor(.threats, figure: unseen > 0 ? "\(unseen)" : nil,
                            figureTone: DS.textPrimary, word: word)
             }
-            // §1492's quiet state ("Nothing needs you on Railgun") is deleted:
+            // The quiet state ("Nothing needs you on Railgun") is deleted:
             // the doors standing at 0 and None say it, and an app
             // picked draws its account and Needs you instead.
           }
         }
-        // **AN APP PICKED WITH NOTHING ON HOME OPENS ON ITS ACTIVITY (prd
-        // §1615 item 6, user: "yes", reversing §1492's "never jumps").** Ten Wallet
+        // **AN APP PICKED WITH NOTHING ON HOME OPENS ON ITS ACTIVITY (user: "yes", reversing the earlier "never jumps").** Ten Wallet
         // apps opened on "Nothing needs you on Peer" with their rows a tap
         // away. Once per pick, so the Home tile still stands on Home.
         .task(id: chrome.walletScope) {
@@ -379,7 +377,7 @@ extension FeedScreen {
 
     /// **HOME'S SIX CARDS, A–Z.** Account, Activity,
     /// Apps, Risks, Spending, Watchlist: each a button onto its place, its
-    /// state on its top edge. Activity is a card since §1809; Permissions
+    /// state on its top edge. Activity is a card now; Permissions
     /// is inside Risks.
     @ViewBuilder
     func walletHomeCards(yours: String?, walkClosed: Int, onAll: Bool, yoursPicked: Bool,
@@ -407,8 +405,8 @@ extension FeedScreen {
                   spacing: DSHomeCardMetrics.gap) {
             DSHomeCard(glyph: WalletSection.yourAccount.glyph,
                        name: WalletSection.yourAccount.label,
-                       // With nothing wanted the card says whose it is (prd
-                       // §1818): the one card whose corner stood empty.
+                       // With nothing wanted the card says whose it is:
+                       // the one card whose corner stood empty.
                        figure: yours == nil ? String(localized: "Create")
                            : pending ? String(localized: "Finish setup")
                            : yourAccountWants ?? yours.map { AddressTail.short($0) },
@@ -455,7 +453,7 @@ extension FeedScreen {
                 chrome.walletSection = .threats
             }
             // **SPENDING IS A CARD (user: "yes" to a card for
-            // iPad and Mac).** Its page had no door since §1807: the
+            // iPad and Mac).** Its page had no door: the
             // window's total, or nothing until read; Hide balances masks it.
             DSHomeCard(glyph: WalletSection.spending.glyph, name: WalletSection.spending.label,
                        figure: spent ? (mask ?? AppleWalletRoom.money(spending.page.total, "USD")) : nil,
@@ -1025,7 +1023,7 @@ extension FeedScreen {
         // The co-signer's own approvals, one door to the record.
         walletCoSignerSection
         walletAztecGrantsSection
-        // What can move a Safe of yours with nobody signing (prd §1786,
+        // What can move a Safe of yours with nobody signing (moved here
         // from Account's page): on All, or with your account picked.
         if let account = YourAccountDemo.shownAddress,
            chrome.walletScope == nil || WalletWatch.sameAddress(chrome.walletScope ?? "", account) {
@@ -1059,7 +1057,7 @@ extension FeedScreen {
             // The skeleton stands only until the first read (it stood
             // forever over a window with no sends).
             if reading.page.fees.isEmpty && !reading.read { walletTypingSection }
-            // **NO SENDS IS ONE BUBBLE (2026-12-15, over §769 here):** "No
+            // **NO SENDS IS ONE BUBBLE (2026-12-15, over the earlier rule here):** "No
             // sends yet" is the figure. Grey rows under a list's name read as
             // a page still loading, and no list is coming this month.
             if !reading.page.fees.isEmpty {

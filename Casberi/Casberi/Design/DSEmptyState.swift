@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// **A PLACE WITH NOTHING IN IT SAYS WHAT IT WOULD HOLD (drawn
-/// once by §715, 2026-09-13; redrawn as skeletons by §769 and §771).**
+/// once, 2026-09-13; redrawn as skeletons since).**
 ///
 /// Two forms, and both draw what would fill the place, empty:
 ///
@@ -14,9 +14,9 @@ import SwiftUI
 ///   for its callers and draws nothing.
 ///
 /// `words` is what VoiceOver reads — the drawing already shows what the
-/// place holds, and a paragraph over it was the weak state §769 replaced.
+/// place holds, and a paragraph over it was the weak state the skeletons replaced.
 /// `note` is the one exception, and it is for a fact the drawing cannot say
-/// and the person needs to act on or not be misled by (§748's honesty and
+/// and the person needs to act on or not be misled by (honesty and
 /// fix-it lines): "One match under Layer 3", "Solana can't be read yet".
 ///
 /// Static, always: no shimmer, because a moving skeleton means "loading" and

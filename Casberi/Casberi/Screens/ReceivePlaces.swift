@@ -7,7 +7,7 @@ import SwiftUI
 /// (`homeFace`, 2026-12-23); on Receive's page, which a few doors still
 /// open, two pockets of cards (`pockets`).
 ///
-/// **RECEIVE IS EVERY PLACE, IN ONE STACK (amending §1929).** Each
+/// **RECEIVE IS EVERY PLACE, IN ONE STACK (amending Move's Receive).** Each
 /// is its name, what it takes or who can pay it, and Copy; a tap opens its
 /// labelled lines (`ReceiveWords.facts`), and Privacy Pools carries its
 /// Status lines there.

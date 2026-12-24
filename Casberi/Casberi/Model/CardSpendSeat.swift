@@ -4,7 +4,7 @@ import SwiftData
 /// WHICH ROWS IN AN ONCHAIN CARD'S ROOM ARE SPENDS (2026-09-21).
 ///
 /// Three seats read a card that settles on a public chain — MetaMask Card,
-/// ether.fi Cash, Plasma One (Gnosis Pay too, until prd §1318) — and all
+/// ether.fi Cash, Plasma One (Gnosis Pay too, until it was removed) — and all
 /// three draw one head (`CardSpendRoom`). That head sums money, counts what it could not price, and refuses a
 /// comparison it has not observed. Every one of those judgements is only as
 /// honest as the set of rows handed to it, so the set is decided HERE, once,

@@ -1,7 +1,7 @@
 import Foundation
 
-/// **YOUR ACCOUNT'S SWAP, STRAIGHT TO THE EXCHANGES (§1542;
-/// replacing §1440's Relay).** No middleman: the phone asks every pool it
+/// **YOUR ACCOUNT'S SWAP, STRAIGHT TO THE EXCHANGES (
+/// replacing Relay).** No middleman: the phone asks every pool it
 /// knows on the network itself — Uniswap v3 on Base, Ethereum and Robinhood
 /// Chain; Uniswap v4 on Ethereum; Aerodrome's Slipstream and v2 pools
 /// on Base; Sushi on Robinhood — through the account's
@@ -212,8 +212,8 @@ enum YourAccountSwap {
     ///
     /// Uniswap v4 from the same page ("v4 Ethereum deployments": PoolManager
     /// 0x00000000…4444c5dc, V4Quoter 0x52f0e24d…, UniversalRouter
-    /// 0x66a9893c…), each one's `poolManager()` read on chain 2026-11-02 (prd
-    /// §1678). Its pools are keys, not a factory's: the four standard tiers
+    /// 0x66a9893c…), each one's `poolManager()` read on chain 2026-11-02.
+    /// Its pools are keys, not a factory's: the four standard tiers
     /// with no hook, and the pools measured where v3 is thin — AZTEC/ETH
     /// 0.05% (hook 0xd53006d1…, beforeInitialize and beforeSwap only, so it
     /// can gate a swap and never change one; ~$12M against v3's $7K 1% pool,
@@ -1107,7 +1107,7 @@ enum YourAccountSwap {
 
     /// Every swap's approvals, once per token and spender for the sum: an
     /// `approve` replaces an allowance, so two would leave the first swap
-    /// short (the rule §1436 set for CoW, kept).
+    /// short (the rule set for CoW, kept).
     static func approvalCalls(_ approvals: [(token: String, spender: String, amount: String)]) -> [YourAccount.Call]? {
         var order: [String] = []
         var sums: [String: (token: String, spender: String, amount: String)] = [:]

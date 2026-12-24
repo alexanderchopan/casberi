@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What a private move costs, in dollars and its parts (Railgun's
-/// `RailgunMove.Cost` of §1728 item 6, one shape for both private balances).
+/// `RailgunMove.Cost`, one shape for both private balances).
 struct PrivateCost: Equatable {
     struct Part: Equatable, Hashable { let words: String; let figure: String; var brand: String? }
     let usd: Double
@@ -14,8 +14,8 @@ struct PrivateCost: Equatable {
     }
 }
 
-/// **COST IS A ROW (retiring §1700y's line that unfolded and
-/// §1754's door on the fee; user: "these detail menus on all our move
+/// **COST IS A ROW (retiring the line that unfolded and
+/// the door on the fee; user: "these detail menus on all our move
 /// actions are sloppy. they are hard to access and janky").** Under a
 /// sentence's choices, in their shape: the name grey, the figure at their
 /// size, and a door's chevron, because it opens a list in the page and
@@ -71,7 +71,7 @@ struct MoveCostList<Rows: View>: View {
     }
 }
 
-/// **A PRIVATE SENTENCE'S ROWS, WITH ITS COST (amended by §2065;
+/// **A PRIVATE SENTENCE'S ROWS, WITH ITS COST (amended later;
 /// user, 2026-12-04: "why does send put its cost data behind a chevron?").**
 /// The page's own rows, then the total, then what it is made of, each a row:
 /// the receipt has the room, so nothing opens.
@@ -104,7 +104,7 @@ struct MoveCostRows<Rows: View>: View {
     }
 }
 
-/// **THE FOOT'S ONE THING (amended by §1876).** A private
+/// **THE FOOT'S ONE THING (amended later).** A private
 /// move's foot holds one thing at a time over its act: what the move buys
 /// you while it is ready ("Private in about an hour"), the steps while it
 /// works and after (`PrivateStepRows`), or the warming row while the
@@ -132,8 +132,8 @@ struct PrivateCostNote: View {
 }
 
 /// "Getting your private balance ready · 12 s": the foot while a private
-/// balance is read, real seconds with a spinner, never a bar (prd §1700y;
-/// Railgun's §1728 words).
+/// balance is read, real seconds with a spinner, never a bar (ruled;
+/// Railgun's words).
 struct PrivateWarmingRow: View {
     let since: Date
     /// The first sync on this phone: it builds what later syncs

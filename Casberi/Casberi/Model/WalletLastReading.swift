@@ -5,7 +5,7 @@ import Foundation
 /// through Tor, and a cold launch waits for Tor to connect and then
 /// for the read itself, so the Wallet stood on "Reading" for seconds over
 /// money it had shown an hour ago. The last live reading of each scope is
-/// kept here and drawn at once, stamped with when it was read (§825's "as
+/// kept here and drawn at once, stamped with when it was read (the "as
 /// of"), until the live read replaces it.
 ///
 /// Kept per scope (All, Yours, Following, one wallet, one app) and only for

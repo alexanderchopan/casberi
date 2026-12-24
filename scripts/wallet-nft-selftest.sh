@@ -13,7 +13,7 @@
 # assertion below is about the bytes the app runs.
 #
 # WHY A HARNESS. This feature exists to REDUCE what the wallet path spends
-# (§72/§124a's shelf was cut on 2026-07-19 as one of the two biggest credit
+# (The first shelf was cut on 2026-07-19 as one of the two biggest credit
 # sinks on that path), and every failure below either spends more than it
 # should or shows the wrong art — all of them rendering perfectly:
 #
@@ -136,14 +136,14 @@ ok "the shelf read honours a pick over the isSpam flag"
 
 # 4. THE PICKER NEVER HIDES AND NEVER LABELS. The user's ruling was explicit
 #    ("i'd rather let user pick which nfts to show than hide a bunch in
-#    'junk'"), and §83 forbids printing a third party's guess as a fact beside
+#    'junk'"), and the honesty rule forbids printing a third party's guess as a fact beside
 #    somebody's own collection. isSpam may reach ORDER and nothing else.
 grep -qE 'isSpam' "$TMP/card.nc" \
   && fail "the NFT rows read isSpam — the flag may only reach NFTCollectionOrder"
 grep -qE '(filter|drop).*isSpam|isSpam.*(filter|hidden)' "$PICKER" \
   && fail "the picker filters on isSpam — every collection must stay listed and pickable"
 grep -qiE '"[^"]*\b(spam|junk)\b[^"]*"' "$PICKER" \
-  && fail "the picker prints a spam/junk label — §83, that is a guess stated as a fact"
+  && fail "the picker prints a spam/junk label — that is a guess stated as a fact"
 ok "isSpam reaches order alone: nothing hidden, nothing labelled"
 
 # 5. THE DEMO REACHES NOTHING, but it does DRAW. The seeded wallet address is
@@ -182,22 +182,22 @@ ok "the demo shows the shelf and not the picker"
 
 # 6. PLACEMENT — **AMENDED FOR SCOPES, not deleted.**
 #
-#    §124a put the shelf directly under the holdings treemap because the two
+#    The shelf was once put directly under the holdings treemap because the two
 #    are one "what you hold" pair, and this guard asserted that as an ORDER in
 #    the wallet room's section list: holdings, then NFTs, then risk, then the
-#    stream. §483 replaced that list with SCOPES — the room now draws one
+#    stream. A later ruling replaced that list with SCOPES — the room now draws one
 #    scope's visual and one scope's list — so three of the four names it
 #    demanded no longer appear at all, and the guard had been failing against
 #    a structure that has not existed for several commits.
 #
-#    What §124a actually ruled survives and is STRONGER under scopes: the
+#    What was actually ruled survives and is STRONGER under scopes: the
 #    shelf and its list belong together. Adjacency was the old way to say
 #    that; sharing a scope is the new one, and unlike adjacency it cannot be
 #    broken by inserting a section between them. So the check is that the NFT
 #    drawing is what `.nfts` puts in the slot, and that the list it pairs with
 #    is drawn — the pair, rather than a position in a list that is gone.
 #    **AMENDED AGAIN.** Cards took the NFTs tile, so the pair is
-#    tokens and collections under ONE scope, Holdings — §124a's "what you hold"
+#    tokens and collections under ONE scope, Holdings — the "what you hold"
 #    pair, back where it started.
 #    **AMENDED A THIRD TIME.** Every Holdings list is behind a door
 #    now, so NFTs is a PAGE again — never a tile — opened from Holdings' NFTs
@@ -213,7 +213,7 @@ if not page or "walletNFTListSection" not in page.group(1) or "walletNFTDoorSect
 # The door is a line of Home's open holdings card (2026-12-16).
 if "{ homeOpen(.nfts) }" not in src:
     sys.exit("  ✗ Home's holdings card lost its NFTs door")
-# §2048 reversed §1480's box here: with no collection picked the page read as
+# The box here was reversed: with no collection picked the page read as
 # a map of your TOKENS over "Choose collections". The page draws no Holdings
 # box; its list starts at the top.
 if re.search(r'case \.holdings, [^:\n]*\.nfts[^:\n]*:[^}]{0,400}?holdingsBlockSection', src, re.S):
@@ -246,7 +246,7 @@ grep -q "WalletNFTStore.shared.retain" "$STORE" \
 ok "unwatching a wallet forgets its picks"
 
 # 9. NO NEW HOST. The revival reuses the Alchemy hosts the reach registry has
-#    declared since §289; a new one would need its own registry entry.
+#    already declared; a new one would need its own registry entry.
 for host in "eth-mainnet.g.alchemy.com" "base-mainnet.g.alchemy.com"; do
   grep -q "$host" "$REACH" || fail "$host is not in the reach registry"
 done
@@ -283,7 +283,7 @@ grep -q "attribution(logs:" "$TMP/userops.nc" \
   || fail "wasSentByWallet no longer delegates to attribution — there are two readings now"
 ok "who-sent-it delegates to the one receipt reading"
 
-# 13. NO DOLLAR FLOOR, ANYWHERE. §387's standing ruling, now mechanical: a
+# 13. NO DOLLAR FLOOR, ANYWHERE. The standing ruling, now mechanical: a
 #     floor is a bid on the thinnest book in this app, it moves without you, and
 #     it is a number people believe. It also fails BY CONSTRUCTION on the
 #     case this feature exists for — a collection minted an hour ago has no
@@ -291,7 +291,7 @@ ok "who-sent-it delegates to the one receipt reading"
 #     the one rule a spammer can buy past with a wash trade.
 for nc in "$TMP/origin.nc" "$TMP/shelf.nc" "$TMP/ingest.nc"; do
   grep -q "floorPrice" "$nc" \
-    && fail "a floor price reached $nc — §387 ruled it out and §481 restated why"
+    && fail "a floor price reached $nc — it was ruled out, and the reason restated"
 done
 ok "no floor price reaches the shelf, the ingest or the origin rule"
 
@@ -312,14 +312,14 @@ grep -q "safelistRequestStatus" "$TMP/shelf.nc" \
   || fail "the safelist standing is no longer parsed — verified= is silently always 0"
 ok "safelisting is a third projection of the one cached read"
 
-# 16. SAFELISTING IS ORDER-AND-EVIDENCE, NEVER A LABEL. §387 ruled that a third
+# 16. SAFELISTING IS ORDER-AND-EVIDENCE, NEVER A LABEL. The ruling is that a third
 #     party's classification may sort the picker and must never print beside
 #     somebody's own collection — "verified" states a guess as a fact exactly as
 #     loudly as "spam" does.
 grep -q "isVerified" "$TMP/picker.nc" \
-  && fail "the picker draws isVerified — §387 forbids labelling a collection with a vendor's guess"
+  && fail "the picker draws isVerified — the ruling forbids labelling a collection with a vendor's guess"
 grep -q "isVerified" "$TMP/card.nc" \
-  && fail "the shelf card draws isVerified — §387 forbids labelling a collection with a vendor's guess"
+  && fail "the shelf card draws isVerified — the ruling forbids labelling a collection with a vendor's guess"
 ok "safelisting is never drawn"
 
 echo

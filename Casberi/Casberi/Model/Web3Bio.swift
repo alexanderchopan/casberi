@@ -24,7 +24,7 @@ import Foundation
 ///     identity IS the address — a placeholder, not a name, and dropped here.
 ///   • **A reverse answer names addresses that are NOT the one asked.** For
 ///     vitalik's `0xd8da…6045` the Farcaster row carries `0x96b6…f279` and the
-///     Lens row `0xe4aa…83ff` — web3.bio's own graph joined them. §599's rule
+///     Lens row `0xe4aa…83ff` — web3.bio's own graph joined them. The verification rule
 ///     stands: a name is believed for an address only when the record's
 ///     `address` IS that address and the forward query comes back to it.
 ///     `names(_:ownedBy:)` keeps the first half; `verified(_:is:)` the second.
@@ -110,7 +110,7 @@ enum Web3Bio {
     // MARK: - Pure
 
     /// The URL for one query, or nil when the query cannot be a path segment.
-    /// A `/` in a name would turn the one query into a PATH (`§735`'s Gmail
+    /// A `/` in a name would turn the one query into a PATH (the Gmail
     /// trap), so it is refused rather than encoded.
     static func url(for query: String) -> URL? {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -178,7 +178,7 @@ enum Web3Bio {
         name.lowercased().hasSuffix(".sns") ? String(name.dropLast(4)) + ".sol" : name
     }
 
-    /// The records that name THIS address — the first half of §599. A hex
+    /// The records that name THIS address — the first half of the verification. A hex
     /// comparison folds case because EIP-55 spells one address two ways; a
     /// base58 one (Solana) never does, because there the case IS the address.
     static func names(_ records: [Record], ownedBy address: String) -> [Record] {
@@ -266,7 +266,7 @@ enum Web3Bio {
         return names(records, ownedBy: address)
     }
 
-    /// The second half of §599: the forward query for this record's own
+    /// The second half of the verification: the forward query for this record's own
     /// platform and identity comes back to the address. Fails CLOSED.
     @MainActor
     static func verified(_ record: Record, is address: String) async -> Bool {

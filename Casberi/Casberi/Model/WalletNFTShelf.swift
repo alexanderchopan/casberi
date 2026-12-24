@@ -8,7 +8,7 @@ import SwiftUI
 ///
 /// ## The cost shape, which is the whole reason this feature could come back
 ///
-/// §72/§124a's shelf was cut on 2026-07-19 in the commit whose message reads
+/// The first shelf was cut on 2026-07-19 in the commit whose message reads
 /// "Alchemy went pay-as-you-go and hit quota, so cut its two biggest credit
 /// sinks on the wallet path" — `getNFTsForOwner`, fanned per wallet × per chain
 /// on every foreground, for a strip nobody used. Two things make the revival
@@ -30,12 +30,12 @@ import SwiftUI
 /// anyone who never picks, and one narrow windowed read per wallet-room open
 /// for anyone who does.
 ///
-/// ## §216 applies and it lands on the same side as everything else here
+/// ## The refresh window applies and it lands on the same side as everything else here
 ///
 /// Both reads report a STATE — which collections you hold, and which pieces are
 /// in them — so both may be windowed. Neither is news. Contrast the keyless
 /// event sweeps inside `WalletIngest.refresh` (a Peer fill, a Privacy Pools
-/// clear), which §216 forbids windowing. Nothing in this file rides `refresh`.
+/// clear), which must never be windowed. Nothing in this file rides `refresh`.
 ///
 /// ## UNMEASURED
 ///
@@ -82,8 +82,8 @@ enum WalletNFTShelf {
     ///
     /// **Robinhood is deliberately absent**: OpenSea does not list that chain,
     /// so there is no door to open. A piece there draws as a picture with no
-    /// tap rather than a link to an OpenSea page that would 404 — §83, and the
-    /// §275 lesson specifically (a verb that looks live and lands nowhere is
+    /// tap rather than a link to an OpenSea page that would 404 — honesty, and the
+    /// dead-verb lesson specifically (a verb that looks live and lands nowhere is
     /// worse than no verb).
     ///
     /// Monad's slug came from OpenSea's OWN `/api/v2/chains` listing
@@ -316,7 +316,7 @@ enum WalletNFTShelf {
     // MARK: - The shelf's own narrow read
 
     /// One piece on the shelf. A door, not a `Thing` — nothing here lands in
-    /// the corpus, which is §72's original ruling and is why this whole file
+    /// the corpus, which is the original ruling and is why this whole file
     /// needs no CloudKit deploy and raises no SwiftData liveness question.
     struct NFTPiece: Identifiable, Sendable, Equatable {
         let contract: String
@@ -343,7 +343,7 @@ enum WalletNFTShelf {
 
     /// Alchemy caps `contractAddresses[]` at 45 per request, so a wallet with
     /// more picks than that on one chain is read in chunks rather than silently
-    /// truncated (§307's rule: a refusal is counted, never quiet).
+    /// truncated (a refusal is counted, never quiet).
     private static let contractsPerRequest = 45
 
     /// How many pieces the shelf draws per wallet. A strip, not a gallery — the
@@ -381,7 +381,7 @@ enum WalletNFTShelf {
     /// real pieces.
     ///
     /// No door (`chainPath` empty), because these are not on OpenSea or
-    /// anywhere else — a tile that opened a 404 would be the §275 dead verb in
+    /// anywhere else — a tile that opened a 404 would be the dead verb in
     /// the one place somebody is deciding whether to trust the app.
     static let demoCollections = ["Field Notes", "Long Exposure"]
 

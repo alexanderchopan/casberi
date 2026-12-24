@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE MONTHLY RECOVERY CHECK, ON SCREEN (§1515,
+/// **THE MONTHLY RECOVERY CHECK, ON SCREEN (
 /// canvas figures 12 and 13).** A row in the Wallet's Needs you when it is
 /// due, and the Recovery key page it opens: the check runs there, behind the
 /// device owner's Face ID, and says in one sentence whether the key works
@@ -122,7 +122,7 @@ struct AccountArrivedNudge: View {
 /// the sentence that says where.
 ///
 /// **A HEAD CARD AGAIN (owner, 2026-12-24, the canvas "Aligning the pages off
-/// Home": "Build them"; amends prd §1969 item 8).** The box that ruling
+/// Home": "Build them"; amends the Following-page ruling, item 8).** The box that ruling
 /// dropped was a fixed height, mostly black; this one hugs its words.
 struct RecoveryCheckFigure: View {
     let state = RecoveryCheckState.shared

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The librarian's clock (prd §67 goal ⑥) — when were you last here, and
+/// The librarian's clock (goal ⑥) — when were you last here, and
 /// what landed while you were gone. The away window FREEZES at foreground
 /// (last background → this open) so things arriving while you're present
 /// never count as "while you were away"; a gap under an hour isn't away at

@@ -29,7 +29,7 @@ struct AccountDetailSheet: View {
     @State private var exportURL: URL?
     /// The address book on its own (2026-08-29). Nil on an empty book, which
     /// is what stands the export menu down rather than offering a second file
-    /// with nothing in it (§83's dead control).
+    /// with nothing in it (a dead control).
     @State private var addressExportURL: URL?
     @State private var confirmDelete = false
     @State private var confirmDeleteAccess = false
@@ -255,7 +255,7 @@ struct AccountDetailSheet: View {
 
     /// Export, as two rows: the whole file, and the address book
     /// alone only when the book has names — a second row over an empty book
-    /// is the dead control §83 bans. It was one row opening a menu, because
+    /// is the dead control the honesty rule bans. It was one row opening a menu, because
     /// no API fires a share sheet from a closure; two `ShareLink` rows say
     /// both files without the hidden step.
     @ViewBuilder private var exportControl: some View {
@@ -289,8 +289,8 @@ struct AccountDetailSheet: View {
     private var sheetHeight: CGFloat {
         switch detail {
         // Now the one privacy home: + the two sub-page doors always ("What
-        // this app reaches" §205, "What it actually reached" §277), the ADP
-        // nudge when sync is on — two sentences since §277 — and the sync
+        // this app reaches", "What it actually reached"), the ADP
+        // nudge when sync is on — two sentences now — and the sync
         // error detail line (2026-07-27) on top of that when the mirror is
         // actually failing. DSTray clips at a fixed detent, so the tallest
         // reachable state must be sized for. Retuned for the Statement pass
@@ -334,7 +334,7 @@ struct AccountDetailSheet: View {
     ///
     /// **The constant it replaces was sized for a card that no longer exists**.
     /// 525/600 was tuned when this card held THREE switches — two
-    /// classes and quiet hours — and §770 replaced those with one switch per
+    /// classes and quiet hours — and a change replaced those with one switch per
     /// category you have an account in. `BridgeCatalog.categories` has NINE, so
     /// a well-connected account has been six switches over its budget for a
     /// week, and the row that falls off the bottom of a fixed detent is a
@@ -348,7 +348,7 @@ struct AccountDetailSheet: View {
     /// eats a control. At nine it asks for more than the screen, which iOS
     /// clamps to full height — the honest answer for a list that long.
     private var notifyHeight: CGFloat {
-        // Two switches since prd §1237, each with a line under its name.
+        // Two switches now, each with a line under its name.
         400 + (48 + DS.Space.s4)
             // The "Last sent …" clause and the taller status row under it.
             + (notifyAuthorized ? 75 : 0)
@@ -470,7 +470,7 @@ struct AccountDetailSheet: View {
             // answer never left.
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 // A FACT, so a stamp — it was a confirm-washed
-                // capsule. prd §718: "answers" named the deprecated ask. The
+                // capsule. "answers" named the deprecated ask. The
                 // app's own claim without it is the one NetworkReach makes
                 // checkable.
                 DSStamp(word: String(localized: "Private — nothing routes through Casberi"),
@@ -540,7 +540,7 @@ struct AccountDetailSheet: View {
             // there's no iCloud copy to encrypt). Points the person at the
             // one thing that upgrades their sync to true end-to-end, which
             // is theirs to enable, not ours: Advanced Data Protection.
-            // Amended prd §277: it named what ADP ADDS without ever naming
+            // Amended: it named what ADP ADDS without ever naming
             // where sync stands WITHOUT it, which let "encrypted" be read as
             // "end-to-end". The baseline goes first now — the standing rule is
             // that an end-to-end claim requires ADP, and the honest way to

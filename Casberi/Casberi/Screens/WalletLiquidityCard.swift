@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Uniswap liquidity — the wallet room's third live-state card (2026-07-30),
 /// beside `WalletLendingCard`. A SIBLING card, not a third row folded into
-/// Lending's own: prd §212's reasoning ("Aave and Morpho were never two
+/// Lending's own: the reasoning ("Aave and Morpho were never two
 /// subjects, they're two providers of one") cuts the other way here — lending
 /// asks "is it safe" (collateral/debt/health factor), a Uniswap position asks
 /// "is it working" (in range and earning, or silently idle). Different
@@ -10,7 +10,7 @@ import SwiftUI
 /// doesn't.
 ///
 /// V3 and V4 positions MERGE into this one list (user ruling 2026-07-30) —
-/// and that's §212's rule applied rather than broken: two protocol versions
+/// and that's the same rule applied rather than broken: two protocol versions
 /// of the same product are two providers of one subject, exactly like Aave
 /// and Morpho. The version survives only as a quiet `v3`/`v4` at the tail of
 /// the subline, because two positions on the same pair in different versions
@@ -19,7 +19,7 @@ import SwiftUI
 /// One row per position, never collapsed the way Aave sums collateral/debt —
 /// each position is its own pair and its own range, and summing away the
 /// range would erase the one fact that matters. That fact leads the row's
-/// line in words ("Out of range · 12 days") since prd §945, which deleted the
+/// line in words ("Out of range · 12 days"); the same change deleted the
 /// range bar drawn under an idle row.
 ///
 /// FLAT BY LAW like its neighbor — a plain VStack, no generic `Widget`/`Row`

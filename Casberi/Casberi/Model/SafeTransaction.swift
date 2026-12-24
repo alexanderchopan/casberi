@@ -425,7 +425,7 @@ enum SafeCalldata: Equatable {
     /// A batch — `multiSend`'s packed payload, WALKED (2026-09-07).
     ///
     /// **This case carried no calls until 2026-09-07, and that made the sign
-    /// block useless on the common transaction.** §238 measured a real Safe's
+    /// block useless on the common transaction.** An earlier measurement took a real Safe's
     /// last 100 transactions and found **96 were `multiSend`**, because every
     /// Safe web-app action touching more than one thing bundles that way. So
     /// the one screen where somebody authorizes money said "Casberi won't
@@ -641,7 +641,7 @@ enum SafeCalldata: Equatable {
 
     /// The most entries this decoder will walk before refusing the batch.
     ///
-    /// §238 measured **114** entries in one real batch, so the bound is not
+    /// One real batch measured **114** entries, so the bound is not
     /// theoretical and had to clear it with room. A payload claiming more than
     /// this is refused whole rather than truncated: a batch drawn as its first
     /// 512 calls, with the rest silently absent, is the fluent-wrong-summary

@@ -55,7 +55,7 @@ struct BridgeHealthAttributionTests {
     @Test func oldIdRecordsMoveAndTheNameWins() {
         clean(); defer { clean() }
         BridgeHealth.record(host: "api.stripe.com", status: 200, named: nil)
-        BridgeHealth.rename("Stripe", to: "stripe")   // as a pre-§1163 build filed it
+        BridgeHealth.rename("Stripe", to: "stripe")   // as a build from before one-name seats filed it
         BridgeHealth.adoptCatalogNames(["stripe": "Stripe"])
         #expect(BridgeHealth.record(for: "Stripe")?.lastOK != nil)
         #expect(BridgeHealth.record(for: "stripe") == nil)

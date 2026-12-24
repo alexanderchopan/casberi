@@ -13,14 +13,14 @@ import ActivityKit
 ///
 /// NO PERMISSION IS SPENT. Live Activities need no prompt — they are a Settings
 /// switch the person either left on or turned off — which is why this can run
-/// on an import without the §306 reasoning that keeps notifications rare. If
+/// on an import without the reasoning that keeps notifications rare. If
 /// they are off, `start` returns nil and every later call is a no-op.
 @MainActor
 enum ImportActivityDriver {
 
     /// Below this an import finishes before anyone could look at the lock
     /// screen, and an activity that appears and vanishes reads as a glitch.
-    /// A few hundred rows is the shape §310 was written for; a few thousand is
+    /// A few hundred rows is the shape this was written for; a few thousand is
     /// where leaving the app becomes likely.
     static let floor = 1_500
 

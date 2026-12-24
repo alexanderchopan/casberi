@@ -372,7 +372,7 @@ enum StatusAsk {
         guard words.isEmpty else { return nil }
         let things = things()
 
-        // "While I was away" (the librarian's window, prd §67 ⑥) went with
+        // "While I was away" (the librarian's window, ⑥) went with
         // the ask (2026-10-01); the All feed still marks what landed while
         // you were gone (`AppVisit`).
         if let date {
@@ -441,7 +441,7 @@ enum SemanticExpand {
 
     /// How near a neighbour must be to stand in for a query word.
     ///
-    /// MEASURED 2026-08-06 (prd §318 amendment), and the reason the sweep
+    /// MEASURED 2026-08-06 (an amendment), and the reason the sweep
     /// exists: at the original 1.0 this was the last source of "general
     /// answers", and by a wide margin — over a real corpus "roman empire"
     /// answered with a story about Ukraine and "knitting patterns" with one

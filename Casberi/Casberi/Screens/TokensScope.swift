@@ -17,8 +17,8 @@ struct TokensScope: DSTileScope {
     /// Every alert you set, and the ones that fired.
     static let alerts = TokensScope(category: "\u{1}alerts")
     /// The verb, last: find a company or coin in the index and the market,
-    /// and watch it. New since prd §1171b (Search from §1082,
-    /// Add in §1171): the one word every capsule's `plus` says, as Notes'.
+    /// and watch it. New (was Search, then
+    /// Add): the one word every capsule's `plus` says, as Notes'.
     static let new = TokensScope(category: "\u{1}new")
 
     var id: String { category ?? "\u{1}watchlist" }

@@ -14,7 +14,7 @@ import Foundation
 // COVERAGE OUTRANKS FINDINGS, EVERYWHERE. Measured across all 32 rated wallets, sixteen
 // have fewer than a quarter of their attributes judged and two have none at all. A head
 // that led with findings would say nothing about the wallet nobody has examined, which
-// reads as a clean bill of health — the §83 fake status, in the one room built to tell you
+// reads as a clean bill of health — the fake status, in the one room built to tell you
 // what is known about your own software.
 
 struct WalletbeatRoom: Equatable {
@@ -64,7 +64,7 @@ struct WalletbeatRoom: Equatable {
 	/// A wallet app this device has really connected with and does not yet watch, if
 	/// there is one. The NAME, because that is all the label needs.
 	///
-	/// §421 rules that this head NEVER NAMES A WALLET, and that ruling is untouched:
+	/// A ruling says that this head NEVER NAMES A WALLET, and that ruling is untouched:
 	/// it is about the HEADLINE, where promoting whichever of thirty-two happened to be
 	/// newest reads as a warning about software the person may not use. This names a
 	/// wallet on the BROWSE BUTTON, it is an offer rather than a finding, and its grounds
@@ -191,7 +191,7 @@ struct WalletbeatRoom: Equatable {
 
 	/// The small print. States the snapshot's own age, because a directory bundled with the
 	/// app is exactly as current as the last ship and pretending otherwise is the kind of
-	/// quiet staleness §83 exists to prevent.
+	/// quiet staleness the honesty rule exists to prevent.
 	// MARK: The news-led head
 
 	/// What the head says when the seat is FOLLOWED and nothing is watched.
@@ -207,7 +207,7 @@ struct WalletbeatRoom: Equatable {
 	static func newsHeadline(_ room: WalletbeatRoom) -> String {
 		guard let news = room.news, news.total > 0 else {
 			// No incident has landed on this device yet, which is a fact about the read
-			// rather than about the world — §83's rule in the one room built to report
+			// rather than about the world — the honesty rule in the one room built to report
 			// what is known.
 			return String(localized: "Reading Walletbeat…")
 		}
@@ -231,7 +231,7 @@ struct WalletbeatRoom: Equatable {
 	/// button one line down said "Watch the wallet apps you use" — the same act, twice,
 	/// in two different verbs. Two costs, and the second is the worse one: the words are
 	/// wasted, and a reader has to decide whether naming and watching are one thing or
-	/// two (§511's "one consequence, one word"). The verb is now the button's alone and
+	/// two (the "one consequence, one word" rule). The verb is now the button's alone and
 	/// the note spends its whole line on what following does not cover.
 	static func newsNote(_ room: WalletbeatRoom) -> String {
 		guard let news = room.news, news.total > 0 else {
@@ -242,7 +242,7 @@ struct WalletbeatRoom: Equatable {
 
 	/// What the room's one button says.
 	///
-	/// The button has always been the door to the directory, and §421 already made its
+	/// The button has always been the door to the directory, and a ruling already made its
 	/// label follow the tier — "browse" describes the screen rather than the reason to
 	/// open it. This takes that one step further where the app has the evidence: somebody
 	/// who has connected a wallet does not want to browse thirty-two, they want to name

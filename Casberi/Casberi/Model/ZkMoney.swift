@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// zk.money in the Wallet (2026-10-11): the app half of `ZkMoneyWire`.
-/// A label, not a seat (prd §515's choice (a)): zk.money's moves are a
+/// A label, not a seat (a ruled choice): zk.money's moves are a
 /// watched wallet's own transfers, so they land as Wallet rows and this only
 /// NAMES them — "Deposited 459.58 DAI into zk.money", "Withdrew 25 DAI from
 /// zk.money" — and resolves a tag to its public addresses.

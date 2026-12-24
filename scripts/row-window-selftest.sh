@@ -50,7 +50,7 @@ done
 # already anticipated "a hundred and forty accounts".
 #
 # Read on a COMMENT-STRIPPED copy for the negative, a negative guard —
-# this file now documents §710 by naming the shape it must not have.
+# this file now documents the unbounded roster by naming the shape it must not have.
 ASTRIPPED=$(mktemp)
 sed -E 's://.*$::' "$ACCOUNT" > "$ASTRIPPED"
 trap 'rm -f "$ASTRIPPED"' EXIT
@@ -62,7 +62,7 @@ grep -q 'ForEach(drawnActive)' "$ACCOUNT" \
 grep -q 'ForEach(drawnQuiet)' "$ACCOUNT" \
   || { echo "✗ the account page's quiet half no longer draws the window's own rows"; exit 1; }
 grep -qE 'ForEach\((active|quiet|shown)\)' "$ASTRIPPED" \
-  && { echo "✗ the account page draws an unwindowed roster half again — that is the line §710 removed"; exit 1; }
+  && { echo "✗ the account page draws an unwindowed roster half again — that is the line the RSS freeze fix removed"; exit 1; }
 # The window is drawn in DRAW ORDER and split back, never sliced per half: two
 # budgets draw two screenfuls, and slicing only the quiet half leaves a seat
 # with 300 active rows (RSS after an OPML import) exactly as unbounded.

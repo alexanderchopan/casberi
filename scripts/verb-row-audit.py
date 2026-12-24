@@ -2,7 +2,7 @@
 """A verb is a row, a choice is a pill, nothing else has a backing.
 
 The slab buttons (`DSSlabButton`, the commit; `DSSlabDoor`, the door) draw one
-form everywhere: the row §640 gave them on account pages. A filled block
+form everywhere: the row already given them on account pages. A filled block
 coming back inside either struct is the backed button the user retired
 ("we don't do that anymore"), so this fails on any `.background(` or the
 slab's own shape inside them. Pills stay `Chip`, wells stay fields

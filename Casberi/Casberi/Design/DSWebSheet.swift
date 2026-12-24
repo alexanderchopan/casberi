@@ -29,7 +29,7 @@ import SafariServices
 ///
 /// ## HALF AND FULL
 ///
-/// Every setup screen's door opens here since §653 (`AccountPage.doorAction`),
+/// Every setup screen's door opens here now (`AccountPage.doorAction`),
 /// and the sheet has TWO detents. Dragged to half, the page beneath stays
 /// live — scroll it and the entry row comes clear of the sheet (the page
 /// keeps the sheet's height of room under its act while the door is up) —

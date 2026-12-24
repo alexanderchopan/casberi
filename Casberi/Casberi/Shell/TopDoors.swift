@@ -24,7 +24,7 @@ struct AvatarChip: View {
     /// (the writer gates).
     var pullTension: CGFloat = 0
     /// The glass union this door joins — `SourceChips.doorsUnion`, which
-    /// paired it with the catalogue door beside it from 2026-08-06 until §798
+    /// paired it with the catalogue door beside it from 2026-08-06 until a later pass
     /// deleted that door. The door wears glass either way; the union is what
     /// made the two of them ONE shape, and is kept as a union of one so the
     /// material has a single definition. nil is the phone's own dock seat
@@ -32,11 +32,11 @@ struct AvatarChip: View {
     /// it to merge with — and a preview.
     var doorUnion: DSGlassUnion? = nil
     /// The disc's drawn size. 46 in the rail beside its chips; the dock's
-    /// leading seat stands at `DSDock.agentSize`, 56 folding to 48 (prd
-    /// §1093), and the face inside grows with it (`DSDock.faceShare`).
+    /// leading seat stands at `DSDock.agentSize`, 56 folding to 48,
+    /// and the face inside grows with it (`DSDock.faceShare`).
     var size: CGFloat = 46
     /// Set on a pushed screen, and the seat becomes the BACK door.
-    /// §752 put every back control in the content or the bottom band, and the
+    /// A ruling put every back control in the content or the bottom band, and the
     /// system's chevron still stood at the top of every pushed screen. This
     /// seat already survives into every one of them and already meant "put it
     /// back" on Settings (the 2026-09-12 toggle), so it says so everywhere.
@@ -45,8 +45,8 @@ struct AvatarChip: View {
     /// tint ring while it is the way OUT, so the same mark reads as the
     /// closer without changing glyph.
     var lit: Bool = false
-    /// What the door is called aloud: the phone's seat is the Feed (prd
-    /// §1280); the rail's face, which opens the tray, keeps "Apps".
+    /// What the door is called aloud: the phone's seat is the Feed;
+    /// the rail's face, which opens the tray, keeps "Apps".
     var name: String? = nil
     /// Taps bounce the door (Telegram grammar, same as the tab icons).
     @State private var avatarBounce = 0
@@ -57,7 +57,7 @@ struct AvatarChip: View {
         Button {
             // A real action again (2026-07-26), not a no-op: whichever
             // recognizer wins the press, the door opens. Same shape the
-            // catalogue door beside it had, until §798 deleted it.
+            // catalogue door beside it had, until it was deleted.
             open()
         } label: {
             ZStack {
@@ -174,7 +174,7 @@ private struct DoorBounce: ViewModifier {
 /// (2026-07-09): the doors earned presence in the bar, not a whisper, and
 /// this one keeps that size now that it stands alone.
 ///
-/// **While the rooms tray is up it is the OCTOPUS, photo or not (prd §1009,
+/// **While the rooms tray is up it is the OCTOPUS, photo or not (
 /// user: "so that when a user is using the tray they don't see two versions
 /// of their own photo / avatar … i think [the FAB turning] is better").** The
 /// tray's You row wears your face, so a photo on the button above it drew
@@ -241,7 +241,7 @@ struct BackDoorGlyph: View {
 
 /// THE APPS DOOR IS DELETED (2026-09-17). It was a grid glyph that
 /// filled, turned `DS.attention` and pulsed when a connection broke — drawn
-/// in the rail's glass circle and, since §793, in the dock's tail tile called
+/// in the rail's glass circle and, later, in the dock's tail tile called
 /// "Accounts". The face beside it opens that same screen, so the door
 /// was the same door twice and the user ruled the tile out.
 ///
@@ -251,10 +251,10 @@ struct BackDoorGlyph: View {
 /// (`SourceChips.ChipAttentionRing`, 2026-07-21: dashed means broken, solid
 /// means selected). The pulse does not come with it — a chip's ring does not
 /// pulse, and the dock is no place for standing motion — but the resolution
-/// beat §412a argued for does: the ring leaves on a scale, so a repair reads
+/// beat the polish pass argued for does: the ring leaves on a scale, so a repair reads
 /// as something happening rather than as a person no longer noticing.
 ///
-/// A LEAF, for the reason prd §670 gives: `bridges` is written ~90 times by a
+/// A LEAF, for the reason `ChipAttentionRing` gives: `bridges` is written ~90 times by a
 /// landing sweep, and read from `AvatarChip`'s own body every one of those
 /// writes would rebuild the dock's fixed seat.
 private struct DoorAlarm: ViewModifier {

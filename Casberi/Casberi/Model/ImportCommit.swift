@@ -6,7 +6,7 @@ import SwiftData
 /// WHY THIS EXISTS. Every importer here ends the same way: build every row,
 /// insert them all, save once, hand the whole array to Spotlight. That is fine
 /// for a few hundred rows and it is what all four did — because until
-/// 2026-08-05 all four were capped at a few hundred rows. §307 and §309 raised
+/// 2026-08-05 all four were capped at a few hundred rows. Later rulings raised
 /// those caps by more than an order of magnitude, for good reasons, and in
 /// doing so turned a shape that was merely unhurried into one that holds the
 /// main thread for as long as the work takes. A person importing fifteen years

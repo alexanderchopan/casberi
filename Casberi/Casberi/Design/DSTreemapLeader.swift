@@ -8,7 +8,7 @@ import SwiftUI
 /// every other, so a map had two tiers of area and one tier of type. The
 /// biggest slot said its name no louder than the smallest.
 ///
-/// This is §559's grammar rotated onto a figure: the mark top-left where it
+/// This is the hero verb's grammar rotated onto a figure: the mark top-left where it
 /// earns a place, the number at `price40` hard against the bottom-left, its
 /// name dropped to `label15` beside the baseline. **Slot 0 only, and the tail
 /// of the map is untouched** — same slots, same ramp, same 12pt names — so the
@@ -17,7 +17,7 @@ import SwiftUI
 /// **THE RULE THAT DECIDES A CALLER: the leader must be sayable as a NUMBER.**
 /// A share, a count, a tally. Where the leader is a WORD this must not be used:
 /// a term at 40pt is a headline, a claim about importance made in the largest
-/// type on the card, and §382a already demoted the themes map for exactly that
+/// type on the card, and an earlier ruling already demoted the themes map for exactly that
 /// (its cells "are things you must read before they say anything"). The two
 /// word maps — `TopicMapHero` and `GenTagMap` — are guarded OUT mechanically
 /// rather than merely advised against.
@@ -36,7 +36,7 @@ import SwiftUI
 /// out (`AssetMark`'s no-invented-hue rule, one step further: a mark that
 /// restates its own caption is not a mark).
 ///
-/// **What it must never carry: a balance.** §374's rule is that figures go and
+/// **What it must never carry: a balance.** The hide-balances rule is that figures go and
 /// shapes stay, so a share ("62%") and a count ("1,240") are safe where a
 /// currency total is not. The callers below state counts; the Hegotá UTXO map
 /// is deliberately NOT a caller because its leader would be an amount of ETH.

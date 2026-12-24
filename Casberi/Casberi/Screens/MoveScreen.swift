@@ -7,7 +7,7 @@ import UIKit
 /// account's face, its name, its address. Then the modules, bare on the page,
 /// a 32pt seam between them.
 ///
-/// **Move is the acts alone**, and since §1438 one sentence you
+/// **Move is the acts alone**, and now one sentence you
 /// fill in (`MoveSentence`): Swap · Send · Receive. Security's rows went to
 /// the Wallet's Security tile (`MoveSecurity`). The head stands only
 /// before the account exists.
@@ -274,7 +274,7 @@ struct MoveScreen: View, Equatable {
 
     #if DEBUG
     /// `-movePreview create|recover|keys|ready` (DEBUG): draw a screen
-    /// of §1442j over a phone that already has an account, without touching
+    /// of the create flow over a phone that already has an account, without touching
     /// its key — create and recover are inert here, so the preview can never
     /// make or move an account.
     private var preview: String? { UserDefaults.standard.string(forKey: "movePreview") }
@@ -508,8 +508,8 @@ struct MoveScreen: View, Equatable {
                         // limit changed.
                         Text("Face ID approves every move.")
                             .dsText(.body20).foregroundStyle(DS.textSecondary)
-                        // What Create makes, drawn before it exists (prd
-                        // §1731): each network at the picker's row.
+                        // What Create makes, drawn before it exists:
+                        // each network at the picker's row.
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(YourAccountOp.networks.filter { !$0.isTest }, id: \.chainId) { network in
                                 HStack(spacing: DS.Space.s3) {

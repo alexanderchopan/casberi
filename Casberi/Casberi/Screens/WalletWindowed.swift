@@ -1,17 +1,17 @@
 import SwiftUI
 
 /// **THE WINDOW LIVES WITH THE CONTROL THAT PICKS IT (two windows,
-/// 7d and 30d, since prd §1717; user,
+/// 7d and 30d; user,
 /// 2026-11-06: "on wallet home the period pickers are inactive"; 2026-11-08,
 /// of the crown's 7d · Followed pills: "these are inactive").**
 ///
 /// The Wallet's crown kept its window on `FeedScreen` (`balanceRange`) and
 /// read it back down the body → `DSRoomScopeChrome` → list-row path — the
-/// path §1403 measured as NOT rebuilding the box: the row is keyed on its
+/// path already measured as NOT rebuilding the box: the row is keyed on its
 /// total alone, so a pick landed in state and the line kept the window it
 /// mounted with. Reading the state in the body (the 11-06 fix) made the body
 /// run and changed nothing the box drew. The pills answered the finger
-/// (`PressSpring`'s dip, the haptic) and nothing followed, which is §83's dead
+/// (`PressSpring`'s dip, the haptic) and nothing followed, which is a dead
 /// control with a pulse.
 ///
 /// Here the window is `@State` on the view that draws the chips, so a pick

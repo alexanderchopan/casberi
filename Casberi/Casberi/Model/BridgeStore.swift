@@ -239,16 +239,16 @@ final class BridgeStore {
     /// These have no connect switch: watching a wallet is the whole
     /// consent, and each sweep runs unconditionally inside
     /// `WalletIngest.refresh`. **A seat here gates no requests at all** — it
-    /// is pure display, and has been since §207 took the switches away. So
+    /// is pure display, and has been since the switches were taken away. So
     /// the only question it has to answer is whether the protocol is really
     /// part of this person's life, and each answers it from its own evidence
     /// mark rather than from "a wallet is watched" (see `WalletSeatEvidence`
     /// for why, and for the stamp-never-unstamp rule the sweeps keep).
     ///
     /// Peer (no seat since 2026-12-05) and Privacy Pools moved onto that rule on 2026-07-30. They shipped
-    /// with the §207 mirror — lit for ANY watched wallet — which claimed a
+    /// with a mirror — lit for ANY watched wallet — which claimed a
     /// relationship most people don't have, and made the seat wallpaper for
-    /// the ones who do. Gnosis Pay (removed §1318) and Safe already
+    /// the ones who do. Gnosis Pay (since removed) and Safe already
     /// diverged this way;
     /// now there is one rule instead of two, and five more protocols the app
     /// already reads (Aave, Morpho, Hyperliquid, Aerodrome, Uniswap) can wear
@@ -300,7 +300,7 @@ final class BridgeStore {
                          "Lands each card purchase, and warns when the credit line nears its limit.",
                          "Read-only — never stakes, claims, spends, or borrows."]),
         // (Aave, Morpho, Uniswap, Hyperliquid and Aerodrome were seats here
-        // until prd §515. They land no rows of their own — all five stamp
+        // until the five became one room. They land no rows of their own — all five stamp
         // `source: "Wallet"` — so their icons were second doors to a room the
         // Wallet seat already opens, and their Connect connected nothing. The
         // evidence marks they read STAY, because the Wallet room's own DeFi
@@ -315,7 +315,7 @@ final class BridgeStore {
     /// DEVICE and never about whether this build holds the managed
     /// entitlement — so people turned it on and the first question crashed the
     /// app. With `AskModel.entitled` false the seat leaves the catalogue, and
-    /// WITHOUT THIS it leaves behind exactly what §83 bans: a connected row
+    /// WITHOUT THIS it leaves behind exactly what the honesty rule bans: a connected row
     /// reading "Private Cloud Compute" over a build that reaches no cloud, on
     /// a page no catalogue door can reach any more, so it cannot even be
     /// turned off by hand.
@@ -332,7 +332,7 @@ final class BridgeStore {
     /// OS update, or not yet warm after a reboot — which is TRANSIENT. Retire
     /// on that and the day `entitled` flips true this turns into a seat that
     /// silently disconnects itself on an unlucky cold boot, asks to be
-    /// reconnected, and does it again next time: §83's dead control wearing a
+    /// reconnected, and does it again next time: a dead control wearing a
     /// self-healing disguise. `entitled` is a build constant and cannot
     /// flicker, so a seat retired by it is one this binary genuinely cannot
     /// honour. A seat stale for any other reason is the PAGE's problem, where
@@ -381,8 +381,8 @@ final class BridgeStore {
         for id in Self.retiredWalletSeats { remove(id) }
     }
 
-    /// The keyed seats' truth on a device the key reached from iCloud (prd
-    /// §1162). Seats live in `UserDefaults`, which does not travel, so a key
+    /// The keyed seats' truth on a device the key reached from iCloud.
+    /// Seats live in `UserDefaults`, which does not travel, so a key
     /// pasted on the iPhone arrives on the Mac with no seat: the bridge reads
     /// (its sweep gates on the key) while Apps says "Connect". This writes the
     /// seat the key implies, and drops one whose synced key was removed on
@@ -496,7 +496,7 @@ final class BridgeStore {
     /// a seat can arrive later from another device through CloudKit — a
     /// one-shot migration would let that one through.
     ///
-    /// Privacy Pools, Railgun and Safe joined them in prd §1975: built into
+    /// Privacy Pools, Railgun and Safe joined them later: built into
     /// Your account, not apps, so no seat stands for them in Library. Their
     /// sweeps and evidence marks stay; only the seats go.
     private static let retiredWalletSeats = ["aave", "morpho", "uniswap",

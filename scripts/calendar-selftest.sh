@@ -23,7 +23,7 @@
 #   • a Teams invite whose "Join" opens `…/meetingOptions/…`, the settings page,
 #     because the ranking that prefers a real join path went away.
 #   • a Google Meet link filed in the LOCATION field drawn as a place, so the
-#     row's tap runs a Maps search for a URL — the §83 dead control, wearing a
+#     row's tap runs a Maps search for a URL — the dead control, wearing a
 #     chevron that says it works.
 #   • "Every Tuesday" on a rule that means every OTHER Tuesday, which is a
 #     wrong claim about a date rather than a missing one.

@@ -10,7 +10,7 @@ import Foundation
 /// that needs you is Needs you's. What stays is what the bridge, Needs you
 /// and the demo read: one table of prefixes and tags, so the half that lands
 /// a row and the half that reads it cannot spell them differently. That drift
-/// shipped once: §311's `retag` looked up `privacypools:deposit:` while
+/// shipped once: the `retag` looked up `privacypools:deposit:` while
 /// deposits land under `privacypools:dep:`, so no tag ever moved and every
 /// deposit read `Pending` for life.
 ///
@@ -64,7 +64,7 @@ enum PrivacyPoolsRoom {
     /// The one state tag on a row, or nil.
     ///
     /// Nil is a real answer, never defaulted to `.pending`: a deposit landed
-    /// before §311 carries no state tag at all, and calling it pending would
+    /// from before the state tags carries no state tag at all, and calling it pending would
     /// report a deposit that cleared months ago as still waiting.
     static func state(tags: [String]) -> State? {
         for tag in tags {

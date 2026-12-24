@@ -73,7 +73,7 @@ enum LinkTitle {
     /// — detached on purpose, so an 8-second page fetch never serializes the
     /// landing loop behind it. But a detached task does not run at the moment
     /// it is created: it is scheduled, the pass that created it carries on, and
-    /// only then does this body start. §286's `SocialTopics.reconcile` deletes
+    /// only then does this body start. `SocialTopics.reconcile` deletes
     /// unexplained social rows on EVERY refresh pass, so a link landed at the
     /// top of a Farcaster sweep could be deleted before its own enrichment task
     /// had run a single line — and the first thing this function did was read

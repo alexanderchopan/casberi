@@ -2,8 +2,8 @@
 """Casberi lead-cycle audit (2026-09-23).
 
 ONE CYCLE, NOT A SWITCH. A feed row's lead turns over and back when the row
-lands while you look or its title moves in place — to the APP's mark (prd
-§1689, amending §901), or to its dock CATEGORY's glyph when the lead already
+lands while you look or its title moves in place — to the APP's mark
+(amending the landing flip), or to its dock CATEGORY's glyph when the lead already
 rests on the app's mark. The user's rules, each of which a later pass could
 quietly undo while the build stays green and the row still animates:
 
@@ -31,7 +31,7 @@ WHAT IT CHECKS (each with a mutation in the self-test that must fire):
      `disablesAnimations`, and `back` is later than `out`.
   C  Reduce Motion is read where the cycle fires (`guard !reduceMotion`).
   D  ONE caller, `BandRow`'s lead in ShapedRows.swift, passing `fact:
-     thing.title`, `cyclesOnChange: !moneyColumn` — the ledger keeps §171's
+     thing.title`, `cyclesOnChange: !moneyColumn` — the ledger keeps the
      ripple as its one motion on a retitle — and `restsOnMark: leader ==
      .glyph`. The fold rows never carry it.
   H  the two places a landing is SEEN on the Feed carry it too:
@@ -45,8 +45,8 @@ WHAT IT CHECKS (each with a mutation in the self-test that must fire):
      `arrival` stands in for the ledger, which never sees a contact. It is
      checked here only through A, B, C and E: same file, same glyph table,
      same clock, same window.)
-  E  the landing rule reads the thing's ARRIVAL (`LandingLedger.landedAt(id)`,
-     §901b) against the page's wave (`landed > waveAt`) AND a fresh window,
+  E  the landing rule reads the thing's ARRIVAL (`LandingLedger.landedAt(id)`)
+     against the page's wave (`landed > waveAt`) AND a fresh window,
      never `capturedAt` (the thing's OWN date, stamped from upstream by most
      bridges — a forty-minute-old reply that arrived just now read as old and
      never turned); and FeedScreen sets `feedWaveAt` from `shapeWaveAt` on the
@@ -148,7 +148,7 @@ def audit(cycle: str, rows: str, feed: str, ledger: str = "", root: str = "",
         if "id: thing.id" not in flat or "capturedAt" in flat:
             out.append("D: the caller does not hand the cycle the thing's id for its arrival — `capturedAt` is the thing's own date")
         if "cyclesOnChange: !moneyColumn" not in flat:
-            out.append("D: the ledger's rows are not opted out of the change cycle (§171's ripple is their motion)")
+            out.append("D: the ledger's rows are not opted out of the change cycle (the retitle ripple is their motion)")
         if "restsOnMark: leader == .glyph" not in flat:
             out.append("D: the caller does not say when its lead rests on the app's mark — the mark would turn to itself")
 

@@ -89,7 +89,7 @@ struct WalletWarning: Identifiable, Equatable {
     /// WHERE acting on this actually happens (2026-07-31) — a
     /// label and the URL behind it.
     ///
-    /// The app never signs, revokes or repays; prd §112's preparing-surface
+    /// The app never signs, revokes or repays; the preparing-surface
     /// ruling settled that, and nothing here revisits it. What it settled was
     /// that the ACT lives elsewhere — not that the row should name elsewhere
     /// and then refuse to take you. Two of the four actionable kinds carried a
@@ -216,7 +216,7 @@ struct WalletLiveState: Equatable {
     /// Read here rather than by the card, because the card is drawn inside a
     /// `List` and a chain read hung off a row's `.task` fires on every scroll
     /// that remounts it. It is the cheapest read in this state (one `eth_call`
-    /// per address plus a cached Safe lookup), and until §490 it had NO seat
+    /// per address plus a cached Safe lookup), and until a change it had NO seat
     /// in any view at all — `WalletActingParties` was reachable only from a
     /// probe, so a Safe module that can move funds with no signature was
     /// invisible in the app that exists to point at exactly that.
@@ -262,7 +262,7 @@ enum WalletWatch {
     static func liveState(scopeTo scope: String? = nil,
                           context: ModelContext) async -> WalletLiveState {
         // `-seedVizDemo YES` (ProbeHooks, DEBUG-only trigger) OR the furnished
-        // demo being active (2026-08-11, prd §351 follow-up — RELEASE-reachable,
+        // demo being active (2026-08-11, a follow-up — RELEASE-reachable,
         // since `DemoMode` itself ships to TestFlight/App Store) paints the DeFi
         // cards from synthetic books instead of the chain. It exists because
         // three of this room's visualizations — lending health, the veAERO melt
@@ -483,7 +483,7 @@ enum WalletWatch {
     }
 
     /// **THE LAST READING, AT ONCE (for Permissions and Threats;
-    /// prd §1709).** Each scope's last full reading, over the wallets it was
+    /// ruled).** Each scope's last full reading, over the wallets it was
     /// read for: Home draws it the moment it stands, and the live read
     /// replaces it. This session's is held whole in memory; across launches
     /// Permissions' half is kept on disk (the grants and who acts for you,

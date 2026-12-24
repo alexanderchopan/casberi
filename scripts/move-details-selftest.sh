@@ -132,7 +132,7 @@ grep -q 'try require(a.simulated, on: net, swaps:' "$CHAIN" \
   || { echo "✗ transact signs without reading the simulation"; exit 1; }
 # A node that will not simulate refuses a swap and lets a send go, never the reverse.
 awk '/static func require\(/,/^    }$/' "$CHAIN" | grep -A1 'case .notChecked:' | grep -q 'if swaps { throw' \
-  || { echo "✗ 'not checked' no longer refuses a swap only (§1440 keeps the swap's proof)"; exit 1; }
+  || { echo "✗ 'not checked' no longer refuses a swap only (the Relay swap ruling keeps the swap's proof)"; exit 1; }
 
 # What Details showed is what is signed: the kept preview is taken by the
 # signing path, and its gas pinned only when the bytes are the same.
@@ -162,13 +162,13 @@ MS="Casberi/Casberi/Screens/MoveSentence.swift"
 grep -q '.onChange(of: verb, initial: true) { _, _ in if inTray { chrome.moveTall = true } }' "$MS" \
   || { echo "✗ a verb's page opens in the short sheet again, where its rows stand under the sentence"; exit 1; }
 # Buy's network is read off the pick, never the sentence's late report:
-# it said "Choose" under "on Ethereum". Since §1910 it rides the
+# it said "Choose" under "on Ethereum". Now it rides the
 # Token row, read off the seller the pick found.
 grep -q 'if verb == .deposit, b.names == .depositNetwork { continue }' "$MS" \
   && grep -q 'row.value = depositSeller == nil ? pick : "\\(depositCoin.symbol) · \\(network.name)"' "$MS" \
   || { echo "✗ Buy's Network row reads the sentence's report again, which arrives before its one network is picked"; exit 1; }
 
-# §1872 — the Move walk's fixes (user, 2026-11-18).
+# The Move walk's fixes (user, 2026-11-18).
 # 1. No word alone on a clause's last line: the line-breaking rule, run.
 TMPL=$(mktemp -d "${TMPDIR:-/tmp}/clause-lines.XXXXXX")
 { echo 'import Foundation'; echo 'enum L {'
@@ -205,10 +205,9 @@ grep -q 'out.append(.init(name: String(localized: "From"), value: String(localiz
   || { echo "✗ Aztec's receipt repeats the sentence's network again"; exit 1; }
 # Spacing: a line under the rows, and a head, at the rows' pitch; a place's
 # line on Receive wraps, never shrinks.
-# prd §1892 amends the pitch: the facts are one block at `factHeight`, the
+# A later tightening amends the pitch: the facts are one block at `factHeight`, the
 # Cost row among them, and a side's name ("From", "To", "Pay with") is one
-# shape; a warning's line keeps the rows' pitch. The Cost row is a receipt row
-# since prd §2065.
+# shape; a warning's line keeps the rows' pitch. The Cost row is a receipt row.
 grep -q '        .frame(minHeight: Self.factHeight)$' "$MS" \
   && grep -q 'MoveReceiptRow(title: MoveDeckFacts.opening(value), sub: name, door: true)' Casberi/Casberi/Screens/PrivateCostLine.swift \
   && grep -q '.frame(minHeight: Self.sideHeadHeight, alignment: .bottomLeading)' "$MS" \

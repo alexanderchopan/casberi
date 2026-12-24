@@ -7,7 +7,7 @@ import SwiftUI
 /// each finding's title over Nymis's explanation; Nymis's facts as
 /// label/value rows with the selected related addresses under theirs;
 /// then the incomplete line, Scan again, and See more
-/// on Nymis at the foot. A reading stored before §1701c keeps the page's
+/// on Nymis at the foot. A reading stored before the Partner API read keeps the page's
 /// summary and label/value facts. No score, no grade, no points
 /// (user, 2026-11-04).
 struct NymisReadingSheet: View {

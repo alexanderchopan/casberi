@@ -152,7 +152,7 @@ enum AccountPageShape {
         /// Wallet's page wore the Wallet app icon seventeen times over. Set,
         /// it draws `WalletFace` for the address; nil keeps the seat's icon.
         var faceAddress: String? = nil
-        /// **Followed, or only named (§169's two tiers).** The Wallet's
+        /// **Followed, or only named (the two tiers).** The Wallet's
         /// directory lists both, and the page's "Watching · N" counted all
         /// seventeen when four were watched. Default true so the other 23
         /// rosters, which list only what they follow, change nothing.

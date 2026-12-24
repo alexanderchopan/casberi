@@ -5,7 +5,7 @@ import SwiftUI
 /// The room holds three kinds of thing and they read differently on purpose: a WATCHED CHAIN
 /// is a standing assessment, a MILESTONE is something that happened on a date, and a
 /// REVISION is a note that L2BEAT's own reading changed. Drawing all three as the same band
-/// would make the room what §313 found the X room to be — a wall of undifferentiated titles
+/// would make the room what the X room was found to be — a wall of undifferentiated titles
 /// over data that deserved better.
 ///
 /// Each of these guards its own body: SwiftUI re-evaluates a leaf's body on the model's own

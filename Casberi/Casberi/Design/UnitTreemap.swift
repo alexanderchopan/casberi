@@ -22,8 +22,7 @@ import SwiftUI
 /// `MiniTreemap` needs no table — one big cell beside up to three equal ones
 /// can't invert a rank — but it draws `items[0]` largest for the same reason.
 /// Guarded in `scripts/unit-treemap-selftest.sh` (since 2026-09-15; the checks
-/// lived in `x402-selftest.sh` until that seat was deleted on 2026-09-06, prd
-/// §638), which checks both tables at every cell count — one cell per count,
+/// lived in `x402-selftest.sh` until that seat was deleted on 2026-09-06), which checks both tables at every cell count — one cell per count,
 /// area never rising with rank, all twelve units, no overlap — AND fails on a
 /// second table appearing anywhere in the app.
 ///

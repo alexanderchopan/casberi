@@ -17,7 +17,7 @@
 #     which reprints the two dates already on screen and says nothing about how
 #     far back you two go, the one reading the fold exists for
 #   · a root dating an address to the day you opened its card, because the
-#     entry was invented for the trip and was never in your book (§295's
+#     entry was invented for the trip and was never in your book (the
 #     connections nodes became doors, so this is the ordinary case, not a
 #     corner)
 #   · a root telling you that you named an address that is still standing under
@@ -112,7 +112,7 @@ done
 
 # ONE FETCH PER BODY PASS. `history` walks the corpus; the spine has
 # more readers than the old card did, and letting it become three walks is the
-# §441 cost arriving a third time.
+# same cost arriving a third time.
 python3 - "$TMP/views-bare.swift" <<'PY2'
 import re, sys
 src = open(sys.argv[1]).read()
@@ -141,10 +141,10 @@ if band > spine:
     sys.stderr.write("✗ the look-alike band draws BELOW the spine — a security condition under the history it warns about\n"); sys.exit(1)
 PY3
 
-# THE §374 GATE IS AT THE CALL SITE, never inside the Foundation-only model —
+# THE HIDE-BALANCES GATE IS AT THE CALL SITE, never inside the Foundation-only model —
 # the same reason `AddressHistoryRow` takes `hidden`/`mask` as parameters.
 grep -q 'WalletValue.exactMoney(exposure.total)' "$VIEWS" \
-  || { echo "✗ the standing figure no longer routes through WalletValue.exactMoney — the §374 gate would be off the one dollar figure on this screen"; exit 1; }
+  || { echo "✗ the standing figure no longer routes through WalletValue.exactMoney — the hide-balances gate would be off the one dollar figure on this screen"; exit 1; }
 for leak in 'BalancePrivacy' 'TokenStats.compact' 'WalletValue'; do
   if grep -qF -- "$leak" "$TMP/spine-bare.swift"; then
     echo "✗ AddressSpine reaches for $leak — the money gate must stay at the call site where hide-balances-audit.py can see it"; exit 1
@@ -152,7 +152,7 @@ for leak in 'BalancePrivacy' 'TokenStats.compact' 'WalletValue'; do
 done
 
 # NEVER 0 FOR UNKNOWN. The figure is withheld when nothing could be priced;
-# `$0.00` over unpriceable grants is the fake status §83 bans, on the screen
+# `$0.00` over unpriceable grants is the fake status the honesty rule bans, on the screen
 # where believing it is most expensive.
 grep -q 'exposure.priced.isEmpty ? nil : WalletValue.exactMoney(exposure.total)' "$VIEWS" \
   || { echo "✗ the standing figure is no longer withheld when nothing could be priced — \$0 would stand in for unknown"; exit 1; }
@@ -213,12 +213,12 @@ PY5
 
 # THE UNNAMED CARD'S VERB. Naming is the act this screen exists for.
 #
-# §446's "watching moves to the overflow menu rather than disappearing" was
-# superseded the SAME DAY by §461: watching left the book screen entirely and
+# The dated spine's "watching moves to the overflow menu rather than disappearing" was
+# superseded the SAME DAY by the next ruling: watching left the book screen entirely and
 # became the roster's own membership on WalletScreen, because a reading
 # surface must never be able to change what the app fetches (the "no starring
-# anywhere" ruling). This guard tested the retired §446 shape and went stale
-# the moment the code correctly moved to §461 — caught by running the harness,
+# anywhere" ruling). This guard tested the retired shape and went stale
+# the moment the code correctly moved to the new one — caught by running the harness,
 # not by reading the diff, which is exactly the case for running it.
 #
 # The current rule, asserted both ways: the naming verb exists, and the watch
@@ -450,7 +450,7 @@ check("caption names the unpriced",
                                     ("2.00 WETH", nil, false)],
                                    now: now, calendar: cal),
       "Unlimited USDC, granted Jul 29. 2.00 WETH, not priced.")
-// No block timestamp: the grant is named and NOT dated. §253's rule — a nil
+// No block timestamp: the grant is named and NOT dated. The rule — a nil
 // `grantedAt` must never be dated to today.
 check("caption with no grant date",
       AddressSpine.standingCaption([("Manages all Doodles", nil, true)],

@@ -8,7 +8,7 @@ import SwiftUI
 /// what you'd do. What was ruled OUT for `WalletApprovalExposureCard` is out
 /// here too — no coloured rail down the side of a row, no bar per row (user:
 /// "it is too AI"), and **no green/red anywhere**: money arriving and money
-/// challenged are the two registers §250 spent a whole ruling separating, and
+/// challenged are the two registers a whole ruling separated, and
 /// painting a balance green would put a value judgement on the one number
 /// people check most.
 ///

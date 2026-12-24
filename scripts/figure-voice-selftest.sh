@@ -143,7 +143,7 @@ check("the tail counts what was drawn", three.contains("one more"))
 let pair = FigureVoice.ranking(rows: Array(rows.prefix(2)), shown: 2)
 check("no tail clause when nothing was folded", !pair.contains("more"))
 check("an empty board says so", FigureVoice.ranking(rows: []).lowercased().contains("nothing"))
-// A detail-less row states RANK and no number — what §213 requires of the
+// A detail-less row states RANK and no number — what the volume-is-not-news rule requires of the
 // widget cells that are forbidden to print a count. Discriminating both ways:
 // the names must survive AND no stray punctuation may stand in for the number.
 let bare = FigureVoice.ranking(rows: [FigureVoice.Row(label: "Photos", detail: ""),

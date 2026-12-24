@@ -163,7 +163,7 @@ enum TokenWatch {
         // carried the live price — keep it, so the sheet can say "+41% since
         // you watched" against a number that was really true at this moment.
         thing.watchPriceUsd = token.priceUsd.flatMap(Double.init)
-        // The SYMBOL as a stamped field (prd §369 amendment, 2026-08-16).
+        // The SYMBOL as a stamped field (2026-08-16).
         // Until now it existed only inside the joined title, so the price
         // object would have had to split prose to draw it. An existing field,
         // so no new `Thing` property and no CloudKit Production deploy —

@@ -121,7 +121,7 @@ enum CardPointers {
     /// might contain. If the prefix is not there the whole title IS the
     /// merchant — the same rule `MetaMaskCardRoomSource` follows for its amounts.
     ///
-    /// It lives here, in the Foundation-only half, because §487 gave it a
+    /// It lives here, in the Foundation-only half, because the room's reshaping gave it a
     /// SECOND reader: the room head rebuilds offers from rows, and now the row
     /// itself leads with the merchant. Two copies of a strip is where a room's
     /// head and its own rows quietly start naming different things.
@@ -172,7 +172,7 @@ extension CardPointers {
     /// spend at that merchant anyway, so the sum is a CEILING rather than a
     /// saving; and the values are heterogeneous — "$10 back on $50+" beside
     /// "20% off" — so they do not share a unit any more than Gnosis Pay's
-    /// currencies do (§349's per-currency rule, one product over). Their own
+    /// currencies do (the per-currency rule, one product over). Their own
     /// words for each offer are shown on the row; nothing is added up.
     ///
     /// What it leads with instead is the DEADLINE, because that is the only
@@ -180,7 +180,7 @@ extension CardPointers {
     /// the app is uniquely placed to make: CardPointers knows your offers, and
     /// this app already has the machinery that puts a date on a lock screen.
     ///
-    /// **§487 cut it to one sentence and a rail, and the deletions are the
+    /// **It was cut to one sentence and a rail, and the deletions are the
     /// point.** It used to carry four blocks: the headline, the soonest offer
     /// in full, a card-by-card tally, and a footnote counting the undated. The
     /// soonest block was the first row of the list restated one card higher;

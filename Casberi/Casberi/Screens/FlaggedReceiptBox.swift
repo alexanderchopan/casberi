@@ -9,12 +9,12 @@ import SwiftUI
 ///
 /// - **poisoning** — both addresses in full, the one you meant over the copy,
 ///   the shared last four standing out: the one difference every short form
-///   hides (§1375's "…a91c" is exactly what the copy is built to match);
+///   hides (the short "…a91c" is exactly what the copy is built to match);
 /// - **a fake token** — the symbol letter by letter, each borrowed letter
 ///   named for where it came from;
 /// - **a fake transfer** — the claimed amount struck through: nothing moved.
 ///
-/// It lives in the room's frame (the fixed box, prd §1373's swap), and nothing
+/// It lives in the room's frame (the fixed box), and nothing
 /// in it truncates: an address wraps, a long figure steps down a size.
 struct FlaggedReceiptBox: View {
     let flag: Flag

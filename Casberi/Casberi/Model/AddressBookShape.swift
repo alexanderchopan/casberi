@@ -55,7 +55,7 @@ enum AddressBookShape {
     /// How the list is ordered. The cases are the sort menu's, and the
     /// distinction that matters is that only ONE of them sections.
     enum Order: String, CaseIterable, Sendable {
-        /// A–Z, in sections. **The default since §440**, reversing §433's
+        /// A–Z, in sections. **The default now**, reversing the earlier
         /// recent-with-watched-first. That ruling existed because "a bulk
         /// paste of forty names could push all five of your watched wallets
         /// off the bottom of the screen"; the watched shelf at the top of the
@@ -134,7 +134,7 @@ enum AddressBookShape {
         case .name:
             return rows.sorted(by: byName)
         case .recent:
-            // Watched first (§433's surviving half — a star is the person's
+            // Watched first (the surviving half — a star is the person's
             // own statement that a row matters more), then newest-named.
             return rows.sorted {
                 if $0.watched != $1.watched { return $0.watched }
@@ -167,7 +167,7 @@ enum AddressBookShape {
     /// The scrubber's letters — the headings that EXIST, in list order.
     ///
     /// Present-only, never a full A–Z with inert letters: a scrubber offering
-    /// `Q` on a book with no Q is a control that does nothing, which is §83's
+    /// `Q` on a book with no Q is a control that does nothing, which is the dead-control
     /// ban wearing 26 tiny copies. It also means the strip is short on a small
     /// book, which is honest about how big the book is.
     static func index(of sections: [Section]) -> [String] {
@@ -180,9 +180,9 @@ enum AddressBookShape {
     /// select, above the list (user, 2026-08-27: *"we need filter chips
     /// somehow"*).
     ///
-    /// **Why they exist.** §496 made this one book over two rooms and §498
+    /// **Why they exist.** One ruling made this one book over two rooms and a later one
     /// widened it past crypto, so a list that was one population is now five.
-    /// The chips are what keeps §169's promise — "scannable at fifty rows" —
+    /// The chips are what keeps the promise — "scannable at fifty rows" —
     /// now that exclusion no longer does it: the answer to a mixed book is a
     /// control, not a membership rule.
     ///
@@ -191,7 +191,7 @@ enum AddressBookShape {
     /// differ by a letter in a horizontal row is a misread waiting to happen —
     /// so the machinery population has no chip of its own and `wallets` is the
     /// "hide the machinery" filter people actually reach for. An `onchain`
-    /// chip was refused for the older reason: before §498 every entry was
+    /// chip was refused for the older reason: before contacts joined, every entry was
     /// on-chain, so it selected everything; it becomes sayable now, and is
     /// still not worth a sixth capsule while `contacts` and `social` name the
     /// off-chain half directly.
@@ -234,12 +234,12 @@ enum AddressBookShape {
         /// gated off for devnets. Dropping either would file real
         /// wallets outside the wallet chip, which reads as rows going missing.
         /// **`watched` is passed APART from `kind`, and that separation is
-        /// §461's ruling in the type system.** Watching is not a kind — it is
+        /// the address-book ruling in the type system.** Watching is not a kind — it is
         /// membership of a capped roster — so there is deliberately no
         /// `Kind.watched` case for a row to carry, no attribute for a row to
         /// toggle, and nothing here that any screen showing people could turn
         /// into a second address book. A filter is a property of the LIST; a
-        /// star would be a control on the ROW, and only the second is what §461
+        /// star would be a control on the ROW, and only the second is what was
         /// deleted.
         func matches(kind: String, watched: Bool = false) -> Bool {
             switch self {
@@ -261,7 +261,7 @@ enum AddressBookShape {
     /// filter with at least one member, in declaration order.
     ///
     /// A chip with no members is never offered: a control whose only possible
-    /// outcome is an empty list is §83's dead control, and on a fresh book
+    /// outcome is an empty list is a dead control, and on a fresh book
     /// four of the five would be exactly that.
     static func availableFilters(kinds: [String], watching: Int = 0) -> [BookFilter] {
         BookFilter.allCases.filter { filter in
@@ -270,8 +270,7 @@ enum AddressBookShape {
         }
     }
 
-    /// The Watching chip's own word, which carries the CAP (2026-08-29, prd
-    /// §511) — "Watching 3/5", never a bare "Watching".
+    /// The Watching chip's own word, which carries the CAP (2026-08-29) — "Watching 3/5", never a bare "Watching".
     ///
     /// The cap had one home and it was the pinned section's header ("3 of 5").
     /// Deleting that section deletes the only place the app said how many of
@@ -304,7 +303,7 @@ enum AddressBookShape {
     /// When you last dealt with an address, in as few words as the fact needs.
     ///
     /// It is a FACT and never a judgement: no "recently", no "a long time ago",
-    /// no colour, no rate. §295's ruling on this screen is that it states what
+    /// no colour, no rate. The ruling on this screen is that it states what
     /// the corpus holds and never interprets it, and "May" interprets nothing
     /// while "quiet lately" would.
     ///
@@ -374,7 +373,7 @@ enum AddressBookShape {
     /// Whether stopping a watch KEEPS the address in the book, or takes it out
     /// with the watch (2026-08-29).
     ///
-    /// **The problem it answers.** Watching and naming are two facts and §461
+    /// **The problem it answers.** Watching and naming are two facts and the follow ruling
     /// is right to split them — a name you gave a counterparty must survive you
     /// no longer reading their wallet. But `WalletStore.add` files EVERY
     /// watched wallet in the book, and for a bare pasted address it files it

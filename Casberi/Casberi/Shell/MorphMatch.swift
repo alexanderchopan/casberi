@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Split out of `AgentBar.swift` when the bar was deleted (prd §697,
+// Split out of `AgentBar.swift` when the bar was deleted (
 // 2026-09-11). This modifier is the composer's RISE — it has nothing to do
 // with the agent beyond having been written beside it, and `Composer`'s own
 // note is the authority on why the match sits where it does.

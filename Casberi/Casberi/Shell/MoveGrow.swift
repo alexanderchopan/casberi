@@ -11,7 +11,7 @@ import UIKit
 /// bubble, the word with it.
 ///
 /// Drawn on Move's screen, never across the sheet: Apple's zoom transition
-/// for sheets is out since prd §232 (a device-only crash). The sheet is shown
+/// for sheets is out since a device-only crash. The sheet is shown
 /// and taken away with its animation off, so its frame never moves while
 /// this one does. Under Reduce Motion, or with no bubble to grow from (a
 /// door elsewhere), Move opens and closes as it did.

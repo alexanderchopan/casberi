@@ -2,7 +2,7 @@
 """Connect-page SHAPE audit (2026-08-29).
 
 WHY THIS EXISTS. `setup-copy-audit.py` made the connect family's WORDS
-mechanical in §315. Its own header says the family had been de-walled twice by
+mechanical. Its own header says the family had been de-walled twice by
 memory and lost both times. The same thing then happened to the family's
 ARRANGEMENT, and nothing could see it: on 2026-08-29 the L2BEAT connect page was
 reported as *"totally messy like it was just thrown together with the thing to
@@ -15,12 +15,12 @@ The defects were arrangement, not copy:
 
   · a shelf drawn over an empty watch list, under gesture copy for rows that do
     not exist ("Watching 0 · tap for its assessment, hold to stop watching") —
-    unrepresentable since §639 deleted the shelf, see the note where its guard
+    unrepresentable since the shelf was deleted, see the note where its guard
     used to be,
   · one control drawn as a filled primary slab in one state and a CENTERED gray
     note in the other,
   · a bare blue text link doing a control's job below the identity area — the
-    exact shape §190 lists among the six the slab replaced,
+    exact shape the slab ruling lists among the six the slab replaced,
   · the sync result splitting a finder in half, so a connection error read as
     the control under it being broken.
 
@@ -45,11 +45,11 @@ WHAT IS NOT HERE, and why — both were built, measured and REFUSED:
     below guards that guard. Prevention beat detection here; say so rather than
     shipping the wolf-crier.
 
-  · ONE FILLED SLAB PER SCREEN. §190 says "a screen's one filled block, so it
+  · ONE FILLED SLAB PER SCREEN. The slab ruling says "a screen's one filled block, so it
     reads as THE verb", and the L2BEAT page did bury its verb. But the check
     reports SEVEN screens on a clean tree — the import screens legitimately
     carry a door ("Download your archive") AND a commit verb ("Choose the
-    folder"), which is two filled slabs and correct. §190's sentence is about
+    folder"), which is two filled slabs and correct. That sentence is about
     weight, not about counting, and a lint cannot tell the two apart.
 """
 
@@ -164,9 +164,9 @@ def check_status_last(name, body):
 
 # ── check 3 ────────────────────────────────────────────────────────────────
 
-# `.plain`, `RowPress()` or `PressSpring()`: since prd §965 a Button carries one
+# `.plain`, `RowPress()` or `PressSpring()`: a Button now carries one
 # of the two press styles, so a check keyed on `.plain` alone would go blind on
-# every site the sweep touched (the §720 class — a rule that reaches only what
+# every site the sweep touched (the known class — a rule that reaches only what
 # still spells it the old way).
 PLAIN_BUTTON = re.compile(r"Button\s*(?:\(action:[^\n]*\)\s*)?\{((?:.|\n){0,500}?)"
                           r"\.buttonStyle\((?:\.plain|RowPress\(\)|PressSpring\(\))\)")
@@ -178,12 +178,12 @@ def check_controls_are_slabs(name, body):
     MEASURED, and the SCOPE is the whole reason it is usable: matching every
     tinted-text button under `Screens/` reports NINETEEN, and nearly all are
     content-level disclosures ("Show all 12 turns", "Read the rest", "See all 40
-    transactions") or a directory row's own verb — both of which §190 exempts by
+    transactions") or a directory row's own verb — both of which the slab ruling exempts by
     name ("a page's own content rows"). Scoped to files carrying a
     `AccountPage` — i.e. the connect family, which is the family with an
     identity area for controls to sit below — it reports ONE.
 
-    That one shape is the "headed section with a blue text link" §190 lists among
+    That one shape is the "headed section with a blue text link" the slab ruling lists among
     the six the slab replaced, and it is what "Browse all 105" was on the L2BEAT
     page: the only door to a 105-row registry, set as an inline link between a
     sync error and a gray note.
@@ -210,7 +210,7 @@ def check_controls_are_slabs(name, body):
             continue
         line = body[:b.start()].count("\n") + 1
         out.append(f"{name}:{line}: a bare tinted Text is doing a control's job on a "
-                   f"connect screen (\"{words}\") — §190: below the identity area "
+                   f"connect screen (\"{words}\") — below the identity area "
                    f"every control is a slab (DSSlabDoor)")
     return out
 
@@ -312,7 +312,7 @@ struct X: View {
 }
 '''
 
-# The same link wearing the press style every Button carries since §965: the
+# The same link wearing the press style every Button now carries: the
 # check must still see it, or the sweep that added the style blinded it.
 DIRTY_LINK_PRESSED = DIRTY_LINK.replace(".buttonStyle(.plain)", ".buttonStyle(RowPress())")
 
@@ -371,7 +371,7 @@ def self_test():
          check_status_last, CLEAN_STATUS, False)
     case("catches a blue text link doing a control's job in a slab block",
          check_controls_are_slabs, DIRTY_LINK, True)
-    case("still catches it wearing RowPress, the style every Button carries since §965",
+    case("still catches it wearing RowPress, the style every Button now carries",
          check_controls_are_slabs, DIRTY_LINK_PRESSED, True)
     case("passes a content disclosure on a screen that is not a connect page",
          check_controls_are_slabs, CONTENT_LINK, False)

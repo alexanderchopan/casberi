@@ -118,7 +118,7 @@ extension FeedScreen {
             // could be inside a fold and the card would lead with something
             // older than a row beneath it.
             // **ONE COVER PER FEED (2026-09-04, user: "we only have
-            // one big thing on top").** §389's own doc justifies this card as
+            // one big thing on top").** The lead card's own doc justifies this card as
             // "the feed's first object… the rhythm it breaks is one it
             // precedes" — an argument that holds only while it IS first. A
             // live-stream hero, an anniversary, a topic map or any other head
@@ -156,7 +156,7 @@ extension FeedScreen {
             // holds, so nothing is lost by leaving time order.
             memo.groups = source == "All" ? Self.categorySections(dayRows) : dayRows
             // The post-fold row floor was Home's alone, and Home is
-            // Today since prd §1136i — short by design, one row per app — so
+            // Today now — short by design, one row per app — so
             // it left the box empty most days. It is gone; no room ever had
             // it (a room's cover answers "the newest thing here").
             memo.imageOnly = perfAccum("imageOnlyIDs") { imageOnlyIDs(memo.days) }
@@ -173,7 +173,7 @@ extension FeedScreen {
         let heads = byApp.heads
         // NOT WINDOWED (user: "at the end of the day is the end
         // of the day"): Home is today, one row per app, so it draws whole and
-        // ends where the day does. §264's window bounds a feed that reaches
+        // ends where the day does. The room window bounds a feed that reaches
         // back; this one does not.
         let window = (shown: byApp.groups, more: false, hidden: 0)
         let _ = { memo.windowHasMore = window.more }()
@@ -206,7 +206,7 @@ extension FeedScreen {
         // array — cheap enough to stay time-fresh. Nil composes to no line
         // (honesty law: a day with nothing to say says nothing).
         //
-        // BOUNDED TO TODAY (2026-09-21): Home holds today alone (§1136
+        // BOUNDED TO TODAY (2026-09-21): Home holds today alone (one-place ruling,
         // item 7), so the line counts from the day's start, never from the
         // away window.
         let dayLine = DayBrief.whisper(
@@ -314,7 +314,7 @@ extension FeedScreen {
         if source == "All", !feedStarts, !scroll { feedCategoryRow }
         // What stopped working, named, before anything that arrived.
         if source == "All" { reconnectSection }
-        // **NO SECOND NEWEST (retiring §1256's card and the
+        // **NO SECOND NEWEST (retiring the Newest card and the
         // "Nothing yet today." line):** the box IS the newest thing and says
         // so; five more under the tiles made a list of the same idea, and a
         // sentence about today stood between the box and the day each section
@@ -352,7 +352,7 @@ extension FeedScreen {
                 // value in this file rather than whatever the system hands a header
                 // slot: it lands on `shapedListRow`'s own leading, i.e. the left edge
                 // of the day's card run.
-                // No count (2026-07-25). §213 retired volume as news
+                // No count (2026-07-25). Volume was retired as news
                 // in the brief ("people do not care how many things landed"),
                 // and the widget's own tally went the same day; this header was
                 // the last surface still counting. "Monday, Jun 15 · 1" was the
@@ -361,8 +361,8 @@ extension FeedScreen {
                 // THE CLAUSE RIDES THE NAME'S BASELINE when it fits,
                 // the shape a room's divider already had with its count.
                 // THE DAY ALONE (user: "ok re Today heading no
-                // numbers"). The divider carried §379's subject line, §385's
-                // whisper sentence and §389's "Last here …"; a header that
+                // numbers"). The divider carried a subject line, a
+                // whisper sentence and a "Last here …"; a header that
                 // reads a wallet figure or a count is a datum standing where
                 // a name belongs. The whisper keeps its capsule and the
                 // Since-you-left group keeps its name.
@@ -381,11 +381,11 @@ extension FeedScreen {
                         // below is an argument, evaluated here, ahead of any
                         // guard inside the builder.
                         if let thing = item.live {
-                            // The day's promoted anchor NEVER recedes (§378
-                            // amendment, found by auditing §254 × §378): every
+                            // The day's promoted anchor NEVER recedes (an
+                            // amendment, found by auditing promotion against receding): every
                             // promotable row is ambient by construction —
                             // `artRidesBesideIdentity` admits only social/RSS
-                            // — so without this exemption the one row §254
+                            // — so without this exemption the one row the promotion
                             // chose as the day's landmark was the one row
                             // guaranteed quiet. A dimmed landmark is a
                             // contradiction in terms, and it stays exempt
@@ -405,7 +405,7 @@ extension FeedScreen {
                         }
                     }
                 }
-                // The moment closed with a sentence here until prd §915
+                // The moment closed with a sentence here until the polish pass
                 // ("You're caught up — everything below, you've seen"). The
                 // list just ends: the next day header already says the away
                 // window is over, and Mail never narrates its own end.
@@ -492,8 +492,8 @@ extension FeedScreen {
             Section { ledeListRow(ledeThing, label: source == "All" ? String(localized: "Newest") : nil) }
         } else if source == "All", !heroShown {
             Section {
-                // **THE EMPTY FEED IS ONE SENTENCE AND SIX APPS (prd §1741,
-                // amending §1365's five ways in).** With nothing added, the
+                // **THE EMPTY FEED IS ONE SENTENCE AND SIX APPS (first run,
+                // amending the five ways in).** With nothing added, the
                 // box says what the Feed is and offers the apps Library's own
                 // "Start with any of these" row offers; a tap opens that
                 // app's way in. The first one done gives the box back to the
@@ -621,7 +621,7 @@ extension FeedScreen {
         //
         // The rule already existed one control away: `olderRow`'s own doc
         // says "while this is on screen the room is NOT whole, so
-        // `caughtUpFooter` stands down", for the §83 fake-status reason.
+        // `caughtUpFooter` stands down", for the fake-status reason.
         // "You're all caught up" and "this is where it starts" are the same
         // claim pointing at opposite ends of the feed, and only one of them
         // was gated. Read exactly as `caughtUpFooter` reads it — written
@@ -666,16 +666,16 @@ extension FeedScreen {
 
     /// A thing's row on the Feed and its pages takes s2 either side, a 16pt
     /// gap (user, of the canvas "Feed row spacing": "Build B").
-    /// §1496's 52pt pitch was set while a Feed row was its app's icon and a
-    /// title; since §1642–§1660 a row carries a bubble, a photo, a cover or
+    /// The 52pt pitch was set while a Feed row was its app's icon and a
+    /// title; now a row carries a bubble, a photo, a cover or
     /// its app's look, and 8pt between rows that tall read as one block. The
     /// Wallet's rows stay one line and keep `rowAir` (`shapedListRow(air:)`).
     static let thingAir: CGFloat = DS.Space.s2
 
-    /// **A ONE-LINE ROW ON THE FEED TAKES THE WALLET'S PITCH (prd §1734,
-    /// narrowing §1661).** Under a category's heading a title-and-icon row
+    /// **A ONE-LINE ROW ON THE FEED TAKES THE WALLET'S PITCH (the one-line-row ruling,
+    /// narrowing the row-air ruling).** Under a category's heading a title-and-icon row
     /// stands at `rowAir`, 52pt, where `thingAir` gave it 64. A post or a
-    /// chat keeps `thingAir`: §1661's reason stands for a row that tall,
+    /// chat keeps `thingAir`: the row-air ruling's reason stands for a row that tall,
     /// which at 8pt apart read as one block (seen on the simulator).
     func sectionAir(_ thing: Thing, inFeed: Bool) -> CGFloat {
         guard inFeed else { return Self.thingAir }
@@ -776,7 +776,7 @@ extension FeedScreen {
     /// `top`/`bottom` are the kind-tile rooms': there the cover is
     /// the well at the top of the row with the tiles `contentGap` under it —
     /// `DSRoomChassis.Head`'s geometry when it has tiles. The cover holds the
-    /// box in every room since prd §904, so the tiles never move and no
+    /// box in every room now, so the tiles never move and no
     /// flag has to say so here.
     @ViewBuilder
     func ledeListRow(_ thing: Thing,
@@ -817,7 +817,7 @@ extension FeedScreen {
         // A wider gap below than above: the cover is its own object, and the
         // day's run begins under it rather than continuing from it. The
         // chassis's own numbers, which every other lead now wears.
-        // Since §766 the card draws its own `s3` inside a well, so the row
+        // The card now draws its own `s3` inside a well, so the row
         // stands at `inset`, where `dsRoomHeadPlacement` puts every head.
         .listRowInsets(.init(top: top,
                              leading: DSRoomChassis.inset,
@@ -828,7 +828,7 @@ extension FeedScreen {
     }
 
     /// An app's header in the All feed: a LABEL over its
-    /// item, never a second item. §1103 drew it at the row's own size and
+    /// item, never a second item. It was first drawn at the row's own size and
     /// ink, one weight up, and the column still blended (user: "the source
     /// title is same color or weght ir whatever as the item in it"). So it is
     /// the badge mark and the name at `label15` in the secondary ink — the
@@ -874,7 +874,7 @@ extension FeedScreen {
         chrome.lastChipTouch = Date.timeIntervalSinceReferenceDate
         // On the phone a category is a section of Activity, so asking for it
         // only scrolls there (`routeIntoFeed`). Its own page stands at
-        // Activity's place (amending §1808's risen sheet): a
+        // Activity's place (amending the risen sheet): a
         // page's rows raise their things, one way to open a thing.
         if roomSizeClass == .compact {
             chrome.openCategoryPage(category)
@@ -884,9 +884,9 @@ extension FeedScreen {
     }
 
     /// Home's lead: the app's icon at the one row size,
-    /// `DS.Mark.row` (it was §1157's 38pt notification icon, which put
+    /// `DS.Mark.row` (it was the 38pt notification icon, which put
     /// these rows' words 8pt right of every other list and of their own
-    /// section's name), its own door to the app's room (§1103's header tap). A row with no app beside
+    /// section's name), its own door to the app's room (the header tap). A row with no app beside
     /// it keeps the column empty, so every row's words share one left edge.
     @ViewBuilder
     func appLead(_ source: String?) -> some View {
@@ -938,7 +938,7 @@ extension FeedScreen {
                                  nextEventID: UUID?,
                                  boundary: UUID? = nil,
                                  replies: [String: [Thing]] = [:],
-                                 // Do these labels name a TIME? (prd §740.)
+                                 // Do these labels name a TIME?
                                  // Every chronological room says yes by
                                  // default; the handful grouped by something
                                  // else — repositories, watched wallets, a
@@ -977,7 +977,7 @@ extension FeedScreen {
         // It used to draw INSIDE the first day's section, under that day's
         // header, while the photo rooms, the kind-tile rooms and every head
         // drew their lead above it — so the same card started at two heights
-        // depending on the room. §763's rule was always lead first, then the
+        // depending on the room. The rule was always lead first, then the
         // days; this is where the day-grouped rooms finally keep it. The day
         // section still takes `cover` so the covered thing is lifted OUT of
         // its run and draws once.
@@ -1022,7 +1022,7 @@ extension FeedScreen {
                             // that isn't a day at all (the kind-filtered All
                             // room, whose single header is the filter's name).
                             coarse: Bool = false,
-                            // Does this label name a TIME? (prd §740.) True
+                            // Does this label name a TIME? True
                             // takes the brand hue; the named-group callers
                             // below ("Doing", "Waiting on you", a pinned room,
                             // a kind filter) pass false and stay on the
@@ -1097,8 +1097,8 @@ extension FeedScreen {
                 // The day alone — its count is deleted (user:
                 // "people don't want to know").
                 if headed, inFeed {
-                    // **THE CATEGORY IS THE HEADING; ITS DAY IS A LABEL (prd
-                    // §1734).** On the Feed a section is named by its
+                    // **THE CATEGORY IS THE HEADING; ITS DAY IS A LABEL.**
+                    // On the Feed a section is named by its
                     // category in the 24pt head, and the day under it stood as
                     // a second heading, "Yesterday" in bold under every one.
                     Text(label)
@@ -1140,7 +1140,7 @@ extension FeedScreen {
                 // promises.
                 if !tiles.isEmpty { tileRows(tiles, shape: tileShape) }
                 // Rows dispatch by shape (shaped feeds); the swipe stays triage —
-                // reads only, writes live in the sheet (ruling), Copy sheet-only.
+                // reads only, writes live in the sheet, Copy sheet-only.
                 // The cover is drawn by `groupedSections`, above this header;
                 // here it is only lifted out of the run.
                 ForEach(Array(keyed(run).enumerated()), id: \.element.id) { i, item in
@@ -1174,12 +1174,12 @@ extension FeedScreen {
     }
 
     /// **THE LIST JUST ENDS.** The feed closed on a sentence from
-    /// 2026-07-13 to §914 — "That's everything from npm so far", "That's
+    /// 2026-07-13 until the count foot went — "That's everything from npm so far", "That's
     /// everything you've pinned", a thin room's mark-and-line — and none of
     /// it said anything the empty air under the last row did not. Mail never
     /// narrates its own end. One line survives, because it is a DOOR and an
     /// honesty fact rather than a closing: at the fetch bound this is NOT the
-    /// end of the corpus, and saying nothing there would be the §83 fake
+    /// end of the corpus, and saying nothing there would be the fake
     /// status in the one place a person is deciding whether anything older
     /// exists. The room stops fetching at `allRoomFetchLimit`; the copy says
     /// which stop this is, and the door it offers is real — a source room
@@ -1216,7 +1216,7 @@ extension FeedScreen {
     /// deriving (it is memoized, once per real change), it was handing a
     /// thousand rows to a `ForEach` whose content closure runs for each one.
     ///
-    /// Distinct from the off-screen page trim rejected in §263: that deferred a
+    /// Distinct from the off-screen page trim rejected earlier: that deferred a
     /// page's rows to the body evaluation that made it ACTIVE, which moved the
     /// cost onto the moment of arrival. This never builds the rest at all until
     /// the person scrolls toward it, and then it builds a few groups.
@@ -1251,8 +1251,8 @@ extension FeedScreen {
     /// The same bound for a SOURCE room (2026-09-04) — and it is
     /// half a fix, never a whole one. The other half is `fullRoomRows`.
     ///
-    /// A source room is the one place a single query can be enormous: §307
-    /// raised the X caps to 10,000 posts and 5,000 likes, and §309 did the same
+    /// A source room is the one place a single query can be enormous: one change
+    /// raised the X caps to 10,000 posts and 5,000 likes, and another did the same
     /// for Instagram, TikTok and Snapchat, so a bulk import lands thousands of
     /// rows under ONE source in an afternoon. Since 2026-08-31 that query also
     /// carries the heavy inline text again (the iOS 18.6 `propertiesToFetch`
@@ -1281,7 +1281,7 @@ extension FeedScreen {
     ///
     /// SOURCE ROOMS TOO SINCE 2026-09-04 — they gained a bound, so
     /// they gained the sentence that keeps the bound from lying. Leaving this
-    /// All-room-only while bounding those rooms is exactly the §83 failure the
+    /// All-room-only while bounding those rooms is exactly the honesty failure the
     /// property exists to prevent, and it would have been a silent one: the
     /// footer would have read "That's everything from X" over a room holding
     /// ten thousand posts.

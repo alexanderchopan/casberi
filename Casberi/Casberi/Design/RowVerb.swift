@@ -3,7 +3,7 @@ import SwiftUI
 /// **THE CATALOGUE'S VERBS, AS THE LAST WORD OF A ROW (2026-09-15).**
 ///
 /// These were `CapsuleVerb`, drawn by `VerbCapsule` as a filled pill at the
-/// trailing end of a row whose whole width already ran the same action (§641:
+/// trailing end of a row whose whole width already ran the same action (the rule:
 /// "one destination per catalogue row"). Two controls for one act, and the
 /// louder one was the pill — which, repeated down 97 rows, is the screen the
 /// user called generated. The word stays and the capsule goes: the verb is
@@ -23,7 +23,7 @@ import SwiftUI
 /// `watch` and `automatic` are the wallet-riding seats' pair:
 /// `watch` is the one real act (there is no address yet); `automatic` is the
 /// state after it, and is deliberately NEUTRAL ink — tinting it would promise
-/// work rather than report it. `pair` is gone (prd §653 review).
+/// work rather than report it. `pair` is gone (in review).
 ///
 /// The ink carries what the pill's fill used to: tint for an act that costs
 /// something, attention for a broken seat, confirm for one that is healthy,

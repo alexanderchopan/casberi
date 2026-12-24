@@ -87,7 +87,7 @@ grep -q '@unknown default' "$STATUS" \
 grep -q 'CloudSyncStatus.line(engaged:' "$TMP/sheet-bare.swift" \
   || { echo "✗ the Data tray no longer reads CloudSyncStatus.line — the sentence has been re-assembled locally"; exit 1; }
 grep -q 'lastSuccessDate' "$TMP/sheet-bare.swift" \
-  && { echo "✗ the Data tray reads lastSuccessDate again — that is stamped by ANY succeeded event, '.setup' included, which is the exact bug §607 fixed"; exit 1; }
+  && { echo "✗ the Data tray reads lastSuccessDate again — that is stamped by ANY succeeded event, '.setup' included, which is the exact bug already fixed once"; exit 1; }
 
 # 3. The Mac gets its own next-launch phrasing, and it must name the KEY.
 #    Without ⌘Q the sentence tells a Mac user to do the thing they believe

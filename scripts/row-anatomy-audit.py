@@ -5,7 +5,7 @@ stands at one pitch.
 WHY THIS EXISTS (user, 2026-10-24: "can you sweep the app and make sure we are
 using the right font size and line spacing everywhere?"; "i don't want to be
 hand rolling any of this. i want to use rules"). `wallet-row-audit.py` held the
-Wallet's sixteen row files to §1482's pitch, and nothing held the rest. Swept
+Wallet's sixteen row files to the Wallet's one row pitch, and nothing held the rest. Swept
 on 2026-10-24: 52 rows drawn by hand outside the templates, 33 of them with a
 title-to-line gap of 0, 1, 4 or 8 where every template draws 2, and row heads
 of 48, 52, 56 and 64 where every Feed and Wallet row's is 44 — Move's choice

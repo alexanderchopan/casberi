@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// The Addresses list — the fourth segment under the face (prd §916 and its
+/// The Addresses list — the fourth segment under the face (the unified contacts list and its
 /// amendment; `docs/specs/addresses-spec.md` section 1).
 ///
 /// A DIRECTORY, not a feed: it has no time, so it takes the Accounts screen's
@@ -31,7 +31,7 @@ struct AddressesSection: View {
 
     @Environment(\.modelContext) private var modelContext
     @State private var contacts: [Contact] = []
-    /// Owned by `AddressesScreen` since prd §960: on the phone the tiles ride
+    /// Owned by `AddressesScreen` now: on the phone the tiles ride
     /// the capsule beside the seat, which is mounted on the SCREEN (the list
     /// is scroll content, and a capsule on it would sit at the list's end).
     @Binding var scope: AddressScope
@@ -217,7 +217,7 @@ struct AddressesSection: View {
         guard let next, verdict == nil,
               let a = Self.party(forKey: next.a),
               let b = Self.party(forKey: next.b) else { return }
-        // The model's sentence, on the phone, from public words only (§916
+        // The model's sentence, on the phone, from public words only (addresses spec,
         // section 3): the names and the handles, never a number or a mailbox.
         // Names and human handles only — a hex address is
         // noise to a language model (measured: it called one "a random
@@ -452,8 +452,8 @@ struct AddressesSection: View {
         Task { await refresh() }
     }
 
-    /// Name a wallet: who is it, when there is anyone to pick (§1775's tray,
-    /// prd §1967), else the naming alert at once.
+    /// Name a wallet: who is it, when there is anyone to pick (the Save tray,
+    /// asked on every Name), else the naming alert at once.
     private func name(_ address: String) {
         namingAddress = address; draft = ""
         if AddToContact.asks(for: address) { askingWho = WhoIs(address: address) } else { naming = true }
@@ -516,7 +516,7 @@ struct AddressesSection: View {
 
     /// One row's height: the 44pt head and 4pt of air either side, every
     /// list's pitch (it was 56 for 36pt faces, which are 30 since
-    /// §1071, so the faces still stand apart).
+    /// the one-icon-size ruling, so the faces still stand apart).
     static let rowPitch: CGFloat = DSFeed.headHeight + 2 * FeedScreen.rowAir
 
     // MARK: - The faces
@@ -596,7 +596,7 @@ struct AddressesSection: View {
                 ForEach(unnamed) { contact in row(contact) }
             }
         }
-        // The wave the list stands on, for `faceCycle` (§901's rule, a
+        // The wave the list stands on, for `faceCycle` (the row-lead turn's rule, a
         // contact's saved date in place of a thing's arrival).
         .environment(\.feedWaveAt, waveAt)
         // **ONE BUBBLE (owner, 2026-12-24, "All four"),** as every list
@@ -619,7 +619,7 @@ struct AddressesSection: View {
     }
 
     /// A group's word, the Feed's own (`DSGroupHeader`'s rung and inset,
-    /// prd §1387).
+    /// the one group word).
     private func groupWord(_ word: Text) -> some View {
         word
             .dsText(.heading24)
@@ -717,7 +717,7 @@ struct AddressesSection: View {
             HStack(spacing: DS.Space.s3) {
                 ContactFace(contact: contact, size: DS.Face.list)
                     // A contact you just saved turns its face to its dock
-                    // category's glyph and back, once (§901's cycle, the
+                    // category's glyph and back, once (the row lead's cycle, the
                     // Addresses caller — see `LeadCycle`).
                     .faceCycle(category: contact.categories.first,
                                arrival: extras[contact.id]?.arrival,
@@ -731,7 +731,7 @@ struct AddressesSection: View {
                     .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
                 if contact.isUnnamed, let address = contact.identities.first(where: { $0.kind == .wallet })?.body {
-                    // The verb IS the row's trailing fact (§746's `init(verb:)`
+                    // The verb IS the row's trailing fact (the `init(verb:)`
                     // shape): every unnamed wallet carries its own `Name`, so
                     // the group is the nudge and no row above the list is.
                     Button {
@@ -878,7 +878,7 @@ extension Contact {
             case .github:                                            category = RoomAccounts.workRoom
             // Contacts and mail are Social's (2026-10-30, 2026-12-05).
             case .contact, .email:                                   category = "Social"
-            case .feed:                                              category = "Media"   // Reading folded in, §1204
+            case .feed:                                              category = "Media"   // Reading folded in
             }
             if !out.contains(category) { out.append(category) }
         }
@@ -908,11 +908,11 @@ struct ContactFace: View {
         // glyph (`AddressMark`'s rules); everybody else with no picture
         // wears their INITIALS in the ring — forty identical grey
         // silhouettes told nobody apart (the design pass, 2026-09-25;
-        // §753's rule for a face with no picture).
+        // the rule for a face with no picture).
         if contact.kind != .person || contact.lead.kind == .wallet,
            let mark = SubscriptionFace.mark(for: contact.name) {
-            // A company wears its own mark when the app knows it (prd §1106,
-            // widened by §1205 from billers to every one that is not a
+            // A company wears its own mark when the app knows it (the biller rule,
+            // widened from billers to every one that is not a
             // person, and to an address named for one — an exchange's deposit
             // wallet, a router, a card's Safe), as the
             // Subscriptions tile's face does; else the rules below.

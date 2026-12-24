@@ -22,7 +22,7 @@ enum BridgeCatalog {
         ///
         /// A name belongs here ONLY while it has no seat — an entry that also
         /// ships as an offer would put one thing in the catalog twice, which is
-        /// the defect §515 removed, arriving from the other side.
+        /// the defect already removed once, arriving from the other side.
         var alsoReads: [String] = []
 
         /// The protocols Move goes through (`alsoMoves`) and the apps Peer's
@@ -84,10 +84,10 @@ enum BridgeCatalog {
         /// the row badge it fed died that day (user: *"'no account' repeatedly
         /// under the names... extra text the user doesn't need"*) and the
         /// Discover eyebrow it also fed went with the product page, so
-        /// for seven weeks it computed three words nobody drew. §653 puts the
+        /// for seven weeks it computed three words nobody drew. The fix puts the
         /// cost back on the row WITHOUT a second line: the row's VERB says it
         /// — Allow / Sign in / Add key / Import / Connect — one slot, the same
-        /// slot, no wallpaper (`RowVerb.init(mode:)`; a capsule until §746).
+        /// slot, no wallpaper (`RowVerb.init(mode:)`; a capsule once).
         ///
         /// The sets below are the screens' own `mode:` literals, gathered
         /// (`scripts/catalog-mode-audit.py` proves EVERY screen agrees —
@@ -96,7 +96,7 @@ enum BridgeCatalog {
         /// connectable seat whose answer would come from the `.pasteKey`
         /// fallback below with nothing else asserting it).
         /// `TokenBridge` seats are all pasted keys but GitHub,
-        /// which signs in while its device-flow id ships (§315's own rule);
+        /// which signs in while its device-flow id ships (the connect-page rule);
         /// `HandleBridge` seats are all handles.
         var mode: BridgeSetupMode? {
             guard connectable else { return nil }
@@ -132,7 +132,7 @@ enum BridgeCatalog {
               alsoSends: ["Venmo", "Cash App", "Revolut", "Zelle", "PayPal"],
               needsSetup: true),
         // (Privacy Pools and Railgun were offers here, the Wallet group's,
-        // from 2026-07-21 and 2026-08-01 until prd §1975. They are places in
+        // from 2026-07-21 and 2026-08-01 until Your account took them in. They are places in
         // your own account, not apps: Holdings › Private shows them, Move
         // sends to and from them, and a tile that looks like something you
         // connect said otherwise. Their rows keep their sources and stand in
@@ -146,10 +146,10 @@ enum BridgeCatalog {
         Offer(name: "ENS",         tagline: "", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 8, 29)),
         // WALLET group (user ruling, 2026-08-20). Settled twice the
-        // same afternoon: first to Shopping on §222's receipts-vs-account
+        // same afternoon: first to Shopping on the receipts-vs-account
         // line, then to Wallet on a better one — WALLET IS THE INSTRUMENTS YOU
         // PAY WITH, SHOPPING IS THE MERCHANTS YOU SPEND AT. Privacy.com moved
-        // here in the same pass for the same reason, so §222's "Privacy.com
+        // here in the same pass for the same reason, so the "Privacy.com
         // sits in Shopping" is amended and must not be cited again. Note this
         // seat therefore has NO standalone chip — `CategoryFold` folds Wallet's
         // chips with no floor, so it is a venue in that cluster's switcher, one
@@ -158,7 +158,7 @@ enum BridgeCatalog {
         // this is the only one that knows which offer sits unused on which
         // card. The tagline names the subscription because every read needs it
         // — measured, all five of their tools answer "-32001" for a free
-        // account — and a tile that discovered that after the tap is the §83
+        // account — and a tile that discovered that after the tap is a
         // dead control.
         Offer(name: "CardPointers", tagline: "Needs CardPointers+", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 8, 20)),
@@ -166,7 +166,7 @@ enum BridgeCatalog {
         // group because the money is in your own wallet until the swipe, which
         // is what puts it beside the wallets and not in Shopping with
         // Privacy.com's receipts. (Gnosis Pay sat here on the same reasoning
-        // until prd §1318 removed it.)
+        // until it was removed.)
         //
         // The TAGLINE must not promise a statement, and must not repeat
         // another card's. Both constraints are load-bearing: the merchant is
@@ -192,7 +192,7 @@ enum BridgeCatalog {
         // words and is NOT ordinary marketing copy — see AppleWalletScreen.
         // The last line names the two ceilings so the copy can never drift
         // past them: the two regions it covers, and that pending charges
-        // aren't a statement. It said "US-only" until prd §779 — FinanceKit
+        // aren't a statement. It said "US-only" until that was corrected — FinanceKit
         // has handed over UK bank accounts through open banking since iOS
         // 18.4, and this bridge's query never filtered them out, so the
         // sentence was false for eleven months about rows that were already
@@ -210,7 +210,7 @@ enum BridgeCatalog {
               // Health/Strava/HomeKit already set the precedent for a seat
               // that cannot exist here.
               needsSetup: true, added: day(2026, 8, 6), unavailableOnMac: true),
-        // The two finance seats of §780b. Wallet group, beside Apple Wallet
+        // The two finance seats (Acorns and Rocket Money). Wallet group, beside Apple Wallet
         // — this shelf is where money lives, and Reading would
         // promise reading rather than an account.
         Offer(name: "Acorns", tagline: "", group: "Wallet", connectable: true,
@@ -262,7 +262,7 @@ enum BridgeCatalog {
         // (Peer was an offer here from 2026-07-17 until 2026-12-05: its reader
         // still names Peer trades in the Wallet's Activity, and Send's Peer
         // pick is Move's, but it is no app of its own.)
-        // (Safe was an offer here from 2026-07-30 until prd §1975: Safe is
+        // (Safe was an offer here from 2026-07-30 until Your account took it in: Safe is
         // your account itself, Your Safes and Without a signature on its
         // page, and its tile read as an app to connect. Signing for another
         // Safe stays on `SafeScreen`, reached by a pairing link.)
@@ -291,7 +291,7 @@ enum BridgeCatalog {
         // source, so its icon is the only door to a room nothing else opens.
         Offer(name: "ether.fi",    tagline: "Your staked ETH, and the card",     group: "Wallet",    connectable: true,
               needsSetup: true, added: day(2026, 7, 31)),
-        // WALLET since 2026-09-06, and the alternative §428 named
+        // WALLET since 2026-09-06, and the alternative named
         // on 2026-08-21 is now the home: L2BEAT reviews CHAINS, and Wallet —
         // where Walletbeat sits reviewing wallet apps — was always the other
         // defensible seat. Markets won then because it was a venue you go to
@@ -300,16 +300,16 @@ enum BridgeCatalog {
         // Still no standalone chip: it is a venue in the Wallet folder.
         Offer(name: "ETHBEAT", tagline: "How safe the chains you use really are", group: "Reading", connectable: true,
               needsSetup: true, added: day(2026, 8, 21)),
-        // OPENSEA IS RETIRED (user ruling 2026-09-06, §638's second
+        // OPENSEA IS RETIRED (user ruling 2026-09-06, a second
         // amendment: "opensea should not have its own category or exist").
-        // §638 had folded the `NFTs` group into Wallet so the drops seat
+        // An earlier ruling had folded the `NFTs` group into Wallet so the drops seat
         // survived the category that held it; this finishes the job the
         // ruling started, and the group goes with the seat rather than
         // sitting in Wallet with nothing in it. Wallet keeps the NFTs you
         // HOLD — `WalletNFTShelf`/`WalletNFTPicks` read Alchemy on
         // the wallet's own sweep and are a different feature entirely; what
         // goes is following a chain for other people's new drops.
-        // Its code was deleted with the other retired seats' (§638's third
+        // Its code was deleted with the other retired seats' (a third
         // amendment).
         // Wallet: the last Shopping seat once Deals and
         // Shopify left, and money you spend from a balance you hold — so it
@@ -329,7 +329,7 @@ enum BridgeCatalog {
               needsSetup: true, added: day(2026, 7, 31)),
         Offer(name: "Polar",       tagline: "Sales and subscribers",             group: "Work",      connectable: true,
               needsSetup: true, added: day(2026, 8, 30)),
-        // WORK (built §1057): a merchant's sales, beside Stripe
+        // WORK (built with the one Work room): a merchant's sales, beside Stripe
         // and Polar, never the One Wallet's money.
         Offer(name: "Dodo Payments", tagline: "", group: "Work",      connectable: true,
               needsSetup: true, added: day(2026, 8, 30)),
@@ -379,11 +379,11 @@ enum BridgeCatalog {
     // the ruled single source of truth.
     static let categories: [(name: String, exemplar: String, groups: Set<String>)] = [
         // WALL ORDER IS THE USER'S, DICTATED BAND BY BAND (ruling 2026-08-06,
-        // prd §322): "wallet, work, life, agents, media, social, mail,
+        // the dictated order): "wallet, work, life, agents, media, social, mail,
         // shopping and whatever else if there is another category" — the three
         // they didn't name (Markets, Notes, Reading) keep their relative order
         // and settle after Shopping. (Markets itself is DELETED as of
-        // 2026-09-06, prd §638 — the notes below that place it are the
+        // 2026-09-06 — the notes below that place it are the
         // record of an order that no longer has that band in it.)
         //
         // It keeps every property the earlier rulings were protecting and
@@ -401,7 +401,7 @@ enum BridgeCatalog {
         //     that category no longer exists (below), so the pairing dissolved
         //     rather than being broken.
         //
-        // MAIL IS NOT ITS OWN CATEGORY (user ruling 2026-08-06, prd §326:
+        // MAIL IS NOT ITS OWN CATEGORY (user ruling 2026-08-06:
         // "mail doesn't need it's own category"). It was the only two-seat
         // category in the catalog and drew a half-empty band wherever it sat.
         // Its group folds into Life, which is where mail belongs by the same
@@ -416,15 +416,15 @@ enum BridgeCatalog {
         // are retired,
         // and the "two crypto bands" problem is closed by there being one.
         //
-        // **Unlike §322, a seat DOES change category here.** Every Mail-group
+        // **Unlike the wall-order ruling, a seat DOES change category here.** Every Mail-group
         // offer now answers "Life" from `category(of:)`, so a kept ask of the
         // form `category:Mail` no longer resolves — see `KeptAskComposers`.
         // Nothing migrates it: the ask simply finds no category and composes
         // nothing, which is the same outcome as a category being renamed and
         // is why the recap is written to tolerate an unknown name.
-        // "NFTs" joined Wallet's groups when Markets was deleted (2026-09-06,
-        // prd §638) and left again the same day with OpenSea, its only
-        // offer (§638's second amendment). A group nothing declares is a
+        // "NFTs" joined Wallet's groups when Markets was deleted (2026-09-06)
+        // and left again the same day with OpenSea, its only
+        // offer (a second amendment). A group nothing declares is a
         // heading waiting to render blank — the reason "Home" is gone from
         // this list too, three rows down.
         // SIX CATEGORIES (user ruling 2026-12-05), in this order, which is
@@ -457,7 +457,7 @@ enum BridgeCatalog {
     }
 
     /// The category that holds the apps you write in (Life since the six
-    /// categories, 2026-12-05; Notes from prd §1347), derived from the table
+    /// categories, 2026-12-05; later Notes), derived from the table
     /// rather than spelled a second time: Library's folder for it leads with the
     /// Notes page. Never the Notes room's id, which is `Pinboard.room`.
     static var notesCategory: String? {
@@ -503,8 +503,8 @@ enum BridgeCatalog {
         return RoomAccounts.room(ofCategory: source)
     }
 
-    /// The sources of what is built into Your account, not an app (prd
-    /// §1975): Privacy Pools and Railgun, the private places, and Safe, the
+    /// The sources of what is built into Your account, not an app:
+    /// Privacy Pools and Railgun, the private places, and Safe, the
     /// account itself. No offer names them, so their rows, which keep their
     /// sources, stand in the Wallet by this list; the rows still ride the
     /// Wallet room through `RoomAccounts`' seats of the same names. Peer
@@ -630,7 +630,7 @@ enum BridgeCatalog {
 }
 
 /// How a bridge connects, as a closed set (2026-08-06). LIVES IN
-/// THE MODEL since §653: the catalogue row derives its verb from it
+/// THE MODEL now: the catalogue row derives its verb from it
 /// (`Offer.mode`), and the harnesses that compile this file alone need it.
 ///
 /// The chip answers the question a connect screen never used to answer until
@@ -697,7 +697,7 @@ enum BridgeSetupMode {
         // MetaMask Card belongs here because it rides the watched wallets, and
         // leaving it out is not cosmetic: `Offer.mode` falls
         // through to `.pasteKey`, so the catalogue row offered **Add key** for
-        // a seat that takes no key and cannot be connected at all — §83's dead
+        // a seat that takes no key and cannot be connected at all — a dead
         // control, shipped by omission. `catalog-mode-audit.py` check F exists
         // for exactly this fallthrough and caught it.
         "MetaMask Card", "ether.fi", "Plasma One"]

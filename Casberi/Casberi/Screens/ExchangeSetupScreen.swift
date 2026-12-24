@@ -48,7 +48,7 @@ struct ExchangeSetupScreen: View {
                                        connected: connected, store: store),
             mode: .pasteKey,
             keyed: true,
-            // AN EXCHANGE SEAT LANDS NO `Thing` AT ALL (§484's rowless nine):
+            // AN EXCHANGE SEAT LANDS NO `Thing` AT ALL (the rowless nine):
             // it reports a balance into the combined total and nothing reaches
             // the feed. So there is no Activity count and nothing in the
             // corpus to shut a reader out of — and, for the same reason,
@@ -59,7 +59,7 @@ struct ExchangeSetupScreen: View {
             sheet: $sheet,
             act: {
                 if connected {
-                    // The VERDICT is the identity here — the §163 permission
+                    // The VERDICT is the identity here — the permission
                     // check is this bridge's whole point, and it is a fact we
                     // actually hold: a key that could move money was never
                     // stored in the first place.
@@ -104,8 +104,8 @@ struct ExchangeSetupScreen: View {
                         actionLabel: checking ? "Checking…" : (connected ? "Update" : "Connect"),
                         secure: true, isArmed: armed, action: connect)
             BridgeSyncStatusRows(proof: result)
-            // Two sentences, not three paragraphs — but the §163
-            // permission check STAYS said (prd §192 protected this text as
+            // Two sentences, not three paragraphs — but the 
+            // permission check STAYS said (this text was protected as
             // load-bearing trust content, not padding). What left is the
             // capability line the product page and the connected state
             // both already carry.
@@ -168,8 +168,8 @@ struct ExchangeSetupScreen: View {
     ///
     /// The second step was deleted, not shortened: it said "paste the key and
     /// its private key below" over two fields already labelled with those exact
-    /// words, then repeated the §163 permission check the note underneath
-    /// states in full. Both halves were already on screen. §218 applied
+    /// words, then repeated the permission check the note underneath
+    /// states in full. Both halves were already on screen. An earlier pass applied
     /// "the placeholder says what to type" to the section headers and stopped
     /// short of the steps; this is the same rule reaching them.
     private var steps: [String] {

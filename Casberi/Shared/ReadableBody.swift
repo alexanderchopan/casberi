@@ -9,7 +9,7 @@ import Foundation
 /// Foundation-only, so `scripts/readable-body-selftest.sh` compiles it beside
 /// `ReadableParse.swift` unmodified.
 enum ReadableBody {
-    /// How long a SCRAPED readable body may be on `enrichedText` (prd §645
+    /// How long a SCRAPED readable body may be on `enrichedText` (
     /// pass 5, 2026-09-08 — was 1,200 in two places that could not see each
     /// other).
     ///
@@ -17,7 +17,7 @@ enum ReadableBody {
     /// a body in two processes: `LinkTitle.parseReadable` in the app, and the
     /// share extension, whose Safari preprocessing script hands over the
     /// page's own reader text. Both clamped at 1,200 independently, and after
-    /// §645 pass 1 both are DRAWN — so a divergence would mean the same
+    /// pass 1 both are DRAWN — so a divergence would mean the same
     /// article read at two lengths depending on whether you pasted it or
     /// shared it. `LinkTitle.enrich` cannot paper over that: it bails on a row
     /// already wearing a real title, which is exactly what a Safari share
@@ -33,14 +33,14 @@ enum ReadableBody {
     static let limit = 8_000
 
     /// What separates two paragraphs on `enrichedText` — a blank line, which
-    /// is the one break `NoteSheet.blocks` honours for every source (prd §645
+    /// is the one break `NoteSheet.blocks` honours for every source (
     /// amendment 4, 2026-09-08).
     ///
     /// Until this pass both scrapers flattened a page to ONE LINE: the app
     /// joined its `<p>`s with a space and the share extension's script
     /// collapsed `innerText`'s newlines the same way. That was harmless while
     /// the text was retrieval-only and became the "giant wall of text" the
-    /// moment §645 drew it — 8,000 characters at `reading20` with no break
+    /// moment the sheet drew it — 8,000 characters at `reading20` with no break
     /// anywhere. User: *"could we format it somewhat w/ rules, like every three
     /// or four sentences enter a line break"*. The parse now keeps the page's
     /// own paragraphs; `paragraphed` is that rule, for a body that arrived
@@ -72,7 +72,7 @@ enum ReadableBody {
             .filter { !$0.isEmpty }
         // A section title is left as it is, and one with no section under it
         // — the last block, or a title straight before another — is dropped
-        // (§645 amendment 7). The parse already holds a heading until a
+        // (amendment 7). The parse already holds a heading until a
         // paragraph follows; this is the same rule for a body the share
         // extension's script marked, which cannot see what follows.
         var out: [String] = []
@@ -175,7 +175,7 @@ enum ReadableBody {
     ///
     /// Until this pass the extension kept the DESCRIPTION whenever the page
     /// had one and the article only otherwise — right for a lede to index,
-    /// and since §645 it meant a Safari share drew one sentence under a page
+    /// and once the sheet drew it, it meant a Safari share drew one sentence under a page
     /// whose whole text it had in hand.
     static func compose(description: String?, article: String?) -> String {
         let lead = (description ?? "").trimmingCharacters(in: .whitespacesAndNewlines)

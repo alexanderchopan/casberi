@@ -1,7 +1,7 @@
 import SwiftUI
 
 // THE ACCOUNT MENU OF A MERGED ROOM THAT DRAWS NO SCREEN OF ITS OWN
-// (built §1052). Reading first; Agents, Media, Life, Day
+// (built). Reading first; Agents, Media, Life, Day
 // and Work follow. The Wallet keeps its own menu (addresses and apps). A
 // pick narrows the list to that app (`selectedSeat`, through `walletScopeTest`)
 // and the box to that app's own head, or to its newest row.
@@ -20,7 +20,7 @@ extension FeedScreen {
 
 }
 
-// MARK: - Day (built §1056)
+// MARK: - Day (built)
 
 extension FeedScreen {
     /// When a Day row happens: a to-do's due date, else the thing's own time
@@ -98,7 +98,7 @@ extension FeedScreen {
         if let url { openExternal(url) }
     }
 
-    /// **DAY HAS NO PAGE OF ITS OWN (after §1343).** On the
+    /// **DAY HAS NO PAGE OF ITS OWN (after Day became the Feed's first section).** On the
     /// phone every door to Day lands on the Feed's Day section
     /// (`HomeScope.isFeedSection`). iPad and the Mac keep rooms rather than
     /// the Feed's sections, so Day's room there draws that one
@@ -160,7 +160,7 @@ extension FeedScreen {
     }
 }
 
-// MARK: - Work (built §1057)
+// MARK: - Work (built)
 
 extension FeedScreen {
     /// The deadlines ahead, soonest first: a dispute's reply-by, a cert or
@@ -185,9 +185,9 @@ extension FeedScreen {
     /// then the list — one row per PR, issue, ticket, incident, deployment or
     /// build, standing at its newest event.
     ///
-    /// **The box is the newest event, not the nearest deadline** (prd §1079,
+    /// **The box is the newest event, not the nearest deadline** (as ruled,
     /// user: "people like to see their PRs and that header card update to
-    /// newest thing", amending §1057). Deadlines keep their own tile.
+    /// newest thing", amending the Work build). Deadlines keep their own tile.
     @ViewBuilder
     func workRoomSections(_ allVisible: [Thing], nextEventID: UUID?, heroShown: Bool) -> some View {
         let visible = objectFolded(allVisible)

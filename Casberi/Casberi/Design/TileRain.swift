@@ -6,8 +6,8 @@ import UIKit
 /// both ride ShellChrome.refreshPulse). Purely decorative: hit-testing off,
 /// gone in under two seconds, skipped entirely under Reduce Motion.
 ///
-/// **WAS `BerryRain` UNTIL prd §655 (2026-09-08), and the old name was wrong
-/// TWICE.** It rained no berries after §619 gave it tiles, and it never should
+/// **WAS `BerryRain` UNTIL 2026-09-08, and the old name was wrong
+/// TWICE.** It rained no berries after it was given tiles, and it never should
 /// have claimed one anyway — **the app's mark is an OCTOPUS, not a berry**
 /// (user, 2026-09-08, correcting a misreading this file's own doc had been
 /// repeating: its deleted drop palette was commented "the icon's berry
@@ -36,7 +36,7 @@ import UIKit
 /// **THE BERRIES ARE GONE — every shower is tiles now (2026-09-08;
 /// user: "there are a few places in the app like Wallet where the confetti is
 /// literally confetti and not app tiles … any confetti should be app
-/// tiles").** §619 kept one berry case alive: a pull or arrival scoped to a
+/// tiles").** The app-tile ruling kept one berry case alive: a pull or arrival scoped to a
 /// single WATCHED WALLET rained in that wallet's own face colour, on the reasoning that "which wallet" is an identity no tile
 /// carries. That was true and it was not enough — one surface raining
 /// confetti reads as confetti everywhere, and the wallet's stop is already

@@ -3,7 +3,7 @@ import SwiftUI
 /// The Wallet's shared row parts: the accounts list's rows and its Rename,
 /// the ways in, a subscription's and a place's row, the moves filter.
 ///
-/// **HOME'S FIVE SHORT LISTS ARE DELETED (retiring §1232's):**
+/// **HOME'S FIVE SHORT LISTS ARE DELETED:**
 /// Home is the overview, five doors (`FeedScreen+WalletPages.swift`); the
 /// transactions are Activity's, Subscriptions and the places Spending's,
 /// Cards' asks Needs you's, and the accounts Following's.
@@ -54,7 +54,7 @@ extension FeedScreen {
 
     // MARK: - Accounts
 
-    /// **THE WALLET ADDS ACCOUNTS WHERE THE FEED ADDS FOLLOWS (prd §1410,
+    /// **THE WALLET ADDS ACCOUNTS WHERE THE FEED ADDS FOLLOWS (as ruled,
     /// user: "we need a way while in wallet to be able to add accounts there
     /// same way like in feed you can add stuff to follow").** Until now the
     /// one door was the accounts menu's first row, which on the phone lives
@@ -63,7 +63,7 @@ extension FeedScreen {
     /// apps folded in — five then a door, and its header wears the Feed's +
     /// (`walletAccountAdds`). A tap scopes the Wallet to one as the menu does,
     /// the one showing ticked, a second tap back to All; a hold on an address
-    /// offers Stop following (§1302's rule) and on an app its settings.
+    /// offers Stop following and on an app its settings.
     @ViewBuilder
     func walletAccountsSection(_ slots: [DSAccountSlot]) -> some View {
         let open = walletOpenSections.contains("accounts")
@@ -176,7 +176,7 @@ extension FeedScreen {
         }
     }
 
-    /// The two ways in, on the Accounts header (§1347's one row
+    /// The two ways in, on the Accounts header (the one row
     /// grew; the Feed's Wallet section that shared them is gone): the tray that follows an
     /// address, and the catalogue landed on its Wallet card — 24 apps, too
     /// many for a menu, so the one door to the catalogue as Social's
@@ -355,7 +355,7 @@ extension FeedScreen {
     }
 
     /// "$64 more than September" / "$12 less than this point in September"
-    /// / "about the same as September" (within `spendingSameShare`, §83: a
+    /// / "about the same as September" (within `spendingSameShare`, honesty: a
     /// change that rounds to nothing has no word). `point` adds "this point
     /// in", the reading's own clause; a place's row leaves it out.
     static func spendingAgainst(_ now_: Double, earlier: Double, window: Spending.Window,

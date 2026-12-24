@@ -33,7 +33,7 @@ enum AddressKind {
         // key is an ordinary EOA on-chain, so a re-check here could only ever
         // silently downgrade it. (A devnet-only entry was gated the same way
         // until the last devnet that tagged one, Hegotá Frames, went with
-        // prd §1206.)
+        // its removal.)
         guard entry.kind != .key else { return }
         guard ENS.isHexAddress(address) else {
             AddressBook.shared.setKind(.wallet, for: address)

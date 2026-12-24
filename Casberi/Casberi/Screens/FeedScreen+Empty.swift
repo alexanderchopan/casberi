@@ -29,12 +29,12 @@ extension FeedScreen {
     ///
     /// Through the catalog — see `activeSourceBridge`. A bare `==` resolved
     /// the wallet-riding rooms to no seat at all, so `.none` won the switch
-    /// and they fell back to the generic "connect an app" invitation: §299's
+    /// and they fell back to the generic "connect an app" invitation: the quiet room's
     /// own failure, in the rooms it was written for.
     ///
     /// **And through the picked app in a merged room.** Work, Day and the rest
     /// are not seats, so the catalog lookup found none there either — and a
-    /// first connect LANDS in that room with its app picked (§1029,
+    /// first connect LANDS in that room with its app picked (through
     /// `chrome.pickSeat`). Someone who had just connected GitHub was shown
     /// "One inbox for all your apps" and Browse apps, the screen for having
     /// connected nothing.
@@ -92,11 +92,11 @@ extension FeedScreen {
     /// **Both empty states shared one shape: a control set SMALLER than the
     /// prose above it** — `heading40`, then `body20`, then a `body20`
     /// capsule — so the only thing a person could DO on the screen was the
-    /// quietest thing on it. §559 made a verb at `price40` the house treatment
+    /// quietest thing on it. An earlier ruling made a verb at `price40` the house treatment
     /// for a surface that exists to do one thing, and an empty room is exactly
     /// that: there is nothing here to read, so the act is the content.
     ///
-    /// **ONE call site for both states, deliberately.** §299 already rules that
+    /// **ONE call site for both states, deliberately.** It is already ruled that
     /// the quiet room and the invitation are "one screen in two states rather
     /// than two screens", and a shared door is that ruling as code rather than
     /// as a comment — the two cannot drift into different verbs at different

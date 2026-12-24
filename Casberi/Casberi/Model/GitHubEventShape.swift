@@ -16,7 +16,7 @@ import Foundation
 /// ## The three fields
 ///
 /// - **title** — the verb, the object's own title, the repo: `Merged · Fix the
-///   flaky widget test · owner/repo`. The VERB LEADS (§303's clamp ruling:
+///   flaky widget test · owner/repo`. The VERB LEADS (the clamp ruling:
 ///   `IngestSupport.titleLine` cuts at 80 and eats the tail, so what must
 ///   survive goes first). A push keeps its line — the head commit's subject is
 ///   a second request, made for your own pushes and deliberately NOT for a

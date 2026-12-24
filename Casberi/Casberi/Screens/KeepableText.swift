@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// What KEEP does with a selected passage, when the page offers it (prd
-/// §1020). nil — the default, and every note of yours — draws the prose as
+/// What KEEP does with a selected passage, when the page offers it.
+/// nil — the default, and every note of yours — draws the prose as
 /// SwiftUI `Text` exactly as before.
 struct KeepPassageKey: EnvironmentKey {
     static let defaultValue: ((String) -> Void)? = nil

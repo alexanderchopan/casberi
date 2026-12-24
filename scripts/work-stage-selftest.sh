@@ -128,7 +128,7 @@ for (mark, word, tone) in [("todo","Open","waiting"), ("doing","In progress","wa
 ok("mark.none.silent",
    WorkStage.reading(row("Jira", ref: "jira:d:K-1", title: "K-1 · thing", mark: "none")) == nil)
 
-// 6 ── §340: a row that landed in ANOTHER LANGUAGE still reports the right
+// 6 ── a row that landed in ANOTHER LANGUAGE still reports the right
 //      outcome, and keeps its title whole rather than being mis-sliced.
 let fr = row("Vercel", ref: "vercel:deploy:3",
              title: "Échec de la compilation · casberi/web · corrige le cas nul",
@@ -305,7 +305,7 @@ mutate() {  # $1 = label, $2 = sed program
   esac
 }
 
-# The §340 rule itself: strip the clause without checking it matches, i.e. go
+# The rule itself: strip the clause without checking it matches, i.e. go
 # back to trusting the title. A French row loses its first segment.
 mutate "clause strip stops checking the language" \
   's|guard matches(head) else { return title }|_ = matches;|'
@@ -370,7 +370,7 @@ grep -qE 'thing\.priceValue = value' "$ROOT/Casberi/Casberi/Model/StripeBridge.s
   || { print -u2 "work-stage-selftest: drift — Stripe stopped stamping priceValue"; exit 1; }
 
 # The sheet must actually draw it. A perfect WorkStage nothing renders is the
-# §311/§340 shape: the reading composes, and no screen shows it.
+# The composed-but-unshown shape: the reading composes, and no screen shows it.
 grep -qE 'WorkStageView\(thing:' "$ROOT/Casberi/Casberi/Screens/ThingSheetView.swift" \
   || { print -u2 "work-stage-selftest: drift — the sheet stopped drawing the Work receipt"; exit 1; }
 

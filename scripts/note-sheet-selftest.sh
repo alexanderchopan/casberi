@@ -83,10 +83,10 @@ guard "a voice note keeps its player" \
 
 # THE FROM ROW IS DELETED, so this guard inverts.
 #
-# §366 made it stand down here, because "From — written by you" was the ENTIRE
+# The note sheet ruling made it stand down here, because "From — written by you" was the ENTIRE
 # spec table on every note in the corpus — one row, behind an 80pt label
 # column, saying less than the eyebrow directly above it. That was the right
-# guard while the row still existed on other sheets. §736 found the same thing
+# guard while the row still existed on other sheets. Deleting the "From" row found the same thing
 # was true of almost all of them, and that the dial already carried a door for
 # every kind the row named a place for, so the row went everywhere rather than
 # gaining a fifth stand-down conjunct.
@@ -110,7 +110,7 @@ FROMGONE
 # ink. A `body20`/`textSecondary` body here is the defect returning.
 #
 # The tier became a PARAMETER on 2026-08-20 so an agent turn could reuse this
-# renderer at bubble size, and the §366 ruling moved with it: it is now the
+# renderer at bubble size, and the note-sheet ruling moved with it: it is now the
 # DEFAULT, which is what every note call site takes. Guarded in its new
 # location rather than deleted — a guarded rule that moves takes its guard with
 # it. Both halves matter: the default must be the reading tier, AND the note
@@ -119,7 +119,7 @@ FROMGONE
 guard "the note body's tier defaults to the reading tier" \
   'var tier: DSTextStyle = \.reading20' "$VIEWS"
 if grep -qE 'NoteProse\([^)]*tier:' "$VIEW"; then
-  echo "  ✗ the note sheet passes an explicit tier — §366's reading tier is the"
+  echo "  ✗ the note sheet passes an explicit tier — the reading tier is the"
   echo "    default for a reason: on these sources the body IS the thing."
   exit 1
 fi
@@ -184,8 +184,8 @@ print("  \u2713 every catalog Notes seat is in NoteSheetSource.sources (%d, no V
       % len(offers))
 PY
 
-# --- §399: the sheet reads like a note ---------------------------------------
-# The photograph §398 landed and nothing drew. Its whole failure mode was
+# --- the sheet reads like a note ---------------------------------------
+# The photograph an earlier pass landed and nothing drew. Its whole failure mode was
 # silence: the pixels were in the store, the row and the sheet both ignored
 # them, and only a DIFFERENT entry's day shelf ever showed one.
 guard "the entry sheet draws its own photograph" \
@@ -201,9 +201,9 @@ guard "the photograph is drawn by the redaction-aware well" \
 # The two bounded reads, and that the sheet actually asks for them.
 guard "the sheet reads the same date in other years" \
   'NoteSheetSource\s*$|otherYears\(of: thing' "$VIEW"
-# The neighbour read and its doors are no longer a NOTE feature (prd §645
+# The neighbour read and its doors are no longer a NOTE feature (
 # pass 3): every room gets them, gated on the WalkScope the sheet was opened
-# with rather than on a note shape. Guarded here still, because §399's
+# with rather than on a note shape. Guarded here still, because the note-reading
 # behaviour must survive the widening — the doors and the read both exist, and
 # the read is the scoped overload.
 guard "the sheet reads the rows either side" \
@@ -225,7 +225,7 @@ guard "the sheet passes both per-source facts to the renderer" \
 guard "an inline wikilink resolves before it walks" \
   'NoteLinks\.resolve\(\[target\]' "$VIEW"
 
-# §399's ruling: a note under `You` gets the anatomy, and claims nothing about
+# The ruling: a note under `You` gets the anatomy, and claims nothing about
 # who wrote it.
 guard "a kept note reaches the anatomy" 'isKeptNote\(thing\)' "$SOURCE"
 guard "…and only when it is a note, typed or recorded" \
@@ -457,7 +457,7 @@ print("The body's own structure")
 check("a non-markdown body takes no markers",
       NoteSheet.blocks("- milk\n- bread", markdown: false) == [.paragraph("- milk\n- bread")])
 // …unless the ONE marker a scraped article carries is asked for by name
-// (prd §645 amendment 7): `headings: true` admits `# …` lines and nothing
+// (amendment 7): `headings: true` admits `# …` lines and nothing
 // else, so a section title draws as one while a dash stays a dash.
 check("headings: true admits a section title in a non-markdown body",
       NoteSheet.blocks("# How it works\n\nBody.", markdown: false, headings: true)
@@ -470,7 +470,7 @@ check("without the flag a # line is prose",
 // …but a blank line ends a paragraph for EVERY source (2026-08-21). The flag
 // governs markers, not splitting. Without this the body is one block, `folded`
 // has nothing to cut between, and every non-markdown source keeps the
-// twelve-line clamp §399 exists to replace — a mutation that reads as a
+// twelve-line clamp the reading fold exists to replace — a mutation that reads as a
 // harmless simplification and silently disables the fold.
 check("a blank line splits a non-markdown body",
       NoteSheet.blocks("First para.\n\nSecond para.", markdown: false)
@@ -654,7 +654,7 @@ check("a hostless one names nothing",
 
 print("")
 print("What you KEPT, which is neither writing nor recording")
-// The ruling §366 deferred: a note shared out of Apple Notes is
+// The ruling once deferred: a note shared out of Apple Notes is
 // indistinguishable from one typed here, so the verb claims neither.
 check("kept is its own verb", NoteSheet.Act.kept.verb == "kept")
 check("and it is not written", NoteSheet.Act.kept.verb != NoteSheet.Act.wrote.verb)
@@ -803,7 +803,7 @@ mutate "the vault sentence drops its path" \
 # the intent and nothing here pretends to prove it.
 
 echo ""
-# §399's block grammar. Each of these renders perfectly and says something the
+# The note block grammar. Each of these renders perfectly and says something the
 # note does not.
 # THE FENCE SUSPENSION. Disable it and every marker inside a code block starts
 # applying again, so an answer's Python `# TODO` becomes a heading and its
@@ -847,7 +847,7 @@ mutate "a non-markdown body is parsed as markdown anyway" \
 # The 2026-08-21 split, from the other side: putting the blank-line break back
 # under the per-source gate returns every non-markdown body to ONE block, which
 # `folded` cannot cut — so the fold silently dies and the twelve-line clamp is
-# back everywhere §366 did not reach. It reads as tidying the gate up.
+# back everywhere the reading tier did not reach. It reads as tidying the gate up.
 mutate "the blank-line break is gated per source again" \
   'if line.isEmpty { flush(); continue }' \
   'if line.isEmpty && takesMarkers { flush(); continue }'
@@ -873,7 +873,7 @@ mutate "wikilinks ride the app's own deep-link scheme" \
 mutate "any URL in a note is treated as a wikilink" \
   'guard url.scheme == wikiScheme else { return nil }' \
   'guard url.scheme != nil else { return nil }'
-# The §399 ruling itself: a kept note must not claim you wrote it.
+# The ruling itself: a kept note must not claim you wrote it.
 mutate "a kept note claims you wrote it" \
   'case .kept:     return String(localized: "kept")' \
   'case .kept:     return String(localized: "written")'

@@ -14,7 +14,7 @@
 #   1. Every failure mode here is a SILENT WRONG ANSWER, not a crash — the
 #      class that renders perfectly and reads as working. A rejection whose
 #      verdict fell off the end of an 80-char title reads in the feed as a
-#      version that shipped (§83's fake status, and the entire reason the
+#      version that shipped (the fake status, and the entire reason the
 #      verdict LEADS). A `.p8` normalizer that quietly accepts a truncated
 #      paste produces a 401 nobody can diagnose. A claim set carrying BOTH
 #      `iss` and `sub` produces the same 401.
@@ -272,7 +272,7 @@ grep -q 'AppReviewRow(thing: thing)' "$FEED" \
   || { echo "✗ reviews no longer render as their own row — the words go back to being invisible"; exit 1; }
 
 # THE REJECTION ALARM. Only the ALARMING verdicts may notify — an
-# approval is welcome news you will see the moment you open anything, and §306
+# approval is welcome news you will see the moment you open anything, and an earlier pass
 # spent a whole ruling on not spending the right-hand slot for good news. The
 # classifier reads the STATE out of the ref rather than the title's prose, so
 # this pins both halves.
@@ -502,7 +502,7 @@ check("READY_FOR_SALE is news",     ASCVersionState.readyForSale.isNews)
 check("READY_FOR_DISTRIBUTION is news", ASCVersionState.readyForDistribution.isNews)
 check("PENDING_CONTRACT is news",   ASCVersionState.pendingContract.isNews)
 check("REMOVED_FROM_SALE is news",  ASCVersionState.removedFromSale.isNews)
-// YOUR OWN ACTS. §313's rule (a charge your bank already pushed you never
+// YOUR OWN ACTS. The rule (a charge your bank already pushed you never
 // notifies) applied to release management: you pressed Submit, you pressed
 // Reject, you pulled the app. Being told is being told nothing.
 check("WAITING_FOR_REVIEW is NOT news — you pressed Submit",
@@ -576,7 +576,7 @@ check("an unknown processing state → nil", ASCBuildState.parse("QUARANTINED") 
 
 // ── titles, and the ruling behind them ─────────────────────────────────────
 // The version is the OBJECT and the verdict its qualifier after the seam,
-// drawn on the row's line — §303's "the verdict leads" is kept
+// drawn on the row's line — the "verdict leads" rule is kept
 // by `TitleSeam.join`, which clamps the name so the verdict is whole.
 print("ASCShape — the version leads, the verdict is on the line")
 check("a rejection carries its verdict after the seam",
@@ -804,7 +804,7 @@ mutate "a Key ID taken from any filename at all" \
   '        guard id.count == 10,' \
   '        guard !id.isEmpty,'
 
-# 7. YOUR OWN ACT announced back to you. This is the rule §313 established and
+# 7. YOUR OWN ACT announced back to you. This is the established rule and
 #    the one a later pass is most likely to "fix" by adding cases.
 mutate "your own submit announced as news" \
   '        case .prepareForSubmission, .readyForReview, .waitingForReview,' \
@@ -816,7 +816,7 @@ mutate "an in-flight build landed" \
   'var terminal: Bool { self != .processing }' \
   'var terminal: Bool { true }'
 
-# 9. THE §303 CLAMP RULING, inverted (§915's spelling): the title is clamped
+# 9. THE CLAMP RULING, inverted (in its later spelling): the title is clamped
 #    AFTER the join, so the verdict is eaten and a rejection reads in the
 #    feed as a version that shipped.
 mutate "the verdict is clamped after the join" \
@@ -875,7 +875,7 @@ PY2
   echo "  ✓ $name"
 }
 
-# 13. THE §83 LINE FOR THIS CARD: "In review · 0 days" on a version Apple has
+# 13. THE HONESTY LINE FOR THIS CARD: "In review · 0 days" on a version Apple has
 #     had since Tuesday. This is the mutation the whole `observed` machinery
 #     exists to make impossible.
 mutateRoom "a duration of zero shown as a measurement" \

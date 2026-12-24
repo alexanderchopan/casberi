@@ -77,7 +77,7 @@ enum RailgunPocket {
     /// Ethereum's WETH: what a little ETH for broadcasters' fees becomes.
     static let weth = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
 
-    /// Whether this build carries the engine: every build since prd §1721
+    /// Whether this build carries the engine: every build since Railgun came to Holdings and Move
     /// (user: "i don't want it hidden"). Kept as the one switch the rows and
     /// sentences ask.
     static var available: Bool { true }

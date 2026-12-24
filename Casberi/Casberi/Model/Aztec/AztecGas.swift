@@ -9,7 +9,7 @@ import Foundation
 /// Holdings shows Fee Juice. Fee Juice is gas only: it cannot be sent to anyone.
 /// Measured 2026-11-04 on a copy of mainnet: ~113k gas, no check of any kind.
 ///
-/// **PRIVATE GAS (prd §1700aa).** A deposit to the account names it on
+/// **PRIVATE GAS.** A deposit to the account names it on
 /// Ethereum, and a send paid from the account's own Fee Juice names it on
 /// Aztec as that send's fee payer. So the deposit now goes to the ecosystem's
 /// shared private fee contract (the engine's `feeJuicePlan` answers its
@@ -39,7 +39,7 @@ enum AztecGas {
     /// transaction's most, some 15 AZTEC).
     static let enough = Decimal(string: "15000000000000000000")!
     /// Below this what the account keeps in the private fee contract is short
-    /// (prd §1700aa): a send there declares limits measured for it, a few
+    /// a send there declares limits measured for it, a few
     /// AZTEC, or the fixed ones, under 10 at the fees read 2026-11-10.
     static let enoughPrivate = Decimal(string: "10000000000000000000")!
 
@@ -91,7 +91,7 @@ enum AztecGas {
          (to: portal, data: "0x284b5dc6" + to + amount + secretHash, value: "0")]
     }
 
-    // MARK: - Gas bought with what you are moving (prd §1700aa)
+    // MARK: - Gas bought with what you are moving
 
     /// AZTEC on Ethereum, as Swap names a token.
     static let aztec = YourAccountOp.Token(symbol: "AZTEC", decimals: 18, contract: token)
@@ -192,9 +192,9 @@ enum AztecGas {
         return inside < enoughPrivate && own < enough
     }
 
-    /// **A MOVE-IN BRINGS PRIVATE GAS WHENEVER THE CONTRACT'S IS SHORT (prd
-    /// §1700aa).** Whatever the account holds of its own: gas of its own names
-    /// the account on every send, so an account funded before §1700aa would
+    /// **A MOVE-IN BRINGS PRIVATE GAS WHENEVER THE CONTRACT'S IS SHORT.**
+    /// Whatever the account holds of its own: gas of its own names
+    /// the account on every send, so an account funded before private gas would
     /// otherwise stay in the open until that ran out. Not while a private
     /// deposit is already on its way: one top-up at a time.
     @MainActor
@@ -244,7 +244,7 @@ enum AztecGas {
                 juice?.publicUnits.flatMap { Decimal(string: $0) } ?? 0)
     }
 
-    /// **WHAT A SEND MAY MINT (prd §1700aa).** The private gas deposits nobody
+    /// **WHAT A SEND MAY MINT.** The private gas deposits nobody
     /// has minted yet, as the engine's sends take them: JSON of
     /// `[{ nonce, amount, leafIndex, messageHash }]`.
     @MainActor
@@ -267,7 +267,7 @@ enum AztecGas {
 
     /// **GAS ON ITS OWN (Send's "Add gas").** One top-up from your account on
     /// Ethereum: the AZTEC it holds, or, holding too little, bought with its
-    /// USDC (prd §1700aa). Neither: it says what is missing.
+    /// USDC. Neither: it says what is missing.
     @MainActor
     static func topUp(stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> AztecAccountStore.GasDeposit {
         guard let account = YourAccountKey.address else { throw Failure(message: String(localized: "There is no account on this iPhone")) }
@@ -303,7 +303,7 @@ enum AztecGas {
 
     /// Claims every deposit of the account's own that Aztec has carried; one
     /// that is not there yet waits. A private deposit is never claimed here:
-    /// the next send mints it (prd §1700aa). One a send did mint while the app
+    /// the next send mints it. One a send did mint while the app
     /// was away is read back from the chain and forgotten.
     @MainActor
     static func settle() async {

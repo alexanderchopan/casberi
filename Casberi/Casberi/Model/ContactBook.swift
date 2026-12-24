@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// The saved half of Addresses — what the person adds BY HAND (prd §916
+/// The saved half of Addresses — what the person adds BY HAND (an Addresses
 /// amendment, `docs/specs/addresses-spec.md` section 2.6; user: "anywhere in the
 /// app there is a person even if not social like an rss writer or whatever").
 ///

@@ -24,7 +24,7 @@ for f in "$RULES" "$STORE" "$SCREEN" "$SWEEP"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
-# The key outlives the Markets sweep (§1529 clears `markets.` and `tokens.watch.`).
+# The key outlives the Markets sweep (it clears `markets.` and `tokens.watch.`).
 key="$(grep -oE 'storeKey = "[^"]+"' "$STORE" | head -1 | sed -E 's/.*"([^"]+)"/\1/')"
 [[ -n "$key" ]] || { echo "✗ Watchlist.storeKey not found"; exit 1; }
 for prefix in $(grep -oE '"(markets|tokens\.watch)\.[^"]*"' "$SWEEP" | tr -d '"'); do

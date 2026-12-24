@@ -295,7 +295,7 @@ mutate_offer "the merchant is SPLIT on the separator instead of stripped" 's{ret
 # --- drift guards: the wiring the compiled halves cannot prove ---
 #
 # Read from COMMENT-STRIPPED copies. Every one of these files documents the
-# §487 rulings by NAMING the thing it must no longer do ("it used to carry four
+# card-room rulings by NAMING the thing it must no longer do ("it used to carry four
 # blocks", "a card-by-card tally"), so a guard grepping raw source fires
 # against the prose explaining it — the Obsidian/Cursor lesson.
 #
@@ -332,7 +332,7 @@ deny () { # $1 name, $2 file, $3 pattern
 }
 
 # The room has a SHAPE. Without it every offer falls to `.plain`'s BandRow —
-# one glyph, a clamped title and the sync timestamp — which is the state §487
+# one glyph, a clamped title and the sync timestamp — which is the state the card-room reshape
 # was written to end, and nothing else in the tree would notice it coming back.
 guard "the room has its own Shape case" "$FEED" 'case "CardPointers":        self = .cardPointers'
 # The room's own deadline buckets (Coming up · No end date · Not active) left
@@ -340,12 +340,12 @@ guard "the room has its own Shape case" "$FEED" 'case "CardPointers":        sel
 # keep the offer's own design (`rowShape`) and whose Coming up is the Wallet's.
 # The row's three facts. `summary` is the one that was stored and drawn nowhere
 # for the life of the seat, so it is the guard worth having.
-# Since §744 the terms are the anatomy's line, not `WalletRow`'s subtitle.
+# The terms are the anatomy's line, now, not `WalletRow`'s subtitle.
 guard "the row draws the terms" "$FEED" 'line: DSFeed.line(thing.summary)'
 guard "the row draws the deadline" "$FEED" 'FeedLedeFace.dueLine(due)'
 guard "the row leads with the merchant, not the landed title" "$FEED" 'CardPointers.merchant(title: thing.title'
 
-# The head is a sentence and a rail. Each denial is a block §487 deleted for a
+# The head is a sentence and a rail. Each denial is a block deleted for a
 # stated reason, and each would come back looking like an improvement.
 guard "the head draws the rail" "$CARD" 'WalletRunwayRail(dates: room.deadlines)'
 deny "the head names a single soonest offer again" "$CARD" 'soonest'

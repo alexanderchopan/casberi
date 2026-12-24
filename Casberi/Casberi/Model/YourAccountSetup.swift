@@ -32,7 +32,7 @@ enum YourAccountSetup {
 
 /// **YOUR ACCOUNT'S FIGURES FOR SECURITY'S BOX.** Read off
 /// this phone: the round-ups from their setting, and the Signers as the LAST
-/// READING `MoveSecurity` made of the networks' owners (§825's rule: a
+/// READING `MoveSecurity` made of the networks' owners (a
 /// figure the chain gave once stands until it answers again), so the box
 /// never waits on a chain and never shows a zero it did not read.
 struct YourAccountFacts: Equatable {

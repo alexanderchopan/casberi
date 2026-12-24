@@ -5,7 +5,7 @@ import CryptoKit
 ///
 /// The blind spot this closes: most people's crypto is not all onchain. A
 /// portfolio built only from watched addresses is quietly wrong for anyone
-/// whose main holding sits on an exchange, and §155 already ruled that the
+/// whose main holding sits on an exchange, and it is already ruled that the
 /// combined read IS what the wallet room is — so an exchange balance merges
 /// into the same total and the same treemap, wearing its venue the way a
 /// wallet wears its face.
@@ -526,7 +526,7 @@ enum ExchangeBridge {
     /// request for every symbol, no account, and it prices BOTH venues (a
     /// balance is the same asset wherever it sits).
     ///
-    /// The price is the **bid/ask midpoint**, never `c` (last trade). §83 is
+    /// The price is the **bid/ask midpoint**, never `c` (last trade). The honesty rule is
     /// explicit: a last trade can be stale and quoting it is the dishonest
     /// read; the live book's own bracket is the honest one. A book missing
     /// either side prices nothing rather than half of something — the same
@@ -596,18 +596,18 @@ enum ExchangeBridge {
 
     // MARK: - The demo
 
-    /// What the furnished demo's four exchange seats hold (2026-08-26, prd
-    /// §484 — user: *"the demo mode does not show all sources active, for
+    /// What the furnished demo's four exchange seats hold (2026-08-26,
+    /// user: *"the demo mode does not show all sources active, for
     /// example, wallet is missing coinbase kraken … shouldn't we have ALL"*).
     ///
     /// **These four seats could not be furnished any other way, and that is
     /// why they were missing rather than merely unseeded.** An exchange lands
-    /// no `Thing` at all — §163's whole ruling is that a balance MERGES into
+    /// no `Thing` at all — the whole ruling is that a balance MERGES into
     /// the wallet's combined total — so no amount of corpus seeding reaches
     /// them, and `DemoMode` reaches no network, so `pricedBalances()` above
     /// answers with nothing. The result was a demo where four connectable
     /// catalog offers read "not connected" and the crown decomposed into
-    /// wallets alone, on the one screen §163 exists to correct.
+    /// wallets alone, on the one screen the balance-merge ruling exists to correct.
     ///
     /// **NO FAKE KEY IS EVER WRITTEN.** The obvious shortcut — store a demo
     /// credential in `TokenVault` so `credentials(_:)` answers — would put a

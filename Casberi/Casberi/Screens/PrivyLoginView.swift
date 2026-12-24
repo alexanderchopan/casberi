@@ -4,7 +4,7 @@ import WebKit
 /// Privy Home's sign-in, inside our own `WKWebView` — the
 /// session-cookie seats' shape and their reason: this door exists to read
 /// the session back, which Safari's sheet is built to prevent. A stated
-/// exception to §653, as §703, §731 and §776 are.
+/// exception to the earlier rule, as other such doors are.
 ///
 /// The gate is a signed-in session in the jar: an access token (`privy-token`
 /// or `privy-access-token`) and `privy-refresh-token`. A signed-out visit
@@ -38,8 +38,8 @@ private struct PrivyLoginWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         // PERSISTENT: the email code is read in another app, and an ephemeral
-        // jar does not reliably outlive the switch (§731's reason).
-        config.websiteDataStore = SeatWebStore.store(.privy)   // its own, prd §1819
+        // jar does not reliably outlive the switch (TikTok's reason).
+        config.websiteDataStore = SeatWebStore.store(.privy)   // its own
         // Privy Home's /login is a landing card whose "Get started" opens the
         // email form; no URL opens the form directly (read from its bundle,
         // 2026-09-17: the button calls the SDK's `login()`). Press it once, so

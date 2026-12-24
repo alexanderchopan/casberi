@@ -153,7 +153,7 @@ enum SafeSigner {
     // MARK: - Which key is speaking
 
     /// One of this phone's two keys, and the address the Safe knows it by.
-    /// The §425 key is an EOA and its address is its own; the
+    /// The co-signer key is an EOA and its address is its own; the
     /// Secure Enclave key is a CONTRACT owner whose address is read from
     /// Safe's passkey factory, per chain, so it is nil on a chain the
     /// factory never reached.
@@ -164,7 +164,7 @@ enum SafeSigner {
     }
 
     /// Both keys, where each can speak on this chain. The K1 key first: it
-    /// is the one §425 built and the one most Safes name.
+    /// is the one the co-signer work built and the one most Safes name.
     static func identities(chainId: Int) async -> [Identity] {
         var out: [Identity] = []
         if let k1 = SignerKey.address() { out.append(Identity(kind: .k1, address: k1)) }
@@ -182,7 +182,7 @@ enum SafeSigner {
     /// One Safe this phone is an owner of, read from the CHAIN.
     ///
     /// **`hasNoSpareOwner` is the most consequential fact this app can state
-    /// about a Safe** (prd §426 amendment, user: "we can't create a risk for a
+    /// about a Safe** (amendment, user: "we can't create a risk for a
     /// situation where a multisig would be locked"). In an N-of-N — two owners
     /// and a threshold of two, three and three — every owner is load-bearing:
     /// lose ANY one key and the Safe can never meet its threshold again. And
@@ -193,7 +193,7 @@ enum SafeSigner {
     ///
     /// This app cannot avoid creating that exposure by choosing a Keychain
     /// flag: a device-only key with no seed phrase can die with the phone
-    /// whatever gates it, and prd §425 accepts that explicitly. What it can do
+    /// whatever gates it, and the co-signer ruling accepts that explicitly. What it can do
     /// is refuse to let somebody walk into an N-of-N without being told.
     ///
     /// **A module is the one real escape and is deliberately not counted.**
@@ -357,8 +357,8 @@ enum SafeSigner {
 
     /// The READ's host, and the write's first door — Safe's own
     /// Client Gateway, which takes a bare
-    /// `safeTxHash` as a transaction id (measured §789b). The proposal read
-    /// moved here with the rest for §789's reason: the transaction service
+    /// `safeTxHash` as a transaction id (measured). The proposal read
+    /// moved here with the rest for the shared-quota reason: the transaction service
     /// meters keyless callers against one exhausted pool, so leaving this
     /// read there would have left SIGNING broken for the same reason the
     /// room was.
@@ -738,7 +738,7 @@ enum SafeSigner {
     ///    {safeTxHash}/confirmations` with `{"signedSafeTxHash": "0x…"}` —
     ///    safe-client-gateway's `addConfirmation`, which relays the signature
     ///    to the transaction service from its own side. The reads moved to
-    ///    this host for §789's reason (the transaction service's keyless pool
+    ///    this host for the shared-quota reason (the transaction service's keyless pool
     ///    is one exhausted 5,000-a-month quota shared by every keyless caller),
     ///    and until now the one write stayed behind in that pool, so a
     ///    signature this phone made went to the clipboard on most days.

@@ -9,8 +9,7 @@ import SwiftData
 /// for payments and moves them into your private balance, and asks 0xBow's
 /// ASP whether a deposit waiting for approval was approved. It says nothing
 /// of its own: a move lands its Activity row, and the app's one notification
-/// pass (`WalletBackgroundRefresh.runNotifySweep`, the Wallet switch, prd
-/// §1237) decides what is told.
+/// pass (`WalletBackgroundRefresh.runNotifySweep`, the Wallet switch) decides what is told.
 ///
 /// **Through Tor or not at all.** Every read names a fresh address or the
 /// pool. iOS gives a refresh about 30 s; tor takes 20–97 s to connect on a
@@ -105,7 +104,7 @@ enum PrivateWatchTask {
 }
 
 /// The watch's one pass, shared by the background task and its probe. In
-/// every build since prd §1567: on Ethereum it asks the ASP about every
+/// every build now: on Ethereum it asks the ASP about every
 /// waiting deposit and moves what a fresh address was paid (ETH, its gas out
 /// of what arrived); a USDC payment that needs your private ETH for its gas
 /// waits for you to look, since that spends private money and asks for you.

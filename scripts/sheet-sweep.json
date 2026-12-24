@@ -1077,7 +1077,7 @@
     "Shell/MainSurface.swift:route.sheet#node.contacts",
     "Shell/MainSurface.swift:route.sheet#node.license"
    ],
-   "why": "on the phone a page since prd §1321 (HomeRoute.present/stack push it on the pager's stack while no sheet is up); this root rises only on the iPad (Sources, a setting, What this app reaches, an app's page or the Wallet's history, a directory, the Notes page Library's Notes folder opens, and the Contacts and Calendars pages its Contacts and Calendar apps open, and a library's license page under Licenses)"
+   "why": "on the phone a page (HomeRoute.present/stack push it on the pager's stack while no sheet is up); this root rises only on the iPad (Sources, a setting, What this app reaches, an app's page or the Wallet's history, a directory, the Notes page Library's Notes folder opens, and the Contacts and Calendars pages its Contacts and Calendar apps open, and a library's license page under Licenses)"
   },
   {
    "covers": [
@@ -1166,7 +1166,7 @@
    "covers": [
     "Shell/MainSurface.swift:route.sheet#node.move"
    ],
-   "why": "nothing presents .move since prd §1442: the Move tab raises MoveTray (swept as move-tray); the case is the leaf a NavigationStack resolves"
+   "why": "nothing presents .move: the Move tab raises MoveTray (swept as move-tray); the case is the leaf a NavigationStack resolves"
   },
   {
    "covers": [
@@ -1192,7 +1192,7 @@
    "covers": [
     "Shell/NoteCaptureSheet.swift:sketchOpen"
    ],
-   "why": "NOT WALKED YET (note-sketch): a pull from the grabber left it open twice (the canvas takes the drag); prd §1023 says a pull keeps the drawing and closes, so a person should check it"
+   "why": "NOT WALKED YET (note-sketch): a pull from the grabber left it open twice (the canvas takes the drag); the ruling is that a pull keeps the drawing and closes, so a person should check it"
   },
   {
    "covers": [
@@ -1210,7 +1210,7 @@
    "covers": [
     "Screens/AccountPage.swift:sheet#key"
    ],
-   "why": "the key sheet is a connected keyed app's \"Your key\" row; no keyed app is connected in the demo, and Gemini signs in with Google since prd §1627 (measured 2026-10-31: Stripe reads \"Not connected · Paste a key\")"
+   "why": "the key sheet is a connected keyed app's \"Your key\" row; no keyed app is connected in the demo, and Gemini signs in with Google (measured 2026-10-31: Stripe reads \"Not connected · Paste a key\")"
   },
   {
    "covers": [

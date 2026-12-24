@@ -4,7 +4,7 @@ import SwiftUI
 import ActivityKit
 
 /// A bulk import on the lock screen and in the Dynamic Island (2026-08-14,
-/// prd §382). See `ImportActivityAttributes` for why the count it shows is
+/// the widgets pass). See `ImportActivityAttributes` for why the count it shows is
 /// always "saved" and never "in progress".
 struct ImportActivity: Widget {
     var body: some WidgetConfiguration {

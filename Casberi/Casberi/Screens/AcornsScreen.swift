@@ -13,7 +13,7 @@ import SwiftData
 /// may come back in a shape `LooseJSON` cannot make a row out of. The page says
 /// which of the three things happened — rows landed, the account is empty, or
 /// the shape was not readable — and in the last case it names the keys it saw.
-/// A seat that said "Synced just now" over an unreadable body would be §83's
+/// A seat that said "Synced just now" over an unreadable body would be
 /// fake status, and this one is one TestFlight screenshot away from being
 /// fixable instead.
 struct AcornsScreen: View {

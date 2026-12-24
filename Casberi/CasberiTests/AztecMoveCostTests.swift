@@ -3,7 +3,7 @@ import Testing
 @testable import Casberi
 
 /// **What a private move on Aztec costs, in dollars**, the
-/// shape of Railgun's §1728 item 6. A wrong answer is a cost line that
+/// shape of Railgun's dollar Move. A wrong answer is a cost line that
 /// leaves Shield's cut out, prices gas at the wrong unit, or offers a chip
 /// Shield would refuse.
 @MainActor

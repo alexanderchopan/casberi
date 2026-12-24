@@ -3,9 +3,9 @@ import Foundation
 /// **A WARNING IS ONE LINE YOU CAN SIGN PAST (Phase 2 of
 /// `docs/specs/signing-safety-spec.md`).** What Move finds wrong with a sentence
 /// takes the grey line's place, in amber (check it) or red (reported), and
-/// the verb becomes "Send anyway" / "Swap anyway", held to sign (prd §2058:
+/// the verb becomes "Send anyway" / "Swap anyway", held to sign (
 /// the hold is the second step). Walletbeat's rule, warn rather than block; it amends
-/// §1438b's block on a lookalike. A first send to an address is only a note
+/// the block on a lookalike. A first send to an address is only a note
 /// and the verb stays; a send the simulation refuses dims its verb.
 ///
 /// Pure (Foundation): the findings, their order, their words, the guard on a
@@ -13,7 +13,7 @@ import Foundation
 /// `move-warnings-selftest.sh`. The reads are `MoveChecks`'.
 enum MoveWarnings {
 
-    /// A contract younger than this is "new" (prd §1510's Phase 2 entry).
+    /// A contract younger than this is "new" (the Phase 2 entry for Details in Move).
     static let newContractDays = 30
 
     enum Finding: Equatable, Sendable {

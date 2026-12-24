@@ -84,7 +84,7 @@ let cast: [Face] = [
           query: "topType=ShortHairShaggyMullet&accessoriesType=Blank&hairColor=Auburn&facialHairType=BeardMedium&facialHairColor=Auburn&clotheType=ShirtCrewNeck&clotheColor=Blue01&eyeType=Default&eyebrowType=DefaultNatural&mouthType=Serious&skinColor=Light"),
     .init(handle: "mira", note: "Contacts — Mira Novak",
           query: "topType=LongHairFroBand&accessoriesType=Prescription02&hairColor=Black&facialHairType=Blank&clotheType=Overall&clotheColor=Gray01&eyeType=Happy&eyebrowType=RaisedExcited&mouthType=Smile&skinColor=Brown"),
-    // The live notices' actors (prd §832 added the rows, 2026-09-23 the faces).
+    // The live notices' actors (the rows came first, 2026-09-23 the faces).
     // `InstagramLive`/`TikTokLive` make the person who ACTED the row's face,
     // and none of these six was ever drawn — so the notices showed no one.
     // Found by `DemoPictureTests.everyNamedPictureIsBundled`.

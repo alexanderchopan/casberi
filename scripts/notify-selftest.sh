@@ -19,7 +19,7 @@
 #
 #   · a like that claims the level which breaks a Sleep Focus, because a kind
 #     drifted into `isTimeSensitive` — the app runs no night rule of its own
-#     since §870, so that level is the WHOLE of what may wake somebody
+#     now, so that level is the WHOLE of what may wake somebody
 #   · a dispute that never fires, because the deadline window rejected it
 #   · a deadline that fires forever after it passed — the worst possible time
 #     to be told about it
@@ -83,7 +83,7 @@ fi
 # title match works in English and silently classifies nothing on a translated
 # device — a notification that never arrives, with no error anywhere.
 if grep -nE 'thing\.title\.(hasPrefix|contains|hasSuffix)' "$SWEEP" >/dev/null 2>&1; then
-  printf '  ✗ DRIFT: NotifySweep matches on a title (localized — see §306)\n'; fail=1
+  printf '  ✗ DRIFT: NotifySweep matches on a title (localized)\n'; fail=1
 else
   printf '  ✓ classification never matches on a localized title\n'
 fi
@@ -143,7 +143,7 @@ guard "a resolved incident never alarms" \
       'facts\.status\.isOpen' "$SWEEP"
 guard "the incident must name a wallet the person actually follows" \
       'facts\.wallets\.contains\(where: \{ watchedWallets\.contains\(\$0\) \}\)' "$SWEEP"
-# The watch list comes from the CORPUS (§419's watch-is-a-Thing decision), so it
+# The watch list comes from the CORPUS (the watch-is-a-Thing decision), so it
 # can never disagree with the rows in the feed. A version that read a store
 # instead would be one more thing to keep in step.
 guard "the follow list is derived from the rows the sweep already holds" \
@@ -166,10 +166,10 @@ fi
 # whether or not the app is allowed to mean it: without the entitlement iOS
 # silently caps it to `.active`, nothing fails, no log line appears, and the
 # notification arrives looking exactly right — it just stops piercing a Focus.
-# That is the §83 fake-status shape in the one surface with no screen to
+# That is the fake-status shape in the one surface with no screen to
 # inspect, and it is why the two halves are checked against each other here
 # rather than trusted to stay in step. Nine days of "declared but not
-# honoured" (the §306 amendment) is the measured cost of not having this.
+# honoured" (the notification amendment) is the measured cost of not having this.
 TS_KEY='com.apple.developer.usernotifications.time-sensitive'
 ENT_IOS="Casberi/Casberi/Casberi.entitlements"
 ENT_MAC="Casberi/Casberi/Casberi-Catalyst.entitlements"
@@ -210,7 +210,7 @@ else
   printf '  ✓ the settings copy claims no break-through\n'
 fi
 
-# §870 deleted quiet hours — switch, window and hold. It may not creep back in
+# Quiet hours are deleted — switch, window and hold. It may not creep back in
 # as an unswitched internal rule, which is the shape it would take: a `Quiet`
 # window nobody can see, holding the two standsAlone kinds that have no clock
 # (a liquidation, a Safe signature) until a morning that is hours too late.
@@ -222,7 +222,7 @@ for f in "$PLAN" "$NOTIFY" "$SETTINGS"; do
   # bare `quiet:` matches ordinary prose ("payments went quiet: …", which this
   # tree already writes elsewhere) and would red a ship gate over a comment.
   if grep -nE 'holdUntil|NotifyRules\.Quiet|quiet(On|Start|End)"|[(,][[:space:]]*quiet:' "$f" >/dev/null 2>&1; then
-    printf '  ✗ DRIFT: quiet hours are back in %s (§870 deleted them)\n' "$f"; fail=1; back=1
+    printf '  ✗ DRIFT: quiet hours are back in %s (they were deleted)\n' "$f"; fail=1; back=1
   fi
 done
 # An `&&` list rather than an `if` would return non-zero when drift IS found,
@@ -322,7 +322,7 @@ func plan(_ kind: NotifyKind, id: String = "x", at when: Date = at(12)) -> Notif
     NotifyPlan(id: id, kind: kind, title: "t", body: "b", occurredAt: when)
 }
 
-// ── every kind routes, and to the class §306 named ──────────────────────────
+// ── every kind routes, and to the class the notification ruling named ──────────────────────────
 for k in NotifyKind.allCases {
     ok(NotifyClass.allCases.contains(k.cls), "\(k) routes to a class")
 }
@@ -392,7 +392,7 @@ ok(collapsed[0].body.contains("2 more"), "the other two are counted, never dropp
 let two = [plan(.poolCleared, id: "a"), plan(.disputeOpened, id: "b")]
 ok(NotifyRules.collapse(two)[0].body.contains("1 more"), "singular reads '1 more'")
 ok(!NotifyRules.collapse(two)[0].body.contains("1 more need "), "…and agrees with its verb")
-// Arrivals ride alongside. Since prd §770 they never reach `collapse` in the
+// Arrivals ride alongside. They now never reach `collapse` in the
 // app (the digest takes them), and the rule still leaves them untouched.
 let mixed = [plan(.poolCleared, id: "a"), plan(.disputeOpened, id: "b"),
              plan(.moneyIn, id: "m"), plan(.likesReceived, id: "l")]
@@ -462,9 +462,9 @@ ok(NotifyRules.datelinePhrase(occurredAt: utc(5, 9, 0), deliveredAt: utc(5, 8, 0
 // the same things told twice, a digest at 03:00, a category switched off that
 // still speaks, two categories folded into one, or a second delivery in a day
 // the settings footnote promised would not come.
-// prd §1881 retires the price alert with Markets and adds your own moves
+// This retires the price alert with Markets and adds your own moves
 // ending: each is its own news, never folded into an app's batch. Aztec's
-// "ready to finish" (prd §1963 as committed) is one of them.
+// "ready to finish" (as committed) is one of them.
 ok(Set(NotifyKind.allCases.filter(\.standsAlone)) ==
    [.disputeOpened, .deadlineNear, .positionAtRisk, .networkUpgrade, .safeSignatureNeeded,
     .moveSent, .moveSwapped, .moveFailed, .moveArrived, .moveReturned, .readyToUse, .readyToFinish, .readyToClaim,
@@ -553,7 +553,7 @@ ok(liked.line == "Liked by linda and 4 others", "a title the plan wrote itself i
 ok(kinded("e", "X", .repliesReceived, body: "", at: at(9)).line == NotifyKind.repliesReceived.headline,
    "…and a row with no words of its own keeps its headline rather than a blank line")
 
-// Money is not a count: how much arrived IS the news (§809's "use numbers").
+// Money is not a count: how much arrived IS the news ("use numbers").
 let paid = [kinded("m1", "Wallet", .moneyIn, body: "0.42 ETH from mira.eth", usd: 980, at: at(10), category: "Wallet"),
             kinded("m2", "Wallet", .moneyIn, body: "250 USDC from coinbase.eth", usd: 250, at: at(11), category: "Wallet"),
             kinded("m3", "Wallet", .moneyIn, body: "10 USDC from a.eth", usd: 10, at: at(9), category: "Wallet")]
@@ -576,7 +576,7 @@ let outnumbered = NotifyDigest.plan([
     worked("p3", "Stripe", .payoutPaid, body: "Payout $40.00", usd: 40, at: 12),
     worked("r", "App Store Connect", .appRejected, body: "Metadata rejected · Casberi 2.0", at: 9),
 ])!
-// The title is the app since prd §1237 (a batch is one app's); the line is
+// The title is the app now (a batch is one app's); the line is
 // the rule under test.
 ok(outnumbered.body == "App Review said no · 3 more",
    "what needs you names itself, even outnumbered by money")
@@ -751,7 +751,7 @@ mutate "the ledger re-claims ids it already spent" \
        's/for id in ids where !seen\.contains\(id\)/for id in ids/'
 mutate "money arriving claims the time-sensitive level" \
        's/self == \.disputeOpened \|\| self == \.deadlineNear/self != .likesReceived/'
-# The two boundaries of §422's rank, each mutated on its own — moving it to the
+# The two boundaries of the rank, each mutated on its own — moving it to the
 # top of the ladder is as wrong as burying it, and one fixture cannot say both.
 mutate "a wallet incident sinks below a revocable approval" \
        's/case \.walletIncident:   return 82/case .walletIncident:   return 5/'
@@ -978,14 +978,14 @@ func runFixtures() {
     ok(NotifySweep.classify(row(ref: "aztec:vote:6"), now: now) == nil,
        "an Aztec vote stays a row")
 
-    // ── prd §1881: a move to another network, told when it settles ──────
+    // ── a move to another network, told when it settles ──────
     ok(NotifySweep.classify(row(ref: "wallet:across:0xabc", tags: ["Across", "filled"]), now: now) == .moveArrived,
        "an Across move that filled is told as arrived")
     ok(NotifySweep.classify(row(ref: "wallet:across:0xabc", tags: ["Across", "refunded"]), now: now) == .moveReturned,
        "an Across move refunded is told as came back")
     ok(NotifySweep.classify(row(ref: "wallet:across:0xabc", tags: ["Across", "waiting"]), now: now) == nil,
        "an Across move still waiting says nothing: you just sent it")
-    // ── prd §1881: Work's Needs you, never a new item merely landing ─────
+    // ── Work's Needs you, never a new item merely landing ─────
     ok(NotifySweep.classify(row(ref: "polar:dispute:1", source: "Polar", tags: ["ask"]), now: now) == .needsYou,
        "a Work ask of you is told")
     ok(NotifySweep.classify(row(ref: "polar:dispute:2", source: "Polar", tags: []), now: now) == nil,

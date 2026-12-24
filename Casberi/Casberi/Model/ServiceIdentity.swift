@@ -16,7 +16,7 @@ import Foundation
 ///
 /// The merchant's name against the catalogue's, whole, lowercased and
 /// trimmed, and again without a web suffix ("CLAUDE.AI", "Netflix.com") —
-/// prd §1106a's rule, moved here from `BillersSource.category(ofMerchant:)`
+/// the biller category rule, moved here from `BillersSource.category(ofMerchant:)`
 /// so the address book and these doors cannot disagree. "Apple Store" is not
 /// Apple Music.
 ///

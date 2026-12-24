@@ -197,8 +197,8 @@ final class VoiceCapture: NSObject {
             recognitionTask = recognizer?.recognitionTask(with: request) { [weak self] result, error in
                 // Pull the plain String out here so nothing non-Sendable crosses
                 // the hop back to the main actor. The final result and an error
-                // both END the recognition, and `settle` waits on that (prd
-                // §972) — carried in the same hop as the words, so the flag can
+                // both END the recognition, and `settle` waits on that
+                // — carried in the same hop as the words, so the flag can
                 // never land before the text it vouches for.
                 let text = result?.bestTranscription.formattedString
                 let ended = (result?.isFinal ?? false) || error != nil
@@ -459,8 +459,8 @@ private final class ModernSpeechSession {
     /// Speech (`AnalyzerInput.data(from:)`) on the audio thread,
     /// mid-recording. Apple's contract is the analyzer's own format, from
     /// `bestAvailableAudioFormat`, so every buffer is converted to it. The
-    /// simulator never reaches this path: it cannot install the model (prd
-    /// §987), so it always falls back to `SFSpeechRecognizer`.
+    /// simulator never reaches this path: it cannot install the model,
+    /// so it always falls back to `SFSpeechRecognizer`.
     func append(_ buffer: AVAudioPCMBuffer) {
         guard let converted = converted(buffer) else { return }
         inputContinuation.yield(AnalyzerInput(buffer: converted))

@@ -11,7 +11,7 @@ import SwiftUI
 /// included, so the figure grows between reads; the rate is Aave's today.
 extension FeedScreen {
 
-    /// **LENT MONEY STANDS IN PUBLIC (option B; retires §1695's
+    /// **LENT MONEY STANDS IN PUBLIC (option B; retires the
     /// Lent head).** Lent is a fact on a row, not a section: private money
     /// is lent too (on Aave inside Privacy Pools), so a "Lent" section could
     /// never hold all of it. What Aave holds for you on the open chain is
@@ -186,7 +186,7 @@ extension FeedScreen {
         let usd = RoundUpsPot.dollars(units)
         let figure = mask ?? WalletValue.exactMoney(usd)
         let at = RoundUpsPot.targetWords
-        // Worded as a lent row is ("Base · 5.1% on Aave", prd §1718: network
+        // Worded as a lent row is ("Base · 5.1% on Aave", network
         // · fact · place): both are Aave on Base.
         // **A USDC ROW:** the token on top, Round-ups the
         // fact: "USDC 3.78" over "Base · Round-ups, $3.78 of $10 · Aave".
@@ -310,7 +310,7 @@ extension FeedScreen {
         let holding = walletLentHolding(m, lend: lend, mask: mask, prices: prices)
         let figure = holding.figure
         let title = m.symbol
-        // Under its network's header the row drops the network (prd §1973
+        // Under its network's header the row drops the network (ruled,
         // item 2): "5.1% on Aave"; its own page keeps it.
         let line = Self.lentRate(m, lend: lend) ?? m.placeName
         return Button { walletOpenHolding(holding) } label: {

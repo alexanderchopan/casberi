@@ -8,7 +8,7 @@ import SwiftData
 /// **Not decoration — it is the honesty rule's price for the demo existing.**
 /// A furnished demo puts a fake Stripe dispute, a fake $12,480 crown and 68
 /// rooms of somebody else's life into the app's ORDINARY chrome, where every
-/// other number is real. §83 bans fake status, and the only thing that keeps
+/// other number is real. The honesty rule bans fake status, and the only thing that keeps
 /// this on the right side of that line is saying so continuously, in the same
 /// frame as the numbers.
 ///
@@ -22,7 +22,7 @@ import SwiftData
 ///   • **Rides the shell, not the feed.** It is a layer of `RootShell`'s own
 ///     stack, beside the dock's seat, for the seat's reason: the demo is just
 ///     as fake inside a pushed room, the Apps catalog or a bridge setup
-///     screen — and as `MainSurface`'s inset (until §919) a push covered it.
+///     screen — and as `MainSurface`'s inset (its old place) a push covered it.
 ///
 /// The verb is EXIT, never "delete" — nobody chose to keep any of this, so
 /// asking them to delete it would be asking them to take responsibility for
@@ -56,7 +56,7 @@ struct DemoBanner: View {
                     .dsText(.body20)
                     .accessibilityHidden(true)
                 // `None of it is yours.` wrapped at the row's rung (measured).
-                // Three words say the same fact (§813's reason: "Demo" alone
+                // Three words say the same fact (the reason: "Demo" alone
                 // reads as a mode somebody turned on; naming the things
                 // removes that).
                 Text("Not your things")
@@ -119,7 +119,7 @@ struct DemoTag: View {
     @Environment(ShellChrome.self) private var chrome
 
     var body: some View {
-        // On its own row above the tab bar since prd §1327, so it is no
+        // On its own row above the tab bar now, so it is no
         // longer matched to a seat beside it: a small pill, the Hit floor.
         // "Exit demo" with the door glyph (user: "it needs to be wider and
         // say … 'exit demo'"): the verb names what the tap does, so the tap
@@ -150,7 +150,7 @@ struct DemoTag: View {
 /// work for exit the demo b/c the tab bar expands. we could put it back in
 /// the header area").** On the phone the pill sits at the trailing end of
 /// the page's title row — "Feed", "Wallet · Holdings", "Library" — in the
-/// air the title leaves, so nothing is pushed down (§1322's reason stands)
+/// air the title leaves, so nothing is pushed down (that reason stands)
 /// and nothing floats over rows (the audit's finding 10). It scrolls away
 /// with the title and comes back at the top. The band is the tab bar and
 /// Search alone; a pushed page carries no mark, as before.

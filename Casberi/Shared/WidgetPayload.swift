@@ -16,7 +16,7 @@ import Foundation
 ///
 /// Four widgets read this, each a small tile: Notes,
 /// Wallet, the Feed and the Watchlist. The Today widget and the kept-ask
-/// widget went with the ask (2026-10-01), the Category widget with §1210, and
+/// widget went with the ask (2026-10-01), the Category widget with the three-tile widgets, and
 /// their payloads with them.
 ///
 /// Freshness is per-payload, not global — see each type's own window.
@@ -91,7 +91,7 @@ enum WidgetPayload {
 
 // MARK: - The dated rail
 
-/// Deadlines on a rail (2026-08-14, prd §382 amendment). Born for the Today
+/// Deadlines on a rail (2026-08-14, amendment). Born for the Today
 /// widget; since that widget went with the ask (2026-10-01) its one reader is
 /// the wallet's dated rail (`WalletRow`), and it stays here, Foundation-only,
 /// so `widget-selftest.sh` keeps compiling it whole.
@@ -135,7 +135,7 @@ enum WidgetRunway {
 
 // MARK: - Wallet
 
-/// Home's balance, as the Wallet widget draws it (amends §1210
+/// Home's balance, as the Wallet widget draws it (amends the three-widgets ruling,
 /// item 2): the figure Home prints, its day, and Public and Private as Home's
 /// two sections head them. Published BY HOME (`FeedScreen.homeWidgetFigures`),
 /// from the very numbers it draws, so the tile and Home can never state two
@@ -173,7 +173,7 @@ enum WidgetWallet {
 
     /// Money is the payload with the shortest honest life. Past this the tile
     /// declines rather than showing a two-day-old balance in the largest type
-    /// on the screen — the one place §83 is most expensive to break.
+    /// on the screen — the one place the honesty rule is most expensive to break.
     static let freshness: TimeInterval = 36 * 3600
 
     /// How old the reading may be before the tile says when it was read.
@@ -191,7 +191,7 @@ enum WidgetWallet {
 
 /// Your first four watched tokens and the day's move of each, as the
 /// Watchlist widget draws them (the Watchlist went with Markets,
-/// §1529, and came back on Home). Prices, never balances, so Hide
+/// and came back on Home). Prices, never balances, so Hide
 /// balances has nothing here to withhold.
 struct WidgetWatch: Codable, Equatable {
     let rows: [Row]
@@ -275,8 +275,8 @@ enum WidgetNotes {
 
 // MARK: - The Feed
 
-/// Today's Feed as Home's Activity draws it (amends §1210 item 3,
-/// after §1864): each app's newest thing today, newest first, its icon and
+/// Today's Feed as Home's Activity draws it (amends the three-widgets ruling, item 3,
+/// after Activity's one-line rows): each app's newest thing today, newest first, its icon and
 /// its line, no name; then how many more came today. No money.
 ///
 /// A today is a DATE's reading, so the payload carries its day. The widget

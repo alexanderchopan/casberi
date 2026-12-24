@@ -20,7 +20,7 @@ enum HomeScope {
     /// label of its own, so the shell's one switch (`filter.source`) holds it
     /// and a swipe from it walks as Home does. The labels carry a `you:`
     /// prefix no seat or catalogue category can spell ("Notes" taught that,
-    /// prd §975).
+    /// earlier).
     enum Place: String, CaseIterable {
         /// `move`: your account's page, the Move tab.
         case apps, settings, move
@@ -33,8 +33,8 @@ enum HomeScope {
         }
     }
 
-    /// The category's title: the name you gave the app, else You (prd §1129,
-    /// user: "the user does set their name tho"; "it can be 'you' if they
+    /// The category's title: the name you gave the app, else You
+    /// (user: "the user does set their name tho"; "it can be 'you' if they
     /// don't set a name"). Apple's own top-of-Settings card names you the
     /// same way. The name never leaves the device (`ProfileStore`).
     ///
@@ -70,13 +70,13 @@ enum HomeScope {
         label == Pinboard.room || label == markets
     }
 
-    /// **THE PHONE'S TWO PLACES (retires §1207's walk).**
+    /// **THE PHONE'S TWO PLACES (retires the old walk).**
     /// The Feed and the Wallet, one swipe apart; every category is a section
     /// of the Feed's scroll (`feedCategories`), never a page of the swipe.
     /// The Feed leads (user: "lets put feed first since it's
     /// what user opens app to"), so its title reads "Feed  Wallet".
     ///
-    /// **THE FIVE TABS SINCE prd §1327 item 6**: a swipe on a tab's own page
+    /// **THE FIVE TABS NOW**: a swipe on a tab's own page
     /// walks the bar's order, Feed · Day · Wallet · Notes · Library.
     @MainActor static func phoneWalk(chips: [String]) -> [String] {
         // Home and Activity, one swipe apart: Apps is a card on
@@ -100,7 +100,7 @@ enum HomeScope {
         // **DAY IS A FEED SECTION (user: "we just make day a
         // section").** Day leads by default and moves like any category, and
         // stands whether or not a chip names it: it is gathered, never one
-        // app's. **THE WALLET IS NOT (amending §1343 item 7, user:
+        // app's. **THE WALLET IS NOT (amending an earlier ruling, user:
         // "we have wallet in the feed and needs you … It kind of seems weird
         // there").** Its section repeated the top of its tab's Home; the tab
         // is one tap away and wears a dot while something waits on you.
@@ -121,7 +121,7 @@ enum HomeScope {
     /// Whether the phone shows `source` as a section of the Feed rather than
     /// a page: a category's combined room, the Wallet excepted.
     @MainActor static func isFeedSection(_ source: String) -> Bool {
-        // Day is a section since prd §1343; the Wallet keeps its tab.
+        // Day is a section now; the Wallet keeps its tab.
         source != CategoryFold.walletRoom && RoomAccounts.mergedRooms.contains(source)
     }
 

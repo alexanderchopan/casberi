@@ -13,7 +13,7 @@
 #   • A SUGGESTION MERGES. "Looks like the same person" is a question, and a
 #     guess that merges is a claim nobody made.
 #   • A "NO" THAT DOES NOT STICK, or one that blocks a later FACT.
-#   • A MIXED-CASE ADDRESS THAT MISSES ITS OWN LOWERCASED KEY (§857's trap).
+#   • A MIXED-CASE ADDRESS THAT MISSES ITS OWN LOWERCASED KEY (a known trap).
 #   • A CONTACT EDGE IN THE MIRROR PAYLOAD. `CNContact.identifier` is
 #     device-local, and the mirror is addresses, not a phone book.
 #   • A LEAD THAT MOVES when a later identity joins, so the id changes and

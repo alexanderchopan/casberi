@@ -23,7 +23,7 @@ cd "$(dirname "$0")/.."
 SRC="Casberi/Casberi/Model/Subscriptions.swift"
 AWR="Casberi/Casberi/Model/AppleWalletRoom.swift"
 LEDE="Casberi/Casberi/Model/RoomLede.swift"   # AppleWalletRoom.lede returns one
-PLANS="Casberi/Casberi/Model/SubscriptionPlans.swift"   # prd §1164
+PLANS="Casberi/Casberi/Model/SubscriptionPlans.swift"
 VERIFY="scripts/verify.sh"
 
 work=$(mktemp -d)
@@ -170,7 +170,7 @@ check(yr.first?.yearly == true, "two charges a year apart are offered as yearly"
 check(suggest(spends("Spotify", [(11.99, 42), (11.99, 12)]) + [Spend(merchant: "Spotify", amount: 11.99,
       currency: "USD", date: ago(5), isSettled: false)]).count == 1, "a pending charge does not count")
 
-// §1164 — a list you can fill without a card, free plans included.
+// A list you can fill without a card, free plans included.
 let free = Subscriptions.Manual(id: "notion", name: "Notion", amount: 0, currency: "USD", yearly: false,
                                 anchor: ago(3), paysWith: nil, site: "notion.so", at: now)
 let freeItems = compose([], manual: [free])
@@ -251,7 +251,7 @@ catalog_names=$(grep -o 'Offer(name: "[^"]*"' Casberi/Casberi/Model/BridgeCatalo
 for app in $(sed -n '/static let apps: Set<String> = \[/,/\]/p' "$PLANS" | grep -o '"[^"]*"' | tr -d '"' | tr ' ' '_'); do
   print -r -- "$catalog_names" | tr ' ' '_' | grep -qx -- "$app" || fail "SubscriptionPlans.apps names \"${app//_/ }\", which is not a catalogue app"
 done
-# §1164 wiring: a free plan can be kept, and each door reaches the lists.
+# Wiring: a free plan can be kept, and each door reaches the lists.
 grep -q 'guard !name.isEmpty, amount >= 0 else' Casberi/Casberi/Model/SubscriptionStore.swift \
   || fail "drift: SubscriptionStore refuses a free plan again"
 grep -q 'guard let value = Double(cleaned), value >= 0 else' Casberi/Casberi/Screens/SubscriptionSheets.swift \

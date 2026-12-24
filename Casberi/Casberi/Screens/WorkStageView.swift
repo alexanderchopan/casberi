@@ -4,13 +4,13 @@ import SwiftUI
 /// database field, more like a receipt… lets pick a category and do the same,
 /// start with work").
 ///
-/// The §302 ledger's grammar, one category over: what happened, then what it
+/// The ledger's grammar, one category over: what happened, then what it
 /// happened to, then where it happened — each on its own rung instead of
 /// joined into one 22pt string. `WorkStage` decides every word; this file only
 /// sets them, so the reasoning lives in one Foundation-only place a harness can
 /// compile.
 ///
-/// **The status line is state colour, on §302's own ruling** ("a gain wears
+/// **The status line is state colour, by ruling** ("a gain wears
 /// green"). Four registers, no fifth: red broke, amber is on somebody else's
 /// desk, green finished well, and a row with no verdict wears plain text
 /// rather than a colour implying one. The tone comes from `WorkStage.Tone`,
@@ -160,7 +160,7 @@ struct WorkStageView: View {
     /// Signed, and the sign follows the DIRECTION rather than the tone: a
     /// dispute takes money away from you whether it is opened, won or lost,
     /// and a payout brings it in. Green is reserved for money ARRIVING, on
-    /// §302's ruling that a gain wears the colour whole; everything else stays
+    /// the ruling that a gain wears the colour whole; everything else stays
     /// white, because spending — or being challenged — is not a loss state and
     /// red here would editorialize twice (the status line already said it).
     private var moneyHeadline: some View {
@@ -253,8 +253,8 @@ struct WorkStageView: View {
         // The state pill is the ONE place `Thing.mark` has ever been drawn on
         // a sheet: six Work seats write it (GitHub, GitLab, Linear, Jira,
         // Trello, Cloudflare) and until now nothing read it back.
-        // Not when the status line above already says the same word (prd
-        // "In progress" stood twice in one box).
+        // Not when the status line above already says the same word
+        // ("In progress" stood twice in one box).
         if thing.kind != .transaction, let state = markWord,
            state != (detail ?? reading.statusWord) {
             out.append((state, tint))

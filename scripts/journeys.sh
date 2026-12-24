@@ -41,8 +41,7 @@ typeset -A METHOD=(note testNote find testFind
                    share testShare stoptracking testStopTracking catalog testCatalog)
 typeset -a ONLY
 if (( $# == 0 )); then
-  # The catalogue sweep is opt-in (`journeys.sh catalog`, ~20 minutes, prd
-  # §1306): every other journey runs by default.
+  # The catalogue sweep is opt-in (`journeys.sh catalog`, ~20 minutes): every other journey runs by default.
   ONLY=(-only-testing:CasberiUITests/JourneyTests -skip-testing:CasberiUITests/JourneyTests/testCatalog)
 else
   for j in "$@"; do

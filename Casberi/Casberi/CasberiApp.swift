@@ -404,13 +404,13 @@ struct CasberiApp: App {
             // ⌘⇧[ / ⌘⇧] — one room left or right INSIDE a folded category
             // (2026-08-11). Safari's own adjacent-tab pair, and the
             // grammar ⌘1–⌘9 above already borrowed: those nine reach the chip
-            // STRIP, which since §351 folds a whole category behind one chip,
+            // STRIP, which now folds a whole category behind one chip,
             // so until now the seats behind that chip — every market venue,
             // every wallet room — had no key at all. The category is resolved
             // from wherever the window is standing, so the same two keys serve
             // whichever fold you are in and disable themselves everywhere else.
             //
-            // Worth doing only NOW: before §357 the switcher was a
+            // Worth doing only NOW: earlier the switcher was a
             // `safeAreaInset` on a screen carrying `.id(filter.source)`, so
             // every venue change destroyed and rebuilt the control. A key that
             // drives a control which tears itself down on each press is not a
@@ -523,14 +523,14 @@ struct CasberiApp: App {
                 Divider()
                 // ⌘0, continuing the ⌘1–⌘9 chip run below: nine numbered
                 // sources, and the zero that opens the dock's first folder —
-                // the four doors that are not a feed (§591 amendment). It named
+                // the four doors that are not a feed (an amendment to the dock). It named
                 // "Your Sources" while that folder held a grid of every source;
                 // the sources are the numbered chips themselves now, and what
                 // is left behind the octopus is everything else.
-                // "Talk to Your Agents" (⌘⇧A) is DELETED (prd §697b,
+                // "Talk to Your Agents" (⌘⇧A) is DELETED (
                 // 2026-09-11): the ask is deprecated, and a menu item that
                 // raises a surface the app no longer offers is the dead
-                // control §83 bans. ⌘N still opens the composer, which is
+                // control the honesty rule bans. ⌘N still opens the composer, which is
                 // the CAPTURE door and outlives the ask.
             }
             // Help → the real docs, Mac convention (2026-07-28) — replaces

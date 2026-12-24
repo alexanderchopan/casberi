@@ -79,7 +79,7 @@ function log(event, detail) {
 }
 
 // --- the account ---------------------------------------------------------------
-// Its two keys come from ONE root the app keeps in iCloud Keychain (prd §1562's
+// Its two keys come from ONE root the app keeps in iCloud Keychain (the private-money recovery
 // model): SHA-512 of the root and a label, reduced into each field. The root
 // reaches this page only; nothing here stores it.
 let rootResolve;
@@ -197,7 +197,7 @@ function getWallet() {
     wallet.getAccounts = async () => (await every()).filter(a => a.item.toString() === accountAddress);
     log('accountReady', { address: accountAddress });
     // The fee contract registers while the first balances are read, not in
-    // front of them (prd §1700aa: it took ten seconds on a cold engine).
+    // front of them (it took ten seconds on a cold engine).
     privateFpc(wallet).catch(() => {});
     return wallet;
   })();
@@ -274,7 +274,7 @@ async function derivedSecret(label) {
   return Fr.fromBufferReduce(Buffer.from(await crypto.subtle.digest('SHA-512', input)));
 }
 
-// --- private gas (prd §1700aa; private-fees.js says why) ---------------------------
+// --- private gas (private-fees.js says why) ---------------------------
 // The shared PrivateFPC, registered with this wallet — never deployed, it has
 // no public half — only on the rollup it was compiled for and only when the
 // address its bytecode derives is the pinned one. Null anywhere else, and the
@@ -549,7 +549,7 @@ const own = {
     }
     const fj = await Contract.at(feeJuice.address, feeJuice.artifact, wallet);
     // Gas is the account's own Fee Juice (public) and what it keeps inside
-    // the private fee contract (prd §1700aa); the app adds the two.
+    // the private fee contract; the app adds the two.
     const fpc = await privateFpc(wallet).catch(() => null);
     out.push({ kind: 'feeJuice', address: feeJuice.address.toString(), symbol: 'Fee Juice', decimals: 18,
                public: await read(fj, 'balance_of_public'),
@@ -617,7 +617,7 @@ const own = {
   // GAS: your Safe deposits AZTEC into Aztec's own Fee
   // Juice portal for this account; the claim's secret is derived from the
   // root and the deposit's nonce, so a new phone can still claim it.
-  // Since prd §1700aa the deposit goes to the private fee contract, claimable
+  // The deposit goes to the private fee contract, claimable
   // by this account alone (`kind: 'private'`), so Ethereum never names the
   // account; where that contract is not this rollup's, to the account itself
   // as before (`kind: 'own'`).
@@ -676,7 +676,7 @@ const own = {
   },
   // Each of the three sends below takes `gasJSON`, the private gas deposits
   // nobody has minted yet, and answers how it paid (`paid`) and the deposit it
-  // minted (`gasNonce`), if any (prd §1700aa).
+  // minted (`gasNonce`), if any.
   async shieldClaim(symbol, amount, nonce, leafIndex, gasJSON) {
     const wallet = await getWallet();
     await registerShield(wallet);
@@ -867,7 +867,7 @@ const own = {
     return { l2: f.feePerL2Gas.toString(), da: f.feePerDaGas.toString() };
   },
   // Which of the app's unminted private gas deposits a send has in fact
-  // spent (prd §1700aa): the app forgets them, however that send ended.
+  // spent: the app forgets them, however that send ended.
   async gasSpent(gasJSON) {
     const wallet = await getWallet();
     const spent = [];
@@ -877,7 +877,7 @@ const own = {
     return { spent };
   },
   // Whether private gas is on for this rollup, and what the account keeps in
-  // the contract (prd §1700aa): the probe's line, and nothing sent.
+  // the contract: the probe's line, and nothing sent.
   async privateFees() {
     const wallet = await getWallet();
     const fpc = await privateFpc(wallet).catch(() => null);
@@ -983,7 +983,7 @@ const waiting = new Map();
 const tail = a => '...' + String(a ?? '').slice(-4);
 
 // A registered contract's interface, or null: the app registers its
-// contracts with the wallet when it connects (prd §1763 reads them).
+// contracts with the wallet when it connects (the approval sheet reads them).
 async function artifactOf(wallet, address) {
   try {
     const instance = await wallet.pxe.getContractInstance(AztecAddress.fromStringUnsafe(String(address)));

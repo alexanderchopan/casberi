@@ -13,7 +13,7 @@ import Foundation
 /// "Your top artists", "Who writes you", "Your channels" — and the user
 /// ruled it out entirely: *"i don't think it really matters … seems like we
 /// were trying to add visualization data just for the sake of it."* Gone with
-/// it: `Leaderboard`, `LeaderRow`, its `.publisher`/`.writer` `Scope` (§455's
+/// it: `Leaderboard`, `LeaderRow`, its `.publisher`/`.writer` `Scope` (the
 /// tap-a-bar-to-narrow control), every builder that fed it (`counted`,
 /// `bylines`, `cardMonths`, `savedAuthors`, `snapchatConversations`,
 /// `xBoard`, `steamPlaytime`, `ranked`), every grouping key that existed only
@@ -50,7 +50,7 @@ enum FeedInsight {
     // fell back from: no room carries that source.
 
     /// Where your assigned Linear work sits — the tracker's standing question
-    /// (prd §164's "mood" tier; 2026-07-22). Deliberately NOT the GitHub
+    /// (the "mood" tier; 2026-07-22). Deliberately NOT the GitHub
     /// heatmap treatment it superficially resembles: Linear's only date is
     /// `updatedAt`, which moves when ANYONE touches an issue you're assigned,
     /// so a contribution-style grid would chart your teammates' activity while
@@ -101,7 +101,7 @@ enum FeedInsight {
 
     /// A room's hero: a treemap of what its writing is ABOUT, built from the
     /// terms already lifted onto each thing's `ocrTopics` (2026-07-30, built
-    /// for Photos, which left it in prd §832). When there isn't enough text to
+    /// for Photos, which has since left it). When there isn't enough text to
     /// say anything this returns nil and the room falls back to its heatmap,
     /// or to its newest thing.
     ///
@@ -127,10 +127,10 @@ enum FeedInsight {
         let kinds: Set<ThingKind>
         switch source {
         // Photos and Files had cases here (2026-07-30, 2026-08-02) and lost
-        // them in prd §832: both rooms lead with their newest thing, the X and
+        // them later: both rooms lead with their newest thing, the X and
         // Instagram way, so a map there is a figure no room draws.
         // Instagram, X and TikTok had cases here (2026-08-05) and lost
-        // them in prd §821: those rooms lead with their newest thing alone —
+        // them later: those rooms lead with their newest thing alone —
         // no tiles either — so a map there is a figure no room draws.
         // Obsidian, 2026-08-06. The room this card was always most obviously
         // for, and the last one to get it: a vault is nothing BUT the person's
@@ -144,7 +144,7 @@ enum FeedInsight {
         // did NOT write, which is the whole of the title's job: these are the
         // descriptions the channels wrote for their own uploads, so the card
         // says whose subjects it is ranking. "What you write about" over
-        // somebody else's copy would be §83 in one word, and the room's other
+        // somebody else's copy would be fake status in one word, and the room's other
         // heads (a wall of stills, a count of uploads) can't say it at all.
         //
         // One kind: every row a followed channel lands is a
@@ -152,8 +152,8 @@ enum FeedInsight {
         // room belongs to anybody but the channels.
         case "YouTube":
             title = "What your channels cover"; unit = ("video", "videos"); kinds = [.link]
-        // The two journals and the three chat imports had cases here (§398,
-        // 2026-08-08) and lost them in prd §832: those rooms lead with their
+        // The two journals and the three chat imports had cases here (added
+        // 2026-08-08) and lost them later: those rooms lead with their
         // newest entry or conversation.
         default:
             return nil

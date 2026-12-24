@@ -100,7 +100,7 @@ fi
 use "$STORE" "!DemoMode.isActive" "the demo's wallets are checked against Ethereum"
 use "$STORE" "Date().timeIntervalSince(lastRun[owner] ?? .distantPast) > HoldingsCheck.every" "a wallet is checked more than once a window"
 use "$STORE" "PrivacyEngine.shared.verifyHoldings(owner: owner, tokens: held.map(\\.contract))" "the store no longer asks the verified provider"
-# Since prd §1954 the row reads the verdict once, as `twoLine` (its pitch
+# The row reads the verdict once now, as `twoLine` (its pitch
 # rides it), and the amber line stands on it.
 use "$ROWS" "HoldingsCheckStore.shared.mismatched(position) || HoldingsCheckStore.shared.unchecked(position) || position.networksLine != nil" "the Tokens list no longer reads whether a holding matches"
 # A check that could not run says so on its rows (2026-12-08), and a check

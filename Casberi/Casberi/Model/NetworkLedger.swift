@@ -1,6 +1,6 @@
 import Foundation
 
-/// Network receipts (2026-08-02) — the runtime half of §205.
+/// Network receipts (2026-08-02) — the runtime half of "What this app reaches".
 ///
 /// `NetworkReach` is a CURATED registry: a hand-written list of what the app
 /// *may* reach, kept honest by a static audit over host literals. This is the

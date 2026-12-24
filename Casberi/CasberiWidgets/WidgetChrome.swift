@@ -24,15 +24,15 @@ enum WidgetChrome {
     /// ground (`#30d158`, `#ff453a`), spelled once so no tile picks its own
     /// green or red. A flat change takes neither.
     ///
-    /// They are WORDS on the tile, so they take the app's status INKS (prd
-    /// §1004): the hue in dark, the darker ink on the white ground in light
+    /// They are WORDS on the tile, so they take the app's status INKS:
+    /// the hue in dark, the darker ink on the white ground in light
     /// (`DS.confirmInk` / `destructiveInk`, `#1f7936` / `#c62e25`).
     static let gain = adaptive(dark: (48, 209, 88), light: (31, 121, 54))
     static let loss = adaptive(dark: (255, 69, 58), light: (198, 46, 37))
 
     /// A tile's header: Casberi pink (user, 2026-10-04: "we don't use blue").
     /// `DS.brandInk`'s two registers (`#e0193a` light, `#fb3a53` dark, Apple
-    /// Music's hue since prd §1252), spelled here because `Design/` is
+    /// Music's hue now), spelled here because `Design/` is
     /// app-side.
     static let header = adaptive(dark: (251, 58, 83), light: (224, 25, 58))
 
@@ -115,7 +115,7 @@ struct WidgetField: View {
 /// (2026-07-08 ruling, no exceptions). It exists because a Home Screen holding
 /// three Casberi tiles otherwise gives you no way to tell which is which until
 /// you read all three; the hero deliberately does NOT wear one, because its
-/// whole content is one sentence and a label above it would be the eyebrow §193
+/// whole content is one sentence and a label above it would be the eyebrow the brief rename
 /// already removed.
 struct WidgetLabel: View {
     let text: String
@@ -130,7 +130,7 @@ struct WidgetLabel: View {
 
 /// How a figure is drawn when "Hide wallet balances" is on.
 ///
-/// §374's rule 2: a hidden value must read as HIDDEN — never as zero and never
+/// The hide-balances rule 2: a hidden value must read as HIDDEN — never as zero and never
 /// as blank. Both of those readings are already spent elsewhere in the wallet
 /// (0 means a grant that genuinely reaches nothing; blank means we couldn't
 /// know), so borrowing either here would turn a privacy setting into a false

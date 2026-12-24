@@ -52,7 +52,7 @@ final class NymisScans {
         let idempotencyKey: String
         var scanID: String?
         /// Requests spent on this scan, retries included (Nymis's budget is
-        /// 30). Optional so a scan saved before §1701d still decodes.
+        /// 30). Optional so a scan saved before the facts came from the API still decodes.
         var requests: Int?
     }
 

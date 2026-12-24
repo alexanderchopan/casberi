@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """THE FEED ROW SKELETON — one anatomy for the surface people read.
 
-**Since §744 the skeleton is a TEMPLATE, `Design/DSFeedRow.swift`, and this
+**The skeleton is now a TEMPLATE, `Design/DSFeedRow.swift`, and this
 audit asserts that every feed row composes it.** The five-row agreement below
-was what §586 found; §744 found the other fifteen rows it never listed (a 36pt
+was what the first pass found; a later one found the other fifteen rows it never listed (a 36pt
 token disc, a 38pt L2BEAT mark, a 44pt album lead, a 56pt reading thumb, a post
 whose name was 13pt) and put all of them through one view. The template owns the
 lead size, the name rung and the rhythm, so those are checked ONCE, on the
@@ -234,7 +234,7 @@ def check_money(files: "dict[str, str]") -> "list[str]":
     same transaction in a different grammar.
 
     `price20` is the app's row-money rung and the one the most-drawn surface
-    already used, so the others came to it. Since §1818 that rung is `label15`
+    already used, so the others came to it. That rung is now `label15`
     (semibold): one size at a row's right, money, state and clock alike.
     """
     bad = []

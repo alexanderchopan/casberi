@@ -5,7 +5,7 @@ import SwiftUI
 /// and have personality and be easier to navigate", "I DO want this to be
 /// our signature").
 ///
-/// **Why up and not out.** The first cut of §621 opened a category IN PLACE:
+/// **Why up and not out.** The first cut opened a category IN PLACE:
 /// the chip grew to hold its venues and its neighbours slid aside. It kept
 /// one row, and it spent the one thing the row does not have — width. Wallet
 /// has seven venues; at 44pt seats they are wider than a phone, so the tail
@@ -31,7 +31,7 @@ struct DockSpringRow<Content: View>: View {
     /// The tapped chip's centre, window space. **nil when no folder is open**:
     /// the row then carries the room's own seat and its faces,
     /// points at nothing, and sits at the band's leading inset — a tail
-    /// aimed at a chip nobody tapped would be the §649 lie told the other way
+    /// aimed at a chip nobody tapped would be the same lie told the other way
     /// round.
     let anchorX: CGFloat?
     /// The least the row may sit in from the band's leading edge — the face's
@@ -146,7 +146,7 @@ struct DockSpringRow<Content: View>: View {
 /// (the venue switcher's own grammar): a recognisable mark in a circle, the
 /// lit one ringed, a broken one dashed.
 ///
-/// **THE ROOM'S FACES RIDE THE SAME CAPSULE, AFTER THE VENUES (prd §753,
+/// **THE ROOM'S FACES RIDE THE SAME CAPSULE, AFTER THE VENUES (
 /// user: "b seems most like a mac dock", then "lets go with B").** They were a
 /// third glass strip above this one — two pills of circles stacked over the
 /// dock, one pointing and one not, which read as one object repeated. Where
@@ -158,8 +158,8 @@ struct DockSpringRow<Content: View>: View {
 /// needs.
 struct DockFolderRow<Faces: View>: View {
     let venues: [String]
-    /// False when the venues ride a capsule the faces already hold up (prd
-    /// §823): they are part of the room's row at rest, not a folder dealt out
+    /// False when the venues ride a capsule the faces already hold up:
+    /// they are part of the room's row at rest, not a folder dealt out
     /// of a chip nobody tapped, so they sit in their seats from the first frame.
     var springs: Bool = true
     /// The room you are standing in — the lit venue.
@@ -174,7 +174,7 @@ struct DockFolderRow<Faces: View>: View {
     /// arrival (2026-09-06): a pill of avatars over a dock whose lit tile said
     /// `Social`, which names the category and never the room. Farcaster and
     /// Bluesky are one tile, so nothing on the screen said which of the two
-    /// you were reading. The venues lead in this capsule by §753, and
+    /// you were reading. The venues lead in this capsule by ruling, and
     /// they lead whether or not the folder is up — one seat when it is shut,
     /// the category's when it is open.
     var lead: String? = nil
@@ -195,9 +195,9 @@ struct DockFolderRow<Faces: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var selectionNS
     /// False on the first frame: every venue sits at the anchor, small and
-    /// clear, then springs to its seat. **All of them together since prd §678**
+    /// clear, then springs to its seat. **All of them together**
     /// — see the `.animation` in `body`. The cascade this used to carry was
-    /// bounded to six seats by §668 (Work's twenty dealt for over a second)
+    /// bounded to six seats earlier (Work's twenty dealt for over a second)
     /// and is now gone entirely, because a slab sized by seats that have not
     /// arrived is a black bar over the feed.
     @State private var flowed = false
@@ -320,7 +320,7 @@ struct DockFolderRow<Faces: View>: View {
                 //
                 // Every seat still springs out of the chip — the scale,
                 // the fade and the offset from `anchorLocalX` are all
-                // untouched, so §621's "flow out of the chip in some
+                // untouched, so the "flow out of the chip in some
                 // springy way" survives. Only the CASCADE goes, and with
                 // it the window in which the slab has nothing on it.
                 .animation(reduceMotion ? nil : DS.Motion.folder,
@@ -349,7 +349,7 @@ struct DockFolderRow<Faces: View>: View {
                 // rather than behind it (iOS 26 hoists glass above content, so
                 // a background lens hides what it is meant to frame), morphing
                 // between venues through the row's `DSGlassContainer` by
-                // `glassEffectID`. The mark keeps its own colour — §359's
+                // `glassEffectID`. The mark keeps its own colour — the
                 // reason a fill could never speak on a brand mark still holds,
                 // and a lens says "this one" without painting it.
                 .modifier(VenueGlass(on: lit, reduceMotion: reduceMotion, ns: selectionNS,

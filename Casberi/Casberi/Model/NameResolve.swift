@@ -121,7 +121,7 @@ enum NameResolve {
     }
 
     /// Every primary name an address has set, across ENS, WNS and GNS — and
-    /// since prd §916 the Base, Linea and Lens names it linked.
+    /// now the Base, Linea and Lens names it linked.
     ///
     /// ENS leads because it is the one people mean by "their name", and the
     /// order is FIXED rather than ranked — a ranking would be a claim about
@@ -134,8 +134,8 @@ enum NameResolve {
     /// anywhere — and says nothing about names the address HOLDS: forward and
     /// reverse are independent on all three services.
     ///
-    /// **Every name here is FORWARD-VERIFIED, on all three services** (prd
-    /// §599). Wei and Gwei have been since they landed; ENS is checked by
+    /// **Every name here is FORWARD-VERIFIED, on all three services**.
+    /// Wei and Gwei have been since they landed; ENS is checked by
     /// `forwardVerified` below, which is what makes the three meet one bar —
     /// so nothing downstream needs a badge saying which names can be trusted,
     /// because an unverifiable one is never returned.
@@ -145,7 +145,7 @@ enum NameResolve {
 
     static func primaryNames(for hexAddress: String) async -> [PrimaryName] {
         // A Solana address has one registry to ask: its primary `.sol`
-        // (forward-verified inside `SNS.primaryName`, §599's bar).
+        // (forward-verified inside `SNS.primaryName`, the same bar).
         if SNS.isAddress(hexAddress), !BitcoinAddress.isAddress(hexAddress) {
             guard let sol = await SNS.primaryName(for: hexAddress) else { return [] }
             return [PrimaryName(label: String(localized: "SNS"), name: sol)]
@@ -160,7 +160,7 @@ enum NameResolve {
             out.append(PrimaryName(label: registry.label, name: name))
         }
         // The names an address linked to itself elsewhere — Base, Linea,
-        // Lens — off web3.bio. Each clears §599's two
+        // Lens — off web3.bio. Each clears the two
         // bars: the record's own address is this one (`names(for:)`), and the
         // forward query for that platform and identity comes back to it
         // (`verified`). A record web3.bio joined through its graph — the
@@ -197,7 +197,7 @@ enum NameResolve {
     /// beside somebody's money (where believing it costs most).
     ///
     /// **Measured 2026-09-04, and the measurement is why the check is OURS.**
-    /// `api.ensideas.com` (deleted by §1573) answered forward and reverse with one
+    /// `api.ensideas.com` (since deleted) answered forward and reverse with one
     /// byte-identical object, so its response cannot say whether it verified;
     /// the endpoint is a third party's undocumented internals and this is the
     /// one claim on the screen that must not rest on them. The round trip

@@ -9,10 +9,10 @@ import SwiftUI
 /// words demoted underneath — and the other twenty-odd room heads opened on a
 /// `heading24` sentence instead. This is that arrangement extracted rather
 /// than re-drawn, so a room joining it cannot drift into a fifth version of
-/// it (§498's rule, and the reason §583 kept a modifier when it deleted the
+/// it (the one-template rule, and the reason a modifier survived deleting the
 /// paper).
 ///
-/// **The arrival and the roll are BUILT IN, not left to the caller** (§585
+/// **The arrival and the roll are BUILT IN, not left to the caller** (the lede's
 /// items 3 and 4). The app had four separate entrance modifiers and
 /// `numericText` on sixteen files but not on every big figure, so a number
 /// might count up in one room and blink in the next. Personality in motion
@@ -31,7 +31,7 @@ struct RoomLedeView: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2 - 2) {
                 Text(verbatim: lede.figure)
-                    // The hero rung. `price40` and never `price64`: §506's
+                    // The hero rung. `price40` and never `price64`: the type ramp's
                     // crown is one per surface, and a room head sits under
                     // the chip strip that already spends it.
                     .dsText(.price40)
@@ -57,7 +57,7 @@ struct RoomLedeView: View {
                 }
             }
             Text(DSProse.unorphaned(lede.caption))
-                // The quiet tier, and it stays quiet. §584 measured what
+                // The quiet tier, and it stays quiet. The ramp pass measured what
                 // happens when this is promoted: in an extreme-proportion
                 // system most text SHOULD whisper, or nothing shouts.
                 .dsText(.label15)

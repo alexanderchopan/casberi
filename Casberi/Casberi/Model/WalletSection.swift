@@ -4,7 +4,7 @@ import Foundation
 ///
 /// **FIVE TILES, EVERY LIST BEHIND A DOOR (user: "i want to totally
 /// refactor wallet. it has the right things, but has redundancy, shows too
-/// much"; Markets deleted by §1529).** The tiles are Home · Holdings ·
+/// much"; Markets since deleted).** The tiles are Home · Holdings ·
 /// Activity · Spending, and each answers one question:
 ///
 ///   • **Home** is the overview: the balance and its line, then five doors —
@@ -25,7 +25,7 @@ import Foundation
 /// its title's category word goes back there.
 ///
 /// **ORDER is the publication's, and the tiles DRAW it (amending
-/// §995 for the Wallet: `keepsOrder`)**: Home · Holdings · Activity ·
+/// the tile order for the Wallet: `keepsOrder`)**: Home · Holdings · Activity ·
 /// Spending. The self-test pins both.
 ///
 /// Foundation-only by design: `scripts/wallet-section-selftest.sh` compiles it
@@ -127,8 +127,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     var label: String {
         switch self {
         case .home:            return String(localized: "Home")
-        // Wallet, the word Activity names it by (amending §1812
-        // item 5; ruled twice the same day, also §1832): "Money" since §1808
+        // Wallet, the word Activity names it by (amending an earlier
+        // ruling; ruled twice the same day): "Money" since then
         // stood under Activity's "Wallet".
         // **ACTIVITY, THE WORD ITS DOOR SAYS (user, 2026-11-29: "on
         // home it's listed as Activity, but when you open it the title is
@@ -136,7 +136,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         // the Feed Activity, so the Mac keeps Wallet.
         // **TRANSACTIONS (2026-12-07):** Home's door to it became the
         // Transactions line of the Activity group (2026-12-06), so the page
-        // takes the door's word, §2025's rule kept.
+        // takes the door's word, the rule kept.
         case .activity:
             #if targetEnvironment(macCatalyst)
             return String(localized: "Wallet")
@@ -297,7 +297,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// Resolve the scope actually shown from the one the person last picked.
     ///
     /// **Falls back to `.home`, never to "the first present scope."** A
-    /// remembered scope the room no longer has — Security since §1480 — fails
+    /// remembered scope the room no longer has — Security since removed — fails
     /// its raw value and resolves to Home rather than to an empty page.
     static func resolve(_ wanted: WalletSection?, present: [WalletSection]) -> WalletSection {
         guard let wanted, present.contains(wanted) else { return .home }

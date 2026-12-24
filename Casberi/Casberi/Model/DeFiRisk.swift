@@ -8,7 +8,7 @@ import Foundation
 /// and `MorphoDeFi` each held a private `riskThreshold` for their own
 /// risk-crossing alerts (Morpho's comment already pointed at Aave's, which is
 /// the codebase noticing the duplication without fixing it), `WalletWarnings`
-/// hardcoded it twice in its roll-up, and prd §214's brief lede wanted the
+/// hardcoded it twice in its roll-up, and the brief lede wanted the
 /// same line for its top rung. A threshold that decides whether the app tells
 /// you your position is in danger must not be able to disagree with itself, so
 /// it lives here and everything reads it.

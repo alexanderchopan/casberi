@@ -350,8 +350,7 @@ enum YourAccountChain {
     /// A contract, as opposed to an address someone holds a key to. An
     /// EIP-7702 delegation (`0xef0100` ‖ the delegate, 23 bytes: MetaMask's
     /// and Coinbase's smart-account upgrade of an ordinary wallet) is still a
-    /// key-held wallet — its key signs, and Safe takes that signature (prd
-    /// §1432, measured on the user's own wallet).
+    /// key-held wallet — its key signs, and Safe takes that signature (measured on the user's own wallet).
     static func isContract(_ net: Network, _ address: String) async throws -> Bool {
         let code = (try await rpc(net, "eth_getCode", [address, "latest"]) as? String ?? "0x").lowercased()
         return YourAccountOp.isContractCode(code)
@@ -553,7 +552,7 @@ enum YourAccountChain {
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
     }
 
-    // MARK: - A session left standing (retired by §2074)
+    // MARK: - A session left standing (retired)
 
     /// Every session the account has on Smart Sessions.
     static func sessionIds(_ net: Network, _ account: String) async throws -> [[UInt8]] {
@@ -700,8 +699,8 @@ enum YourAccountChain {
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
     }
 
-    /// Safe's 7579 adapter onto a network that lacks it (prd §1447 item
-    /// 18): Rhinestone's OWN publish transaction from Ethereum, read off
+    /// Safe's 7579 adapter onto a network that lacks it —
+    /// Rhinestone's OWN publish transaction from Ethereum, read off
     /// Ethereum and replayed through Safe's singleton factory, refused unless
     /// it lands at the adapter's address (the address commits to the code,
     /// so it is the audited adapter, byte for byte). Anyone may send it; the
@@ -837,8 +836,8 @@ enum YourAccountChain {
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
     }
 
-    /// Both keys for every operation the account's own owners sign (prd
-    /// §1447 item 16): `signer` an owner and the threshold 2, signed by this
+    /// Both keys for every operation the account's own owners sign:
+    /// `signer` an owner and the threshold 2, signed by this
     /// phone while one key still suffices. Under a spend limit the session
     /// key still sends alone; everything else waits on the Signer too.
     /// Throwaway-only until the Signer's side is built.
@@ -1220,7 +1219,7 @@ enum YourAccountChain {
     /// checked`: the network's pinned routers, exactly the amount sold);
     /// approvals go first, once per token for the sum; then the sends and
     /// swaps in the page's order and the key change. Before Face ID the whole
-    /// of it is simulated (sends too since §1509) and refused unless every
+    /// of it is simulated (sends too) and refused unless every
     /// call succeeds and every swap pays its minimum. The pool settles in the
     /// same transaction, so a landed operation is a finished swap.
     ///
@@ -1250,8 +1249,8 @@ enum YourAccountChain {
         let kept = ride.isEmpty ? await Prepared.take(items, roundUp: roundUp, route: route) : nil
         var a: Assembled
         var approvalCount = 0
-        // **THE PREVIEW'S RECHECK RUNS BESIDE THE OPERATION'S OWN READS (prd
-        // §1601)**, and Face ID waits for it: nothing is signed that the
+        // **THE PREVIEW'S RECHECK RUNS BESIDE THE OPERATION'S OWN READS**
+        // , and Face ID waits for it: nothing is signed that the
         // simulation refused, and nothing waits on it that need not.
         var recheck: Task<Simulated, Never>?
         if let kept, let held = kept.assembled {
@@ -1275,8 +1274,8 @@ enum YourAccountChain {
             try require(a.simulated, on: net, swaps: a.mustCheck)
             #endif
         }
-        // **ROUND-UPS INTO YOUR PRIVATE BALANCE RIDE THIS OPERATION (prd
-        // §1567).** The batch's calls (the keystore the first time, USDC's
+        // **ROUND-UPS INTO YOUR PRIVATE BALANCE RIDE THIS OPERATION.**
+        // The batch's calls (the keystore the first time, USDC's
         // approval, ppUSDC's router) join the send's in ONE Face ID
         // operation, and the whole of it is simulated again with them before
         // anything is signed. **A RIDE THAT DOES NOT CHECK OUT IS DROPPED,
@@ -1308,8 +1307,8 @@ enum YourAccountChain {
             throw Failure(message: String(localized: "Could not check that \(crossing.symbol) arrives on \(YourAccountAcross.networkName(crossing.to)), so nothing was signed"))
         }
         let swaps = a.steps.compactMap(\.swap)
-        // Kept before Face ID, and only once the recheck has passed (prd
-        // a kept preview's recheck now runs beside the reads, and a
+        // Kept before Face ID, and only once the recheck has passed
+        // (a kept preview's recheck now runs beside the reads, and a
         // refused one must leave no crossing or buy behind).
         let crossingNow = a.crossing, waits = a.roundUpWaits
         let keepBeforeFaceID: @Sendable () -> Void = {

@@ -14,17 +14,17 @@ import Foundation
 /// **Why the material was already there.** Each bridge composes a sentence
 /// and then joins it into ONE string, because `Thing.title` is one slot:
 /// `"Build failed · casberi/web · fix: guard the null case"`. That join is
-/// also why §303 ruled the outcome must LEAD — `titleLine` clamps at 80 and
+/// also why a ruling said the outcome must LEAD — `titleLine` clamps at 80 and
 /// the tail is what the clamp eats. So the parts exist; they were flattened
 /// on the way in. This type puts them back on separate rungs, the same move
-/// §302 made when the wallet transfer stage became a ledger.
+/// was made when the wallet transfer stage became a ledger.
 ///
 /// **THE CENTRAL RULE: the outcome is read from a STABLE signal, never from
 /// the title.** Every `leadClause` in this codebase is `String(localized:)`,
 /// so it is written in whatever language the device was in WHEN THE ROW
-/// LANDED. prd §340 already ruled on exactly this: parse the title
+/// LANDED. There is already a ruling on exactly this: parse the title
 /// back and "change the language and every past failure silently reads as a
-/// success", which is the §83 fake status in the most expensive possible
+/// success", which is the fake status in the most expensive possible
 /// place. So `tone` and `statusWord` are derived from things that cannot
 /// drift — the English facet tags the bridges already land, the raw state
 /// encoded inside a `sourceRef` (`asc:version:<id>:REJECTED`), and `mark`.
@@ -46,7 +46,7 @@ enum WorkStage {
     // MARK: - Tone
 
     /// The register a Work outcome speaks in. Four, not five: this is state
-    /// colour (the §302 "a gain wears green" ruling), so each one has to earn
+    /// colour (the "a gain wears green" ruling), so each one has to earn
     /// a distinct meaning a person can act on.
     enum Tone: String {
         /// It broke, or it went against you. `DS.destructive`.
@@ -230,7 +230,7 @@ enum WorkStage {
 
     /// Stripe's shape tag says WHICH kind of money event this is; for the two
     /// that have a direction, the direction is landed as its own tag by this
-    /// pass (the §340 facet-tag precedent) so it survives a language change.
+    /// pass (the facet-tag precedent) so it survives a language change.
     private static func stripeOutcome(_ tags: Set<String>) -> (String, Tone)? {
         if tags.contains("Dispute") {
             if tags.contains("Won")  { return (word("Dispute won"), .landed) }
@@ -356,7 +356,7 @@ enum WorkStage {
         // The project too, when a FIELD proved it (never a guess) and the
         // title is repeating it. Without this a PagerDuty subject reads
         // "casberi-api · API latency above 2s" while the slab below is
-        // already headed "Service: casberi-api" — the stutter §302 removed
+        // already headed "Service: casberi-api" — the stutter was removed
         // from the wallet's own spec table, arriving one seat over.
         if let project = project(row) {
             title = dropLeadingSegment(title) { $0 == project }
@@ -496,7 +496,7 @@ enum WorkStage {
     }
 
     /// The word under the dial's first disc — WHERE you land, never "Open"
-    /// (§302's Explorer ruling, generalised). Nil keeps whatever
+    /// (the Explorer ruling, generalised). Nil keeps whatever
     /// `VerbDerivation` already derived.
     static func destination(_ row: Row) -> String? {
         switch row.source {
@@ -512,7 +512,7 @@ enum WorkStage {
     /// copy, and it is deliberately produced HERE rather than read off the
     /// bridges' own `leadClause`s — those are what the row was stamped with
     /// at ingest, in the language of that day, and reading them back is the
-    /// §340 bug. This says the word in the language the sheet is being read
+    /// translated-title bug. This says the word in the language the sheet is being read
     /// in, today.
     private static func word(_ key: String.LocalizationValue) -> String {
         String(localized: key)

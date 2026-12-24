@@ -442,8 +442,8 @@ enum DodoPaymentsShape {
         }
         let customer = row["customer"] as? [String: Any]
         let name = (customer?["name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-        // The customer is the object and the verb its qualifier (`TitleSeam`,
-        // §915); with no name the verb stands alone.
+        // The customer is the object and the verb its qualifier (`TitleSeam`);
+        // with no name the verb stands alone.
         var title = name.map { TitleSeam.join($0, verb) } ?? verb
         // WHAT it was worth: `recurring_pre_tax_amount` is minor
         // units in `currency` by Dodo's own wording (the same sentence
@@ -600,7 +600,7 @@ enum DodoPaymentsIngest {
     }
 
     private static func thing(_ shaped: DodoPaymentsShape.Shaped, kind: ThingKind, sourceRef: String) -> Thing {
-        // The door stays the dashboard ROOT (unchanged from §853):
+        // The door stays the dashboard ROOT (unchanged before):
         // no per-object route is documented in this file or by Dodo, and a
         // link that lands is worth more than one that guesses.
         let t = Thing(kind: kind,

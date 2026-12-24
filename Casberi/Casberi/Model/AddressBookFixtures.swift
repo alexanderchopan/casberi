@@ -19,7 +19,7 @@ import Foundation
 /// what it is, on the device running it. `DemoMode.isActive` is per-device
 /// state, so the SECOND device wears no banner — and there a fake contact is
 /// not a demo, it is a name in your address book that you did not type. That is
-/// exactly the §83 fake status the honesty rule bans, on the screen where a
+/// exactly the fake status the honesty rule bans, on the screen where a
 /// wrong name is most expensive.
 ///
 /// **Derived, never re-typed.** Every address here comes from the constant that

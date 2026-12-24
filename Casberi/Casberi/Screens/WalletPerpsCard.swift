@@ -3,7 +3,7 @@ import SwiftUI
 /// Hyperliquid perps — the wallet room's fourth live-state card (2026-07-31),
 /// beside `WalletLendingCard` and `WalletLiquidityCard`.
 ///
-/// A SIBLING card, and specifically NOT a third row inside Lending. Prd §212's
+/// A SIBLING card, and specifically NOT a third row inside Lending. The
 /// reasoning ("Aave and Morpho were never two subjects, they're two providers
 /// of one") is exactly what rules it out here: a perp is not lending. Nothing
 /// is supplied, nothing is borrowed, there is no health factor and no
@@ -15,7 +15,7 @@ import SwiftUI
 /// liquidation-proximity crossing since 2026-07-30 and lands an alert when a
 /// position crosses into the margin — but that alert is a landed thing in the
 /// stream, so it scrolls away, and the LIVE state behind it had no seat on any
-/// screen. Prd §240 gave Hyperliquid its first seat in the composition strip,
+/// screen. A later change gave Hyperliquid its first seat in the composition strip,
 /// which states amounts and deliberately makes no claim about risk. So the one
 /// question a leveraged position actually asks — how close am I — was
 /// answerable only by catching a row as it went past.

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// **SAFES YOU SIGN FOR, IN THE +'S WALLETS (owner, 2026-12-23; on your
-/// account's page since prd §1738; named §1976).** Safe and Privacy Pools are no pick: the
+/// account's page now).** Safe and Privacy Pools are no pick: the
 /// Wallet already shows their money. What only the Safe pick said stands
 /// there — "Safes you sign for" (who signs each) and "Without a signature"
 /// (what can move each with nobody signing). How hidden a private balance is, is said
@@ -38,7 +38,7 @@ extension FeedScreen {
 }
 
 /// **YOUR SAFES, AND WITHOUT A SIGNATURE (on Your account's page
-/// since §1738):** each Safe you hold a key to, who signs it, and what can
+/// now):** each Safe you hold a key to, who signs it, and what can
 /// move it with nobody signing. Your account says None; a Safe
 /// with no module says None; a module on another Safe is red. A row opens
 /// the Safe.
@@ -69,7 +69,7 @@ struct WalletUnsignedSection: View {
             // The Safes you hold a key to stand under their own words, each
             // by its name, and the last line sets this phone up to sign for
             // another (`SafeScreen`, whose door was the retired Safe tile,
-            // prd §1975).
+            // now built into Your account).
             let others = roster.safes.filter { !$0.isYourAccount }
             VStack(alignment: .leading, spacing: 0) {
                 if !others.isEmpty { AccountSubhead(text: String(localized: "Safes you sign for")) }

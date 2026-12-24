@@ -18,7 +18,7 @@ import MetricKit
 ///   • `MXCrashDiagnostic` / `MXHangDiagnostic`, with the attributed thread's
 ///     call stack, delivered on the NEXT LAUNCH after the event;
 ///   • `MXAppExitMetric.backgroundExitData.cumulativeAppWatchdogExitCount` —
-///     the 0x8BADF00D class of prd §614, counted rather than reported, so a
+///     the 0x8BADF00D class of hang, counted rather than reported, so a
 ///     regression shows up as a number going back up instead of as a second
 ///     round of user reports.
 ///
@@ -344,7 +344,7 @@ extension AppMetrics {
             out.append("CPU time: \(AppMetricsDigest.number(seconds))s")
         }
         if let exits = payload.applicationExitMetrics {
-            // THE §614 COUNTER. Named apart from the other exit reasons rather
+            // THE 0x8BADF00D COUNTER. Named apart from the other exit reasons rather
             // than folded into an "abnormal" total, because the whole reason
             // this file exists is that two shipped builds died this exact way
             // and nothing in the pass could see it. Foreground and background

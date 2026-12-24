@@ -122,9 +122,9 @@ enum PrivacyFetch {
     ///
     /// It was read here and thrown away: `merchant.descriptor` went into the
     /// title string and nowhere else, so the sheet could not name who you paid
-    /// without slicing a localized string back apart — the §340 bug this app
+    /// without slicing a localized string back apart — the bug this app
     /// has already paid for twice. `transferCounterparty` is the field Apple
-    /// Wallet has stamped the same fact into since §317; one meaning, one home,
+    /// Wallet has stamped the same fact into; one meaning, one home,
     /// so a purchase sheet can never disagree with itself about who it was.
     ///
     /// Normalized through `AppleWalletRoom.normalizeMerchant` for the reason
@@ -142,7 +142,7 @@ enum PrivacyFetch {
 
     /// Settled, or still an authorization.
     ///
-    /// **The §317 lesson in a second seat.** `centsFor` prefers
+    /// **The Apple Wallet lesson in a second seat.** `centsFor` prefers
     /// `settled_amount` and falls back to `amount`, so the payload already
     /// distinguishes a final charge from one that can still change — and the
     /// distinction was collapsed into one number with nothing left to say

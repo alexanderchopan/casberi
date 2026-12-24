@@ -11,7 +11,7 @@ import UIKit
 /// resolve the right-hand image, hand `UNNotificationRequest`s to iOS, and
 /// route a tap.
 ///
-/// Local only. There is no server and therefore no push (§205's claim survives
+/// Local only. There is no server and therefore no push (the privacy claim survives
 /// this feature intact), which buys one real ceiling worth stating rather than
 /// hiding: **iOS decides when background refresh runs**, so a notification says
 /// when the EVENT happened, never implying it just did.
@@ -30,7 +30,7 @@ enum Notifications {
     /// means off for those four too: a switch that still let some things
     /// through would be a switch that lies.
     ///
-    /// Every category defaults ON. §644 kept arrivals off because each one was
+    /// Every category defaults ON. Arrivals were kept off because each one was
     /// its own notification riding a grant given for a dispute; one digest
     /// a category, once a day, is not that, and a person who wants less turns a category
     /// off where it is named.
@@ -136,7 +136,7 @@ enum Notifications {
     /// that is on — never at launch. An ask at launch arrives before the
     /// person has seen anything worth being told about, gets declined, and the
     /// decline is permanent short of a trip to Settings. Widened from "the
-    /// first alarm" in §770: a category whose only news is a digest would
+    /// first alarm" in the digest ruling: a category whose only news is a digest would
     /// otherwise be a switch that silently did nothing.
     @discardableResult
     static func askIfNeeded() async -> Bool {
@@ -160,7 +160,7 @@ enum Notifications {
             // No `.badge`: the app never sets one (it asked for
             // five weeks and badged nothing, which is asking for something
             // while reading as "we use it"). A red count on the icon is the
-            // one persistent bid for attention the OS offers, and §644 is
+            // one persistent bid for attention the OS offers, and the ruling is
             // that the app does not make it.
             let granted = (try? await center.requestAuthorization(
                 options: [.alert, .sound])) ?? false
@@ -284,8 +284,8 @@ enum Notifications {
                                  tally: plan.tally)
     }
 
-    /// One app's several arrivals as ONE notification, posted now (prd
-    /// §1237): the app as the title, its lead and a count as the body, the
+    /// One app's several arrivals as ONE notification, posted now:
+    /// the app as the title, its lead and a count as the body, the
     /// faces and app tiles as the thumbnail, and the long press the card,
     /// drawn by the NotificationContent extension.
     private static func scheduleBatch(_ group: [NotifyDigest.Item], now: Date) async {
@@ -326,7 +326,7 @@ enum Notifications {
     ///
     /// The app used to run quiet hours of its own, and it was both unexplained
     /// and wrong twice over: it held `positionAtRisk` and `safeSignatureNeeded`
-    /// until morning, the two kinds §770 stands alone precisely BECAUSE they
+    /// until morning, the two kinds the digest ruling stands alone precisely BECAUSE they
     /// cannot keep; and iOS already does this better than an app can, per
     /// person and system-wide. A Sleep Focus silences everything below
     /// `.timeSensitive`, which is every plan but a dispute and a deadline.
@@ -336,15 +336,15 @@ enum Notifications {
         let content = UNMutableNotificationContent()
         content.title = plan.title
         content.body = plan.body
-        // The subtitle is WHERE and, when delivery lags the event, WHEN (prd
-        // §712). Nothing is held any more, so the moment of delivery is `now` —
+        // The subtitle is WHERE and, when delivery lags the event, WHEN.
+        // Nothing is held any more, so the moment of delivery is `now` —
         // but the lag is still real, because iOS decides when the background
         // task runs and an event can be hours old before this line sees it.
         let dateline = NotifyRules.datelinePhrase(
             occurredAt: plan.occurredAt, deliveredAt: now, calendar: .current)
         content.subtitle = [plan.place, dateline].compactMap { $0 }.joined(separator: " · ")
-        // Sound rides the class: an alarm sounds, an arrival never does (prd
-        // §712). The passive level below already keeps an arrival off the lit
+        // Sound rides the class: an alarm sounds, an arrival never does.
+        // The passive level below already keeps an arrival off the lit
         // screen; a silent banner is what "does not compete" sounds like.
         content.sound = plan.cls == .alarm ? .default : nil
         content.threadIdentifier = plan.cls.rawValue        // iOS groups by this
@@ -353,10 +353,10 @@ enum Notifications {
         content.relevanceScore = Double(plan.kind.severity) / 100
         // HONOURED as of 2026-08-14: `Casberi.entitlements` and its Catalyst
         // twin now carry `com.apple.developer.usernotifications.time-sensitive`
-        // (prd §306 amendment's "to finish it"), so a 3am dispute really does
+        // (the amendment's "to finish it"), so a 3am dispute really does
         // break a Focus. This line is unchanged — it was always correct; what
         // changed is that iOS stopped silently capping it to `.active`. Since
-        // §870 it carries more weight: it is now the ONE thing deciding what
+        // quiet hours were deleted it carries more weight: it is now the ONE thing deciding what
         // may reach a sleeping person, with iOS's Focus on the other side.
         // The failure mode if that key is ever dropped is the reason this is
         // spelled out: nothing fails, no log line appears, and the
@@ -367,7 +367,7 @@ enum Notifications {
         // a deadline is time-sensitive and pierces a Focus; every other alarm
         // is active and lights the screen; an ARRIVAL is passive — it lands in
         // Notification Center without lighting the screen or sounding, and is
-        // read when the person next looks. §644's ruling, taken at its word:
+        // read when the person next looks. The lock-screen ruling, taken at its word:
         // attention the app cannot judge is attention it does not claim. The
         // harness pins this line's first branch to the entitlement.
         content.interruptionLevel = plan.isTimeSensitive ? .timeSensitive
@@ -403,7 +403,7 @@ enum Notifications {
         store.set(at, forKey: "notify.lastAt")
     }
 
-    // MARK: - The right-hand slot (§306's ladder)
+    // MARK: - The right-hand slot
 
     /// Rung 1 a real photo the thing holds · rung 2 the source's own mark ·
     /// rung 3 nothing. It never invents: a failed download falls to the mark,
@@ -601,10 +601,10 @@ enum Notifications {
 
     /// The same `brand-<name>` convention `BridgeIcon` uses, so the mark on the
     /// lock screen is byte-identical to the one in the Apps catalog. Internal
-    /// since prd §877: the Today widget's leads are the same marks.
+    /// because the Today widget's leads are the same marks.
     static func brandAsset(_ name: String) -> UIImage? {
         // DIACRITICS ARE FOLDED (2026-08-29). Asset names in this
-        // catalog are plain ASCII — "Ethrex Hegotá" (the seat's name until §629) was filed as
+        // catalog are plain ASCII — "Ethrex Hegotá" (the seat's name until the Hegotá rename) was filed as
         // `brand-ethrex-hegota` — so a source whose name carries an accent
         // resolved to nothing and fell straight to rung 3, an honest blank slot
         // for a mark that was sitting right there. Found the moment a devnet

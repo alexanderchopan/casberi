@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// **A WALLET SCOPE WITH NOTHING IN IT TEACHES WHAT IT WOULD HOLD (prd §611,
-/// §610's ruling carried to the wallet room).**
+/// **A WALLET SCOPE WITH NOTHING IN IT TEACHES WHAT IT WOULD HOLD (
+/// the ruling carried to the wallet room).**
 ///
-/// Until §611 a scope the wallet had nothing for was dropped from the strip,
+/// Before, a scope the wallet had nothing for was dropped from the strip,
 /// so this view had no reason to exist; now every scope is a chip on every
 /// wallet, and the five standing scopes — Holdings, Positions, NFTs, Risk,
 /// Permissions — draw this in the slot when their own render gate says there
@@ -12,8 +12,8 @@ import SwiftUI
 /// window; this knows only that the scope is empty, and says what it is for.
 ///
 /// **The short state over the skeleton** — the headline row's own `heading24`.
-/// `emptyBody` rides `words:`, which §769 made VoiceOver's value alone, and
-/// §799 cut to one clause. Wallet's slot passes `reservesHeadline: false`, so
+/// `emptyBody` rides `words:`, which was made VoiceOver's value alone, and
+/// was later cut to one clause. Wallet's slot passes `reservesHeadline: false`, so
 /// the row is drawn here at the chassis' own height rather than left to it,
 /// and it lines up with every other scope's headline.
 ///
@@ -30,7 +30,7 @@ struct WalletScopeEmptyFigure: View {
     /// would set these words 16pt right of the balance they stand in for.
     ///
     /// It does NOT switch the height. `DSRoomSlot`'s 300pt box is back on Home
-    /// (reversing §757's drop) so that every room's lead is one height,
+    /// (reversing the drop) so that every room's lead is one height,
     /// and this fills it like any other scope's empty state: top-aligned, in
     /// the box, at the same rung.
     var padded: Bool = true
@@ -49,7 +49,7 @@ struct WalletScopeEmptyFigure: View {
     }
 
     var body: some View {
-        // `.home` returned nil for both until §761 and never reached here; it
+        // `.home` returned nil for both for a while and never reached here; it
         // has words now, and this is still the one place they are drawn.
         if reading {
             let words = Self.readingWords

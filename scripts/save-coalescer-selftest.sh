@@ -60,7 +60,7 @@ need "$SWEEP" 'asked=%d' \
   "the sweepPass| line lost asked= — saves and asks must sit on ONE line, or the coalescer's effect cannot be read"
 need "$SAVE" 'if SaveCoalescer.landing, Thread.isMainThread {' \
   "saveHonestly no longer defers inside a pass"
-# §725 (2026-09-13): a SCHEDULED flush waits for a still hand — the app
+# 2026-09-13: a SCHEDULED flush waits for a still hand — the app
 # installs the gate, the extension installs nothing — and flushNow() never
 # waits, because the background hook must write before the process is reaped.
 need "$SAVE" 'if let hold = holdForHand { await hold() }' \

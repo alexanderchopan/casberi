@@ -8,7 +8,7 @@ can declare one with a NO-OP DEFAULT:
 
 and then call it from a control. The compiler is content, every audit here is
 content, the control renders perfectly, and it does nothing — for every call
-site, forever, because nothing ever passed it. That is §83's dead control with
+site, forever, because nothing ever passed it. That is a dead control with
 a type signature in front of it, and the app has now shipped it three times in
 ONE file: `onWatched: {}` (a discovery list that could not add), `onScope` (a
 prop the call site passed and nothing called, the mirror image), and
@@ -40,7 +40,7 @@ WHAT THIS DELIBERATELY DOES NOT CHECK, so it stays honest about its reach:
   · An OPTIONAL closure (`var onX: ((String) -> Void)? = nil`). Those are the
     honest form — the call site's `nil` is readable at the declaration, and
     every caller in this tree already gates its control on the optional being
-    non-nil, which is §83 satisfied rather than dodged. A control drawn
+    non-nil, which is the honesty rule satisfied rather than dodged. A control drawn
     unconditionally over a nil optional is a real defect this cannot see.
   · Whether a supplied closure does the RIGHT thing. A call site passing
     `onRename: { _ in }` explicitly passes this check and is the same bug
@@ -170,7 +170,7 @@ def constructed_with_trailing_closure(name: str, texts) -> bool:
     `onPick` invisibly. Missed on this check's first run against the real tree;
     it reported such a call site as a dead control, which would have been a
     false alarm shipped into the pass. (The example was `AgentKeyPicker` until
-    prd §871 deleted it with the Settings key card — a docstring naming a type
+    it was deleted with the Settings key card — a docstring naming a type
     that no longer exists is the same staleness this audit exists to catch.)"""
     head = re.compile(r"(?<![\w.])%s\s*(\(|\{)" % re.escape(name))
     for text in texts.values():

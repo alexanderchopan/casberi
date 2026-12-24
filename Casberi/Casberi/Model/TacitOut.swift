@@ -236,7 +236,7 @@ final class TacitOut {
     /// account nor your co-signer); your account never claims for it.
     private(set) var elseTo: String?
 
-    /// **AGAIN (as Send's §1904 item 5):** the last private send,
+    /// **AGAIN (as Send's):** the last private send,
     /// kept on this phone; Send's To leads with it.
     struct Again: Codable, Equatable {
         let to: String

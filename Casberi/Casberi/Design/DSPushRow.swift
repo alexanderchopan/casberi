@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE PUSH ROW — a row that takes you somewhere, drawn once (prd §715,
+/// **THE PUSH ROW — a row that takes you somewhere, drawn once (
 /// 2026-09-13).**
 ///
 /// `DSDoorRow` is the SHEET door (an 18pt icon column, no chevron). The row
@@ -181,7 +181,7 @@ extension DSPushRowLabel where Leading == EmptyView, Trailing == EmptyView {
 
 /// **The trailing end of a row: its fact, then the chevron (or a spinner).**
 ///
-/// Public since prd §746, so a row with its own leading anatomy (the
+/// Public, so a row with its own leading anatomy (the
 /// catalogue's app row, a vibenet sub-account) ends exactly the way every push
 /// row does. `init(verb:)` is where a verb that used to be a capsule lands:
 /// the word in its own ink, then the chevron when it goes somewhere.
@@ -191,7 +191,7 @@ struct DSPushRowTrail: View {
     var busy = false
     var opens = true
     /// A mark in place of the chevron, for a row whose destination is worth
-    /// naming — `arrow.up.right` for a door out of the app (prd §449's
+    /// naming — `arrow.up.right` for a door out of the app (the
     /// "am I leaving?"). Drawn in the fact's ink.
     var glyph: String? = nil
 
@@ -289,7 +289,7 @@ extension DSPushRow where Leading == EmptyView {
 
 
 /// A count-link: "See all 128 ›" beside a section label or under a list.
-/// Eight hand-drawn copies at five chevron sizes before §715. A door is grey
+/// Eight hand-drawn copies at five chevron sizes before the templates pass. A door is grey
 /// with its chevron: the tint it wore read as a pick.
 struct DSMoreLink: View {
     let title: Text

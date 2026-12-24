@@ -412,7 +412,7 @@ extension View {
 /// A row that is new washes once (2026-08-27).
 ///
 /// **A wash, not a badge.** A marker that stays is a marker you stop reading —
-/// which is exactly what §493 deleted vibenet's attention dots for. This says
+/// which is exactly what the headers pass deleted vibenet's attention dots for. This says
 /// "this one is new" at the moment you arrive and then gets out of the way,
 /// leaving the row's own standing chrome (a "New" chip, a countdown) to carry
 /// the fact for as long as it is true.

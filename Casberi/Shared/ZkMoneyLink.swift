@@ -10,7 +10,7 @@ import CommonCrypto
 ///   after the `#` is the claim secret, and whoever has it can take the
 ///   money. It is a bearer credential, so it never reaches the row — the row
 ///   keeps the bare URL. A library row syncs to iCloud and lives in
-///   Spotlight; a secret there is a secret everywhere. Since prd §1384 the
+///   Spotlight; a secret there is a secret everywhere. So the
 ///   whole link goes to this device's Keychain instead (`ZkMoneyClaims`).
 /// - **A request link** asks for money and holds none: base64url CBOR
 ///   (front-core `requestInlineCodec.ts`) naming the tag, amount, token, note

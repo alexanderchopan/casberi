@@ -11,7 +11,7 @@
 # real element model rather than a stub — both files are Foundation-only by
 # design, so every assertion here is about the bytes the app runs.
 #
-# WHY A HARNESS. §581 made the answer the screen: the question folds to a
+# WHY A HARNESS. A later ruling made the answer the screen: the question folds to a
 # caption and the reply's FIRST SENTENCE takes the display rung, with the rest
 # stepping down to reading size. That treatment is the whole fix for what the
 # user reported ("the text just always looks like ass and blends into the
@@ -277,7 +277,7 @@ strip_comments() { sed -E 's://.*::' "$1"; }
 strip_comments "$TERMINAL" > "$WORK/terminal.nc"
 strip_comments "$REPLY"    > "$WORK/reply.nc"
 
-# The split is USED, at the two rungs §581 ruled. A `split` nothing draws is
+# The split is USED, at the two rungs that were ruled. A `split` nothing draws is
 # arithmetic, and the treatment is the point.
 grep -q 'AgentReply.split(text)' "$WORK/terminal.nc" \
   || { echo "  ✗ drift: the prose answer no longer splits its lead"; exit 1; }

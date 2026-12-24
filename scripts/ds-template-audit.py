@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Design-template audit (2026-09-13; check C prd §746, 2026-09-15;
-check D prd §965, 2026-09-28; check E prd §1385, 2026-10-17).
+"""Design-template audit (2026-09-13; check C 2026-09-15;
+check D 2026-09-28; check E 2026-10-17).
 
 WHY THIS EXISTS. User: "where if anywhere in the app do we have hand rolled
 things we should be using templates for" → "do all". The sweep found the
 design system mostly honoured and a dozen clusters drawn by hand beside it,
-most of them copy-paste twins. §715 extracted what was missing into
+most of them copy-paste twins. A later pass extracted what was missing into
 `Design/` and moved the call sites. Most of those shapes cannot be told apart
 from a legitimate one by text (a chevron row vs a pager), so they are NOT
 checked here. These can, objectively:
@@ -83,7 +83,7 @@ holds Buttons is the stated ceiling — none exists in the tree today.
 
 A fourth check — a copy capsule's "Copied"/"Copy" state pair → `DSCopyCapsule`
 — was written and REMOVED on 2026-09-13 when its only match was the reusable
-`AddressCopyButton`. `DSCopyCapsule` itself is gone since §746 (`DSCopyRow`).
+`AddressCopyButton`. `DSCopyCapsule` itself is gone now (`DSCopyRow`).
 
 Scans the app target only: `Design/` is app-only, so a finding in the share
 extension or the widgets would be a demand nobody could satisfy.
@@ -118,7 +118,7 @@ FLOW_LINE = re.compile(r"^\s*(?:\}\s*)?(?:if\b|else\b|switch\b|case\b|default\b|
 # ── THE RATCHET ────────────────────────────────────────────────────
 # path relative to Casberi/Casberi → (pills it may still draw, why).
 EXEMPT = {
-    # ── Owned elsewhere on 2026-09-15: left untouched by §746, tightened as
+    # ── Owned elsewhere on 2026-09-15: left untouched by check C, tightened as
     #    those sessions land.
     "Screens/ShapedRows.swift": (2, "feed rows — being rewritten by another session"),
     "Shell/DockFolderRow.swift": (2, "the dock, a user-protected differentiator: nothing about it changes here"),
@@ -127,8 +127,8 @@ EXEMPT = {
                                          "Chip cannot; owed with the room-head migration"),
     "GenUI/GenRenderer.swift": (3, "a distribution bar's clip is a drawing; the Suggest element's "
                                    "Review word and the approval card's Approve/Deny are model-emitted DISPLAY forms with no "
-                                   "action (§717 kept GenUI kinds) — owed: whether an inert verb shape may render at all is a "
-                                   "§83 ruling, not a shape swap"),
+                                   "action (a later pass kept GenUI kinds) — owed: whether an inert verb shape may render at all is a "
+                                   "honesty-rule ruling, not a shape swap"),
 }
 
 # ── D. A Button pressed by nothing ─────────────────────────────────

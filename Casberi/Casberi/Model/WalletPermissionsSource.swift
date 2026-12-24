@@ -14,7 +14,7 @@ enum WalletPermissionsSource {
     /// inside each is preserved** — `WalletApprovalExposure` has already
     /// ranked its priced grants by dollars at stake, which is the whole point
     /// of that type, so a rung's two named holders are its two biggest. A
-    /// re-sort here would silently throw §292's ranking away.
+    /// re-sort here would silently throw the ranking away.
     static func holders(exposure: WalletApprovalExposure,
                         acting: [WalletActingParties.Account]) -> [WalletPermissions.Holder] {
         var out: [WalletPermissions.Holder] = []
@@ -35,8 +35,8 @@ enum WalletPermissionsSource {
                                  // would have to invent a zero to place them.
                                  usd: nil,
                                  note: nil,
-                                 // THE ACTING ADDRESS, NOT THE NAME (prd
-                                 // §514). `Party.address` is the contract for
+                                 // THE ACTING ADDRESS, NOT THE NAME.
+                                 // `Party.address` is the contract for
                                  // a module or a delegate — its identity.
                                  // `Party.id` would be wrong here:
                                  // it embeds the network and the safe, so the
@@ -59,7 +59,7 @@ enum WalletPermissionsSource {
                              note: nil,
                              // A GRANT NEVER MERGES WITH ANOTHER GRANT. Its
                              // own id, so an unpriced operator grant held by
-                             // two wallets stays two rows: §292 ranks grants
+                             // two wallets stays two rows: the ranking is by grant
                              // and this file must not quietly re-count them.
                              // The duplication `merged` exists for is on the
                              // acting half alone.

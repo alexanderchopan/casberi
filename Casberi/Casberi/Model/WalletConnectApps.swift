@@ -21,7 +21,7 @@ import Foundation
 ///
 /// DELIBERATELY NOT CLEARED BY WALLETBEAT'S DISCONNECT. This is a WalletConnect fact that
 /// Walletbeat happens to read, not Walletbeat's data — the seat's teardown takes what the
-/// seat planted (§401's by-name rule), and taking this would also be taking it from every
+/// seat planted (the by-name rule), and taking this would also be taking it from every
 /// other reader it may later have.
 enum WalletConnectApps {
 	private static let key = "walletconnect.apps.seen"

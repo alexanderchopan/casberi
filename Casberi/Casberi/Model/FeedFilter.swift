@@ -20,7 +20,7 @@ final class FeedFilter {
     // `SceneState`. Two windows showing two different sources is the whole
     // point of a second window.
 
-    /// Content-first landing (reverted 2026-07-28: §131's amendment that made
+    /// Content-first landing (reverted 2026-07-28: the amendment that made
     /// this persist "wherever you left it" is undone per user feedback — the
     /// app always opens on "All" now).
     /// …unless Settings' "Open on" says the Wallet (`OpenOn`, 2026-11-14).

@@ -22,7 +22,7 @@ struct VoiceRecordingAttributes: ActivityAttributes {
 /// **THE STOP ON THE LOCK SCREEN STOPS (2026-10-16, user: "i was able to stop
 /// the live activity recording by swiping to clear, but not by clicking the
 /// stop button").** The glyph was a picture over a band that opened the app,
-/// §83's dead control. A `LiveActivityIntent` runs in the app's process: it
+/// a dead control. A `LiveActivityIntent` runs in the app's process: it
 /// tells the recording surface to keep and stop, then ends every recording
 /// activity itself, so one a crash left standing ends too.
 struct StopVoiceRecordingIntent: LiveActivityIntent {

@@ -13,7 +13,7 @@ import Foundation
 ///   `HMAC-SHA256(root, "casberi fresh address v1" ‖ i ‖ counter)`, the first
 ///   counter whose MAC is a valid scalar (0 < k < n). One `i` per tap of
 ///   New address, never reused.
-/// - **The gas (option a of §1541 item 3's three).** A fresh address holds
+/// - **The gas (option a of the three).** A fresh address holds
 ///   only what it was paid, so the deposit pays its own gas out of it:
 ///   `value = (balance − gasBudget × maxFee) × 10000 / (10000 + vettingBPS)`,
 ///   rounded down, which is what the SDK's `msg.value = value + value ×
@@ -134,8 +134,8 @@ enum FreshAddress {
         }
     }
 
-    /// **BOTH AT ONE ADDRESS: THE TOKEN FIRST WHILE ITS OWN ETH PAYS (prd
-    /// §1778).** ETH moved first, whole, and took the token's gas with it:
+    /// **BOTH AT ONE ADDRESS: THE TOKEN FIRST WHILE ITS OWN ETH PAYS.**
+    /// ETH moved first, whole, and took the token's gas with it:
     /// the USDC beside it then waited on private ETH that was itself waiting
     /// for approval, and showed nowhere (a tester's 1,000 USDC beside 0.01
     /// ETH, 2026-11-13). While the token is enough to move and the address's

@@ -5,7 +5,7 @@
 none at all — the Safe signature that asks you to go and sign, a Splits
 transfer (a seat since deleted), a Wise transfer, a Privy app wallet's activity — while the payload in
 hand carried the transaction hash, the chain and the id that name that page.
-The row read as a fact with nowhere to go, which is §83's dead control one
+The row read as a fact with nowhere to go, which is a dead control one
 layer down: the disc draws, the tap does nothing.
 
 WHY A MECHANICAL CHECK. `Thing.init` defaults `content` to `""`, so a doorless
@@ -23,7 +23,7 @@ comes down as doors are added.
 
 WHAT THIS DOES NOT CHECK. Rows built through a bridge's own helper (`thing(…)`,
 `Shaped`, `land(…)`) whose door is a ROOT page rather than the object's — that
-is a judgement per bridge (§912 lists them), not a grep. Nor the demo seeds
+is a judgement per bridge (the every-row-opens ruling lists them), not a grep. Nor the demo seeds
 (`Demo*.swift`, a mode, not landed rows), DEBUG probes, the share extension or
 the import receipts, which are outside `Model/` or are not landed rows.
 

@@ -11,7 +11,7 @@ import SwiftUI
 ///   • Text ramp: primary (white) / secondary (60%) / tertiary (30%).
 ///   • Color carries identity, state, or magnitude — never decoration.
 ///     Magnitude = a neutral lightness ramp scaled by count (`DS.ink(magnitude:)`,
-///     2026-08-10 — supersedes the tinted wash on every treemap, and §158's
+///     2026-08-10 — supersedes the tinted wash on every treemap, and the
 ///     per-token brand hue on the wallet's holdings map; see `DS.ink`'s own doc).
 ///
 /// RECONCILIATION NOTE (flagged for M0 review): the prototype CSS renders
@@ -32,19 +32,19 @@ enum DS {
     /// **INK SINCE 2026-08-31 (`#111113` → `#000000` in dark; light
     /// is unchanged, it was already `#ffffff`).** The user ruled the gray card
     /// out of the app three times before this one landed — "our cards on the
-    /// day brief now are too gray too" (which bought `inkCard`, deleted in §782), then
+    /// day brief now are too gray too" (which bought `inkCard`, deleted with the plates), then
     /// `surfaceRaised`'s turn, then, of the sweep that only killed
     /// `surfaceRaised`: *"you are still showing me the same bullshit gray … i
     /// want it to be all ink."* This token is what was left, and it is the
     /// card fill behind `dsCard`, `dsWidgetSurface`, `dsSheetSurface` and
-    /// `DSTray`'s own background (and the old `dsListCardRow`, bare since
-    /// prd §782), so it was every gray card in the app at once.
+    /// `DSTray`'s own background (and the old `dsListCardRow`, since made bare),
+    /// so it was every gray card in the app at once.
     ///
     /// **The swap is only safe because the POUR came with it.** At `#000` on
     /// the default `#000` page a card has no tonal step left and `cardShadow`
     /// is black-on-black, so the fill alone would erase every card in the
     /// app. `dsElevatedSurface` now lays `DS.pourInk` across the top of the
-    /// shape it fills — which is not a new idea but §524's own rule applied
+    /// shape it fills — which is not a new idea but an existing rule applied
     /// where it had not been ("a card, a sheet head or a page gets a top the
     /// same way everywhere"), and is exactly what makes "This phone's
     /// account" — the card the user pointed at as correct — read as an object
@@ -55,8 +55,8 @@ enum DS {
     /// day without dragging the ground with it.
     static let surfaceSheet   = Color.adaptive(dark: "#000000", light: "#ffffff")
 
-    /// A grouped-LIST row's fill. Its List row is bare since prd
-    /// §782 (`dsListRow`); what still reads it is the ring a row's mark wears
+    /// A grouped-LIST row's fill. Its List row is bare since
+    /// the no-plates ruling (`dsListRow`); what still reads it is the ring a row's mark wears
     /// in L2BEAT and Walletbeat.
     ///
     /// It exists because a list row is the one card that cannot take the pour:
@@ -94,7 +94,7 @@ enum DS {
     /// The RANK hues — categories with no state to say and no
     /// identity to borrow: a distribution's fifth and sixth segments. Were two
     /// spellings of one idea, a raw hex array inside the theme river (deleted,
-    /// §836) and `.purple` / `.pink` inside
+    /// with the chip peek) and `.purple` / `.pink` inside
     /// `DistributionHero`; one palette now, read by index. FIXED for
     /// `neutralBadge`'s reason: they are fills and legend swatches that must
     /// read the same in both themes. Blue, purple, green, orange, pink.
@@ -173,7 +173,7 @@ enum DS {
 
     // MARK: - Fills
 
-    /// ONE NOTCH LIGHTER IN DARK since prd §915 (was `#ffffff0a`, 4%): at 4%
+    /// ONE NOTCH LIGHTER IN DARK now (was `#ffffff0a`, 4%): at 4%
     /// over black the lead's well measured ~1.1:1 against the page and read
     /// as a smudge rather than a container. 10% is Apple's grouped-dark
     /// ground (`#1c1c1e`) to within a shade, and it reaches every well at
@@ -373,7 +373,7 @@ enum DS {
     /// style" — the deep-near-black tones the wallet's own cards already sit
     /// on, "Darker" of three depths tried against a real screenshot).
     /// Supersedes `tint(magnitude:)` on every `UnitTreemap`/`MiniTreemap`
-    /// cell, AND §158's per-token brand hue (`TokenHue`, now deleted) on the
+    /// cell, AND the per-token brand hue (`TokenHue`, now deleted) on the
     /// wallet's own holdings map — that ruling gave hue an identity job on
     /// this same fill, and this ruling takes it back: every treemap in the
     /// app reads as one family again, magnitude the only thing any of them
@@ -413,7 +413,7 @@ enum DS {
     // MARK: - Brand  — the mark's pink, and the one line of type that shares it
 
     /// **The brand hue, and the only one.** `#FA2D48` — Apple Music's pink
-    /// since prd §1252 (user: "make our octopus and the pink … the same color
+    /// now (user: "make our octopus and the pink … the same color
     /// as apple music"; it was `#FF2D87`), the octopus mark's hoisted out of `CasberiMark` so the drawing and the one run of
     /// type that shares it cannot drift to two pinks (components hold zero
     /// raw hex, and a second copy of a hex IS a second value waiting to
@@ -425,7 +425,7 @@ enum DS {
     /// setting answered.
     static let brand = Color.fixed("#FA2D48")
 
-    /// **The brand hue as INK** — on GLYPHS since prd §1252 (a section's
+    /// **The brand hue as INK** — on GLYPHS now (a section's
     /// symbol, a tile's, a category's mark); words take `headInk`. It was the
     /// day dividers', one notch softer than the mark.
     ///
@@ -460,7 +460,7 @@ enum DS {
     /// down — at 5.7:1, which clears the secondary tier it heads.
     ///
     /// Under Increase Contrast each climbs rather than staying put, because a
-    /// setting that does not reach a header is the half-answered kind §83
+    /// setting that does not reach a header is the half-answered kind the honesty rule
     /// bans: dark to 7.1:1 by dropping saturation further, light to 7.0:1 by
     /// dropping brightness further. Every value holds the hue angle, so none
     /// of them reads as a second pink.
@@ -494,7 +494,7 @@ enum DS {
     static var onPickFill: Color { Color.adaptive(dark: "#ffffff", light: "#000000") }
 
     // The swipe's table (`swipeTable`, `swipeTableInk`) is
-    // deleted with the dealt card: since prd §1207 item 3 the pages are one
+    // deleted with the dealt card: now the pages are one
     // strip, slid on the page's own ground in the page's own ink.
 
     // MARK: - Semantic state  — orange attention, red destructive, green confirm
@@ -689,7 +689,7 @@ enum DS {
         static let iPadWideMaxWidth: CGFloat = PadLayout.wideMaxWidth
     }
 
-    // MARK: - Faces  (round identity marks — prd §355b, 2026-08-11)
+    // MARK: - Faces  (round identity marks — 2026-08-11)
 
     /// How big a round identity mark draws: a person's avatar, a wallet's
     /// identicon, or the app icon standing in for one when there is no
@@ -719,11 +719,11 @@ enum DS {
         static let badge: CGFloat = 20
         /// A row's leading identity, sized to its two-line title+meta block.
         /// A face here is never the tap target; the whole row is.
-        /// Since prd §1017 the row lead is the face button's size too: ONE
+        /// Now the row lead is the face button's size too: ONE
         /// circle size for every mark and face (user: "why not make the row be
         /// same size as the fab?"), with the row given room to breathe.
         ///
-        /// **30 since prd §1071** (user: "the rows could use smaller icons so
+        /// **30 now** (user: "the rows could use smaller icons so
         /// they have more room and more rows could fit … i'd like them all to
         /// be one size … the 30 seems good"): every row, the tray and the
         /// account list wear one size; the face button keeps `seat`, a
@@ -749,8 +749,7 @@ enum DS {
         /// 2026-12-21: "All 30")**, as Messages never varies the face in a list.
         static let ledger: CGFloat = row
         /// A horizontal face shelf, a profile head, a sheet's stage — every
-        /// circle that stands on its own, at the face button's size (prd
-        /// §1016a, user: "it would look cohesive when you are scrolling"). It
+        /// circle that stands on its own, at the face button's size (user: "it would look cohesive when you are scrolling"). It
         /// was 56; the app's standalone circles are now ONE size, `seat`,
         /// and only a circle beside a row's words is smaller (`row`).
         ///
@@ -764,7 +763,7 @@ enum DS {
         /// button in the rooms tray, which stands at the face's size so the
         /// tray has two sizes and nothing between. It equals
         /// `DSDock.chipMark(minimized: false)`, which `dock-selftest.sh` pins
-        /// as a literal. The dock's own seat stands larger since prd §1093
+        /// as a literal. The dock's own seat stands larger now
         /// (`DSDock.agentSize`), so a 46pt face under it never matches it.
         static let seat: CGFloat = 46
         /// A sheet whose whole SUBJECT is the identity — the address card
@@ -923,7 +922,7 @@ enum DS {
     }
 
     /// **THE POUR, AND THERE IS ONLY ONE** (2026-08-29) — the neutral that
-    /// replaced every hue above, on the money receipt, on all seven `§495`
+    /// replaced every hue above, on the money receipt, on all seven
     /// sheet heads, on the price card and on the two page washes.
     ///
     /// **The alpha is baked into the colour on purpose.** Every previous pour
@@ -936,11 +935,11 @@ enum DS {
     ///
     /// **Why a lift in dark and a shade in light, rather than one ink.** The
     /// pour's job is to give the paper a TOP — the thing that stops a card
-    /// reading as text on a page (§495's "a jumble of text"). Light falls from
+    /// reading as text on a page ("a jumble of text"). Light falls from
     /// above, so on a dark paper that is white arriving and on a white paper
     /// it is shadow; pouring black onto `#1a1a1c` would have drawn the top of
     /// the card as a hole, which is the retired crown pour's own reason for
-    /// refusing to pour black in the light theme (§204's `Ink` case) read in
+    /// refusing to pour black in the light theme (the crown pour's `Ink` case) read in
     /// the mirror.
     ///
     /// **Measured against what it replaces**: a saturated hue at 0.20 and a
@@ -1112,7 +1111,7 @@ enum DS {
         static let follow: UnitCurve = .linear
         // `tear` WAS HERE and is deleted (2026-09-03). It was the
         // spring the receipt's teeth cut in on when a record settled while
-        // somebody was looking at it; §583 removed the paper, so there is no
+        // somebody was looking at it; the paperless head removed the paper, so there is no
         // edge left to cut. A motion token nothing animates is how a deleted
         // treatment finds its way back, which is why it goes rather than
         // waiting here for a caller.
@@ -1164,7 +1163,7 @@ struct PressLift: ButtonStyle {
 /// UIKit cell-highlight grammar, sprung. Shared here (not in FeedScreen) so
 /// any future list of bare rows presses the same way.
 ///
-/// Since prd §965 it is the press of every row-shaped Button in the app —
+/// It is now the press of every row-shaped Button in the app —
 /// door rows, push rows, the devnets' account and move rows, a room head's
 /// lines, a sheet's eyebrow, a text link — and the reason is the one above:
 /// a full-width row dipping 4% reads as a tile, and a row is not a tile.

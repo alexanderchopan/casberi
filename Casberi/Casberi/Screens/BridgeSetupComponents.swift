@@ -17,7 +17,7 @@ func recentBridgeThings(source: String, context: ModelContext) -> [Thing] {
 }
 
 // `BridgeSetupMode` — the closed set of ways a bridge connects — moved
-// to `Model/BridgeCatalog.swift` in §653, where the catalogue row derives its
+// to `Model/BridgeCatalog.swift`, where the catalogue row derives its
 // verb from it and the Foundation-only harnesses can compile it.
 
 extension View {
@@ -48,7 +48,7 @@ extension View {
     }
 }
 
-/// `BridgeFooterNote` was DELETED in the §315 pass. It was built 2026-07-31
+/// `BridgeFooterNote` was DELETED in an earlier pass. It was built 2026-07-31
 /// to make the wall of closing text legible — a lede, a bullet list, a detail
 /// paragraph — and it did, but the wall was the problem: the facts that
 /// decide whether someone connects were still last on the screen, under the
@@ -59,11 +59,11 @@ extension View {
 
 
 /// THE DOOR AND ITS FOOTER — the trip to the other site, as a row and the
-/// lines under it (2026-09-12; it was ONE FILLED CARD from §640b).
+/// lines under it (2026-09-12; it was ONE FILLED CARD before that).
 ///
-/// §640b drew the over-there / here split as a filled shape, and the user's
+/// An earlier pass drew the over-there / here split as a filled shape, and the user's
 /// verdict on the built page was that the gray boxes "look bolted on and
-/// vibe coded". They did, for a reason §639 had already stated: this page
+/// vibe coded". They did, for a reason the account page had already stated: this page
 /// has ONE grammar — a row states a fact, anything you change opens — and
 /// the card was a control and three lines of prose inside a box on a page
 /// where nothing else is boxed. The split survives without the fill: the
@@ -105,13 +105,13 @@ struct BridgeSetupCard<Door: View>: View {
 /// `DSSlabButton` that opens the page; this renders what's left, numbered from
 /// where the door left off.
 ///
-/// §186's ruling stands and is the reason this component exists rather than a
+/// The two-state setup ruling stands and is the reason this component exists rather than a
 /// disclosure: **the steps stay whole and visible.** What left was the card,
 /// the label, and the 17pt body type that made three sentences read like a
 /// manual page.
 struct BridgeStepLines: View {
     let steps: [String]
-    /// Drawn under a door in `BridgeSetupCard`. Since §708 this changes
+    /// Drawn under a door in `BridgeSetupCard`. This changes
     /// nothing about the geometry — every step line in an act is a FOOTER at
     /// the page margin, under the disc column, whether a door sits above it
     /// or not — and it stays as the one word that says which lines are the
@@ -159,7 +159,7 @@ struct BridgeStepLines: View {
                             .frame(width: 13, alignment: .trailing)
                     }
                     // 15pt inside an act too (user: "subtext seems
-                    // unnecessarily small"). §640 dropped it to 13 because
+                    // unnecessarily small"). It was once dropped to 13 because
                     // three steps out-weighed the rows they explained; the
                     // answer to that was fewer words, not smaller ones.
                     DSProse.text(resolving: text)
@@ -198,12 +198,12 @@ struct FacePile: View {
     }
 }
 
-/// `BridgeFieldRow` was DELETED in the §608 pass, and it had already stopped
-/// being used before that — its last call site went when §595 moved the four
+/// `BridgeFieldRow` was DELETED in an earlier pass, and it had already stopped
+/// being used before that — its last call site went with the move of the four
 /// devnet screens onto `DSSlabField`. Every setup screen types into
 /// `DSSlabField` now: one shape holding the input AND its verb, where this was
-/// a field beside a filled capsule, which §190 called out by name as "two
-/// controls for one act". Its `prefix`/`suffix` affixes went with it (§595's
+/// a field beside a filled capsule, which was called out by name as "two
+/// controls for one act". Its `prefix`/`suffix` affixes went with it (the
 /// ruling: the field's own words say what it wants). Do not bring it back.
 
 /// The proof rows under the field: a spinner while fetching, then the
@@ -212,7 +212,7 @@ struct FacePile: View {
 ///
 /// **The outcome is ONE value** (`BridgeProof`). It used to be a
 /// `String?` beside a `Bool` saying whether that string was a failure, and
-/// §252 caught five screens passing a hardcoded `false` while assigning real
+/// A pass caught five screens passing a hardcoded `false` while assigning real
 /// failures into the string — a network error rendered in confirm green,
 /// counting up, with no shake and no failure haptic. Those five were fixed by
 /// hand and nothing stopped the sixth. The pair is unrepresentable now; see

@@ -14,7 +14,7 @@ import UIKit
 /// needs `ocrTopics`, a wall needs `previewImageURL`, a flow band needs
 /// `transferDirection` + `transferUSD`, a merchant board needs `priceValue` +
 /// `priceCurrency`. A seed that sets only title/source renders as a plain
-/// `BandRow` list — the §313 X failure, in every room at once.
+/// `BandRow` list — the X room failure, in every room at once.
 ///
 /// So this is a table of ROOMS, not of rows, and each entry exists to make one
 /// named figure draw. Three rules it keeps:
@@ -149,7 +149,7 @@ enum DemoSeedAll {
                               // demo-specific (they carry `demo`), so a real
                               // notification (`gh:notif:<id>`) is never touched.
                               "gh:demo", "gh:notif:demo",
-                              // The three finance seats of §780b/§780c. Their
+                              // The three newer finance seats. Their
                               // demo rows carry the REAL bridges' ref shapes
                               // (`AcornsLive.refPrefix`, `RocketMoneyLive`'s,
                               // `NerdWalletBridge`'s) so each seat's own
@@ -162,7 +162,7 @@ enum DemoSeedAll {
                               // dedupe recognises them — so teardown needs them
                               // too.
                               "privy:app:", "privy:tx:",
-                              // AWS/Polar/Dodo (2026-08-31, prd §484's check
+                              // AWS/Polar/Dodo (2026-08-31, the demo-coverage check
                               // G) — same reasoning as GitHub above: their
                               // rows carry the REAL bridges' ref shapes,
                               // because each head matches on them literally,
@@ -224,8 +224,8 @@ enum DemoSeedAll {
                               "x-live:notif:demo-",
                               // X's Following posts and chats: the same marker inside the real shape.
                               "x-live:post:demo-", "x-live:dm:demo-",
-                              // Instagram's and TikTok's live notices (prd
-                              // §832), X's case exactly: the real namespace
+                              // Instagram's and TikTok's live notices,
+                              // X's case exactly: the real namespace
                               // with the demo marker inside it.
                               "ig-live:notif:demo-", "tiktok:live:notif:demo-",
                               "peer:demo", "privacypools:dep:demo",
@@ -269,14 +269,14 @@ enum DemoSeedAll {
                               // for the same ref-shape-matching reason as
                               // Peer/Privacy Pools above.
                               "railgun:shield:demo", "railgun:unshield:demo",
-                              // KEPT PAST prd §638 (2026-09-06), when the
+                              // KEPT PAST the Markets cut (2026-09-06), when the
                               // Open Food Facts and 1Claw seats left the
                               // catalog and this seeder stopped writing their
                               // rows: a demo poured by an OLDER build still
                               // carries them, and exit() walks this list, so
                               // dropping the entries here would orphan those
                               // rows on every install that updated mid-demo
-                              // — the §510a class exactly. (Stocktwits left
+                              // — the stranded-demo-row class exactly. (Stocktwits left
                               // with them for one commit and came back under
                               // Wallet the same day; its rows are seeded
                               // again below.)
@@ -411,7 +411,7 @@ enum DemoSeedAll {
     ///
     /// **`refPrefixes` has only ever known the CURRENT spelling**, and this
     /// seeder has re-spelled refs repeatedly — every time for a good reason
-    /// (§349's Peer/Privacy Pools, §401's Radicle: a
+    /// (Peer/Privacy Pools, Radicle: a
     /// gate keyed on a real ref shape cannot be satisfied by a `demo:` row).
     /// Each of those renames orphaned whatever the PREVIOUS build had already
     /// landed: `clear` walks today's list, the old rows match nothing in it,
@@ -422,7 +422,7 @@ enum DemoSeedAll {
     /// rather than deleted. Every one is scoped tightly enough that nothing
     /// real can match it.
     static let retiredPrefixes: [String] = [
-        // Radicle's demo repository id, before §401 replaced it with a
+        // Radicle's demo repository id, before it was replaced with a
         // deliberately fake `zDEMO…` one. This RID was MEASURED — a real
         // repository — which is exactly why the `:demo` row segment is kept in
         // the prefix: somebody genuinely following this repo must not lose
@@ -551,9 +551,9 @@ enum DemoSeedAll {
     /// `seed` and the pour both skip a ref already in the store — correctly,
     /// or a second run files a second copy — so a row poured before a table
     /// change kept what it was poured with for as long as the person stayed
-    /// in the demo. That is how §890's one-picture-per-row fix never reached
+    /// in the demo. That is how the one-picture-per-row fix never reached
     /// a store poured before it: GitHub issues still wore football stadiums,
-    /// Telegram's grid still held two, and §915's subject-first titles still
+    /// Telegram's grid still held two, and the subject-first titles still
     /// read "Mentioned you · casberi/app · seed…". Only what a row DRAWS is
     /// copied; dates stay the restamp's, and read and pin state stay yours.
     @MainActor
@@ -665,7 +665,7 @@ enum DemoSeedAll {
             // `add(label:)` wrote "Everyday", "Savings" and "Hardware" into
             // the book, which outlived the watch, so Sources counted them as
             // People after Exit and Start here lost steps a new person should
-            // see (§1166's "not looked into"). Only while the name is still
+            // see (the "not looked into" state). Only while the name is still
             // the demo's, so a real name on the same address stays.
             if AddressBook.shared.entry(for: wallet.address)?.name == wallet.label {
                 AddressBook.shared.remove(wallet.address)
@@ -774,8 +774,7 @@ enum DemoSeedAll {
     }
 
     /// A row's own picture, as the URL string `RemoteImageLoader` resolves in
-    /// DEBUG — keyed by SUBJECT, one bundled asset per key (2026-09-23, prd
-    /// §890). This was `art(_ n: Int)`, cycling `n % 4` through four bundled
+    /// DEBUG — keyed by SUBJECT, one bundled asset per key (2026-09-23). This was `art(_ n: Int)`, cycling `n % 4` through four bundled
     /// football photos, so every picture in the demo was one of four and a
     /// person scrolling any two rooms saw the same luchador mask behind a
     /// tram timetable, an album and a Notion page. The keys and what each
@@ -883,13 +882,13 @@ enum DemoSeedAll {
     /// week (so the deadline headline fires) and one further out. A demo whose
     /// offers all expired in one week would make the head correctly decline
     /// and `verify.sh`'s room-head coverage read that decline as a gap — the
-    /// §375 X lesson, two rooms over.
+    /// X lesson, two rooms over.
     ///
     /// **It seeds all THREE of the room's groups**, because a demo
     /// that fills one of them proves only that one exists: a dated pair for
     /// "Coming up", one live offer CardPointers gave no expiry for ("No end
     /// date"), and one finished for "Not active". The last is the one worth
-    /// having — before §487 a spent coupon was indistinguishable from a live
+    /// having — once, a spent coupon was indistinguishable from a live
     /// dateless one, and a demo that seeds no finished offer cannot show that
     /// it now is. Note the old comment here claimed the Hilton row was
     /// "snoozed" while the seed only left it undated; the two groups are
@@ -974,7 +973,7 @@ enum DemoSeedAll {
         // unresolved flag all read a store that was empty in the demo, and the
         // sheet-anatomy check passed over a head drawing nothing beneath it. The
         // teardown half already existed (`WalletbeatIncidentBook.forgetDemo`,
-        // §401) with nothing to forget.
+        // for Radicle) with nothing to forget.
         //
         // REAL statuses, holding the ruling above: every one of these was fixed
         // or contained, so nothing here claims a named company currently has an
@@ -1149,7 +1148,7 @@ enum DemoSeedAll {
         }
 
         // The MILESTONE BOOK, so the sheet's fact card and the directory's incident flag
-        // read a store that is actually populated — the gap §422 found in Walletbeat's own
+        // read a store that is actually populated — the gap already found in Walletbeat's own
         // demo, closed here on the first pass rather than three days later.
         seedL2beatMilestones()
 
@@ -1248,7 +1247,7 @@ enum DemoSeedAll {
     /// twelve identical rows. Assigned by what each counterparty really IS: a
     /// person or an exchange deposit address is a wallet, a router or an
     /// orchestrator is a contract, and the household's shared account is a
-    /// Safe. (That Safe was "Gnosis Pay" until prd §1318 removed the seat.)
+    /// Safe. (That Safe was "Gnosis Pay" until that seat was removed.)
     static let demoCounterparties: [(name: String, kind: AddressBook.Kind)] = [
         ("Sam", .wallet), ("Mia", .wallet), ("Coinbase", .wallet),
         ("Stripe", .wallet), ("Bitrefill", .wallet),
@@ -1350,7 +1349,7 @@ enum DemoSeedAll {
     /// out of Apple Notes lands exactly like any other own-capture, under
     /// "You" — which is what these rows now say. The catalog entry is right to
     /// exist and right to stay; the demo was claiming a connected state the
-    /// screen behind it explicitly refuses to claim (§83's fake status).
+    /// screen behind it explicitly refuses to claim (a fake status).
     private static func ownCaptures() -> [Thing] {
         // **A note's body is not its title (2026-08-17).** These rows shipped
         // with `content` set to the title, so every one of them rendered an
@@ -1392,7 +1391,7 @@ enum DemoSeedAll {
              48),
             // Mentions a link the Bookmarks room saved, so the thing sheet's
             // "points at" ties have one to draw (census 2026-09-05: no demo
-            // link row pointed at anything; §1026 moved the saved link here).
+            // link row pointed at anything; the saved link moved here later).
             ("Saturday walk",
              "Start at https://en.wikipedia.org/wiki/Bauhaus_Archive before the courtyards.",
              0.4),
@@ -1410,7 +1409,7 @@ enum DemoSeedAll {
     /// were seeded here and are gone with their seats. What stays is what
     /// still has a seat — Stocktwits and Tokens (Wallet now); Shopify and
     /// Deals left with theirs. The Stocktwits rows left for one commit and came
-    /// back the same day with the seat (§638's amendment); the OpenSea drops
+    /// back the same day with the seat (an amendment); the OpenSea drops
     /// went the other way, surviving that ruling by a day and leaving with
     /// its second amendment.
     private static func watchesAndShops() -> [Thing] {
@@ -1750,7 +1749,7 @@ enum DemoSeedAll {
         // Bitcoin is the ONLY wallet path that stamps a fiat figure on a
         // transfer (`priceValue`/`priceCurrency`, from the sats and the spot
         // price), so without a BTC row the demo could not draw a money receipt
-        // carrying a second reading in dollars — §363's anatomy at its fullest.
+        // carrying a second reading in dollars — the money receipt's anatomy at its fullest.
         // `transferVenue` carries the BLOCK, which is Bitcoin's own named
         // moment and renders through `ThingStage` with no new UI.
         out.append(row(.transaction, "Received 0.0250 BTC", source: "Wallet",
@@ -1787,7 +1786,7 @@ enum DemoSeedAll {
             ("demo5", "0.3000 ETH", "Needs proof", 31, "ETH",  0.30),
             // Reclaimed: still TAGGED `Declined`, deliberately. Its ragequit
             // row below is what turns it `Reclaimed` on the card, so the demo
-            // exercises the §397 join — evidence beating a stale tag — rather
+            // exercises the join — evidence beating a stale tag — rather
             // than pre-baking the answer into the tag and proving nothing.
             ("demo6", "0.1500 ETH", "Declined",    38, "ETH",  0.15),
             ("demo7", "0.0900 ETH", "Cleared",     45, "ETH",  0.09),
@@ -1836,11 +1835,11 @@ enum DemoSeedAll {
             t.priceValue = 0.15
             t.priceCurrency = "ETH"
         })
-        // ONE DEPOSIT WITH NO STATE TAG (2026-08-26) — a pre-§311
+        // ONE DEPOSIT WITH NO STATE TAG (2026-08-26) — a pre-state-tag
         // deposit, the shape every real long-lived depositor has and the demo
         // had none of. It is what makes the split bar fall short of the full
         // width and what puts the "Unknown" row in the legend, so the reading
-        // that closed §486's complaint — the gap in the bar being labelled
+        // that closed the complaint — the gap in the bar being labelled
         // rather than explained in a footnote — is exercised on the corpus the
         // demo actually shows. Without it the demo's bar is always full and
         // that row can only be seen by someone who happens to have an old
@@ -1936,7 +1935,7 @@ enum DemoSeedAll {
             ("1 of 3 signatures collected on an approval for Uniswap to spend 2,000 USDC — waiting on others",
              [], 9),
             // The rival: same Safe, same nonce as the row above it. Only one of
-            // the two can ever execute, which is the fact §238 could state in
+            // the two can ever execute, which is the fact that could be stated in
             // the sheet and the head could not until the nonce was tracked.
             ("1 of 3 signatures collected on an approval for Uniswap to spend 0 USDC — waiting on others",
              [], 6),
@@ -2009,7 +2008,7 @@ enum DemoSeedAll {
                 // The receipt's state stamps — and its TEAR, which is flat
                 // while an amount can still change. Without a pending and a
                 // refunded row in the demo, two of the three states this seat
-                // can be in never draw anywhere (the §369 parity rule: a demo
+                // can be in never draw anywhere (the parity rule: a demo
                 // that furnishes only the happy path proves only the happy
                 // path). The newest row is the pending one, so it is the one
                 // an opened demo lands on.
@@ -2030,7 +2029,7 @@ enum DemoSeedAll {
     ///
     /// **The spread is a live requirement again, for every card.**
     /// Gnosis Pay's own head superseded that board (the seat itself went in
-    /// prd §1318); MetaMask Card joined it in §858 and ether.fi Cash in §868,
+    /// that removal); MetaMask Card joined it later and ether.fi Cash after that,
     /// so every one of these seats now leads with `CardSpendRoom`'s head —
     /// whose history strip draws nothing below TWO calendar months,
     /// deliberately, because a one-column history is not a history. A demo
@@ -2048,7 +2047,7 @@ enum DemoSeedAll {
     /// cannot land either — the merchant is not on the chain for any of the
     /// cards. Leaving that inherited liberty in place for a seat whose whole
     /// documented boundary is "amounts and timing only" would make the demo
-    /// advertise a statement the app cannot produce, which is §83 arriving
+    /// advertise a statement the app cannot produce, which is fake status arriving
     /// through the one surface anyone can see without an account. So these
     /// read exactly as the shipped bridge writes them: "Spent $12.40 with
     /// MetaMask Card".
@@ -2060,7 +2059,7 @@ enum DemoSeedAll {
         // implies, so the demo says WHICH stablecoin paid, on WHICH chain.
         //
         // BOTH chains appear, because the seat reads both and a demo showing
-        // one would leave the other looking unbuilt — the §368 lesson about
+        // one would leave the other looking unbuilt — the lesson about
         // demo rows that skip a real branch.
         let metamask: [(Double, Double, String)] = [
             (12.40, 1, "Linea · USDC"), (7.85, 6, "Base · USDC"),
@@ -2125,7 +2124,7 @@ enum DemoSeedAll {
         // **The ref is the REAL namespace now, and that was load-bearing
         // twice.** `demo:etherfi:<n>` matched neither
         // `PurchaseStage.purchaseRefs` — so every seeded row fell past the
-        // money receipt and kept the generic sheet, §368's miss left standing
+        // money receipt and kept the generic sheet, the same miss left standing
         // for this one seat — nor `EtherFiCash.spendRefPrefix`, which is how
         // `EtherFiCashRoomSource` tells a card spend from the unstake and risk
         // rows sharing this room, so the demo would have shown no head at all.
@@ -2161,8 +2160,7 @@ enum DemoSeedAll {
                 t.walletAddress = demoWallet
             }
         }
-        // REAL ref shapes, and the fields the receipt reads (2026-08-12, prd
-        // §368). Both seats used `demo:<seat>:<n>`, which matches none of
+        // REAL ref shapes, and the fields the receipt reads (2026-08-12). Both seats used `demo:<seat>:<n>`, which matches none of
         // `PurchaseStage.purchaseRefs` — so every one of these rows fell
         // straight past the receipt and kept the generic sheet, and the whole
         // category would have looked unbuilt in the one place anyone can see
@@ -2182,7 +2180,7 @@ enum DemoSeedAll {
             row(.transaction, "\(c.0) · $\(String(format: "%.2f", c.1))",
                 source: "Privacy.com", ref: "privacy:txn:demo\(i)",
                 days: c.2, hour: 8, content: "https://privacy.com/account",
-                // `Settled` vs `Pending` is the §317 distinction this pass gave
+                // `Settled` vs `Pending` is the distinction this pass gave
                 // Privacy — the newest charge is deliberately unsettled, since
                 // an authorization that can still change is the state the badge
                 // exists to say and the state a demo would otherwise never show.
@@ -2227,7 +2225,7 @@ enum DemoSeedAll {
         // that transfer, including `AppleWalletRoom.money`'s own rule that an
         // amount of 100 or more drops its decimals. A demo row wearing a title
         // the shipped shaper would never produce is a mock of a feature rather
-        // than the feature, which is the §368 failure this file already paid
+        // than the feature, which is the failure this file already paid
         // for once.
         //
         // Four rows because the seat's whole news is the STATE MOVING: one
@@ -2326,7 +2324,7 @@ enum DemoSeedAll {
             }
         }
 
-        // The three finance seats of §780b/§780c. Acorns and Rocket Money land
+        // The three newer finance seats. Acorns and Rocket Money land
         // READINGS (`.note`) rather than transactions — their shipped ingests
         // land one row per account and per subscription, updated in place,
         // because a balance and a subscription are STATES and not events.
@@ -2406,7 +2404,7 @@ enum DemoSeedAll {
         //
         // The demo had them as `.transaction`, which is worse than a missing
         // face: `MoneyReceiptSource.receipt` gates on exactly that kind, so
-        // every demo Stripe row drew a MONEY RECEIPT — an anatomy §369 built
+        // every demo Stripe row drew a MONEY RECEIPT — an anatomy built
         // for the nine wallet sources and never for Stripe — while
         // `ThingSheetView.workReading` stands down whenever a receipt exists.
         // So the demo showed the wrong anatomy AND suppressed the right one,
@@ -2435,7 +2433,7 @@ enum DemoSeedAll {
                 // else, so `NotifySweep.classify` answered nil and the demo
                 // could not show the alerts callout at all: the row read as a
                 // dispute to a human and as an ordinary transaction to every
-                // piece of code that asks what it is. That is the §334 seat
+                // piece of code that asks what it is. That is the seat
                 // problem one level down — a demo row that furnishes the feed
                 // but exercises none of the logic keyed off it — and it is why
                 // a demo row should carry a real bridge's markers, not just its
@@ -2565,7 +2563,7 @@ enum DemoSeedAll {
         out += (0..<3).map { i in
             // A voice note is a note of yours, under `You`, titled
             // by its first words and timed by its span, as a recording is
-            // — its words ARE its page since prd §1099, so a
+            // — its words ARE its page now, so a
             // placeholder line ("transcribed on device") would be a status
             // the demo made up.
             let words = [
@@ -2631,7 +2629,7 @@ enum DemoSeedAll {
     /// stay this address. The other two exist so the face shelf has a
     /// choice to offer; `walletFor(move:)` gives each of them a real share of
     /// the transfers, because a face that opens an empty room is the dead
-    /// control §83 forbids.
+    /// control the honesty rule forbids.
     ///
     /// Labels are what a person would actually type — the demo banner already
     /// says none of this is theirs, so the wallets don't have to say it again.
@@ -2688,7 +2686,7 @@ enum DemoSeedAll {
         // minutes back so a real fetch (there is none on a demo sim) wouldn't
         // append a seam onto the end of it.
         // THREE watched wallets, not one (2026-08-11). The wallet scope's face
-        // shelf — the avatars under the room strip, §356 — gates on
+        // shelf — the avatars under the room strip — gates on
         // `wallet.addresses.count > 1`, so a demo watching a single wallet
         // built the control correctly and gave it nothing to draw: the shelf
         // never appeared, and the demo looked a generation behind the app.
@@ -2804,7 +2802,7 @@ enum DemoSeedAll {
         // still clears the two defaults keys it wrote, so an older pour's
         // reading does not outlive the demo — or the bridge.)
 
-        // 6 · Safe's reading (2026-08-11; `SafeAsk` since prd §1738 deleted
+        // 6 · Safe's reading (2026-08-11; `SafeAsk` since the deletion of
         // the head) reads `SafeBridge`'s own bridge state, not the seeded
         // `.transaction` things above (`SafeRoomSource`'s own doc) — refs match the `wallet:safe:eth:demo0/1` rows in `wallet()`
         // exactly, so a tap on either ring opens the real seeded thing.
@@ -2816,7 +2814,7 @@ enum DemoSeedAll {
         // The OUTSTANDING OWNERS are the demo's own people (2026-09-07) —
         // `seedAddressBook` names Sam and Mia at these very addresses, so the
         // head reads "Waiting on Sam and 1 other" rather than short hex, which
-        // is the §238 people ruling actually visible instead of merely coded.
+        // is the people ruling actually visible instead of merely coded.
         // `safeNonce: 42` is the second half: the Safe executes 42 next, so
         // `demo1` is fully signed at 43 and CANNOT be sent — it draws "Fully
         // signed — behind 1 earlier transaction" where it used to promise
@@ -2926,19 +2924,19 @@ enum DemoSeedAll {
     private static let seatTable: [(String, String, String)] = [
         ("CardPointers", "Synced 6m ago", "Reads the offers on your cards."),
         // GeckoTerminal, Open Food Facts, Circle x402, Kalshi, Polymarket,
-        // 1Claw and OpenSea were seats here until 2026-09-06 (prd §638 and
+        // 1Claw and OpenSea were seats here until 2026-09-06 (the Markets cut and
         // its second amendment) — the Markets category is deleted, and a
         // demo that claims a seat the catalog does not offer is the fake
         // status check D exists to catch.
         // Peer was a seat here until 2026-12-05: no app of its own; its
         // fills still land in the Wallet's Activity.
-        // Privacy Pools, Railgun and Safe were seats here until prd §1975:
+        // Privacy Pools, Railgun and Safe were seats here once:
         // built into Your account, no offers.
         ("MetaMask Card", "Rides your accounts", "Reads what the card settled onchain."),
         ("ether.fi", "Rides your accounts", "Reads what the card settled onchain."),
         ("Plasma One", "Rides your accounts", "Reads what the card settled each day."),
         // (Aave, Morpho, Uniswap, Hyperliquid and Aerodrome were claimed here
-        // from §484 until §515 retired their seats. They are not seats any
+        // until their seats were retired. They are not seats any
         // more — all five land under `source: "Wallet"`, so their icons were
         // second doors to the Wallet room — and a demo that claims a seat the
         // catalog does not offer is the same fake status from the other side.
@@ -2970,7 +2968,7 @@ enum DemoSeedAll {
         // Privy — how many apps made a wallet and how many are
         // funded, what `PrivyScreen.signedInLine` composes.
         ("Privy", "6 apps · 2 funded", "Reads which apps made you an account."),
-        // The three finance seats of §780b/§780c. Each proof line says what
+        // The three newer finance seats. Each proof line says what
         // that seat really composes: Acorns and Rocket Money count what the
         // last read landed, never money, NerdWallet its sync.
         ("Acorns", "3 new", "Reads your accounts and balances."),

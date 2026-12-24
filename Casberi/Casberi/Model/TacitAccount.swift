@@ -447,7 +447,7 @@ final class TacitAccount {
         return DemoMode.isActive || Date.now.timeIntervalSince(reading.asOf) < Self.countsFor
     }
 
-    /// **AN OLD READING STAYS, DATED (retiring §2033's three-day
+    /// **AN OLD READING STAYS, DATED (retiring the three-day
     /// vanishing):** Holdings and Home draw Tacit's place for any reading of
     /// yours, a read under way or a failure; only the totals stop at three
     /// days (`countedUSD`).
@@ -818,8 +818,8 @@ final class TacitAccount {
         return nil
     }
 
-    /// The farms you are in that stop paying within a week, or have (prd
-    /// §2006): Needs you's rows. None while the account is not connected.
+    /// The farms you are in that stop paying within a week, or have:
+    /// Needs you's rows. None while the account is not connected.
     var farmAsks: [TacitFarms.Ask] {
         guard connected, let positions = reading?.farmed else { return [] }
         return TacitFarms.asks(positions, in: farms)

@@ -1,12 +1,12 @@
 import Foundation
 
 /// Reading a web page's own words out of its HTML — the whole extractor, in
-/// one Foundation-only file (prd §645 pass 5, 2026-09-08).
+/// one Foundation-only file (pass 5, 2026-09-08).
 ///
 /// **EXTRACTED FROM `LinkTitle` SO A HARNESS CAN DRIVE IT.** These functions
 /// were `private` inside a file that imports SwiftData and reaches `Thing`,
 /// `OEmbed` and `ProductMeta`, so nothing could compile them and every
-/// assertion about them was a claim. Since §645 pass 1 their output is DRAWN
+/// assertion about them was a claim. Since pass 1 their output is DRAWN
 /// on the thing sheet rather than merely indexed, and pass 5 changed the two
 /// constants that bound it — which is exactly when "we believe it extracts
 /// prose" stops being good enough. `scripts/readable-body-selftest.sh`
@@ -17,13 +17,13 @@ import Foundation
 enum ReadableParse {
 
     /// How many `<p>` blocks a page's content region may contribute, and how
-    /// long the flattened result may be (prd §645 pass 5, 2026-09-08 — was 6
+    /// long the flattened result may be (pass 5, 2026-09-08 — was 6
     /// and 1,200).
     ///
     /// **THESE ARE THE READING BOUNDS NOW, AND 6/1,200 WERE MEASURED TO BE THE
     /// WRONG WAY ROUND.** They were written when this text existed only to be
     /// searched — the old doc said so: *"Capped so it stays a lede, not a
-    /// mirror of the page."* §645 pass 1 put that same text on the sheet at
+    /// mirror of the page."* Pass 1 put that same text on the sheet at
     /// `reading20`, and fifteen real pages through this exact code said the
     /// lede bound was not merely too small but actively harmful:
     ///
@@ -50,7 +50,7 @@ enum ReadableParse {
     /// that it CANNOT bind first — the harness's own fixture proves it, and 60
     /// failed that fixture: a page written in short paragraphs hit the
     /// paragraph limit at ~4,500 characters and was cut by the wrong bound.
-    /// No article measured for §645 reached even 40. The cap itself is
+    /// No article measured then reached even 40. The cap itself is
     /// `ReadableBody.limit`, which lives in `Shared/` because the share
     /// extension clamps the same field in another process and the two must not
     /// diverge — see that constant.
@@ -77,7 +77,7 @@ enum ReadableParse {
 
     /// The meta description plus the content region's paragraphs, de-duped,
     /// one paragraph per line-pair — what lands in `Thing.enrichedText` and,
-    /// since §645 pass 1, what the thing sheet DRAWS. Bounded by `maxParagraphs` and `bodyLimit`;
+    /// since pass 1, what the thing sheet DRAWS. Bounded by `maxParagraphs` and `bodyLimit`;
     /// nil when nothing readable comes back.
     ///
     /// It said "capped so it stays a lede, not a mirror of the page" until
@@ -95,11 +95,11 @@ enum ReadableParse {
 
         // De-dupe (a description often repeats the first paragraph). Each
         // piece is flattened to one line, and the pieces are joined with a
-        // BLANK LINE, not a space (prd §645 amendment 6): the page's own
+        // BLANK LINE, not a space (amendment 6): the page's own
         // paragraphs are the breaks the sheet draws, and joining them with a
         // space was the wall of text. See `ReadableBody.separator`.
         //
-        // A HEADING is held until a paragraph follows it (§645 amendment 7):
+        // A HEADING is held until a paragraph follows it (amendment 7):
         // a section title with no section under it is chrome — "Related
         // stories", "Most popular" — or the last title on a page whose body
         // the cap will cut anyway. Headings take no 24-character floor (a
@@ -189,7 +189,7 @@ enum ReadableParse {
     /// code into the excerpt. `limit` bounds the PARAGRAPHS; headings ride
     /// free, because a page has few and the cap is the real bound.
     ///
-    /// Section titles joined the walk in §645 amendment 7: a long explainer
+    /// Section titles joined the walk in amendment 7: a long explainer
     /// has five of them, and with only its `<p>`s taken it read as one
     /// unsigned stretch even after amendment 4 gave it paragraphs.
     static func blocks(in html: String, limit: Int) -> [Piece] {

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Wallet-total audit (2026-09-18; §1048, 2026-10-01).
+"""Wallet-total audit (2026-09-18; 2026-10-01).
 
 WHAT THE WALLET ROOM'S CROWN NUMBER IS MADE OF, AND HOW IT FAILS. Renamed from
-`chain-filter-audit.py` when §826 added the composition rules — the chain filter
+`chain-filter-audit.py` when a ruling added the composition rules — the chain filter
 was only half of why that number was wrong.
 
 WHY THIS EXISTS. The user opened the Wallet room and saw a Privy app wallet's
@@ -37,12 +37,12 @@ So the shape is the check, not any particular chain:
      says is a fallback that lies.
 
   6. Privy IS in the number again, and NEVER ALONE (user: "you need
-     to include privy with wallet", reversing §826's "leave privy separate").
-     §826's case against it stands as the guard: it is the one contributor
+     to include privy with wallet", reversing the earlier "leave privy separate").
+     The earlier case against it stands as the guard: it is the one contributor
      read from a STORED last read while the chains are live, and a pass that
      reached no chain drew a crown made of nothing but app wallets. So
      `portfolioRead`'s no-portfolio guard may not name Privy, the merge has no
-     toggle (`countsInWallet`, §803g's, stays deleted), and cash (`WalletCash`)
+     toggle (`countsInWallet`, stays deleted), and cash (`WalletCash`)
      joins at the COMBINED scope only, as the exchanges do.
   9. `activeNetworkIDs()` — the static path EVERY ingest reads — resolves
      through the same rule the picker's instance uses, so a `seeded` row
@@ -53,7 +53,7 @@ So the shape is the check, not any particular chain:
      nothing" survive three passes.
   10. A selected chain the read could not reach is NAMEABLE by a surface
      (`unreadableNetworks`), because a total that silently omits a switched-on
-     chain is §83's false number — and silence is exactly why nobody could tell
+     chain is a false number — and silence is exactly why nobody could tell
      "you hold nothing there" from "we never got an answer".
   8. Zerion answering does not END the read. A chain Zerion does not map can
      only be read through Alchemy, and Alchemy's body used to be built only
@@ -66,21 +66,21 @@ So the shape is the check, not any particular chain:
      unpriced native coin is priced through its wrapped form.
      MEASURED 2026-09-19 against the user's own wallet: Alchemy's Portfolio
      answered Robinhood with 25 rows and 0 prices, the native ETH included, so
-     §826's union read the balances and dropped every dollar at `price > 0`.
+     The union read the balances and dropped every dollar at `price > 0`.
      Zerion serves `robinhood` priced ($8.10 of ETH). `UNPRICED_ON_ALCHEMY` is
      that measurement; every chain in it must be Zerion-mapped, and the
      DeFiLlama backstop must reach `wrappedNativeContract` for a native row,
      which has no contract of its own and was skipped outright.
   12. A followed chain the pass HELD a native balance on and priced nothing is
      named on the crown too ("Couldn't price X"), beside "No answer from X"
-    . §827's line read only `RefusedNetworks`, and Alchemy never
+    . The unread-network line read only `RefusedNetworks`, and Alchemy never
      refuses Robinhood — it answers without prices — so the line stayed
      silent over the one failure it was written for.
   7. The dust floor is the ANSWERING ARM'S, not a constant. $1.99 predates
      Zerion's server-side trash filter by four days, and on that arm it drops
-     only the person's genuine small positions — measured in §803j, fixed there
+     only the person's genuine small positions — measured in the Privy room work, fixed there
      for app wallets alone, and the watched wallets kept the old line until
-     §826.
+     that ruling.
 
 WHAT IT DELIBERATELY DOES NOT CHECK. Whether either provider actually accepts
 any given chain — that is a measurement, not a static fact, and `-portfolioProbe`
@@ -209,7 +209,7 @@ def audit(texts: dict) -> list:
             bad.append("portfolioRead's last-known fallback is not gated on UNREACHED — a "
                        "wallet that answered and holds nothing would show a stale figure")
         if "asOf" not in pr:
-            bad.append("portfolioRead does not stamp the fallback — §83 forbids a dated "
+            bad.append("portfolioRead does not stamp the fallback — the honesty rule forbids a dated "
                        "number presented as current")
     if "var asOf: Date?" not in code["WalletPortfolio"]:
         bad.append("WalletPortfolio dropped `asOf` — nothing can carry the stamp")
@@ -315,7 +315,7 @@ def audit(texts: dict) -> list:
                    "that quietly omits one is a false number")
     # 12 — and the chains it read and could not PRICE. Alchemy
     # answers Robinhood with every balance and no price, so it was never
-    # refused and §827's line stayed silent over the exact failure it was for.
+    # refused and the unread-network line stayed silent over the exact failure it was for.
     if "if !unpricedChains.isEmpty" not in note or "WalletIngest.unpricedNetworks()" not in code["FeedScreen"]:
         bad.append("the wallet room no longer names a chain it read and could not price — "
                    "a native balance with no price leaves the total silently")
@@ -419,7 +419,7 @@ def audit(texts: dict) -> list:
         bad.append("a last-known reading can overwrite the kept live one, or a window hit is "
                    "remembered as read now")
 
-    # §1722 — the holdings window is dated and thrown out by a landing: a hit
+    # The holdings window is dated and thrown out by a landing: a hit
     # older than a minute stamps the crown, a transfer the pass landed drops
     # its wallet's entries once saved, and the room reads again on the store's
     # revision rather than standing on the pre-transfer figure.
@@ -433,7 +433,7 @@ def audit(texts: dict) -> list:
     if ".onChange(of: wallet.holdingsRevision)" not in code["FeedScreen"]:
         bad.append("the Wallet room never re-reads after a landing dropped its window")
 
-    # §1702 — Plasma One's card balance stands in Holdings on its pick and is
+    # Plasma One's card balance stands in Holdings on its pick and is
     # NEVER counted: the card contract may itself be a watched address whose
     # tokens the portfolio already reads, so adding the card's read would
     # count the same dollars twice. Nothing that builds the Wallet's number
@@ -446,9 +446,9 @@ def audit(texts: dict) -> list:
     if "case PlasmaOneCard.source" not in own or "walletPlasmaOneCard" not in code["FeedScreen"]:
         bad.append("Plasma One's card balance no longer stands in its Holdings")
 
-    # §1703 — every other app's own holdings (MetaMask Card's "Can spend",
+    # Every other app's own holdings (MetaMask Card's "Can spend",
     # Privacy.com's limits, ether.fi's Cash accounts, ENS's
-    # names, CardPointers' cards, §1704's Rocket Money accounts, whose banks
+    # names, CardPointers' cards, the Rocket Money accounts, whose banks
     # may already be in through SimpleFIN) stand in Holdings on the pick and NEVER in
     # the Wallet's number: a card's wallet and a Cash safe are already in it,
     # and a limit and a name are no money.
@@ -462,7 +462,7 @@ def audit(texts: dict) -> list:
         if f"case {seat}" not in own:
             bad.append(f"{seat}'s holdings no longer stand in its Holdings")
 
-    # §1738 — Safe, Privacy Pools and Railgun are no pick: their money is a
+    # Safe, Privacy Pools and Railgun are no pick: their money is a
     # section of the Wallet already (Holdings' Private, Your account), counted
     # there once. A pick-holdings branch for one of them is a second place
     # the same money could be drawn, behind a pick no menu offers.
@@ -563,9 +563,9 @@ def self_test() -> int:
         ("Zerion answering ends the read again", "WalletIngest",
          lambda t: t.replace("collectCandidatesAlchemy(addresses: addresses, only: blind)",
                              "collectCandidatesAlchemy(addresses: addresses)")),
-        # Generic since §828: Robinhood is Zerion-mapped now, so a mutation
+        # Generic now: Robinhood is Zerion-mapped now, so a mutation
         # naming it would test nothing (and one did — it still named the `.v1`
-        # key §827a had already bumped, and "passed" by not running).
+        # key an earlier change had already bumped, and "passed" by not running).
         ("an Alchemy-only chain goes back to off-by-default", "WalletChainStore",
          lambda t: t.replace('("arc-mainnet",', '("zz-mainnet", "Zz"),\n        ("arc-mainnet",', 1)),
         ("an Alchemy-only chain loses its seed row", "WalletChainStore",

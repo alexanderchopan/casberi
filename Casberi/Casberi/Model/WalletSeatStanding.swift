@@ -5,11 +5,11 @@ import Foundation
 ///
 /// These seats have no connection of their own: MetaMask Card,
 /// Plasma One and ether.fi (Privacy Pools, Railgun and Safe are Your
-/// account's since prd §1975, no seats). Watching an address is the
+/// account's now, no seats). Watching an address is the
 /// whole consent, every one of their sweeps runs unconditionally inside
 /// `WalletIngest.refresh`, and the seat is pure display gated on evidence
 /// — so there is nothing to connect, and a Connect button was a control
-/// that did not do what it said (§83's dead control, the one the honesty rule
+/// that did not do what it said (a dead control, the one the honesty rule
 /// names first). It landed on the wallet manager, a screen that cannot say why
 /// you are on it: tap Aave with seven addresses watched and you got a door to a
 /// room, a book and a chains row, and no answer at all.

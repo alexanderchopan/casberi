@@ -39,7 +39,7 @@ struct MakePrivateChat: View {
     /// **THE ANSWERS ARE SEND'S OWN LIST (owner, 2026-12-17: "why not have
     /// this look exactly like their list of tokens look in send", "or why not
     /// show token icons").** The same tokens as `tokens`, by network, each
-    /// row Home's token row with its mark (`MoveTokenGrid`, prd §1910's one
+    /// row Home's token row with its mark (`MoveTokenGrid`, the one
     /// list). A row's act answers the thread.
     let places: [MoveTokenPlace]
     /// What you hold in each private place, as Send's To prints it beside

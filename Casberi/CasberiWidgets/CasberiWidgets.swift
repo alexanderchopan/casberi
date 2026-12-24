@@ -13,9 +13,9 @@ import ActivityKit
 ///
 /// Four widgets, each a small tile: your newest notes,
 /// Home's balance with Public and Private, today's Feed as Home's Activity
-/// rows, and the Watchlist (back with §1632; the pinned price went with
+/// rows, and the Watchlist (back with the Wallet's watchlist; the pinned price went with
 /// Markets). The Today widget went with the
-/// ask (2026-10-01) and the Category widget with §1210. Plus two Control
+/// ask (2026-10-01) and the Category widget with the three-tile widgets. Plus two Control
 /// Center buttons (capture and a Quick Note) and the Live Activities below.
 @main
 struct CasberiWidgets: WidgetBundle {

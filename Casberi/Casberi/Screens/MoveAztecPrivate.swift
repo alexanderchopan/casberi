@@ -78,7 +78,7 @@ final class AztecMove {
     /// Whether a deposit brings gas along (the account is short of it).
     private(set) var bringsGas = false
     /// The last private send was paid from the account's own Fee Juice, in
-    /// the open (prd §1700aa): the done line says so, never a quiet downgrade.
+    /// the open: the done line says so, never a quiet downgrade.
     private(set) var paidInTheOpen = false
 
     /// **THE SEND BEHIND ITS SHEET.** A send within Aztec asks
@@ -107,7 +107,7 @@ final class AztecMove {
         guard let other = Self.kept, other !== self, case .working = other.stage else { return false }
         return true
     }
-    /// **GAS BOUGHT WITH WHAT YOU MOVE (prd §1700aa).** Gas rides along and
+    /// **GAS BOUGHT WITH WHAT YOU MOVE.** Gas rides along and
     /// your account holds too little AZTEC for it: a little of the token
     /// being moved is sold for it in the same operation.
     var buysGas: Bool {
@@ -132,8 +132,8 @@ final class AztecMove {
     /// counted before the hold.
     private(set) var coSignerAllowance: [String: Decimal] = [:]
     private(set) var bothKeys = false
-    /// Your Shield key and what it may still move today, in dollars (prd
-    /// §1920): the way in for everyone.
+    /// Your Shield key and what it may still move today, in dollars:
+    /// the way in for everyone.
     private(set) var keyOption: String?
     private(set) var keyLeft: Double?
     /// The co-signer's own limit, when it carries a score: the fallback past
@@ -179,7 +179,7 @@ final class AztecMove {
         return asks
     }
 
-    // MARK: - In dollars (as Railgun's §1728)
+    // MARK: - In dollars (as Railgun's)
 
     /// USD per coin, by symbol: USDC, WETH (at ETH's price), AZTEC.
     private(set) var prices: [String: Double] = [:]
@@ -204,7 +204,7 @@ final class AztecMove {
     /// portal's deposit and approve.
     static let depositGas = 350_000
     static let gasAlongGas = 150_000
-    /// Buying that gas first (prd §1700aa): a hand-over and one swap through
+    /// Buying that gas first: a hand-over and one swap through
     /// two Uniswap v4 pools. An estimate, not measured from a move of ours.
     static let gasBuyGas = 250_000
 
@@ -237,7 +237,7 @@ final class AztecMove {
         return parts.joined(separator: " · ")
     }
 
-    /// Half · All (Railgun's §1728 item 1 without its floor):
+    /// Half · All (Railgun's without its floor):
     /// each types its amount, exact; one Shield would refuse is not drawn.
     /// 25% · 50% · Max, as every amount's (`MoveQuickKeys.shares`).
     enum Pick: CaseIterable { case quarter, half, all }
@@ -254,7 +254,7 @@ final class AztecMove {
             var half = held / 2, down = Decimal()
             NSDecimalRound(&down, &half, 0, .down)
             value = down
-        // All leaves what gas is bought with (prd §1700aa), and is not
+        // All leaves what gas is bought with, and is not
         // offered until that is priced: it would be a figure that fails.
         case .all:
             if mode == .deposit, buysGas, gasSale == nil { return nil }
@@ -300,7 +300,7 @@ final class AztecMove {
             usd += gasUSD
             parts.append(.init(words: String(localized: "Gas, from your account"), figure: String(localized: "about \(Self.usd(gasUSD))")))
             if buysGas {
-                // Bought with a little of what you move (prd §1700aa).
+                // Bought with a little of what you move.
                 guard let sale = gasSale, let along = dollars(sale, symbol: symbol) else { return nil }
                 usd += along
                 parts.append(.init(words: String(localized: "Private gas"),
@@ -425,7 +425,7 @@ final class AztecMove {
     /// hold, or more than Shield moves for your score.
     enum AmountProblem: Equatable {
         case moreThanHeld(String)
-        /// You hold it, but not with what buys gas beside it (prd §1700aa):
+        /// You hold it, but not with what buys gas beside it:
         /// the most that leaves room.
         case leavesNoGas(String)
         case overShieldCap(Int)
@@ -688,7 +688,7 @@ final class AztecMove {
                                   threshold: Int(standing.threshold), sanctioned: standing.sanctioned)
                 return
             }
-            // Holding no AZTEC stops nobody: gas is bought with what you move (prd §1700aa).
+            // Holding no AZTEC stops nobody: gas is bought with what you move.
             if holdings.isEmpty { stage = .needsFunds(address: safe); return }
             keepPick()
             stage = .ready
@@ -803,7 +803,7 @@ final class AztecMove {
                 if viaKey != nil {
                     let moved = amountUSD
                     // **BEHIND ITS SHEET ONCE FACE ID HAS ANSWERED (2026-11-27,
-                    // amends §1806 item 3):** through your Shield key nothing
+                    // amends the send-behind-its-sheet rule):** through your Shield key nothing
                     // after Face ID asks anyone; the capsule says the rest.
                     let faceID = String(localized: "Confirm with Face ID")
                     var asked = false
@@ -887,7 +887,7 @@ final class AztecMove {
                     steps.begin(.move, plan: .send(.ethereum))
                     stage = .working(String(localized: "Sending…"))
                     // **OUT TO ETHEREUM GOES BEHIND ITS SHEET TOO (2026-11-27,
-                    // user: "shouldn't this sheet close", amends §1806 item 3):**
+                    // user: "shouldn't this sheet close", amends the send-behind-its-sheet rule):**
                     // once Face ID and your co-signer answered, the proof and
                     // the send need nobody, as a send within Aztec.
                     let exit = try await ShieldBridge.exit(asset, units: units, to: recipient, usd: amountUSD, saidLinked: finishLinksYou) { [weak self] in
@@ -931,7 +931,7 @@ final class AztecMove {
         }
     }
 
-    /// The gas a move-in brings along, when it brings any (prd §1700aa): the
+    /// The gas a move-in brings along, when it brings any: the
     /// AZTEC your account holds, or, holding too little, bought with a little
     /// of the token being moved.
     private func gasPlan(_ asset: ShieldBridge.Asset) async throws -> AztecGas.Plan? {
@@ -950,7 +950,7 @@ final class AztecMove {
     }
 
     /// Claims what Aztec has carried (`AztecArrivals`: the Wallet's open and
-    /// Holdings ask too, one pass at a time, prd §1700ac).
+    /// Holdings ask too, one pass at a time).
     func settle() async { await AztecArrivals.settle() }
 
     var waiting: Bool { AztecArrivals.waiting }
@@ -1163,7 +1163,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         return PrivateMoney.figure(NSDecimalNumber(decimal: line + move.paysUnits).stringValue, decimals: move.decimals, symbol: move.symbol)
     }
 
-    /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (as Send's §1931).**
+    /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (as Send's).**
     private var addAnotherWord: some View {
         MoveAddAnotherWord(hint: Text("Keeps this payment and starts the next")) {
             withAnimation(DS.Motion.standard) { move.addAnother(); open = .recipient }
@@ -1274,7 +1274,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                 }
             } else if move.stage == .ready {
                 // The amount in dollars and two choices (as
-                // Railgun's §1728 item 1); what it costs is the foot's.
+                // Railgun's); what it costs is the foot's.
                 // What you have and Half · All are the amount's menu.
                 EmptyView()
             } else {
@@ -1354,8 +1354,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         switch move.mode {
         case .deposit:
             let gas = move.bringsGas ? String(localized: "with 30 AZTEC of private gas") : nil
-            // Who moves it, said once, when it is not your account (prd
-            // §1720): Shield takes it from the wallet it scored.
+            // Who moves it, said once, when it is not your account:
+            // Shield takes it from the wallet it scored.
             let who = move.viaCoSigner.map { String(localized: "From your co-signer (\(AddressTail.short($0)))") }
             // **NO PROMISED WAITS (2026-12-18, aztec-experience-spec item 9).**
             // "5 to 15 minutes" and "about 20 seconds" were said where about
@@ -1383,7 +1383,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         }
     }
 
-    /// Gas is bought with what you move (prd §1700aa), so holding no AZTEC
+    /// Gas is bought with what you move, so holding no AZTEC
     /// stops nobody here: only holding nothing Shield moves does.
     private var fundsLine: String {
         String(localized: "Shield moves USDC, ETH or WETH from your public Ethereum account.")
@@ -1558,7 +1558,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     @Environment(\.moveBack) private var back
     @Environment(\.makesPrivate) private var makesPrivate
 
-    /// **AZTEC'S DECK (as Earn's §1901):** the steps on Home's
+    /// **AZTEC'S DECK (as Earn's):** the steps on Home's
     /// panel, the list or Move's keys under them, the foot's word held to act.
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && live, back: {
@@ -1665,7 +1665,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                                     // Pools' and Railgun's To do; never the "+".
                                     face: move.recipient) { toggle(.recipient) })
             // **NAME IT BEFORE IT GOES (from the Railgun session's
-            // §1965):** the sheet goes behind once Face ID answers, so the
+            // addresses-by-name work):** the sheet goes behind once Face ID answers, so the
             // done state's Save is seldom seen. An unsaved Aztec account on
             // the line has a Name line that saves it now.
             if let to = move.recipient, AztecAddressText.isAztec(to), AddressBook.shared.entry(for: to) == nil {

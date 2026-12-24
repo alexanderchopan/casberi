@@ -4,7 +4,7 @@ import Foundation
 /// through `NSUbiquitousKeyValueStore` (2026-08-13).
 ///
 /// This is `AddressBookSync` (2026-08-01) with the address book taken out of
-/// it. That file was written for one store, and §266 named the consequence at
+/// it. That file was written for one store, and the consequence was named at
 /// the time: `WalletStore.addresses` is equally the person's own data and did
 /// NOT mirror, so a second device received a wallet's NAME but not its WATCH —
 /// you'd see "Mom" on your iPad and no wallet behind it. The same gap stands

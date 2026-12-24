@@ -46,7 +46,7 @@ check(isSendTx(JSON.stringify([{ jsonrpc: '2.0', id: 1, method: 'node_sendTx', p
 check(!isSendTx(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'node_getBlock', params: [1] })), 'a read is not a send');
 check(!isSendTx(undefined), 'no body is not a send');
 
-// Every transaction handed to Aztec is counted, watched or not (prd §1700aa):
+// Every transaction handed to Aztec is counted, watched or not:
 // a failed send is tried another way only when this has not moved.
 const before = sendsReached();
 sawSendTx();

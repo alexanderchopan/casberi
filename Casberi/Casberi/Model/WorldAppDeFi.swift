@@ -147,7 +147,7 @@ enum WorldAppDeFi {
     /// feed of strangers costs one request per address per launch at most.
     @MainActor private static var usernameCache: [String: WorldApp.Username?] = [:]
 
-    /// A World App username for this address, FORWARD-VERIFIED (prd §599's bar,
+    /// A World App username for this address, FORWARD-VERIFIED (the verification bar,
     /// which every name `NameResolve.primaryNames` returns must meet): the
     /// record for the address names a username, and the record for that
     /// username names the same address. A service that does not answer the

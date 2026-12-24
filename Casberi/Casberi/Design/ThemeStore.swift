@@ -88,7 +88,7 @@ final class ThemeStore {
     // The BLEED — the crown pour's colour, six curated swatches — is GONE
     // (2026-09-06). It defaulted to Ink, which pours nothing, so
     // the whole feature was a settings screen whose job was to switch on a
-    // wash §524 had ruled against. See `MainSurface`'s note where the pour
+    // wash an earlier ruling had ruled against. See `MainSurface`'s note where the pour
     // itself was removed.
 
 
@@ -176,8 +176,7 @@ extension DS {
             ? .white : .black
     }
 
-    /// A PRESENTED reading sheet's ground: black, the page's own ink (prd
-    /// §1657, retiring §1653's #161618 — user: "i don't want gray backing. it
+    /// A PRESENTED reading sheet's ground: black, the page's own ink (retiring the earlier #161618 — user: "i don't want gray backing. it
     /// should be black"). A sheet whose face has a colour still stands on it.
     static var sheetGround: Color { inkGround }
 

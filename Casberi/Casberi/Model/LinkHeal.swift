@@ -28,7 +28,7 @@ enum LinkHeal {
     /// The sources whose links `LinkTitle.enrich` is called on at landing.
     /// "Shortcuts" is the intent's default source; a person who names another
     /// one in the Shortcut is not reached, which is the conservative miss.
-    /// Reading and Media are where a share files its link (prd §1200,
+    /// Reading and Media are where a share files its link (
     /// `ShareHome`); the extension names nothing a page did not hand it.
     static let sources: Set<String> = ["You", "Shortcuts", "Bluesky",
                                        ShareHome.reading.source, ShareHome.media.source]
@@ -68,7 +68,7 @@ enum LinkHeal {
         defer { running = false }
 
         var attempts = (UserDefaults.standard.dictionary(forKey: ledgerKey) as? [String: Int]) ?? [:]
-        // The scan runs OFF MAIN (prd §878's lesson, the same week): four
+        // The scan runs OFF MAIN (the lesson from the phone's perf readout, the same week): four
         // sources' recent rows — every Bluesky post of the
         // month among them — materialised on the main context every
         // foreground is exactly the cost `ArticleScout` was built to remove.

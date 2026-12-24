@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The half of the Walletbeat sheet decision that touches `Thing` (prd §419 amendment).
+/// The half of the Walletbeat sheet decision that touches `Thing` (amended).
 ///
 /// `WalletbeatSheet` holds the judgement and is Foundation-only, so the harness compiles
 /// it whole; everything here reads models and is guarded at the boundary.
@@ -52,9 +52,9 @@ enum WalletbeatSheetSource {
 	/// WHY THE REPORT CARD NEEDS THIS: a revision lands as a feed row and scrolls away, so
 	/// somebody re-opening a card they have read before had no way to see what had moved
 	/// since. The card is where that question is asked, and the answer was already in the
-	/// corpus one join away — the same shape §422 used for the directory's open incidents.
+	/// corpus one join away — the same shape used for the directory's open incidents.
 	///
-	/// LANDED ROWS ONLY, which is the honest bound and the same one §422 states: this marks
+	/// LANDED ROWS ONLY, which is the honest bound and the same one stated elsewhere: this marks
 	/// what the person's own corpus can show, so a wallet watched since Tuesday is marked
 	/// for Tuesday onward and never claims to know what Walletbeat did before that. A
 	/// wallet never watched at all has no revisions here and the card draws none — correct,

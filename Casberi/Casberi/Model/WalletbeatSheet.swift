@@ -1,6 +1,6 @@
 import Foundation
 
-// Which anatomy a Walletbeat thing's sheet draws (prd §419 amendment).
+// Which anatomy a Walletbeat thing's sheet draws (amended).
 //
 // Foundation-only, the `NoteSheet` split: the judgement lives here where
 // `scripts/walletbeat-selftest.sh` compiles it whole, and everything that touches `Thing`
@@ -11,7 +11,7 @@ import Foundation
 // wallet is a STANDING REVIEW with no date worth showing; an incident is something that
 // HAPPENED, with a severity, a status and citations; a revision is a note that somebody
 // CHANGED THEIR MIND, which is only meaningful as before-and-after. Drawing all three
-// alike is the §313 X-room failure — a wall of undifferentiated rows over data that
+// alike is the X-room failure — a wall of undifferentiated rows over data that
 // deserved better — one layer further in.
 
 enum WalletbeatSheet {
@@ -52,20 +52,20 @@ enum WalletbeatSheet {
 	///
 	/// The ref is `walletbeat:rev:<wallet>:<attribute>:<verdict>:<date>:<before>` — written
 	/// by `WalletbeatIngest.revisionRef` and parsed only here, so the two halves are one
-	/// grammar rather than two hardcoded spellings (§311's lesson: a producer and a
+	/// grammar rather than two hardcoded spellings (the lesson: a producer and a
 	/// consumer that disagree make the surface go QUIET rather than break).
 	///
 	/// THE LAST COMPONENT IS OPTIONAL AND MUST STAY THAT WAY. Every revision
 	/// landed before that field existed has four components, and those rows are in the
 	/// corpus for good — a parse that demanded five would turn each of them into a
-	/// generic link sheet, silently, which is the exact class §311 names.
+	/// generic link sheet, silently, which is the exact class of silent quiet failure.
 	struct Revision: Equatable, Sendable {
 		var walletID: String
 		var attributeID: String
 		var after: WalletbeatVerdict
 		var day: String?
 		/// The verdict Walletbeat moved AWAY from, where the ref records one. Nil for
-		/// every row landed before §430 — never `.unrated` as a stand-in, which would
+		/// every row landed before the ref recorded it — never `.unrated` as a stand-in, which would
 		/// report a changed rating as a first rating.
 		var before: WalletbeatVerdict?
 	}
@@ -91,7 +91,7 @@ enum WalletbeatSheet {
 ///
 /// Hoisted out of `WalletbeatWatch` (which needs SwiftData) so the pure half can read the
 /// same constants the landing writes. `WalletbeatWatch` forwards to these rather than
-/// re-declaring them — two spellings of a ref prefix is exactly the §311 bug.
+/// re-declaring them — two spellings of a ref prefix is exactly the silent-quiet bug.
 enum WalletbeatIdentity {
 	static let source = "Walletbeat"
 	static let seatID = "walletbeat"

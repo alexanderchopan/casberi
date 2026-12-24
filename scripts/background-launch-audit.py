@@ -17,7 +17,7 @@ the app in the background for its `BGAppRefreshTask`, connected the window scene
 anyway (a scene-based app always gets one), and SwiftUI set about building the
 whole shell where no frame would ever be shown.
 
-**The arithmetic, from the app's own numbers.** prd §628 measured first paint at
+**The arithmetic, from the app's own numbers.** A phone run measured first paint at
 **1.3s** on a phone. The report's own line reads `Elapsed application CPU time
 (seconds): 9.976, 16% CPU`: a backgrounded app is throttled, so that build is
 about **eight seconds of wall clock** before the store, the first query or one
@@ -25,7 +25,7 @@ row is counted. Building this shell for a background-connected scene was never a
 race the app could win — it was a coin flip against a ten-second wall, taken on
 every background refresh iOS granted.
 
-**Why mechanical.** This is the THIRD watchdog of this family (§614's builds 511
+**Why mechanical.** This is the THIRD watchdog of this family (builds 511
 and 521 were the first two) and every one of them is invisible to everything
 else in this repo: the build is clean, every static audit passed on the crashing
 binary, the screen sweep photographs a perfectly healthy app, and **no machine
@@ -55,7 +55,7 @@ lesson, and the one `privacy-cover-audit.py` earned first).
      withheld.
   C. `RootShell`'s mount flag starts from that fact, negated.
   D. `shellBase` is the gate: the shell's content is behind `if shellMounted`.
-  E. Nothing ever sets it back to false. Unmounting on background is §614's root
+  E. Nothing ever sets it back to false. Unmounting on background is the earlier root
      invalidation wearing a different name — the whole-tree update inside the
      snapshot transaction that made the privacy cover a `UIWindow`.
   F. ALL FOUR mount doors survive: the scene-phase observer,
@@ -276,7 +276,7 @@ def audit(app: str, fact: str, shell: str) -> list[str]:
     if unmount:
         findings.append(
             f"`shellMounted = false` at line {unmount[0] + 1} — tearing the "
-            "shell down on background is §614's root invalidation under a new "
+            "shell down on background is the old root invalidation under a new "
             "name: a whole-tree update inside the snapshot transaction, which "
             "is what made the privacy cover a `UIWindow`"
         )

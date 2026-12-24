@@ -168,7 +168,7 @@ struct MoveSentence: View, Equatable {
     @State private var tacitAgainAmount: String?
     @State private var railgunMove: RailgunMove
 
-    /// `recipient`: out to someone else through a broadcaster (prd §1721
+    /// `recipient`: out to someone else through a broadcaster (the Railgun build,
     /// item 3); nil or your own account is taking it back.
     private func goRailgun(_ mode: RailgunMove.Mode, contract: String?, recipient: String? = nil) {
         if mode == .takeBack, recipient != nil, let kept = RailgunMove.kept(for: recipient) {
@@ -332,8 +332,8 @@ struct MoveSentence: View, Equatable {
     /// on that network.
     @State private var networkFromAddress: String?
     @State private var buy: Tokens.Listed?
-    /// Where what Swap buys arrives, when that is another network (prd
-    /// §1555): picked from "Get <token> on"; nil is the sending network.
+    /// Where what Swap buys arrives, when that is another network:
+    /// picked from "Get <token> on"; nil is the sending network.
     /// While it is set, `buy` is a token of that network.
     @State private var buyOn: Op.Network?
     /// A swap to another network that landed: its fill is read until it
@@ -852,8 +852,7 @@ struct MoveSentence: View, Equatable {
             return true
         }
         let pay = ZkMoneyWire.requestPayment(tag: tag, amount: asked, symbol: symbol)
-        // **THE TOKEN IS PICKED, AND NEVER LEFT FROM ANOTHER NETWORK (prd
-        // §1749; user, on build 980, of a request pasted with Base's token
+        // **THE TOKEN IS PICKED, AND NEVER LEFT FROM ANOTHER NETWORK (user, on build 980, of a request pasted with Base's token
         // still picked: "it doesn't show the token just the address
         // resolved", then, DAI picked by hand, "it still didn't say how
         // much").** The request is paid on Ethereum, so the token Send held
@@ -1055,8 +1054,8 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    /// Some private place takes this Ethereum token: Railgun any (prd
-    /// §1976), Privacy Pools ETH, USDC and USDT, Aztec ETH, USDC and WETH,
+    /// Some private place takes this Ethereum token: Railgun any,
+    /// Privacy Pools ETH, USDC and USDT, Aztec ETH, USDC and WETH,
     /// Tacit TAC.
     static func takesPrivately(_ sym: String) -> Bool {
         RailgunPocket.available
@@ -1395,7 +1394,7 @@ struct MoveSentence: View, Equatable {
     }
 
     /// What arrives there: a token of that network (USDC on Base arrives as
-    /// USDG on Robinhood; prd §1566, anything on its list).
+    /// USDG on Robinhood; anything on its list).
     private var crossBuy: Op.Token? {
         guard crossTo != nil else { return nil }
         return buy?.token
@@ -1438,7 +1437,7 @@ struct MoveSentence: View, Equatable {
                                     to: crossTo))
         case .send:
             // A lookalike no longer blocks the line (amends
-            // §1438b): it warns, and the verb takes a second tap.
+            // the sentence's pick rule): it warns, and the verb takes a second tap.
             guard let r = resolved, stands(r), !zkMoneyUsed.contains(r.address.lowercased()),
                   zkMoneyRefusal == nil else { return nil }
             // A tag paid from a token a deposit does not take:
@@ -2015,7 +2014,7 @@ struct MoveSentence: View, Equatable {
                             .padding(.bottom, MoveDeck.footHeight)
                             .transition(.opacity)
                     } else {
-                        // **THE SENTENCE STANDS STILL ON TOP (prd §1897 item
+                        // **THE SENTENCE STANDS STILL ON TOP (Buy's Deck, item
                         // 1).** It begins with the verb, so the page has no
                         // title; the facts stand under it on the page, and the
                         // deck (`deck`) on the panel under them.
@@ -2109,8 +2108,8 @@ struct MoveSentence: View, Equatable {
         // was open closes, so a list never stands cut off in the short sheet.
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
         .onChange(of: focus) { _, now in if now != nil { chrome.moveTall = true } }
-        // Every verb's page opens whole, as the private sends do (prd §1866
-        // for Send; prd §1869 for the rest: Buy's Amount row stood under its
+        // Every verb's page opens whole, as the private sends do (ruled first
+        // for Send; then for the rest: Buy's Amount row stood under its
         // sentence in the short sheet).
         .onChange(of: verb, initial: true) { _, _ in if inTray { chrome.moveTall = true } }
         // **THE PAD IS WHOLE:** its keys stand on the foot, so a
@@ -2123,13 +2122,13 @@ struct MoveSentence: View, Equatable {
             focus = nil
             withAnimation(DS.Motion.standard) { open = nil }
         }
-        // EVERY Move opens on the verbs (amending §1681 item 4's
+        // EVERY Move opens on the verbs (amending the
         // "once"): the menu of what Move does is seen each time, Swap's
         // sentence live above it, so a tap on a blank still goes straight on.
         // Only a plain open from the tab: a verb asked for, an arrival or a
         // private move has its verb already, and so has a draft a door
         // carried in. **A sentence Move kept comes back UNDER the verbs
-        // (amending §1736's "or a sentence left half-filled"):**
+        // (amending "or a sentence left half-filled"):**
         // it stands above the menu as Swap's does, a tap on any of its words
         // goes on with it, and every other verb is one tap away. Reopening
         // straight onto it hid the menu behind a word nobody knew to tap.
@@ -2358,7 +2357,7 @@ struct MoveSentence: View, Equatable {
 
     /// **ONE RUNNING SENTENCE (user: "my brain tells me the gutter
     /// is better but my heart tells me the sentence is").** The gutter of
-    /// §1442f is gone: the sentence is a flow of CLAUSES at one size — a
+    /// the quieter sentence is gone: the sentence is a flow of CLAUSES at one size — a
     /// number with its token, a small word with the value it introduces —
     /// that never split across a line. A value grows to the right and only
     /// the clauses after it move; a clause that stops fitting hops to the
@@ -2439,7 +2438,7 @@ struct MoveSentence: View, Equatable {
             // No Private switch in Send: the network list
             // is where the money is, the two private balances among it.
             // No Private switch in Receive either (retiring
-            // §1560's): your private balance is a place in Receive's "on"
+            // the fresh-address switch): your private balance is a place in Receive's "on"
             // list, on Ethereum (a fresh address) and on Aztec.
             // The change and the total are rows of the ledger under the
             // sentence: `ledgerRows`.
@@ -2462,7 +2461,7 @@ struct MoveSentence: View, Equatable {
          buyGroup?.rawValue ?? "", buyProduct?.id ?? "", stage == nil ? "" : "going"].joined(separator: "|")
     }
 
-    /// **A SWAP IS A SENTENCE (amends §1442g's "no and").** What you
+    /// **A SWAP IS A SENTENCE (amends the "no and" rule).** What you
     /// sell, joined as a list reads — commas between, "and" before the last
     /// — then "for" what you get, "on" the network.
     @ViewBuilder private func swapClauses(lead: String?) -> some View {
@@ -2478,13 +2477,13 @@ struct MoveSentence: View, Equatable {
         // "Swap 0.01 ETH on Ethereum for USDC on Base.": both
         // networks are words, the first the one it leaves — always, so a
         // swap to another network is a choice you can see.
-        // **THE NETWORK IS SAID ONCE (amending §1600's "always"):**
+        // **THE NETWORK IS SAID ONCE (amending "always"):**
         // "Swap 0.005 ETH for 19.2 USDC on Base." The network it leaves is a
         // word only when it differs from the one it arrives on; the token
         // you pick names where it comes from, and the last word still opens
         // "Get <token> on". Before anything is picked the sentence is
         // "Swap token for token." and "now" is the ledger's When row.
-        // **BOTH NETWORKS, ALWAYS (restoring §1600 over §1754's
+        // **BOTH NETWORKS, ALWAYS (restoring "always" over the
         // "said once"):** "Swap $20 of USDC on Base for ETH on Ethereum."
         // Each token is said with where it is, so a swap to another
         // network reads as any other swap does.
@@ -2505,7 +2504,7 @@ struct MoveSentence: View, Equatable {
     private var whenSpoken: Bool { whenDrawn && when == .price }
 
     /// **A SEND IS THE SAME SENTENCE, PERSON BY PERSON (amends
-    /// §1442h).** Each person's tokens, then "to" them; the next person's
+    /// the grouped receipt).** Each person's tokens, then "to" them; the next person's
     /// first token follows an "and" of its own.
     @ViewBuilder private func sendClauses(lead: String?) -> some View {
         let groups = sendGroups
@@ -2754,8 +2753,8 @@ struct MoveSentence: View, Equatable {
                     Text("No tokens under \(Text(verbatim: "$\(sweepUnder)"))")
                         .dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
-                // What is swept is the receipt's first rows, in the deck (prd
-                // §1916): under the sentence it ran under the deck's edge.
+                // What is swept is the receipt's first rows, in the deck:
+                // under the sentence it ran under the deck's edge.
                 ledger(door: offersDetails)
                 if let note = failNote ?? shownPreview?.refusal ?? sweepFeeNote {
                     Text(verbatim: note).dsText(.body20).foregroundStyle(DS.attentionInk)
@@ -2859,7 +2858,7 @@ struct MoveSentence: View, Equatable {
         batch.count == 1 ? faceIDWords(batch) : String(localized: "Sweep \(batch.count) tokens into ETH")
     }
 
-    /// Sweep opens on the network list when none is picked (§1534's first
+    /// Sweep opens on the network list when none is picked (the first
     /// blank, applied): a sweep is one network's.
     private func enterSweep() {
         details = false
@@ -3036,7 +3035,7 @@ struct MoveSentence: View, Equatable {
 
     /// A way in from outside: its words, and the chevron that says it opens.
     private func receiveDoor(_ name: String, sub: String? = nil) -> some View {
-        // **A DOOR SAYS IT OPENS (amending §1272 for Receive; user:
+        // **A DOOR SAYS IT OPENS (amending the no-chevrons rule for Receive; user:
         // "put a chevron … so user knows it is tappable and goes to another
         // screen"):** beside rows that copy, the one that opens a screen
         // wears the chevron.
@@ -3053,7 +3052,7 @@ struct MoveSentence: View, Equatable {
     /// Every Receive row's height.
     static let receiveRow: CGFloat = 64
 
-    /// **THE ADDRESS, ONE QUIET LINE (amending §1586; user: "the
+    /// **THE ADDRESS, ONE QUIET LINE (amending an earlier pass; user: "the
     /// way the address looks makes it read busy").** A tap copies it, as the
     /// foot does.
     private func addressBlock(_ address: String) -> some View {
@@ -3102,22 +3101,21 @@ struct MoveSentence: View, Equatable {
 
     /// **THE SENTENCE'S ONE SIZE.** Every word of every Move
     /// sentence, and of the create flow, wears it; nothing picks another.
-    /// `heading34` since prd §1679 (was `heading52`): the verbs, the sentence,
+    /// `heading34` (was `heading52`): the verbs, the sentence,
     /// its choices and the foot are one size, a screen's name in the app.
     /// **THREE INKS:** a word you have settled is white, the
     /// one being asked is `DS.moveInk`, and what is still to come — an
     /// empty blank, a small word — is grey. Nothing dims: the open word is
     /// the only pink one, so it needs no help standing out (retires
-    /// §1616's step-back).
+    /// the step-back).
     static var settledInk: Color { DS.textPrimary }
-    /// **THE SMALL WORDS ARE GREY, WHAT YOU PICKED IS WHITE AND BOLD (prd
-    /// §1917, amending §1888's one ink and regular weight; user, 2026-11-20,
+    /// **THE SMALL WORDS ARE GREY, WHAT YOU PICKED IS WHITE AND BOLD (amending the earlier one ink and regular weight; user, 2026-11-20,
     /// of the canvas "Move, next round": "i like all your suggestions").**
     /// The sentence reads as Home does: the figures and names you chose
     /// stand out, the words joining them step back.
     static var glueInk: Color { DS.textSecondary }
     static let rung: DSTextStyle = .sentence32
-    /// A choice is the Wallet's own row (retiring §1681's
+    /// A choice is the Wallet's own row (retiring the
     /// heading24): the name at `body20` over its line at `subhead15`, the
     /// figure at `price20`, so a token reads here as it does in Holdings.
     static let choiceRung: DSTextStyle = .heading20
@@ -3151,8 +3149,8 @@ struct MoveSentence: View, Equatable {
     /// A word that opens its choices under the sentence.
     /// `lit` is the blank whose list lights the word; a word that opens
     /// another's list (an unanswerable "when") stays its own colour.
-    /// A blank's tap, the word's in the sentence and its row's under it (prd
-    /// §1779): the same refusals, the same list.
+    /// A blank's tap, the word's in the sentence and its row's under it:
+    /// the same refusals, the same list.
     private func tapBlank(_ which: Blank) {
         // One transaction is one network: with lines kept, the word says
         // so rather than doing nothing.
@@ -3174,7 +3172,7 @@ struct MoveSentence: View, Equatable {
             say(String(localized: "One token for the whole swap"))
             return
         }
-        // **THE AMOUNT'S ROW RAISES THE KEYS (retiring §1781's
+        // **THE AMOUNT'S ROW RAISES THE KEYS (retiring the
         // list of sums):** the figure is typed large in the row and its
         // sums stand under it (`amountChips`), one screen where there were two.
         if which == .amount {
@@ -3206,7 +3204,7 @@ struct MoveSentence: View, Equatable {
         DSHaptic.selection()
     }
 
-    /// **A WORD OF THE SENTENCE THAT CAN CHANGE (amending §1438:
+    /// **A WORD OF THE SENTENCE THAT CAN CHANGE (amended:
     /// user, 2026-11-13, "i don't think anything in the sentence should be
     /// tappable", "the user has to choose from the stuff below it").** It is
     /// drawn as a word and is no control. What it would have opened is a row
@@ -3666,7 +3664,7 @@ struct MoveSentence: View, Equatable {
         return heldBy[home.chainId]?.first { $0.token == buy.token && $0.units != "0" }
     }
 
-    /// **SWAP'S FLIP (a pick since §1915):** From and For change places, each on its
+    /// **SWAP'S FLIP (a pick now):** From and For change places, each on its
     /// own network; dollars typed stand, a token's units go with it.
     private func flipSides() {
         guard let was = with, let held = flipHeld else { return }
@@ -3988,7 +3986,7 @@ struct MoveSentence: View, Equatable {
         switch verb {
         case .buy, .deposit: buyAvailable ? [.buy, .deposit] : []
         // **ONE TITLE ON SWAP (user, 2026-12-09, of the canvas "Swap: dollars
-        // first, and one title"; amends prd §1934 for Swap):** Sweep is the
+        // first, and one title"; amends the Type title for Swap):** Sweep is the
         // last row of From, and its page's back is Swap.
         case .swap, .sweep: []
         default: []
@@ -4132,7 +4130,7 @@ struct MoveSentence: View, Equatable {
             .accessibilityHint(Text("Changes it"))
             .overlay(alignment: .leading) {
                 // **THE FIGURE, WHERE THE ANSWER STANDS (amending
-                // §1791's "at the row's size"):** at `figureRung`, from the
+                // the old "at the row's size"):** at `figureRung`, from the
                 // answer's own edge. A figure wider than the row draws smaller.
                 MoveChoiceRowLabel.figureSlot(name: r.name) {
                     // **ONE FIGURE, ITS UNIT A STEP DOWN:** the
@@ -4154,7 +4152,7 @@ struct MoveSentence: View, Equatable {
                 .allowsHitTesting(typing)
                 .accessibilityHidden(!typing)
             }
-            // **ONE CONTROL FLIPS THE UNIT (retiring §1442d's two
+            // **ONE CONTROL FLIPS THE UNIT (retiring the two
             // chips on the small print):** a disc at the figure line's end.
             .overlay(alignment: .trailing) {
                 if typing, flips { unitFlip.offset(y: -Self.captionLift).transition(.opacity) }
@@ -4201,7 +4199,7 @@ struct MoveSentence: View, Equatable {
         return [other, String(localized: "You have \(have)")].compactMap { $0 }.joined(separator: " · ")
     }
 
-    /// **THE AMOUNT'S SUMS, UNDER THE FIGURE (retiring §1781's
+    /// **THE AMOUNT'S SUMS, UNDER THE FIGURE (retiring the
     /// list of them and its row for any other).** The round dollar amounts
     /// you can cover, Half and All: a tap answers the row and puts the keys
     /// away, as a list's pick closed its list. Buying tokens by card takes
@@ -4250,7 +4248,7 @@ struct MoveSentence: View, Equatable {
                 try? await Task.sleep(for: .milliseconds(280))
                 advance()
             }
-        // **ONE EVEN ROW (as §920's range row):** every sum takes
+        // **ONE EVEN ROW (as the range row):** every sum takes
         // the same share of the column, where five widths read as scraps.
         } label: { Chip(text: text, selected: on, fills: true) }
         .buttonStyle(PressSpring())
@@ -4278,7 +4276,7 @@ struct MoveSentence: View, Equatable {
     }
 
     private var toWord: some View {
-        // A request link being read is named, never spelled (prd §1751;
+        // A request link being read is named, never spelled (ruled;
         // user, of a short link's minute on Aztec: "doesn't say accountless
         // says the https address").
         let shown = resolved?.name ?? (resolved.map { YourAccount.short($0.address) })
@@ -4394,7 +4392,7 @@ struct MoveSentence: View, Equatable {
     /// A search field at a choice's size: what you type wears
     /// the choice's rung, and so does the prompt, drawn here because a field's own
     /// placeholder can neither wrap nor shrink — two lines, then smaller,
-    /// never cut ("Search or paste an address" keeps §1533's words).
+    /// never cut ("Search or paste an address" keeps the paste ruling's words).
     private func wordField<Field: View>(_ prompt: String, text: String,
                                         @ViewBuilder _ field: () -> Field) -> some View {
         ZStack(alignment: .leading) {
@@ -4464,7 +4462,7 @@ struct MoveSentence: View, Equatable {
     @ViewBuilder private func list(for which: Blank) -> some View {
         switch which {
         case .verb: EmptyView()
-        // From is the token's list since §2076: nothing opens `.from` alone.
+        // From is the token's list now: nothing opens `.from` alone.
         case .with, .from: withList
         case .buy: buyList
         case .to: toList
@@ -4549,7 +4547,7 @@ struct MoveSentence: View, Equatable {
     /// As tall as a list needs, in place: the page scrolls, not the list.
     static let menuRoom: CGFloat = 2000
 
-    /// **ROWS CHANGE IT, THE SENTENCE SAYS IT (completing §1779;
+    /// **ROWS CHANGE IT, THE SENTENCE SAYS IT (completing the ranked menu;
     /// a tester, 2026-11-13: "I had no idea words are tappable"; the user:
     /// "the sentence itself is not tappable and the user has to choose from
     /// the stuff below it").** One row for every word of the sentence that
@@ -4674,7 +4672,7 @@ struct MoveSentence: View, Equatable {
         return readWhole && onlyNetwork && held.count == 1 && with?.id == held.first?.id
     }
 
-    /// **WHAT HAS ONE ANSWER IS ANSWERED (amending §1438c's
+    /// **WHAT HAS ONE ANSWER IS ANSWERED (amending the
     /// "nothing is picked for you" for a choice of one).** Send only, a
     /// single line, and only after every network has been read.
     private func takeOnlyChoices() {
@@ -4685,7 +4683,7 @@ struct MoveSentence: View, Equatable {
            with == nil, held.count == 1, let only = held.first { choose(only) }
     }
 
-    /// **THE SENTENCE SHOWS ITS GAP (amending §1791's "what is
+    /// **THE SENTENCE SHOWS ITS GAP (amending "what is
     /// not picked is not said").** Once something is picked, the next thing
     /// still to choose stands in the sentence in the pick's pink, where its
     /// word will go: "Send an amount of USDC to Ana on Base." One gap at a
@@ -4903,7 +4901,7 @@ struct MoveSentence: View, Equatable {
         return resolved?.address ?? (RailgunSwap.isPrivateAddress(typed) ? typed : nil)
     }
     /// **TACIT PAYS ANY ETHEREUM ADDRESS, OR ANOTHER TACIT ACCOUNT
-    /// (2026-12-14, over prd §1988's "only back to you"):** To's address
+    /// (2026-12-14, over "only back to you"):** To's address
     /// rides to Tacit's page (`tacitElse`), so it never quietly comes back.
     private var sendsFromTacit: Bool {
         guard verb == .send, YourAccountKey.address != nil || DemoMode.isActive, TacitAccount.shared.connected, !toIsTag else { return false }
@@ -4980,7 +4978,7 @@ struct MoveSentence: View, Equatable {
                     case .kept(let id): keptBlock(id, follows: n > 0)
                     }
                 }
-                // **ADD IS A ROW, THERE FROM THE START (§1872;
+                // **ADD IS A ROW, THERE FROM THE START (ruled;
                 // user: "it's not clear you can do batch").** Before the line
                 // can be kept, a tap says what it still needs ("Pick who it
                 // goes to"), so it is never a dead control. Not where
@@ -5016,7 +5014,7 @@ struct MoveSentence: View, Equatable {
 
     private var payHead: some View { sideHead(String(localized: "Pay with")) }
 
-    /// **A SIDE'S NAME (amending §1797's lone white "To").** The
+    /// **A SIDE'S NAME (amending the lone white "To").** The
     /// rows it heads are named Network and Token on both sides of a swap,
     /// so each side says which it is: grey, at a row's small line, standing
     /// on the rows it heads. One shape for "From", "To" and "Pay with".
@@ -5422,7 +5420,7 @@ struct MoveSentence: View, Equatable {
 
     /// A blank's choices, standing on the tray in the sentence's column
     /// with no surface of their own (retiring the glass card it
-    /// borrowed from the rooms tray, §1203: over the tray's solid ground the
+    /// borrowed from the rooms tray: over the tray's solid ground the
     /// glass had nothing to show through, so it drew as a plate). As tall as its rows, up to the room under the
     /// sentence, then they scroll. It grows downward only: the sentence
     /// above never moves. A token list leads with its search.
@@ -5614,9 +5612,9 @@ struct MoveSentence: View, Equatable {
                         .disabled(stage != nil)
                     }
                 }
-                // The amount's rows are a list its row opens (prd §1781,
-                // amending §1442g): `amountList`.
-                // **ONE LEDGER (retiring §1509's "$25.00 · Fee up
+                // The amount's rows are a list its row opens (ruled,
+                // amending the receipt for several): `amountList`.
+                // **ONE LEDGER (retiring the "$25.00 · Fee up
                 // to $0.01 · Details"):** a grey name and its figure, a row
                 // each; the last row opens this exact operation under it.
                 ledger(door: offersDetails)
@@ -5710,7 +5708,7 @@ struct MoveSentence: View, Equatable {
         guard receipt == nil else { return [] }
         var rows: [LedgerRow] = []
         // When is a choice, so it is a row among the choices.
-        // **WHAT COMES BACK IS A FACT (amending §1896
+        // **WHAT COMES BACK IS A FACT (amending Swap's Deck,
         // item 7's line on the To row):** for one line or the sum of all.
         if verb == .swap, !limiting, let back = quotePrint {
             rows.append(LedgerRow(id: "get", name: String(localized: "You get"), value: back, valueInk: DS.textPrimary))
@@ -5776,7 +5774,7 @@ struct MoveSentence: View, Equatable {
     }
 
     /// **NO SLIDER (user, shown four ways to set the amount:
-    /// "probably D no slider"; every verb and the limit order since prd §1776,
+    /// "probably D no slider"; every verb and the limit order too,
     /// user: "no sliders", "Yes, everywhere").** The amount's choices are rows under the
     /// sentence, as every other word's are: the round dollar amounts you can
     /// cover, then Half and All with what each comes to; the one that is the
@@ -5797,8 +5795,8 @@ struct MoveSentence: View, Equatable {
         return String(localized: "up to \(YourAccountPreview.coin(wei)) ETH")
     }
 
-    /// The ledger drawn. With `door`, the fee's row is the Cost row (prd
-    /// §1876): it opens the cost's list in the rows' place, and nothing
+    /// The ledger drawn. With `door`, the fee's row is the Cost row:
+    /// it opens the cost's list in the rows' place, and nothing
     /// unfolds under it.
     @ViewBuilder private func ledger(door: Bool, inDeck: Bool = false) -> some View {
         // **THE RECEIPT IS THE DECK AT READY (user, 2026-11-19:
@@ -5885,7 +5883,7 @@ struct MoveSentence: View, Equatable {
                     .layoutPriority(1)
             }
         }
-        // **FACTS ARE ONE QUIET BLOCK (amending §1872's "the rows
+        // **FACTS ARE ONE QUIET BLOCK (amending "the rows
         // keep one pitch" for the facts):** closer than the choices over
         // them, in the answers' column, every line at one pitch
         // (`MoveSentence.factHeight`), so a swap's four facts stand as one
@@ -6335,7 +6333,7 @@ struct MoveSentence: View, Equatable {
 
     /// What the line being filled is worth in its other unit, or, once a
     /// second line stands, what the whole sentence sells: the money is one
-    /// line of small print, never a column (amends §1442g item 2).
+    /// line of small print, never a column (amends the receipt for several, item 2).
     private var soldPrint: String? {
         let lines = (verb == .send ? keptSends.count : keptSwaps.count) + (units == nil ? 0 : 1)
         if lines > 1, let total = soldDollarsTotal { return String(localized: "\(Self.money(total)) in all") }
@@ -6460,8 +6458,8 @@ struct MoveSentence: View, Equatable {
                          act: @escaping () -> Void) -> some View {
         // A choice is a word a step under the sentence: the
         // mark, the word and its line under it, the figure trailing. The current
-        // pick wears the pick's ink, the sentence's word in the list (prd
-        // §1616); `dim` is for a row left out.
+        // pick wears the pick's ink, the sentence's word in the list;
+        // `dim` is for a row left out.
         let hasLead = face != nil || brand != nil || image != nil || remote != nil || symbol != nil || mark != nil
         return Button(action: act) {
             // The words stand in the rows' column (`MoveChoiceRowLabel`): the
@@ -6555,7 +6553,7 @@ struct MoveSentence: View, Equatable {
         .buttonStyle(RowPress())
     }
 
-    /// **TO IS ROWS, THE TOKEN'S ROW (amending §1904 item 11's
+    /// **TO IS ROWS, THE TOKEN'S ROW (amending the
     /// tiles for people; user, 2026-11-20: "names are long so it wraps
     /// weirdly", "faces should all be in horizontal rows and should be same
     /// size as tokens are in rest of move").** A face, a mark or a glyph at
@@ -6609,7 +6607,7 @@ struct MoveSentence: View, Equatable {
         let apps: [PeerApp] = {
             if let app = peerApp { return typed.isEmpty ? [] : [app] }
             let could = PeerSend.apps(forTyped: typed)
-            // An @name stands only on the apps Peer found it on (prd §2034
+            // An @name stands only on the apps Peer found it on (the handle send,
             // item 3); a $cashtag, a paypal.me link and a Zelle address are
             // checked when Peer registers them, before anything is signed.
             return could.filter { ![.venmo, .revolut, .wise].contains($0) || (peerFound.handle == typed && peerFound.apps.contains($0)) }
@@ -6678,7 +6676,7 @@ struct MoveSentence: View, Equatable {
         withAnimation(DS.Motion.standard) { open = nil; peerPick = PeerPick(app: app, handle: handle, amount: amount) }
     }
 
-    /// **A PAYMENT APP'S HANDLE IS SENT BY PEER'S OWN SEND (prd §2034;
+    /// **A PAYMENT APP'S HANDLE IS SENT BY PEER'S OWN SEND (
     /// 2026-12-05 walk).** Typed on an app and left unpicked, the pad stood
     /// with a grey Hold to send that could never act and Add another under
     /// it: Next carries the handle, and a dollar figure, to Peer's page.
@@ -6840,7 +6838,7 @@ struct MoveSentence: View, Equatable {
         // **BY WORTH, NOT BY NETWORK (user, 2026-11-19: "do you
         // think we need to say which networks … if we already have badges?"):**
         // one grid, biggest first; each face's badge says where it is.
-        // **PUBLIC BY NETWORK, AS HOLDINGS (amends §1916; user,
+        // **PUBLIC BY NETWORK, AS HOLDINGS (amends Move's Home language; user,
         // 2026-11-26: "shouldn't your public account separate by network like
         // we do in holdings?"):** each network a grey side head under Public,
         // richest first, its tokens by worth, each row its amount.
@@ -7348,7 +7346,7 @@ struct MoveSentence: View, Equatable {
             // and nothing public names either side or the amount.
             if RailgunPocket.available, RailgunSwap.isPrivateAddress(q) {
                 // A saved one is called by the name you gave it.
-                // Every row names its place (as §1964b).
+                // Every row names its place.
                 toRow(AddressBook.shared.name(for: q) ?? String(localized: "Their private balance"),
                       sub: "Railgun · " + AddressTail.short(q), image: "brand-railgun") {
                     goRailgun(.takeBack, contract: nil, recipient: q)
@@ -7389,8 +7387,8 @@ struct MoveSentence: View, Equatable {
                     goAztec(.send, recipient: to.trimmingCharacters(in: .whitespaces).lowercased())
                 }
             }
-            // **YOUR PRIVATE BALANCE AND YOUR PRIVATE ACCOUNT, TWO NOUNS (prd
-            // §1779), EACH A ROW AT THE TOP.** Your private
+            // **YOUR PRIVATE BALANCE AND YOUR PRIVATE ACCOUNT, TWO NOUNS,
+            // EACH A ROW AT THE TOP.** Your private
             // balance is Ethereum's, its network under it (user, 2026-11-19:
             // "it should how else does user know"); your private account is
             // Aztec, in Aztec's ink with its rule under it. No protocol is
@@ -7684,7 +7682,7 @@ struct MoveSentence: View, Equatable {
                     pick { switchNetwork(n) }
                 }
             }
-            // Real networks only (retiring §1700f item 11's
+            // Real networks only (retiring the
             // "Ethereum · Private" and "Aztec · Private" rows): private money
             // is picked as its tokens, in the token list (`withList`).
         }
@@ -7942,8 +7940,8 @@ struct MoveSentence: View, Equatable {
         return buy == nil ? .buy : .with
     }
 
-    /// The answer, for this pair only; Now until a price is picked (prd
-    /// the sentence at rest ends "now.", whole and signable).
+    /// The answer, for this pair only; Now until a price is picked
+    /// (the sentence at rest ends "now.", whole and signable).
     private var when: WhenPick? {
         guard whenOffered else { return nil }
         return whenFor == limitPair ? (whenPick ?? .now) : .now
@@ -8132,7 +8130,7 @@ struct MoveSentence: View, Equatable {
                     return .handled
                 })
             // No amount rows here: the keys are the amount on every verb.
-            // The §1776 rows drew a second amount picker under a
+            // The old amount rows drew a second amount picker under a
             // limit order's line, on Ready, pushing its facts under the foot
             // (walked 2026-11-21).
         }
@@ -8384,7 +8382,7 @@ struct MoveSentence: View, Equatable {
     /// The step whose list stands in the deck.
     private var deckOpen: Blank? { open }
 
-    /// **THE DECK (on Home's panel since §1900).** Its steps
+    /// **THE DECK (on Home's panel).** Its steps
     /// as words, what the step on asks, and the foot, at one height whichever
     /// step is on, so nothing above it moves.
     private var deck: some View {
@@ -8557,7 +8555,7 @@ struct MoveSentence: View, Equatable {
 
     /// **A LIMIT ORDER, ANSWERED, IS THE PAPER TOO (user, 2026-12-08, of the
     /// polish canvas's "One page, four layouts": "please fix"; amending
-    /// §2076's "a limit order keeps its lines").** Its amount, what it buys,
+    /// the old "a limit order keeps its lines").** Its amount, what it buys,
     /// its price and how long it waits are all known: what leaves and what
     /// comes back stand large, as a market swap's do, and the price, today's
     /// price, Until and CoW are the paper's lines. While something is still
@@ -8814,7 +8812,7 @@ struct MoveSentence: View, Equatable {
                 }
             }
             // **NAME IT BEFORE IT GOES (2026-12-11, owner: "how would i save
-            // this address?"), as Railgun's and Aztec's §1964–§1965:** an
+            // this address?"), as Railgun's and Aztec's do:** an
             // address the book has no name for has a Name line under the
             // well; Done's "Name …" row stays for one sent before.
             if !listing, let address = unsavedTo {
@@ -9002,7 +9000,7 @@ struct MoveSentence: View, Equatable {
     }
 
     /// **A CUSTOM PRICE IS TYPED ON MOVE'S KEYS (retiring
-    /// §1683's Custom row and the iPhone's keyboard):** the When chip is the
+    /// the old Custom row and the iPhone's keyboard):** the When chip is the
     /// field, + / − before a percent, % | $ at its end. The figure carries no
     /// % of its own: the switch says the unit, once.
     private func priceField(_ r: LedgerRow, bare: Bool = true) -> some View {
@@ -9059,8 +9057,8 @@ struct MoveSentence: View, Equatable {
         // Your own account wears your face too (user, 2026-12-08: "who i'm
         // sending it to - me").
         guard r.opens == .to, r.mark == nil, let a = resolved?.address, ENS.isHexAddress(a) else { return nil }
-        // A company in the book wears its logo here as in To's list (prd
-        // §1534), never a generated face.
+        // A company in the book wears its logo here as in To's list,
+        // never a generated face.
         if let name = resolved?.name, AssetMark.hasAsset(name) {
             return AnyView(MoveRowMark(token: name, size: size).accessibilityHidden(true))
         }
@@ -9078,8 +9076,8 @@ struct MoveSentence: View, Equatable {
         return r.value == Self.unpicked ? String(localized: "Choose") : r.value
     }
 
-    /// **$ | TOKEN IN THE FIELD, BESIDE THE NUMBER IT CHANGES (prd §1989,
-    /// moving §1931's switch off the Token line), only where it changes
+    /// **$ | TOKEN IN THE FIELD, BESIDE THE NUMBER IT CHANGES (
+    /// moving the switch off the Token line), only where it changes
     /// something:** a dollar token's figure is its dollars.
     private var amountSwitch: AnyView? {
         guard flips, let with, stage == nil, !Self.isDollar(with.token) else { return nil }
@@ -9319,7 +9317,7 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    /// **QUICK AMOUNTS ON THE KEYS (retiring §1931's chips on the
+    /// **QUICK AMOUNTS ON THE KEYS (retiring the chips on the
     /// Amount line, which pushed a long figure off the page).** A share of
     /// the token for Send and Swap; Buy's round sums.
     private var quickKeys: [MoveQuickKeys.Key] {
@@ -9998,7 +9996,7 @@ struct MoveSentence: View, Equatable {
     }
 
     /// A kind's glyph: Gift cards wear a card ("they aren't always bought as
-    /// gifts"), prd §1897 item 5.
+    /// gifts").
     static func kindGlyph(_ v: Verb) -> String {
         switch v {
         case .buy: "creditcard"
@@ -10063,7 +10061,7 @@ struct MoveSentence: View, Equatable {
     /// **THE FACTS.** On the page under the sentence: each
     /// line of a batch, the line under the move (the
     /// ledger, a warning, a receipt's facts), and who carries it.
-    /// **THE FACTS ARE THE PLATE'S (amending §1897 item 1):** a
+    /// **THE FACTS ARE THE PLATE'S (amending Buy's Deck, item 1):** a
     /// warning, a ledger, who carries it, over what the deck shows, as the
     /// private sentences' receipts; never between the sentence and
     /// the plate, where the plate's edge cut "Paste an address" in half.
@@ -10250,7 +10248,7 @@ struct MoveSentence: View, Equatable {
             // over it.
             MoveFootWord(word: words, ink: DS.attentionInk)
         } else if typingNotReady, !amountAboveZero {
-            // **NO NEXT AT NOTHING (2026-12-05 walk, §83's dead control):**
+            // **NO NEXT AT NOTHING (2026-12-05 walk, a dead control):**
             // at $0 Next is grey and does nothing until a figure is typed.
             MoveFootWord(word: String(localized: "Next"), ink: DS.textTertiary)
         } else if typingNotReady {
@@ -10306,7 +10304,7 @@ struct MoveSentence: View, Equatable {
     /// The act's card, and Add's square beside it.
     static let actHeight: CGFloat = 76
 
-    /// **THE ACT IS A WORD, NOT A SLAB (retiring §1755's
+    /// **THE ACT IS A WORD, NOT A SLAB (retiring the
     /// pink card).** The foot's one word at its trailing edge, in its ink (the
     /// pick's, Aztec's, or white for Done); grey when it cannot act. Every
     /// sentence Move mounts draws its foot through it.
@@ -10661,7 +10659,7 @@ struct MoveSentence: View, Equatable {
         let thisSend = UUID()
         faceIDSend = thisSend
         faceIDPassed = false
-        // **BEHIND ITS SHEET ONCE FACE ID HAS PASSED (moving §2007's
+        // **BEHIND ITS SHEET ONCE FACE ID HAS PASSED (moving the
         // close up from Sending; user, 2026-12-04, of "Preparing": "can we make
         // it so that happens in the background and user gets a toast").** Face
         // ID is asked at the tap, so past it the reads, the signature
@@ -11744,7 +11742,7 @@ struct MoveSentence: View, Equatable {
         }
         // `@bob` is zk.money's own spelling of a tag: To reads
         // it as bob.zk.money, unless a name in your book is spelled so.
-        // Since prd §2034 an @name is also a Venmo, Revolut or Wise handle:
+        // Now an @name is also a Venmo, Revolut or Wise handle:
         // the field keeps what was typed and To's list offers the zk.money
         // tag as a row beside the apps that know the name.
         if ZkMoneyWire.atTag(text) != nil,
@@ -11935,12 +11933,12 @@ struct MoveSentence: View, Equatable {
     }
 
     @ViewBuilder private var buyClauses: some View {
-        // **"SPEND $25 ON A GIFT CARD AT AMAZON WITH USDC ON BASE." (prd
-        // §1791).** Only what is picked is said; the figure is typed in its
+        // **"SPEND $25 ON A GIFT CARD AT AMAZON WITH USDC ON BASE.".**
+        // Only what is picked is said; the figure is typed in its
         // row. The category is a way to the merchant and leaves the
         // sentence once one is picked; its row keeps it.
-        // **"BUY A $50 AMAZON CARD WITH USDC ON BASE." (prd §1897 item 8,
-        // retiring §1599's "Spend … on a gift card at …" on Buy's page).**
+        // **"BUY A $50 AMAZON CARD WITH USDC ON BASE." (Buy's Deck, item 8,
+        // retiring the "Spend … on a gift card at …" on Buy's page).**
         // Only what is picked is said; the category is a way to the
         // merchant and leaves the sentence once one is picked.
         if !buyBare {
@@ -12084,7 +12082,7 @@ struct MoveSentence: View, Equatable {
     /// 24 above it.
     private func listHeader(_ text: String, first: Bool = false, quiet: Bool = false) -> some View {
         // One head for every Move list: the token list's.
-        // **ONE AIR OVER EVERY SECTION, ONE GAP UNDER ITS NAME (prd §2019,
+        // **ONE AIR OVER EVERY SECTION, ONE GAP UNDER ITS NAME (
         // the polish pass: 66pt over the first, 39pt between, and 18pt or
         // 12pt to the first row):** `MoveDeck.sectionAir` and `headGap`.
         MoveListHeader(text: text, first: first, quiet: quiet)
@@ -12280,8 +12278,8 @@ struct MoveSentence: View, Equatable {
         buyPackage.flatMap { Op.baseUnits(BitrefillBuy.Product.valueText($0.price), decimals: 6) }
     }
 
-    /// What Spend sells first when it does not pay in USDC on Base (prd
-    /// §1666), at the token's last price with the room the swap keeps.
+    /// What Spend sells first when it does not pay in USDC on Base,
+    /// at the token's last price with the room the swap keeps.
     private var buySells: String? {
         guard let with, let cost = buyCost, !Self.paysBuy(with, on: network) else { return nil }
         return SpendTopUp.estimate(cost: cost, held: with, on: network)
@@ -12316,7 +12314,7 @@ struct MoveSentence: View, Equatable {
     }
 
     /// The grey line in sentence case: whichever part leads ("you have …"
-    /// alone, before a card is picked) starts with a capital (prd §1616
+    /// alone, before a card is picked) starts with a capital (the tray rule,
     /// item 10).
     static func lineCase(_ line: String) -> String {
         guard let first = line.first else { return line }
@@ -12805,11 +12803,11 @@ struct MoveSentence: View, Equatable {
 
 // MARK: - The running sentence's parts
 
-/// **ONE SIZE, ALWAYS (retiring §1479's pick-by-fit; user: "it
+/// **ONE SIZE, ALWAYS (retiring pick-by-fit; user: "it
 /// can go on more than one row"; "same for move it should be same size
 /// regardless").** Every Move sentence and every screen of the create flow
-/// is `MoveSentence.rung` (`heading34` since §1679). A clause that fits the line it would start keeps to it;
-/// one that does not hops to the next line whole, as §1466 ruled; and a
+/// is `MoveSentence.rung` (`heading34`). A clause that fits the line it would start keeps to it;
+/// one that does not hops to the next line whole, as ruled; and a
 /// clause wider than a whole line — "in iCloud Keychain.", "Round up each
 /// move" — wraps inside itself (`MoveClauseLayout`), so nothing steps the
 /// sentence down to make it fit. A single word wider than a line shrinks,
@@ -12945,7 +12943,7 @@ struct MoveFootClearance: ViewModifier {
     /// **THE DECK TAKES THE BAR'S BAND (user, of 1050's Send: "why can't the
     /// area at the bottom w/ choose an address be shorter?", "so the scrolling
     /// part of the window is longer").** No Move button stands under the
-    /// Deck, so the band §1731 kept for it goes to the list: the Deck pads
+    /// Deck, so the band once kept for it goes to the list: the Deck pads
     /// by `DS.Space.s2` and adds `bar` to its body, its top where it was.
     var intoBody = false
     @Environment(ShellChrome.self) private var chrome
@@ -12995,7 +12993,7 @@ struct MoveWord: View {
         }
     }
 
-    /// **TWO INKS (amending §1888's one):** a pick white and
+    /// **TWO INKS (amending the one):** a pick white and
     /// bold, a small word grey; the blank being asked keeps the pick's pink
     /// and Aztec's words Aztec's colour.
     private var bold: Bool { !glue && ink == DS.textPrimary }
@@ -13156,7 +13154,7 @@ struct MovePhrase: View {
     }
 }
 
-/// **THE WHOLE ADDRESS, ONE QUIET LINE (amending §1586):** in
+/// **THE WHOLE ADDRESS, ONE QUIET LINE (amending an earlier pass):** in
 /// the secondary ink, no groups, no bright first and last: the groups read
 /// busy (user, 2026-11-18). An EVM address shrinks to stay on one line; a
 /// longer one (Aztec's 64 digits) takes two. Every Receive and Your

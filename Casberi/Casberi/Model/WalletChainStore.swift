@@ -95,11 +95,11 @@ final class WalletChainStore {
     /// Alchemy body" — but that body was only ever built when Zerion was
     /// UNREACHED, so while Zerion was up the chain could not be read at all and
     /// the toggle changed nothing. A picker row that cannot affect what you see
-    /// is §83's dead control, and the person it was hiding money from was the
+    /// is a dead control, and the person it was hiding money from was the
     /// one who reported it: ten dollars on Robinhood, three on Ethereum, and a
     /// crown that said six. `WalletIngest.collectCandidates` is a union now, so
     /// the row works — and a chain whose money the app cannot otherwise see
-    /// belongs on, the same rule §788 and §808 applied to World Chain and Arc.
+    /// belongs on, the same rule applied to World Chain and Arc.
     /// The marginal cost is honest and small: ONE Alchemy Portfolio call per
     /// wallet per pass, for the unmapped chains only, and it is not made at all
     /// by anyone who turns this row back off.
@@ -131,7 +131,7 @@ final class WalletChainStore {
     /// forKey:)` BEFORE the guard that adds the chain, and the assignment that
     /// would have added it could not persist from inside `init`. So a device can
     /// hold "this chain was seeded" beside a saved set that never contained it —
-    /// and §827's rule, which correctly skips a RECORDED seed, would skip it
+    /// and the seeding rule, which correctly skips a RECORDED seed, would skip it
     /// forever. Build 626 wrote `robinhoodSeeded.v1` on every phone it reached,
     /// which is exactly how the third fix would have failed as the fourth.
     ///
@@ -173,7 +173,7 @@ final class WalletChainStore {
     /// `UserDefaults` and writes nothing, so the static read path every ingest
     /// uses can call it freely.
     ///
-    /// **Why it exists, and it is the whole of §827.** This logic lived TWICE —
+    /// **Why it exists, and it is the whole story.** This logic lived TWICE —
     /// once in `init`, applying the `seeded` list, and once in
     /// `activeNetworkIDs()`, which did not. Every read in the app goes through
     /// the static one (`WalletIngest`, `WalletApprovals`, `MorphoDeFi`,

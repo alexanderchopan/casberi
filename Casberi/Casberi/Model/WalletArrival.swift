@@ -3,7 +3,7 @@ import Observation
 
 /// MONEY THAT REALLY ARRIVED (2026-08-27).
 ///
-/// Stripe has celebrated money landing since §250 — its arrivals rain, and its
+/// Stripe has long celebrated money landing — its arrivals rain, and its
 /// challenged money deliberately does not — and the wallet, the room whose
 /// whole subject is money moving, never has. This is that moment, with the
 /// fences the wallet needs and Stripe did not.
@@ -11,7 +11,7 @@ import Observation
 /// **It publishes a pulse, never a view.** The rain already exists
 /// (`TileRain`, driven off `ShellChrome.refreshPulse`), so nothing new is
 /// drawn: the room bumps the pulse it already bumps for a pull-to-refresh.
-/// It rained in the receiving wallet's own rail stop until prd §655
+/// It rained in the receiving wallet's own rail stop until a change
 /// (2026-09-08) made every shower in the app the app's own TILES, with no
 /// exception — a Wallet tile now, and the stop still travels on the crown's
 /// retint. That is why this type holds an address rather than a
@@ -29,7 +29,7 @@ import Observation
 /// arrival, and dust is not money — `WalletIngest.holdingFloor` is the same
 /// bar the holdings read uses to decide a token is worth drawing.
 ///
-/// **3. Nothing flagged, and nothing unpriced.** §481's rule is that a spam
+/// **3. Nothing flagged, and nothing unpriced.** The rule is that a spam
 /// mint is one you didn't sign, and its whole point is that a stranger can put
 /// anything in your wallet. If a duster could make your phone celebrate, the
 /// celebration is theirs to trigger, not yours to earn — so a flagged transfer
@@ -57,9 +57,9 @@ final class WalletArrival {
     /// pass: with several, any pick is arbitrary, and the first is the one
     /// whose row is highest in the feed the shower falls over.
     ///
-    /// **NOTHING READS IT SINCE prd §655 (2026-09-08), and it is kept
+    /// **NOTHING READS IT SINCE 2026-09-08, and it is kept
     /// deliberately.** It existed to colour the shower in that wallet's face
-    /// stop (§501's own reason for holding an ADDRESS rather than a colour:
+    /// stop (the reason for holding an ADDRESS rather than a colour:
     /// `Model` does not know about hues, and the stop is `WalletFace`'s to
     /// decide) — and the shower is Wallet TILES now, which carry their own
     /// brand. This is the announcement's one fact about WHICH account, it

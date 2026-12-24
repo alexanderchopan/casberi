@@ -7,13 +7,13 @@ import UIKit
 /// SimpleFIN Bridge, a service THEY subscribe to (about $1.50 a month, billed
 /// to them) and connect their banks at.
 ///
-/// ## Why this passes §278 when Plaid does not
+/// ## Why this passes the bank-account bar when Plaid does not
 ///
 /// The credential is issued to the PERSON: they make a one-time Setup Token on
 /// the bridge, the phone claims it for an Access URL, and every read after
 /// that goes from this iPhone to the bridge with that URL's own credentials.
 /// Nothing authenticates as Casberi and no server of ours is in the chain —
-/// §278 named it the one aggregator shape that passes, and §778 built it once
+/// The bank-account ruling named it the one aggregator shape that passes, and it was built once
 /// and removed it for the subscription's cost alone. The person decides that
 /// now (user, 2026-11-02: "user can pay if they want and at least we have it").
 ///
@@ -266,7 +266,7 @@ enum SimpleFINConnect {
     }
 }
 
-// MARK: - Standing (a STATE, §216 — never a row)
+// MARK: - Standing (a STATE — never a row)
 
 struct SimpleFINStanding: Codable, Equatable {
     struct Account: Codable, Equatable {
@@ -407,7 +407,7 @@ enum SimpleFINIngest {
                 thing.transferAmount = money
                 thing.priceValue = abs(amount)
                 thing.priceCurrency = currency
-                // The account as data (prd §369's reason): the row's line and
+                // The account as data (the money receipt's reason): the row's line and
                 // the receipt's "on <account>" read it on its own.
                 thing.authorHandle = SimpleFINShape.accountLabel(name: account.name,
                                                                  institution: institution?.name)

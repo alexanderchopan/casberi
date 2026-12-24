@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **AN EMPTY HOME LEADS WITH YOUR ACCOUNT (amending §1364's
+/// **AN EMPTY HOME LEADS WITH YOUR ACCOUNT (amending
 /// "Start with any address").** Nobody is shown the demo any more, so this
 /// is the first screen every new person sees, and it led with following
 /// someone else's wallet. Casberi is a wallet: the lead is yours. With no

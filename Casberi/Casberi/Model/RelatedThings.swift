@@ -26,7 +26,7 @@ enum RelatedThings {
     /// cosine of 0.95 means "these are about the same thing", which is a fine
     /// basis for a Related shelf and a bad one for a claim — two different
     /// write-ups of one launch would trip it, and a row asserting you already
-    /// kept something you didn't is exactly the fake status §83 bans. Same
+    /// kept something you didn't is exactly the fake status the honesty rule bans. Same
     /// title or same link is a fact.
     ///
     /// **`sourceRef` equality is NOT a duplicate here**, though it looks like
@@ -75,7 +75,7 @@ enum RelatedThings {
     /// The rooms whose rows are readings of an account, stamped with one
     /// dashboard, queue or explorer link (the Safe queue, Polar's and Dodo's
     /// dashboards, Bitrefill's orders page, PostHog). There a row is the same object only by a link that NAMES
-    /// one — §1079's per-service test (`ObjectFold.workKey`).
+    /// one — the per-service test (`ObjectFold.workKey`).
     static let accountRooms: Set<String> = [CategoryFold.walletRoom, RoomAccounts.workRoom]
 
     static func readsAccount(_ source: String) -> Bool {
@@ -84,7 +84,7 @@ enum RelatedThings {
     }
 
     /// The object a row's link names, or nil when the link is shared by many
-    /// records. §1079's fold, reused: a Work object's own URL (a PR, an issue,
+    /// records. The one-row-per-object fold, reused: a Work object's own URL (a PR, an issue,
     /// a deployment) wherever it was kept; an account room's other links are
     /// its dashboards and name nothing; anything else is the page itself,
     /// with a path — two saves of one article.

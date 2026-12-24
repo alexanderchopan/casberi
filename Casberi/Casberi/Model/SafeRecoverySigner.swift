@@ -18,7 +18,7 @@ import SwiftData
 /// wallet's own owners enabled it, which is their act, not this key's.
 ///
 /// **Two refusals carry the promise.** A guardian threshold of 1 makes this
-/// key a master key with a delay on it — refused, §425's threshold rule in
+/// key a master key with a delay on it — refused, the co-signer's threshold rule in
 /// its second home. And a request at a stale nonce is a request the module
 /// will reject, so the phone declines rather than raise a Face ID for
 /// nothing.
@@ -238,7 +238,7 @@ enum SafeRecoverySigner {
         let isGuardian: Bool
         let threshold: Int
         let count: Int
-        /// A lone guardian — the same warning §427's N-of-N gets, for the
+        /// A lone guardian — the same warning the N-of-N multisig gets, for the
         /// opposite reason: not a Safe that can lock, a phone that could take.
         var isLoneGuardian: Bool { isGuardian && threshold <= 1 }
     }
