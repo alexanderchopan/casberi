@@ -210,6 +210,14 @@ MONEY_ROWS = {
     "WalletHistoryRow": "Casberi/Casberi/Screens/WalletHistoryScreen.swift",
 }
 
+# The rung each one states its figure at. `label15` unless named here.
+# Older transactions draws its amounts at Transactions' size since the
+# cohesion pass of 2026-12-24 (da9f7a50e, "its amounts at Transactions'
+# size"): `price20`, the design system's rung for a row's figure.
+MONEY_RUNG = {
+    "WalletHistoryRow": "price20",
+}
+
 # An activity row with no amount, and why — a row that draws EVENTS rather
 # than transfers has no figure to state. The same shape as `KNOWN_TIME` above:
 # content, not drift.
@@ -241,9 +249,10 @@ def check_money(files: "dict[str, str]") -> "list[str]":
             bad.append(f"{name}: not found in {path} — the money-row list is stale")
             continue
         b = strip_comments(b)
-        if ".dsText(.label15)" not in b:
-            bad.append(f"{name}: a signed amount is not at label15 — four activity "
-                       f"surfaces state this fact and they share one rung")
+        rung = MONEY_RUNG.get(name, "label15")
+        if f".dsText(.{rung})" not in b:
+            bad.append(f"{name}: a signed amount is not at {rung} — the rung this "
+                       f"row's figure is ruled to stand at")
         if "monospacedDigit" not in b:
             bad.append(f"{name}: the amount is not tabular")
     return bad
@@ -361,6 +370,24 @@ def self_test() -> None:
             saved = dict(MONEY_ROWS); MONEY_ROWS.clear(); MONEY_ROWS["BandRow"] = f
             found = [x for x in check_money({}) if x.startswith("BandRow")]
             MONEY_ROWS.clear(); MONEY_ROWS.update(saved)
+            if bool(found) != should_fail:
+                print(f"  ✗ self-test: {label}"); sys.exit(1)
+            print(f"  ok   {label}")
+        # A row with a rung of its own is held to THAT rung, not the default.
+        own = [
+            ("a row at its own ruled rung passes",
+             "struct BandRow: View {\n .dsText(.price20)\n .monospacedDigit()\n}\n", False),
+            ("a row with its own rung, drawn at the default, is flagged",
+             "struct BandRow: View {\n .dsText(.label15)\n .monospacedDigit()\n}\n", True),
+        ]
+        for label, src, should_fail in own:
+            f = os.path.join(td, "t.swift")
+            pathlib.Path(f).write_text(src)
+            saved = dict(MONEY_ROWS); MONEY_ROWS.clear(); MONEY_ROWS["BandRow"] = f
+            saved_rung = dict(MONEY_RUNG); MONEY_RUNG["BandRow"] = "price20"
+            found = check_money({})
+            MONEY_ROWS.clear(); MONEY_ROWS.update(saved)
+            MONEY_RUNG.clear(); MONEY_RUNG.update(saved_rung)
             if bool(found) != should_fail:
                 print(f"  ✗ self-test: {label}"); sys.exit(1)
             print(f"  ok   {label}")

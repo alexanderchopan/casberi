@@ -171,8 +171,6 @@ EXEMPT_PLAIN = {
     "Shell/SourceChips.swift": (1, "the dock chip lifts on the pointer wave and is the travelling fill's "
                                    "source frame (§359); a press dip would move the fill's anchor"),
     "Shell/DockFolderRow.swift": (2, "the dock, a user-protected differentiator: nothing about it changes here"),
-    "Shell/TopDoors.swift": (1, "the face door's tap is a highPriorityGesture (the pager pan), so the "
-                                "Button's own press never fires — a style there would be dead"),
 }
 
 
