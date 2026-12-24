@@ -6,10 +6,11 @@
 // again. A box is its own deposit's refund address: a deposit no block takes in comes back to it. Nothing here uses the Tacit chain's migrate
 // operation or a move between Starfish deployments.
 import { keccak_256, bytesToHex, hexToBytes } from '/vendor/tacit-deps.min.js';
-import { apiFetch, walletRpcFetch } from '/private-route.js?cb=4113b150';
+import { apiFetch, walletRpcFetch } from '/private-route.js?cb=37412e3f';
 import { jsonRpc } from '/json-rpc.js?cb=03f17406';
-import { V2_CONTRACTS, feeShown, formatValue, parseUnits, readV2Fee } from '/starfish/wallet/starfish-v2.js?cb=69db4ba6';
+import { V2_CONTRACTS, feeShown, formatValue, parseUnits, readV2Fee } from '/starfish/wallet/starfish-v2.js?cb=55f73af6';
 import { rememberBox, tacRoom } from '/starfish/wallet/move-guard.js?cb=933eedef';
+import { earnControl } from '/starfish/wallet/points-link.js?cb=90968b6d';
 
 export const MOVE_BASE = 0x4d560000;
 export const TAC = 2, UNIT = 10n ** 10n;
@@ -37,13 +38,36 @@ export function readRec(short, storage = globalThis.localStorage) {
 function writeRec(short, rec, storage = globalThis.localStorage) {
   try { if (rec) storage.setItem(recKey(short), JSON.stringify(rec)); else storage.removeItem(recKey(short)); } catch { /* the keys still find the box */ }
 }
+// The last completed move, per Starfish account: what its box held when it was completed. A deposit pays back what it paid above its shares to its
+// refund address (the box), so a box that later holds a small balance after a move holds that refund, not a new move.
+const lastKey = (short) => `tacit-starfish-move-last-v1:${short}`;
+export function readLast(short, storage = globalThis.localStorage) {
+  try { const r = JSON.parse(storage.getItem(lastKey(short)) || 'null'); return r && Number.isSafeInteger(r.n) && /^\d+$/.test(r.held) ? r : null; } catch { return null; }
+}
+export function writeLast(short, last, storage = globalThis.localStorage) { try { storage.setItem(lastKey(short), JSON.stringify(last)); } catch { /* only the wording depends on it */ } }
+/// Whether `held` in box `n` is the refund of the last completed move: about 0.3% of what that move held, or no more than the relay's tip and the fee.
+export function isMoveRefund(last, n, held, costWei = 0n) {
+  if (!last || last.n !== n || held <= 0n) return false;
+  const bound = BigInt(last.held) * 3n / 1000n;
+  return held <= (bound > costWei ? bound : costWei);
+}
+// Where the TAC is paid from: the Tacit chain's wallet (the default, and what a record without a source means) or the V1 DeFi pool.
+// Both end the same way, with TAC in a box of these keys; only the first step differs.
+export const srcOf = (rec) => (rec && rec.src === 'pool' ? 'pool' : 'chain');
+const SRC_KEY = 'tacit-starfish-move-src';
+export function readSrc(storage = globalThis.localStorage) {
+  try { return storage.getItem(SRC_KEY) === 'pool' ? 'pool' : 'chain'; } catch { return 'chain'; }
+}
+function writeSrc(src, storage = globalThis.localStorage) {
+  try { storage.setItem(SRC_KEY, src === 'pool' ? 'pool' : 'chain'); } catch { /* the choice is not kept */ }
+}
 
 // Reads that name a box, and the log reads made for them, go through the private route or not at all: a node asked in the open would learn which boxes are this person's.
 let held = null;
 function own(env) {
   if (globalThis.__tacitV2?.moveFetch) return env;
   if (!held) {
-    const rpc = jsonRpc(['https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org', 'https://1rpc.io/eth'], walletRpcFetch(1, { sensitive: () => true }));
+    const rpc = jsonRpc(['https://tacit-node-gw.onrender.com/eth', 'https://ethereum-rpc.publicnode.com', 'https://rpc.mevblocker.io'], walletRpcFetch(1, { sensitive: () => true }));
     held = { rpc, read: (to, data) => rpc('eth_call', [{ to, data }, 'latest']) };
   }
   return held;
@@ -121,7 +145,7 @@ export async function relaySubmit(data, { onSent = () => {}, pollMs = 4000, wait
     const j = await r.json().catch(() => null);
     if (r.ok && j?.state) job = j;
     else if ([400, 402, 409, 413, 429, 503].includes(r.status) && j?.error) {
-      throw said(r.status === 402 ? 'Gas moved while this was being prepared. Your TAC is in your box; press again.' : `The relay answered: ${j.error}. Your TAC is in your box; press again in a minute.`, { definite: true });
+      throw said(r.status === 402 ? 'Gas moved while this was being prepared. Your funds are in your box; press again.' : `The relay answered: ${j.error}. Your funds are in your box; press again in a minute.`, { definite: true });
     }
   } catch (e) {
     if (e?.definite) throw e;
@@ -131,7 +155,7 @@ export async function relaySubmit(data, { onSent = () => {}, pollMs = 4000, wait
   for (;;) {
     if (job?.txHash && !told) { told = true; onSent(job.txHash); }
     if (job?.state === 'mined') return job.txHash;
-    if (job && ['reverted', 'refused', 'dropped'].includes(job.state)) throw said('Ethereum did not take that completion. Your TAC is in your box; press again.');
+    if (job && ['reverted', 'refused', 'dropped'].includes(job.state)) throw said('Ethereum did not take that completion. Your funds are in your box; press again.');
     if (Date.now() >= until) throw said('The completion has not confirmed yet. Come back in a few minutes: this picks up where it left off.', { ambiguous: true });
     await pause(pollMs);
     try {
@@ -176,6 +200,9 @@ const CSS = `
 .sfm { display: grid; gap: 10px; margin: 10px 0 0; font-size: 12.5px; text-align: left; min-width: 0; }
 .sfm[hidden] { display: none; }
 .sfm p { margin: 0; color: var(--mute); text-wrap: pretty; line-height: 1.55; }
+.sfm .sfm-earn { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--mute); cursor: pointer; }
+.sfm .sfm-earn input { margin: 3px 0 0; flex: none; width: auto; min-width: 0; padding: 0; }
+.sfm .sfm-earn span { min-width: 0; }
 .sfm .sfm-tile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 12px 14px; background: var(--field, color-mix(in srgb, var(--ink) 4%, transparent)); border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 16px; }
 .sfm b { font-weight: 500; color: var(--ink); }
 .sfm label { display: grid; gap: 4px; font-size: 12px; color: var(--mute); }
@@ -197,6 +224,9 @@ const CSS = `
 .sfm .sfm-say:empty { display: none; }
 .sfm details summary { min-height: 28px; font-size: 12px; color: var(--mute); cursor: pointer; }
 .sfm details[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.sfm .sfm-src { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.sfm .sfm-src button { min-height: 38px; padding: 8px 10px; font-size: 12.5px; }
+.sfm .sfm-src button[aria-checked="true"] { color: var(--ink); border-color: var(--kem); background: color-mix(in srgb, var(--kem) 10%, transparent); }
 `;
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -215,7 +245,7 @@ export function mountMove(root, env) {
   let m = mounted.get(root);
   if (m) { m.env = env; if (!root.hidden && !m.state.busy) m.look(); return m; }
   if (!document.getElementById('sfm-css')) document.head.append(el('style', { id: 'sfm-css' }, CSS));
-  const S = { short: null, rec: null, used: [], next: null, deposits: [], fee: null, busy: false, looking: false, msg: '', amount: env.amount || '', scanned: false, autoAt: 0, room: null, done: false, painted: null, quote: null };
+  const S = { short: null, rec: null, used: [], next: null, deposits: [], fee: null, busy: false, looking: false, msg: '', amount: env.amount || '', scanned: false, autoAt: 0, room: null, done: false, painted: null, quote: null, src: readSrc() };
   root.classList.add('sfm');
   const say = (t) => { S.msg = t || ''; const p = root.querySelector('.sfm-say'); if (p) p.textContent = S.msg; };
   const act = async (f) => {
@@ -246,7 +276,7 @@ export function mountMove(root, env) {
       const [fee, room, quote] = await Promise.all([readV2Fee().catch(() => null), tacRoom(m.env.read).catch(() => null), relayQuote().catch(() => null)]);
       S.fee = fee; S.room = room?.room ?? S.room; S.quote = quote;
       const mine = S.rec && S.used.find((b) => b.n === S.rec.n);
-      if (mine && !(mine.held >= DUST) && mine.created) { writeRec(short, null); S.rec = null; S.done = true; }
+      if (mine && !(mine.held >= DUST) && mine.created) { writeLast(short, { n: mine.n, held: String(BigInt(S.rec.units) * UNIT), at: Date.now() }); writeRec(short, null); S.rec = null; S.done = true; }
       if (S.msg.startsWith('Having trouble')) S.msg = '';
       paint();
       // the TAC of a confirmed move has arrived: it goes on without another press
@@ -261,6 +291,7 @@ export function mountMove(root, env) {
       const maxTip = S.rec?.n === b.n && S.rec.tip ? BigInt(S.rec.tip) * 3n / 2n : null;
       const maxFee = S.rec?.n === b.n && S.rec.fee ? BigInt(S.rec.fee) * 3n / 2n : null;
       await completeMove(m.env, w, b, { say, maxTip, maxFee, confirm: (t) => globalThis.confirm(t), pollMs: Number(globalThis.__tacitV2?.movePollMs || 4000) });
+      writeLast(S.short, { n: b.n, held: String(b.held), at: Date.now() });
       writeRec(S.short, null);
       Object.assign(S, { rec: null, done: true, scanned: false });
       say('');
@@ -275,11 +306,12 @@ export function mountMove(root, env) {
     let units = null;
     try { units = parseUnits(S.amount, 8); } catch { /* nothing to show yet */ }
     const fee = feeUnits();
-    if (!S.quote || !fee) return 'No ETH needed.';
+    const onTop = S.src === 'pool' ? ' The V1 pool adds its own relay fee on top, from your pool balance. You see it before you pay.' : '';
+    if (!S.quote || !fee) return `No ETH needed.${onTop}`;
     const tip = S.quote.tip / UNIT, take = tip + fee;
-    if (!units) return `No ETH needed. Fees are about ${show(take)} TAC, whatever the amount.`;
+    if (!units) return `No ETH needed. Fees are about ${show(take)} TAC, whatever the amount.${onTop}`;
     if (units <= take) return `Move more than ${show(take)} TAC: that is about what the fees come to.`;
-    return `You get about ${show(units - take)} TAC, private. Relay ${show(tip)}, Starfish ${show(fee)}. No ETH needed.`;
+    return `You get about ${show(units - take)} TAC, private. Relay ${show(tip)}, Starfish ${show(fee)}. No ETH needed.${onTop}`;
   };
   const start = () => act(async (w) => {
     let units = null;
@@ -289,12 +321,12 @@ export function mountMove(root, env) {
     const tip = q.tip / UNIT, fee = feeUnits();
     if (units <= tip + fee) throw said(`Move more than ${show(tip + fee)} TAC: that is what the relay and Starfish take.`);
     if (units > room.room) throw said(`Starfish has room for ${show(room.room)} TAC right now. Move that much or less.`);
-    const lines = [`Move ${show(units)} TAC to Starfish`, '', `Relay: about ${show(tip)} TAC`, ...(fee ? [`Starfish fee: about ${show(fee)} TAC`] : []), `You get about ${show(units - tip - fee)} TAC, private.`, '', 'Next, send the TAC from your Tacit wallet. No ETH needed.'];
+    const lines = [`Move ${show(units)} TAC to Starfish`, '', `Relay: about ${show(tip)} TAC`, ...(fee ? [`Starfish fee: about ${show(fee)} TAC`] : []), `You get about ${show(units - tip - fee)} TAC, private.`, '', S.src === 'pool' ? 'Next, pay it from the V1 DeFi pool. No ETH needed.' : 'Next, send the TAC from your Tacit wallet. No ETH needed.'];
     // the figures were under the field already unless they could not be read then, or have risen by a fifth since
     if ((!S.quote || q.tip > S.quote.tip * 6n / 5n) && !globalThis.confirm(lines.join('\n'))) throw said('');
-    writeRec(S.short, { n: r.next.n, units: String(units), tip: String(q.tip), fee: String(fee), auto: true, at: Date.now() });
+    writeRec(S.short, { n: r.next.n, units: String(units), tip: String(q.tip), fee: String(fee), auto: true, src: S.src, at: Date.now() });
     rememberQuiet(r.next.address);
-    Object.assign(S, { rec: { n: r.next.n, units: String(units), tip: String(q.tip), fee: String(fee), auto: true }, used: r.used, next: r.next, scanned: true, done: false });
+    Object.assign(S, { rec: { n: r.next.n, units: String(units), tip: String(q.tip), fee: String(fee), auto: true, src: S.src }, used: r.used, next: r.next, scanned: true, done: false });
   });
   function sendBack(d) {
     act(async () => {
@@ -314,30 +346,40 @@ export function mountMove(root, env) {
       S.scanned = false;
     });
   }
-  function steps(at) {
-    const names = ['Send the TAC from your Tacit wallet', 'It moves into Starfish by itself', 'It shows in your private balance'];
+  function steps(at, src = 'chain') {
+    const names = [src === 'pool' ? 'Pay from the V1 DeFi pool' : 'Send the TAC from your Tacit wallet', 'It moves into Starfish by itself', 'It shows in your private balance'];
     return el('ol', {}, ...names.map((t, i) => el('li', { 'data-done': i < at, 'data-now': i === at }, el('i', { 'aria-hidden': 'true' }, i < at ? '✓' : String(i + 1)), el('span', {}, t))));
   }
   function paint() {
     const w = m.env.wallet();
     // nothing is redrawn under the reader's hands unless what it says has changed
-    const key = JSON.stringify([!!w, m.env.address(), S.short, S.rec, S.scanned, S.busy, S.done, String(S.room), String(S.quote?.tip), String(feeUnits()), S.used.map((b) => [b.n, String(b.held)]), S.deposits.map((d) => [d.data, d.ready])]);
+    const key = JSON.stringify([!!w, m.env.address(), S.short, S.rec, S.src, S.scanned, S.busy, S.done, String(S.room), String(S.quote?.tip), String(feeUnits()), S.used.map((b) => [b.n, String(b.held)]), S.deposits.map((d) => [d.data, d.ready])]);
     if (key === S.painted && root.childElementCount) { say(S.msg); return; }
     S.painted = key;
     const kept = {}; for (const i of root.querySelectorAll('input[name]')) kept[i.name] = i.value;
     const open = new Set([...root.querySelectorAll('details[open]')].map((d) => d.dataset.k));
     const out = [];
     if (!w) {
-      out.push(el('p', {}, 'TAC from your Tacit V1 balance lands private in Starfish. No ETH needed.'),
+      out.push(el('p', {}, 'TAC from your Tacit V1 balance or the V1 DeFi pool lands private in Starfish. No ETH needed.'),
         el('button', { type: 'button', class: 'sfm-go', onclick: () => m.env.connect() }, m.env.address() ? 'Sign to open' : 'Connect wallet'));
     } else if (!S.scanned && !S.used.length && !S.rec) {
       out.push(el('p', {}, 'Opening…'));
     } else {
       const holding = S.used.filter((b) => b.held >= DUST);
       const waiting = S.rec && !holding.some((b) => b.n === S.rec.n) ? S.rec : null;
+      const last = readLast(S.short), cost = (S.quote?.tip ?? 0n) + feeUnits() * UNIT;
       for (const b of holding) {
+        if (S.rec?.n !== b.n && isMoveRefund(last, b.n, b.held, cost)) {
+          out.push(el('div', { class: 'sfm-tile' },
+            el('b', {}, `${show(b.held / UNIT)} TAC refund from your move`),
+            el('p', {}, 'Starfish paid back what your move\'s deposit paid above its share. It is in your move box.'),
+            el('details', { 'data-k': `out${b.n}`, open: open.has(`out${b.n}`) }, el('summary', {}, 'Send it to an Ethereum address'),
+              el('label', {}, 'Address', el('input', { name: `to${b.n}`, placeholder: '0x…', autocomplete: 'off', spellcheck: 'false', value: kept[`to${b.n}`] || '' })),
+              el('button', { type: 'button', disabled: S.busy, onclick: () => takeOut(b, root.querySelector(`input[name="to${b.n}"]`).value.trim()) }, 'Send it there'))));
+          continue;
+        }
         out.push(el('div', { class: 'sfm-tile' },
-          el('b', {}, `${show(b.held / UNIT)} TAC arrived`), steps(1),
+          el('b', {}, `${show(b.held / UNIT)} TAC arrived`), steps(1, srcOf(S.rec?.n === b.n ? S.rec : null)),
           el('button', { type: 'button', class: 'sfm-go', disabled: S.busy, onclick: () => finish(b) }, S.busy ? 'Moving…' : 'Move into Starfish'),
           el('details', { 'data-k': `out${b.n}`, open: open.has(`out${b.n}`) }, el('summary', {}, 'Send it to an Ethereum address instead'),
             el('label', {}, 'Address', el('input', { name: `to${b.n}`, placeholder: '0x…', autocomplete: 'off', spellcheck: 'false', value: kept[`to${b.n}`] || '' })),
@@ -351,20 +393,27 @@ export function mountMove(root, env) {
       }
       if (waiting) {
         const units = BigInt(waiting.units);
-        const link = el('a', { class: 'sfm-btn sfm-go', target: '_blank', rel: 'noopener' }, 'Send from my Tacit wallet'), code = el('code', {}, '…');
-        out.push(el('div', { class: 'sfm-tile' }, el('b', {}, `Move ${show(units)} TAC`), steps(0), link, code,
-          el('p', {}, 'Your V1 wallet opens with the payment filled in. Press Pay there and come back: the rest happens by itself, usually in 5 to 20 minutes.'),
+        const pool = srcOf(waiting) === 'pool';
+        const link = el('a', { class: 'sfm-btn sfm-go', target: '_blank', rel: 'noopener' }, pool ? 'Pay from the V1 DeFi pool' : 'Send from my Tacit wallet'), code = el('code', {}, '…'), earn = el('div', {});
+        out.push(el('div', { class: 'sfm-tile' }, el('b', {}, `Move ${show(units)} TAC`), steps(0, pool ? 'pool' : 'chain'), link, code, earn,
+          el('p', {}, pool
+            ? 'The V1 DeFi pool opens on its Send tab with the payment filled in. Check the address, press Review, then Confirm and pay publicly, and come back: the rest happens by itself, usually in 5 to 20 minutes. Ethereum shows this box and the amount, not who paid.'
+            : 'Your V1 wallet opens with the payment filled in. Press Pay there and come back: the rest happens by itself, usually in 5 to 20 minutes.'),
           el('button', { type: 'button', class: 'sfm-link', disabled: S.busy, onclick: () => { writeRec(S.short, null); S.rec = null; paint(); } }, 'Change the amount')));
         w.boxAt(MOVE_BASE + waiting.n, TAC).then((a) => {
           rememberQuiet(a);
-          link.href = `/tac/#to=${a}&amt=${amountText(units)}`;
+          link.href = pool ? `/#tab=csend&to=${a}&asset=cTAC&amt=${amountText(units)}` : `/tac/#to=${a}&amt=${amountText(units)}`;
           code.textContent = a;
+          earn.replaceChildren(earnControl(m.env, el, { box: a, say }));
         }, () => {});
       }
       if (S.done && !S.deposits.length && !holding.length && !waiting) out.push(el('div', { class: 'sfm-tile' }, el('b', {}, 'Moved'), steps(3)));
       if (!waiting && !holding.length) {
         out.push(el('div', { class: 'sfm-tile' },
-          el('label', {}, 'TAC to move from V1', el('input', { class: 'sfm-amt', name: 'amount', inputmode: 'decimal', autocomplete: 'off', placeholder: '0', value: S.amount, oninput: (e) => { S.amount = e.target.value.trim(); root.querySelector('.sfm-costs').textContent = costs(); } })),
+          el('b', {}, 'Where is your TAC?'),
+          el('div', { class: 'sfm-src', role: 'radiogroup', 'aria-label': 'Where your TAC is' },
+            ...[['chain', 'Tacit wallet'], ['pool', 'V1 DeFi pool']].map(([k, t]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(S.src === k), disabled: S.busy, onclick: () => { S.src = k; writeSrc(k); paint(); } }, t))),
+          el('label', {}, S.src === 'pool' ? 'TAC to move from the V1 DeFi pool' : 'TAC to move from V1', el('input', { class: 'sfm-amt', name: 'amount', inputmode: 'decimal', autocomplete: 'off', placeholder: '0', value: S.amount, oninput: (e) => { S.amount = e.target.value.trim(); root.querySelector('.sfm-costs').textContent = costs(); } })),
           el('p', { class: 'sfm-costs' }, costs()),
           S.room != null ? el('p', {}, `Room for ${show(S.room)} TAC right now.`) : null),
         el('button', { type: 'button', class: 'sfm-go', disabled: S.busy, onclick: start }, S.busy ? 'One moment…' : 'Move to Starfish'));
