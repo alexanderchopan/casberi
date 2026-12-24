@@ -89,13 +89,12 @@ extension FeedScreen {
             Section { ledeListRow(cover, bottom: DS.Space.s1, hugs: true) }
         }
         Section {
-            // The bar leads, as it leads Home's card; what you can do
-            // follows on your side, over what you said (2026-12-22).
-            // On things stands only while something has a note, so nothing
-            // lights onto an empty list (§83). Four at most, so the bar
-            // always fits and never slides.
-            DSSectionSwitcher(sections: NotesScope.allCases.filter { !$0.isVerb && (!$0.isAbout || !attached.notes.isEmpty) },
-                              active: chrome.notesScope, scrolls: false) { pickNotesScope($0) }
+            // The picks are the cards behind one another, as Home's views
+            // are (`NotePocket`, 2026-12-23; it was the bar, then Record and
+            // New note as replies). On things stands only while something
+            // has a note, so nothing lights onto an empty list (§83).
+            NotePocketHead(scopes: NotesScope.allCases.filter { !$0.isVerb && (!$0.isAbout || !attached.notes.isEmpty) },
+                           active: chrome.notesScope) { pickNotesScope($0) }
             .onAppear {
                 attached.refresh(in: modelContext, seats: bridges.bridges.map { ($0.id, $0.name) })
                 openOnWhatYouHave()
@@ -107,13 +106,21 @@ extension FeedScreen {
             .feedRowBackground()
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: DS.Space.s2, leading: HomeSlipPaper.margin,
-                                      bottom: DS.Space.s3, trailing: HomeSlipPaper.margin))
-            // Each pick offers what it lists; a folder takes either. A note
-            // on a thing is written on the thing.
-            if !notesActs.isEmpty {
-                DSReplyActs(acts: notesActs, line: true)
-                    .walletRepliesRow()
+                                      bottom: 0, trailing: HomeSlipPaper.margin))
+        }
+    }
+
+    /// The pocket's foot: each pick offers what it lists; a folder takes
+    /// either. A note on a thing is written on the thing.
+    private func notesFoot(slips: Int) -> some View {
+        Section {
+            NotePocketFoot(slips: slips) {
+                ForEach(notesActs) { act in NotePocketAct(word: act.word, act: act.act) }
             }
+            .feedRowBackground()
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 0, leading: HomeSlipPaper.margin,
+                                      bottom: DS.Space.s4, trailing: HomeSlipPaper.margin))
         }
     }
 
@@ -144,7 +151,7 @@ extension FeedScreen {
                 .dsText(.body20)
                 .foregroundStyle(DS.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .feedRowBackground()
+                .notePocketRow()
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: DS.Space.s4, leading: DSRoomChassis.leadInset,
                                           bottom: DS.Space.s4, trailing: DSRoomChassis.leadInset))
@@ -209,7 +216,7 @@ extension FeedScreen {
             // How to fill a folder follows the folders, once there is one.
             if saysEmpty, !NoteFolderStore.shared.list(with: visible).isEmpty { notesEmptyRow }
         } else if about {
-            AttachedNoteRows(notes: attached.notes, open: openAttached)
+            AttachedNoteRows(notes: attached.notes, slips: notesAsThread, open: openAttached)
         } else {
             if chrome.notesScope == .text {
                 // One plain list, no day dividers (§969); the Pinned group
@@ -217,11 +224,16 @@ extension FeedScreen {
                 daySection(Pinboard.room, visible, nextEventID: nextEventID, dated: false,
                            cover: coverID, headed: false)
                 // What you wrote on things follows what you wrote here.
-                AttachedNoteRows(notes: attached.notes, open: openAttached)
+                AttachedNoteRows(notes: attached.notes, slips: notesAsThread, from: visible.count, open: openAttached)
             } else {
                 daySection(Pinboard.room, visible, nextEventID: nextEventID, dated: false,
                            cover: coverID, headed: false)
             }
+        }
+        if notesAsThread {
+            notesFoot(slips: folderList ? 0
+                      : about ? attached.notes.count
+                      : visible.count + (chrome.notesScope == .text ? attached.notes.count : 0))
         }
     }
 
@@ -266,14 +278,26 @@ extension FeedScreen {
     /// filed row, so the counts cost one pass and no fetch.
     @ViewBuilder
     private func noteFolderRows(_ filed: [Thing]) -> some View {
+        // On the phone the folders stand in the pocket (`NotePocket`), so
+        // no panel and no chapter air comes between its head and its foot.
+        if notesAsThread {
+            Section { noteFolderList(filed) }
+        } else {
+            SectionPanelGroup {
+                EmptyView()
+            } rows: {
+                noteFolderList(filed)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func noteFolderList(_ filed: [Thing]) -> some View {
         let names = NoteFolderStore.shared.list(with: filed)
         let counts = NoteFolderName.counts(filed: filed.map { $0.isLive ? $0.folder : nil })
         // THE FOLDERS ARE THE FEED'S CARD (prd §1267): each folder a Feed
         // row — the mark bare in the 46pt column, its count trailing, no
         // chevron. No name over them: the bar's lit pick says Folders.
-        SectionPanelGroup {
-            EmptyView()
-        } rows: {
             ForEach(names, id: \.self) { name in
                 DSPushRow(title: Text(verbatim: name),
                           fact: Text(verbatim: "\(counts[NoteFolderName.key(name)] ?? 0)"),
@@ -306,7 +330,7 @@ extension FeedScreen {
                         Label("Delete folder", systemImage: "trash")
                     }
                 }
-                .noteFolderRowChrome()
+                .noteFolderRowChrome(pocket: notesAsThread)
             }
             // OBSIDIAN'S VAULT FOLDERS (prd §1248), after yours: the vault's
             // own, so they open and never rename or delete here.
@@ -326,7 +350,7 @@ extension FeedScreen {
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: DSFeed.headHeight)
-                .noteFolderRowChrome()
+                .noteFolderRowChrome(pocket: notesAsThread)
             }
             // New folder after the folders (prd §983): the list is what you
             // have, and the verb that adds one follows it.
@@ -343,7 +367,7 @@ extension FeedScreen {
                     .accessibilityHidden(true)
             }
             .frame(minHeight: DSFeed.headHeight)
-            .noteFolderRowChrome()
+            .noteFolderRowChrome(pocket: notesAsThread)
             // RECENTLY DELETED (prd §985), last (owner, 2026-12-23): what you
             // threw away never leads what you can make. Only while it holds
             // something: an empty one is a door onto nothing.
@@ -360,9 +384,8 @@ extension FeedScreen {
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: DSFeed.headHeight)
-                .noteFolderRowChrome()
+                .noteFolderRowChrome(pocket: notesAsThread)
             }
-        }
     }
 
     private func openFolder(_ name: String) {
@@ -458,8 +481,8 @@ extension View {
     /// nothing, like every row (prd §749).
     /// In the Folders card (prd §1267) a row stands on the card's middle,
     /// in the Feed's row column.
-    func noteFolderRowChrome() -> some View {
-        modifier(NoteFolderRowChrome())
+    func noteFolderRowChrome(pocket: Bool = false) -> some View {
+        modifier(NoteFolderRowChrome(pocket: pocket))
     }
 }
 
@@ -467,10 +490,15 @@ private struct NoteFolderRowChrome: ViewModifier {
     @Environment(\.feedSectionPanel) private var panel
     @Environment(\.feedSectionPanelFilled) private var panelFilled
 
+    /// On the phone a folder stands in the pocket (`NotePocket`).
+    var pocket = false
+
     func body(content: Content) -> some View {
-        let inset = panel ? DSRoomChassis.rowInset : DSRoomChassis.inset
+        let inset = panel ? DSRoomChassis.rowInset : pocket ? DSRoomChassis.rowInset : DSRoomChassis.inset
         return content
-            .listRowBackground(panel ? AnyView(SectionPanel(part: .middle, filled: panelFilled)) : AnyView(Color.clear))
+            .listRowBackground(panel ? AnyView(SectionPanel(part: .middle, filled: panelFilled))
+                               : pocket ? AnyView(NotePocket.card.padding(.horizontal, HomeSlipPaper.margin))
+                               : AnyView(Color.clear))
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: 0, leading: inset, bottom: 0, trailing: inset))
     }

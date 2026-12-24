@@ -1352,34 +1352,36 @@ struct HomeAddChat: View {
 
     // MARK: A note
 
-    /// Your last few, each a tap from opening: the + is where notes live.
+    /// Your last few as slips in the pocket Notes keeps them in
+    /// (`NotePocket`, owner, 2026-12-23), each a tap from opening, and the
+    /// pocket's foot opens them all: the + is where notes live. They were
+    /// plain rows, and All notes stood only after you had kept one.
     @ViewBuilder private var recent: some View {
         if !notes.isEmpty {
+            let rows = notes.keyed
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(notes.keyed) { row in
+                // Keyed by the row's own key, never the note's (docs/liveness.md).
+                ForEach(Array(rows.enumerated()), id: \.element.id) { at, row in
                     if let note = row.live {
                         Button {
                             DSHaptic.selection()
                             focused = false
                             chrome.editNote(note.id, typing: false)
-                        } label: {
-                            HStack(spacing: DS.Space.s2) {
-                                Text(verbatim: note.title).dsText(.body20)
-                                    .foregroundStyle(DS.textPrimary).lineLimit(1)
-                                Spacer(minLength: 0)
-                                HomeOpens()
-                            }
-                            .frame(minHeight: DSFeed.headHeight)
-                            .padding(.vertical, FeedScreen.rowAir)
-                            .contentShape(Rectangle())
-                        }
+                        } label: { NoteSlipRow(thing: note, index: at) }
                         .buttonStyle(RowPress())
                     }
                 }
+                NotePocketFoot(slips: rows.count) {
+                    NotePocketAct(word: String(localized: "All notes"), ink: DS.textPrimary, opens: true) {
+                        close {
+                            ActivitySeen.shared.leavingForPage()
+                            route.push(.notes)
+                        }
+                    }
+                }
             }
-            // Plain rows, as every other face shows yours (owner,
-            // 2026-12-22): they stood on a grey plate of their own.
-            .padding(.horizontal, DSTrayFew.inset)
+            .padding(.top, HomePlaceBand.inset)
+            .background(NotePocket.card, in: HomeLensStack.shape)
         }
     }
 

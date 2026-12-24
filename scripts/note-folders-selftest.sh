@@ -51,7 +51,9 @@ guard "Text leaves the recordings to Voice"         'case \.text, \.new: return 
 # Nothing conditional stands over the bar: an empty pick's line once did, and
 # the bar moved with every pick.
 guard "an empty pick's line stands under the bar"   'if saysEmpty, !folderList \{ notesEmptyRow \}' "$FEED"
-guard "the bar fits, so it never slides"            'active: chrome\.notesScope, scrolls: false\)' "$FEED"
+# The picks are the pocket's cards since 2026-12-23 (`NotePocket`), every one
+# drawn, so none slides out of reach as a scrolling bar's did.
+guard "the picks are the pocket's cards"            'NotePocketHead\(scopes: NotesScope\.allCases\.filter' "$FEED"
 guard "the Folders tile wears the folder glyph"     'case \.folders: return ScopeTileGlyph\.folders' "$GLYPHS"
 guard "the room scopes on the open folder"          'NoteFolderName\.key\(filed\) == NoteFolderName\.key\(open\)' "$FEED"
 guard "the folder list reads the store and the rows" 'NoteFolderStore\.shared\.list\(with: filed\)' "$FEED"

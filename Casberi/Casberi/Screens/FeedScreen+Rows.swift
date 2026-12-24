@@ -371,7 +371,8 @@ extension FeedScreen {
             // every Feed page spaces its rows alike, the 24pt section names
             // separating the groups; the Wallet passes `rowAir`, its 52pt.
             .environment(\.dsThreadRun, threadRun ?? .init())
-            .listRowInsets(threadRun.map(threadInsets) ?? .init(top: standsAlone(thing) ? DS.Space.s2 : air,
+            .listRowInsets(notesAsThread && Pinboard.isPinnedRoom(source) && Pinboard.isNote(thing) ? NotePocket.insets
+                           : threadRun.map(threadInsets) ?? .init(top: standsAlone(thing) ? DS.Space.s2 : air,
                                  leading: DSRoomChassis.rowInset,
                                  bottom: standsAlone(thing) ? DS.Space.s2 : air,
                                  trailing: DSRoomChassis.rowInset))
@@ -623,8 +624,8 @@ extension FeedScreen {
                     // neighbours date it, while this list is ordered by when
                     // you pinned and its rows can come from anywhere.
                     if notesAsThread, Pinboard.isPinnedRoom(source), Pinboard.isNote(thing) {
-                        // A note is a bubble on your side (`NoteBubbleRow`).
-                        NoteBubbleRow(thing: thing)
+                        // A note is a slip in the pocket (`NotePocket`).
+                        NoteSlipRow(thing: thing, index: index)
                     } else {
                         BandRow(thing: thing,
                                 emphasized: thing.id == nextEventID,
