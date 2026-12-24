@@ -1515,14 +1515,17 @@ use "Casberi/Casberi/Screens/MoveSentence.swift" 'if let mended = AddressSafety.
 use "$FRESHV" 'DSFootnote("From your public account. It links this address to you.")' "Pay the gas no longer says what it costs in privacy (prd §1779)"
 use "Casberi/Casberi/Model/ReceiveWords.swift" 'value: String(localized: "USDC and USDG need ETH sent too")' "Privacy Pools no longer says a token needs ETH sent with it (prd §1779, §1946)"
 use "$FRESHV" 'if case .failed = entry.state, !shortOfGas.contains(entry.id), !retrying.contains(entry.id) {' "a failed move on Receive has no Try again (prd §1945, §1946; hidden only while it is trying, §1951)"
-use "Casberi/Casberi/Model/ReceiveWords.swift" 'var lines = [Fact(label: takes, value: "ETH, USDC, USDG")]' "Receive no longer says what Privacy Pools takes before it is copied (prd §1779, §1946)"
+# A line a network (2026-12-24): USDG moves in from Robinhood alone, USDC never from it.
+use "Casberi/Casberi/Screens/ReceivePlace.swift" 'onHome ? [.init(label: "Ethereum, Base", value: "ETH, USDC"), .init(label: "Robinhood", value: "ETH, USDG")]' "Receive no longer says which token Privacy Pools takes on which network (prd §1779, §1946)"
+use "Casberi/Casberi/Model/ReceiveWords.swift" '? String(localized: "USDC on Base and USDG need ETH sent too")' "Privacy Pools' gas line is hidden again by private ETH, which pays it on Ethereum alone"
+! grep -q 'value: String(localized: "In about an hour")' Casberi/Casberi/Model/ReceiveWords.swift || { echo "✗ Receive gives Railgun's address the hour of a move in from a public account"; exit 1; }
 use "Casberi/Casberi/Model/ReceiveWords.swift" 'Fact(label: from, value: String(localized: "Another Aztec account only")),' "the Aztec address lost its rule on Receive (prd §1779, §1946)"
 # prd §1944: the Aztec account's own page is deleted; Receive holds its address and rule.
 ! grep -rq 'yourAccountShowsAztec' Casberi/Casberi || { echo "✗ the Aztec account's own page is back (prd §1944)"; exit 1; }
 # "How your accounts work" left Settings (owner, 2026-12-23): each private
 # account's open card in Move heads itself with its one line, and Tacit's
 # names what Tacit can read.
-for about in 'case .aztec: String(localized: "Private between Aztec accounts. Paying out shows address and amount, not sender.")' \
+for about in 'case .aztec: String(localized: "Private between Aztec accounts. Paying out shows address and amount. Without private ETH, it shows your account too.")' \
              "case .pools: String(localized: \"A relayer pays out: address and amount show, not sender.\")" \
              'case .railgun: String(localized: "Private between Railgun accounts. Paying out shows address and amount, not sender.")' \
              "case .tacit: String(localized: \"Tacit's servers read your TAC. Paying out shows address and amount, not sender.\")"; do

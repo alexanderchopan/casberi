@@ -373,9 +373,11 @@ enum ReceivePools {
             : [PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)?.name ?? ""]
     }
 
-    static var networks: String {
-        onHome ? String(localized: "Base, Ethereum, Robinhood")
-            : PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)?.name ?? ""
+    /// What a one-time address moves in, a line a network: USDC on Base and
+    /// Ethereum, USDG on Robinhood (`FreshTx.homeOrigins`).
+    static var takes: [ReceiveWords.Fact] {
+        onHome ? [.init(label: "Ethereum, Base", value: "ETH, USDC"), .init(label: "Robinhood", value: "ETH, USDG")]
+            : [.init(label: PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)?.name ?? "", value: "ETH")]
     }
 }
 
@@ -396,7 +398,7 @@ struct ReceiveWithoutAccount: View {
                     .foregroundStyle(DS.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, DS.Space.s2)
-                let facts = ReceiveWords.facts(.pools, networks: "", poolsNetworks: ReceivePools.networks, pools: .current)
+                let facts = ReceiveWords.facts(.pools, networks: "", poolsTakes: ReceivePools.takes, pools: .current)
                 // One deck, as Receive's: the place in Private's pocket (2026-12-17).
                 ReceivePocket {
                     ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
@@ -512,7 +514,7 @@ struct ReceiveTacitPlace: View {
             if let whole = TacitAccount.shared.reading?.tacitAddress, !DemoMode.isActive || TacitWalk.on {
                 requestRow(whole)
             }
-            ReceiveFactLine(label: String(localized: "Earns"), value: String(localized: "TAC, a share of Tacit's fees"),
+            ReceiveFactLine(label: String(localized: "Earns"), value: String(localized: "On TAC, a share of fees"),
                             ink: DS.textPrimary)
         }
         // The inline "Copied" is said, not only drawn (spec 2026-12-10 item 41).

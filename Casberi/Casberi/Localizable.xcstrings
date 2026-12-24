@@ -40769,6 +40769,34 @@
         }
       }
     },
+    "USDC on Base and USDG need ETH sent too" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "USDC en Base y USDG necesitan que también se envíe ETH"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Base の USDC と USDG には ETH も送る必要があります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Base의 USDC와 USDG에는 ETH도 함께 보내야 합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Base 上的 USDC 和 USDG 需要同时发送 ETH"
+          }
+        }
+      }
+    },
     "TAC · from Tacit" : {
       "localizations" : {
         "es" : {
@@ -78610,34 +78638,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Base"
-          }
-        }
-      }
-    },
-    "Base, Ethereum, Robinhood" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base, Ethereum, Robinhood"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Base、Ethereum、Robinhood"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base, Ethereum, Robinhood"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Base、Ethereum、Robinhood"
           }
         }
       }
@@ -127014,34 +127014,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "约一分钟"
-          }
-        }
-      }
-    },
-    "In about an hour" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En una hora aproximadamente"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "約1時間で"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "약 1시간 후"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "约一小时内"
           }
         }
       }
@@ -321693,30 +321665,30 @@
         }
       }
     },
-    "TAC, a share of Tacit's fees" : {
+    "On TAC, a share of fees" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "TAC, una parte de las comisiones de Tacit"
+            "value" : "Por el TAC, parte de las comisiones"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "TAC、Tacit の手数料の一部"
+            "value" : "TAC に手数料の一部"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "TAC, Tacit 수수료의 일부"
+            "value" : "TAC에 수수료의 일부"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "TAC，Tacit 手续费的一部分"
+            "value" : "TAC 可得部分手续费"
           }
         }
       }
@@ -325109,30 +325081,30 @@
         }
       }
     },
-    "Private between Aztec accounts. Paying out shows address and amount, not sender." : {
+    "Private between Aztec accounts. Paying out shows address and amount. Without private ETH, it shows your account too." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privado entre cuentas de Aztec. Al sacar se ven dirección e importe, no quién envía."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aztec 账户之间私密。转出时显示地址和金额，不显示发送人。"
+            "state" : "needs_review",
+            "value" : "Privado entre cuentas de Aztec. Al sacar se ven dirección e importe. Sin ETH privado, también se ve tu cuenta."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aztecアカウント間は非公開。外へ支払うとアドレスと金額は見え、送金者は見えません。"
+            "state" : "needs_review",
+            "value" : "Aztecアカウント間は非公開。外へ支払うとアドレスと金額が見えます。非公開のETHがないと、あなたのアカウントも見えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aztec 계정 간에는 비공개. 밖으로 지급하면 주소와 금액은 보이고 보낸 사람은 안 보입니다."
+            "state" : "needs_review",
+            "value" : "Aztec 계정 간에는 비공개. 밖으로 지급하면 주소와 금액이 보입니다. 비공개 ETH가 없으면 내 계정도 보입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aztec 账户之间私密。转出时显示地址和金额。没有私密 ETH 时，也会显示你的账户。"
           }
         }
       }

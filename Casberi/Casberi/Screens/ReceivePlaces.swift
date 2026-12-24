@@ -572,19 +572,19 @@ struct ReceivePlaces: View {
 
     private func facts(_ place: ReceiveWords.Place) -> [ReceiveWords.Fact] {
         ReceiveWords.facts(place, networks: networkNames,
-                           poolsNetworks: ReceivePools.networks, pools: .current,
+                           poolsTakes: ReceivePools.takes, pools: .current,
                            tacitNetwork: TacitAccount.shared.reading?.receiveNetwork,
                            poolsGasCovered: poolsGasCovered)
             // The head has just said it.
             .filter { $0.value != ReceiveWords.line(place) && !(place == .public && $0.value == networkNames) }
     }
 
-    /// Private ETH that can top a one-time address up for its gas
-    /// (`FreshReceive`): with some, the app pays it and the card says nothing.
+    /// Private ETH that can top a one-time address up for its gas on
+    /// Ethereum (`FreshReceive`), where alone the app pays it.
     private var poolsGasCovered: Bool {
         guard !DemoMode.isActive else { return false }
         let store = PrivateMoneyStore.shared
-        return [1, 8453, 4663].contains { (Decimal(string: store.spendable(chainId: $0)) ?? 0) >= Decimal(string: "0.001")! }
+        return (Decimal(string: store.spendable(chainId: FreshTx.homeChain)) ?? 0) >= Decimal(string: "0.001")!
     }
 
     /// "Base, Ethereum, Robinhood": where the public address is good (prd §1824).

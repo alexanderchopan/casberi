@@ -18,10 +18,11 @@ import Foundation
 /// number, never a guessed one. The demo reads nothing and shows the figures
 /// measured 2026-11-22.
 ///
-/// UNMEASURED, said here so it is not mistaken for measured: Railgun's
-/// "about an hour" is the screening wait Railgun shows for money shielded in
-/// (`OnItsWay.railgun`), assumed for a payment from another Railgun balance;
-/// Aztec's "about 20 seconds" is a send's own time on mainnet (24 s, measured
+/// Railgun says no Ready (2026-12-24): its hour is the screening of money
+/// moved in from a public account (the engine's `ShieldPending`), and this
+/// address takes only another Railgun balance's payment, never timed.
+///
+/// UNMEASURED, said here so it is not mistaken for measured: Aztec's "about 20 seconds" is a send's own time on mainnet (24 s, measured
 /// 2026-11-10, prd §1963), arrival also waits on your phone's next sync;
 /// Privacy Pools' "15 minutes to a few hours" is the user's range.
 enum ReceiveWords {
@@ -159,9 +160,11 @@ enum ReceiveWords {
     /// sent it" is why anyone uses these, and the first lines left it out.
     /// Privacy Pools has no account-to-account send here, so its line claims
     /// none; Tacit's keeps what its servers read and stays two lines.
+    /// Aztec's says when the sender does show (2026-12-24): with no private
+    /// ETH a payout is claimed from your public account.
     static func about(_ place: Place) -> String? {
         switch place {
-        case .aztec: String(localized: "Private between Aztec accounts. Paying out shows address and amount, not sender.")
+        case .aztec: String(localized: "Private between Aztec accounts. Paying out shows address and amount. Without private ETH, it shows your account too.")
         case .pools: String(localized: "A relayer pays out: address and amount show, not sender.")
         case .railgun: String(localized: "Private between Railgun accounts. Paying out shows address and amount, not sender.")
         case .tacit: String(localized: "Tacit's servers read your TAC. Paying out shows address and amount, not sender.")
@@ -177,9 +180,14 @@ enum ReceiveWords {
     /// **A LINE THAT SAYS NOTHING IS NOT DRAWN (user, 2026-12-07, of the
     /// board "Receive · refined": "i like it do it").** "Earns · Nothing"
     /// stood on five places; Earns stays where there is something. Privacy
-    /// Pools' Gas line stands only when `poolsGasCovered` is false: with
-    /// private ETH to pay it, the app tops the address up itself.
-    static func facts(_ place: Place, networks: String, poolsNetworks: String, pools: Pools,
+    /// Pools' Gas line is shorter by Ethereum when `poolsGasCovered`: with
+    /// private ETH to pay it, the app tops the address up itself there, and
+    /// only there (2026-12-24).
+    ///
+    /// `poolsTakes` is a line a network (`ReceivePools.takes`): "ETH, USDC,
+    /// USDG" on "Base, Ethereum, Robinhood" read as any of them on any, and
+    /// a dollar on the wrong one is never moved in.
+    static func facts(_ place: Place, networks: String, poolsTakes: [Fact], pools: Pools,
                       tacitNetwork: String? = nil, poolsGasCovered: Bool = false) -> [Fact] {
         // "Takes" here is what a place accepts; Move uses the word for time (MovePrivate), so its own key.
         let takes = String(localized: "Takes (accepts)", defaultValue: "Takes"), on = String(localized: "On"), from = String(localized: "From")
@@ -190,19 +198,17 @@ enum ReceiveWords {
                     Fact(label: on, value: networks),
                     Fact(label: ready, value: String(localized: "In seconds"))]
         case .pools:
-            var lines = [Fact(label: takes, value: "ETH, USDC, USDG")]
+            var lines = poolsTakes
             if let least = pools.leastWords { lines.append(Fact(label: String(localized: "At least"), value: least)) }
-            lines += [Fact(label: on, value: poolsNetworks),
-                      Fact(label: ready, value: String(localized: "15 min to a few hours")),
+            lines += [Fact(label: ready, value: String(localized: "15 min to a few hours")),
                       Fact(label: earns, value: pools.earnsWords)]
-            if !poolsGasCovered {
-                lines.append(Fact(label: String(localized: "Gas"), value: String(localized: "USDC and USDG need ETH sent too")))
-            }
+            lines.append(Fact(label: String(localized: "Gas"), value: poolsGasCovered
+                ? String(localized: "USDC on Base and USDG need ETH sent too")
+                : String(localized: "USDC and USDG need ETH sent too")))
             return lines
         case .railgun:
             return [Fact(label: takes, value: String(localized: "Ethereum tokens")),
-                    Fact(label: from, value: String(localized: "Another Railgun balance only")),
-                    Fact(label: ready, value: String(localized: "In about an hour"))]
+                    Fact(label: from, value: String(localized: "Another Railgun balance only"))]
         case .aztec:
             return [Fact(label: takes, value: "USDC, WETH"),  // On Aztec it is WETH (prd §1943).
                     Fact(label: from, value: String(localized: "Another Aztec account only")),

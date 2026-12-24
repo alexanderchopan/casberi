@@ -379,8 +379,13 @@ Make private and Bridge live inside those pages.
 - **Receive:** one page; every place with its name, the address's tail
   beside Copy, and its lines (2026-12-07). No QR code: it is a phone, an
   address is copied. A line that says nothing is not drawn ("Earns ·
-  Nothing" went); Privacy Pools' Gas line only shows when no private ETH
-  can top the address up. A tap opens a private card and a tap shuts it;
+  Nothing" went); Privacy Pools says what it takes a line a network
+  (2026-12-24: "Ethereum, Base · ETH, USDC", "Robinhood · ETH, USDG"; a
+  dollar on the wrong one is never moved in), and its Gas line always
+  stands: private ETH pays a token's gas on Ethereum alone. Railgun says no
+  Ready: its hour is for money moved in from a public account. Aztec's line
+  says a payout shows your account when no private ETH claims it, and
+  Tacit's Earns names what earns ("On TAC, a share of fees"). A tap opens a private card and a tap shuts it;
   Public, always open, copies its address wherever it is tapped.
   Tacit's three addresses stand under one Tacit head, a line and a Copy
   each, and the head carries none (2026-12-14). Under them, Request (2026-12-08): an
