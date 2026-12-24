@@ -788,18 +788,19 @@ What each says and holds:
   last found, and "Check backup" before that. Inside, Casberi says which, with the
   fix as your reply; then the co-signer and Export keys. Who signs is a line only
   when it is not this device. A key itself shows on its own covered screen.
-- **Privacy** says Tor's state, and holds Hide previews and Nodes.
+- **Privacy** says Tor's state, and holds Hide previews, Nodes and Who sees what,
+  a sheet over the chat.
 - **Data** says where your things live, "This iPhone" or "Syncs with iCloud", never
   a count, and holds iCloud sync, Export, Import and Delete, which asks what, says
   what goes and what stays, then asks once more.
-- **App** says the version, and holds the language, notifications, theme, support
-  and About. About has the two that are read and not set, Who sees what and
-  Licenses, each a sheet over the chat.
+- **App** says the version and build, and holds the language, notifications, theme,
+  support and Licenses, a sheet over the chat. There is no About step
+  (2026-12-23): it held two doors and the version the plate already says.
 
 What left it (owner, 2026-12-23: "as minimal as possible"): Your accounts, since
 Move lists every account and copies its address; "How your accounts work", now one
 line at the head of each open card in Move (what stays private inside, and that
-a payout to Ethereum shows its address and amount); Following and the Safes you sign for,
+a payout shows its address and amount, not who sent it); Following and the Safes you sign for,
 now under the +'s Wallets; Linked accounts, the +'s Linked; Hide balances, which a
 tap on the balance does. "Privacy and data" was tried as one line and split:
 it "sounds like we can't decide".

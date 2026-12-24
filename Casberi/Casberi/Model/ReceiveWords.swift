@@ -154,12 +154,17 @@ enum ReceiveWords {
     /// whoever claims it off the bridge, a one-time address or, without
     /// private ETH, your public account, which Send says before it goes
     /// (`finishLinksYou`).
+    ///
+    /// **ONE SHAPE ON ALL FOUR (owner, 2026-12-23, "Apply both").** "Not who
+    /// sent it" is why anyone uses these, and the first lines left it out.
+    /// Privacy Pools has no account-to-account send here, so its line claims
+    /// none; Tacit's keeps what its servers read and stays two lines.
     static func about(_ place: Place) -> String? {
         switch place {
-        case .aztec: String(localized: "Private between Aztec accounts. Sent to Ethereum, the address and amount are public.")
-        case .pools: String(localized: "A relayer pays, so your account doesn't appear. The address and amount do.")
-        case .railgun: String(localized: "Private between Railgun accounts. Sent to Ethereum, the address and amount are public.")
-        case .tacit: String(localized: "Private between Tacit accounts, but Tacit's servers can read your TAC. Sent to Ethereum, the address and amount are public.")
+        case .aztec: String(localized: "Private between Aztec accounts. Paid out, the address and amount show, not who sent it.")
+        case .pools: String(localized: "A relayer pays it out: the address and amount show, not who sent it.")
+        case .railgun: String(localized: "Private between Railgun accounts. Paid out, the address and amount show, not who sent it.")
+        case .tacit: String(localized: "Tacit's servers can read your TAC. Paid out, the address and amount show, not who sent it.")
         case .public, .tacitETH, .tacitDeposit, .starfish: nil
         }
     }

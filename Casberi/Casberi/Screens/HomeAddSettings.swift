@@ -12,7 +12,7 @@ enum SettingsAsk: Equatable {
     case security, exportKeys
     case privacy, nodes, node(Int)
     case data, export, delete, wipe(SettingsWipe)
-    case app, language, about
+    case app, language
 
     /// What Casberi says as it opens; nil where the rows need no question.
     @MainActor var question: String? {
@@ -26,7 +26,6 @@ enum SettingsAsk: Equatable {
         case .delete: String(localized: "What do you want to delete?")
         case .wipe(let wipe): wipe.warning
         case .language: String(localized: "Which language?")
-        case .about: SettingsAbout.version
         }
     }
 
@@ -46,7 +45,6 @@ enum SettingsAsk: Equatable {
         case .wipe(let wipe): wipe.word
         case .app: String(localized: "App")
         case .language: String(localized: "Language")
-        case .about: String(localized: "About")
         }
     }
 
@@ -56,7 +54,7 @@ enum SettingsAsk: Equatable {
         let all: [String: SettingsAsk] = [
             "you": .you, "name": .name, "security": .security, "exportKeys": .exportKeys, "privacy": .privacy,
             "nodes": .nodes, "node": .node(1), "data": .data, "export": .export, "delete": .delete,
-            "wipe": .wipe(.things), "app": .app, "language": .language, "about": .about,
+            "wipe": .wipe(.things), "app": .app, "language": .language,
         ]
         guard let one = all[raw] else { return nil }
         self = one
@@ -103,11 +101,12 @@ enum SettingsAbout {
     static var version: String {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
         let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
-        return String(localized: "Casberi \(v) (\(b))")
+        return "\(v) (\(b))"
     }
 }
 
-/// What About opens, over the thread and back to it.
+/// A page read and not set, over the thread and back to it: Who sees what
+/// under Privacy, Licenses under App.
 enum SettingsRead: String, Identifiable {
     case reach, licenses
     var id: String { rawValue }
@@ -194,16 +193,15 @@ struct SettingsStep: View {
             case .name: removeName
             // One view for both, so Export keys keeps what Security read.
             case .security, .exportKeys: security(ask == .security ? .security : .exportKeys)
-            case .privacy: SettingsPrivacy(go: go)
+            case .privacy: SettingsPrivacy(go: go, read: read)
             case .nodes: SettingsNodes(go: go)
             case .node(let key): usePublic(key)
             case .data: SettingsData(go: go, say: say)
             case .export: SettingsExport()
             case .delete: SettingsDelete(go: go)
             case .wipe(let wipe): SettingsWipeAsk(wipe: wipe, settle: settle, say: say)
-            case .app: SettingsApp(go: go)
+            case .app: SettingsApp(go: go, read: read)
             case .language: SettingsLanguage()
-            case .about: about
             }
         }
         .environment(\.rowPressGlows, true)
@@ -237,16 +235,9 @@ struct SettingsStep: View {
         }
     }
 
-    private var about: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SettingsLine(name: String(localized: "Who sees what")) { read(.reach) }
-            SettingsLine(name: String(localized: "Licenses"), says: Text(verbatim: "GPL 3")) { read(.licenses) }
-        }
-        .settingsPlate()
-    }
 }
 
-// MARK: - You
+// MARK: - You// MARK: - You
 
 /// Your name and photo: what Casberi greets you with as it opens.
 private struct SettingsYou: View {
@@ -295,6 +286,7 @@ private struct SettingsYou: View {
 
 private struct SettingsPrivacy: View {
     let go: (SettingsAsk, String) -> Void
+    let read: (SettingsRead) -> Void
     @AppStorage("privacy.hidePreviews") private var hidden = true
 
     var body: some View {
@@ -307,6 +299,7 @@ private struct SettingsPrivacy: View {
             SettingsLine(name: String(localized: "Nodes"), says: Text(verbatim: standing)) {
                 go(.nodes, SettingsAsk.nodes.words)
             }
+            SettingsLine(name: String(localized: "Who sees what")) { read(.reach) }
         }
         .settingsPlate()
         .task { OwnNodeModel.shared.load() }
@@ -573,6 +566,7 @@ private struct SettingsWipeAsk: View {
 
 private struct SettingsApp: View {
     let go: (SettingsAsk, String) -> Void
+    let read: (SettingsRead) -> Void
     @Environment(\.openURL) private var openURL
     @AppStorage(AskModel.enabledKey) private var appleIntelligence = false
     /// Mirrored: `Notifications.settings` is not observable.
@@ -634,7 +628,10 @@ private struct SettingsApp: View {
                     openURL(StoreVersion.storeURL)
                 }
             }
-            SettingsLine(name: String(localized: "About")) { go(.about, SettingsAsk.about.words) }
+            // About was a step holding two doors and the version the plate
+            // already says (owner, 2026-12-23): its doors stand where they
+            // belong, Who sees what under Privacy.
+            SettingsLine(name: String(localized: "Licenses"), says: Text(verbatim: "GPL 3")) { read(.licenses) }
         }
         .settingsPlate()
         .onAppear { newer = StoreVersion.cachedNewer() }

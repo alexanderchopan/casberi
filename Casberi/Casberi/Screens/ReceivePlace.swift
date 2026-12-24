@@ -41,7 +41,8 @@ extension ReceivePlace where Extra == EmptyView {
     }
 }
 
-/// The line at the head of an open card (`ReceiveWords.about`).
+/// The line at the head of an open card (`ReceiveWords.about`), in the card's
+/// grey: a note over the rows, not a heading (owner, 2026-12-23).
 struct ReceiveAbout: View {
     let place: ReceiveWords.Place
 
@@ -49,7 +50,7 @@ struct ReceiveAbout: View {
         if let words = ReceiveWords.about(place) {
             Text(verbatim: words)
                 .dsText(.label15)
-                .foregroundStyle(DS.textPrimary)
+                .foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, DS.Space.s2)

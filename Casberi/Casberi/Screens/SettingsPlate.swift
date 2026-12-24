@@ -109,7 +109,7 @@ struct SettingsPlate: View {
                 step(.data)
             }
             SettingsLine(name: SettingsAsk.app.words,
-                         says: Text(verbatim: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")) {
+                         says: Text(verbatim: SettingsAbout.version)) {
                 step(.app)
             }
             #if DEBUG || TESTS

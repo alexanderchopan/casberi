@@ -1522,10 +1522,10 @@ use "Casberi/Casberi/Model/ReceiveWords.swift" 'Fact(label: from, value: String(
 # "How your accounts work" left Settings (owner, 2026-12-23): each private
 # account's open card in Move heads itself with its one line, and Tacit's
 # names what Tacit can read.
-for about in 'case .aztec: String(localized: "Private between Aztec accounts. Sent to Ethereum, the address and amount are public.")' \
-             "case .pools: String(localized: \"A relayer pays, so your account doesn't appear. The address and amount do.\")" \
-             'case .railgun: String(localized: "Private between Railgun accounts. Sent to Ethereum, the address and amount are public.")' \
-             "case .tacit: String(localized: \"Private between Tacit accounts, but Tacit's servers can read your TAC. Sent to Ethereum, the address and amount are public.\")"; do
+for about in 'case .aztec: String(localized: "Private between Aztec accounts. Paid out, the address and amount show, not who sent it.")' \
+             "case .pools: String(localized: \"A relayer pays it out: the address and amount show, not who sent it.\")" \
+             'case .railgun: String(localized: "Private between Railgun accounts. Paid out, the address and amount show, not who sent it.")' \
+             "case .tacit: String(localized: \"Tacit's servers can read your TAC. Paid out, the address and amount show, not who sent it.\")"; do
     use "Casberi/Casberi/Model/ReceiveWords.swift" "$about" "an account's open card in Move no longer says what it keeps private: $about"
 done
 use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceivePlace(facts: facts(.aztec), about: .aztec)' "Aztec's card draws no line about it"
