@@ -971,11 +971,8 @@ struct HomePlusGlyph: View {
     @State private var big = false
 
     var body: some View {
-        Image(systemName: "plus")
-            .dsGlyph(.body)
-            .foregroundStyle(hinting ? DS.newInk : DS.textPrimary)
-            .scaleEffect(big ? 1.3 : 1)
-            .frame(width: Self.side, height: Self.side)
+        HomePlusFace(ink: hinting ? DS.newInk : DS.textPrimary)
+            .scaleEffect(big ? (ProfileStore.shared.avatar == nil ? 1.3 : 1.08) : 1)
             .contentShape(Rectangle())
             .task {
                 guard armed, shown < 2, !reduceMotion else { return }
@@ -990,5 +987,30 @@ struct HomePlusGlyph: View {
                 }
                 withAnimation(DS.Motion.standard) { hinting = false }
             }
+    }
+}
+
+/// **YOUR PHOTO, ONCE YOU HAVE ONE (owner, 2026-12-23: "'add' is basically 'my
+/// stuff' and move is 'my money'").** What the + opens is yours: people,
+/// wallets, notes and Settings. With no photo it is the +, never a stand-in.
+///
+/// **THE DISC IS MOVE'S, THE PHOTO SITS IN IT (owner, 2026-12-23: "the avatar
+/// needs to be the same size as the move button not larger").** Filled to the
+/// edge it measured the same and read larger, a bright circle beside a dark
+/// one; the glass's rim round it makes the two one size.
+struct HomePlusFace: View {
+    static let rim: CGFloat = DS.Space.s1
+    var ink: Color = DS.textPrimary
+
+    var body: some View {
+        if ProfileStore.shared.avatar != nil {
+            YouFace(size: HomePlusGlyph.side - Self.rim * 2)
+                .frame(width: HomePlusGlyph.side, height: HomePlusGlyph.side)
+        } else {
+            Image(systemName: "plus")
+                .dsGlyph(.body)
+                .foregroundStyle(ink)
+                .frame(width: HomePlusGlyph.side, height: HomePlusGlyph.side)
+        }
     }
 }

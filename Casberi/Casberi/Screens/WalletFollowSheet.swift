@@ -54,12 +54,19 @@ struct WalletFollowSheet: View {
     private var head: AnyView?
     /// The address followed and its name: the thread ends on it.
     private var added: ((String, String) -> Void)?
+    /// The Safes you sign for, under the wallets you follow.
+    private var safes: AnyView?
+    /// One you follow already, tapped: true once its page is opening.
+    private var opens: ((String) -> Bool)?
     init(landsOnClose: Bool = false) { self.landsOnClose = landsOnClose }
-    func inThread(_ head: AnyView, added: @escaping (String, String) -> Void) -> Self {
+    func inThread(_ head: AnyView, safes: AnyView? = nil, opens: ((String) -> Bool)? = nil,
+                  added: @escaping (String, String) -> Void) -> Self {
         var copy = self
         copy.embedded = true
         copy.head = head
         copy.added = added
+        copy.safes = safes
+        copy.opens = opens
         return copy
     }
 
@@ -138,7 +145,8 @@ struct WalletFollowSheet: View {
                 .padding(.bottom, DS.Space.s2)
         }
         // **YOURS STAND UNDER THE QUESTION (owner, 2026-12-22):** in the
-        // thread the wallets you follow come first; one tapped is the answer.
+        // thread the wallets you follow come first; one tapped opens, or
+        // answers "Which wallet?".
         let mine = added == nil ? [] : Array(wallet.followed.prefix(DSTrayFew.yours))
         let mineKeys = Set(mine.map { WalletFollowSuggest.key(AddressBook.key(for: $0.address)) })
         ForEach(mine) { one in
@@ -166,6 +174,7 @@ struct WalletFollowSheet: View {
                 footnote(Text(verbatim: connectNote))
             }
         }
+        if let safes { safes.padding(.horizontal, DS.Space.s4).padding(.top, DS.Space.s4) }
     }
 
     // MARK: - As you type
@@ -298,6 +307,7 @@ struct WalletFollowSheet: View {
 
     private func follow(_ target: WalletFollow.Target) {
         if let added, following.contains(WalletFollowSuggest.key(target.address)) {
+            if opens?(target.address) == true { return }
             added(target.address, target.label.isEmpty ? WalletStore.shortAddress(target.address) : target.label)
             return
         }

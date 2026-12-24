@@ -64,12 +64,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// Your own node per network (prd §1509 item 5, §1517).
     case nodes
 
-    // ── Settings' pages (money only, 2026-12-19) ────────────────────────────
-    /// Your accounts, Security, Privacy and App, each a line of Settings in
-    /// the + thread that opens its own page. Saving left for the + (owner,
-    /// 2026-12-23).
-    case settingsAccounts, settingsSecurity, settingsPrivacy, settingsApp
-
     // ── Holdings' doors ──────────────────────────────────────────────────────
     /// Lending, perps, liquidity, stakes and orders (prd §1107).
     case positions
@@ -104,9 +98,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// Spending's doors (prd §1480 item 5; Round-ups, §1523).
     static let spendingDoors: [WalletSection] = [.subscriptions, .places, .fees, .roundUps]
     /// Your account's doors (prd §1515): the recovery key's check.
-    static let yourAccountDoors: [WalletSection] = [.recoveryKey, .nodes, .settingsAccounts,
-                                                   .settingsSecurity, .settingsPrivacy,
-                                                   .settingsApp]
+    static let yourAccountDoors: [WalletSection] = [.recoveryKey, .nodes]
 
     /// The page a page was opened from, where its title goes back: nil for a
     /// tile.
@@ -183,10 +175,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .roundUps:        return String(localized: "Round-ups")
         case .recoveryKey:     return String(localized: "Recovery key")
         case .nodes:           return String(localized: "Nodes")
-        case .settingsAccounts: return String(localized: "Your accounts")
-        case .settingsSecurity: return String(localized: "Security")
-        case .settingsPrivacy: return String(localized: "Privacy")
-        case .settingsApp:     return String(localized: "App")
         }
     }
 
@@ -220,10 +208,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .roundUps:        return String(localized: "What your round-ups bought")
         case .recoveryKey:     return String(localized: "Whether your recovery key still works")
         case .nodes:           return String(localized: "Where your account reads each network")
-        case .settingsAccounts: return String(localized: "Your accounts and their addresses")
-        case .settingsSecurity: return String(localized: "Your keys and backup")
-        case .settingsPrivacy: return String(localized: "How you are seen")
-        case .settingsApp:     return String(localized: "Theme, language and support")
         }
     }
 
@@ -258,10 +242,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .roundUps:        return String(localized: "No round-ups")
         case .recoveryKey:     return String(localized: "Not checked yet")
         case .nodes:           return OwnNode.publicWord
-        case .settingsAccounts: return String(localized: "No accounts yet")
-        case .settingsSecurity: return String(localized: "No keys yet")
-        case .settingsPrivacy: return String(localized: "Nothing set yet")
-        case .settingsApp:     return String(localized: "Nothing to change")
         }
     }
 
@@ -311,14 +291,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Your recovery key, checked once a month with Face ID: no fee, nothing sent.")
         case .nodes:
             return String(localized: "Each network read from its public nodes through Tor, or from a node of your own.")
-        case .settingsAccounts:
-            return String(localized: "Make an account in Move and its addresses stand here.")
-        case .settingsSecurity:
-            return String(localized: "Make an account in Move and its keys and backup stand here.")
-        case .settingsPrivacy:
-            return String(localized: "Tor, your nodes and hidden balances are set here.")
-        case .settingsApp:
-            return String(localized: "The theme, the language and support are set here.")
         }
     }
 

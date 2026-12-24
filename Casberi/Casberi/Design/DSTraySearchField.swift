@@ -109,7 +109,9 @@ struct DSFindSeat: Equatable {
     let leading: CGFloat
     let side: CGFloat
     let lift: CGFloat
-    var field: CGFloat { leading + side + DS.Space.s2 }
+    /// A second button stands beside it: the way back a step.
+    var back = false
+    var field: CGFloat { leading + side + DS.Space.s2 + (back ? side + DS.Space.s2 : 0) }
     /// The field centred on the button.
     var fieldLift: CGFloat { max(0, lift - (Self.height - side) / 2) }
 }

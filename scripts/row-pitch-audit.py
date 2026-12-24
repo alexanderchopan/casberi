@@ -46,7 +46,7 @@ ALLOWED = {
     "Casberi/Casberi/Screens/ChatFace.swift": 1,
     # Thread bubbles (owner, mock C, 2026-12-20): a bubble is a tap target
     # of its own height, not a list row at the feed pitch.
-    "Casberi/Casberi/Screens/FeedScreen+SettingsBubbles.swift": 1,
+    "Casberi/Casberi/Screens/SettingsPlate.swift": 1,
     "Casberi/Casberi/Screens/CheckSheets.swift": 1,
     "Casberi/Casberi/Screens/FeedScreen+DaySections.swift": 1,
     "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift": 1,
@@ -64,7 +64,6 @@ ALLOWED = {
     "Casberi/Casberi/Screens/MoveSentence.swift": 13,
     "Casberi/Casberi/Screens/NoteSheetViews.swift": 1,
     "Casberi/Casberi/Screens/OwnNodePage.swift": 3,
-    "Casberi/Casberi/Screens/OwnNodeTray.swift": 3,
     "Casberi/Casberi/Screens/PrivateCostLine.swift": 1,
     "Casberi/Casberi/Screens/PurchaseStageView.swift": 1,
     "Casberi/Casberi/Screens/ReceivePlace.swift": 1,

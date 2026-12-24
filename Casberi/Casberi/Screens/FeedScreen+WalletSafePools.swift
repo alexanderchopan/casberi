@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// **SAFES YOU SIGN FOR, ON YOUR ACCOUNT'S PAGE (prd §1738, was the Safe
-/// pick's, §1614; named §1976).** Safe and Privacy Pools are no pick: the
-/// Wallet already shows their money. What only the Safe pick said stands on
-/// Account — "Safes you sign for" (who signs each) and "Without a signature"
+/// **SAFES YOU SIGN FOR, IN THE +'S WALLETS (owner, 2026-12-23; on your
+/// account's page since prd §1738; named §1976).** Safe and Privacy Pools are no pick: the
+/// Wallet already shows their money. What only the Safe pick said stands
+/// there — "Safes you sign for" (who signs each) and "Without a signature"
 /// (what can move each with nobody signing). How hidden a private balance is, is said
 /// where you send from it (`MovePrivate`).
 extension FeedScreen {
@@ -22,7 +22,7 @@ extension FeedScreen {
     /// A Safe's door: your account's keys, or the Safe's own app.
     func walletOpenSafe(_ safe: SafeRoster.Safe) {
         if safe.isYourAccount {
-            chrome.walletSection = .settingsSecurity
+            chrome.openYourAccount(at: SecurityAnchor.account.id)
         } else if let seg = safe.seg, let url = SafeBridge.webURL(seg: seg, safeAddress: safe.address) {
             openExternal(url)
         }
@@ -65,14 +65,15 @@ struct WalletUnsignedSection: View {
             // **SAFES YOU SIGN FOR (user, 2026-11-25: "re 'your safes' should
             // we call it 'external safes' or something i've always felt it is
             // kind of confusing").** Your account is the Safe line above;
-            // it is never drawn again here ("Safe · Yours" said it twice).
+            // it is never drawn here ("Safe · Yours" said it twice).
             // The Safes you hold a key to stand under their own words, each
             // by its name, and the last line sets this phone up to sign for
             // another (`SafeScreen`, whose door was the retired Safe tile,
             // prd §1975).
+            let others = roster.safes.filter { !$0.isYourAccount }
             VStack(alignment: .leading, spacing: 0) {
-                AccountSubhead(text: String(localized: "Safes you sign for"))
-                ForEach(roster.safes.filter { !$0.isYourAccount }) { safe in
+                if !others.isEmpty { AccountSubhead(text: String(localized: "Safes you sign for")) }
+                ForEach(others) { safe in
                     HStack(spacing: DS.Space.s2) {
                         ReceiveMark(image: "brand-safe", side: DS.Face.row)
                         AccountLine(label: safe.name,

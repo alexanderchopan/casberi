@@ -17,6 +17,9 @@ enum AccountDetail: String, Identifiable {
 
 struct AccountDetailSheet: View {
     let detail: AccountDetail
+    /// Over the + thread a library opens in this sheet, never on the page
+    /// under it.
+    var openLibrary: ((String) -> Void)? = nil
     @Environment(\.modelContext) private var modelContext
     @Environment(BridgeStore.self) private var store
     /// The person's iCloud-sync choice. Off by default — things stay on this
@@ -107,18 +110,18 @@ struct AccountDetailSheet: View {
             if detail == .licenses { libraries = Licenses.libraries(Licenses.sections()) }
             thingCount = (try? modelContext.fetchCount(FetchDescriptor<Thing>())) ?? 0
             guard detail == .data else { return }
-            exportURL = buildExport()
-            addressExportURL = buildAddressBookExport()
+            exportURL = Self.buildExport(modelContext)
+            addressExportURL = Self.buildAddressBookExport()
             addressCount = AddressBook.shared.exportPayload().count
-            accessCount = store.bridges.filter {
-                Self.credentialBacked.contains($0.id) && $0.status == .connected
-            }.count
+            accessCount = Self.accessCount(store)
             reach = NetworkReceiptsInsight.compose(rows: NetworkLedger.shared.receiptRows())
         }
         // The export's other half — the file comes back in whole (dedupe by id).
         .fileImporter(isPresented: $importing,
                       allowedContentTypes: [.json]) { result in
-            if case .success(let url) = result { Task { await importThings(from: url) } }
+            if case .success(let url) = result {
+                Task { importResult = await Self.importThings(from: url, context: modelContext) }
+            }
         }
         // Two wipes, two verbs (user ruling 2026-07-13): THINGS is your data;
         // ACCESS is the credentials Casberi holds. Each confirm states exactly
@@ -126,28 +129,23 @@ struct AccountDetailSheet: View {
         // quietly left every token behind while claiming everything.
         .confirmationDialog("Delete your things?",
                             isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete \(thingCount) things", role: .destructive) { deleteEverything() }
+            Button("Delete \(thingCount) things", role: .destructive) {
+                Self.deleteEverything(modelContext) { deleteResult = $0 }
+            }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Your things, voice recordings, and photo — \(DS.device) and iCloud. Your app connections and keys stay. No undo.")
         }
         .confirmationDialog("Delete this phone's signing key?",
                             isPresented: $confirmDeleteSigner, titleVisibility: .visible) {
-            Button("Delete the key", role: .destructive) {
-                SignerKey.delete()
-                // Both of this phone's Safe keys (prd §913): the verb says
-                // "signing key" and the Enclave one is a signing key too.
-                SafeEnclaveKey.delete()
-                AddressBook.shared.forgetPhoneKeys(signer: nil, enclaveExists: false)
-                deleteResult = String(localized: "The signing key is gone.")
-            }
+            Button("Delete the key", role: .destructive) { deleteResult = Self.deleteSigner() }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("There is no copy and no recovery phrase — this key exists only here. Have another owner swap this address out of the Safe first, or the Safe is one signature short. No undo.")
         }
         .confirmationDialog("Delete Casberi's access?",
                             isPresented: $confirmDeleteAccess, titleVisibility: .visible) {
-            Button("Delete all access", role: .destructive) { deleteAccess() }
+            Button("Delete all access", role: .destructive) { deleteResult = Self.deleteAccess(store) }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Every token, key, and mail password held here — connected apps stop syncing and paired clients disconnect. Your things stay.\n\nPhotos and Calendar access is the system's; revoke those in \(DS.settingsAppName). No undo.")
@@ -394,6 +392,7 @@ struct AccountDetailSheet: View {
                                   opens: false) {
                             // As the reach door leaves (prd §967): a sheet
                             // closes first, a page stacks the library on it.
+                            if let openLibrary { openLibrary(name); return }
                             if !inPane { dismiss() }
                             route.push(.license(name))
                         }
@@ -521,27 +520,7 @@ struct AccountDetailSheet: View {
                       isOn: Binding(get: { icloudSync }, set: {
                           icloudSync = $0
                           DSHaptic.tap()
-                          // The address book rides this same consent (it
-                          // mirrors through the key-value store, not the model
-                          // container, so nothing else starts it). Flipping the
-                          // toggle on exchanges immediately rather than waiting
-                          // for the next edit to trigger a push.
-                          // Turning it back on retires the guard's notice: it
-                          // can only ever describe a live situation (prd §607).
-                          if $0 { SharedStore.syncDisabledByGuard = false }
-                          if $0 {
-                              AddressBookSync.shared.syncNow()
-                              // The Addresses ledger and saved contacts ride it too (prd §916).
-                              ContactLinksStore.shared.syncNow()
-                              ContactBook.shared.syncNow()
-                              ContactsRemoved.shared.syncNow()
-                              // The WATCH list rides it too (prd §372) — before
-                              // that, turning sync on carried your names to a
-                              // second device and not the wallets behind them.
-                              WalletStoreSync.shared.syncNow()
-                              // The Notes room's folder list (prd §980).
-                              NoteFolderStore.shared.syncNow()
-                          }
+                          Self.syncTurned($0)
                       }))
             // The guard turned it off; say so where the toggle is, until they
             // act on it (prd §607). Above the error line because it explains
@@ -743,7 +722,7 @@ struct AccountDetailSheet: View {
     // MARK: - Controls
 
     /// Everything as one JSON file — the person's things are the person's.
-    private func buildExport() -> URL? {
+    static func buildExport(_ modelContext: ModelContext) -> URL? {
         let things = (try? modelContext.fetch(FetchDescriptor<Thing>(
             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)]
         ))) ?? []
@@ -802,7 +781,7 @@ struct AccountDetailSheet: View {
     /// all somebody wants to move is the names they typed.
     ///
     /// Nil on an empty book: nothing to hand over, so nothing offers to.
-    private func buildAddressBookExport() -> URL? {
+    static func buildAddressBookExport() -> URL? {
         let payload = AddressBook.shared.exportPayload()
         guard !payload.isEmpty else { return nil }
         let iso = ISO8601DateFormatter()
@@ -820,7 +799,8 @@ struct AccountDetailSheet: View {
 
     /// Reads a Casberi export back in. Things already present (same id) stay
     /// untouched; everything else lands as it was.
-    private func importThings(from url: URL) async {
+    /// Returns what came back, to be said where it was asked.
+    @MainActor static func importThings(from url: URL, context modelContext: ModelContext) async -> String {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         // EITHER key makes it ours (2026-08-29). The tray hands over the whole
@@ -832,8 +812,7 @@ struct AccountDetailSheet: View {
         guard let data = await SecurityScopedFileReader.readData(at: url),
               let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               root["things"] != nil || root["addressBook"] != nil else {
-            importResult = "That file isn't a Casberi export."
-            return
+            return String(localized: "That file isn't a Casberi export.")
         }
         let items = root["things"] as? [[String: Any]] ?? []
         // Names first — they're cheap, and a restore that lands the
@@ -890,7 +869,7 @@ struct AccountDetailSheet: View {
         let thingLine = added.isEmpty
             ? (names > 0 ? nil : "Nothing new — everything in that file is already here.")
             : String(localized: "\(added.count) thing came back.")
-        importResult = [thingLine, nameLine].compactMap { $0 }.joined(separator: " ")
+        return [thingLine, nameLine].compactMap { $0 }.joined(separator: " ")
     }
 
     /// The export files are a copy of the corpus: they never outlive the
@@ -901,8 +880,9 @@ struct AccountDetailSheet: View {
         }
     }
 
-    private func deleteEverything() {
-        Self.removeExports()
+    /// `say`: the outcome, once iCloud has answered too.
+    @MainActor static func deleteEverything(_ modelContext: ModelContext, say: @escaping @MainActor (String) -> Void) {
+        removeExports()
         let things = (try? modelContext.fetch(FetchDescriptor<Thing>())) ?? []
         for thing in things { modelContext.delete(thing) }
         modelContext.saveHonestly()
@@ -930,9 +910,9 @@ struct AccountDetailSheet: View {
             db.delete(withRecordZoneID: zone) { _, error in
                 Task { @MainActor in
                     if let error, (error as? CKError)?.code != .zoneNotFound {
-                        deleteResult = "Deleted here. The iCloud copy couldn't be cleared — check your connection and try again."
+                        say(String(localized: "Deleted here. The iCloud copy couldn't be cleared — check your connection and try again."))
                     } else {
-                        deleteResult = "Things deleted — \(DS.device) and iCloud. Your connections and keys stayed."
+                        say(String(localized: "Things deleted — \(DS.device) and iCloud. Your connections and keys stayed."))
                         // A remembered sync error/success now describes a
                         // corpus that no longer exists — clear it with the
                         // zone rather than let it read as current.
@@ -941,7 +921,7 @@ struct AccountDetailSheet: View {
                 }
             }
         } else {
-            deleteResult = "Things deleted from \(DS.device). Your connections and keys stayed."
+            say(String(localized: "Things deleted from \(DS.device). Your connections and keys stayed."))
         }
         DSHaptic.success()
     }
@@ -953,19 +933,52 @@ struct AccountDetailSheet: View {
     /// longer has. Things stay untouched.
     /// The seats a credential powers — what `deleteAccess` unregisters, and
     /// what its row counts (prd §1611).
+    static func accessCount(_ store: BridgeStore) -> Int {
+        store.bridges.filter { credentialBacked.contains($0.id) && $0.status == .connected }.count
+    }
+
+    /// iCloud sync flipped, here or in the + thread. The address book rides
+    /// this same consent (it mirrors through the key-value store, not the
+    /// model container, so nothing else starts it): turned on, it exchanges
+    /// at once rather than at the next edit. On also retires the guard's
+    /// notice, which only ever describes a live situation (prd §607).
+    static func syncTurned(_ on: Bool) {
+        guard on else { return }
+        SharedStore.syncDisabledByGuard = false
+        AddressBookSync.shared.syncNow()
+        // The Addresses ledger and saved contacts ride it too (prd §916).
+        ContactLinksStore.shared.syncNow()
+        ContactBook.shared.syncNow()
+        ContactsRemoved.shared.syncNow()
+        // The WATCH list rides it too (prd §372): without it, sync carried
+        // your names to a second device and not the wallets behind them.
+        WalletStoreSync.shared.syncNow()
+        // The Notes room's folder list (prd §980).
+        NoteFolderStore.shared.syncNow()
+    }
+
+    /// Both of this phone's Safe keys (prd §913): the verb says "signing
+    /// key", and the Enclave one is a signing key too.
+    static func deleteSigner() -> String {
+        SignerKey.delete()
+        SafeEnclaveKey.delete()
+        AddressBook.shared.forgetPhoneKeys(signer: nil, enclaveExists: false)
+        return String(localized: "The signing key is gone.")
+    }
+
     private static let credentialBacked = Set(
         TokenBridge.allCases.map(\.bridgeID)
         + ["steam", "twitch", "gmail", "icloudmail"]
     )
 
-    private func deleteAccess() {
+    @MainActor static func deleteAccess(_ store: BridgeStore) -> String {
         TokenVault.deleteAll()
         TokenBridge.allCases.forEach { $0.onRemove() }   // drop any cached non-thing state too
-        store.bridges.removeAll { Self.credentialBacked.contains($0.id) }
+        store.bridges.removeAll { credentialBacked.contains($0.id) }
         HandOffState.refresh(connected: Set(
             store.bridges.filter { $0.status == .connected }
                 .map { $0.name.lowercased() }))
         DSHaptic.success()
-        deleteResult = "Access removed — every token and key. Your things stayed."
+        return String(localized: "Access removed — every token and key. Your things stayed.")
     }
 }

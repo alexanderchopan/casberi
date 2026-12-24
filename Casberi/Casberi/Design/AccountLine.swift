@@ -211,27 +211,6 @@ struct AccountPlate<Content: View>: View {
     }
 }
 
-/// **ONE GROUP, ONE BUBBLE (owner, 2026-12-10: a page is not a wall of
-/// stacked grey cards).** Your accounts' groups (Private, Public, Safes you
-/// sign for, Following) each stand on a short plate of their own, under a
-/// name and door that stand on the page; `AccountPlate`'s fill, bleed and
-/// corner, with no section name: the group's subhead leads it.
-struct AccountBubble<Content: View>: View {
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            content()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, AccountPlate<EmptyView>.bleed)
-        .padding(.top, DS.Space.s1)
-        .padding(.bottom, DS.Space.s3)
-        .background(SectionPanel.fill, in: DSBubble.told())
-        .padding(.horizontal, -AccountPlate<EmptyView>.bleed)
-    }
-}
-
 /// **A SWITCH IS TWO WORDS ON ONE TRACK (prd §1937, §1944):** Off | On,
 /// Dark | Light, Wallet | Activity; the lit one is the setting. A tap on the
 /// other word asks. Move's $ | token switch in a setting's place.
@@ -292,74 +271,4 @@ struct AccountOnOff: View {
         AccountSwitch(words: (String(localized: "Off"), String(localized: "On")), second: on,
                       disabled: disabled, pick: pick)
     }
-}
-
-/// **AN ACCOUNT OF YOURS, ON ACCOUNT (prd §1947).** Its name, the one line
-/// under it that says where it is ("On Base, Ethereum and Robinhood"), and
-/// the copy glyph at the end, which copies its address and turns to a tick
-/// for a moment (§867). The name and line take no tap: the glyph is the one
-/// act, and "How your accounts work" over the accounts is the door.
-struct AccountCopyRow: View {
-    let name: String
-    /// Its networks; nil where the name is the network (owner, 2026-12-16).
-    var line: String? = nil
-    /// Aztec's whole line wears its ink (prd §1779).
-    var ink: Color = DS.textPrimary
-    /// **ITS RECEIVE MARK (design pass D34, owner, 2026-12-10):** Receive
-    /// and the guide name each account with its mark, so Account does too,
-    /// beside the name, the line under the name. Nil draws none.
-    var mark: String? = nil
-    /// Nil draws no glyph: an address not read yet is never a dead copy (§83).
-    var copy: (() -> Void)?
-
-    @State private var copied = false
-
-    var body: some View {
-        HStack(spacing: DS.Space.s2) {
-            // The mark leads the row at the list's size, centred on the name
-            // and its line, as every list's does (cohesion pass,
-            // 2026-12-22): it stood 22pt beside the name alone.
-            if let mark { ReceiveMark(image: mark, side: DS.Face.row).padding(.trailing, DS.Space.s1) }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: name)
-                    .dsText(.body20)
-                    .foregroundStyle(ink)
-                    .lineLimit(1)
-                if let line {
-                    Text(verbatim: line)
-                        .dsText(.label15)
-                        .foregroundStyle(ink == DS.textPrimary ? DS.textSecondary : ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            if let copy {
-                Button {
-                    copy()
-                    DSHaptic.tap()
-                    withAnimation(DS.Motion.standard) { copied = true }
-                    Task {
-                        try? await Task.sleep(for: .milliseconds(1200))
-                        withAnimation(DS.Motion.standard) { copied = false }
-                    }
-                } label: {
-                    Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                        .dsGlyph(.body, weight: .regular)
-                        .foregroundStyle(copied ? DS.confirm : ink == DS.textPrimary ? DS.pickInk : ink)
-                        .contentTransition(.symbolEffect(.replace))
-                        .frame(width: DS.Hit.min, height: DS.Hit.min, alignment: .trailing)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressSpring())
-                .accessibilityLabel(Text("Copy the \(name) address"))
-            }
-        }
-        .padding(.vertical, DS.Space.s1)
-    }
-}
-
-/// "On Base, Ethereum and Robinhood": said through `NetworkList` (D32).
-enum AccountNetworks {
-    static func on(_ names: [String]) -> String { NetworkList.on(names) }
 }

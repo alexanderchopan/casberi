@@ -12,20 +12,16 @@ import SwiftUI
 /// the Safe's owners — never remembered, because each network keeps its own.
 /// Sign and Revoke are not drawn until they work (§83).
 struct MoveSecurity: View {
-    /// Which of Settings' pages this draws (money only, 2026-12-19): each
-    /// bubble opens one plate. The account's reads run whichever it is.
-    /// `coSigner` is the co-signer's field alone, standing in the + thread
-    /// (owner, 2026-12-22: "embed same thing that account has").
-    enum Part { case accounts, security, coSigner }
+    /// What of your keys this draws: Security and Export keys, two steps of
+    /// Settings in the + thread (owner, 2026-12-23), and `coSigner`, the
+    /// co-signer's field alone (owner, 2026-12-22: "embed same thing that
+    /// account has"). The account's reads run whichever it is, and Security
+    /// and Export keys are one view, so the second keeps what the first read.
+    enum Part { case security, exportKeys, coSigner }
     var part: Part = .security
     let account: String
-    /// Your accounts' Public lines past the Safe: the Safes you hold a key to
-    /// (prd §1937). Drawn by the Wallet, which reads them.
-    var publicLines: AnyView? = nil
-    /// Following, under Your accounts (prd §1947): the line the Wallet draws.
-    var following: AnyView? = nil
-    /// Your accounts' Private lines: Privacy Pools, Railgun, Aztec (prd §1947).
-    var privateLines: AnyView? = nil
+    /// Export keys, asked for from Security's row.
+    var openExport: (() -> Void)? = nil
     /// The co-signer added on every network asked: the + thread ends on it.
     var added: ((String) -> Void)? = nil
     @Environment(ShellChrome.self) private var chrome
@@ -69,12 +65,8 @@ struct MoveSecurity: View {
     /// Each network's step while the switch walks them.
     @State private var coSignerSteps: [Int: CoSignerStep] = [:]
     @State private var coSignerWalking = false
-    /// How your accounts work (prd §1948).
-    @State private var guideOpen = false
-    /// Export keys, the list of what each account hands over.
-    @State private var exportOpen = false
     /// Whether there is a private root to export Railgun's words from, read
-    /// once as the tray opens (a Keychain read is never a body's, §628).
+    /// once as the list opens (a Keychain read is never a body's, §628).
     @State private var exportHasRoot = false
     /// Whether private money is on this phone alone (prd §1562), read in a
     /// task: the Keychain and the store, never in a body.
@@ -82,38 +74,25 @@ struct MoveSecurity: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.openURL) private var openURL
 
-    /// **TWO SECTIONS, SEVEN ROWS, NO LINES (prd §1496, user: "the two
-    /// sections … is better b/c spend limit and round ups are different type
-    /// than the key stuff"; "perhaps those things don't need subtext either").**
-    /// Keys and Spending are the Feed's section names (`SectionPanelName`,
-    /// `heading24`, the glyph in its column); every row is a name and ONE
-    /// trailing word — a fact in grey, the verb in the pick's ink where there
-    /// is something to do, a state in amber where something is missing. The
-    /// lines that read as technical (key indexes, "a new key with every
-    /// send", the network list on every row) are gone; the networks are one
-    /// row, said once.
+    /// **THE BACKUP IS SAID, THE REST IS ROWS (owner, 2026-12-23, of the
+    /// board "Settings, embedded").** Casberi says whether the account is
+    /// backed up, with the fix as your reply where there is one; under it a
+    /// plate of the two things you can do, the co-signer and Export keys.
+    /// Who signs is a row only when it is not this device: "This iPhone" on
+    /// every phone said nothing.
     var body: some View {
-        // **A PLATE A PART (prd §1947, amending §1937):** Your accounts, or
-        // Security: who signs and how it is reached.
-        VStack(alignment: .leading, spacing: DS.Space.s4) {
-            if part == .accounts { accountsPlate }
+        VStack(alignment: .leading, spacing: DS.Space.s3) {
             if part == .coSigner { coSignerAlone }
+            if part == .exportKeys { exportList }
             if part == .security {
-            // No name on the plate: the page's bar already says it (2026-12-22).
-            AccountBubble {
-            row(title: String(localized: "Signs from"), value: deviceValue,
-                verb: canMoveHere ? (ThisDevice.use, moveHere) : nil)
-            // **ONE BACKUP ROW (prd §1803, user: "One 'Backup' row replaces
-            // 'Recovery keys' and 'Private balance'").** Add where there is
-            // no recovery key yet, "iCloud Keychain" when everything is
-            // saved, "Not backed up" in amber where iCloud is off or private
-            // money sits on this phone alone, with the fix beside or under it.
-            // iCloud Keychain off: the fix is the line's own verb, never a
-            // second line under it (prd §1944).
-            row(title: Self.backupTitle, value: backupValue.text, tone: backupValue.tone,
-                verb: backupOff ? (String(localized: "Turn on"), {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                }) : backupVerb)
+            backupSaid
+            VStack(alignment: .leading, spacing: 0) {
+                if !signsHere {
+                    row(title: String(localized: "Signs from"), value: deviceValue,
+                        verb: canMoveHere ? (ThisDevice.use, moveHere) : nil)
+                    .settingsLine()
+                }
+                Group {
             if coSignerSwitchable {
                 coSignerSwitchRow
             } else {
@@ -126,16 +105,18 @@ struct MoveSecurity: View {
                     } else { addOutside() } })
                 })
             }
-            // Aztec's co-signer rule is said where it applies, in Move, not
-            // under the row (prd §1937, user: "the cosigner section looks busy").
-            if addingOutside { outsideField }
-            // Named for what it is: the way out to another wallet (prd §1803).
-            // It opens Export keys, every account and what leaves with it
-            // (2026-12-08); a Safe key already out is the fact beside it.
-            AccountLine(label: String(localized: "Export"), value: exportedKey.map(YourAccount.short),
-                        end: .opens, action: { openExport() })
-            // Tor is Privacy's (money only, 2026-12-19).
+                }
+                .settingsLine()
+                // Aztec's co-signer rule is said where it applies, in Move, not
+                // under the row (prd §1937, user: "the cosigner section looks busy").
+                if addingOutside { outsideField.padding(.horizontal, HomeWidgetShape.side) }
+                // The way out to another wallet: every account and what leaves
+                // with it (2026-12-08); a Safe key already out is the fact beside it.
+                AccountLine(label: String(localized: "Export keys"), value: exportedKey.map(YourAccount.short),
+                            end: .opens, action: { openExport?() })
+                    .settingsLine()
             }
+            .settingsPlate()
             }
             // Said once, under the keys, only on a device that cannot open
             // them (§1442n item 3; user: "the user will have created their
@@ -146,7 +127,7 @@ struct MoveSecurity: View {
                 Text("\(names(elsewhere)) \(elsewhere.count == 1 ? "opens" : "open") from the device this account was created on.")
                     .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, DS.Space.s2)
+                    .padding(.horizontal, HomeWidgetShape.side)
             }
         }
         // The co-signer switch's tray (prd §1570); a walk continues if it is
@@ -154,21 +135,8 @@ struct MoveSecurity: View {
         .sheet(isPresented: Binding(get: { coSignerTray != nil }, set: { shown in
             if !shown { coSignerTray = nil; if !coSignerWalking { coSignerSteps = [:] } }
         })) { coSignerTraySheet.padSheet() }
-        .sheet(isPresented: $guideOpen) { AccountsGuideTray().padSheet() }
-        .sheet(isPresented: $exportOpen) {
-            ExportKeysTray(safe: exportSafeLine,
-                           railgun: exportHasRoot ? { export(.railgun) } : nil,
-                           aztec: AztecAccountStore.shared.isShown && AztecProver.isAvailable ? { export(.aztec) } : nil,
-                           fresh: DemoMode.isActive ? [] : FreshExport.funded(FreshReceive.shared.entries) + FreshExit.exportable,
-                           openFresh: { entry in
-                               Task { @MainActor in
-                                   if let key = await FreshExport.reveal(entry) { FreshExport.present(entry, key: key) }
-                               }
-                           })
-                .padSheet()
-        }
-        // Settings' Security bubble says what this page last found, and only
-        // what it found (`SettingsBackup`).
+        // Settings' Security line says what this last found, and only what it
+        // found (`SettingsBackup`).
         .onChange(of: backupVerdict, initial: true) { _, verdict in
             if let verdict { SettingsBackup.shared.remember(verdict, account: account) }
         }
@@ -179,6 +147,9 @@ struct MoveSecurity: View {
         // revision): a first send creates the account and moves its key.
         .task(id: "\(account)·\(chrome.roomRevision)") { await readUntilAnswered() }
         .task(id: PrivateMoneyStore.shared.notes.map(\.id)) { readPrivateBackup() }
+        .task(id: part == .exportKeys) {
+            if part == .exportKeys { exportHasRoot = PrivateRootKey.currentID != nil }
+        }
         // Tor connecting late reads what failed again, unasked (prd §1549).
         .onChange(of: TorStatus.shared.state) { _, now in
             if case .ready = now, !unread.isEmpty, !reading { Task { await read(unread) } }
@@ -191,9 +162,6 @@ struct MoveSecurity: View {
                 addingOutside = true
                 outsideText = draft
             }
-            // `-accountsGuide YES|safe|pools|railgun|aztec`: How your accounts
-            // work raised at mount, that account open (`AccountsGuideTray`).
-            if UserDefaults.standard.string(forKey: "accountsGuide") != nil { guideOpen = true }
             // `-exportKeyPreview intro|shown`: the export page raised at mount,
             // `shown` with a key created here and put on no network — the
             // page's look, never a key that opens anything.
@@ -203,7 +171,7 @@ struct MoveSecurity: View {
                 UserDefaults.standard.removeObject(forKey: "exportKeyPreview")
                 try? await Task.sleep(for: .seconds(1.5))
                 NSLog("exportKey: preview %@", preview)
-                if preview == "list" { openExport(); return }
+                if preview == "list" { openExport?(); return }
                 let nets = Op.networks.filter(YourAccountExport.eligible)
                 var stage = MoveExportKey.Stage.intro
                 var which = MoveExportKey.Which.safe
@@ -238,6 +206,48 @@ struct MoveSecurity: View {
     }
 
     static var backupTitle: String { String(localized: "Backup") }
+
+    /// **BACKED UP, OR WHAT TO DO ABOUT IT (prd §1803, §1944).** One line for
+    /// the recovery key and private money together: "iCloud Keychain" once
+    /// both are saved; else what is missing in amber, its fix your reply:
+    /// Turn on for iCloud, Add or Finish for the recovery key, Back up for
+    /// private money on this phone alone.
+    @ViewBuilder private var backupSaid: some View {
+        VStack(alignment: .trailing, spacing: DS.Space.s3) {
+            HomeAddTold(words: backupWords)
+            if working == nil {
+                if backupOff {
+                    DSAskButton(word: String(localized: "Turn on iCloud")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                } else if !unread.isEmpty, !reading {
+                    DSAskButton(word: String(localized: "Try again")) { _ = Task { _ = await read(unread) } }
+                } else if let backupVerb {
+                    DSAskButton(word: backupVerb.0 == String(localized: "Add") ? String(localized: "Back up") : backupVerb.0,
+                                action: backupVerb.1)
+                }
+            }
+        }
+        .animation(DS.Motion.standard, value: backupValue.text)
+    }
+
+    private var backupWords: Text {
+        if let working, working.row == Self.backupTitle { return Text(verbatim: working.label) }
+        if !unread.isEmpty, !reading { return Text("Couldn't read \(names(unread))") }
+        if unsettled != nil { return Text("Reading…") }
+        guard backupVerdict != true else { return Text("Backed up in iCloud Keychain") }
+        let value = backupValue.text
+        // A state of its own keeps its words: a network it is missing from,
+        // an Aztec key that is not here.
+        if let value, !backupOff, privateBackup != .deviceOnly, value != String(localized: "Not set up") {
+            return Text(verbatim: value).foregroundStyle(DS.attentionInk)
+        }
+        return Text("Your account \(Text("isn't backed up").fontWeight(.medium).foregroundStyle(DS.attentionInk))")
+    }
+
+    /// This device signs, the plain case, which needs no row.
+    private var signsHere: Bool { unsettled != nil || deviceValue == ThisDevice.title }
+
     static var exportTitle: String { String(localized: "Move to another wallet") }
     static let savingGlyph = "banknote"
 
@@ -286,62 +296,6 @@ struct MoveSecurity: View {
     /// bare key (who can spend FROM you) and not Your account's shield.
     static let keysGlyph = "person.badge.key"
     static let connectionGlyph = "globe"
-
-    /// **YOUR ACCOUNTS (prd §1947, user: "the user will want to know what
-    /// their accounts are", "they will also want to know and copy their
-    /// addresses").** How your accounts work first (its own tray, prd
-    /// §1948); then Public, the Safe and the Safes you
-    /// hold a key to; Private, each private account; Following, the
-    /// read-only accounts. Each account its name, where it is, and its copy.
-    ///
-    /// **NOT ONE WALL (owner, 2026-12-10):** the name and its door stand on
-    /// the page, and each group is its own short bubble (`AccountBubble`),
-    /// `DSBubble.gap` between them.
-    @ViewBuilder private var accountsPlate: some View {
-        VStack(alignment: .leading, spacing: DSBubble.gap) {
-            VStack(alignment: .leading, spacing: 0) {
-                AccountLine(label: String(localized: "How your accounts work"), end: .opens,
-                            action: { guideOpen = true })
-            }
-            // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
-            if let privateLines {
-                AccountBubble {
-                    AccountSubhead(text: String(localized: "Private"))
-                    privateLines
-                }
-            }
-            AccountBubble {
-                AccountSubhead(text: String(localized: "Public"))
-                if unread.isEmpty || reading {
-                    // Its copy glyph stands on the demo too, as the private
-                    // places' do: the demo says it acts later (2026-12-05 walk).
-                    AccountCopyRow(name: "Safe", line: NetworkList.on(Self.publicNetworks), mark: "brand-safe", copy: {
-                        if YourAccountDemo.isDemo(account) { chrome.flash(YourAccountDemo.actsLater); return }
-                        DSPasteboard.copy(account)
-                        chrome.flash(String(localized: "Address copied"), tone: .success)
-                    })
-                } else {
-                    // A network that did not answer says so, with its fix (prd §1548).
-                    row(title: "Safe", value: networksValue, tone: DS.attentionInk, short: networksShort,
-                        verb: (String(localized: "Try again"), { _ = Task { _ = await read() } }))
-                }
-            }
-            // Safes you sign for: its own subhead, its own bubble.
-            if let publicLines { AccountBubble { publicLines } }
-            if let following {
-                AccountBubble {
-                    AccountSubhead(text: String(localized: "Following"))
-                    following
-                }
-            }
-        }
-    }
-
-    /// The public networks the Safe is good on, A–Z (user, 2026-11-13).
-    static var publicNetworks: [String] {
-        Op.networks.filter { !$0.isTest }.map(\.name)
-            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-    }
 
     /// A row (prd §1496): its name, then the fact in grey and, where there is
     /// something to do, the verb in the pick's ink — both when a fact stands
@@ -978,30 +932,6 @@ struct MoveSecurity: View {
         return (who, DS.textSecondary)
     }
 
-    /// The networks the account is on, said once (§1496); the ones that did
-    /// not answer, by name, in their place (§1549).
-    private var networksValue: String {
-        if !unread.isEmpty {
-            return reading ? String(localized: "Reading…") : String(localized: "Couldn't read \(names(unread))")
-        }
-        if standings.isEmpty { return String(localized: "Reading…") }
-        // **EVERY NETWORK THE ACCOUNT IS GOOD ON, A–Z (user, 2026-11-13:
-        // "Networks needs to say Aztec, Base, Ethereum, Robinhood").** The
-        // row listed only where a first transaction had landed, so a new
-        // account read "Aztec" alone under an address good on three more.
-        // **ON MONEY'S PUBLIC, THE PUBLIC NETWORKS (prd §1937):** Aztec is
-        // Private's own line now, so this one names where the public address
-        // is good.
-        let all = Op.networks.filter { !$0.isTest }.map(\.name)
-        return all.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }.joined(separator: ", ")
-    }
-
-    private var networksShort: String? {
-        if !unread.isEmpty { return unread.count > 1 && !reading ? String(localized: "Couldn't read \(unread.count) networks") : nil }
-        // The names are the fact: they shrink to fit, never fold to a count.
-        return nil
-    }
-
     private var outsideVerb: String? {
         guard unsettled == nil else { return nil }
         if outsideOwner == nil { return String(localized: "Add") }
@@ -1160,9 +1090,16 @@ struct MoveSecurity: View {
         return (String(localized: "Private key"), .opens, { export(.safe) })
     }
 
-    private func openExport() {
-        exportHasRoot = PrivateRootKey.currentID != nil
-        exportOpen = true
+    private var exportList: some View {
+        ExportKeysList(safe: exportSafeLine,
+                       railgun: exportHasRoot ? { export(.railgun) } : nil,
+                       aztec: AztecAccountStore.shared.isShown && AztecProver.isAvailable ? { export(.aztec) } : nil,
+                       fresh: DemoMode.isActive ? [] : FreshExport.funded(FreshReceive.shared.entries) + FreshExit.exportable,
+                       openFresh: { entry in
+                           Task { @MainActor in
+                               if let key = await FreshExport.reveal(entry) { FreshExport.present(entry, key: key) }
+                           }
+                       })
     }
 
     private func export(_ which: MoveExportKey.Which) {

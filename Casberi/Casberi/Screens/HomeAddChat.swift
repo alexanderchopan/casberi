@@ -140,9 +140,15 @@ struct HomeAdding {
     /// The page of an app already linked.
     let openApp: @MainActor (String) -> Void
     let id = UUID()
-    /// The row it opens at, its question already asked: Settings or Savings,
-    /// from a door elsewhere. Nil opens the list.
+    /// The row it opens at, its question already asked: Settings, Savings or
+    /// Wallets, from a door elsewhere. Nil opens the list.
     var at: HomeAddItem? = nil
+    /// With `at` Settings, the step of it a door named: Security.
+    var asks: SettingsAsk? = nil
+    /// A Safe you sign for, opened, and this phone set up to sign for
+    /// another: Wallets lists them (owner, 2026-12-23, as Your accounts left).
+    var openSafe: @MainActor (SafeRoster.Safe) -> Void = { _ in }
+    var signForAnother: @MainActor () -> Void = {}
     /// You came back to it from a page it opened: it stands at once, where
     /// from a door it rises.
     var standing = false
@@ -223,13 +229,14 @@ struct HomeAddChat: View {
         case contact, follow
         case link, linking(app: String), wallet(app: String), simplefin
         case subscription, price(SubscriptionAddTray.Pick)
-        case watch, savings, goal, goalBy(Double), roundUps, coSigner, tacit, note, settings
+        case watch, savings, goal, goalBy(Double), roundUps, coSigner, tacit, note
+        case settings, setting(SettingsAsk)
         case done(HomeAddFace?, Text)
 
         /// Casberi speaks on under its own question: the same side, no air.
         var speaks: Bool {
             switch self {
-            case .done, .note, .menu, .settings: true
+            case .done, .note, .menu, .settings, .setting: true
             default: false
             }
         }
@@ -267,9 +274,11 @@ struct HomeAddChat: View {
     @State private var notes: [Thing] = []
     /// The site an account is made on, raised over the thread: Tacit's, SimpleFIN's.
     @State private var site: Site?
-    private enum Site: String, Identifiable { case tacit, simplefin; var id: String { rawValue } }
+    private enum Site: Hashable, Identifiable { case tacit, simplefin, read(SettingsRead); var id: Self { self } }
     /// A Setup Token on its way to SimpleFIN.
     @State private var claiming = false
+    /// A node's address being asked which network it is.
+    @State private var asksNode = false
     /// The page of the thing just added, which its bubble opens.
     @State private var lands: (@MainActor () -> Void)?
     @State private var ground = false
@@ -292,8 +301,15 @@ struct HomeAddChat: View {
         // Opened at a row, it never shows the list first.
         guard let at = adding.at else { return }
         _item = State(initialValue: at)
-        _stage = State(initialValue: at == .savings ? .savings : .settings)
-        _lines = State(initialValue: Self.opening(at) + [Line(words: at.ask)])
+        var stage: Stage = at == .savings ? .savings : at == .follow ? .follow : .settings
+        var lines = Self.opening(at) + [Line(words: at.ask)]
+        if at == .settings, let asks = adding.asks {
+            lines.append(Line(words: asks.words, answers: .settings))
+            if let question = asks.question { lines.append(Line(words: question)) }
+            stage = .setting(asks)
+        }
+        _stage = State(initialValue: stage)
+        _lines = State(initialValue: lines)
         _ground = State(initialValue: adding.standing)
         _up = State(initialValue: adding.standing)
     }
@@ -318,9 +334,9 @@ struct HomeAddChat: View {
     private var seat: DSFindSeat {
         let plus = chrome.homePlusFrame
         let side = HomePlusGlyph.side
-        guard box.maxY > 0, plus.width > 0 else { return DSFindSeat(leading: DS.Space.s4, side: side, lift: DS.Space.s2) }
+        guard box.maxY > 0, plus.width > 0 else { return DSFindSeat(leading: DS.Space.s4, side: side, lift: DS.Space.s2, back: stage != .menu) }
         return DSFindSeat(leading: (plus.minX - box.minX) / scale, side: side,
-                          lift: max(DS.Space.s2, (box.maxY - plus.maxY) / scale))
+                          lift: max(DS.Space.s2, (box.maxY - plus.maxY) / scale), back: stage != .menu)
     }
 
     var body: some View {
@@ -400,6 +416,12 @@ struct HomeAddChat: View {
             }
             guard let pick = HomeAddItem(rawValue: named) else { return }
             choose(pick)
+            // `-homeAddSetting security`: with `settings`, that step of it.
+            if pick == .settings, let raw = UserDefaults.standard.string(forKey: "homeAddSetting"),
+               let step = SettingsAsk(named: raw) {
+                try? await Task.sleep(for: .milliseconds(900))
+                setting(step, step.words)
+            }
             // `-homeAddLinkSample Coinbase`: with `link`, that app picked and,
             // under its page, linked, as a key taken would.
             guard pick == .link, let app = UserDefaults.standard.string(forKey: "homeAddLinkSample") else { return }
@@ -466,7 +488,7 @@ struct HomeAddChat: View {
     // MARK: The foot
 
     private var foot: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: DS.Space.s2) {
             Button {
                 // **A SECOND TAP ON THE + IS NOT A CLOSE (owner, 2026-12-22:
                 // "the plus button not always firing").** The ✕ stands where
@@ -485,6 +507,26 @@ struct HomeAddChat: View {
             }
             .buttonStyle(PressSpring())
             .accessibilityLabel(Text("Close"))
+            // **BACK, ON EVERY STEP (owner, 2026-12-23: "what is needed on all
+            // these settings and quick launch plus menu sections is back
+            // button").** The swipe and a tap on your own bubble did it, and
+            // nothing on the screen said so. The ✕ keeps the +'s seat.
+            if stage != .menu {
+                Button {
+                    DSHaptic.selection()
+                    stepBack()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .dsGlyph(.body)
+                        .foregroundStyle(DS.textPrimary)
+                        .frame(width: seat.side, height: seat.side)
+                        .dsGlass(cornerRadius: seat.side / 2, tint: PlaceTabBar.lens)
+                        .dsTapTarget(Circle())
+                }
+                .buttonStyle(PressSpring())
+                .accessibilityLabel(Text("Back"))
+                .transition(.opacity)
+            }
             Spacer(minLength: 0)
         }
         .padding(.leading, seat.leading)
@@ -693,7 +735,13 @@ struct HomeAddChat: View {
             case .contact:
                 ContactsPage(query: "").inThread(said, added: contactKept)
             case .follow, .wallet:
-                WalletFollowSheet().inThread(said) { address, name in
+                WalletFollowSheet().inThread(said, safes: stage == .follow ? AnyView(safes) : nil, opens: { address in
+                    // One you follow opens (owner, 2026-12-23); Which wallet?
+                    // still takes it as the answer.
+                    guard stage == .follow else { return false }
+                    close { chrome.landOnAccount(address) }
+                    return true
+                }) { address, name in
                     answer(name)
                     finish(.wallet(address), Text("Following \(HomeThread.figure(name))"),
                            said: String(localized: "Following \(name)"), page: .wallet(address))
@@ -745,8 +793,17 @@ struct HomeAddChat: View {
         // Every page swipes right to the one it came from.
         .simultaneousGesture(DragGesture(minimumDistance: 30, coordinateSpace: .global).onEnded { drag in
             guard !chrome.sidewaysFrame.contains(drag.startLocation) else { return }
-            if drag.translation.width > 90, abs(drag.translation.height) < 60 { restart() }
+            if drag.translation.width > 90, abs(drag.translation.height) < 60 { stepBack() }
         })
+    }
+
+    /// The Safes you hold a key to, and the way to sign for one more. Only
+    /// with an account, whose key signs.
+    @ViewBuilder private var safes: some View {
+        if YourAccountDemo.shownAddress != nil {
+            WalletUnsignedSection(part: .lines, onOpenSafe: { safe in close { adding.openSafe(safe) } },
+                                  onSignForAnother: { close { adding.signForAnother() } })
+        }
     }
 
     /// A conversation with nothing to search: the bubbles, what you can
@@ -783,6 +840,8 @@ struct HomeAddChat: View {
                 if let url = URL(string: SimpleFINShape.createURL) {
                     DSWebSheet(url: url) { self.site = nil }
                 }
+            case .read(let page):
+                SettingsReadSheet(page: page).presentationDragIndicator(.visible)
             }
         }
     }
@@ -808,19 +867,21 @@ struct HomeAddChat: View {
         // questions and replies").** A reply sits a step under its question,
         // and the next question two steps under that, as Messages parts turns.
         AnyView(VStack(alignment: .leading, spacing: DS.Space.s3) {
-            ForEach(lines) { line in
+            ForEach(Array(lines.enumerated()), id: \.element.id) { i, line in
                 if let at = line.answers, !settled {
-                    // Your pick flew here from its place on the menu.
-                    reply(line.words, flies: at == .menu ? item : nil) { back(to: at) }
+                    // Your pick flew here from its place on the menu. Two of
+                    // yours together stand close, with no question between.
+                    reply(line.words, flies: at == .menu && i == 0 ? item : nil) { back(to: at, from: line.id) }
                         .accessibilityHint(Text("Choose something else"))
-                        .padding(.bottom, DS.Space.s3)
+                        .padding(.bottom, lines.dropFirst(i + 1).first?.answers == nil ? DS.Space.s3 : 0)
                 } else if line.answers != nil {
                     bubble(line.words)
                         .padding(.leading, DS.Space.s8)
                         .padding(.bottom, DS.Space.s3)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 } else if line.asksBackup {
-                    backupAsk(line.words).transition(arrives)
+                    // Security says it itself once you are there.
+                    if stage == .settings { backupAsk(line.words).transition(arrives) }
                 } else {
                     told(line.words).transition(arrives)
                 }
@@ -848,7 +909,9 @@ struct HomeAddChat: View {
 
     @ViewBuilder private var choices: some View {
         switch stage {
-        case .settings: SettingsPlate { leave(to: $0) }
+        case .settings: settingsPlate
+        case .setting(let step):
+            SettingsStep(ask: step, go: { setting($0, $1) }, settle: settle, say: say, read: { site = .read($0) })
         case .savings: savingsAsk
         case .goal: goalAsk
         case .goalBy(let sum): goalBy(sum)
@@ -1009,9 +1072,20 @@ struct HomeAddChat: View {
         stage = .menu
     }
 
+    /// The page before this one, a step at a time; the list, once a thing is
+    /// added, since what was done is not unsaid.
+    private func stepBack() {
+        if case .done = stage { restart(); return }
+        guard let last = lines.last(where: { $0.answers != nil }),
+              let at = last.answers else { restart(); return }
+        back(to: at, from: last.id)
+    }
+
     /// Back to the question an answer was given to, that answer unsaid.
-    private func back(to at: Stage) {
-        guard at != .menu, let index = lines.firstIndex(where: { $0.answers == at }) else { restart(); return }
+    /// `from`: the answer tapped, where one question was answered twice.
+    private func back(to at: Stage, from line: UUID? = nil) {
+        guard at != .menu, let index = lines.firstIndex(where: { line == nil ? $0.answers == at : $0.id == line })
+        else { restart(); return }
         lines.removeSubrange(index...)
         typed = ""
         asking += 1
@@ -1034,8 +1108,16 @@ struct HomeAddChat: View {
         case .goal: Field(placeholder: String(localized: "Amount"), keyboard: .decimalPad)
         case .note: Field(placeholder: String(localized: "Note"), capitals: .sentences, long: true)
         case .simplefin where !claiming: Field(placeholder: String(localized: "Setup Token"))
+        case .setting(.name): Field(placeholder: String(localized: "Name"), capitals: .words)
+        case .setting(.node(let key)):
+            Field(placeholder: OwnNodeLine.all.first { $0.id == key }?.prompt ?? OwnNode.fieldPrompt, keyboard: .URL)
         default: nil
         }
+    }
+
+    private var takesPaste: Bool {
+        if case .setting(.node) = stage { return true }
+        return stage == .simplefin
     }
 
     private var ready: Bool { !typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -1058,8 +1140,9 @@ struct HomeAddChat: View {
                     .focused($focused)
             }
             .padding(.vertical, DS.Space.s3)
-            // A token is copied, never typed: one tap pastes it and links.
-            if !ready, stage == .simplefin, UIPasteboard.general.hasStrings {
+            // A token or a node's address is copied, never typed: one tap
+            // pastes it and sends it.
+            if !ready, takesPaste, UIPasteboard.general.hasStrings {
                 PasteButton(payloadType: String.self) { strings in
                     if let token = strings.first { typed = token; send() }
                 }
@@ -1106,6 +1189,14 @@ struct HomeAddChat: View {
             keepNote(words)
         case .simplefin:
             claim(words)
+            return
+        case .setting(.name):
+            guard let name = ProfileStore.preparedName(words) else { return }
+            ProfileStore.shared.name = name
+            settle(name, String(localized: "Hello, \(name)"), .you)
+            return
+        case .setting(.node(let key)):
+            askNode(key, words)
             return
         default: break
         }
@@ -1227,33 +1318,74 @@ struct HomeAddChat: View {
     private func backupAsk(_ words: String) -> some View {
         VStack(alignment: .trailing, spacing: DS.Space.s3) {
             told(words, Text("Your account \(Text("isn't backed up").fontWeight(.medium).foregroundStyle(DS.attentionInk))"))
-            DSAskButton(word: String(localized: "Back up")) { leave(to: .page(.settingsSecurity)) }
+            DSAskButton(word: String(localized: "Back up")) { setting(.security, SettingsAsk.security.words) }
         }
         .padding(.bottom, DS.Space.s3)
     }
 
-    /// **A SETTING OPENS ITS PAGE, AND BACK IS HERE.** The page goes up under
-    /// the thread, which then leaves in one cut: put away into the + first,
-    /// Home showed between the two.
-    private func leave(to door: SettingsPlate.Door) {
-        guard !leaving else { return }
-        switch door {
-        case .page(let section):
-            leaving = true
-            chrome.openSettingsPage(section)
-        case .data:
-            chrome.backToSettings = true
-            route.push(.settingsPage(.data))
-            // The iPad raises it over the thread, which stays under it.
-            guard route.sheet == nil else { chrome.backToSettings = false; return }
-            leaving = true
-            chrome.dropAdding()
-        case .createAccount:
-            close { chrome.moveTray = true }
+    private var settingsPlate: some View {
         #if DEBUG || TESTS
-        case .tests:
-            close { PhoneTestsWindow.show(in: chrome) }
+        SettingsPlate(go: { setting($0, $1) }, createAccount: { close { chrome.moveTray = true } },
+                      tests: { close { PhoneTestsWindow.show(in: chrome) } })
+        #else
+        SettingsPlate(go: { setting($0, $1) }, createAccount: { close { chrome.moveTray = true } })
         #endif
+    }
+
+    /// **A SETTING IS THE NEXT STEP, NEVER A PAGE (owner, 2026-12-23: "they
+    /// need to be embedded not some separate world of a page you go to").**
+    /// The row you tapped is your bubble; its question, where it has one,
+    /// comes under it, and what it holds stands in place.
+    private func setting(_ step: SettingsAsk, _ words: String) {
+        answer(words)
+        // Export keys stays on Security's own reading: no beat, which would
+        // take the plate away and read every network again.
+        if let question = step.question {
+            ask(question, .setting(step), beat: step != .exportKeys)
+        } else {
+            stand(at: .setting(step))
+        }
+    }
+
+    /// A step with nothing to ask.
+    private func stand(at next: Stage) {
+        typed = ""
+        focused = false
+        asking += 1
+        waiting = false
+        stage = next
+    }
+
+    /// Answered: your words, what came of them, and the step it belongs to.
+    private func settle(_ words: String, _ said: String, _ step: SettingsAsk) {
+        answer(words)
+        lines.append(Line(words: said))
+        stand(at: .setting(step))
+    }
+
+    /// A result that lands while you stand somewhere in Settings.
+    private func say(_ words: String) {
+        guard item == .settings else { return }
+        withAnimation(DS.Motion.standard) { lines.append(Line(words: words)) }
+    }
+
+    /// Your node, asked for its network before it is used (prd §1509): the
+    /// answer is a line, and one that fails leaves the question standing.
+    private func askNode(_ key: Int, _ words: String) {
+        guard !asksNode, let line = OwnNodeLine.all.first(where: { $0.id == key }) else { return }
+        let model = OwnNodeModel.shared
+        answer(OwnNodeLine.host(words))
+        typed = ""
+        asksNode = true
+        model.verdicts[key] = nil
+        model.typed[key] = words
+        Task { @MainActor in
+            await line.check()
+            asksNode = false
+            guard stage == .setting(.node(key)), let verdict = model.verdicts[key] else { return }
+            let said = line.said(verdict)
+            lines.append(Line(words: said.text))
+            if said.ok { stand(at: .setting(.nodes)) } else { model.typed[key] = nil; focused = true }
         }
     }
 
@@ -1384,7 +1516,7 @@ struct HomeAddChat: View {
         let coSigner = YourAccountFacts.coSigners.first
         if coSigner == nil, !DemoMode.isActive {
             DSAskButton(word: String(localized: "Add a co-signer")) {
-                close { chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id) }
+                choose(.coSigner)
             }
         } else {
             DSAskButton(word: String(localized: "Connect")) {
@@ -1470,15 +1602,7 @@ struct HomeAddChat: View {
 
     /// `inked`: the same words, some in an ink of their own.
     private func told(_ words: String, _ inked: Text? = nil) -> some View {
-        (inked ?? Text(verbatim: words))
-            .dsText(.body20)
-            .foregroundStyle(DS.newsInk)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.quiet, in: DSBubble.says())
-            .padding(.trailing, DS.Space.s8)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HomeAddTold(words: inked ?? Text(verbatim: words))
     }
 
     /// `flies`: the menu's choice this bubble is. The one on the menu and the
@@ -1541,6 +1665,50 @@ struct HomeAddChat: View {
             .precision(.fractionLength(amount == amount.rounded() ? 0 : 2)))
     }
 
+}
+
+/// Casberi's line, for a step that says one of its own.
+struct HomeAddTold: View {
+    let words: Text
+
+    var body: some View {
+        words
+            .dsText(.body20)
+            .foregroundStyle(DS.newsInk)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, DSThreadBubble.padH)
+            .padding(.vertical, DSThreadBubble.padV)
+            .background(DSBubble.quiet, in: DSBubble.says())
+            .padding(.trailing, DS.Space.s8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A reply you can tap, for a step that offers one of its own.
+struct HomeAddReply: View {
+    let words: String
+    var ink: Color = DS.textPrimary
+    let act: () -> Void
+
+    var body: some View {
+        Button {
+            DSHaptic.selection()
+            act()
+        } label: {
+            Text(verbatim: words)
+                .dsText(.body20)
+                .foregroundStyle(ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, DSThreadBubble.padH)
+                .padding(.vertical, DSThreadBubble.padV)
+                .background(DSBubble.lifted, in: DSBubble.says(yours: true))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressSpring())
+        .padding(.leading, DS.Space.s8)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+    }
 }
 
 /// An answer lands in its turn under the question.
@@ -1691,4 +1859,9 @@ struct HomeAddPage<Fields: View>: View {
             .padding(.bottom, seat?.lift ?? 0)
         }
     }
+}
+
+/// Tacit's own site, where an account is made and its links are paid.
+enum TacitSite {
+    static let url = URL(string: "https://tacit.finance")!
 }

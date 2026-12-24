@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// **EXPORT KEYS (2026-12-08): every account of yours and what leaves with
-/// it.** Security's Export line opens this; a line opens the one page that
+/// it.** Security's Export keys line asks for this, the next step of the +
+/// thread (owner, 2026-12-23; a tray until then); a line opens the one page that
 /// reveals that account's key (`MoveExportKey`). Backup brings the accounts
 /// back inside Casberi through iCloud Keychain; this is the other thing, a
 /// key held by the person that works without Casberi or Apple.
@@ -17,7 +18,7 @@ import SwiftUI
 ///   its way out is a send.
 /// - **Tacit** nothing kept: it opens with the co-signer's signature each
 ///   time, in Casberi or anywhere else.
-struct ExportKeysTray: View {
+struct ExportKeysList: View {
     /// The Safe's line, as Security reads the chain: what it says, what its
     /// end does, and the tap (nil for a fact).
     let safe: (value: String?, end: AccountLineEnd, action: (() -> Void)?)
@@ -32,40 +33,45 @@ struct ExportKeysTray: View {
     var body: some View { secretBody.modifier(ShowsSecret()) }
 
     @ViewBuilder private var secretBody: some View {
-        DSTray(title: String(localized: "Export keys"), height: 560, detents: [.height(560), .large]) {
-            VStack(alignment: .leading, spacing: 0) {
-                // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
-                if Self.hasPrivate {
-                    AccountSubhead(text: String(localized: "Private"))
-                    // A–Z, as Receive and Account list them (design pass D39).
+        VStack(alignment: .leading, spacing: DS.Space.s3) {
+            // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08),** A–Z, as
+            // Receive lists them (design pass D39).
+            if Self.hasPrivate {
+                VStack(alignment: .leading, spacing: 0) {
                     if let aztec {
                         AccountLine(label: "Aztec", value: String(localized: "3 keys"), end: .opens, action: aztec)
+                            .settingsLine()
                     }
                     if PrivateMove.freshAvailable {
                         AccountLine(label: "Privacy Pools", value: String(localized: "In Casberi only"))
+                            .settingsLine()
                     }
                     if RailgunPocket.available, PrivateMove.freshAvailable {
                         AccountLine(label: "Railgun",
                                     value: railgun == nil ? String(localized: "None") : String(localized: "24 words"),
                                     end: railgun == nil ? .states : .opens, action: railgun)
+                            .settingsLine()
                     }
                     if TacitAccount.shared.shownInHoldings {
                         AccountLine(label: "Tacit", value: String(localized: "Opens with your co-signer"),
                                     short: String(localized: "Co-signer"))
+                            .settingsLine()
                     }
                 }
-                AccountSubhead(text: String(localized: "Public"))
+                .settingsPlate()
+            }
+            VStack(alignment: .leading, spacing: 0) {
                 AccountLine(label: "Safe", value: safe.value, end: safe.end, action: safe.action)
+                    .settingsLine()
                 ForEach(fresh) { entry in
                     AccountLine(label: "\(FreshExport.networkName(entry.network)) \(AddressTail.short(entry.address))",
                                 value: String(localized: "Private key"), end: .opens, action: { openFresh(entry) })
+                        .settingsLine()
                 }
-                DSFootnote("Each one moves that money on its own, without Face ID.")
-                    .padding(.top, DS.Space.s3)
             }
-            // A tray's lines stand in the column the guide's plates keep
-            // their words in (design pass D39, as D38 sets the guide's head).
-            .padding(.horizontal, AccountPlate<EmptyView>.bleed)
+            .settingsPlate()
+            DSFootnote("Each one moves that money on its own, without Face ID.")
+                .padding(.horizontal, HomeWidgetShape.side)
         }
     }
 

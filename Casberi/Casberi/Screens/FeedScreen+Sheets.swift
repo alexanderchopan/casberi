@@ -43,8 +43,6 @@ extension FeedScreen {
         /// One place's charges, from its Places row (2026-12-07).
         case spendingPlace(String)
         case walletTokens
-        /// Where each network is read from (prd §1517, a tray since §1803).
-        case ownNodes
         /// Gas on Aztec, and Add gas (prd §1761).
         case aztecGas
         /// One thing on its way, its steps (prd §1779).
@@ -84,7 +82,6 @@ extension FeedScreen {
             case .walletFollow: "walletFollow"
             case .spendingPlace(let name): "spendingPlace:\(name)"
             case .walletTokens: "walletTokens"
-            case .ownNodes: "ownNodes"
             case .aztecGas: "aztecGas"
             case .onItsWay(let item): "onItsWay:\(item.id)"
             case .claimLink(let id): "claimLink:\(id)"
@@ -272,8 +269,6 @@ extension FeedScreen {
             StatementPlaceTray(name: name)
         case .watchToken:
             WatchTokenSheet(held: walletHeldTokens)
-        case .ownNodes:
-            OwnNodeTray()
         case .aztecGas:
             AztecGasTray()
         case .claimLink(let id):
@@ -424,13 +419,15 @@ extension FeedScreen {
     /// What the + opens on: its choices, what you hold, and the way to an app's page.
     var homeAdding: HomeAdding { homeAdding(at: nil) }
 
-    /// `at`: the row it opens on, its question asked. `standing`: back from
-    /// a page it opened, so it does not rise again.
-    func homeAdding(at: HomeAddItem?, standing: Bool = false) -> HomeAdding {
+    /// `at`: the row it opens on, its question asked, and `asks` the step of
+    /// Settings a door named. `standing`: the room is changing under it, so
+    /// it is there at once.
+    func homeAdding(at: HomeAddItem?, asks: SettingsAsk? = nil, standing: Bool = false) -> HomeAdding {
         HomeAdding(items: homeAddable, held: walletHeldTokens, openApp: { name in
             if name == "Contacts" { route.push(.contacts("")); return }
             guard let bridge = bridges.bridges.first(where: { $0.name == name && $0.status != .paused }) else { return }
             route.pushBridge(BridgeRouter.destination(forID: bridge.id))
-        }, at: at, standing: standing)
+        }, at: at, asks: asks,
+           openSafe: { walletOpenSafe($0) }, signForAnother: { route.pushBridge(.safe) }, standing: standing)
     }
 }

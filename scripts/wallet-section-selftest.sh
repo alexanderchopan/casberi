@@ -99,9 +99,8 @@ check(WalletSection.spendingDoors == [.subscriptions, .places, .fees, .roundUps]
 check(WalletSection.placesLabel(alone: false) == "Places"
       && WalletSection.placesLabel(alone: true) == "Places",
       "Statement's places are Places, beside Subscriptions or alone")
-check(WalletSection.yourAccountDoors == [.recoveryKey, .nodes, .settingsAccounts, .settingsSecurity,
-                                         .settingsPrivacy, .settingsApp],
-      "Settings' doors are the recovery key, Nodes and one page a line (prd §1515, money only)")
+check(WalletSection.yourAccountDoors == [.recoveryKey, .nodes],
+      "Settings is steps in the + thread; only the recovery check and Nodes have a page (2026-12-23)")
 // A page goes back to the page it opened from (prd §1480 item 9).
 for s in WalletSection.order { check(s.parent == nil && s.isTile, "\(s.rawValue) is a tile with no parent") }
 for s in WalletSection.homeDoors { check(s.parent == .home, "\(s.rawValue) goes back to Home") }
@@ -718,8 +717,11 @@ perl -0ne 'print $1 if /(func walletHomeDoors\(upcoming.*?)\n    \/\/ MARK: - Ho
 [[ -s "$work/WalletHome.bare" ]] || fail "drift: Home's doors and cards could not be read — the Following check proves nothing"
 deny WalletHome "walletDoor(.following, figure:" \
   "Home has a Following door again beside the switch's Following (prd §1536)"
-grep -q -- 'AccountLine(label: String(localized: "Other accounts, read-only"),' Casberi/Casberi/Screens/FeedScreen+WalletSecurity.swift \
-  || fail "drift: Your accounts no longer lists the accounts you follow (prd §1807, under Your accounts since §1947)"
+grep -q -- 'guard stage == .follow else { return false }' Casberi/Casberi/Screens/HomeAddChat.swift \
+  && grep -q -- 'close { chrome.landOnAccount(address) }' Casberi/Casberi/Screens/HomeAddChat.swift \
+  || fail "drift: a wallet you follow no longer opens from the +'s Wallets, the one list of them (2026-12-23)"
+grep -q -- 'String(localized: "Stop following"), id: "stop"' Casberi/Casberi/Screens/FeedScreen+Followed.swift \
+  || fail "drift: a followed wallet's page lost Stop following (2026-12-23)"
 # The switch: three words, Following lit for any wallet you follow, its lit
 # word a way back (a second tap on Following leaves one wallet for all).
 guard WalletWhose.swift "case yours, following, everything" \

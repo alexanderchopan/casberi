@@ -141,6 +141,29 @@ enum ReceiveWords {
         }
     }
 
+    /// **WHAT AN ACCOUNT KEEPS PRIVATE (owner, 2026-12-23).** The one line at
+    /// the head of its open card: "How your accounts work", Settings' own
+    /// page, said this and is gone, and the card is where you choose one. The
+    /// Safe's needs none.
+    ///
+    /// **BOTH HALVES, ALWAYS (owner, 2026-12-23: "if you pay someone from your
+    /// aztec address out to ethereum it still shows an address right").** What
+    /// is hidden is hidden inside: any payout lands on Ethereum with its
+    /// address and amount for all to read. Who sends it differs: a relayer
+    /// (Privacy Pools), a broadcaster (Railgun), Tacit itself, and for Aztec
+    /// whoever claims it off the bridge, a one-time address or, without
+    /// private ETH, your public account, which Send says before it goes
+    /// (`finishLinksYou`).
+    static func about(_ place: Place) -> String? {
+        switch place {
+        case .aztec: String(localized: "Private between Aztec accounts. Sent to Ethereum, the address and amount are public.")
+        case .pools: String(localized: "A relayer pays, so your account doesn't appear. The address and amount do.")
+        case .railgun: String(localized: "Private between Railgun accounts. Sent to Ethereum, the address and amount are public.")
+        case .tacit: String(localized: "Private between Tacit accounts, but Tacit's servers can read your TAC. Sent to Ethereum, the address and amount are public.")
+        case .public, .tacitETH, .tacitDeposit, .starfish: nil
+        }
+    }
+
     /// `tacitNetwork` is the network Tacit's deposit address belongs to
     /// (`TacitAccount.Reading.receiveNetwork`): each network has its own, so
     /// the line names the one this address was read on (prd §1988). Nil (a

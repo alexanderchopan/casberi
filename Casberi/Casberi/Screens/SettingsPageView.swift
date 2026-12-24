@@ -26,9 +26,9 @@ struct SettingsPageView: View {
         }
         .environment(\.dsInPane, true)
         // Pushed on the phone, and the grey word is where it goes back to:
-        // "Settings · Data", and "App · Language" from Settings' App page.
+        // "Settings · Data".
         .environment(\.dsTitleBack, route.sheet == nil && SettingsHome.bandSearches
-                     ? DSTitleBack(word: (page == .data ? WalletSection.yourAccount : .settingsApp).label, action: { route.goBack() }) : nil)
+                     ? DSTitleBack(word: WalletSection.yourAccount.label, action: { route.goBack() }) : nil)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }

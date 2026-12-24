@@ -142,9 +142,8 @@ awk '/"shieldClaimed", \[d.symbol, String\(d.nonce\), d.messageHash\]/{a=NR} /"s
 # Human Passport's door wherever its score is named (prd §1962).
 grep -q 'if case .overDailyCap = problem { HumanPassportDoor { passport = true } }' "$MOVE" \
   && grep -q 'if move.failedForScore { HumanPassportDoor { passport = true } }' "$MOVE" \
-  && grep -q 'if account.aztec { HumanPassportDoor { passport = true } }' Casberi/Casberi/Screens/AccountsGuideTray.swift \
   && grep -q 'forScore: reason == "needs_passport"' "$APP" \
-  && ! grep -rq '"https://app.passport.xyz"' "$MOVE" Casberi/Casberi/Screens/AccountsGuideTray.swift \
+  && ! grep -rq '"https://app.passport.xyz"' "$MOVE" \
   || { echo "✗ a place that names the Passport score lost its door, or spells the link itself (prd §1962)"; exit 1; }
 # §1963: Receive says Aztec's real wait; pay many declares gas for its
 # payments; a send out ready to finish is said.

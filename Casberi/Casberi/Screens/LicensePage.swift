@@ -73,6 +73,8 @@ enum Licenses {
 /// notice verbatim, the Apache text after it where it points there, and Copy.
 struct LicensePage: View {
     let name: String
+    /// Back to the list it was opened from; nil pops the page.
+    var back: (() -> Void)? = nil
     @Environment(HomeRoute.self) private var route
     @State private var texts: [AttributedString] = []
 
@@ -93,7 +95,7 @@ struct LicensePage: View {
             .padding(.bottom, DS.Space.s6)
         }
         .environment(\.dsInPane, true)
-        .environment(\.dsTitleBack, DSTitleBack(word: String(localized: "Licenses"), action: { route.goBack() }))
+        .environment(\.dsTitleBack, DSTitleBack(word: String(localized: "Licenses"), action: back ?? { route.goBack() }))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear {
             let sections = Licenses.sections()

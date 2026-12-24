@@ -678,39 +678,6 @@
    "anchor": "field:?Search, or type any name"
   },
   {
-   "id": "wallet-nodes",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#ownNodes"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 4
-    },
-    {
-     "tap": "button:=Add"
-    },
-    {
-     "wait": 1
-    },
-    {
-     "tap": "button:=Settings"
-    },
-    {
-     "wait": 1
-    },
-    {
-     "tap": "button:^Privacy, "
-    },
-    {
-     "tap": "button:^Nodes"
-    }
-   ],
-   "anchor": "button:^Ethereum"
-  },
-  {
    "id": "wallet-aztec-gas",
    "covers": [
     "Screens/FeedScreen+Sheets.swift:feedSheet#aztecGas"
@@ -971,9 +938,9 @@
    "afterSwipe": "button:^Export"
   },
   {
-   "id": "your-account-export-keys",
+   "id": "settings-who-sees-what",
    "covers": [
-    "Screens/MoveSecurity.swift:exportOpen"
+    "Screens/HomeAddChat.swift:site#read"
    ],
    "launch": [
     "demo"
@@ -995,46 +962,22 @@
      "wait": 1
     },
     {
-     "tap": "button:^Security, "
-    },
-    {
-     "tap": "button:^Export"
-    }
-   ],
-   "anchor": "text:=Export keys"
-  },
-  {
-   "id": "your-account-how-it-works",
-   "covers": [
-    "Screens/MoveSecurity.swift:guideOpen"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 4
-    },
-    {
-     "tap": "button:=Add"
+     "tap": "button:^App, "
     },
     {
      "wait": 1
     },
     {
-     "tap": "button:=Settings"
+     "tap": "button:^About"
     },
     {
      "wait": 1
     },
     {
-     "tap": "button:^Your accounts, "
-    },
-    {
-     "tap": "button:^How your accounts work"
+     "tap": "button:=Who sees what"
     }
    ],
-   "anchor": "text:=One of your accounts is public; the rest are private."
+   "anchor": "text:=Who sees what"
   },
   {
    "id": "spending-place",
@@ -1320,18 +1263,6 @@
     "Screens/AddressesScreen.swift:askingWho"
    ],
    "why": "Contacts' Name on a Not named yet row (or Add on a bare address the search resolved) raises `AddToContactTray`, the view faceTarget#addTo raises, only when someone could take the address (prd §1967); the demo's search found no unnamed wallet row (2026-11-23), and it was not walked by hand"
-  },
-  {
-   "covers": [
-    "Screens/AccountsGuideTray.swift:tacitSite"
-   ],
-   "why": "tacit.finance in Safari's own sheet (DSWebSheet), from How your accounts work's Tacit plate: a remote site the sweep's demo does not load; the door was opened by hand on the simulator 2026-12-12"
-  },
-  {
-   "covers": [
-    "Screens/AccountsGuideTray.swift:passport"
-   ],
-   "why": "Human Passport's page from How your accounts work's Aztec plate (prd §1962): the same `AztecBrowserView` over `HumanPassport.site` that Screens/MoveAztecPrivate.swift:passport raises; it landed with §1962 without a sweep row, and whether the sweep's demo launch can reach the guide's door is not measured"
   },
   {
    "covers": [

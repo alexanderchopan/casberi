@@ -304,18 +304,17 @@ extension View {
                 guard screen.isActive, screen.homeHeadShown else { return }
                 screen.chrome.homeAdding = screen.homeAdding
             }
-            // Settings has no page of its own: a door that names it, or the
-            // way back from one of its pages, raises the thread at it.
+            // Settings has no page of its own: a door that names it raises
+            // the thread at it.
             .onChange(of: screen.isActive && screen.source == CategoryFold.walletRoom
                       && screen.chrome.walletSection == .yourAccount, initial: true) { _, asked in
                 guard asked else { return }
-                screen.chrome.raiseSettings(screen.homeAdding(at: .settings, standing: true))
-            }
-            // Data is pushed over Home: back from it is Settings too.
-            .onChange(of: screen.route.path.isEmpty) { _, home in
-                guard home, screen.isActive, screen.source == "All", screen.chrome.backToSettings else { return }
-                screen.chrome.backToSettings = false
-                screen.chrome.homeAdding = screen.homeAdding(at: .settings, standing: true)
+                switch screen.chrome.takeAddDoor() {
+                case .settings(let step):
+                    screen.chrome.raiseSettings(screen.homeAdding(at: .settings, asks: step, standing: true))
+                case .wallets:
+                    screen.chrome.raiseSettings(screen.homeAdding(at: .follow, standing: true))
+                }
             }
             #if DEBUG
             // `-homeAddOpen YES`: the + opens on its own, for a screenshot.

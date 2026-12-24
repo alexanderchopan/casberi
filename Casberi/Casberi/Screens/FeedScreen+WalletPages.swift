@@ -648,15 +648,6 @@ extension FeedScreen {
     func walletPageSections(_ section: WalletSection, all: [Thing], upcoming: [Thing],
                             nextEventID: UUID?) -> some View {
         switch section {
-        case .settingsAccounts:
-            walletAccountSection(.accounts)
-            walletSettingsLinked
-        case .settingsSecurity:
-            walletAccountSection(.security)
-        case .settingsPrivacy:
-            walletSettingsPrivacy
-        case .settingsApp:
-            walletSettingsApp
         case .recoveryKey:
             // Its verdict leads the page: no box (prd §1969).
             Section {
@@ -951,8 +942,6 @@ extension FeedScreen {
     @ViewBuilder
     func walletPageFigure(_ section: WalletSection, upcoming: [Thing]) -> some View {
         switch section {
-        case .settingsAccounts:
-            WalletYourAccountFigure(address: YourAccountDemo.shownAddress)
         case .recoveryKey:
             EmptyView()
         case .nodes:
@@ -1123,59 +1112,3 @@ extension FeedScreen {
     }
 }
 
-/// **YOUR ACCOUNT'S BOX (prd §1480 item 6):** who it is — the face, the name,
-/// the address to copy. The one place the WHOLE address stands (user,
-/// 2026-10-31: "this is the one place seeing entire address maybe is
-/// helpful"), centred as a person's page opens (the canvas's C): the face,
-/// the name, the address in Receive's grid (§1586), then Copy address. The
-/// grid copies on a tap too.
-struct WalletYourAccountFigure: View {
-    let address: String?
-    @State private var profileOpen = false
-
-    var body: some View {
-        // With no account too: the name greets you either way, and this is
-        // the one place it is set.
-        VStack(spacing: DS.Space.s1) {
-            // **THE FACE AND THE NAME ARE YOURS TO SET HERE (prd §1860,
-            // user: "on your account page user should be able to tap to
-            // add their name and avatar just like in settings").** One
-            // tap asks the name-and-photo question (`ProfileEditing`);
-            // the name you gave leads, else the account's label.
-            // **LEFT, IN THE ROWS' COLUMN, ABOUT HALF THE HEIGHT
-            // (design pass D35, owner, 2026-12-10):** centred in the
-            // box the face and name took ~270pt while every line under
-            // them stands at the left edge; the box hugs them now
-            // (`walletHeadHugs`).
-            Button { profileOpen = true } label: {
-                VStack(alignment: .center, spacing: DS.Space.s1) {
-                    if let address {
-                        WalletFace(address: address, size: DS.Face.seat, circular: true)
-                    } else {
-                        YouFace(size: DS.Face.seat)
-                    }
-                    // Asked for by name: nothing else in the app sets it
-                    // (owner, 2026-12-23, as it moved here from Settings).
-                    Text(verbatim: ProfileStore.shared.name ?? String(localized: "Add your name"))
-                        .dsText(.heading24).foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
-                        .padding(.top, DS.Space.s1)
-                        .contentTransition(.opacity)
-                }
-            }
-            .buttonStyle(RowPress())
-            .accessibilityHint(Text("Changes your name or photo"))
-            .profileEditing(isPresented: $profileOpen)
-            // No address under the name (prd §1947, user: "is user going to
-            // understand what that is … why do we have that one instead
-            // of the others"): each account copies its own, in Your accounts.
-            if address == nil {
-                Text("No account yet. Move makes one.")
-                    .dsText(.body20).foregroundStyle(DS.textSecondary)
-                    .padding(.top, DS.Space.s2)
-            }
-        }
-        // Centred over the page's plates, as it was over Settings'.
-        .frame(maxWidth: .infinity, alignment: .center)
-    }
-}

@@ -16,6 +16,9 @@ import SwiftUI
 /// for it. A receipts page that looks complete while missing whole classes of
 /// request is worse than none.
 struct NetworkReachScreen: View {
+    /// Raised over the + thread from About: pulled down, it is back there,
+    /// so nothing here pushes or goes back on the page underneath.
+    var overThread = false
     @Environment(BridgeStore.self) private var store
     @Environment(HomeRoute.self) private var route
     @State private var entries: [NetworkLedger.Entry] = []
@@ -141,7 +144,7 @@ struct NetworkReachScreen: View {
                 // D43): it was set as a sheet's, under a reserved bar.
                 // Its path says where back goes, as every pushed page's does.
                 Group {
-                    if route.sheet == nil, SettingsHome.bandSearches {
+                    if !overThread, route.sheet == nil, SettingsHome.bandSearches {
                         DSRoomTitleRow(title: String(localized: "Data"), pick: String(localized: "Who sees what"),
                                        onTitle: { route.goBack() })
                     } else {
@@ -338,7 +341,7 @@ struct NetworkReachScreen: View {
             let door = Self.destinations[item.endpoint.service]
             row(lead: item.title, glyph: "app", name: item.title,
                 learns: count, ink: DS.textSecondary) {
-                if let door { route.pushBridge(door) } else { opened = .service(item) }
+                if let door, !overThread { route.pushBridge(door) } else { opened = .service(item) }
             }
         } else {
             row(lead: ReachExposure.brand(item.endpoint.service), glyph: glyph(item.endpoint),

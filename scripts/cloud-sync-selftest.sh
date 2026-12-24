@@ -106,7 +106,7 @@ grep -q 'defaults.set(true, forKey: cloudGuardDisabledKey)' "$STORE" \
   || { echo "✗ the auto-disable no longer sets the durable flag"; exit 1; }
 grep -q 'SharedStore.syncDisabledByGuard' "$TMP/sheet-bare.swift" \
   || { echo "✗ the Data tray no longer states the guard's verdict"; exit 1; }
-grep -q 'if \$0 { SharedStore.syncDisabledByGuard = false }' "$TMP/sheet-bare.swift" \
+grep -A2 'static func syncTurned(_ on: Bool) {' "$TMP/sheet-bare.swift" | grep -q 'SharedStore.syncDisabledByGuard = false' \
   || { echo "✗ turning sync back on no longer retires the guard's notice — it would describe a situation that has ended"; exit 1; }
 
 # 5. The THIRD proof of survival. Both original signals are events, and on a

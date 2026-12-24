@@ -60,54 +60,6 @@ extension FeedScreen {
         var id: String { "wallet.security.\(rawValue)" }
     }
 
-    /// **YOUR ACCOUNT'S KEYS LEAD SECURITY (prd §1436, user: "ya this makes a
-    /// lot more sense").** This iPhone, the recovery key, the outside key —
-    /// `MoveSecurity`'s rows, moved here from Move so Move is the acts alone
-    /// and every question of keys has one home. On All, or with your account
-    /// picked; a followed wallet's Security is a reading, never a key.
-    @ViewBuilder
-    func walletAccountSection(_ part: MoveSecurity.Part) -> some View {
-        // The demo's own account in the demo (prd §1475), else this phone's.
-        if let account = YourAccountDemo.shownAddress,
-           chrome.walletScope == nil || WalletWatch.sameAddress(chrome.walletScope ?? "", account) {
-            // **YOUR ACCOUNTS, SECURITY, SAVING (prd §1947):** `MoveSecurity`
-            // draws the three plates; Your accounts' Public takes the Safes
-            // you hold a key to, its Private the private accounts, and
-            // Following the read-only ones (user: "it belongs on the Your
-            // accounts section somehow", "say other accounts that are
-            // read-only"). Risks is its own page (§1937).
-            Section {
-                let followed = walletFollowingSlots
-                MoveSecurity(part: part, account: account,
-                             publicLines: AnyView(WalletUnsignedSection(part: .lines, onOpenSafe: walletOpenSafe,
-                                                                        onSignForAnother: { route.pushBridge(.safe) },
-                                                                        queueKey: Self.safeQueueKey(visible))),
-                             following: AnyView(
-                                // None yet, Follow is the line's verb; else the count opens the list.
-                                AccountLine(label: String(localized: "Other accounts, read-only"),
-                                            value: followed.isEmpty ? nil : followed.count == 1 ? String(localized: "1 account")
-                                                : String(localized: "\(followed.count) accounts"),
-                                            end: followed.isEmpty ? .acts(String(localized: "Follow")) : .opens,
-                                            labelInk: DS.textSecondary,
-                                            action: {
-                                                if followed.isEmpty { feedSheet = .walletFollow }
-                                                else { chrome.walletSection = .following }
-                                            })),
-                             privateLines: walletHasPrivatePlaces ? AnyView(walletPrivatePlaces()) : nil)
-                    .walletStackRow()
-                    // The nudge's landing (`ShellChrome.openYourAccount`, prd §1480).
-                    .task(id: chrome.walletScrollRequest) {
-                        guard chrome.walletScrollRequest == SecurityAnchor.account.id else { return }
-                        try? await Task.sleep(for: .milliseconds(300))
-                        cardScrollTarget = SecurityAnchor.account.id
-                        chrome.walletScrollRequest = nil
-                    }
-            }
-            .id(SecurityAnchor.account.id)
-            .environment(\.feedSectionPanelFilled, false)
-        }
-    }
-
     /// The fakes drawn: by kind in the page's order, three of each until the
     /// list is opened (prd §1408, user: "my list of 'fake transfers' shows
     /// tons"; §1919).

@@ -20,10 +20,7 @@ struct FootBar: ViewModifier {
         }
         .overlay(alignment: .bottomLeading) {
             // The + it opened from, still there under the first of it.
-            Image(systemName: "plus")
-                .dsGlyph(.body)
-                .foregroundStyle(DS.textPrimary)
-                .frame(width: HomePlusGlyph.side, height: HomePlusGlyph.side)
+            HomePlusFace()
                 .modifier(FootBarShows(open: open, from: 0.35, to: 0))
                 .accessibilityHidden(true)
         }

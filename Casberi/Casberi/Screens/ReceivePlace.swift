@@ -8,6 +8,8 @@ import SwiftUI
 /// open or shut (owner, 2026-12-10, "A · Titles are cards").
 struct ReceivePlace<Extra: View>: View {
     let facts: [ReceiveWords.Fact]
+    /// Whose one line heads the card (`ReceiveWords.about`).
+    var about: ReceiveWords.Place? = nil
     var ink: Color = DS.textPrimary
     @ViewBuilder var extra: () -> Extra
 
@@ -22,6 +24,7 @@ struct ReceivePlace<Extra: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if let about { ReceiveAbout(place: about) }
             ForEach(facts, id: \.self) { fact in
                 ReceiveFactLine(label: fact.label, value: fact.value,
                                 ink: fact.quiet ? DS.textSecondary : ink == DS.textPrimary ? DS.textPrimary : ink)
@@ -33,8 +36,24 @@ struct ReceivePlace<Extra: View>: View {
 }
 
 extension ReceivePlace where Extra == EmptyView {
-    init(facts: [ReceiveWords.Fact], ink: Color = DS.textPrimary) {
-        self.init(facts: facts, ink: ink) { EmptyView() }
+    init(facts: [ReceiveWords.Fact], about: ReceiveWords.Place? = nil, ink: Color = DS.textPrimary) {
+        self.init(facts: facts, about: about, ink: ink) { EmptyView() }
+    }
+}
+
+/// The line at the head of an open card (`ReceiveWords.about`).
+struct ReceiveAbout: View {
+    let place: ReceiveWords.Place
+
+    var body: some View {
+        if let words = ReceiveWords.about(place) {
+            Text(verbatim: words)
+                .dsText(.label15)
+                .foregroundStyle(DS.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, DS.Space.s2)
+        }
     }
 }
 
@@ -181,7 +200,7 @@ struct ReceivePoolsPlace: View {
     }
 
     var body: some View {
-        ReceivePlace(facts: facts) {
+        ReceivePlace(facts: facts, about: .pools) {
             if let failure = book.failure {
                 ReceiveFactLine(label: String(localized: "Status"), value: failure, ink: DS.attentionInk)
             }
@@ -437,6 +456,7 @@ struct ReceiveTacitPlace: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            ReceiveAbout(place: .tacit)
             ForEach(addresses) { item in
                 Button { copy(item) } label: {
                     HStack(spacing: DS.Space.s2) {

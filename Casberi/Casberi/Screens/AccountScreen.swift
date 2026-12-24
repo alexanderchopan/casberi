@@ -40,13 +40,7 @@ struct SettingsRows: View {
     /// How the rows draw (prd §1208c): as rows, as the Settings box's grid,
     /// or only the colophon under that box.
     var style: Style = .rows
-    enum Style { case rows, box, colophon, tiles, lines, bubbles }
-    /// Raises the Nodes tray; set on the Account page alone (prd §1835).
-    var openNodes: (() -> Void)? = nil
-    /// The rows Settings' App page draws (money only, 2026-12-19): Data and
-    /// Notifications are bubbles of their own there, and Nodes is Privacy's.
-    var appOnly = false
-
+    enum Style { case rows, box, colophon, tiles, lines }
     /// What the Notifications row says without being opened (prd §1237):
     /// which of the two switches are on.
     private var notifySummary: String {
@@ -93,9 +87,6 @@ struct SettingsRows: View {
                 // Account's App plate (prd §1937): one line each, the
                 // colophon under the plate, drawn by `.colophon`.
                 lineList(allRows)
-            case .bubbles:
-                // Settings' App page (mock E, 2026-12-21).
-                bubbleList(allRows)
             case .box:
                 boxGrid(allRows)
             case .colophon:
@@ -109,7 +100,7 @@ struct SettingsRows: View {
                 colophon
             }
         }
-            .onAppear { readCounts(); markMilestone(); if openNodes != nil { OwnNodeModel.shared.load() } }
+            .onAppear { readCounts(); markMilestone(); }
             // The count is re-read when the app comes back to this screen —
             // a sweep may have landed things while it was away — and never
             // in between: one COUNT per return, not one per bridge landing.
@@ -323,7 +314,7 @@ struct SettingsRows: View {
                     value: LanguageStore.shared.summary,
                     badge: ("globe", DS.textPrimary),
                     action: { open(.language) { languageOpen = true } }),
-        ] + nodesRows + appleIntelligenceRows + [
+        ] + appleIntelligenceRows + [
             // "YOUR KEY" IS GONE FROM THIS SCREEN (prd §871, user: "we have a
             // setting in settings for 'your key'. why do we really need it
             // there? For every other thing, the user goes and connects on the
@@ -388,20 +379,6 @@ struct SettingsRows: View {
     /// remove it less is more").** The row stood only for an install with
     /// nothing connected; the demo stays a mode the first run leads into.
     /// Every row in one A–Z field — the You/App groups are retired.
-    /// NODES IS A SETTING (prd §1835, user: "i do agree nodes moves to
-    /// settings"): only someone with a node of their own ever changes it, so
-    /// it left the account's Connection section for the rows that close the
-    /// page. Drawn only where the page can raise its tray (`openNodes`).
-    private var nodesRows: [RowSpec] {
-        guard let openNodes else { return [] }
-        let mine = OwnNodeModel.shared.settings.networks
-        return [RowSpec(title: "Nodes",
-                        value: mine == 0 ? OwnNode.publicWord
-                            : mine == 1 ? String(localized: "1 of yours") : String(localized: "\(mine) of yours"),
-                        badge: ("server.rack", DS.textPrimary),
-                        action: { DSHaptic.selection(); openNodes() })]
-    }
-
     /// Apple Intelligence on Private Cloud Compute answers the composer only
     /// when turned on (prd §833). Drawn only where it can answer
     /// (`AskModel.cloudAvailable`), so the row is never a dead control.
@@ -420,7 +397,6 @@ struct SettingsRows: View {
 
     private var allRows: [RowSpec] {
         (primaryRows + secondaryRows)
-            .filter { !appOnly || !["Data", "Nodes"].contains($0.title) }
             .sorted { $0.title < $1.title }
     }
 
@@ -571,44 +547,6 @@ struct SettingsRows: View {
                 }
             }
         }
-    }
-
-    /// The App page's settings on one plate, as every Settings page lists
-    /// them (2026-12-22; it was a bubble each): name, value and its end; a
-    /// row that flips keeps its two words.
-    private func bubbleList(_ rows: [RowSpec]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(rows, id: \.title) { row in
-                let name = Text(LocalizedStringKey(row.title))
-                    .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
-                if row.trail == .flips, let flip = row.flip {
-                    HStack(spacing: DS.Space.s3) {
-                        name
-                        Spacer(minLength: DS.Space.s2)
-                        AccountSwitch(words: flip.words, second: flip.second) { _ in row.action() }
-                    }
-                    .settingsLine()
-                } else {
-                    Button {
-                        DSHaptic.selection()
-                        row.action()
-                    } label: {
-                        HStack(spacing: DS.Space.s3) {
-                            name.fixedSize(horizontal: true, vertical: false)
-                            Spacer(minLength: DS.Space.s2)
-                            Text(verbatim: row.value).dsText(.body20).foregroundStyle(DS.textSecondary)
-                                .lineLimit(1).truncationMode(.middle)
-                            Image(systemName: row.trail == .leaves ? "arrow.up.right" : "chevron.right")
-                                .dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
-                                .accessibilityHidden(true)
-                        }
-                        .settingsLine()
-                    }
-                    .buttonStyle(RowPress())
-                }
-            }
-        }
-        .settingsPlate()
     }
 
     private func rowList(_ rows: [RowSpec]) -> some View {

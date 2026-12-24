@@ -171,7 +171,8 @@ use "Casberi/Casberi/Shell/RootShell.swift" 'PrivateWatchTask.schedule()' "the w
 use "Casberi/Casberi/Shell/ProbeHooks.swift" 'Hook(key: "backgroundRefreshProbe")' "the watch has no probe"
 use "$SEC" 'if backupOff || privateBackup == .deviceOnly { return (String(localized: "Not backed up"), DS.attentionInk) }' "Backup no longer says Not backed up, in amber, when private money sits on this phone alone (prd §1562, §1803)"
 use "$SEC" 'if privateBackup == .deviceOnly { return (String(localized: "Back up"), backUpPrivate) }' "Backup has no fix beside Not backed up (prd §1562, §1803)"
-use "$SEC" 'row(title: Self.backupTitle, value: backupValue.text, tone: backupValue.tone,' "Keys has no Backup row (prd §1803)"
+use "$SEC" 'HomeAddTold(words: backupWords)' "Security no longer says whether you are backed up (prd §1803)"
+use "$SEC" 'DSAskButton(word: backupVerb.0 ==' "Security says what is missing with no fix beside it (prd §1803)"
 echo "  ok   one root in iCloud Keychain: the seed, the owner and the fresh addresses from it, found again, the watch through Tor"
 
 # Private is Send's, never a verb (prd §1554): "Your private balance" leads
@@ -1518,18 +1519,25 @@ use "Casberi/Casberi/Model/ReceiveWords.swift" 'var lines = [Fact(label: takes, 
 use "Casberi/Casberi/Model/ReceiveWords.swift" 'Fact(label: from, value: String(localized: "Another Aztec account only")),' "the Aztec address lost its rule on Receive (prd §1779, §1946)"
 # prd §1944: the Aztec account's own page is deleted; Receive holds its address and rule.
 ! grep -rq 'yourAccountShowsAztec' Casberi/Casberi || { echo "✗ the Aztec account's own page is back (prd §1944)"; exit 1; }
-use "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift" 'AccountCopyRow(name: "Privacy Pools", line: AccountNetworks.on(ReceivePools.names), mark: "brand-privacy-pools", copy: {' "Your accounts lost Privacy Pools, or its networks (prd §1878, §1947)"
-use "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift" 'AccountCopyRow(name: "Railgun", line: AccountNetworks.on(["Ethereum"]), mark: "brand-railgun", copy: {' "Railgun's line in Your accounts is gone (prd §1947)"
-# prd §1947: How your accounts work leads Your accounts; the Safe copies its address.
-use "$SEC" 'AccountLine(label: String(localized: "How your accounts work"), end: .opens,' "Your accounts lost How your accounts work (prd §1947)"
-use "$SEC" 'AccountCopyRow(name: "Safe", line: NetworkList.on(Self.publicNetworks),' "the Safe in Your accounts no longer copies its address (prd §1947)"
+# "How your accounts work" left Settings (owner, 2026-12-23): each private
+# account's open card in Move heads itself with its one line, and Tacit's
+# names what Tacit can read.
+for about in 'case .aztec: String(localized: "Private between Aztec accounts. Sent to Ethereum, the address and amount are public.")' \
+             "case .pools: String(localized: \"A relayer pays, so your account doesn't appear. The address and amount do.\")" \
+             'case .railgun: String(localized: "Private between Railgun accounts. Sent to Ethereum, the address and amount are public.")' \
+             "case .tacit: String(localized: \"Private between Tacit accounts, but Tacit's servers can read your TAC. Sent to Ethereum, the address and amount are public.\")"; do
+    use "Casberi/Casberi/Model/ReceiveWords.swift" "$about" "an account's open card in Move no longer says what it keeps private: $about"
+done
+use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceivePlace(facts: facts(.aztec), about: .aztec)' "Aztec's card draws no line about it"
+use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceivePlace(facts: facts(.railgun), about: .railgun)' "Railgun's card draws no line about it"
+use "$FRESHV" 'ReceivePlace(facts: facts, about: .pools) {' "Privacy Pools' card draws no line about it"
+use "$FRESHV" 'ReceiveAbout(place: .tacit)' "Tacit's card draws no line about it"
 ! grep -q 'DS.pickInk' Casberi/Casberi/Screens/MoveAztecPrivate.swift \
     || { echo "✗ an Aztec screen wears the pick's pink: Aztec is its own colour (prd §1779)"; exit 1; }
 # prd §1785: the three money rows left Home; Account opens on the Safe.
 ! grep -rq 'walletPlaceRows' Casberi/Casberi/Screens || { echo "✗ Home's three money rows are back (prd §1785)"; exit 1; }
-# prd §1786: the private places are doors; Aztec's address has its own page.
+# prd §1786, 2026-12-23: the private places are Move's cards alone.
 AZT="Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift"
-use "$AZT" 'func walletPrivatePlaces() -> some View {' "Account lost its private doors (prd §1786)"
 ! grep -q 'mark: "safe", title: String(localized: "Safe")' "$AZT" || { echo "✗ the Safe is a row under its own box again (prd §1786)"; exit 1; }
 use "$PAGES" 'WalletUnsignedSection(part: .unsigned,' "Without a signature left Permissions (prd §1786)"
 # prd §1787: On its way left Home; Holdings' waiting rows open its steps.
@@ -1538,7 +1546,8 @@ use "$HOLD" 'feedSheet = .onItsWay(item)' "a waiting row in Holdings no longer o
 for kind in 'OnItsWay.waitingApproval(' 'OnItsWay.railgun('; do
     use "$HOLD" "$kind" "a kind of waiting lost its steps in Holdings: $kind (prd §1787)"
 done
-use "Casberi/Casberi/Screens/MoveSecurity.swift" 'let all = Op.networks.filter { !$0.isTest }.map(\.name)' "the public address no longer says which networks it is good on (prd §1779, on Money's Public since §1937)"
+# Your accounts' page left with Settings (2026-12-23): Move's public card says it.
+use "Casberi/Casberi/Screens/MoveScreen.swift" 'YourAccountReach.words(YourAccountOp.networks.filter { !$0.isTest })' "the public address no longer says which networks it is good on (prd §1779, on Move's public card since 2026-12-23)"
 
 # On its way's steps, run: which step each trip is on, and the row's count.
 WAY="Casberi/Casberi/Model/OnItsWay.swift"

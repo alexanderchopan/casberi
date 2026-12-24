@@ -513,9 +513,10 @@ final class ShellChrome {
             return
         case .yourAccount:
             walletScope = nil
-            // Your account's page where there is one; else the Wallet's Home,
-            // whose Needs you holds a watched Safe's queue.
-            landWallet(on: YourAccountDemo.shownAddress == nil ? .home : .settingsAccounts)
+            // The +'s Wallets, which lists the Safes you sign for, where you
+            // have an account; else the Wallet's Home, whose Needs you holds
+            // a watched Safe's queue.
+            if YourAccountDemo.shownAddress == nil { landWallet(on: .home) } else { openWallets() }
             return
         case .activity:
             walletScope = nil
@@ -571,38 +572,46 @@ final class ShellChrome {
             homeAddTaps &+= 1
         }
     }
-    /// Data was opened from Settings in the thread: back from it is Settings.
-    @ObservationIgnored var backToSettings = false
-    /// The room under the thread is changing while the thread still covers it.
-    @ObservationIgnored private var underAdding = false
-
-    /// One of Settings' pages, from the thread: it goes up under the thread,
-    /// which then leaves in one cut, so Home never shows between them. Back
-    /// from it is Settings (`WalletSection.parent`).
-    func openSettingsPage(_ section: WalletSection) {
-        walletScope = nil
-        landWallet(on: section)
-        underAdding = true
-        sourceRequest = CategoryFold.walletRoom
-        underAdding = false
-        dropAdding()
+    /// Where the thread opens when a door lands on `.yourAccount`.
+    @ObservationIgnored private var addDoor: HomeAddDoor = .settings(nil)
+    /// Taken once: the next door says its own.
+    func takeAddDoor() -> HomeAddDoor {
+        defer { addDoor = .settings(nil) }
+        return addDoor
     }
 
-    /// The thread leaves once the page under it has drawn.
-    func dropAdding() {
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(180))
-            homeAdding = nil
-        }
+    /// The +'s Wallets, from a door that used to open Your accounts.
+    func openWallets() { openAdding(.wallets) }
+
+    private func openAdding(_ door: HomeAddDoor) {
+        // One black screen at a time: a door in Move leaves Move.
+        moveTray = false
+        walletScope = nil
+        addDoor = door
+        landWallet(on: .yourAccount)
+        sourceRequest = CategoryFold.walletRoom
     }
 
     /// Settings, reached by a door that names it (a link, search, a page's
     /// way back): the thread rises over the room, and Home stands under it.
+    ///
+    /// A cover asked for while a sheet is still leaving is dropped by the
+    /// system, and the + would then hold a thread nobody sees: with a sheet
+    /// up (Move, a browser over it) it waits for the screen to be clear.
     func raiseSettings(_ adding: HomeAdding) {
+        // The thread's own cover is no sheet to wait for.
+        if homeAdding == nil, Self.sheetUp {
+            Task { @MainActor in
+                for _ in 0..<20 where Self.sheetUp { try? await Task.sleep(for: .milliseconds(100)) }
+                raise(adding)
+            }
+        } else { raise(adding) }
+    }
+
+    private func raise(_ adding: HomeAdding) {
         homeAdding = adding
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(180))
-            // A setting tapped already is where you are going.
             if walletSection == .yourAccount { landWallet(on: .home) }
         }
     }
@@ -1254,8 +1263,7 @@ final class ShellChrome {
         // opened behind the +.
         didSet {
             guard sourceRequest != nil else { return }
-            backToSettings = false
-            if !underAdding { homeAdding = nil }
+            homeAdding = nil
         }
     }
 
@@ -1458,36 +1466,26 @@ final class ShellChrome {
         sourceRequest = CategoryFold.walletRoom
     }
 
-    /// The Wallet's Your account page (prd §1480 item 10, was Security's
-    /// card under §1436): the recovery and Signer nudges land on its keys.
-    /// The section's card reads `walletScrollRequest` as it appears.
-    var walletScrollRequest: String?
     /// A held token a door named (Apps' search): Home raises its sheet.
     var tokenPending: String?
     /// **SETTINGS IS IN THE + THREAD (owner, 2026-12-23).** The doors that
-    /// name it (`casberi://settings`, the search's hit, `-openSettings`, a
-    /// settings page's way back) land on the Wallet's `.yourAccount`, which
+    /// name it (`casberi://settings`, the search's hit, `-openSettings`) land on the Wallet's `.yourAccount`, which
     /// draws nothing and raises the thread (`homePlusHooks`).
     func openSettings() {
         // The Mac carries no wallet (prd §1893): Settings are a page.
         guard WalletHere.isOn else { settingsRequest &+= 1; return }
-        walletScope = nil
-        landWallet(on: .yourAccount)
-        walletScrollRequest = nil
-        sourceRequest = CategoryFold.walletRoom
+        openAdding(.settings(nil))
     }
 
     /// Settings' own page asked for, where there is no wallet to hold them
     /// (the Mac, prd §1893); `MainSurface` pushes it.
     var settingsRequest = 0
 
+    /// Your account's keys (the co-signer and recovery nudges, prd §1480):
+    /// Settings, open at Security.
     func openYourAccount(at anchor: String) {
         guard WalletHere.isOn else { return }
-        walletScope = nil
-        // The keys are on Settings' Security page, not on its bubbles.
-        landWallet(on: anchor == FeedScreen.SecurityAnchor.account.id ? .settingsSecurity : .yourAccount)
-        walletScrollRequest = anchor
-        sourceRequest = CategoryFold.walletRoom
+        openAdding(.settings(anchor == FeedScreen.SecurityAnchor.account.id ? .security : nil))
     }
 
     /// Land in a connected app's feed from a sheet that has just closed.

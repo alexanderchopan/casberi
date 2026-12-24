@@ -200,7 +200,7 @@ struct ReceivePlaces: View {
                     .padding(.bottom, DS.Space.s1 * 2)
                 MoveHomeBalance(usd: pocketFrom?.privateUSD ?? figures?.privateUSD,
                                 // Hidden or not, the whole balance sets the size, as on Home.
-                                whole: MoveMenuFigures.shared.home?.total, account: account)
+                                whole: MoveMenuFigures.shared.home?.total)
                     // Home's lines about the balance stand a gap under it.
                     .padding(.bottom, DS.Space.s1)
                 if privateShown {
@@ -371,7 +371,7 @@ struct ReceivePlaces: View {
                             position: position, arrival: arrived("aztec"),
                             address: DemoMode.isActive ? nil : aztec, copy: { copyAztec(aztec) },
                             copied: copied == "aztec", deal: deal, home: home) {
-                    ReceivePlace(facts: facts(.aztec))
+                    ReceivePlace(facts: facts(.aztec), about: .aztec)
                 }
             }
         case "pools":
@@ -397,7 +397,7 @@ struct ReceivePlaces: View {
                         front: shared, first: first, covered: covered, position: position,
                         arrival: arrived("railgun"), copy: copyRailgun, copied: copied == "railgun",
                         deal: deal, home: home) {
-                ReceivePlace(facts: facts(.railgun))
+                ReceivePlace(facts: facts(.railgun), about: .railgun)
             }
             .task {
                 guard railgunAddress == nil else { return }
@@ -599,7 +599,6 @@ struct MoveHomeBalance: View {
     /// Your whole balance: Home sizes every view's figure by it, so a side
     /// is drawn at the size the whole is.
     var whole: Double? = nil
-    let account: String
 
     private func sized(_ words: String) -> some View {
         Text(verbatim: words).dsText(.price104).monospacedDigit().lineLimit(1).minimumScaleFactor(0.35)
@@ -618,12 +617,8 @@ struct MoveHomeBalance: View {
                 }
                 .clipped()
                 .padding(.vertical, -DS.Space.s3 - DS.Space.s1)
+            // Nothing stands beside it, as on Home (owner, 2026-12-23).
             Spacer(minLength: 0)
-            WalletFace(address: account, size: DS.Face.row, circular: true)
-                .dsTapTarget(Circle())
-                // Where Home's face stands, over the gap its name keeps here.
-                .padding(.top, -DS.Space.s1)
-                .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)

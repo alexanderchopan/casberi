@@ -182,7 +182,7 @@ extension FeedScreen {
                            words: Text("Your account \(Text("isn't backed up").fontWeight(.medium).foregroundStyle(DS.attentionInk))")
                                .foregroundStyle(DS.textPrimary),
                            returns: true, reply: String(localized: "Back up")) {
-                homeOpen(.settingsSecurity)
+                chrome.homeAdding = homeAdding(at: .settings, asks: .security)
             }
         }
         guard moved, let wants = yourAccountNeeds ?? LegacySeedAsk.word else { return nil }

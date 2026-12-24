@@ -197,7 +197,8 @@ on the list (owner, 2026-12-23: it read as a search that "doesn't do anything").
 Your pick is a bubble on your side, the page goes black, and the next question
 comes under it. What you type goes in a field beside the ✕, which stands where
 the + stood. A tap on an answer goes back to its
-question; a swipe right goes back to the choices. A toast is glass
+question; Back, beside the ✕ on every step, goes back one (2026-12-23: the
+swipe right does the same, and nothing on the screen said so). A toast is glass
 (owner, 2026-12-21: "Make it glass"), and the + opens into it: one word, its
 detail small under it, then it closes back into the + (owner, 2026-12-23).
 - **What it lists, in this order:** Contacts, Wallets, Linked, Subscriptions,
@@ -212,8 +213,7 @@ detail small under it, then it closes back into the + (owner, 2026-12-23).
   contacts today … that should be embedded here"), never questions made up for
   the +: Contacts whole, with New contact its own tray; Follow; the Linked list;
   Track a subscription with its form; Watch; Savings goal; Round-ups.
-- **Contacts is one page in two places,** here and in Settings (owner,
-  2026-12-21: "this needs to be a change in both places"): a row of faces, New
+- **Contacts** is a row of faces, New
   first and then whoever you last dealt with, then everyone A–Z on one line
   each, the address's tail at the end, and Search at the foot beside the way
   out. No letter heads, and no wallet badge on every row. Wallets nobody has
@@ -223,6 +223,8 @@ detail small under it, then it closes back into the + (owner, 2026-12-23).
   each with Contacts' own faces; a typed name finds your own people before it
   is looked up. The whole row follows. In the + that is your answer and the
   chat ends on it, a bubble that opens the wallet's page; from Following it stays open and each + turns to a tick.
+  One you follow already opens its page, where Stop following is (2026-12-23).
+  Under them, the Safes you sign for and Sign for another Safe.
   Connect a wallet stands under the names.
 - **A Tron address is refused by name** (2026-12-22): Casberi reads no Tron,
   so Follow a wallet and Send say so instead of keeping an account that stays
@@ -245,12 +247,16 @@ detail small under it, then it closes back into the + (owner, 2026-12-23).
   others do (owner, 2026-12-23: "in reality so are settings and the plus menu"
   one thing; reverses 12-21, when your face stood in the corner of Home's card:
   it competed with the balance and was one more door).
+- **The + is your photo once you have one** (owner, 2026-12-23: "'add' is
+  basically 'my stuff' and move is 'my money'"), and the ✕ while it is open. It
+  sits inside the same glass disc as Move, so the two read as one size. With no
+  photo it stays the +.
 - **Money is not in the +:** it comes in through Move.
 - It breathes on the first two Home openings of a new account.
 
 ### Move
 The one button on the bar, always the pink dollar sign, never your avatar
-(owner, 2026-12-22): your face is Settings' row in the +. A tap raises one screen of cards: under
+(owner, 2026-12-22): your face is the +. A tap raises one screen of cards: under
 **Receive**, every place you can be paid, each with Copy; in front, the
 **Move** card with four verbs and no others: **Buy, Earn, Send, Swap**
 (2026-12-15). Receive was a hold on the button until then, which nobody could
@@ -680,7 +686,7 @@ Pages behind Home, each with a way back by swiping right.
   while hidden, switched before the first frame). Require Face ID under them
   is iOS's own. Written as the app leaves the foreground (`QuickActions`).
 - **A tap on Home's balance hides it (owner, 2026-12-18)**, and a tap while
-  hidden shows it again; Settings' Hide account balances is the same switch.
+  hidden shows it again. It is the one switch (it left Settings 2026-12-23).
 - **Risks:** opens on how many you have not seen, the number on Home's door, then those very ones in one list under it, with one "Mark all as seen" (2026-12-23; they stood in two places with a verb in each). Seen, what you rely on stays at the foot in grey and the fakes go behind "Seen 3". Between them: Privacy, Ratings and Permissions, in that order. Permissions (approvals, including one NFT's, and delegations) and threats (address
   poisoning, fake tokens, fake transfers). Opening a received transfer checks
   its sender again against the addresses you know today, so a lookalike that
@@ -766,28 +772,37 @@ Pages behind Home, each with a way back by swiping right.
 
 ### Settings
 Where you set things up and look them up; Home is what is happening. It is the
-last row of the +, and opens in that chat (owner, 2026-12-23: "embedded like how
-the other things in the plus menu are"): "What do you want to change?", then five
-lines on one plate, no headers: Your accounts, Security, Privacy, Data, App. A
-line is its name on the left, the marks of what it holds, its state on the right
-and a chevron; it opens a page, and back from the page is the chat. Contacts,
-Savings and Notes are rows of the + and are not repeated here.
+last row of the +, and all of it happens in that chat (owner, 2026-12-23: "they
+need to be embedded not some separate world of a page you go to"). "What do you
+want to change?", then five lines on one plate: You, Security, Privacy, Data,
+App. A line you tap becomes your reply and what it holds stands under it; a tap
+on an earlier reply, Back, or a swipe right, goes back a step. A switch changes in place, a
+choice is the next question, and what you type goes in the field at the foot.
 Not backed up, that is said first, "Your account isn't backed up" with "Back up"
 as your reply, and the five lines follow.
 
 What each says and holds:
-- **Security** says "Backed up" in green or "Not backed up" in amber, only as its
-  page last found, and "Check backup" before that.
-- **Your accounts** opens on your photo and name, the one place both are set
-  (a plain person and "Add your name" until then; the name greets you when the
-  app opens). Then Private, Public, the Safes you sign for, Following, then Linked
-  accounts, which opens Linked. Watched tokens are not accounts and are not here.
+- **You** is your photo and name, the one place both are set. The name greets you
+  when the app opens; the photo becomes the +.
+- **Security** says "Backed up" in green or "Not backed up" in amber, only as it
+  last found, and "Check backup" before that. Inside, Casberi says which, with the
+  fix as your reply; then the co-signer and Export keys. Who signs is a line only
+  when it is not this device. A key itself shows on its own covered screen.
+- **Privacy** says Tor's state, and holds Hide previews and Nodes.
 - **Data** says where your things live, "This iPhone" or "Syncs with iCloud", never
-  a count.
-- **Privacy** holds Tor, Nodes, Hide balances, the app switcher's preview and Who
-  sees what.
-- **App** holds the theme, language, notifications, support and licenses.
-- What a row opens stands its lists on the same plates.
+  a count, and holds iCloud sync, Export, Import and Delete, which asks what, says
+  what goes and what stays, then asks once more.
+- **App** says the version, and holds the language, notifications, theme, support
+  and About. About has the two that are read and not set, Who sees what and
+  Licenses, each a sheet over the chat.
+
+What left it (owner, 2026-12-23: "as minimal as possible"): Your accounts, since
+Move lists every account and copies its address; "How your accounts work", now one
+line at the head of each open card in Move (what stays private inside, and that
+a payout to Ethereum shows its address and amount); Following and the Safes you sign for,
+now under the +'s Wallets; Linked accounts, the +'s Linked; Hide balances, which a
+tap on the balance does. "Privacy and data" was tried as one line and split:
+it "sounds like we can't decide".
 
 ### Your account
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
@@ -997,7 +1012,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
 The catalogue: one A–Z list of every app and bank you can link, yours marked with
 a check and the rest with a +. No balances or map; Home's figure carries the
 money. Its search field also finds accounts, people, notes and things. Reached
-from Settings, Your accounts; the +'s Account lists the same apps. Tapping an app
+from the +'s Linked. Tapping an app
 you have opens its page; one you don't opens its connect page. Every app's page
 says in one line what it reads; a card app (MetaMask Card, Plasma One, ether.fi)
 has no page of its own, so its Connect opens the Wallet's, saying it follows the

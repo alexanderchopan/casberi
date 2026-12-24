@@ -237,7 +237,8 @@ extension FeedScreen {
         }
     }
 
-    /// Send to it (with an account of yours to send from), and its address.
+    /// Stop following it, send to it (with an account of yours to send
+    /// from), and its address.
     private func walletFollowedActs(_ address: String) -> some View {
         let name = walletFollowingSlots.first { WalletWatch.sameAddress($0.id, address) }?.name
             ?? WalletStore.shortAddress(address)
@@ -255,6 +256,18 @@ extension FeedScreen {
             DSHaptic.tap()
             chrome.flash(String(localized: "Copied"), detail: String(localized: "\(name)'s address"))
         })
+        // The way out stands on its page (owner, 2026-12-23): Settings'
+        // Following, where it was, is gone.
+        if let entry = AddressBook.shared.entry(for: address) {
+            acts.insert(.init(String(localized: "Stop following"), id: "stop", quiet: true) {
+                DSHaptic.selection()
+                withAnimation(DS.Motion.standard) {
+                    chrome.walletScope = nil
+                    chrome.walletSection = .home
+                }
+                WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)
+            }, at: 0)
+        }
         return Section { DSReplyActs(acts: acts, line: true).walletRepliesRow() }
     }
 
