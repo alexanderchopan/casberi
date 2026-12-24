@@ -261,12 +261,11 @@ struct ReceiveCard<Content: View>: View {
                     .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                     .minimumScaleFactor(0.75)
                 if !said.isEmpty {
-                    // At the largest sizes the line wraps rather than cutting (spec item 7).
+                    // Wraps, never cut short (owner, 2026-12-24: "no truncation please").
                     Text(verbatim: said)
                         .dsText(.label15).monospacedDigit()
                         .foregroundStyle(!open && copy != nil ? news?.ink ?? DS.textSecondary : DS.textSecondary)
-                        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                        .minimumScaleFactor(0.75)
+                        .fixedSize(horizontal: false, vertical: true)
                         .transition(.opacity)
                 }
             }

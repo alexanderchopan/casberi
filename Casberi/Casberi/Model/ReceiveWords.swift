@@ -6,9 +6,12 @@ import Foundation
 /// place answers the same questions, in the same order, as labelled lines
 /// under its name, so the places compare down the page:
 ///
-/// - **Takes:** the tokens it accepts.
+/// - **From:** who can pay it. The line under a private card's name
+///   (`line`), so it is not said twice. Short enough to stand beside Copy
+///   whole: nothing on a card is cut short (owner, 2026-12-24: "no
+///   truncation please"), so Safe's networks are its On line.
+/// - **Takes:** the tokens it accepts, by network where that differs.
 /// - **At least:** its minimum, where it has one (Privacy Pools).
-/// - **On / From:** its networks, or who alone can pay it.
 /// - **Ready:** how long until the money is yours to use.
 /// - **Earns:** what it earns there.
 /// - **Gas:** where a token must bring ETH with it (Privacy Pools).
@@ -124,21 +127,23 @@ enum ReceiveWords {
         }
     }
 
-    /// **WHAT A CARD SAYS UNDER ITS NAME (owner, 2026-12-15).** Who can pay it
-    /// where that is one kind of account, else what it takes: the line that
-    /// stops a payment sent to the wrong place.
+    /// **WHAT A CARD SAYS UNDER ITS NAME (owner, 2026-12-15).** Who can pay
+    /// it, on every card (owner, 2026-12-24, "Standardize them"): the line
+    /// that stops a payment sent to the wrong place. Tacit's is its copied
+    /// address's own.
     static func line(_ place: Place, tacitNetwork: String? = nil) -> String {
         switch place {
         case .aztec: String(localized: "From Aztec only")
         case .railgun: String(localized: "From Railgun only")
-        case .pools: "ETH, USDC, USDG"
+        case .pools: String(localized: "From any wallet")
         case .tacitDeposit:
             // Each network has its own address (prd §1988), so it is named.
-            if let tacitNetwork, !tacitNetwork.isEmpty { String(localized: "ETH on \(tacitNetwork), any wallet") }
-            else { String(localized: "ETH from any wallet") }
+            // Its rows name the token and the network (prd §1988); the
+            // head's longer line was cut short beside Copy (2026-12-24).
+            String(localized: "From any wallet")
         case .tacit, .tacitETH: "TAC, ETH"
         case .starfish: "ETH, TAC, DAI, wstETH"
-        case .public: String(localized: "Any token")
+        case .public: String(localized: "From any wallet")
         }
     }
 
@@ -159,13 +164,14 @@ enum ReceiveWords {
     /// **ONE SHAPE ON ALL FOUR (owner, 2026-12-23, "Apply both").** "Not who
     /// sent it" is why anyone uses these, and the first lines left it out.
     /// Privacy Pools has no account-to-account send here, so its line claims
-    /// none; Tacit's keeps what its servers read and stays two lines.
-    /// Aztec's says when the sender does show (2026-12-24): with no private
-    /// ETH a payout is claimed from your public account.
+    /// none, and is the others' second sentence word for word (2026-12-24); Tacit's keeps what its servers read and stays two lines.
+    /// Aztec's claims no "not sender" (2026-12-24): with no private ETH a
+    /// payout is claimed from your public account, which Send says as it
+    /// goes (`finishLinksYou`), never the card (owner: "aztec is complicated").
     static func about(_ place: Place) -> String? {
         switch place {
-        case .aztec: String(localized: "Private between Aztec accounts. Paying out shows address and amount. Without private ETH, it shows your account too.")
-        case .pools: String(localized: "A relayer pays out: address and amount show, not sender.")
+        case .aztec: String(localized: "Private between Aztec accounts. Paying out shows address and amount.")
+        case .pools: String(localized: "Paying out shows address and amount, not sender.")
         case .railgun: String(localized: "Private between Railgun accounts. Paying out shows address and amount, not sender.")
         case .tacit: String(localized: "Tacit's servers read your TAC. Paying out shows address and amount, not sender.")
         case .public, .tacitETH, .tacitDeposit, .starfish: nil
@@ -207,11 +213,9 @@ enum ReceiveWords {
                 : String(localized: "USDC and USDG need ETH sent too")))
             return lines
         case .railgun:
-            return [Fact(label: takes, value: String(localized: "Ethereum tokens")),
-                    Fact(label: from, value: String(localized: "Another Railgun balance only"))]
+            return [Fact(label: takes, value: String(localized: "Ethereum tokens"))]
         case .aztec:
             return [Fact(label: takes, value: "USDC, WETH"),  // On Aztec it is WETH (prd §1943).
-                    Fact(label: from, value: String(localized: "Another Aztec account only")),
                     Fact(label: ready, value: String(localized: "In about 20 seconds"))]
         // Your Tacit chain address: private TAC, from another Tacit account.
         case .tacit:

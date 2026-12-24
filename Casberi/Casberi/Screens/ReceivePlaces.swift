@@ -148,7 +148,7 @@ struct ReceivePlaces: View {
                         // Never an address the account cannot follow (§1442k),
                         // and never one without its networks (§1486).
                         line: nowhere ? String(localized: "Not on any network from this \(ThisDevice.name) yet")
-                            : networkNames,
+                            : ReceiveWords.line(.public),
                         tail: nowhere ? nil : AddressTail.short(account),
                         tint: ReceiveCardTint.account, light: true, front: behindMove ? shared : nil,
                         // A pocket of its own under Private's, Public's name in front of it.
@@ -411,8 +411,8 @@ struct ReceivePlaces: View {
                     .init(place: .tacit, address: tacit.chainAddress ?? "", line: String(localized: "Tacit chain")),
                     .init(place: .tacitETH, address: tacit.address, line: "Ethereum, Robinhood"),
                     .init(place: .tacitDeposit, address: tacit.receive,
-                          line: tacit.receiveNetwork.flatMap { $0.isEmpty ? nil : String(localized: "\($0), in a few minutes") }
-                              ?? String(localized: "In a few minutes")),
+                          line: tacit.receiveNetwork.flatMap { $0.isEmpty ? nil : String(localized: "\($0), in minutes") }
+                              ?? String(localized: "In minutes")),
                     // Starfish, Tacit's second chain, once it has been read.
                     .init(place: .starfish, address: TacitStarfish.shared.reading?.address ?? "", line: "Starfish"),
                 ].filter { !$0.address.isEmpty }
@@ -576,7 +576,7 @@ struct ReceivePlaces: View {
                            tacitNetwork: TacitAccount.shared.reading?.receiveNetwork,
                            poolsGasCovered: poolsGasCovered)
             // The head has just said it.
-            .filter { $0.value != ReceiveWords.line(place) && !(place == .public && $0.value == networkNames) }
+            .filter { $0.value != ReceiveWords.line(place) }
     }
 
     /// Private ETH that can top a one-time address up for its gas on

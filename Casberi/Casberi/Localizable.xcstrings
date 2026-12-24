@@ -40881,7 +40881,7 @@
         }
       }
     },
-    "%@, in a few minutes" : {
+    "%@, in minutes" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -70767,62 +70767,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "图表上的注释"
-          }
-        }
-      }
-    },
-    "Another Aztec account only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Solo otra cuenta de Aztec"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "別のAztecアカウントのみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "다른 Aztec 계정만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "仅限其他 Aztec 账户"
-          }
-        }
-      }
-    },
-    "Another Railgun balance only" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Solo otro saldo de Railgun"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "別のRailgun残高のみ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "다른 Railgun 잔액만"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "仅限其他 Railgun 余额"
           }
         }
       }
@@ -104093,62 +104037,6 @@
         }
       }
     },
-    "ETH from any wallet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH desde cualquier monedero"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "どのウォレットからでもETH"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "모든 지갑에서 ETH"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "来自任意钱包的 ETH"
-          }
-        }
-      }
-    },
-    "ETH on %@, any wallet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ETH en %@, cualquier monedero"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@のETH、どのウォレットからでも"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@의 ETH, 모든 지갑"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ 上的 ETH，任意钱包"
-          }
-        }
-      }
-    },
     "ETH or USDC, to an address" : {
       "localizations" : {
         "es" : {
@@ -126884,6 +126772,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "En unos minutos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "数分で"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "몇 분 안에"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "几分钟内"
+          }
+        }
+      }
+    },
+    "In minutes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En minutos"
           }
         },
         "ja" : {
@@ -322897,30 +322813,30 @@
         }
       }
     },
-    "A relayer pays out: address and amount show, not sender." : {
+    "Paying out shows address and amount, not sender." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paga un relayer: se ven la dirección y el importe, no quién envía."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "由中继者付款：显示地址和金额，不显示发送人。"
+            "state" : "needs_review",
+            "value" : "Al sacar se ven dirección e importe, no quién envía."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "リレーヤーが支払います。アドレスと金額は見え、送金者は見えません。"
+            "state" : "needs_review",
+            "value" : "外へ支払うとアドレスと金額は見え、送金者は見えません。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "릴레이어가 지급합니다. 주소와 금액은 보이고 보낸 사람은 안 보입니다."
+            "state" : "needs_review",
+            "value" : "밖으로 지급하면 주소와 금액은 보이고 보낸 사람은 안 보입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "转出时显示地址和金额，不显示发送人。"
           }
         }
       }
@@ -325081,30 +324997,30 @@
         }
       }
     },
-    "Private between Aztec accounts. Paying out shows address and amount. Without private ETH, it shows your account too." : {
+    "Private between Aztec accounts. Paying out shows address and amount." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Privado entre cuentas de Aztec. Al sacar se ven dirección e importe. Sin ETH privado, también se ve tu cuenta."
+            "value" : "Privado entre cuentas de Aztec. Al sacar se ven dirección e importe."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aztecアカウント間は非公開。外へ支払うとアドレスと金額が見えます。非公開のETHがないと、あなたのアカウントも見えます。"
+            "value" : "Aztecアカウント間は非公開。外へ支払うとアドレスと金額が見えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aztec 계정 간에는 비공개. 밖으로 지급하면 주소와 금액이 보입니다. 비공개 ETH가 없으면 내 계정도 보입니다."
+            "value" : "Aztec 계정 간에는 비공개. 밖으로 지급하면 주소와 금액이 보입니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aztec 账户之间私密。转出时显示地址和金额。没有私密 ETH 时，也会显示你的账户。"
+            "value" : "Aztec 账户之间私密。转出时显示地址和金额。"
           }
         }
       }

@@ -442,7 +442,7 @@ struct ReceiveTacitPlace: View {
     struct Address: Identifiable {
         let place: ReceiveWords.Place
         let address: String
-        /// "Ethereum, Robinhood", "Ethereum, in a few minutes".
+        /// "Ethereum, Robinhood", "Ethereum, in minutes".
         let line: String
         var id: String { place.rawValue }
     }
@@ -467,8 +467,8 @@ struct ReceiveTacitPlace: View {
                             Text(verbatim: ReceiveWords.name(item.place))
                                 .dsText(.label15).foregroundStyle(DS.textPrimary).lineLimit(1)
                             Text(verbatim: item.line)
-                                .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
-                                .minimumScaleFactor(0.8)
+                                .dsText(.label15).foregroundStyle(DS.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: AddressTail.short(item.address))

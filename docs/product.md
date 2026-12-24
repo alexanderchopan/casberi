@@ -382,9 +382,16 @@ Make private and Bridge live inside those pages.
   Nothing" went); Privacy Pools says what it takes a line a network
   (2026-12-24: "Ethereum, Base · ETH, USDC", "Robinhood · ETH, USDG"; a
   dollar on the wrong one is never moved in), and its Gas line always
-  stands: private ETH pays a token's gas on Ethereum alone. Railgun says no
+  stands: private ETH pays a token's gas on Ethereum alone. Every card answers in one
+  order (2026-12-24, owner: "Standardize them"): who can pay it under its
+  name ("From any wallet", "From Aztec only"), then Takes, At least, Ready,
+  Earns, Gas, each only where it has something to say. Nothing on a card is
+  cut short ("no truncation please"): a line wraps, and Safe's networks are
+  its On line; the grey line is what
+  paying out shows. Railgun says no
   Ready: its hour is for money moved in from a public account. Aztec's line
-  says a payout shows your account when no private ETH claims it, and
+  claims no "not sender": a payout shows your account when no private ETH
+  claims it, which Send says as it goes, never the card, and
   Tacit's Earns names what earns ("On TAC, a share of fees"). A tap opens a private card and a tap shuts it;
   Public, always open, copies its address wherever it is tapped.
   Tacit's three addresses stand under one Tacit head, a line and a Copy
