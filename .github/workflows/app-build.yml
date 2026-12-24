@@ -30,9 +30,14 @@ on:
       - '.github/workflows/app-build.yml'
   workflow_dispatch:
 
+# A run that has started FINISHES (2026-12-24), as Logic self-tests' does
+# since 12-11. With cancel-in-progress every push cancelled the build before
+# its fifteen minutes were up: on a day of many commits main had no finished
+# build from 11:07 until the evening. The group holds one running and one
+# waiting; a newer push replaces the waiting one.
 concurrency:
   group: app-build-${{ github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 # Least privilege: this workflow only reads the repository.
 permissions:
