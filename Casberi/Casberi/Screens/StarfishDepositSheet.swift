@@ -130,18 +130,33 @@ struct StarfishDepositSheet: View {
             return
         }
         guard let me = YourAccountKey.address else { return }
-        let read = await withTaskGroup(of: (String, UInt128?).self) { group in
-            for p in StarfishStables.all {
-                group.addTask {
-                    let units = await YourAccountChain.balance(YourAccountOp.ethereum, .init(symbol: p.symbol, decimals: p.decimals, contract: p.contract), of: me)
-                    return (p.symbol, units.flatMap { UInt128($0) })
-                }
-            }
-            var out: [String: UInt128] = [:]
-            for await (s, v) in group { out[s] = v }
-            return out
+        // What the wallet last read stands until a node answers, so the
+        // shares work at once and a read that fails leaves a balance (user,
+        // 2026-12-24: "25%, 50% and Max aren't doing anything").
+        let known = await YourAccountTokens.held(me, on: YourAccountOp.ethereum)
+        for p in StarfishStables.all where stables[p.symbol] == nil {
+            if let h = known.first(where: { $0.token.contract?.lowercased() == p.contract.lowercased() }), let u = UInt128(h.units) { stables[p.symbol] = u }
         }
-        stables = read
+        var read: [String: UInt128] = [:]
+        for attempt in 0..<3 {
+            let missing = StarfishStables.all.filter { read[$0.symbol] == nil }
+            if missing.isEmpty { break }
+            if attempt > 0 { try? await Task.sleep(for: .seconds(2)) }
+            if Task.isCancelled { return }
+            let got = await withTaskGroup(of: (String, UInt128?).self) { group in
+                for p in missing {
+                    group.addTask {
+                        let units = await YourAccountChain.balance(YourAccountOp.ethereum, .init(symbol: p.symbol, decimals: p.decimals, contract: p.contract), of: me)
+                        return (p.symbol, units.flatMap { UInt128($0) })
+                    }
+                }
+                var out: [String: UInt128] = [:]
+                for await (s, v) in group { out[s] = v }
+                return out
+            }
+            read.merge(got) { _, new in new }
+            stables.merge(got) { _, new in new }
+        }
         // DAI you already hold pays before your ETH does.
         if symbol == "DAI", pay == nil, amount.isEmpty, !starfish.depositBusy, (read["DAI"] ?? 0) > 0 { pay = StarfishStables.pay("DAI") }
     }
