@@ -109,6 +109,49 @@ def in_pack_mark(src: str, size: str, line: int) -> bool:
     return upto[last.end():].count("\n") <= 8
 
 
+FUNC = re.compile(r'func\s+(\w+)\s*\(([^)]*)\)')
+
+
+def param_resolves(bare: str, src: str, seen: frozenset) -> bool:
+    """Is `bare` a parameter of a function in this file whose EVERY call hands
+    it a size that resolves to a tier?
+
+    THE SHARED CIRCLE (2026-12-23). Risks draws the services a risk names in
+    one row mark: one whole, or up to three small ones in the same circle's
+    room, each `DS.Face.row * 0.53`. The small ones are a fraction of the tier
+    the circle holds, which the resolver already accepts one hop away — but
+    they reach the face through a helper (`mark(_ name:, _ size:)`), and a
+    parameter has no declaration to read, so a correct call site was called
+    wrong. A parameter is judged by what its callers hand it, and by ALL of
+    them: one caller passing a raw number, or a function nobody calls, is
+    still a finding (DIRTY_PARAM_* pin both).
+    """
+    for f in FUNC.finditer(src):
+        params = [q.strip() for q in f.group(2).split(",")]
+        at = next((i for i, q in enumerate(params)
+                   if re.match(r'(?:\w+\s+)?%s\s*:' % re.escape(bare), q)), None)
+        if at is None:
+            continue
+        calls = [c for c in re.finditer(
+                     r'(?<![\w.])%s\(([^()\n]*(?:\([^()\n]*\)[^()\n]*)*)\)'
+                     % re.escape(f.group(1)), src)
+                 if not src[:c.start()].rstrip().endswith("func")]
+        if not calls:
+            return False
+        for c in calls:
+            args = [a.strip() for a in c.group(1).split(",")]
+            if at >= len(args):
+                return False
+            arg = args[at].split(":")[-1].strip()
+            if "DS.Face." in arg:
+                continue
+            idents = [i for i in IDENT.findall(arg) if not i[0].isdigit()]
+            if not any(resolves_to_tier(i, src, seen | {bare}) for i in idents):
+                return False
+        return True
+    return False
+
+
 def resolves_to_tier(name: str, src: str, seen: frozenset = frozenset()) -> bool:
     """Does a named constant's own declaration read a DS.Face tier?
 
@@ -145,7 +188,7 @@ def resolves_to_tier(name: str, src: str, seen: frozenset = frozenset()) -> bool
         decl = re.search(
             r'(?:let|var)\s+%s\b\s*:[^{\n]+\{\s*([^}\n]+)\}' % re.escape(bare), src)
     if not decl:
-        return False
+        return param_resolves(bare, src, seen)
     expr = decl.group(1)
     if "DS.Face." in expr:
         return True
@@ -280,6 +323,25 @@ CLEAN_MARK_HERO = 'BridgeIcon(name: n, size: DS.Mark.hero, circular: true)'
 DIRTY_MARK_HERO = 'WalletFace(address: a, size: DS.Mark.hero, circular: true)'
 
 
+# SEVERAL SMALL MARKS IN ONE CIRCLE'S ROOM (Risks, 2026-12-23): the size
+# reaches the face through a helper's parameter, and every caller hands it the
+# tier or a fraction of it.
+CLEAN_PARAM = ('let small = DS.Face.row * 0.53\n'
+               'mark(names[0], small)\n'
+               'mark(names.first ?? "", DS.Face.row)\n'
+               'private func mark(_ name: String, _ size: CGFloat) -> some View {\n'
+               '    BridgeIcon(name: name, size: size, circular: true)\n'
+               '}')
+# One caller hands the same helper a raw number: the parameter is no pass.
+DIRTY_PARAM_RAW = CLEAN_PARAM.replace('mark(names[0], small)', 'mark(names[0], 21)')
+# ...or a local that is itself a raw number.
+DIRTY_PARAM_LOCAL = CLEAN_PARAM.replace('DS.Face.row * 0.53', '21')
+# A helper nobody calls proves nothing about the size it will be handed.
+DIRTY_PARAM_UNCALLED = ('private func mark(_ name: String, _ size: CGFloat) -> some View {\n'
+                        '    BridgeIcon(name: name, size: size, circular: true)\n'
+                        '}')
+
+
 def self_test(tmp: pathlib.Path) -> None:
     """A check that cannot fail proves nothing — prove each shape."""
     cases = [
@@ -302,6 +364,10 @@ def self_test(tmp: pathlib.Path) -> None:
         ("…the same name outside any pack", DIRTY_PACK_OUTSIDE, True),
         ("a round brand mark heading a screen", CLEAN_MARK_HERO, False),
         ("…the same rung on a face, which is never a brand mark", DIRTY_MARK_HERO, True),
+        ("small marks sharing one circle, sized through a helper", CLEAN_PARAM, False),
+        ("…one caller handing that helper a raw number", DIRTY_PARAM_RAW, True),
+        ("…a caller's local that is a raw number", DIRTY_PARAM_LOCAL, True),
+        ("…a helper nobody calls", DIRTY_PARAM_UNCALLED, True),
     ]
     for label, body, should_flag in cases:
         d = tmp / "selftest"
