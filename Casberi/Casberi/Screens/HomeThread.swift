@@ -255,6 +255,8 @@ struct HomePlusButton: View {
         ZStack {
             if chrome.plusStands, !isBar {
                 button.transition(.opacity)
+            } else if chrome.walletBackStands, !isBar {
+                back.transition(.opacity)
             }
         }
         .onChange(of: chrome.plusTaken, initial: true) { _, taken in
@@ -272,6 +274,24 @@ struct HomePlusButton: View {
         var at = Transaction()
         at.disablesAnimations = true
         withTransaction(at) { isBar = on }
+    }
+
+    /// The way back on a Wallet page (`ShellChrome.walletBackStands`): a
+    /// pushed page's own door, in the seat the + left.
+    private var back: some View {
+        Button {
+            DSHaptic.tap()
+            // The page's figure goes home with it, as the title's word does.
+            FigureFlight.shared.goHome()
+            withAnimation(DS.Motion.standard) { chrome.walletGoBack() }
+        } label: {
+            BackDoorGlyph()
+                .frame(width: HomePlusGlyph.side, height: HomePlusGlyph.side)
+                .dsGlassDoor(nil, side: HomePlusGlyph.side)
+                .dsTapTarget(Circle())
+        }
+        .buttonStyle(PressSpring())
+        .accessibilityLabel(Text("Back"))
     }
 
     private var button: some View {

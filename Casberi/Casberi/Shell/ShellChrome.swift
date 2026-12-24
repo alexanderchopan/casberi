@@ -350,6 +350,15 @@ final class ShellChrome {
     var toastDetail: String?
     /// The + stands at the foot: on Home, with nothing over it that hides it.
     var plusStands: Bool { homePlus && homeStanding && bandTitle == nil && !moveMenu }
+    /// **EVERY PAGE OFF HOME HAS THE SAME WAY BACK (owner, 2026-12-24: "i want
+    /// consistency in the app").** A pushed page had the back disc at the
+    /// foot and a Wallet page had only its title's grey word and the swipe.
+    /// The disc stands in the +'s seat on a Wallet page, where the + is not.
+    var walletBackStands: Bool {
+        guard !homeStanding, walletStanding, bandTitle == nil, !moveMenu,
+              let section = walletSection else { return false }
+        return section != .home
+    }
     /// The toast opens out of the +, and closes into it. Read as it is raised
     /// and again as it goes: under a sheet there is no + to open from.
     private(set) var toastFromPlus = false
