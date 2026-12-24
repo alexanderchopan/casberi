@@ -416,6 +416,8 @@ struct ReceivePlaces: View {
                     // Starfish, Tacit's second chain, once it has been read.
                     .init(place: .starfish, address: TacitStarfish.shared.reading?.address ?? "", line: "Starfish"),
                 ].filter { !$0.address.isEmpty }
+                // Your Tacit ID stands for the two only Tacit pays, once read.
+                .filter { tacit.tacitAddress == nil || ($0.place != .tacit && $0.place != .tacitETH) }
                 // **ITS COPY IS THE ONE ANYONE CAN PAY (owner, 2026-12-15:
                 // "we should pick one of its addresses to show"; retiring the
                 // 14th's bare head).** ETH from any wallet. The two only
@@ -434,6 +436,14 @@ struct ReceivePlaces: View {
                                           chrome.moveStarfishReceive = "ETH"
                                           chrome.moveMenu = false
                                           chrome.moveTray = true
+                                      },
+                                      identity: tacit.tacitAddress.map { ($0, tacit.coSigner) },
+                                      copyID: { id in
+                                          // The demo's ID is no one's (as its addresses).
+                                          if DemoMode.isActive { actsLater(); return }
+                                          DSPasteboard.copy(id)
+                                          DSHaptic.tap()
+                                          markCopied(ReceiveTacitPlace.identityPlace)
                                       })
                 }
             }

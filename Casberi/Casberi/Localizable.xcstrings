@@ -119094,6 +119094,34 @@
         }
       }
     },
+    "From Tacit" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit から"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit에서"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 Tacit"
+          }
+        }
+      }
+    },
     "From a zk.money link" : {
       "localizations" : {
         "es" : {
@@ -221551,6 +221579,34 @@
         }
       }
     },
+    "Tacit ID · TAC, ETH" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID de Tacit · TAC, ETH"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit ID · TAC、ETH"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit ID · TAC, ETH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit ID · TAC、ETH"
+          }
+        }
+      }
+    },
     "Tacit is taking it" : {
       "localizations" : {
         "es" : {
@@ -320641,6 +320697,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "复制你的账户地址"
+          }
+        }
+      }
+    },
+    "Copy your Tacit ID" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar tu ID de Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit ID をコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit ID 복사"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制你的 Tacit ID"
           }
         }
       }

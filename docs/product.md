@@ -399,7 +399,15 @@ Make private and Bridge live inside those pages.
   amount and Share, which shares Tacit's own pay link
   (`tacit.finance/to/<tacit1…>/<TAC>`), so a payer without Casberi pays on
   Tacit's site; Send's To reads the same link pasted. A row of Receive, not
-  a verb of Move; not in the demo, whose address is no one's.
+  a verb of Move; not in the demo, whose address is no one's. Your Tacit
+  ID (2026-12-24, owner: "lets do the identity", after Tacit's own ask)
+  stands for the two addresses only Tacit pays (owner: "it would be ideal
+  if it replaces rows"): the one `tacit1…` Tacit's page shows for the key,
+  which a pay field on Tacit reads for TAC (its chain lane) and for ETH (its
+  pool lane), so the card has one row and one Copy where it had two. Under
+  it, the .wei name that points at it where the co-signer chose one (two
+  reads on Ethereum, no new host). A name and an ID only: the ID also names
+  the key's Bitcoin side, which Casberi neither holds nor shows.
 - **Earn:** lending and staking you can enter and leave from the phone.
   Deposit and Withdraw always open on the list of places (2026-12-08):
   nothing is picked for you, Tacit included, however much it holds; To

@@ -452,6 +452,11 @@ struct ReceiveTacitPlace: View {
     let copy: (Address) -> Void
     /// Starfish's own address for any wallet, made on its page; nil for none.
     var starfish: (() -> Void)? = nil
+    /// Your Tacit ID (`tacit1…`) and whose wallet made it; nil unread.
+    var identity: (id: String, coSigner: String)? = nil
+    var copyID: ((String) -> Void)? = nil
+    /// The .wei name that points at this ID, once read.
+    @State private var idName: String?
     /// The amount typed for a request, as Tacit writes TAC.
     @State private var requestTAC = ""
     @FocusState private var amountFocused: Bool
@@ -460,6 +465,7 @@ struct ReceiveTacitPlace: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ReceiveAbout(place: .tacit)
+            if let identity, let copyID { identityRow(identity.id, copy: copyID) }
             ForEach(addresses) { item in
                 Button { copy(item) } label: {
                     HStack(spacing: DS.Space.s2) {
@@ -522,7 +528,57 @@ struct ReceiveTacitPlace: View {
             if now != nil { AccessibilityNotification.Announcement(String(localized: "Copied")).post() }
         }
         .padding(.bottom, DS.Space.s4)
+        .task(id: identity?.id) {
+            guard let identity else { return }
+            idName = await WeiNamesSource.tacitName(owner: identity.coSigner, pointingAt: identity.id)
+        }
     }
+
+    /// **WHO YOU ARE ON TACIT (owner, 2026-12-24: "lets do the identity";
+    /// Tacit's ross: "to complete the picture is the tacit identity").** The
+    /// one ID Tacit's own page shows for this key, and the .wei name that
+    /// points at it, where there is one. **It stands for the two addresses
+    /// only Tacit pays (owner: "it would be ideal if it replaces rows"):** a
+    /// pay field on Tacit reads its chain lane for TAC and its pool lane for
+    /// ETH (`dapp/pool-recipient.js`, `payRecipient` here), so one row and
+    /// one Copy do what two did. A name and an ID only: no bitcoin is held,
+    /// shown or received here.
+    private func identityRow(_ id: String, copy: @escaping (String) -> Void) -> some View {
+        let copied = copiedPlace == Self.identityPlace
+        return Button { copy(id) } label: {
+            HStack(spacing: DS.Space.s2) {
+                VStack(alignment: .leading, spacing: 0) {
+                    // Short: "TAC, ETH · from Tacit" was wider than the row
+                    // beside its tail and Copy, and was cut, then wrapped.
+                    Text("From Tacit").dsText(.label15).foregroundStyle(DS.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    (idName.map { Text(verbatim: "\($0) · TAC, ETH") } ?? Text("Tacit ID · TAC, ETH"))
+                        .dsText(.label15).foregroundStyle(DS.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .layoutPriority(1)
+                Spacer(minLength: DS.Space.s2)
+                // The tail and Copy hold their own width, so neither is cut
+                // and the words wrap before they are (2026-12-24).
+                Text(verbatim: AddressTail.short(id))
+                    .dsText(.label15).monospacedDigit()
+                    .foregroundStyle(copied ? DS.textPrimary : DS.textSecondary).fixedSize()
+                (copied ? Text("Copied") : Text("Copy"))
+                    .dsText(.body20)
+                    .fontWeight(onCard ? .semibold : nil)
+                    .foregroundStyle(copied && !onCard ? DS.confirmInk : onCard ? DS.textPrimary : DS.moveInk)
+                    .contentTransition(.opacity).fixedSize()
+            }
+            .padding(.vertical, DS.Space.s1)
+            .frame(minHeight: DSFeed.headHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .accessibilityLabel(Text("Copy your Tacit ID"))
+    }
+
+    /// What `copiedPlace` reads while the ID's Copied stands.
+    static let identityPlace = "tacitID"
 
     /// **REQUEST (2026-12-08).** An amount, and the link Tacit's own Request
     /// card makes (`TacitPayLink`): anyone opens it on Tacit's site, or pastes

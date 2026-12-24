@@ -92,6 +92,29 @@ enum WeiNamesSource {
         return text
     }
 
+    /// The name `owner` chose as its own whose Tacit record is `id`: the
+    /// name a payer can type for this Tacit ID, or nil. Two checks, as the
+    /// reverse read below: the name comes back to `owner`, and its
+    /// `finance.tacit` record is this very ID. Kept for the run, so opening
+    /// the card again asks nothing.
+    static func tacitName(owner: String, pointingAt id: String) async -> String? {
+        if let kept = await tacitNames.name(for: id) { return kept.isEmpty ? nil : kept }
+        guard !DemoMode.isActive else { return nil }
+        var found = ""
+        for (_, name) in await primaryNames(for: owner) {
+            if let points = await tacitAddress(name), points.caseInsensitiveCompare(id) == .orderedSame { found = name; break }
+        }
+        await tacitNames.keep(found, for: id)
+        return found.isEmpty ? nil : found
+    }
+
+    private actor TacitNames {
+        private var names: [String: String] = [:]
+        func name(for id: String) -> String? { names[id] }
+        func keep(_ name: String, for id: String) { names[id] = name }
+    }
+    private static let tacitNames = TacitNames()
+
     // MARK: - Reverse
 
     /// The primary name this address chose on one registry, or nil.
