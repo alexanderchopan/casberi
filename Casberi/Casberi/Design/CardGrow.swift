@@ -81,18 +81,20 @@ struct CardGrowLayer: View {
 private struct GrowingCard: View {
     let run: CardGrow.Run
     @State private var grown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geo in
             let space = geo.frame(in: .global).origin
-            let at = grown ? run.to : run.from
+            // Reduce Motion: it stands where it lands and never travels.
+            let at = grown || reduceMotion ? run.to : run.from
             HomeLensStack.shape
                 .fill(HomeLensStack.front)
                 .frame(width: at.width, height: at.height)
                 .offset(x: at.minX - space.x, y: at.minY - space.y)
         }
-        .onAppear { withAnimation(.spring(duration: CardGrow.time, bounce: 0.08)) { grown = true } }
-        .animation(.spring(duration: 0.25, bounce: 0), value: run.to)
+        .onAppear { withAnimation(reduceMotion ? nil : .spring(duration: CardGrow.time, bounce: 0.08)) { grown = true } }
+        .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0), value: run.to)
     }
 }
 
