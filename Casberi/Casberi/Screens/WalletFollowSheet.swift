@@ -146,8 +146,7 @@ struct WalletFollowSheet: View {
         if embedded {
             // No air over it: the names start as far under the question as
             // every other list's first line does.
-            DSFootnote(Text(".eth, .base.eth, .sol and .wei names work"))
-                .padding(.horizontal, DS.Space.s4)
+            footnote(Text(".eth, .base.eth, .sol and .wei names work"), top: 0)
                 .padding(.bottom, DS.Space.s2)
         }
         if !wallet.canWatchMore {
@@ -234,10 +233,10 @@ struct WalletFollowSheet: View {
         }
     }
 
-    private func footnote(_ text: Text) -> some View {
+    private func footnote(_ text: Text, top: CGFloat = DS.Space.s4) -> some View {
         DSFootnote(text)
             .padding(.horizontal, DS.Space.s4)
-            .padding(.top, DS.Space.s4)
+            .padding(.top, top)
     }
 
     private func warning(_ text: String) -> some View {
@@ -259,7 +258,9 @@ struct WalletFollowSheet: View {
                      target: WalletFollow.Target? = nil) -> some View {
         let on = following.contains(WalletFollowSuggest.key(address))
         let title = name ?? WalletStore.shortAddress(address)
-        let trail: String? = on && added != nil ? String(localized: "Following")
+        // The thread's lists all say "already yours" with the same tick.
+        let ticked = on && added != nil
+        let trail: String? = ticked ? nil
             : unknown ? String(localized: "New address")
             : name == nil ? nil : AddressTail.short(address)
         return Button {
@@ -274,6 +275,12 @@ struct WalletFollowSheet: View {
                 if let trail {
                     Text(verbatim: trail).dsText(.subhead15)
                         .foregroundStyle(DS.textTertiary).lineLimit(1)
+                }
+                if ticked {
+                    Image(systemName: "checkmark")
+                        .dsGlyph(.body)
+                        .foregroundStyle(DS.textTertiary)
+                        .accessibilityLabel(Text("Following"))
                 }
                 // Several can be followed from the tray, so each says whether
                 // it is; in the thread the tap is the answer.

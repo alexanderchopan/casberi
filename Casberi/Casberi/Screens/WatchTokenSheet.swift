@@ -202,7 +202,8 @@ struct WatchTokenSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: symbol).dsText(.body20)
                         .foregroundStyle(DS.textPrimary).lineLimit(1)
-                    Text(verbatim: on ? String(localized: "Watching") : line)
+                    // The tick says it is watched; the line stays a fact.
+                    Text(verbatim: line)
                         .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                 }
                 Spacer(minLength: DS.Space.s2)

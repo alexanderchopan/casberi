@@ -307,7 +307,7 @@ struct SubscriptionAddTray: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if let head { head }
                 ForEach(yours, id: \.self) { name in
-                    pickRow(name, line: Text("Tracking"), tracked: true, opens: opensTracked) {}
+                    pickRow(name, tracked: true, opens: opensTracked) {}
                         .padding(.horizontal, DSTrayFew.inset)
                 }
                 // ONE IN YOUR HEAD (user: "need a way here to add a new
@@ -317,7 +317,7 @@ struct SubscriptionAddTray: View {
                 if !typed.isEmpty, !apps.contains(where: { $0.name.caseInsensitiveCompare(typed) == .orderedSame }) {
                     let done = SubscriptionPlans.isTracked(typed, among: tracked)
                     pickRow(typed, title: done ? nil : String(localized: "Track \u{201C}\(typed)\u{201D}"),
-                            line: Text("Any other name"), tracked: done) {
+                            tracked: done) {
                         choose(Pick(name: typed, site: nil))
                     }
                     .padding(.horizontal, DSTrayFew.inset)
@@ -332,7 +332,7 @@ struct SubscriptionAddTray: View {
                     DSTrayGroup(String(localized: "Your apps"), glyph: "square.grid.2x2") {
                         ForEach(mine, id: \.self) { name in
                             let site = Self.siteByOffer[name]
-                            pickRow(name, line: Text(verbatim: site ?? BridgeCatalog.category(forSource: name) ?? "")) {
+                            pickRow(name) {
                                 choose(Pick(name: name, site: site))
                             }
                         }
@@ -342,7 +342,7 @@ struct SubscriptionAddTray: View {
                 if !apps.isEmpty {
                     DSTrayGroup(typed.isEmpty ? String(localized: "Popular") : String(localized: "Apps"), glyph: "star") {
                         ForEach(apps, id: \.name) { app in
-                            pickRow(app.name, line: Text(verbatim: app.line),
+                            pickRow(app.name,
                                     tracked: SubscriptionPlans.isTracked(app.name, among: tracked)) {
                                 choose(Pick(name: app.name, site: app.site))
                             }
@@ -390,7 +390,8 @@ struct SubscriptionAddTray: View {
 
     /// A tracked row stays where it was, ticked, and opens nothing: the
     /// list is the record of what this visit did (prd §1164).
-    private func pickRow(_ name: String, title: String? = nil, line: Text, tracked: Bool = false,
+    /// A name and its mark: a domain or "Wallet" under it only repeated it.
+    private func pickRow(_ name: String, title: String? = nil, line: Text? = nil, tracked: Bool = false,
                          opens: (() -> Void)? = nil, action: @escaping () -> Void) -> some View {
         Button(action: opens ?? action) {
             DSFeedRow(name: title ?? name, line: line) {

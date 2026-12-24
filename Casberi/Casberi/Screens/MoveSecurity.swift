@@ -58,7 +58,16 @@ struct MoveSecurity: View {
     @State private var working: (row: String, label: String)?
     /// The outside key's field, open after Add.
     @State private var addingOutside = false
-    @State private var outsideText = ""
+    @State private var ownOutsideText = ""
+    /// The + thread's field at the foot, when it holds the address
+    /// (`HomeAddCoSigner`).
+    var typed: Binding<String>? = nil
+    private var outsideText: String {
+        get { typed?.wrappedValue ?? ownOutsideText }
+        nonmutating set {
+            if let typed { typed.wrappedValue = newValue } else { ownOutsideText = newValue }
+        }
+    }
     @FocusState private var outsideFocused: Bool
     /// The co-signer switch's tray: true turning it on, false off; nil shut.
     @State private var coSignerTray: Bool?
@@ -959,7 +968,8 @@ struct MoveSecurity: View {
     /// The address to add, the one warning that matters, and the verb.
     private var outsideField: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            TextField("0x… of a wallet you hold", text: $outsideText, axis: .vertical)
+            if part != .coSigner {
+            TextField("0x… of a wallet you hold", text: $ownOutsideText, axis: .vertical)
                 .lineLimit(1...2)
                 .focused($outsideFocused)
                 .submitLabel(.done)
@@ -975,12 +985,21 @@ struct MoveSecurity: View {
                 .dsText(.body20)
                 .foregroundStyle(DS.textPrimary)
                 .disabled(working != nil)
+            }
             if outsideCandidate == nil, outsideText.trimmingCharacters(in: .whitespacesAndNewlines).count >= 40 {
                 Text("Check the address")
                     .dsText(.subhead15)
                     .foregroundStyle(DS.attentionInk)
             }
             DSFootnote("Alone, this key moves everything. Never an exchange address.")
+            // In the thread the act is the thread's own pill, and it stands
+            // only once there is an address to add.
+            if part == .coSigner {
+                if outsideCandidate != nil, working == nil {
+                    DSAskButton(word: String(localized: "Add as a key")) { addOutside() }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            } else {
             HStack {
                 Button { addOutside() } label: {
                     Text("Add as a key")
@@ -991,14 +1010,12 @@ struct MoveSecurity: View {
                 .buttonStyle(RowPress())
                 .disabled(outsideCandidate == nil || working != nil)
                 Spacer()
-                // In the thread the ✕ and your reply above are the way back.
-                if part != .coSigner {
                 Button { withAnimation(DS.Motion.standard) { addingOutside = false; outsideText = "" } } label: {
                     Text("Cancel").dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
                 }
                 .buttonStyle(RowPress())
                 .disabled(working != nil)
-                }
+            }
             }
         }
         .padding(.bottom, DS.Space.s3)

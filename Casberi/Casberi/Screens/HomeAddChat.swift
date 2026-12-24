@@ -64,20 +64,8 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Your reply.
-    var words: String {
-        switch self {
-        case .contact: String(localized: "A contact")
-        case .follow: String(localized: "A wallet")
-        case .link: String(localized: "An account")
-        case .subscription: String(localized: "A subscription")
-        case .watch: String(localized: "Watchlist")
-        case .coSigner: String(localized: "A co-signer")
-        case .tacit: String(localized: "Your Tacit account")
-        case .note: String(localized: "A note")
-        case .savings, .settings: label
-        }
-    }
+    /// Your reply: the menu's own word (2026-12-23, one reply pattern).
+    var words: String { label }
 
     /// What Casberi asks next.
     @MainActor var ask: String {
@@ -772,16 +760,11 @@ struct HomeAddChat: View {
                 // **SECURITY'S OWN FIELD, HERE (owner, 2026-12-22: "why can't
                 // it just embed same thing that account has").** One piece
                 // of code adds a key; the + only stands it under its question.
-                HomeAddPage(head: said) {
-                    if let account = YourAccountDemo.shownAddress {
-                        MoveSecurity(part: .coSigner, account: account, added: { owner in
-                            let who = AddressTail.short(owner)
-                            answer(who)
-                            finish(nil, Text("\(HomeThread.figure(who)) is your co-signer"),
-                                   said: String(localized: "\(who) is your co-signer"))
-                        })
-                        .padding(.horizontal, DSTrayFew.inset)
-                    }
+                HomeAddCoSigner(head: said) { owner in
+                    let who = AddressTail.short(owner)
+                    answer(who)
+                    finish(nil, Text("\(HomeThread.figure(who)) is your co-signer"),
+                           said: String(localized: "\(who) is your co-signer"))
                 }
             case .link, .linking:
                 HomeAddAccounts(head: said, pick: link)
@@ -1809,6 +1792,41 @@ private struct HomeAddAccounts: View {
             .padding(.bottom, DS.Space.trayFoot)
         }
         .dsFindField { Color.clear.frame(height: (seat?.lift ?? 0) + (seat?.side ?? 0)) }
+    }
+}
+
+/// **The co-signer's address, typed at the foot (2026-12-23).** The check,
+/// the warning and the signing stay Security's own (`MoveSecurity`); only the
+/// field moved to where every other step types.
+private struct HomeAddCoSigner: View {
+    let head: AnyView?
+    let added: (String) -> Void
+    @State private var typed = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HomeAddPage(head: head) {
+            if let account = YourAccountDemo.shownAddress {
+                MoveSecurity(part: .coSigner, account: account, added: added, typed: $typed)
+                    .padding(.horizontal, DSTrayFew.inset)
+            }
+        }
+        .dsFindField {
+            DSTraySearchField(placeholder: String(localized: "Its address"),
+                              text: $typed, focus: $focused, submitLabel: .done) {
+                // An address is copied, never typed.
+                if UIPasteboard.general.hasStrings {
+                    PasteButton(payloadType: String.self) { strings in
+                        if let s = strings.first { typed = s }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonBorderShape(.circle)
+                    .tint(DS.pickInk)
+                    .frame(minWidth: 44, minHeight: 44)
+                }
+            }
+        }
+        .onAppear { focused = true }
     }
 }
 

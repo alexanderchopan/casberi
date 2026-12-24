@@ -657,6 +657,7 @@ private struct SettingsLanguage: View {
             row(String(localized: "System"), nil)
             ForEach(LanguageStore.supported) { row($0.endonym, $0.code) }
         }
+        .settingsPlate()
     }
 
     private func row(_ name: String, _ code: String?) -> some View {
