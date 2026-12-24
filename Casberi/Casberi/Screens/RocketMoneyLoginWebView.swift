@@ -96,13 +96,13 @@ struct RocketMoneyLoginWebView: View {
                 }
             }
             .dsScreenTitle("Log in to Rocket Money")
-            .dsSheetDismiss {
+            .dsSheetDismiss({
                 // Done before a credential landed is a cancel, not a connect
                 // — the screen registers "Signed in" on `onCaptured`, and
                 // build 588 could earn that stamp by tapping Done on the wall.
                 if RocketMoneyAuth.connected { onCaptured() }
                 dismiss()
-            }
+            }, button: true)
         }
     }
 

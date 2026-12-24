@@ -40,6 +40,10 @@ import SwiftUI
 /// placement semantically rather than as `.topBarTrailing` is also what makes
 /// it land correctly on Catalyst, where the bar is not a phone's.
 ///
+/// **AMENDED 2026-12-24: a nav sheet takes the grabber and loses "Done"**
+/// (`dsSheetDismiss`); the two paragraphs below are the history. A web
+/// sign-in alone keeps the button.
+///
 /// **A nav sheet has NO grabber, and that is the family's own rule.** A tray
 /// exits by its grabber and carries no button; a nav sheet exits by its button
 /// and carries no grabber. One exit affordance per family, so neither surface
@@ -72,8 +76,16 @@ extension View {
     /// Optional on purpose: `HowItWorksSheet` in the onboarding tail has no
     /// exit but its own CTA (one door, the connect screen's rule), so it
     /// passes nil rather than growing a second shape.
-    func dsSheetDismiss(_ dismiss: (() -> Void)?) -> some View {
-        modifier(DSSheetDismiss(dismiss: dismiss))
+    ///
+    /// **A SHEET CLOSES ONE WAY (owner, 2026-12-24).** A tray closed by its
+    /// grabber and these by "Done" at the top right, the one control at the
+    /// top of a screen left in the app. They take the grabber and lose the
+    /// button, which amends §560's "a nav sheet has no grabber". `button`
+    /// keeps "Done" for a web sign-in alone: the page under it scrolls and
+    /// takes the drag, and leaving one before it finishes is a cancel the
+    /// caller has to hear.
+    func dsSheetDismiss(_ dismiss: (() -> Void)?, button: Bool = false) -> some View {
+        modifier(DSSheetDismiss(dismiss: dismiss, button: button))
     }
 }
 
@@ -81,11 +93,14 @@ extension View {
 /// a page drawn in the Accounts pane was never presented, so it has no Done.
 private struct DSSheetDismiss: ViewModifier {
     let dismiss: (() -> Void)?
+    var button = false
     @Environment(\.dsInPane) private var inPane
 
     func body(content: Content) -> some View {
-        content.toolbar {
-            if let dismiss, !inPane {
+        content
+            .presentationDragIndicator(dismiss != nil && !button && !inPane ? .visible : .hidden)
+            .toolbar {
+            if let dismiss, button, !inPane {
                 ToolbarItem(placement: .confirmationAction) {
                     // No `dsText` override. A toolbar button is the one place
                     // in this app that should read as the system's, because it

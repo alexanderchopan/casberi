@@ -73,7 +73,7 @@ struct AcornsLoginWebView: View {
                 }
             }
             .dsScreenTitle("Log in to Acorns")
-            .dsSheetDismiss { dismiss() }
+            .dsSheetDismiss({ dismiss() }, button: true)
         }
     }
 

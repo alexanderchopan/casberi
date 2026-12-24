@@ -23,7 +23,7 @@ struct PrivyLoginSheet: View {
                 dismiss()
             })
             .dsScreenTitle(String(localized: "Sign in to Privy"))
-            .dsSheetDismiss { dismiss() }
+            .dsSheetDismiss({ dismiss() }, button: true)
         }
         .dsNavSheet()
         .dsColorScheme()

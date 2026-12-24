@@ -202,6 +202,7 @@ struct FollowingSheet: View {
                 if let item { FollowingReading.shared.stop(item, context: modelContext) }
                 dismiss()
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             if let item, FollowingReading.prunes(item.seat) { Text("What it brought in goes with it.") }
         }

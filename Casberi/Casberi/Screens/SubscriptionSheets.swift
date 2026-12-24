@@ -52,6 +52,7 @@ struct SubscriptionSheet: View {
                 if let manualID = item?.manualID { SubscriptionStore.shared.remove(manualID) }
                 dismiss()
             }
+            Button("Cancel", role: .cancel) {}
         }
         // Renamed in the editor, the plan is under another id: this page has
         // nothing left to show, so it closes onto the list that holds it.
