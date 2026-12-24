@@ -254,15 +254,6 @@ enum ScopeTileGlyph {
     static let node        = "server.rack"
 }
 
-// The two Notes aliases, for the same reason.
-extension NotesScope: DSTileScope {
-    var glyph: String {
-        switch self {
-        case .transactions: return ScopeTileGlyph.activity
-        case .people: return ScopeTileGlyph.accounts
-        }
-    }
-}
 // A comment quoting `case .home: return "house"` is not code.
 extension WalletSection: DSTileScope {
     var glyph: String {
