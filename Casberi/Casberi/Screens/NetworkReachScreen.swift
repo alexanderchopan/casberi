@@ -165,18 +165,16 @@ struct NetworkReachScreen: View {
 
             // The finding first: a host with no service has no group to hide in.
             if !undeclared.isEmpty {
-                Section {
-                    sectionName(String(localized: "Not on the list"), count: undeclared.count, group: nil)
+                plate(String(localized: "Not on the list"), count: undeclared.count, group: nil) {
                     ForEach(undeclared) { hostRow($0).reachRow() }
                 }
             }
 
             let direct = ReachExposure.direct()
             if !direct.isEmpty {
-                Section {
-                    sectionName(TorRoute.available ? String(localized: "Refuse Tor")
-                                                   : String(localized: "Refuse Tor on iPhone"),
-                                count: direct.count, group: .direct)
+                plate(TorRoute.available ? String(localized: "Refuse Tor")
+                                         : String(localized: "Refuse Tor on iPhone"),
+                      count: direct.count, group: .direct) {
                     if open.contains(.direct) {
                         ForEach(direct) { item in
                             let count = requests(to: item)
@@ -197,8 +195,7 @@ struct NetworkReachScreen: View {
             ForEach([ReachExposure.Group.ip, .tor, .apps], id: \.self) { group in
                 let items = members(group)
                 if !items.isEmpty {
-                    Section {
-                        sectionName(title(group), count: items.count, group: group)
+                    plate(title(group), count: items.count, group: group) {
                         if open.contains(group) {
                             ForEach(items) { item in serviceRow(item, group: group) }
                         }
@@ -318,6 +315,7 @@ struct NetworkReachScreen: View {
         }
         .padding(.top, DS.Space.s4)
         .padding(.bottom, DS.Space.s1)
+        .padding(.horizontal, DSRoomChassis.rowInset)
         .contentShape(Rectangle())
         if let group {
             Button {
@@ -328,10 +326,25 @@ struct NetworkReachScreen: View {
             } label: { label }
             .buttonStyle(RowPress())
             .accessibilityValue(open.contains(group) ? Text("Open") : Text("Folded"))
-            .reachRow()
         } else {
-            label.reachRow()
+            label
         }
+    }
+
+    /// **A SECTION IS A PLATE, AS RISKS' ARE (owner, 2026-12-24).** The page
+    /// opened on the wallet's card and then listed bare folding sections;
+    /// its name stands over the bubble and its rows on the bubble's fill
+    /// (`SectionPanelGroup`). A folded section is its name alone.
+    @ViewBuilder
+    private func plate<Rows: View>(_ name: String, count: Int, group: ReachExposure.Group?,
+                                   @ViewBuilder rows: () -> Rows) -> some View {
+        SectionPanelGroup(anchor: name) {
+            sectionName(name, count: count, group: group)
+        } rows: {
+            Section { rows() }
+        }
+        .environment(\.feedSectionPanelFilled, group.map(open.contains) ?? true)
+        .environment(\.feedSectionTold, true)
     }
 
     @ViewBuilder
@@ -529,7 +542,8 @@ private extension View {
     func reachRow() -> some View {
         listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
                                  bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
-            .listRowBackground(Color.clear)
+            // The plate's fill inside a section, the page outside one.
+            .feedRowBackground()
             .listRowSeparator(.hidden)
     }
 }

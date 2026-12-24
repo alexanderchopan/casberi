@@ -119,11 +119,15 @@ struct DSTray<Content: View>: View {
     /// seeds the reading, and a measurement replaces it only when the title
     /// actually wrapped, so a one-line tray's detent never moves.
     private var titleOverflow: CGFloat {
-        let size = UIFontMetrics(forTextStyle: .largeTitle)
-            .scaledValue(for: DSTextStyle.heading40.platformSize)
-        let oneLine = UIFont(name: DSFont.extraBold, size: size)?.lineHeight ?? titleLine
+        // **A TRAY'S NAME IS A PAGE'S NAME (owner, 2026-12-24).** It drew at
+        // `heading40` while every page's title is `heading20`
+        // (`DSRoomTitleRow.rung`): the title doubled one tap away. The 40
+        // every caller budgeted stays the budget, so a one-line title hands
+        // the difference BACK and the tray stands that much shorter.
+        let oneLine = UIFontMetrics(forTextStyle: .title3)
+            .scaledValue(for: DSRoomTitleRow.rung.lineHeight)
         let drawn = titleHeight > oneLine * 1.5 ? titleHeight : oneLine
-        return max(0, drawn - titleLine)
+        return drawn - titleLine
     }
 
     /// A presented find tray on the phone: its field sits on the keyboard
@@ -158,10 +162,9 @@ struct DSTray<Content: View>: View {
             } else {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
                 Text(LocalizedStringKey(title))
-                    // THE HEAD RUNG (prd §532) — a tray is a place, and at the
-                    // card-title rung it read as a taller card. 40 against the
-                    // 12pt caption inside it is 3.3×.
-                    .dsText(inPane ? .heading24 : .heading40)
+                    // The page's title rung since 2026-12-24; it was the head
+                    // rung (§532, `heading40`), twice a page's own name.
+                    .dsText(DSRoomTitleRow.rung)
                     .foregroundStyle(brandTitle ? DS.headInk : DS.textPrimary)
                     .multilineTextAlignment(.leading)
                     // …and therefore it WRAPS. See `titleHeight` above.

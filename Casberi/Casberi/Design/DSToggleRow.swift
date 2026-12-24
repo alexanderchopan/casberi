@@ -21,7 +21,11 @@ struct DSToggleRow: View {
     var strong = false
 
     var body: some View {
-        Toggle(isOn: $isOn) {
+        // **ONE SWITCH (owner, 2026-12-24).** This row drew the system's
+        // toggle while Settings and Move drew Off | On on the bar's white
+        // pick (`AccountSwitch`): two switches for one fact. `tint` is kept
+        // for the callers that pass it and colours nothing now.
+        HStack(alignment: .center, spacing: DS.Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
                 title
                     .dsText(strong ? .heading20 : .body20)
@@ -34,7 +38,9 @@ struct DSToggleRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            AccountSwitch(words: (String(localized: "Off"), String(localized: "On")),
+                          second: isOn) { isOn = $0 }
         }
-        .tint(tint)
     }
 }
