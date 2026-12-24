@@ -790,8 +790,8 @@ Pages behind Home, each with a way back by swiping right.
   Home's door shows, never an average; with two or more it adds "Moved
   most of the 4 tokens you watch", and until a price answers it is the
   count. A lone token is named once, in the head: no label by the window
-  chips, and its row leaves out the change (2026-12-09). The list is named
-  Tokens and ends in Watch a token; a price is never cut.
+  chips, and its row leaves out the change (2026-12-09). Watch a token leads the
+  list, named Tokens (2026-12-24; it ended it); a price is never cut.
 
 ### Settings
 Where you set things up and look them up; Home is what is happening. It is the

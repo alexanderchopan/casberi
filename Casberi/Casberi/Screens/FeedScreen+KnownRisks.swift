@@ -56,6 +56,11 @@ extension FeedScreen {
         let total = risks.count + fakes.count
         if total > 0 {
             let shown = walletFakesShown(fakes)
+            // The act leads the list, right under the head (owner,
+            // 2026-12-24, one foundation): under the rows it was a scroll away.
+            walletReplies([.init(total == 1 ? String(localized: "Mark as seen") : String(localized: "Mark all as seen")) {
+                walletMarkAllSeen(risks: risks, fakes: fakes)
+            }])
             // The page's own name: the count over it names the list.
             walletCard(String(localized: "Risks"), glyph: "", anchor: SecurityAnchor.toLookAt.id) {
                 ForEach(risks, id: \.seenID) { risk in walletKnownRiskRow(risk) }
@@ -66,9 +71,6 @@ extension FeedScreen {
                     walletSecurityDoor(.toLookAt, total: total, cap: 0)
                 }
             }
-            walletReplies([.init(total == 1 ? String(localized: "Mark as seen") : String(localized: "Mark all as seen")) {
-                walletMarkAllSeen(risks: risks, fakes: fakes)
-            }], named: true)
         }
     }
 

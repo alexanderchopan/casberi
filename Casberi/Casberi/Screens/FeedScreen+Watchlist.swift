@@ -77,9 +77,11 @@ extension FeedScreen {
     @ViewBuilder
     var walletWatchlistPage: some View {
         let tokens = Watchlist.shared.tokens
-        // The list is named, and its verb ends it (2026-12-07, the canvas):
-        // "Watch a token" led, over the tokens, and no word said what the
-        // rows were.
+        // **THE VERB LEADS THE LIST (owner, 2026-12-24, one foundation;
+        // amends 2026-12-07, when it ended it):** under a long list it was a
+        // scroll away. The +'s own step: one act, one design.
+        walletReplies([.init(String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }], named: !tokens.isEmpty)
+            .task(id: tokens.map(\.id)) { await WatchlistPrices.shared.refreshIfStale(tokens) }
         if !tokens.isEmpty {
             walletCard(String(localized: "Tokens"), glyph: ScopeTileGlyph.watch) {
                 ForEach(tokens) { token in
@@ -87,10 +89,6 @@ extension FeedScreen {
                 }
             }
         }
-        // The +'s own step (2026-12-24): this reply raised an older tray for
-        // the act the + does in its thread. One act, one design.
-        walletReplies([.init(String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }])
-            .task(id: tokens.map(\.id)) { await WatchlistPrices.shared.refreshIfStale(tokens) }
     }
 
     // MARK: - One token

@@ -106,45 +106,50 @@ final class OwnNodeModel {
     }
 }
 
-/// The page's box: how many networks read from your node.
+/// The page's head: the wallet's card, as every page opens (`DSOpening`),
+/// saying how many networks read from your node.
+///
+/// **A HEAD CARD AGAIN (owner, 2026-12-24, the canvas "Aligning the pages off
+/// Home": "Build them"; amends prd §1969 item 8).** The box that ruling
+/// dropped was a fixed height, mostly black; this one hugs its words.
 struct OwnNodeFigure: View {
     let model = OwnNodeModel.shared
 
     var body: some View {
         let n = model.settings.networks
-        DSFigureReading(number: "\(n)",
-                        caption: n == 0 ? String(localized: "networks read from your node")
-                                        : n == 1 ? String(localized: "network reads from your node")
-                                                 : String(localized: "networks read from your node"))
-            .task { model.load() }
+        DSOpening {
+            DSTypedHead(caption: WalletSection.nodes.label, figure: "\(n)",
+                        line: n == 1 ? String(localized: "network reads from your node")
+                                     : String(localized: "networks read from your node"))
+        }
+        .task { model.load() }
     }
 }
 
-/// A block per network, and the one sentence.
+/// A row per network, inside the page's one bubble: its mark, its name, the
+/// node it reads from and what the check said. A row opens in place, as a
+/// group does on Home, onto the address, Check and Use public nodes.
 struct OwnNodeRows: View {
     @Bindable var model = OwnNodeModel.shared
+    /// The networks opened by hand; one that is being typed or checked, or
+    /// whose address failed, stands open by itself.
+    @State private var opened: Set<Int> = []
 
     var body: some View {
-        Section {
-            ForEach(YourAccountOp.networks) { net in
-                network(net).walletListRow()
-            }
-            // Chain verification (`ChainVerify`): Ethereum's reads are
-            // checked against the beacon chain, from yours or a public one.
-            if ChainVerifyStore.available {
-                block(name: ChainVerify.beaconTitle, key: ChainVerify.beaconKey, prompt: ChainVerify.beaconPrompt,
-                      words: ChainVerify.beaconWords,
-                      check: { await model.checkBeacon() }, useList: { model.useList(key: ChainVerify.beaconKey) })
-                    .walletListRow()
-            }
-            // Your Aztec account reads Aztec (prd §1700f item 3).
-            if AztecAccountStore.shared.isShown {
-                block(name: String(localized: "Aztec"), key: OwnNodeStore.aztecKey,
-                      check: { await model.checkAztec() }, useList: { model.useList(key: OwnNodeStore.aztecKey) })
-                    .walletListRow()
-            }
-            DSFootnote("Your own node sees your address, even over Tor.")
-                .walletListRow()
+        ForEach(YourAccountOp.networks) { net in
+            network(net)
+        }
+        // Chain verification (`ChainVerify`): Ethereum's reads are
+        // checked against the beacon chain, from yours or a public one.
+        if ChainVerifyStore.available {
+            block(name: ChainVerify.beaconTitle, key: ChainVerify.beaconKey, prompt: ChainVerify.beaconPrompt,
+                  words: ChainVerify.beaconWords,
+                  check: { await model.checkBeacon() }, useList: { model.useList(key: ChainVerify.beaconKey) })
+        }
+        // Your Aztec account reads Aztec (prd §1700f item 3).
+        if AztecAccountStore.shared.isShown {
+            block(name: String(localized: "Aztec"), key: OwnNodeStore.aztecKey,
+                  check: { await model.checkAztec() }, useList: { model.useList(key: OwnNodeStore.aztecKey) })
         }
     }
 
@@ -158,62 +163,91 @@ struct OwnNodeRows: View {
         if key == ChainVerify.chainId, ChainVerifyStore.available,
            let said = ChainVerify.words(ChainVerifyModel.shared.state) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: said.label).dsText(.body20).foregroundStyle(DS.textSecondary)
+                Text(verbatim: said.label).dsText(.label15).foregroundStyle(DS.textSecondary)
                 Spacer(minLength: DS.Space.s2)
-                Text(verbatim: said.text).dsText(.body20).foregroundStyle(said.ok ? DS.confirmInk : DS.attentionInk)
+                Text(verbatim: said.text).dsText(.label15).foregroundStyle(said.ok ? DS.confirmInk : DS.attentionInk)
                     .multilineTextAlignment(.trailing)
             }
         }
     }
 
-    /// One network's block: its name, the address, what the check said.
+    /// Each network's bundled mark, by the name its row says.
+    private static let marks = ["Ethereum": "brand-eth", "Base": "brand-l2b-base",
+                                "Robinhood": "brand-l2b-robinhood", "Aztec": "brand-aztec"]
+
+    /// Where a network reads from, for its row's second line: your node's
+    /// host, else the public nodes.
+    private func reads(_ key: Int) -> String {
+        guard let saved = model.settings.nodes[String(key)] else { return String(localized: "Public nodes") }
+        return URL(string: saved)?.host ?? saved
+    }
+
+    /// One network: its row, and under it, opened, the address and its acts.
     @ViewBuilder private func block(name: String, key: Int, prompt: String = OwnNode.fieldPrompt,
                                     words: ((OwnNode.Verdict) -> (text: String, ok: Bool))? = nil,
                                     check: @escaping () async -> Void,
                                     useList: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
-            Text(verbatim: name).dsText(.body20).foregroundStyle(DS.textPrimary)
-            TextField(prompt,
-                      text: Binding(get: { model.typed[key] ?? "" }, set: { model.type($0, key: key, check: check) }))
-                .dsText(.mono20)
-                .foregroundStyle(DS.textPrimary)
-                .tint(DS.pickInk)
-                .keyboardType(.URL)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.done)
-                .onSubmit { Task { await check() } }
-                .frame(minHeight: 44)
-            if model.checking.contains(key) {
-                HStack(spacing: DS.Space.s2) {
+        let said = model.verdicts[key].map { words?($0) ?? OwnNode.words($0, network: name, expected: key) }
+        let saved = model.settings.nodes[String(key)] != nil
+        let typing = !(model.typed[key] ?? "").isEmpty && !saved
+        let open = opened.contains(key) || typing || model.checking.contains(key) || said?.ok == false
+        Button {
+            DSHaptic.selection()
+            withAnimation(DS.Motion.standard) {
+                if opened.contains(key) { opened.remove(key) } else { opened.insert(key) }
+            }
+        } label: {
+            DSFeedRow(name: name, line: Text(verbatim: reads(key))) {
+                // The network's own mark, as Home's places wear; the beacon
+                // chain is Ethereum's.
+                DSPlaceMark(mark: Self.marks[name] ?? "brand-eth")
+            } trailing: {
+                if model.checking.contains(key) {
                     DSSpinner()
-                    Text("Asking it").dsText(.body20).foregroundStyle(DS.textSecondary)
-                }
-            } else if let v = model.verdicts[key] {
-                let said = words?(v) ?? OwnNode.words(v, network: name, expected: key)
-                HStack(alignment: .firstTextBaseline) {
-                    if !said.ok {
-                        Text("Not used").dsText(.body20).foregroundStyle(DS.textSecondary)
-                        Spacer(minLength: DS.Space.s2)
-                    }
-                    Text(verbatim: said.text).dsText(.body20).foregroundStyle(said.ok ? DS.confirmInk : DS.destructiveInk)
-                        .multilineTextAlignment(.trailing)
+                } else if let said {
+                    Text(verbatim: said.ok ? said.text : String(localized: "Not used")).dsText(.label15)
+                        .foregroundStyle(said.ok ? DS.confirmInk : DS.destructiveInk)
                 }
             }
-            verification(key)
-            if !(model.typed[key] ?? "").isEmpty || model.settings.nodes[String(key)] != nil {
-                HStack(spacing: DS.Space.s6) {
-                    Button { Task { await check() } } label: {
-                        Text("Check").dsText(.body20).foregroundStyle(DS.pickInk).frame(minHeight: 44)
-                    }
-                    .buttonStyle(RowPress())
-                    Button { useList() } label: {
-                        Text(OwnNode.usePublic).dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
-                    }
-                    .buttonStyle(RowPress())
-                }
-            }
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, DS.Space.s2)
+        .buttonStyle(RowPress())
+        .accessibilityHint(open ? Text("Closes its address") : Text("Opens its address"))
+        .walletListRow()
+        if open {
+            VStack(alignment: .leading, spacing: DS.Space.s2) {
+                TextField(prompt,
+                          text: Binding(get: { model.typed[key] ?? "" }, set: { model.type($0, key: key, check: check) }))
+                    .dsText(.mono20)
+                    .foregroundStyle(DS.textPrimary)
+                    .tint(DS.pickInk)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .onSubmit { Task { await check() } }
+                    .frame(minHeight: 44)
+                if let said, !said.ok, !model.checking.contains(key) {
+                    Text(verbatim: said.text).dsText(.label15).foregroundStyle(DS.destructiveInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                verification(key)
+                if !(model.typed[key] ?? "").isEmpty || saved {
+                    HStack(spacing: DS.Space.s6) {
+                        Button { Task { await check() } } label: {
+                            Text("Check").dsText(.body20).foregroundStyle(DS.pickInk).frame(minHeight: 44)
+                        }
+                        .buttonStyle(RowPress())
+                        Button { useList() } label: {
+                            Text(OwnNode.usePublic).dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
+                        }
+                        .buttonStyle(RowPress())
+                    }
+                }
+            }
+            .padding(.leading, DS.Mark.row + DS.Space.s3)
+            .padding(.bottom, DS.Space.s2)
+            .walletListRow()
+        }
     }
 }

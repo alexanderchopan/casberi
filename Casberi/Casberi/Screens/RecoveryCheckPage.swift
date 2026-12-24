@@ -117,68 +117,36 @@ struct AccountArrivedNudge: View {
     var listRow: some View { self.walletListRow() }
 }
 
-/// The page's box: the sentence, "works" in green or the failure in red.
+/// The page's head: the wallet's card, as every page opens (`DSOpening`).
+/// What the key's check said, "Works" in green or the failure in red, then
+/// the sentence that says where.
+///
+/// **A HEAD CARD AGAIN (owner, 2026-12-24, the canvas "Aligning the pages off
+/// Home": "Build them"; amends prd §1969 item 8).** The box that ruling
+/// dropped was a fixed height, mostly black; this one hugs its words.
 struct RecoveryCheckFigure: View {
     let state = RecoveryCheckState.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
+        DSOpening {
             if let last = state.last {
                 let said = YourAccountRecoveryCheck.sentence(last)
+                DSTypedHead(caption: WalletSection.recoveryKey.label,
+                            figure: said.works ? String(localized: "Works") : String(localized: "Not working"),
+                            ink: said.works ? DS.confirmInk : DS.destructiveInk)
                 Text(verbatim: said.text)
-                    .dsText(.heading24)
-                    .foregroundStyle(said.works ? DS.confirmInk : DS.destructiveInk)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: String(localized: "In iCloud Keychain. Checked \(last.at.formatted(.relative(presentation: .named))) with Face ID."))
-                    .dsText(.body20).foregroundStyle(DS.textSecondary)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+            } else if state.running {
+                DSTypedHead(caption: WalletSection.recoveryKey.label, figure: String(localized: "Checking"))
+            } else if state.due {
+                DSTypedHead(caption: WalletSection.recoveryKey.label, figure: String(localized: "Not checked"),
+                            ink: DS.attentionInk, line: String(localized: "in a month"))
             } else {
-                Text(state.running ? "Checking your recovery key" : "Check your recovery key")
-                    .dsText(.heading24).foregroundStyle(DS.textPrimary)
-                Text("Face ID signs a test message; each network confirms it. No fee.")
-                    .dsText(.body20).foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// The page's list: a row per network, the fix door, then Check or Done.
-struct RecoveryCheckRows: View {
-    let state = RecoveryCheckState.shared
-    @Environment(ShellChrome.self) private var chrome
-
-    var body: some View {
-        Section {
-            if let last = state.last {
-                ForEach(last.networks, id: \.chainId) { net in
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(verbatim: net.name).dsText(.body20).foregroundStyle(DS.textPrimary)
-                        Spacer(minLength: DS.Space.s2)
-                        Text(verbatim: net.standing.words).dsText(.body20)
-                            .foregroundStyle(net.standing == .notOwner ? DS.destructiveInk : DS.textSecondary)
-                    }
-                    .walletRowPitch()
-                    .walletListRow()
-                }
-                // The existing fix: Security's recovery row puts the key on.
-                ForEach(YourAccountRecoveryCheck.fixable(last), id: \.chainId) { net in
-                    DSDoorRow(icon: "key.horizontal", title: Text("Put it on \(net.name)")) {
-                        chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
-                    }
-                    .walletListRow()
-                }
-                DSDoorRow(icon: "checkmark", title: Text("Done")) {
-                    chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
-                }
-                .walletListRow()
-            } else if let account = YourAccountDemo.shownAddress {
-                DSDoorRow(icon: "faceid", title: Text(state.running ? "Checking…" : "Check with Face ID")) {
-                    Task { await state.run(account) }
-                }
-                .disabled(state.running)
-                .walletListRow()
+                DSTypedHead(caption: WalletSection.recoveryKey.label, figure: String(localized: "Ready to check"))
             }
         }
         .task {
@@ -189,6 +157,40 @@ struct RecoveryCheckRows: View {
                 await state.run(account)
             }
             #endif
+        }
+    }
+}
+
+/// What the check found, inside the page's one bubble: a row per network,
+/// the fix door, then Done. Before a check the page's reply runs it
+/// (`walletPageSections`), and one sentence says what it does.
+struct RecoveryCheckRows: View {
+    let state = RecoveryCheckState.shared
+    @Environment(ShellChrome.self) private var chrome
+
+    var body: some View {
+        if let last = state.last {
+            ForEach(last.networks, id: \.chainId) { net in
+                HStack(alignment: .firstTextBaseline) {
+                    Text(verbatim: net.name).dsText(.body20).foregroundStyle(DS.textPrimary)
+                    Spacer(minLength: DS.Space.s2)
+                    Text(verbatim: net.standing.words).dsText(.body20)
+                        .foregroundStyle(net.standing == .notOwner ? DS.destructiveInk : DS.textSecondary)
+                }
+                .walletRowPitch()
+                .walletListRow()
+            }
+            // The existing fix: Security's recovery row puts the key on.
+            ForEach(YourAccountRecoveryCheck.fixable(last), id: \.chainId) { net in
+                DSDoorRow(icon: "key.horizontal", title: Text("Put it on \(net.name)")) {
+                    chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
+                }
+                .walletListRow()
+            }
+            DSDoorRow(icon: "checkmark", title: Text("Done")) {
+                chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
+            }
+            .walletListRow()
         }
     }
 }

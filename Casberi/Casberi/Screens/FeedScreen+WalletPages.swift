@@ -649,17 +649,37 @@ extension FeedScreen {
                             nextEventID: UUID?) -> some View {
         switch section {
         case .recoveryKey:
-            // Its verdict leads the page: no box (prd §1969).
+            // One foundation (owner, 2026-12-24): the head card, the page's
+            // one act as your reply under it, then what it found in a bubble.
+            let check = RecoveryCheckState.shared
             Section {
-                RecoveryCheckFigure().walletListRow()
+                RecoveryCheckFigure().walletOpeningRow()
             }
-            RecoveryCheckRows()
+            if check.last == nil {
+                if let account = YourAccountDemo.shownAddress {
+                    walletReplies([.init(check.running ? String(localized: "Checking…") : String(localized: "Check with Face ID"),
+                                         id: "recoveryCheck", waits: check.running) {
+                        Task { await check.run(account) }
+                    }])
+                }
+                Section {
+                    DSFootnote("Face ID signs a test message; each network confirms it. No fee.")
+                        .walletListRow()
+                }
+            } else {
+                walletCard(WalletSection.recoveryKey.label, glyph: "") { RecoveryCheckRows() }
+            }
         case .nodes:
-            // How many networks read from your node leads the page: no box (prd §1969).
+            // The same foundation: how many networks read from your node in
+            // the head card, each network a row in one bubble.
             Section {
-                OwnNodeFigure().walletListRow()
+                OwnNodeFigure().walletOpeningRow()
             }
-            OwnNodeRows()
+            walletCard(WalletSection.nodes.label, glyph: "") { OwnNodeRows() }
+            Section {
+                DSFootnote("Your own node sees your address, even over Tor.")
+                    .walletListRow()
+            }
         case .following:
             walletFollowingPage
         case .needsYou:
