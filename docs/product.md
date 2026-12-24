@@ -1,7 +1,7 @@
 # Casberi — product
 
 **Adopted 2026-12-05.** What Casberi is and what each surface must do, as it
-ships. It replaces `docs/prd.md` (frozen) and `docs/law.md` (deleted) as the
+ships. It is the
 product's source of truth: a product decision edits this page in the same
 commit as the code, and the reason goes in the commit message. Look and
 components are in `docs/design-system.md`.

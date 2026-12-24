@@ -10,7 +10,6 @@
     ".claude/**",
     ".github/**",
     "CLAUDE.md",
-    "docs/prd.md",
     "docs/product.md",
     "docs/design-system.md",
     "docs/build-brief.md",

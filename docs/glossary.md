@@ -59,8 +59,7 @@ The words the code, comments and docs use. These are working names; the app's ow
 
 | Word | Meaning |
 | --- | --- |
-| **Ruling**, **§N** | A numbered product or design decision in `docs/prd.md`. Code cites it as `prd §N`. |
-| **Ledger** | `docs/prd.md`, the append-only record of rulings. Also `NetworkLedger`, the runtime record of hosts contacted. |
+| **Ledger** | `NetworkLedger`, the runtime record of hosts contacted. |
 | **Product** | `docs/product.md`, what the product is now. |
 | **Reach** | The hosts the app is declared to contact (`NetworkReach`). |
 | **Receipt** | One recorded contact with a host. |

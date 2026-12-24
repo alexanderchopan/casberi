@@ -478,8 +478,8 @@ fi
 #
 # 2026-12-18: cut from ~100KB (with the hook index it imported) to ~13KB, after
 # the Claude Code best-practices pass: the sheet keeps only what the code can't
-# show, and the one-line indexes moved to docs/rules-index.md and
-# docs/hooks/index.md, read on demand. 24KB leaves room for honest entries.
+# show, and the one-line hook index moved to docs/hooks/index.md, read on
+# demand (docs/rules-index.md, a third copy of the rules, was deleted 2026-12-24). 24KB leaves room for honest entries.
 CLAUDE_MD_MAX=24576
 step "CLAUDE.md context budget"
 # The rule sheet is `.claude/CLAUDE.md`. Any file it imports with an `@path` line
@@ -490,7 +490,7 @@ for _imp in ${(f)"$(grep -E '^@' "$ROOT/.claude/CLAUDE.md" | sed 's/^@//')"}; do
 done
 _cmsize=$(cat "${_cmfiles[@]}" | wc -c | tr -d ' ')
 if (( _cmsize > CLAUDE_MD_MAX )); then
-  fail "CLAUDE.md plus its imports is ${_cmsize}b, over the ${CLAUDE_MD_MAX}b budget — it is loaded into every session. Put the entry in docs/rules-index.md or docs/hooks/<area>.md and keep only what the code can't show here."
+  fail "CLAUDE.md plus its imports is ${_cmsize}b, over the ${CLAUDE_MD_MAX}b budget — it is loaded into every session. Put the entry in docs/hooks/<area>.md or docs/verify.md and keep only what the code can't show here."
 fi
 print -P "%F{green}✓ CLAUDE.md ${_cmsize}b / ${CLAUDE_MD_MAX}b%f"
 
@@ -1008,19 +1008,6 @@ step "Info.plist strings audit"
   || fail "the Info.plist strings audit's own self-test failed — the check is broken, not the code"
 "$ROOT/scripts/infoplist-strings-audit.py" || fail "a purpose string resolves to its own key name — see the output above"
 print -P "%F{green}✓ infoplist strings audit%f"
-
-# Keeps the product ledger navigable (docs/prd.md). Static, no build. Every
-# rule in this repo is cited by `§N` from CLAUDE.md, the audits and ~200 places
-# in the source, and until 2026-08-11 nothing checked that one of them resolved:
-# twenty-two numbers named two unrelated rulings each, two sections shipped as
-# H1, and a whole day of work (nine commits on 2026-08-08) landed with no entry
-# at all while forty-eight comments cited its number. All of it invisible — a
-# wrong `§N` in a comment builds, ships, and answers confidently and wrongly.
-step "PRD index audit"
-"$ROOT/scripts/prd-index-audit.py" --self-test >/dev/null \
-  || fail "the PRD index audit's own self-test failed — the check is broken, not the ledger"
-"$ROOT/scripts/prd-index-audit.py" || fail "the PRD ledger's numbering or citations drifted — see the output above"
-print -P "%F{green}✓ prd index audit%f"
 
 # The generator behind `Model/WalletbeatDirectory.swift` (prd §419), proving its
 # own rules still hold. PURE — it runs against fixtures, reaches no host, and is

@@ -12,7 +12,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-watchlistAdd` `-watchlistProbe` `-watchToken` `-watchlistSearch` `-watchedToken` `-watchHeldSample` — the Wallet's watchlist → docs/hooks/wallet.md · prd §1632
 - `-delegationSheet YES|unknown|<0x…>` — with `-openRoom Wallet -openSection permissions`, raise a delegation's sheet: Revoke opens the app that set it (MetaMask, only if installed), an unknown contract says "Unknown" (NSLogs `delegationSheet:`) → prd §1594
 - `-subscriptionsSheet add|<name>` — with `-openRoom Wallet -openSection subscriptions` (a tile again since prd §1111), raise the add tray or one subscription's sheet once the tile has read (prd §1105; NSLogs `subscriptionsSheet:` with every item)
-- `-followingSheet add|<name>` — with `-openRoom Media|Build -openSection subscriptions|watch`, raise the Track/Watch tray or one follow's sheet; `-readingFollowNow YES` follows `-readingQuery`'s site. **Follow for everything, Track for subscriptions only; a follow is listed where you read it (`Model/Following.swift`, `following-selftest.sh`)** → docs/hooks/system.md · prd §1118 · §1119 · §1120 · §1121
+- `-followingSheet add|<name>` — with `-openRoom Media|Build -openSection subscriptions|watch`, raise the Track/Watch tray or one follow's sheet. **Follow for everything, Track for subscriptions only; a follow is listed where you read it (`Model/Following.swift`, `following-selftest.sh`)** → docs/hooks/system.md · prd §1118 · §1119 · §1120 · §1121
 - `-subscriptionTrack "<Name>:<price>"` — track one by hand, to drive Edit (prd §1172)
 - `-serviceDoor "plan:<plan name>"` — with `-openRoom`, take a service door 8s after mount (`ShellChrome.open`): the other room, its Subscriptions tile, the sheet (NSLogs `serviceDoor:`)
 - **One identity per service (prd §1113, `Model/ServiceIdentity.swift`, `service-identity-selftest.sh`): a plan is an app by NAME; `ServiceLinks` draws the doors, no price outside the Wallet**
@@ -25,7 +25,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-saveLink "<url>"` — keep a link as a paste would, once per URL (prd §1092; NSLogs `saveLink:`); pair with `-openThing`
 - `-openThing "<title prefix>"` — open the newest thing whose title starts with the prefix (NSLogs `openThing:`). It runs at mount, before ingest hooks land anything, so land first and relaunch.
 - `-answerProbe "<query>"` — run the answer path headless, NSLog the result (`-probeDelay <s>` to wait first). Deterministic unless the Apple Intelligence seat answers (prd §833).
-- `-uiAnswerProbe "<query>"` — send through the composer's real UI path; `-uiAnswerKeyed YES` takes the Ask door (`Shell/Composer.swift`).
+- `-uiAnswerProbe "<query>"` — send through the composer's real UI path.
 - `-forceBackgroundLaunch YES` — stamp this launch as a background launch so `RootShell`'s gate stays closed (NSLogs `backgroundLaunch: yes`, prd §642); the sim cannot background-launch, so a pass proves the branch renders, not that the watchdog is beaten.
 - `-ratingAskProbe YES` — ask for Apple's rating sheet on the next foreground whatever the rule says (`Model/RatingAsk.swift`: four days of real use, never the demo, once per version; `rating-ask-selftest.sh`; NSLogs `ratingAsk|`) → prd §1477
 - `-roundUpsFirstSample coming|ready` — draw a new account's first Round-ups move between its halves: Needs you's "Finish moving Round-ups" and the page's sentence, nothing sent (`RoundUpsFirstMove`)
@@ -136,7 +136,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-roomInsightProbe` — what a source's room LEADS with (prd §247, 2026-07-31) → docs/hooks/rooms.md · prd §247
 - `-stripeRoomProbe` — the room head's readings line by line (prd §298, 2026-08-04; one NSLog per line, the -todayProbe truncation → docs/hooks/rooms.md · prd §298
 - **The note THING SHEETS, past §366** → docs/hooks/rooms.md · prd §399
-- `-safeRoomProbe` — the wallet-riding reading (`-peerRoomProbe` went with Peer's room, 2026-12-05) → docs/hooks/wallet.md · prd §349
+- `-safeRoomProbe` — the wallet-riding reading → docs/hooks/wallet.md · prd §349
 - **The onchain card head is SHARED (prd §858, 2026-09-20): `CardSpendRoom` serves every onchain card, drawn by one `CardSpendRoomCard(room:seat:)` behind one `FeedScreen` case `.cardSpend(_, seat:)`.** → docs/hooks/wallet.md · prd §858
 - **`CardSpendSeat` is the ONE rule for which rows in a card's room are SPENDS (prd §868, `-etherfiCashRoomProbe`), read by all three sources and the door under the card** → docs/hooks/wallet.md · prd §868 · §858
 - **An X notice's post rides `quote`, NEVER `postText` (prd §704).** Row and sheet both LEAD with `postText`, so stamping it drops the news. `SocialSheet.Shape.notice`: after the words test, before the save fallback, gated on the RECORD → prd §704

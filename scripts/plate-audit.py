@@ -154,7 +154,7 @@ def report(findings: list[tuple[str, int, str]]) -> int:
     print("  room head, §759 the remaining forty-four, §782 the other spellings).")
     print("  What separates two blocks is air. A well holds only what you type")
     print("  into, a room's lead, a monospaced value or a small control face. If")
-    print("  a NEW surface genuinely needs one, that is a ruling in docs/prd.md")
+    print("  a NEW surface genuinely needs one, that is a ruling in docs/design-system.md")
     print("  and a row in this audit's allowances, not a modifier on a chain.")
     return 1
 

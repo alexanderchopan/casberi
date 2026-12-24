@@ -4,10 +4,9 @@ Native iOS app: a wallet that shows you all your money, wherever it is, and move
 
 This file holds only what the code can't tell you: commands, traps and the reasons behind rules. The rest is read on demand:
 - `docs/product.md` and `docs/design-system.md` are the source of truth. Read the design system before UI work.
-- `docs/rules-index.md` has a one-line index of every check, wallet ruling and design ruling, each pointing to its long form.
 - `docs/hooks/index.md` lists the DEBUG launch-argument hooks. Grep it for the flag you need.
 - `docs/verify.md` (pipeline), `docs/gotchas.md` (SwiftUI/UIKit), `docs/website.md`. `docs/README.md` maps the rest. Icon sources are in `design/app-icon/`.
-- `docs/prd.md` is frozen history. Old `prd §N` citations resolve there, but where it disagrees with product.md or the code, it's out of date.
+- The PRD ledger is deleted (2026-12-24). A `prd §N` in an old comment names a ruling that may no longer hold: trust the code, product.md and the checks. Don't cite a rule by number or date in new comments or docs. Say the reason itself.
 
 Most rules below are also enforced by an audit in `scripts/verify.sh`, so a breach fails the pass even if you miss the sentence.
 
@@ -92,7 +91,7 @@ Full entries are in `docs/gotchas.md`.
 
 ## Design
 
-Read `docs/design-system.md` first. These are the rulings you'd most likely break without it. The rest are indexed in `docs/rules-index.md`.
+Read `docs/design-system.md` first. These are the rulings you'd most likely break without it.
 - Messages and WhatsApp are the bar for anything that speaks: one bubble to a line, hugging its words, clear sides, one thought each, air between speakers. Read `docs/design-system.md` "The chat" before drawing a bubble.
 - Use the templates before drawing anything by hand: `DSTray`, `DSFeedRow`, `DSSpinner`, `dsReadSheet`, `DSPushRow`, `DSToggleRow`, `DSEmptyState`, `DSCopyRow`, `Chip`, `DSStamp`.
 - Liquid Glass goes on the floating layer only (composer, FAB, toasts), never on content.
@@ -108,7 +107,7 @@ Read `docs/design-system.md` first. These are the rulings you'd most likely brea
 - Typing in the composer never saves. Things enter only through capture paths. A feed row's swipe actions only read, and writes need consent in the sheet; a setup list's row may swipe to Remove.
 - Shorten an address to its tail (`...e07a`) through `AddressTail.short`. Join a title's parts with ` — ` only (`TitleSeam`).
 - The word is "token", never "coin". Casberi's copy never says "we" or "us".
-- A product or design decision edits `docs/product.md` or `docs/design-system.md` in the same commit as the code, with the reason in the commit message. Don't add new `§` entries to `docs/prd.md`.
+- A product or design decision edits `docs/product.md` or `docs/design-system.md` in the same commit as the code, with the reason in the commit message.
 
 ## Website (casberi.app)
 

@@ -132,7 +132,7 @@ def report(findings) -> int:
     print()
     print("  A row's `content` is the page its disc opens (prd §909, §912). If the")
     print("  payload names the object — a hash, an id, a handle — build that page.")
-    print("  If the object has NO page, that is a ruling in docs/prd.md and a row")
+    print("  If the object has NO page, that is a ruling in docs/product.md and a row")
     print("  in this audit's ALLOWED table with the reason, never an empty string.")
     return 1
 
