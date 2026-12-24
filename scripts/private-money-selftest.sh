@@ -1622,7 +1622,7 @@ is_("execution reverted: 0xbc158616", .staleRoot, "a moved approved set by its s
 is_("All configured relayers failed to quote: Fast Relay: timeout", .unreachable, "no relayer answered")
 is_("something else entirely", nil, "an unknown answer keeps its own words")
 let all: [RelayerRefusal] = [.busy, .budgetShort, .staleFee, .inFlight, .outOfGas, .staleRoot, .wouldRevert("X"), .wouldRevert(nil), .unreachable]
-for k in all { let w = RelayerRefusal.words(k); if !w.contains("Nothing sent") || w.contains("{") || w.hasSuffix("…") { print("✗ \(k) says: \(w)"); bad += 1 } }
+for k in all { let w = RelayerRefusal.words(k); if !(w.contains("Nothing sent") || w.contains("Nothing was sent")) || w.contains("{") || w.hasSuffix("…") { print("✗ \(k) says: \(w)"); bad += 1 } }
 exit(bad == 0 ? 0 : 1)
 SWIFT
 swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$TMP/refusal/RelayerRefusal.swift" "$TMP/refusal/main.swift" -o "$TMP/refusal/run" 2>"$TMP/refusal/err" \

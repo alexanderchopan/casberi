@@ -818,7 +818,7 @@ check("…and the plural agrees with itself",
       SafeRoom.headline(SafeRoom.compose(
         entries: [safeEntry("a", have: 3, required: 3, nonce: 44, safeNonce: 42),
                   safeEntry("b", have: 2, required: 2, nonce: 45, safeNonce: 42)],
-        safeCount: 1)).contains("waiting their turn"))
+        safeCount: 1)).contains("transactions signed, waiting in the queue"))
 check("…while a front-of-queue one still promises it",
       SafeRoom.headline(SafeRoom.compose(
         entries: [safeEntry("a", have: 3, required: 3, nonce: 42, safeNonce: 42)],

@@ -371,7 +371,7 @@ mutate "a dotted name accepted as a label" \
 
 # 12. The footgun sentence removed.
 mutate "the ownership warning silenced" \
-  'isYours ? nil : String(localized: "Renewing pays for this name and does not transfer it — it stays with its current owner.")' \
+  'isYours ? nil : String(localized: "Renewing doesn'\''t transfer the name. Its owner keeps it.")' \
   'isYours ? nil : nil'
 
 echo
