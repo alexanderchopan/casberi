@@ -91,17 +91,17 @@ Then build:
 scripts/xcb.sh -project Casberi/Casberi.xcodeproj -scheme Casberi -destination "id=$(scripts/sim-device.py)" build
 ```
 
-Run every check (build, Mac Catalyst, audits, self-tests, simulator sweep):
+Run every iOS check (build, audits, self-tests, simulator sweep):
 
 ```sh
-scripts/verify.sh
+scripts/verify.sh --ios-only
 ```
 
 The static audits and logic self-tests need no simulator and run on their own; each accepts `--self-test`.
 
 ## How the project is run
 
-One developer, commits straight to `main`. Each shipped build is recorded in [`docs/builds.md`](docs/builds.md) with the commit it was archived from, and a build made from a clean tree is tagged `build-<n>`. Product and design decisions live in [`docs/product.md`](docs/product.md) and [`docs/design-system.md`](docs/design-system.md), changed in the same commit as the code; the older numbered rulings in `docs/prd.md` (cited in code as `prd §N`) are frozen. `.claude/CLAUDE.md` is the working rule sheet for AI coding sessions; it imports `docs/hooks/index.md`, the index of the DEBUG launch hooks. Unfamiliar words are in [`docs/glossary.md`](docs/glossary.md).
+One developer, commits straight to `main`. Each shipped build is recorded in [`docs/builds.md`](docs/builds.md) with the commit it was archived from, and a build made from a clean tree is tagged `build-<n>`. Product and design decisions live in [`docs/product.md`](docs/product.md) and [`docs/design-system.md`](docs/design-system.md), changed in the same commit as the code. A `prd §N` in an old code comment points to a ledger that has been deleted; the code and `docs/product.md` are what hold. `.claude/CLAUDE.md` is the working rule sheet for AI coding sessions, and [`docs/hooks/index.md`](docs/hooks/index.md) indexes the DEBUG launch hooks. Unfamiliar words are in [`docs/glossary.md`](docs/glossary.md).
 
 ## License
 
