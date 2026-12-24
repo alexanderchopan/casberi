@@ -62,6 +62,12 @@ struct ReceiveCard<Content: View>: View {
     /// taller").** At least a credit card's height for the deck's width, its
     /// lines at the top and the rest the card's own colour; Public's.
     var cardShaped = false
+    /// **HOME'S OWN CARD (owner, 2026-12-23: Move "almost miraculously
+    /// replaces what is on screen").** On Move's screen a place is drawn as
+    /// Home's Private draws it (`HomePlaceBand`): its row, its mark, its
+    /// corners and its lap, so the four cards stand where Home's stood and
+    /// only the amount becomes Copy.
+    var home = false
     @ViewBuilder var content: () -> Content
 
     /// **LIKE CARDS IN A WALLET (owner, 2026-12-10: "the receive cards
@@ -70,7 +76,9 @@ struct ReceiveCard<Content: View>: View {
     /// radius and 4pt, so only each card's top corners show; it grows with
     /// the type (spec item 7). `ReceiveDeck.overlap`, one rule for the deck.
     @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
-    private var overlap: CGFloat { max(scaledOverlap, ReceiveDeck.minOverlap) }
+    private var overlap: CGFloat { home ? HomePlaceBand.corner : max(scaledOverlap, ReceiveDeck.minOverlap) }
+    /// Home's row, as `HomeHoldingLine` stands it.
+    @ScaledMetric(relativeTo: .title3) private var homePitch: CGFloat = HomeHoldingPitch.line
     /// The page's theme, read before the card sets its own.
     @Environment(\.colorScheme) private var pageScheme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -86,11 +94,11 @@ struct ReceiveCard<Content: View>: View {
          lightPageTint: Color? = nil, light: Bool = false, front: Binding<String>? = nil, first: Bool = true, covered: Bool = true,
          position: (index: Int, count: Int)? = nil, news: ReceiveCardNews? = nil, arrival: ReceiveCardNews? = nil,
          address: String? = nil, copy: (() -> Void)? = nil, copied: Bool = false, deal: Int? = nil,
-         cardShaped: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+         cardShaped: Bool = false, home: Bool = false, @ViewBuilder content: @escaping () -> Content) {
         self.id = id; self.name = name; self.mark = mark; self.line = line; self.tail = tail
         self.tint = tint; self.lightPageTint = lightPageTint; self.light = light; self.front = front
         self.first = first; self.covered = covered; self.position = position; self.news = news; self.arrival = arrival
-        self.address = address; self.copy = copy; self.copied = copied; self.deal = deal; self.cardShaped = cardShaped; self.content = content
+        self.address = address; self.copy = copy; self.copied = copied; self.deal = deal; self.cardShaped = cardShaped; self.home = home; self.content = content
         _dealt = State(initialValue: deal == nil)
     }
 
@@ -153,7 +161,7 @@ struct ReceiveCard<Content: View>: View {
             .overlay(alignment: .topTrailing) {
                 if copy != nil {
                     copyButton
-                        .frame(height: headHeight)
+                        .frame(height: home ? homePitch : headHeight)
                         // Public's head already copies, and says so.
                         .accessibilityHidden(front == nil)
                 }
@@ -179,17 +187,18 @@ struct ReceiveCard<Content: View>: View {
             }
         }
         .padding(.horizontal, DS.Space.s4)
-        .padding(.top, DS.Space.s2)
+        .padding(.top, home ? 0 : DS.Space.s2)
         // Room for the next card to lie over this one's foot, only where
-        // one does (design pass D27).
-        .padding(.bottom, covered ? overlap : 0)
+        // one does (design pass D27). Home's last runs on to a square foot.
+        .padding(.bottom, covered ? overlap : home ? HomePlaceBand.run : 0)
         .frame(maxWidth: .infinity, minHeight: cardShaped ? ReceiveDeck.cardHeight : nil, alignment: .topLeading)
-        .background {
-            RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous).fill(fill)
-        }
+        // Home's cards are cut from a filled rectangle; drawn the same
+        // way here, their corners match Home's to the pixel.
+        .background { if home { Rectangle().fill(fill) } else { shape.fill(fill) } }
+        .clipShape(home ? AnyShape(HomePlaceBand.shape) : AnyShape(Rectangle().inset(by: -1000)))
         .scaleEffect(pressed && acts ? 0.97 : 1)
         .animation(DS.Motion.press, value: pressed)
-        .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .contentShape(shape)
         // An open card's lines shut it too, and Public's copy; a Copy or a
         // field on them keeps its own tap.
         .gesture(TapGesture().onEnded { dip(); act() }, including: open && acts ? .all : .subviews)
@@ -214,13 +223,35 @@ struct ReceiveCard<Content: View>: View {
         }
     }
 
+    private var shape: AnyShape {
+        home ? AnyShape(HomePlaceBand.shape)
+            : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+    }
+
     /// The head is the whole shut card: a name beside its mark, with air, so five places stand over the balance on one screen.
     @ScaledMetric(relativeTo: .body) private var headHeight: CGFloat = 40
 
     /// Mark, name, what it takes, and room for Copy: the same row open or
     /// shut, so nothing in it moves when the card opens. Where Copy has just
     /// copied, the line leads with the address's end, to check it by.
-    private var head: some View {
+    @ViewBuilder private var head: some View {
+        if home {
+            // **HOME'S OWN ROW (owner, 2026-12-23: "they need to be exactly
+            // perfect").** The very view Home draws a place with, so the
+            // mark and the name cannot stand a pixel apart from Home's.
+            HStack(spacing: 0) {
+                HomeHoldingLine(name: name, nameInk: DS.textPrimary, fact: said.isEmpty ? nil : said,
+                                factInk: DS.textPrimary.opacity(0.6), act: nil) {
+                    AssetMark(name: name, size: DS.Mark.row)
+                }
+                if copy != nil { copyWord.hidden() }
+            }
+        } else {
+            deckHead
+        }
+    }
+
+    private var deckHead: some View {
         HStack(spacing: DS.Space.s3) {
             ReceiveMark(image: mark, side: ReceiveMark.cardSide)
             VStack(alignment: .leading, spacing: 0) {
@@ -267,9 +298,9 @@ struct ReceiveCard<Content: View>: View {
             .contentTransition(.opacity)
             .fixedSize()
             .padding(.horizontal, DS.Space.s3)
-            .padding(.vertical, DS.Space.s1)
-            .frame(minHeight: 36)
-            .background(DS.textPrimary.opacity(0.12), in: DSBubble.reply(16))
+            .padding(.vertical, home ? 0 : DS.Space.s1)
+            .frame(minHeight: home ? 30 : 36)
+            .background(DS.textPrimary.opacity(0.12), in: DSBubble.reply(home ? 12 : 16))
     }
 
     private var copyButton: some View {
@@ -484,14 +515,18 @@ struct ReceiveDeckScroll<Content: View>: View {
     let seat: CGFloat?
     /// A tap or a pull on the empty page above a seated deck.
     let ground: (() -> Void)?
+    /// The deck stands at the page's top, where Home's card stood, and the
+    /// empty page is under it.
+    var top = false
     private let content: Content
     @State private var position = ScrollPosition()
     @State private var follow = ReceiveFollow()
 
-    init(front: String?, seat: CGFloat? = nil, ground: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
+    init(front: String?, seat: CGFloat? = nil, ground: (() -> Void)? = nil, top: Bool = false, @ViewBuilder content: () -> Content) {
         self.front = front
         self.seat = seat
         self.ground = ground
+        self.top = top
         self.content = content()
     }
 
@@ -500,7 +535,7 @@ struct ReceiveDeckScroll<Content: View>: View {
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { follow.height = $0 }
-                .frame(minHeight: seat, alignment: .bottom)
+                .frame(minHeight: seat, alignment: top ? .top : .bottom)
                 .background {
                     if let ground {
                         Color.clear.contentShape(Rectangle())
@@ -526,7 +561,7 @@ struct ReceiveDeckScroll<Content: View>: View {
             if phase == .interacting || phase == .tracking { follow.stop() }
         }
         .onChange(of: front) { old, now in follow.open(now ?? "", shutting: old ?? "") }
-        .onChange(of: seat, initial: true) { _, now in follow.seated = now != nil }
+        .onChange(of: seat, initial: true) { _, now in follow.seated = now != nil && !top }
         .onAppear { follow.scroll = { position.scrollTo(y: $0) } }
     }
 }
@@ -693,7 +728,9 @@ enum ReceiveCardTint {
     /// of the page's `#f2f2f7` and lost its edge (spec item 6). Grey words
     /// (`#3c3c43d6`) still read at about 5.6:1 on it.
     static let poolsOnLight = Color(hex: "#e6e3d8")
-    static let railgun = Color(hex: "#2c2c2e")
+    /// One grey on Home and in Move (owner, 2026-12-23), light enough to be
+    /// a card on Home's grey; its words are white.
+    static let railgun = Color(hex: "#62626c")
     static let tacit = Color(hex: "#f7931a")
     /// Tacit's second chain (Starfish) has no colour of its own: a step
     /// deeper than Tacit's, so the two cards never read as one where they meet.
@@ -701,7 +738,7 @@ enum ReceiveCardTint {
     static let account = Color(hex: "#12ff80")
     /// Private's, Public's and Move's cards: the quiet bubble's grey
     /// (`DSBubble.quiet`, `#1c1c1e`), a card on the black page and apart from
-    /// Railgun's `#2c2c2e`. `SectionPanel.fill`'s `#111113` read as the page.
+    /// Railgun's `#62626c`. `SectionPanel.fill`'s `#111113` read as the page.
     static let title = Color(hex: "#1c1c1e")
 }
 

@@ -1,0 +1,59 @@
+import SwiftUI
+
+/// **HOME AND MOVE SHARE ONE CARD (owner, 2026-12-23: the same four places
+/// drawn two ways "made the app feel like two apps").** Home's Private lists
+/// the places Move draws as cards, so it wears those cards: each a whole card
+/// in its brand's colour, in balance order, the next one's rounded top over
+/// its foot. Public is Safe's card with its networks on the grey under it;
+/// All's tokens stand on that grey too, in the same place (a lighter card
+/// behind them "looks weird", owner, 2026-12-23).
+/// (A band of colour on a neutral card was drawn the same day and passed
+/// over for whole cards once both were seen.)
+enum HomePlaceBand {
+    struct Tint {
+        let fill: Color
+        /// The words on it: fixed, because the card is in both themes.
+        let ink: Color
+    }
+
+    static let corner: CGFloat = 18
+    /// How far the cards stand in from the money card's edge.
+    static let inset: CGFloat = 8
+    /// The last card runs on past its row and ends square, as Move's does
+    /// in its shell: rounded at both ends it read as a capsule.
+    static let run: CGFloat = 16
+    /// The money card's own grey under the last card, empty: the same foot
+    /// as Move's shell, where Move says "Drop it here".
+    static let foot: CGFloat = 46
+    /// What an opened place's rows stand on: a step off Home's card.
+    static let neutral = Color.adaptive(dark: "#2c2c30", light: "#f2f2f7")
+    private static let dark = Color(hex: "#141416")
+
+    static let safe = Tint(fill: ReceiveCardTint.account, ink: dark)
+
+    /// A private place's card, as Move's card for it is coloured.
+    static func tint(_ id: String) -> Tint? {
+        switch id {
+        case FeedScreen.homeAztecPlace: Tint(fill: ReceiveCardTint.aztec, ink: dark)
+        case FeedScreen.homePoolsPlace: Tint(fill: ReceiveCardTint.pools, ink: dark)
+        case FeedScreen.homeRailgunPlace: Tint(fill: ReceiveCardTint.railgun, ink: .white)
+        case FeedScreen.homeTacitPlace: Tint(fill: ReceiveCardTint.tacit, ink: dark)
+        default: nil
+        }
+    }
+
+    /// A card's top: the one over it shows in its corners, and its foot is
+    /// square, under the next card or on the money card's grey.
+    static var shape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner, style: .continuous)
+    }
+}
+
+extension View {
+    /// The cards' place in the money card: `HomePlaceBand.inset` from its
+    /// sides, so a mark stands where the balance's first digit does.
+    func homePlaceCards() -> some View {
+        padding(.horizontal, HomePlaceBand.inset - DS.Space.s4)
+            .padding(.top, DS.Space.s2)
+    }
+}

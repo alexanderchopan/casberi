@@ -395,7 +395,8 @@ extension FeedScreen {
                 HomeArrivalBalance(balanceUSD: balance, side: side, lens: lens, mask: mask, sendAt: sending?.at,
                                    line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance),
                                    stamp: homeStatus.map { homeStamp($0.asOf, readingNow: $0.reading) },
-                                   change: homeChangeWords(shown, side: side, lens: lens, whole: balance, masked: mask != nil),
+                                   // **THE BALANCE ALONE (owner, 2026-12-23).** No day's
+                                   // change under it: Watchlist says what prices did.
                                    face: AnyView(homeFace))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 homeUncountedLine
@@ -618,20 +619,6 @@ extension FeedScreen {
         .accessibilityHint(Text("Shows them"))
     }
 
-    /// **WHAT THE BALANCE DID TODAY (owner, 2026-12-16: "i don't really
-    /// understand what the −$136 since dec 3 is for. it should just say plus
-    /// or minus like for the day percent change").** The dollars counted from
-    /// wherever the line's record began, and mixed what was sent with what
-    /// prices did. A side with no day yet says its part of the whole.
-    /// Nothing claims "today" beside a balance read over an hour ago.
-    private func homeChangeWords(_ shown: WalletPortfolio, side: Double?, lens: HoldingsLens,
-                                 whole: Double, masked: Bool) -> String? {
-        let current = homeStatus.map { Date.now.timeIntervalSince($0.asOf) < 3_600 } ?? true
-        if current, let day = Self.homeDay(homeDayChange(shown, lens: lens)) { return String(localized: "\(day) today") }
-        guard let side, !masked else { return nil }
-        return String(localized: "of \(WalletValue.exactMoney(max(whole, side)))")
-    }
-
     /// The day's move of what Home shows, as a fraction, from the very tokens
     /// All, Private and Public list, so Tacit's count too; what apps hold
     /// counts as flat. One rule for Home and the Wallet tile (prd §1881).
@@ -830,7 +817,7 @@ extension FeedScreen {
                 homeTransactionsLead(Self.homeDayNet(Self.walletMoves(activityMoneyRows(visible))))
                 if places.contains(.roundUps) { homeRoundUpsLine.frame(maxWidth: .infinity, alignment: .trailing) }
             }
-            .bubbleArrives(4, from: DSBubble.dealt) }
+            .bubbleArrives(4, from: DSBubble.dealt, returns: true) }
             // **EACH IS ITS OWN SPEAKER (owner, 2026-12-23: "do 3"; 12-21:
             // the lower half is "too jammed to read as chat").** Following,
             // Linked, Watchlist and Risks each wear a face of their own, so
@@ -851,10 +838,10 @@ extension FeedScreen {
                 // **EACH LANDS IN ITS TURN (owner, 2026-12-22, on build 1227:
                 // "on home everything loads at once").** The thread arrived
                 // as one view, so the deal was one fade.
-                if places.contains(.following) { homeFollowingLine.bubbleArrives(5, from: DSBubble.dealt) }
-                if places.contains(.apps) { homeLinkedBubble(visible).bubbleArrives(6, from: DSBubble.dealt) }
-                if places.contains(.watchlist) { homeWatchLine.bubbleArrives(7, from: DSBubble.dealt) }
-                if places.contains(.threats), !adding { homeRisksLine.bubbleArrives(8, from: DSBubble.dealt) }
+                if places.contains(.following) { homeFollowingLine.bubbleArrives(5, from: DSBubble.dealt, returns: true) }
+                if places.contains(.apps) { homeLinkedBubble(visible).bubbleArrives(6, from: DSBubble.dealt, returns: true) }
+                if places.contains(.watchlist) { homeWatchLine.bubbleArrives(7, from: DSBubble.dealt, returns: true) }
+                if places.contains(.threats), !adding { homeRisksLine.bubbleArrives(8, from: DSBubble.dealt, returns: true) }
             }
         }
         // A finished move lands Home here (`chrome.feedJump`), where
@@ -1713,16 +1700,9 @@ struct HomeArrivalBalance: View {
             } else {
                 stampWords
             }
-            if line.count > 1 {
-                // Each side's own line: one fades as the next comes, never a
-                // morph between two records.
-                HomeBalanceLine(points: line, scrub: $scrub, touchable: mask == nil)
-                    .id(lens)
-                    .transition(.homeHoldingRows)
-            } else if side != nil {
-                // Its room, so a pick moves nothing under the balance.
-                HomeBalanceLine.room
-            }
+            // **NO LINE ON THE CARD (owner, 2026-12-23: "is it even really
+            // useful… it looks so out of place").** What it did today is
+            // said in words; the places stand right under the balance.
             if let first = firstLine {
                 HStack(spacing: DS.Space.s2) {
                     AssetMark(name: first.symbol, size: 20)

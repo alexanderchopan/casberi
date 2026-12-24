@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// **MOVE IS ONE STACK OF CARDS (owner, 2026-12-15: "its definitely the way
-/// to go").** Every place you can be paid stands behind your balance, as the
-/// cards in a wallet do, under "Receive"; the card in front is "Move": what
-/// you can move, and Buy, Earn, Send and Swap. Receive was a hold on the
-/// button nobody could see; now it is on the screen, a tap from Copy. The
-/// button is the way out. A verb picked raises Move's sheet on that verb;
-/// its back returns here.
+/// **MOVE OPENS AS HOME (owner, 2026-12-23, `design/home-wallet-brief/
+/// move-literal.png`; it was a stack of cards behind a black "Move" card
+/// since 2026-12-15).** Home and Move drew the same four places two ways and
+/// "made the app feel like two apps". Move is Home's Private card where it
+/// stood, each amount now Copy, and under it Public's sum, Safe, "Make
+/// private" and Buy, Earn, Send and Swap, in Home's thread. The button is
+/// the way out. A verb picked raises Move's sheet on that verb; its back
+/// returns here.
 enum MoveMenu {
     enum Verb: String, CaseIterable {
         case buy, earn, receive, send, swap
@@ -87,14 +88,23 @@ private struct MoveMenuScreen: View {
     var body: some View {
         ZStack {
             MoveMenuDim().opacity(ground ? 1 : 0)
+                // **IN ONE FRAME (owner, 2026-12-23: the card "is already
+                // there").** A fade drew Home's card dimmed under Move's
+                // half-drawn one; swapped at once, the card never changes
+                // and the thread under it is what arrives.
+                .transaction(value: ground) { $0.animation = nil }
             MoveMenuDeck()
+                // **THE LOWER HALF ARRIVES AS HOME'S THREAD DOES (owner,
+                // 2026-12-23: "popping in").** One clock, Home's pace,
+                // started as the screen comes up.
+                .modifier(DSBubbleClock(shown: up, step: DSBubble.homeStep))
                 // Faded as one picture, or each card shows through the next.
                 .compositingGroup()
+                // **NOTHING TRAVELS (owner, 2026-12-23).** Move's card stands
+                // where Home's does, so the screen comes in place; a rise
+                // from the $ moved the one thing meant to hold still.
                 .opacity(up ? 1 : 0)
-                .offset(y: up || reduceMotion ? 0 : 56)
-                // Out of the $ at the right foot, as the + menu's faces leave
-                // the + (2026-12-22): it grows from that corner as it rises.
-                .scaleEffect(up || reduceMotion ? 1 : 0.9, anchor: .bottomTrailing)
+                .transaction(value: up) { $0.animation = nil }
             // A verb's bubble growing into its page, or its page shrinking back.
             MoveGrowLayer()
         }
@@ -111,6 +121,22 @@ private struct MoveMenuScreen: View {
     }
 
     private func rise() {
+        // **THE CARD TURNS TO PRIVATE (owner, 2026-12-23: "Yes, turn to
+        // Private").** Opened from Public or All, Home's card turns as a
+        // tap on Private turns it, and Move comes in over that.
+        let fold = HoldingsFold.shared
+        if MoveGrow.shared.phase != .shrinking, fold.lens != .privately, !FeedScreen.privatePlaces.isEmpty {
+            HomeLensRide.leave(from: fold.lens, to: .privately)
+            withAnimation(reduceMotion ? nil : DS.Motion.slip) { fold.pick(.privately) }
+            // After the turn, so the thread's arrival is seen from its start.
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(300))
+                guard chrome.moveMenu else { return }
+                withAnimation(DS.Motion.glide.speed(1.8)) { ground = true }
+                withAnimation(DS.Motion.glide) { up = true }
+            }
+            return
+        }
         // Back from a page: the cards are already up under the shrinking black.
         if MoveGrow.shared.phase == .shrinking {
             ground = true
@@ -154,14 +180,20 @@ struct MoveMenuDim: View {
 /// balance; it is never cleared by a Home with no figure (reading, or on one
 /// account), only replaced. Hidden balances carry no total: the menu then
 /// opens on the verbs alone.
+/// Where Home last drew the top of its money card, on the screen: Move's
+/// card starts there (`MoveMenuDeck`). Plain storage, written as Home
+/// scrolls and read once as Move mounts, so it redraws nothing.
+@MainActor enum MoveHomeSeat {
+    static var top: CGFloat?
+}
+
 @MainActor @Observable final class MoveMenuFigures {
     static let shared = MoveMenuFigures()
     var home: WidgetWalletHome? = WidgetWallet.published()
 }
 
-/// The stack: Receive's cards (`ReceivePlaces`) scrolling behind the card in
-/// front, which never moves. A stack shorter than the screen sits on it and
-/// opens upward; a taller one scrolls behind it.
+/// Move's page: Home's card and thread with Move's content
+/// (`ReceivePlaces.homeFace`). A card opened taller than the screen scrolls.
 struct MoveMenuDeck: View {
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -175,42 +207,25 @@ struct MoveMenuDeck: View {
 
     var body: some View {
         if let account = YourAccountDemo.shownAddress {
-            GeometryReader { screen in
-            // **MOVE STANDS APART (owner, 2026-12-17, "Labels: Move apart"):**
-            // tucked behind it, Safe read as Move's own; a gap says the
-            // card in front is the verbs, not one more place.
-            // A stack too tall for the page runs on behind Move as it scrolls,
-            // never cut off at the gap.
-                GeometryReader { page in
-                    ReceiveDeckScroll(front: front, seat: page.size.height, ground: { MoveMenu.close(chrome) }) {
-                        VStack(alignment: .leading, spacing: DS.Space.s2) {
-                            // At the largest type its height is what "Make private"
-                            // needs to stand whole, and every card says Copy.
-                            if typeSize < .xxxLarge {
-                                Text("Receive")
-                                    .dsText(.heading24)
-                                    .foregroundStyle(DS.textPrimary)
-                                    .accessibilityAddTraits(.isHeader)
-                                    // One edge with Private's, Public's and Move's words.
-                                    .padding(.horizontal, DS.Space.s4 + ReceivePocketShape.lip)
-                            }
-                            ReceivePlaces(account: account, networks: networks, front: $front, behindMove: true, payGas: payGas,
-                                          makePrivate: makePrivate, putPrivate: putPrivate)
-                        }
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .scrollIndicators(.hidden)
+            // **WHERE HOME'S CARD STOOD (owner, 2026-12-23).** The card
+            // starts at the height Home last drew its own, so Move's
+            // content takes Home's place and nothing travels. Home scrolled
+            // away, or never drawn: at the page's top.
+            GeometryReader { page in
+                let origin = page.frame(in: .global).minY
+                let seat = MoveHomeSeat.top.flatMap { $0 >= origin - 1 && $0 < origin + page.size.height / 3 ? $0 - origin : nil }
+                ReceiveDeckScroll(front: front, seat: page.size.height, ground: { MoveMenu.close(chrome) }, top: true) {
+                    ReceivePlaces(account: account, networks: networks, front: $front, behindMove: true, payGas: payGas,
+                                  makePrivate: makePrivate, putPrivate: putPrivate, home: true,
+                                  verbs: AnyView(MoveMenuCard(verbHeight: typeSize >= .xLarge ? 56 : 82)))
+                        .padding(.horizontal, HomeSlipPaper.margin)
+                        .padding(.top, seat ?? DS.Space.s2)
+                        // Clear of the button, whose size and seat are the dock's.
+                        .padding(.bottom, DSDock.agentBottomInset(fold: chrome.fold) + DSDock.agentSize(fold: chrome.fold) + DS.Space.s3)
                 }
-                .safeAreaInset(edge: .bottom, spacing: DS.Space.s3) {
-                    // A short phone, or larger type, whose pockets stand taller:
-                    // lower verbs, so Safe is not lost behind them, nor Public's
-                    // "Make private" cut through its middle (#691, 2026-12-22).
-                    MoveMenuCard(verbHeight: typeSize >= .xLarge ? 56 : screen.size.height < 640 ? 60 : 84)
-                }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicators(.hidden)
             }
-            .padding(.horizontal, DS.Space.s4)
-            // Clear of the button, whose size and seat are the dock's.
-            .padding(.bottom, DSDock.agentBottomInset(fold: chrome.fold) + DSDock.agentSize(fold: chrome.fold) + DS.Space.s3)
             .task { reach = await YourAccountReach.usable(account) }
         }
     }
@@ -237,19 +252,10 @@ struct MoveMenuDeck: View {
     }
 }
 
-/// **THE VERBS IN FRONT (owner, 2026-12-15; on the page's black since
-/// 2026-12-17: grey, it read as a third pocket).** The pockets hold your
-/// money and the verbs act on it. No total: it added Private's and Public's
-/// above it. Linked
-/// banks and exchanges are left out: Casberi reads them and moves nothing
-/// there.
-///
-/// **THE BALANCE IS A FACT, NEVER THE AMOUNT (owner, 2026-12-15: "it makes
-/// it seem like you are going to do whatever verb for that amount … it's
-/// almost like it's a keypad entry").** Large and white between "Move" and
-/// the verbs it read as a sum already typed. It is small, grey and at the
-/// end of the line, as Private's and Public's are, and the verbs are the
-/// largest thing on the card.
+/// **THE VERBS (owner, 2026-12-15; the thread's last line since
+/// 2026-12-23).** One row of full-size tiles, no "Move" over them and no
+/// total: the card above says what you have. Linked banks and exchanges are
+/// left out: Casberi reads them and moves nothing there.
 ///
 /// **A WRITTEN EXCEPTION to "two pills, no more" and "no plates" (prd §746,
 /// §782; owner: "i think we can make an exception … look what we did with
@@ -258,31 +264,20 @@ struct MoveMenuCard: View {
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Tall as a card in a hand, so the verbs lead the screen.
-    var verbHeight: CGFloat = 84
+    var verbHeight: CGFloat = 82
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ReceiveTitleLine(title: String(localized: "Move"))
-                // One edge with the pockets' words; the verbs span as their cards.
-                .padding(.horizontal, DS.Space.s4)
-            ViewThatFits(in: .horizontal) {
-                verbs(Array(MoveMenu.offered.prefix(4)))
-                // The largest type: two rows of two.
-                VStack(spacing: DS.Space.s2) {
-                    verbs(Array(MoveMenu.offered.prefix(2)))
-                    verbs(Array(MoveMenu.offered.dropFirst(2)))
-                }
+        // The thread's last line (owner, 2026-12-23): one row of tiles, no
+        // "Move" over them. The screen is Move.
+        ViewThatFits(in: .horizontal) {
+            verbs(Array(MoveMenu.offered.prefix(4)))
+            // The largest type: two rows of two.
+            VStack(spacing: DS.Space.s2) {
+                verbs(Array(MoveMenu.offered.prefix(2)))
+                verbs(Array(MoveMenu.offered.dropFirst(2)))
             }
-            .padding(.top, DS.Space.s3)
         }
-        // The verbs span as the place cards do, inside the pockets' lip.
-        .padding(.horizontal, ReceivePocketShape.lip)
-        .padding(.top, DS.Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The page's own ground: a card scrolled behind it is hidden, never
-        // a slab against it. In the page's theme: held dark, its words and
-        // bubbles were white on the light page (2026-12-17).
-        .background(DS.page)
         .contentShape(Rectangle())
         // A pull down on it puts the screen away, as it would a sheet.
         .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { drag in
@@ -301,8 +296,10 @@ struct MoveMenuCard: View {
                         .fixedSize()
                         .padding(.horizontal, DS.Space.s1)
                         .frame(maxWidth: .infinity, minHeight: verbHeight)
-                        .background(DS.textPrimary.opacity(0.12), in: DSBubble.reply())
-                        .contentShape(DSBubble.reply())
+                        // Whole tiles (owner's drawing, 2026-12-23): a reply's
+                        // square corner read as a tile cut off.
+                        .background(DS.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
                 }
                 .buttonStyle(PressSpring())
                 // Left standing under the growth: its own corner where it starts and ends.

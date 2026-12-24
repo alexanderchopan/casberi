@@ -193,6 +193,20 @@ extension ContainerValues {
     @Entry var bubbleHidden = false
 }
 
+/// **THE PAGE IS IN FRONT AGAIN (owner, 2026-12-23: Home's thread comes
+/// back "same way … popping in").** Move's screen stood over Home; when it
+/// shuts, the bubbles that ask to (`returns`) land again. Home's money card
+/// does not: it was never away. It reads Move's flag itself, so a press of
+/// Move still redraws nothing of the feed (prd §2007).
+struct DSBubblesReturn: ViewModifier {
+    @Environment(ShellChrome.self) private var chrome
+    @State private var returned: Date?
+    func body(content: Content) -> some View {
+        content.environment(\.bubblesBack, returned)
+            .onChange(of: chrome.moveMenu) { _, open in if !open { returned = Date() } }
+    }
+}
+
 /// **BUBBLES LAND (2026-12-10, the B1 polish).** A page's bubbles arrive
 /// one after another as the menu's verbs do, on the folder's spring: each
 /// rises a little and settles. Only in the page's first moments: a bubble
@@ -227,8 +241,16 @@ private struct BubbleArrives: ViewModifier {
     /// A page's opening lands once an opening: its row is rebuilt when the
     /// figure reads, and would come in again each time (2026-12-15).
     var once = false
+    /// Lands again when the page comes back to the front (`DSBubblesReturn`).
+    var returns = false
     @MainActor private static var landedFor: Date?
-    @Environment(\.bubblesOpened) private var opened
+    @Environment(\.bubblesOpened) private var first
+    @Environment(\.bubblesBack) private var back
+    /// The clock this bubble lands by: the page's opening, or its return.
+    private var opened: Date? {
+        guard returns, let back else { return first }
+        return first.map { max($0, back) } ?? back
+    }
     @Environment(\.bubbleStep) private var step
     @Environment(\.dsThreadTrailing) private var trailing
     @Environment(\.accessibilityReduceMotion) private var still
@@ -284,8 +306,8 @@ private struct BubbleAnswers<T: Equatable>: ViewModifier {
 
 extension View {
     /// Land in turn with the page's other bubbles (`DSBubbleClock`).
-    func bubbleArrives(_ order: Int, from: CGFloat = 0.97, once: Bool = false) -> some View {
-        modifier(BubbleArrives(order: order, from: from, once: once))
+    func bubbleArrives(_ order: Int, from: CGFloat = 0.97, once: Bool = false, returns: Bool = false) -> some View {
+        modifier(BubbleArrives(order: order, from: from, once: once, returns: returns))
     }
     /// Press once and settle when `trigger` changes.
     func bubbleAnswers<T: Equatable>(_ trigger: T) -> some View { modifier(BubbleAnswers(trigger: trigger)) }
@@ -300,6 +322,10 @@ extension EnvironmentValues {
         get { self[BubbleStepKey.self] }
         set { self[BubbleStepKey.self] = newValue }
     }
+    var bubblesBack: Date? {
+        get { self[BubblesBackKey.self] }
+        set { self[BubblesBackKey.self] = newValue }
+    }
     var bubblesOpened: Date? {
         get { self[BubblesOpenedKey.self] }
         set { self[BubblesOpenedKey.self] = newValue }
@@ -309,6 +335,7 @@ extension EnvironmentValues {
         set { self[DSInBubbleKey.self] = newValue }
     }
 }
+private struct BubblesBackKey: EnvironmentKey { static let defaultValue: Date? = nil }
 
 /// **A LIST AS BUBBLES, WITH NO CHANGE TO HOW THE LIST IS WRITTEN.** Move's
 /// lists are flat runs of heads and rows behind conditions. This reads the

@@ -91,3 +91,50 @@ struct HomeLensStack: ViewModifier {
         .accessibilityAddTraits(inFront ? [.isSelected, .isHeader] : [])
     }
 }
+
+/// **WHAT IS ON A CARD RIDES IT (owner, 2026-12-23: "the motion is janky").**
+/// A pick slid the picked card's grey down behind the old view's balance and
+/// rows while those faded where they stood, so for a moment two views were
+/// read through each other and nothing moved with its card. Each view's
+/// contents are its card's now: the picked one comes down from where its
+/// strip stood, whole and opaque, over the one in front, which holds still
+/// until it is covered.
+struct HomeLensRide: ViewModifier {
+    let lens: HoldingsLens?
+
+    /// How far up the picked card stood, and how many picks there have been:
+    /// the newest card lies over the rest.
+    @MainActor private static var rise: CGFloat = 0
+    @MainActor private static var picks = 0.0
+
+    /// A pick is under way: nothing on the card moves by itself.
+    @MainActor private static var riding = false
+
+    @MainActor static func leave(from front: HoldingsLens, to one: HoldingsLens) {
+        rise = CGFloat(2 - HomeLensStack.slot(one, front: front)) * HomeLensStack.peek
+        picks += 1
+        riding = true
+        let pick = picks
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(500))
+            if picks == pick { riding = false }
+        }
+    }
+
+    func body(content: Content) -> some View {
+        if let lens {
+            ZStack(alignment: .top) {
+                content
+                    // Rows and figures hold their places on the way down.
+                    .transaction { if Self.riding { $0.animation = nil } }
+                    .id(lens)
+                    .zIndex(Self.picks)
+                    .transition(.asymmetric(insertion: .offset(y: -Self.rise),
+                                            // Still and whole until it is covered.
+                                            removal: .opacity.animation(.linear(duration: 0.01).delay(0.4))))
+            }
+        } else {
+            content
+        }
+    }
+}
