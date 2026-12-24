@@ -131,7 +131,7 @@ extension DSTraySearchField where Idle == EmptyView {
 }
 
 /// **A FIND TRAY'S GROUP IS THE FEED'S CARD (prd §1266, user: "yes do
-/// it").** The panel's fill, a pink glyph and the group's name in the head
+/// it").** The panel's fill and the group's name in the head
 /// ink ("From your cards", "Recent"), an optional control trailing, the rows
 /// inside — which bring their own column. It was a grey `label15` over loose
 /// rows (`DSTrayHead`, deleted with it).
@@ -166,11 +166,9 @@ struct DSTrayGroup<Content: View, Trailing: View>: View {
     private var named: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                Image(systemName: glyph)
-                    .dsGlyph(.body)
-                    .foregroundStyle(DS.brandInk)
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
+                // No glyph before the name (owner, 2026-12-24): the feed's
+                // card this copied (§1266) dropped its own, and these two
+                // trays were the last heads still wearing pink.
                 // The section rung, as every group name (prd §1496).
                 Text(verbatim: title)
                     .dsText(.heading24)

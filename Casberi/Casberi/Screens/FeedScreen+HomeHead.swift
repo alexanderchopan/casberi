@@ -1804,5 +1804,7 @@ struct HomeArrivalBalance: View {
 /// The bubbles a page's rows stand in, off Home (`DSHomeDoor`, Settings).
 enum HomeWidgetShape {
     static let side: CGFloat = DS.Space.s4
-    static let corner: CGFloat = 24
+    /// The section bubble's corner (2026-12-24): it was a third value, 24,
+    /// between the card's 28 and the list's 22.
+    static let corner: CGFloat = DSBubble.radius
 }

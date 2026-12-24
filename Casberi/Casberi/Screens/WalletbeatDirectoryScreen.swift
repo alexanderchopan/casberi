@@ -62,6 +62,11 @@ struct WalletbeatDirectoryScreen: View {
 
 	var body: some View {
 		List {
+			// The page's name is a row (2026-12-24): it stood in a system
+			// title bar, the last pages that did. A sheet's stack keeps its bar.
+			if !inSheetStack {
+			    Section { DSRoomTitleRow(title: String(localized: "Every wallet")).dsRoomTitleListRow() }
+			}
 			Section {
 				VStack(alignment: .leading, spacing: DS.Space.s3) {
 					// The app's own scope control, not UIKit's gray segmented one
@@ -103,7 +108,8 @@ struct WalletbeatDirectoryScreen: View {
 		.dsAdaptiveContentWidth()
 		.dsPageBackground()
 		.dsSoftScrollEdges()
-		.dsScreenTitle("Every wallet")
+		.navigationTitle(Text(verbatim: String(localized: "Every wallet")))
+		.toolbar(inSheetStack ? .automatic : .hidden, for: .navigationBar)
 		.dsOneSheet(item: $opened, pushes: { _ in inSheetStack }) { walletID in
 			WalletbeatCardScreen(walletID: walletID)
 		}

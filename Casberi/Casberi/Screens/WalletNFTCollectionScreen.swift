@@ -19,6 +19,8 @@ struct WalletNFTCollectionScreen: View {
 
     @ObservedObject private var picks = WalletNFTStore.shared
     @Environment(\.openURL) private var openURL
+    /// Inside a sheet's stack the bar stays: it is the way back there.
+    @Environment(\.dsInSheetStack) private var inSheetStack
     @State private var pieces: [WalletNFTShelf.NFTPiece] = []
 
     private static let gap: CGFloat = 2
@@ -26,6 +28,11 @@ struct WalletNFTCollectionScreen: View {
 
     var body: some View {
         List {
+            // The page's name is a row (2026-12-24): it stood in a system
+            // title bar, the last pages that did. A sheet's stack keeps its bar.
+            if !inSheetStack {
+                Section { DSRoomTitleRow(title: name).dsRoomTitleListRow() }
+            }
             Section {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Self.gap),
                                          count: Self.columns),
@@ -47,7 +54,8 @@ struct WalletNFTCollectionScreen: View {
         .dsAdaptiveContentWidth()
         .dsPageBackground()
         .dsSoftScrollEdges()
-        .dsScreenTitle(name)
+        .navigationTitle(Text(verbatim: name))
+        .toolbar(inSheetStack ? .automatic : .hidden, for: .navigationBar)
         .task(id: wallet + collection) { await load() }
     }
 

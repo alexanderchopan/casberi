@@ -208,8 +208,13 @@ grep -qF 'Remove \(bridge.name)' "$TMP/detail-bare.swift" \
 #     box is one size (§760) and `account`'s 76pt clipped its last line.
 grep -q 'DSRoomTitleRow(title:' "$TMP/page-bare.swift" \
   || { echo "✗ the account page lost the room's title row"; exit 1; }
-grep -q '\.dsRoomBox()' "$TMP/page-bare.swift" \
-  || { echo "✗ the account page's card is not the room's box (dsRoomBox)"; exit 1; }
+# The head is the wallet's opening card since 2026-12-24 (`DSOpening`), its
+# words from the left; it was the room's centred box (`dsRoomBox`).
+grep -q 'DSOpening(spacing: DS.Space.s1) { card }' "$TMP/page-bare.swift" \
+  || { echo "✗ the account page's head is not the opening card (DSOpening)"; exit 1; }
+if grep -q '\.dsRoomBox()' "$TMP/page-bare.swift"; then
+  echo "✗ the account page's head is back in the room's centred box (dsRoomBox)"; exit 1
+fi
 # Its verbs are replies on your side since 2026-12-22 (`DSReplyActs`), as an
 # account's Send and a transaction's Share are; they were the rooms' tiles.
 grep -q 'DSReplyActs(acts: shown.map' "$TMP/page-bare.swift" \

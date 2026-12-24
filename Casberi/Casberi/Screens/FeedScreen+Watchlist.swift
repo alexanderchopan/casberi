@@ -87,7 +87,9 @@ extension FeedScreen {
                 }
             }
         }
-        walletReplies([.init(String(localized: "Watch a token")) { feedSheet = .watchToken }])
+        // The +'s own step (2026-12-24): this reply raised an older tray for
+        // the act the + does in its thread. One act, one design.
+        walletReplies([.init(String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }])
             .task(id: tokens.map(\.id)) { await WatchlistPrices.shared.refreshIfStale(tokens) }
     }
 
@@ -97,7 +99,9 @@ extension FeedScreen {
     var walletWatchedTokenPage: some View {
         if let token = Watchlist.shared.token(chrome.watchedTokenID) {
             let held = walletHeldSymbols[token.symbol.uppercased()]
-            Section {
+            // In the page's own bubble (2026-12-24): the two facts stood
+            // loose under the opening, the one Wallet page whose rows did.
+            walletCard(chrome.walletSection?.label ?? "", glyph: ScopeTileGlyph.watch) {
                 DSFeedRow(name: String(localized: "You hold"), trailingBesideLine: true) {
                     EmptyView()
                 } trailing: {

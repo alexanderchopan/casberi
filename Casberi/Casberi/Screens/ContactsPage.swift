@@ -118,9 +118,11 @@ struct ContactsPage: View {
         .scrollDismissesKeyboard(.interactively)
         .dsFindField { field.environment(\.dsFindSeat, backSeat) }
         .environment(\.dsInPane, true)
-        // Pushed beside Library on the phone (prd §1321): "Library · Contacts".
-        .environment(\.dsTitleBack, Self.ownsFoot(route)
-                     ? DSTitleBack(word: String(localized: "Settings"), action: { route.goBack() }) : nil)
+        // The title names where back goes only when it knows (2026-12-24):
+        // it said "Settings", a page that is gone. One step from Home it
+        // says Home; deeper, the foot's back door speaks alone.
+        .environment(\.dsTitleBack, Self.ownsFoot(route) && route.path.count == 1
+                     ? DSTitleBack(word: PlaceTab.wallet.label, action: { route.goBack() }) : nil)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 

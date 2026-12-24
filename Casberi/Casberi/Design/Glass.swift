@@ -34,11 +34,13 @@ struct DSGlassUnion {
 
 /// Glass numbers that are nobody's call site's business.
 private enum DSGlassMetrics {
-    /// The fixed doors' radius — they are 46pt circles, so half of that.
+    /// The fixed doors' radius, for a door that does not say its side: the
+    /// 46pt circle the doors were until the seat grew (§1093).
     ///
-    /// One constant, because their union only merges cleanly if both shapes
-    /// match: a door rounded differently from its partner reads as one shape
-    /// smearing into another rather than as a single capsule.
+    /// **A DOOR SAYS ITS SIDE (2026-12-24).** The seat is 56pt folding to 48
+    /// (`DSDock.agentSize`), and at this fixed 23 it drew a rounded square
+    /// beside the + thread's round discs. `dsGlassDoor(_:side:)` halves the
+    /// side it is given, so the door is a circle at every fold.
     static let doorRadius: CGFloat = 23
 
     /// How much of a room's hue a tinted floating element takes (2026-08-06).
@@ -123,8 +125,8 @@ extension View {
     /// the scroll because they are furniture, the app icons scroll past because
     /// they are content, and a merged capsule says so at a glance where two
     /// identical circles in a row of circles could not.
-    func dsGlassDoor(_ union: DSGlassUnion?) -> some View {
-        dsGlass(cornerRadius: DSGlassMetrics.doorRadius)
+    func dsGlassDoor(_ union: DSGlassUnion?, side: CGFloat? = nil) -> some View {
+        dsGlass(cornerRadius: side.map { $0 / 2 } ?? DSGlassMetrics.doorRadius)
             .dsGlassUnion(union)
     }
 

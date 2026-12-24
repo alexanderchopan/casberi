@@ -111,7 +111,9 @@ extension FeedScreen {
     /// Your reply since 2026-12-15 (`DSReplyActs`); it stands with none
     /// tracked, since it is how the first one gets here.
     private var walletSubscriptionTrack: some View {
-        walletReplies([.init(SubscriptionWords.track) { feedSheet = .subscriptionAdd }])
+        // The +'s own step (2026-12-24): this reply raised an older tray for
+        // the act the + does in its thread. One act, one design.
+        walletReplies([.init(SubscriptionWords.track) { chrome.homeAdding = homeAdding(at: .subscription) }])
     }
 
     /// The next day anything charges, from today on: its rows say how far

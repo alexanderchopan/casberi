@@ -99,6 +99,11 @@ struct L2beatDirectoryScreen: View {
 		// sorts it, and both the list and the empty-state test need the answer.
 		let bands = self.bands
 		return List {
+			// The page's name is a row (2026-12-24): it stood in a system
+			// title bar, the last pages that did. A sheet's stack keeps its bar.
+			if !inSheetStack {
+			    Section { DSRoomTitleRow(title: String(localized: "Every chain")).dsRoomTitleListRow() }
+			}
 			Section {
 				VStack(alignment: .leading, spacing: DS.Space.s3) {
 					searchField
@@ -160,7 +165,8 @@ struct L2beatDirectoryScreen: View {
 		.dsAdaptiveContentWidth()
 		.dsPageBackground()
 		.dsSoftScrollEdges()
-		.dsScreenTitle("Every chain")
+		.navigationTitle(Text(verbatim: String(localized: "Every chain")))
+		.toolbar(inSheetStack ? .automatic : .hidden, for: .navigationBar)
 		.dsOneSheet(item: $opened, pushes: { _ in inSheetStack }) { chainID in
 			L2beatCardScreen(chainID: chainID)
 		}

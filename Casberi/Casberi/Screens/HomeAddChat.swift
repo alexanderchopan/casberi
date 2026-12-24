@@ -279,7 +279,17 @@ struct HomeAddChat: View {
         // Opened at a row, it never shows the list first.
         guard let at = adding.at else { return }
         _item = State(initialValue: at)
-        var stage: Stage = at == .savings ? .savings : at == .follow ? .follow : .settings
+        // Every row a page's reply names (2026-12-24): Watchlist, Subscriptions
+        // and Linked opened on Settings' plate under their own question.
+        var stage: Stage = switch at {
+        case .savings: .savings
+        case .follow: .follow
+        case .watch: .watch
+        case .subscription: .subscription
+        case .link: .link
+        case .contact: .contact
+        default: .settings
+        }
         var lines = Self.opening(at) + [Line(words: at.ask)]
         if at == .settings, let asks = adding.asks {
             lines.append(Line(words: asks.words, answers: .settings))
@@ -477,7 +487,8 @@ struct HomeAddChat: View {
                 close()
             } label: {
                 Image(systemName: "xmark")
-                    .dsGlyph(.body)
+                    // Move's ✕ weight (2026-12-24): one close, one weight.
+                    .dsGlyph(.body, weight: .bold)
                     .foregroundStyle(DS.textPrimary)
                     .frame(width: seat.side, height: seat.side)
                     .dsGlass(cornerRadius: seat.side / 2, tint: PlaceTabBar.lens)
@@ -495,7 +506,7 @@ struct HomeAddChat: View {
                     stepBack()
                 } label: {
                     Image(systemName: "chevron.left")
-                        .dsGlyph(.body)
+                        .dsGlyph(.body, weight: .bold)
                         .foregroundStyle(DS.textPrimary)
                         .frame(width: seat.side, height: seat.side)
                         .dsGlass(cornerRadius: seat.side / 2, tint: PlaceTabBar.lens)

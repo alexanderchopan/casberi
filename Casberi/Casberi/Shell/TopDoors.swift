@@ -81,7 +81,7 @@ struct AvatarChip: View {
             // shared definition, so the union merges two identical circles
             // rather than smearing one shape into a differently-rounded
             // neighbour.
-            .dsGlassDoor(doorUnion)
+            .dsGlassDoor(doorUnion, side: size)
             .overlay {
                 if lit {
                     Circle().strokeBorder(DS.pickInk, lineWidth: 1.5)
@@ -99,7 +99,9 @@ struct AvatarChip: View {
             .contentShape(Circle())
             .dsHover()
         }
-        .buttonStyle(.plain)
+        // A disc answers the hand (2026-12-24): this was the one `.plain`
+        // left on a door, and its sheet twin (`DSSheetStep`) already sprang.
+        .buttonStyle(PressSpring())
         // The ring and the spoken name, read where they are drawn (prd §670).
         // The name says what the ring says, because the ring is a visual cue
         // and half the people using this app will never see it.

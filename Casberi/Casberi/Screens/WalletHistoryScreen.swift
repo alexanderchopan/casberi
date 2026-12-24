@@ -83,14 +83,29 @@ struct WalletHistoryScreen: View {
 
     var body: some View {
         List {
-            if visible.isEmpty {
-                Section {
-                    DSEmptyState(headline: DSProse.text("Nothing here yet"),
-                                 words: Text("Transactions land as they settle on chain."))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
+            // **THE PAGE OPENS AS EVERY PAGE DOES (owner, 2026-12-24).** It
+            // was the last Wallet page under a system large title, with a
+            // two-sentence empty block: its name is a row, its answer is the
+            // opening card, and an empty page says so there.
+            Section {
+                if !inSheetStack {
+                    DSRoomTitleRow(title: title).dsRoomTitleListRow()
                 }
-            } else {
+                DSOpening(spacing: DS.Space.s1) {
+                    if visible.isEmpty {
+                        Text("Nothing here yet")
+                            .dsText(.body20).foregroundStyle(DS.textPrimary)
+                    } else {
+                        DSTypedHead(caption: String(localized: "Transactions"), figure: visible.count.formatted())
+                    }
+                }
+                .dsOpeningEdge()
+                .listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
+                                          bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+            if !visible.isEmpty {
                 ForEach(groups, id: \.0) { label, rows in
                     Section {
                         // The day is a row, not a header (prd §784): a plain
@@ -98,8 +113,8 @@ struct WalletHistoryScreen: View {
                         WalletSectionLabel(title: label)
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
-                            .listRowInsets(EdgeInsets(top: DS.Space.s4, leading: DS.Space.s4,
-                                                      bottom: DS.Space.s1, trailing: DS.Space.s4))
+                            .listRowInsets(EdgeInsets(top: DS.Space.s4, leading: DSRoomChassis.rowInset,
+                                                      bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
                         ForEach(rows.keyed) { row in
                             // Corollary 3 (build 176) — see `ThingRowKeying`.
                             if let thing = row.live {
@@ -125,8 +140,9 @@ struct WalletHistoryScreen: View {
                                 // per transaction and the page read as a list of
                                 // ghosts. The row's own `walletRowPitch` is the
                                 // rhythm now.
-                                .listRowInsets(EdgeInsets(top: 0, leading: DS.Space.s4,
-                                                          bottom: 0, trailing: DS.Space.s4))
+                                // The rows' column, as Transactions' (2026-12-24: 16).
+                                .listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.rowInset,
+                                                          bottom: 0, trailing: DSRoomChassis.rowInset))
                             }
                         }
                     }
@@ -141,7 +157,8 @@ struct WalletHistoryScreen: View {
         .environment(\.dsAiryRows, true)
         .dsPageBackground()
         .dsSoftScrollEdges()
-        .dsScreenTitle(title)
+        .navigationTitle(Text(verbatim: title))
+        .toolbar(inSheetStack ? .automatic : .hidden, for: .navigationBar)
         .dsOneSheet(item: $sheetThing, pushes: { _ in inSheetStack }) { ThingSheetView(thing: $0) }
     }
 
@@ -207,7 +224,8 @@ private struct WalletHistoryRow: View {
                 if let money = moneyAmount {
                     // `BandRow`'s rung since §1818: one size at a row's right.
                     Text(money.text)
-                        .dsText(.label15).fontWeight(.semibold)
+                        // Transactions' figure rung (2026-12-24: it was 15).
+                        .dsText(.price20)
                         .foregroundStyle(money.received ? DS.confirmInk : DS.textPrimary)
                         .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 }

@@ -54,7 +54,9 @@ extension FeedScreen {
     /// Follow a wallet: your reply under the list (`DSReplyActs`).
     @ViewBuilder
     var walletFollowAdd: some View {
-        walletReplies([.init(String(localized: "Follow a wallet")) { feedSheet = .walletFollow }])
+        // The +'s own step (2026-12-24): this reply raised an older tray for
+        // the act the + does in its thread. One act, one design.
+        walletReplies([.init(String(localized: "Follow a wallet")) { chrome.homeAdding = homeAdding(at: .follow) }])
         // The read and the rename ride the verb, the one row always drawn.
         .task { FollowedNews.shared.refresh(modelContext) }
         .dsNameAlert("Name this account", isPresented: Binding(holding: $walletNaming), text: $walletNameDraft,
@@ -195,7 +197,7 @@ extension FeedScreen {
             // The only one you follow has no list under it, so the next one
             // is added here (Following is added at the end of its own page).
             if FollowedNews.followed.count == 1 {
-                walletReplies([.init(String(localized: "Follow a wallet")) { feedSheet = .walletFollow }])
+                walletReplies([.init(String(localized: "Follow a wallet")) { chrome.homeAdding = homeAdding(at: .follow) }])
             }
         }
     }

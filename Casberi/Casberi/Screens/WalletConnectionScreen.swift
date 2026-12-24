@@ -31,9 +31,15 @@ struct WalletConnectionScreen: View {
     /// reachable from here, and a toggle that visibly does nothing until the
     /// next foreground would read as broken.
     @State private var syncing = false
+    /// Inside a sheet's stack the bar stays: it is the way back there.
+    @Environment(\.dsInSheetStack) private var inSheetStack
 
     var body: some View {
         List {
+            // The page's name is a row (2026-12-24), as every pushed page's.
+            if !inSheetStack {
+                Section { DSRoomTitleRow(title: String(localized: "Connection")).dsRoomTitleListRow() }
+            }
             Text("Chains")
                 .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 .padding(.top, DS.Space.s3)
@@ -90,6 +96,7 @@ struct WalletConnectionScreen: View {
         .dsSoftScrollEdges()
         .navigationTitle("Connection")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(inSheetStack ? .automatic : .hidden, for: .navigationBar)
     }
 
     private func toggleChain(_ id: String) {

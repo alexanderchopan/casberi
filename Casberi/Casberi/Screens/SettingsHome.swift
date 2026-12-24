@@ -175,7 +175,7 @@ struct SettingsHome: View {
         .dsAdaptiveContentWidth(.reading)
         .dsPageBackground()
         .dsSoftScrollEdges()
-        .navigationTitle(Text("Settings"))
+        .navigationTitle(Text("Link an account"))
         .toolbar(.hidden, for: .navigationBar)
         #if DEBUG
         .onAppear {

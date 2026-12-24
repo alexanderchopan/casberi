@@ -382,7 +382,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                 if backToLibrary {
                     let chrome = chrome, route = route
                     chrome.flash(String(localized: "\(name) is connected"),
-                                 action: ShellChrome.ToastAction(label: String(localized: "Apps")) {
+                                 action: ShellChrome.ToastAction(label: String(localized: "Linked")) {
                         PlaceTab.open(.library, chrome: chrome, route: route)
                     }, seconds: 4)
                 }
@@ -436,8 +436,11 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             .padding(.horizontal, DSRoomChassis.inset)
             .padding(.top, DS.Space.s2)
             .frameRow()
-        card
-            .dsRoomBox()
+        // **THE HEAD IS THE WALLET'S CARD (owner, 2026-12-24).** Every setup
+        // page opened on a centred mark in the room's old box; a page opens
+        // on the opening card, its words from the left (`DSOpening`).
+        DSOpening(spacing: DS.Space.s1) { card }
+            .padding(.horizontal, HomeSlipPaper.margin)
             .padding(.top, DS.Space.s3)
             .settleIn(delay: 0.04)
             .frameRow()
@@ -471,7 +474,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// The box: the header this page always had — mark, name, whose account,
     /// the state — centred in the room's box at its one size (§760).
     private var card: some View {
-        VStack(spacing: DS.Space.s1) {
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
             // `hero`, not `account`: the box is the room's one size (§760),
             // and the mark, the name and three lines must fit it unclipped.
             BridgeIcon(name: name, size: DS.Mark.hero)
@@ -501,8 +504,8 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                     .lineLimit(1)
             }
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// The box's last line, one fact: this week's rows (the Activity row's

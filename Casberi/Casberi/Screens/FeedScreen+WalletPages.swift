@@ -829,7 +829,9 @@ extension FeedScreen {
         }
         // Where an account is linked (money only, 2026-12-19; the Apps door
         // left Home): your reply under the list, as Follow a wallet is.
-        walletReplies([.init(String(localized: "Link an account")) { route.present(.apps) }])
+        // The +'s Linked step since 2026-12-24: it opened the old A to Z
+        // list with a search at its top.
+        walletReplies([.init(String(localized: "Link an account")) { chrome.homeAdding = homeAdding(at: .link) }])
     }
 
     /// A venue row's mark: its own name's when one is bundled ("Apple
